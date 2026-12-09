@@ -42,22 +42,22 @@ computes no depth and no tide: a change is the measurement, the offset is the ar
 
 ## 3. The states
 
-The mini-NOD state machine of `../quark/tubes/FIRMWARE.md` §A3: `RC` → `ENROLLED` → `LOCKED` (TIM2
-on the rung, the conversion train running, nothing sent) → `RUNNING` · `ENDED` on `END`
-(the conversions stop and the last value is answered; the gauge idles in microamps by itself; the
-USART listening until the rung goes) · the rung lost is the fault and the rejoin the return. On a rejoin the train restarts
-from the phase edge and the mean is rebuilt, with `status` 4 WARMUP on the frames until the
-window is full.
+The mini-NOD state machine of `../quark/tubes/FIRMWARE.md` §A3: `RC` → `ENROLLED` → `LOCKED`
+(TIM2 on the rung, the conversion train running, nothing sent) → `RUNNING` · `ENDED` on `END` (the
+conversions stop and the last value is answered; the gauge idles in microamps by itself; the USART
+listening until the rung goes) · the rung lost is the fault and the rejoin the return. On a rejoin
+the train restarts from the phase edge and the mean is rebuilt, with `status` 4 WARMUP on the frames
+until the window is full.
 
 ## 4. Time on the node
 
-**TIM2 counts the rung** (external clock mode 2 on `ETR`); a compare every 2ⁿ ticks is the
-grid — every frame, 4096 ticks at 2¹⁹, its origin the `SYNC` edge less the written `ROUTE`,
-scaled to the rung by a shift (`../core/PROTOCOL.md` §7) — and every 8th compare starts a pressure conversion. A
-conversion's instant is its start on the grid plus half its typical conversion time, **8,2 ms at
-OSR 8192**, a constant of the setting. The mean of §5 is placed at the middle of its window, a
-fixed lag of half the window — **8 s** at the default — which the archive subtracts; nothing
-on the wire carries an age.
+**TIM2 counts the rung** (external clock mode 2 on `ETR`); a compare every 2ⁿ ticks is the grid —
+every frame, 4096 ticks at 2¹⁹, its origin the `SYNC` edge less the written `ROUTE`, scaled to the
+rung by a shift (`../core/PROTOCOL.md` §7) — and every 8th compare starts a pressure conversion. A
+conversion's instant is its start on the grid plus half its typical conversion time, **8,2 ms at OSR
+8192**, a constant of the setting. The mean of §5 is placed at the middle of its window, a fixed lag
+of half the window — **8 s** at the default — which the archive subtracts; nothing on the wire
+carries an age.
 
 ## 4a. The core's clock — the discipline loop
 
@@ -78,14 +78,14 @@ average; there is no phase to protect on this board, so the alternation needs no
 
 **`HSITRIM` is the coarse control, and it runs for the board's life too.** Its job is to keep the
 HSI inside `FRACN`'s pull range. It is set at bring-up from the first gate, and **stepped again
-whenever `FRACN` passes a guard band a quarter of its window from either edge**: one code toward
-the centre, and `FRACN` runs back. The HSI drifts −2 / +1 % over the junction range, more than
-`FRACN` can pull, so a land board of the mini tier would otherwise run `FRACN` onto its rail
-between spring and winter — on the sea floor the step may never fire; the UART sees a 0,24 % step for a few frames, a tenth of its tolerance, and the
-grid sees nothing. **It is searched by measurement, never by assuming the curve rises** — the step
-is 0,24 % typical but goes *negative* at multiples of 32, and as far as −5,2 % at 128, 256 and 384
-(`HARDWARE.md`). A candidate code is written, one gate is taken, and a code landing on one of those
-boundaries is stepped off it.
+whenever `FRACN` passes a guard band a quarter of its window from either edge**: one code toward the
+centre, and `FRACN` runs back. The HSI drifts −2 / +1 % over the junction range, more than `FRACN`
+can pull, so a land board of the mini tier would otherwise run `FRACN` onto its rail between spring
+and winter — on the sea floor the step may never fire; the UART sees a 0,24 % step for a few frames,
+a tenth of its tolerance, and the grid sees nothing. **It is searched by measurement, never by
+assuming the curve rises** — the step is 0,24 % typical but goes *negative* at multiples of 32, and
+as far as −5,2 % at 128, 256 and 384 (`HARDWARE.md`). A candidate code is written, one gate is
+taken, and a code landing on one of those boundaries is stepped off it.
 
 **Holdover — two tables, both built, one chosen at the bench.** While the rung is present the
 loop stores `FRACN` against the **raw reading** of each of the H523's two temperature sensors —
@@ -112,16 +112,17 @@ exact from the first edge.
 
 ## 5. Acquisition — one conversion, one mean
 
-1. The compare fires: the D1 (pressure) conversion command at the configured OSR — **8192**
-   by default, 16,44 ms typical and 18,08 ms at most — over I2C3, 2 bytes, 50 µs.
+1. The compare fires: the D1 (pressure) conversion command at the configured OSR — **8192** by
+   default, 16,44 ms typical and 18,08 ms at most (REV C2, unverified: read from a search, the PDF
+   not at hand) — over I2C3, 2 bytes, 50 µs.
 2. A TIM6 compare 20 ms later: the 24-bit result read, 4 bytes, 100 µs; the core in `WFI`
    between. Once a second the D2 (temperature) conversion is started right after that read, in
    the same 62,5 ms slot, and read at 40 ms; its result is held for the compensation, and the
    pressure train stays at 16 a second.
 3. The datasheet's second-order compensation from the six PROM coefficients: pressure in
    0,01 mbar, temperature in 0,01 °C — the gauge's own arithmetic, in the node.
-4. The pressure into a ring of **256 samples** — 16 s at 16 Hz, the wave period a 15 s swell
-   demands (`HARDWARE.md`, *What it measures*); the running sum kept, the mean `Σ/256` read every frame.
+4. The pressure into a ring of **256 samples** — 16 s at 16 Hz, the wave period a 15 s swell demands
+   (`HARDWARE.md`, *What it measures*); the running sum kept, the mean `Σ/256` read every frame.
 5. **The ALARM flag**: the 16 s mean against a **1 h** running mean of the same; a departure by
    more than the threshold (`ALARM`, default 10 mbar — half the 20 mbar a tsunami is at 200 m)
    sets the ALARM flag in the header and holds it while it persists.
@@ -167,7 +168,12 @@ it — it just no longer rides every frame.
 `HARD_RESET`: the NUMBER to 15, the settings to their defaults; the gauge's coefficients are the
 part's own PROM and are never stored here.
 
-**Up the link unasked:** `ACK` after a critical command and the `REPORT` frame once a minute — nothing else. `ERROR` only answers a command that failed; a fault is the header's `FAULT` flag, and its detail waits in `HEALTH` for the head's `GET HEALTH`. A CONTROL frame reaches the sonde through its Argus — the Argus's NUMBER outside, this sonde's address in `SUB` — and arrives here as an ordinary frame addressed to this sonde with `SUB` 0, so nothing about the dialogue differs from a unit on a spur (`../core/PROTOCOL.md` §1, §5, §7).
+**Up the link unasked:** `ACK` after a critical command and the `REPORT` frame once a minute —
+nothing else. `ERROR` only answers a command that failed; a fault is the header's `FAULT` flag, and
+its detail waits in `HEALTH` for the head's `GET HEALTH`. A CONTROL frame reaches the sonde through
+its Argus — the Argus's NUMBER outside, this sonde's address in `SUB` — and arrives here as an
+ordinary frame addressed to this sonde with `SUB` 0, so nothing about the dialogue differs from a
+unit on a spur (`../core/PROTOCOL.md` §1, §5, §7).
 
 ## 8. Faults
 

@@ -111,11 +111,12 @@ is fA/√Hz against the `LMH5401`'s 3,5 pA), 2 pF, 0,9 V at 1 mA. **The pulse is
 EMF drives 2,9 µH through the 4 Ω and the clamp, L/R = 0,73 µs, so the current climbs through the
 1 µs front and decays at the same rate after it — at 100 m 8,5 A at the peak and 57 A²µs, against
 the 20 A²µs of the part's 4,5 A for 1 µs. **One `BAV199` holds a 30 kA stroke from ~190 m out, where
-the peak falls to its 4,5 A; nearer, the pulse is past its rating.** With the clamp at 1,2 V about
-`VOCM` 1,65 V the pins sit at 1,05 / 2,25 V, inside the `LMH5401`'s (VS−) − 0,7 … (VS+) + 0,7 V, and
-the current runs through the diodes, not the 10 mA the pins allow. **A `BAS416` is the same diode in
-two packages, and the `PESD5V0X1BL` class is an ESD part at 1,3 A (8/20 µs) — weaker than the
-`BAV199` in this pulse, and 9 kV ESD is nothing a closed ring in PPR meets.** One part, one tier.
+the peak falls to its 4,5 A; nearer, the pulse is past its rating.** **Open:** the part for the
+nearer strokes is not chosen. With the clamp at 1,2 V about `VOCM` 1,65 V the pins sit at 1,05 /
+2,25 V, inside the `LMH5401`'s (VS−) − 0,7 … (VS+) + 0,7 V, and the current runs through the diodes,
+not the 10 mA the pins allow. **A `BAS416` is the same diode in two packages, and the `PESD5V0X1BL`
+class is an ESD part at 1,3 A (8/20 µs) — weaker than the `BAV199` in this pulse, and 9 kV ESD is
+nothing a closed ring in PPR meets.** One part, one tier.
 
 **The 2 Ω halve the current** — 8,5 A at 100 m against the 16 A the loop would put through the clamp
 alone — and decouple the clamp's capacitance from the summing node, giving the amplifier's own input

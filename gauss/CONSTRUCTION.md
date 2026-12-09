@@ -21,24 +21,24 @@ sea build unchanged.
 **The deep build — 1 to 8 km — is Atlantis's** (`../atlantis/README.md`): the same tube and fill
 taken to 800 bar, shelved for cost.
 
-**The profile is set by the coils, not by strength.** The two transverse coils (~15 mm long) want a
-bore of at least ~18–20 mm; ~40 mm is the comfortable standard that also takes the Galvani boards.
-Diameter and wall are the builder's choice within that. **The length is set by the distance**:
-the tube is up to a metre long, ~80 cm between the Galvani boards at the cable end and the coils
-at the tip. Quake's bodies are the same pipe in the
-Barrel family's 25 cm steps (`../quake/CONSTRUCTION.md`).
+**The profile is set by the coils, not by strength.** The two transverse coils (~15 mm long,
+unverified: PNI gives it only in a drawing) want a bore of at least ~18–20 mm; ~40 mm is the
+comfortable standard that also takes the Galvani boards. Diameter and wall are the builder's choice
+within that. **The length is set by the distance**: the tube is up to a metre long, ~80 cm between
+the Galvani boards at the cable end and the coils at the tip. Quake's bodies are the same pipe in
+the Barrel family's 25 cm steps (`../quake/CONSTRUCTION.md`).
 
 ## The land build
 
 **PPR (or HT) pipe** — rated 50 years at 70 °C and 10 bar, so centuries at ~10 °C and ~2 bar;
-fusion-welded, so the tube is one piece with no seal of its own; non-magnetic and non-conductive.
-On land nothing presses on it, but a well floods and a stake stands in wet ground, so it is
+fusion-welded, so the tube is one piece with no seal of its own; non-magnetic and non-conductive. On
+land nothing presses on it, but a well floods and a stake stands in wet ground, so it is
 **watertight to IP68 — continuous immersion — through a multi-stage cable gland, its thread and
 cable entry sealed with sealant** — a neutral-cure silicone or an MS-polymer, never an acetoxy
-silicone, whose acid stays in the closed tube with the electronics — and the fill optional. The caps are fused like the tube; the
-gland is the one seal, and it costs more than the rest of the body. In a dry bore above the water table the
-depth costs nothing — an air column weighs nothing — and the cable, kevlar-membered, is the limit.
-**Under water it is the sea build**, whatever the depth.
+silicone, whose acid stays in the closed tube with the electronics — and the fill optional. The caps
+are fused like the tube; the gland is the one seal, and it costs more than the rest of the body. In
+a dry bore above the water table the depth costs nothing — an air column weighs nothing — and the
+cable, kevlar-membered, is the limit. **Under water it is the sea build**, whatever the depth.
 
 ## The sea build
 
@@ -110,8 +110,8 @@ from an orientation known at installation, not guessed.
 - **On land:** a non-ferrous stake, away from the station's own dynamic currents.
 - **Down a well or a borehole**, on a kevlar-membered cable — a village well of 170 m is a free
   borehole observatory, thermally stable and seismically quiet.
-- **On the sea floor**, beside Pascal and anchored like it: a plain unreinforced footing — **no rebar near a
-  magnetometer** — the cable clamped to it and slack beyond it.
+- **On the sea floor**, beside Pascal and anchored like it: a plain unreinforced footing — **no
+  rebar near a magnetometer** — the cable clamped to it and slack beyond it.
 
 ## Calibration without rotating the site
 

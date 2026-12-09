@@ -66,16 +66,16 @@ dropped, not believed (`FIRMWARE.md` §A6). One GPIO feeds five 20 kΩ dividers 
 **The one 400 V source.** Every GM tube of a build — Photon's K1–K3 and, where the ring is fitted,
 Gadolin/Rhodion's thirteen — is the same `SI-22G` class on the same plateau, so one module feeds
 them all and Gadolin carries no source of its own. The load never decides it: a GM pulse is ~50 pC
-(3,1·10⁸ e⁻), a tube at its ~5 000 CPS ceiling, set by the ~190 µs dead time, draws 250 nA, sixteen
-tubes all at the ceiling 4 µA — 1,6 mW at 400 V — and the monitor divider and the bleeder are the
-whole standing draw at a few µA. What the bus is built for is the sag: **~20 µF at the module**
-holds the rail to microvolts a pulse, and the ring's one-particle salvo of thirteen tubes, 0,65 nC,
-to under 0,1 mV. **Per tube, on the bus side: an `R_iso` of ~1 MΩ and 100 nF to ground, then `Ra`
-per the tube's sheet at the anode** — the RC is what keeps one tube's discharge off the others'
-cathodes through their own capacitance, and it stands before `Ra` because anything between `Ra` and
-the anode is charge that dumps into the discharge. `HV_EN` and `HV_MON` are the module's; the bus
-and the anode strings are wire, terminals and the per-tube parts on the head boards (`HEADS.md`,
-`gadolin/HARDWARE.md`).
+(3,1·10⁸ e⁻), a tube at its ~5 000 CPS ceiling, set by the SBM-20's ~190 µs dead time (the SI-22G's
+is not found), draws 250 nA, sixteen tubes all at the ceiling 4 µA — 1,6 mW at 400 V — and the
+monitor divider and the bleeder are the whole standing draw at a few µA. What the bus is built for
+is the sag: **~20 µF at the module** holds the rail to microvolts a pulse, and the ring's
+one-particle salvo of thirteen tubes, 0,65 nC, to under 0,1 mV. **Per tube, on the bus side: an
+`R_iso` of ~1 MΩ and 100 nF to ground, then `Ra` per the tube's sheet at the anode** — the RC is
+what keeps one tube's discharge off the others' cathodes through their own capacitance, and it
+stands before `Ra` because anything between `Ra` and the anode is charge that dumps into the
+discharge. `HV_EN` and `HV_MON` are the module's; the bus and the anode strings are wire, terminals
+and the per-tube parts on the head boards (`HEADS.md`, `gadolin/HARDWARE.md`).
 
 ## The processor — `Quark-Tubes`: pins, timers, clock tree
 
