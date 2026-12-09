@@ -61,6 +61,11 @@ and nothing on the head hands out a token per sample.
 | 9 | the mirror | the tree compared with the mirror: units that match are confirmed, collisions and strangers renumbered through the card (§7), the roster written on the card's confirmation | — |
 | 10 | run | the capture path live; the modem out of reset and a boot marker sent; the Wi-Fi session attempted per its schedule | — |
 
+**The boot log.** The unit keeps NIC-SDK's boot log (`BOOTLOG.md` there): a record of 64 B a start,
+the last 64 starts kept through power-off, the steps of this table its steps. **Open, until the
+station's units are settled:** where it lies, and how the head reads the units' own and keeps them,
+which the node's contract (`../core/PROTOCOL.md` §7) will carry.
+
 **No `HEALTH` is pulled before the floors are up.** After a floor's sweep the head sends
 `GET HEALTH` to every unit it found; the GO / NO-GO is composed from the answers and the phone
 shows it (§10).

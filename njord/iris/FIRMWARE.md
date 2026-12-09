@@ -17,6 +17,11 @@ settings, until a magnet held on the reset reed clears it; the start after finds
 written into the boot log with how it was found. An Arke whose arm has died stays Arke and reports
 that its arm draws nothing.
 
+**The boot log** is NIC-SDK's (`BOOTLOG.md` there): a record of 64 B a start, the last 64 starts
+kept through power-off, asked for through the link ([`../LINK.md`](../LINK.md) §6). **Open, until
+the station's units are settled:** its steps, where it lies in the flash and how it reaches the
+head.
+
 ## 2 Iris — the receiver
 
 - **Listening:** the radio receives, retuned in each unit's slot to that unit's band and spreading

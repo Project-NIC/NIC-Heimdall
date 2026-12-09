@@ -43,6 +43,11 @@ head's or the server's.
 | 7 | the clock | the data body's `CLK` on `OSC_IN` validated — N clean periods at 2²² against the HSI — but **not taken**: a fresh node stays on RC at 38 400 until `BUSCFG`; a node with a persisted set locks HSE and listens on its persisted rung (§4) | no clock: RC, silent, waiting |
 | 8 | the sensor clocks | TIM1 (`EXT_CLK` 2²⁰), TIM15 (`CLKIN` 41,94304 kHz) and TIM3 (`SYNC` 128 Hz) are started **only once HSE is locked** — a sensor clocked off the HSI would latch a phase that is ±1 % off the grid and keep it | — |
 
+**The boot log.** The unit keeps NIC-SDK's boot log (`BOOTLOG.md` there): a record of 64 B a start,
+the last 64 starts kept through power-off, the steps of this table its steps. **Open, until the
+station's units are settled:** where it lies in the flash and how it is read out, which the node's
+contract (`../core/PROTOCOL.md` §7) will carry.
+
 The 30-minute thermal settling is not the node's: it streams from `SYNC` and the head flags the
 settling (`../core/PROTOCOL.md` §4).
 

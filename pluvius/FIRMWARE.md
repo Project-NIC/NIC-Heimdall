@@ -39,6 +39,11 @@ counted volume — is applied here and never upstream.
 | 5 | the pickup | TIM3 CH1 capture armed on PB4 where the cells say a pickup is fitted; `RUN` (PB3) and `DIR` (PB5) low — the head still, forward; a test: no pulses expected with the drive off | pulses with the drive off: `HEALTH`, the pickup flag cleared for this boot |
 | 6 | the slave | USART1 at 19 200, the RTU gap on TIM6; the slave at `5«2 \| NUMBER` — 0x14 for NUMBER 0 — listening | — |
 
+**The boot log.** The unit keeps NIC-SDK's boot log (`BOOTLOG.md` there): a record of 64 B a start,
+the last 64 starts kept through power-off, the steps of this table its steps. **Open, until the
+station's units are settled:** where it lies in the flash and how it is read out, which the node's
+contract (`../core/PROTOCOL.md` §7) will carry.
+
 ## 3. The states
 
 ```

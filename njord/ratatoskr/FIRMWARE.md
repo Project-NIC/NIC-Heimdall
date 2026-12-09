@@ -45,6 +45,11 @@ part — the hard reset. Stored part-charged.
 At 2,5 V the cell is empty for this unit: the boot log written, the nPM1300 sent to ship mode, the
 panel's `VBUS` the way back.
 
+**The boot log** is NIC-SDK's (`BOOTLOG.md` there): a record of 64 B a start, the last 64 starts
+kept through power-off, asked for through the link ([`../LINK.md`](../LINK.md) §6). **Open, until
+the station's units are settled:** its steps, where it lies in the flash and how it reaches the
+head.
+
 ## 6 Its description
 
 Its place — latitude, longitude, the ground's height, from the handset's GNSS at commissioning or

@@ -40,6 +40,11 @@ computes no depth and no tide: a change is the measurement, the offset is the ar
 | 6 | the rung | the segment's rung on `ETR` (PA15) counted against the core for 10 ms; the rung's value learned, and **the ratio sets `HSITRIM` coarsely**, landing the HSI inside `FRACN`'s pull range, and steps again whenever `FRACN` nears the edge of its window; the `FRACN` loop then takes over and runs for the board's life (§4a) | no edges: the core holds at its last code, silent, waiting |
 | 7 | enrol | the mini contract, `../quark/tubes/FIRMWARE.md` §A4, type **3**, `GET slots` 1 | — |
 
+**The boot log.** The unit keeps NIC-SDK's boot log (`BOOTLOG.md` there): a record of 64 B a start,
+the last 64 starts kept through power-off, the steps of this table its steps. **Open, until the
+station's units are settled:** where it lies in the flash and how it is read out, which the node's
+contract (`../core/PROTOCOL.md` §7) will carry.
+
 ## 3. The states
 
 The mini-NOD state machine of `../quark/tubes/FIRMWARE.md` §A3: `RC` → `ENROLLED` → `LOCKED`

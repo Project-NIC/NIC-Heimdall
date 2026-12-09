@@ -9,7 +9,8 @@
 tracker, the three NODs, the control plane (`../FIRMWARE.md` §4–§8) — with four changes: the two
 type bits mean line classes, the floor record moves to type 3, the class is decided over a source
 and not an event, and the reset values are the grid's.** The announce is type 13; Steinmetz #1 is
-`0xD1`. Nothing else runs on the core.
+`0xD1`. Nothing else runs on the core. **The boot log** is kept as Tesla keeps it, its open point
+with it (`../FIRMWARE.md` §2).
 
 ## The three NODs — always three
 

@@ -54,6 +54,11 @@ in every record says which constellation it was (`BUS.md`, *The five slots are o
 | 9 | the power body | I2C1: the `INA237` on `ID_P`'s board configured; `ALERT` (PC8) an EXTI | no answer where `ID_P` names a power board: `HEALTH` *no telemetry*, `FAULT` up |
 | 10 | enrol | §4 | — |
 
+**The boot log.** The unit keeps NIC-SDK's boot log (`BOOTLOG.md` there): a record of 64 B a start,
+the last 64 starts kept through power-off, the steps of this table its steps. **Open, until the
+station's units are settled:** where it lies in the flash and how it is read out, which the node's
+contract (`../core/PROTOCOL.md` §7) will carry.
+
 ## 3. The states
 
 ```

@@ -53,6 +53,11 @@ Pip's, unchanged. What differs:
 | 7a | `TIME OUT` | USART2 at 115 200 8N1 listening, `DE_PIP` (PE12) low, the PPS compare off; the unit waits for Kronos's heartbeat `$PNIC,HELLO*hh` (§8). Heard within **30 s**: `TIME OUT` is **served** — `DE_PIP` high, the PPS compare armed, NMEA from the next second. Not heard: `TIME OUT` is **timed out** — everything on it stays off, `HEALTH` *`TIME OUT` unanswered*, `FAULT` up, and the unit runs SID-only; a heartbeat arriving later serves it | — |
 | 9 | enrol | §4, type 12, `GET slots` 1 | — |
 
+**The boot log.** The unit keeps NIC-SDK's boot log (`BOOTLOG.md` there): a record of 64 B a start,
+the last 64 starts kept through power-off, its steps Tesla's with the rows above. **Open, until the
+station's units are settled:** where it lies in the flash and how it is read out, which the node's
+contract (`../../core/PROTOCOL.md` §7) will carry.
+
 **Nothing on `TIME OUT` can hang the unit.** The socket is served only by the heartbeat and dropped by
 its absence; the NodBus side never waits for it.
 

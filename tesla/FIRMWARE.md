@@ -53,6 +53,11 @@ the mains phase underneath it.
 | 8 | the thermometers | the four NTC dividers read once, 256× oversampled over 100 ms; the rod temperatures seed the µ(T) correction | an open or shorted divider (full scale or zero) is `HEALTH` DEGRADED for that rod; the correction for it holds its last value |
 | 9 | enrol | §4 | — |
 
+**The boot log.** The unit keeps NIC-SDK's boot log (`BOOTLOG.md` there): a record of 64 B a start,
+the last 64 starts kept through power-off, the steps of this table its steps. **Open, until the
+station's units are settled:** where it lies in the flash and how it is read out, which the node's
+contract (`../core/PROTOCOL.md` §7) will carry.
+
 ## 3. The states
 
 ```

@@ -21,4 +21,5 @@ correction.
 | the bench | the probe in water, dry sand and a saline solution | the plate dry, misted and flooded, and a salted film read in `G` |
 
 `STATUS`, `RAW`, the `0x0010+` cells — `INTERVAL`, the curve, κ, the offsets — and the `0xFF00+`
-house block are Ceres's, answered on type 7.
+house block are Ceres's, answered on type 7. **The boot log** is kept as Ceres keeps it, its open
+point with it (`../FIRMWARE.md` §2).

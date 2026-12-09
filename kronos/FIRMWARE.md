@@ -57,6 +57,11 @@ the Unix epoch at the timebase rate, **int64 in software**, assembled from the l
 | 8 | the label bus | I2C1 at 100 kHz, multi-master, own address **0x3C**; the label goes out as a master write to the general-call address 0x00, which every card and the head accept; the register map (§8) live. The quality register reads `UNSYNCED` | — |
 | 9 | the first label | nothing is written until a source has placed the second (§6) or the head has seeded one (§8). Until then the cards stay `UNLABELLED` and the head reads `UNSYNCED` | — |
 
+**The boot log.** The unit keeps NIC-SDK's boot log (`BOOTLOG.md` there): a record of 64 B a start,
+the last 64 starts kept through power-off, the steps of this table its steps. **Open, until the
+station's units are settled:** where it lies in the flash and how it is read out, which the node's
+contract (`../core/PROTOCOL.md` §7) will carry.
+
 **The clock is on the ribbon within 100 ms of power, locked or not.** A card's PLL and a card's
 counter want a clock, not a correct one; what the TCXO alone delivers is 1 ppm, and the quality
 byte carries the truth about the second until a source arrives.

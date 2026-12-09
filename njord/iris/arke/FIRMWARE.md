@@ -5,7 +5,8 @@
 > **Design-stage concept — nothing built.** The figures are verified against the parts' sheets and
 > the parts before a board is made.
 
-The firmware is Iris's (`../FIRMWARE.md`), the role Arke. What it does as Arke:
+The firmware is Iris's (`../FIRMWARE.md`), the role Arke; **the boot log** is kept as Iris keeps
+it, its open point with it (`../FIRMWARE.md` §1). What it does as Arke:
 
 ## 1 The wake, every ten minutes
 

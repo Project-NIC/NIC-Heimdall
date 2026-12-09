@@ -54,6 +54,11 @@ The order is fixed and every step has a state the card reports if it stops there
 | 7 | the second | **Bifrost:** TIM2 runs; the first PPS-K edge on CH1 is captured; the first label on I2C1 loads the second register. Until both have happened the card is `CLOCKED, UNLABELLED` and **cannot stamp**: frames from its ports are held in the circular buffer and the card says so. **Argus:** the card's own `SYNC` from its Bifrost loads `unix.0 · frame` like any unit's | a label older than a minute + 2 s marks the time `STALE`; the second still increments on PPS-K |
 | 8 | ports | nothing. The ports stay unfed until the Mayak says `FLOOR`, or — on a card whose flash cells hold a persisted port set — until the card has run its floor by itself (§4). A card with a dead master still brings its units up | — |
 
+**The boot log.** The unit keeps NIC-SDK's boot log (`BOOTLOG.md` there): a record of 64 B a start,
+the last 64 starts kept through power-off, the steps of this table its steps. **Open, until the
+station's units are settled:** where it lies in the flash and how it is read out, which the node's
+contract (`../core/PROTOCOL.md` §7) will carry.
+
 **A Bifrost's ports are fed one at a time, in port order, 200 ms apart.** Four island converters
 starting at once on the pack's wire is an inrush the wire and its fuses were not sized for;
 four starting in sequence is four times nothing.

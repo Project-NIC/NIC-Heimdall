@@ -39,6 +39,11 @@ registers in its one-byte map (§6).
 | 4 | probe | each face woken in turn and asked once with every map stored for it (§5) — 485 at the map's rate, the TTL UART at its, CAN at its, the I²C out for a part on the list; a face that answers is kept, the rest put back to sleep; no map stored for a face is a face never tried | nothing answers anywhere: `STATUS` *no unit*, the probe once a minute, the block zero but for `AGE` at 255 |
 | 5 | run | the poll of §5 starts; the first block is complete within 20 s of power | — |
 
+**The boot log.** The unit keeps NIC-SDK's boot log (`BOOTLOG.md` there): a record of 64 B a start,
+the last 64 starts kept through power-off, the steps of this table its steps. **Open, until the
+station's units are settled:** where it lies in the flash and how it is read out, which the node's
+contract (`../core/PROTOCOL.md` §7) will carry.
+
 ## 3. The states
 
 ```

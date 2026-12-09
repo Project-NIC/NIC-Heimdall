@@ -36,6 +36,11 @@ register and the soil temperature at the depth into the next. The driver and the
 | 5 | one cycle | a full read (§4); the `C_ref` read checked to lie within 20 % of nominal in magnitude | out: `STATUS` SENSOR_FAULT — the chain or `C_ref` is wrong |
 | 6 | the slave | USART1 at 19 200, the RTU gap on TIM6; the slave at `6«2 \| NUMBER` — 0x18 for NUMBER 0 — listening | — |
 
+**The boot log.** The unit keeps NIC-SDK's boot log (`BOOTLOG.md` there): a record of 64 B a start,
+the last 64 starts kept through power-off, the steps of this table its steps. **Open, until the
+station's units are settled:** where it lies in the flash and how it is read out, which the node's
+contract (`../core/PROTOCOL.md` §7) will carry.
+
 ## 3. The states
 
 `IDLE` — **Stop mode, so the board does not heat the plate it measures** (`HARDWARE.md`, *The bowl*): the front end off, the `THS4541` in power-down, the thermometer in

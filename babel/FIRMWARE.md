@@ -39,6 +39,11 @@ the `STATUS` bits. The engine knows nothing about sensors; a profile knows nothi
 | 6 | the arm | USART1 at the persisted rate, DMA RX into a 64 B buffer, the RTU gap on TIM6; the slaves listen | — |
 | 7 | the reads | each profile's first read; the values valid from then on | a failed read: SENSOR_FAULT on that slave, the value held |
 
+**The boot log.** The unit keeps NIC-SDK's boot log (`BOOTLOG.md` there): a record of 64 B a start,
+the last 64 starts kept through power-off, the steps of this table its steps. **Open, until the
+station's units are settled:** where it lies in the flash and how it is read out, which the node's
+contract (`../core/PROTOCOL.md` §7) will carry.
+
 ## 3. The states
 
 ```

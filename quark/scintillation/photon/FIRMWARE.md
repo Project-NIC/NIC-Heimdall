@@ -59,6 +59,11 @@ sieverts and no spectrum leaves unasked.
 | 11 | the ladder | 1 s of the dark stream read (§B6) before the first energy is believed; until then events ship with `status` 4 WARMUP | no ladder in 10 s (a third cumulant at zero: no dark counts, a dead SiPM or no bias): `HEALTH` DEGRADED *ladder* for that channel |
 | 12 | enrol | §B4 | — |
 
+**The boot log.** The unit keeps NIC-SDK's boot log (`BOOTLOG.md` there): a record of 64 B a start,
+the last 64 starts kept through power-off, the steps of this table its steps. **Open, until the
+station's units are settled:** where it lies in the flash and how it is read out, which the node's
+contract (`../../../core/PROTOCOL.md` §7) will carry.
+
 ## B3. The states
 
 The NOD state machine of every H7A3 unit (`../../../marconi/FIRMWARE.md` §3): `RC` → `ENROLLED` →

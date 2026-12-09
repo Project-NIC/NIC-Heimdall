@@ -50,6 +50,11 @@ provisioning session when the head asks.
 | 8 | the sweep | the house MODs' default addresses read (§6); a MOD found at a default is given the lowest free NUMBER of its type | two MODs of one type at the default collide and neither answers cleanly: `HEALTH` *collision on arm n*, `FAULT` up, the operator plugs them one at a time |
 | 9 | enrol | §4 | — |
 
+**The boot log.** The unit keeps NIC-SDK's boot log (`BOOTLOG.md` there): a record of 64 B a start,
+the last 64 starts kept through power-off, the steps of this table its steps. **Open, until the
+station's units are settled:** where it lies in the flash and how it is read out, which the node's
+contract (`../core/PROTOCOL.md` §7) will carry.
+
 **An arm is fed only once its roster is known.** A fresh node with no roster feeds nothing: the
 head writes the roster over `SET` (§8), the node persists it, and the arms come up. That is the
 one place a unit in this station waits for the head to say what hangs on it, and it is because a

@@ -43,6 +43,11 @@ spectrum (`BUS.md`).
 | 8 | the rung | the segment's rung on `ETR` (PA15) counted against the core for 10 ms: 2¹⁹ ± 3 %, the mini tier's one rung, and **the ratio sets `HSITRIM` coarsely**, landing the HSI inside `FRACN`'s pull range, stepped again whenever `FRACN` nears the edge of its window; the `FRACN` loop then takes over and runs for the board's life (§A5) | no edges: the core holds at its last code, silent, waiting |
 | 9 | enrol | §A4 | — |
 
+**The boot log.** The unit keeps NIC-SDK's boot log (`BOOTLOG.md` there): a record of 64 B a start,
+the last 64 starts kept through power-off, the steps of this table its steps. **Open, until the
+station's units are settled:** where it lies in the flash and how it is read out, which the node's
+contract (`../../core/PROTOCOL.md` §7) will carry.
+
 ## A3. The states
 
 ```
