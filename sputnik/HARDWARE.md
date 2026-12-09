@@ -45,16 +45,17 @@ assigned or listed free — nothing is left to guess.*
 | clock in | **HSE bypass** | PH0 | the data body's `CLK`, 2²² | PH1 unconnected |
 | debug | **SWD** | PA13 · PA14 | | no JTAG, no trace |
 
-Six of the seven UARTs, none of them the LPUART. **Two sockets, both the data body**: on the
-NodBus socket this board listens on channel B — the card's clock comes in — and `B_DIR` is tied to
-ground; on the RX/TX + PPS socket this board drives channel
-B — the PPS goes out to Kronos — and `B_DIR` is tied to 3,3 V. No processor pin reads the strap — the socket is the
-configuration. The NodBus socket has a power body beside it; the second socket has none, because
-the feed travels with the NodBus run.
+Six of the seven UARTs, none of them the LPUART. **Two sockets, both the data body**: on the NodBus
+socket this board listens on channel B — the card's clock comes in — and `B_DIR` is tied to ground;
+on the RX/TX + PPS socket this board drives channel B — the PPS goes out to Kronos — and `B_DIR` is
+tied to 3,3 V. No processor pin reads the strap — the socket is the configuration. The NodBus socket
+has a power body beside it; the second socket has none, because the feed travels with the NodBus
+run.
 
 ### The sockets, pin by pin
 
-**Connectors: `NB IN` · `PWR IN` · `TIME OUT` · `12V` · `ANT`** (`../galvani/README.md`, *Connector names*).
+**Connectors: `NB IN` · `PWR IN` · `TIME OUT` · `12V` · `ANT`** (`../galvani/README.md`, *Connector
+names*).
 
 **Both sockets are a unit end**: everything on the plugged Galvani board runs whenever Sputnik
 does, held by resistors, and no processor pin switches it. In the enclosure each takes a crossed
@@ -213,7 +214,8 @@ and Kronos the source end:
 | 99 | VSS | | | | |
 | 100 | VDD | 3,3 V | | | |
 
-**29 GPIO used, 50 free, `PH1` unconnected** (PA4–PA12 · PB0–PB2 · PB4 · PB5 · PB10 · PB14 · PB15 · PC3–PC5 · PC9–PC15 · PD0–PD3 · PD5–PD8 · PD11–PD13 · PD15 · PE0 · PE3 · PE6 · PE8–PE15).
+**29 GPIO used, 50 free, `PH1` unconnected** (PA4–PA12 · PB0–PB2 · PB4 · PB5 · PB10 · PB14 · PB15 ·
+PC3–PC5 · PC9–PC15 · PD0–PD3 · PD5–PD8 · PD11–PD13 · PD15 · PE0 · PE3 · PE6 · PE8–PE15).
 
 ### Timers
 
@@ -241,14 +243,14 @@ same tick and a conversion to the 2²³ timebase is a shift of four bits.
 
 ### Analogue and reference
 
-**Every filter inductor on this board is a π filter: 10 µF 1206 + 100 nF 0603 before it on the rail and
-the same pair at the pins behind it** — the house rule (`../core/POWER.md`, *The filter parts*).
+**Every filter inductor on this board is a π filter: 10 µF 1206 + 100 nF 0603 before it on the rail
+and the same pair at the pins behind it** — the house rule (`../core/POWER.md`, *The filter parts*).
 
-`VDDA` and `VREF+` off the 3,3 V through the shielded 2,2 µH `WPN252012H2R2MT` each, 10 µF + 100 nF at the pins; `VREF−`
-and `VSSA` to the ground plane at one point. The three `ID` inputs are read single-ended against
-`VREF+`, and the 10 kΩ 1 % pull-up of each `ID` resistor hangs on `VREF+`, so the reading is a
-ratio and the rail's tolerance drops out. The arrived 12 V and the input current are the power
-body's `INA237`, over I2C1 — no divider on this board.
+`VDDA` and `VREF+` off the 3,3 V through the shielded 2,2 µH `WPN252012H2R2MT` each, 10 µF + 100 nF
+at the pins; `VREF−` and `VSSA` to the ground plane at one point. The three `ID` inputs are read
+single-ended against `VREF+`, and the 10 kΩ 1 % pull-up of each `ID` resistor hangs on `VREF+`, so
+the reading is a ratio and the rail's tolerance drops out. The arrived 12 V and the input current
+are the power body's `INA237`, over I2C1 — no divider on this board.
 
 ---
 
@@ -256,44 +258,46 @@ body's `INA237`, over I2C1 — no divider on this board.
 
 **The node's primary sensor — one UM980 feeds all of the node's GNSS addresses.**
 
-> **The plain UM980 is sufficient; do NOT pay for the UM980C.** Both the **UM980** and the **UM980C**
-> carry the full multi-band signal set **and** the two augmentation services this project logs —
-> **Galileo E6-HAS · BeiDou B2b-PPP**. The UM980C's *only* extra is **QZSS L6D CLAS** (a cm-positioning
-> service, **Japan only**) and **L-band PPP-AR** (a **paid subscription** positioning service). **NIC
-> uses neither** — it does atmospheric sensing (raw observables plus the decoded augmentation pages),
-> not high-precision positioning (the station position is surveyed once, static). So the **plain UM980
-> does 100 % of what this node needs, cheaper**; the C buys only unused, regional/paid positioning
-> features.
+> **The plain UM980 is sufficient; do NOT pay for the UM980C.** Both the **UM980** and the
+> **UM980C** carry the full multi-band signal set **and** the two augmentation services this project
+> logs — **Galileo E6-HAS · BeiDou B2b-PPP**. The UM980C's *only* extra is **QZSS L6D CLAS** (a
+> cm-positioning service, **Japan only**) and **L-band PPP-AR** (a **paid subscription** positioning
+> service). **NIC uses neither** — it does atmospheric sensing (raw observables plus the decoded
+> augmentation pages), not high-precision positioning (the station position is surveyed once,
+> static). So the **plain UM980 does 100 % of what this node needs, cheaper**; the C buys only
+> unused, regional/paid positioning features.
 
 > **Required part — not a free-swap (but any UM980-class SKU qualifies).** Unlike the passive / COTS
 > parts elsewhere, the receiver is a **hard dependency**: the firmware glue parses its **specific
-> message set** (`OBSVMCMP` observations, `SATSINFO`, the ionosphere logs, the HAS and B2b pages — `FIRMWARE.md` §6). A *different vendor's* receiver means rewriting
-> the parser (the format is the contract, the chip is swappable with new glue). Within Unicore,
-> **UM980 or UM980C both work**; draw the board around the **UM980**.
+> message set** (`OBSVMCMP` observations, `SATSINFO`, the ionosphere logs, the HAS and B2b pages —
+> `FIRMWARE.md` §6). A *different vendor's* receiver means rewriting the parser (the format is the
+> contract, the chip is swappable with new glue). Within Unicore, **UM980 or UM980C both work**;
+> draw the board around the **UM980**.
 
-**What it tracks, from the sheet (Unicore's user manual, R1.9):** GPS L1 C/A · L1C · L2P(Y) · L2C · L5;
-BDS B1I · B2I · B3I · B1C · B2a · B2b; GLONASS G1 · G2 · G3; Galileo E1 · E5a · E5b · E6; QZSS L1C/A ·
-L1C · L2C · L5 · L6; NavIC L5 — 1408 channels, and three augmentation services named on its front
-page, **B2b-PPP · E6-HAS · QZSS L6E MADOCA**. **The three-frequency backbone per constellation is
-`BUS.md`'s Tier B**; the raw observables — pseudorange, carrier phase, SNR — are the irreplaceable TEC
-measurement, archived; the chip's own corrections are live-only. **What the receiver tracks is a
-signal group set by command, and the groups are fixed menus**: group 2 is the one that carries the
-whole backbone — and E6 and B2b with it — while the groups that decode **MADOCA** drop GPS L1C,
-GLONASS G3, BeiDou B1C and NavIC; so the node runs group 2 and logs HAS and B2b, and MADOCA is not
-logged (`FIRMWARE.md` §6, `WHY.md`). **NavIC is tracked on L5 alone**, so its S-band slot in `BUS.md`
-stays empty. **SBAS L1C/A is in the group and serves the receiver's own fix; no log carries the SBAS
-ionospheric grid**, so it is not a Tier C source.
+**What it tracks, from the sheet (Unicore's user manual, R1.9):** GPS L1 C/A · L1C · L2P(Y) · L2C ·
+L5; BDS B1I · B2I · B3I · B1C · B2a · B2b; GLONASS G1 · G2 · G3; Galileo E1 · E5a · E5b · E6; QZSS
+L1C/A · L1C · L2C · L5 · L6; NavIC L5 — 1408 channels, and three augmentation services named on its
+front page, **B2b-PPP · E6-HAS · QZSS L6E MADOCA**. **The three-frequency backbone per constellation
+is `BUS.md`'s Tier B**; the raw observables — pseudorange, carrier phase, SNR — are the
+irreplaceable TEC measurement, archived; the chip's own corrections are live-only. **What the
+receiver tracks is a signal group set by command, and the groups are fixed menus**: group 2 is the
+one that carries the whole backbone — and E6 and B2b with it — while the groups that decode
+**MADOCA** drop GPS L1C, GLONASS G3, BeiDou B1C and NavIC; so the node runs group 2 and logs HAS and
+B2b, and MADOCA is not logged (`FIRMWARE.md` §6, `WHY.md`). **NavIC is tracked on L5 alone**, so its
+S-band slot in `BUS.md` stays empty. **SBAS L1C/A is in the group and serves the receiver's own fix;
+no log carries the SBAS ionospheric grid**, so it is not a Tier C source.
 
-**The module.** A **54-pin LGA, 22 × 17 × 2,6 mm, soldered to the board** — no carrier, no socket — on
-the manual's footprint, its 48 inner pads on a large ground for the heat. **`VCC` 3,0–3,6 V with the
-ripple inside that window and ≤ 50 mV of it; 145 mA typical, 180 mA at most, 480 mW**, with an inrush
-into its own capacitors at power-on. LVTTL at `VCC` — a high input ≥ 0,7 `VCC`, outputs within 0,45 V
-of the rails at 2 mA — so the H523's 3,3 V logic meets it with no translator. Power-on by the sheet:
-`VCC` from under 0,4 V, monotonic, no plateau, undershoot under 5 %, and **at least 500 ms below
-0,4 V between a power-off and the next power-on** — the buck's soft start is monotonic, and the one
-thing that power-cycles this board is the fuse field, never the firmware. `RESET_N` is active low for
-5 ms at least. Time pulse accuracy **20 ns RMS**; cold start under 12 s, and no hot start, because the
-backup pin is tied to the rail. I²C, SPI and CAN are reserved and not supported by the module's firmware.
+**The module.** A **54-pin LGA, 22 × 17 × 2,6 mm, soldered to the board** — no carrier, no socket —
+on the manual's footprint, its 48 inner pads on a large ground for the heat. **`VCC` 3,0–3,6 V with
+the ripple inside that window and ≤ 50 mV of it; 145 mA typical, 180 mA at most, 480 mW**, with an
+inrush into its own capacitors at power-on. LVTTL at `VCC` — a high input ≥ 0,65 `VCC` (R1.1),
+outputs within 0,45 V of the rails at 2 mA — so the H523's 3,3 V logic meets it with no translator.
+Power-on by the sheet: `VCC` from under 0,4 V, monotonic, no plateau, undershoot under 5 %, and **at
+least 500 ms below 0,4 V between a power-off and the next power-on** — the buck's soft start is
+monotonic, and the one thing that power-cycles this board is the fuse field, never the firmware.
+`RESET_N` is active low for 5 ms at least. Time pulse accuracy **20 ns RMS**; cold start under 30 s
+(R1.1), and no hot start, because the backup pin is tied to the rail. I²C, SPI and CAN are reserved
+and not supported by the module's firmware.
 
 | pin | | on this board |
 |---|---|---|
@@ -311,28 +315,29 @@ backup pin is tied to the rail. I²C, SPI and CAN are reserved and not supported
 | 8–11 SPI · 44 · 45 I²C | reserved | not connected |
 | 13 · 22 · 23 `RSV` and every `NC` | | open, as the sheet requires |
 
-**The antenna feed — the sheet's figure 3-2, on the board's own bias rail.** The antenna's LNA takes its
-supply over the coax from **`ANT_BIAS`, a branch of the 3,3 V behind its own shielded 2,2 µH
-`WPN252012H2R2MT` with the house π pair and a 100 mA polyfuse** — its own rail, so that what the coax
-brings in lands on this branch and not on the module's `VCC`. From there: **`L_FEED` 68 nH 0603 RF
-inductor** onto the antenna node; **100 nF ∥ 100 pF** at the bias side of the inductor; **`C_BLK` 100 pF**
-from the antenna node into `ANT_IN`; on the antenna node an ESD part rated for the GHz line, **`TPD1E05U06`**
-(0,5 pF); on the bias a TVS of the rail's class, **`SMF5.0A`**. The kiloampere part of the coax's
-protection is the two DC-pass gas arrestors of the cabling section, not these.
+**The antenna feed — the sheet's figure 3-2, on the board's own bias rail.** The antenna's LNA takes
+its supply over the coax from **`ANT_BIAS`, a branch of the 3,3 V behind its own shielded 2,2 µH
+`WPN252012H2R2MT` with the house π pair and a 100 mA polyfuse** — its own rail, so that what the
+coax brings in lands on this branch and not on the module's `VCC`. From there: **`L_FEED` 68 nH
+0603 RF inductor** onto the antenna node; **100 nF ∥ 100 pF** at the bias side of the inductor;
+**`C_BLK` 100 pF** from the antenna node into `ANT_IN`; on the antenna node an ESD part rated for
+the GHz line, **`TPD1E05U06`** (0,5 pF); on the bias a TVS of the rail's class, **`SMF5.0A`**. The
+kiloampere part of the coax's protection is the two DC-pass gas arrestors of the cabling section,
+not these.
 
-- **UART** to the STM32H523 (one enclosure — no RS-485 to the receiver): COM1 the node's own
-  GNSS processing, **COM2 the lean time stream, relayed by the H523 onto the clock run** —
-  so the H523 owns that run's `RXD`/`TXD` and can turn Kronos's ranging edge round on them —
-  COM3 the configuration at boot and its answers; the satellites' azimuths come on COM1 in `SATSINFO`.
+- **UART** to the STM32H523 (one enclosure — no RS-485 to the receiver): COM1 the node's own GNSS
+  processing, **COM2 the lean time stream, relayed by the H523 onto the clock run** — so the
+  H523 owns that run's `RXD`/`TXD` and can turn Kronos's ranging edge round on them — COM3 the
+  configuration at boot and its answers; the satellites' azimuths come on COM1 in `SATSINFO`.
 - **PPS output** — on a Sputnik station this receiver IS the station's GPS: **the PPS goes to
   Kronos's socket directly**, off the same net that this board captures, through 33 Ω and never
-  through the processor; the lean `RMC`/`GGA` stream goes with it on channel A, relayed by the H523
-  so that the H523 owns the run's `RXD`/`TXD`. COM1 keeps serving the node's own GNSS processing —
-  no contention.
-  The wiring and the per-station-type rule are `../core/blocks/gps-pps.md`'s; Kronos
-  disciplines and distributes, this is only its source. Both wires cross into the head
-  enclosure on the run's **Galvani communication board**, channel A both ways and the PPS on
-  channel B, reversed by Kronos's socket (`../core/blocks/gps-pps.md`, *The receiver lives in the enclosure*).
+  through the processor; the lean `RMC`/`GGA` stream goes with it on channel A, relayed by the
+  H523 so that the H523 owns the run's `RXD`/`TXD`. COM1 keeps serving the node's own GNSS
+  processing — no contention. The wiring and the per-station-type rule are
+  `../core/blocks/gps-pps.md`'s; Kronos disciplines and distributes, this is only its source. Both
+  wires cross into the head enclosure on the run's **Galvani communication board**, channel A both
+  ways and the PPS on channel B, reversed by Kronos's socket (`../core/blocks/gps-pps.md`, *The
+  receiver lives in the enclosure*).
 
 ---
 
@@ -361,9 +366,9 @@ TEC). Key parameters:
 ## Cabling & connectors — recommendation
 
 - **NIC bus:** UTP Cat 6 (outdoor, UV-stable) through its gland into the communication board's
-  terminal, plus the feed's own 2-core cable on its own gland into the power board's terminals. **What each pair
-  carries is the plugged Galvani board's**, not this board's: Sputnik ends at the Galvani connector and
-  sees logic only (`../galvani/README.md`).
+  terminal, plus the feed's own 2-core cable on its own gland into the power board's terminals.
+  **What each pair carries is the plugged Galvani board's**, not this board's: Sputnik ends at the
+  Galvani connector and sees logic only (`../galvani/README.md`).
 - **Antenna coax:** 50 Ω low-loss — **RG-58** for short runs (< 5 m), **LMR-195/240**
   to ~15 m, **LMR-400** beyond; **SMA or TNC** connectors. Loss before the LNA
   directly costs C/N₀, so keep it short or step up the cable grade.
@@ -371,14 +376,15 @@ TEC). Key parameters:
   the bias-tee — both of them): one at the antenna, one at the enclosure entry bonded to the
   entry earth. The rule and its reasoning are block-level (`../core/blocks/gps-pps.md`); this is
   the part class.
-- **Power:** 12 V on two `DGPS2.5R-5.0` terminals — the battery wire in the box, the unit power board's 12 V remote — and the 3,3 V made on board (*Power*, below).
+- **Power:** 12 V on two `DGPS2.5R-5.0` terminals — the battery wire in the box, the unit power
+  board's 12 V remote — and the 3,3 V made on board (*Power*, below).
 
 ---
 
 ## Two buses in the base, and what standing outside costs
 
-**Sputnik carries two buses, not one.** The first is its **NodBus** link — frames on channel A,
-the wire clock on channel B from its card, like any node. The second is what it owes the clock board:
+**Sputnik carries two buses, not one.** The first is its **NodBus** link — frames on channel A, the
+wire clock on channel B from its card, like any node. The second is what it owes the clock board:
 **the lean `RMC`/`GGA` stream plus the PPS**, because on a Sputnik station this receiver *is* the
 station's GPS (*GNSS Receiver*, above). Inside the head enclosure that second bus is a cable and
 there is nothing to decide.
@@ -412,15 +418,15 @@ at the far end and nothing else — both module sections populated (four fibres)
 | **remote**, the mast included | a unit power board, and the communication board for the medium — copper or glass (`../galvani/`) |
 
 **The PPS run's delay is subtracted, and that is not optional** — at ~5 ns/m a kilometre is 5 µs
-against a ±1 µs contract. **Kronos ranges the run on its channel A**, the house turnaround on
-this board: the clock run's `RXD` on CH1 or CH2 and its `TXD` on a compare channel of **one
-timer** — two such pairs exist for this board's two runs, USART1 on PB6/PB7 (`TIM4`) for the
-NodBus link and USART6 on PC6/PC7 (`TIM3`) for the clock run, the UM980's COMs on the plain
-USARTs (`../bifrost/HARDWARE.md`, the pair table) — one-pulse mode, the return after a programmed count of ticks, no CPU in the path
-(`../bifrost/HARDWARE.md`, *Ranging*); the PPS on channel B of the same cable rides the
-measured route. The run's surveyed length, or the **ranged NodBus spur pulled alongside it**, is
-the fallback (`../core/blocks/gps-pps.md`). **On a station whose GPS Sputnik is not, the second run does not
-exist** and only the NodBus link leaves the box.
+against a ±1 µs contract. **Kronos ranges the run on its channel A**, the house turnaround on this
+board: the clock run's `RXD` on CH1 or CH2 and its `TXD` on a compare channel of **one timer** — two
+such pairs exist for this board's two runs, USART1 on PB6/PB7 (`TIM4`) for the NodBus link and
+USART6 on PC6/PC7 (`TIM3`) for the clock run, the UM980's COMs on the plain USARTs
+(`../bifrost/HARDWARE.md`, the pair table) — one-pulse mode, the return after a programmed count of
+ticks, no CPU in the path (`../bifrost/HARDWARE.md`, *Ranging*); the PPS on channel B of the same
+cable rides the measured route. The run's surveyed length, or the **ranged NodBus spur pulled
+alongside it**, is the fallback (`../core/blocks/gps-pps.md`). **On a station whose GPS Sputnik is
+not, the second run does not exist** and only the NodBus link leaves the box.
 
 **What pulls the node out is the sky, not the cable.** A wooded or steep site puts the station
 where it can be reached and the horizon on a ridge above it, and the antenna coax will not make
@@ -444,11 +450,11 @@ there. The buck's `MODE` strap is auto — nothing on this board listens in a ba
 **The GNSS module takes the same rail.** It draws 145 mA typical and 180 mA at most, with an inrush
 into its own capacitors at power-on, and the `LMR43610` is a 1 A part — enough for the H523, the
 module, the antenna's bias and the sockets. The module asks ≤ 50 mV of ripple on its 3,0–3,6 V; the
-buck's own ripple into its 10 µF bank and the three 10 µF at the module's pins is millivolts. A linear stage in front
-of it would pay ~0,35 W for noise performance the module is not known to need. **The bench
-criterion**: the UM980's C/N₀ on the board's 3,3 V against a linear-fed 3,3 V, the same antenna and
-sky — equal within the receiver's own reading spread; a second `LMR43610` at 4,0 V into an LDO is the
-fallback if it is not.
+buck's own ripple into its 10 µF bank and the three 10 µF at the module's pins is millivolts. A
+linear stage in front of it would pay ~0,35 W for noise performance the module is not known to need.
+**The bench criterion**: the UM980's C/N₀ on the board's 3,3 V against a linear-fed 3,3 V, the same
+antenna and sky — equal within the receiver's own reading spread; a second `LMR43610` at 4,0 V into
+an LDO is the fallback if it is not.
 
 ---
 

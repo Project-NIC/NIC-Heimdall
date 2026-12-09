@@ -5,10 +5,10 @@
 > **Design-stage concept — nothing built.** The figures are verified against the parts' sheets and
 > the parts before a board is made.
 
-The **Gadolin readout board**, block by block with its values: the ~400 V GM supply, the
-**13× per-tube front-end**, and the **13 tube lines out to Quark-Tubes' EXTI** — no MCU on this board
-(`README.md`). The **detector stack** itself (moderator / reflector / Gd-or-Rh
-converter geometry) is in [`CONSTRUCTION.md`](CONSTRUCTION.md); the shared neutron physics is in
+The **Gadolin readout board**, block by block with its values: the ~400 V GM supply, the **13×
+per-tube front-end**, and the **13 tube lines out to Quark-Tubes' EXTI** — no MCU on this board
+(`README.md`). The **detector stack** itself (moderator / reflector / Gd-or-Rh converter geometry)
+is in [`CONSTRUCTION.md`](CONSTRUCTION.md); the shared neutron physics is in
 [`../../NEUTRONS.md`](../../NEUTRONS.md).
 
 ## 1. Board block diagram
@@ -36,10 +36,10 @@ converter geometry) is in [`CONSTRUCTION.md`](CONSTRUCTION.md); the shared neutr
 
 SI-22G runs on its GM plateau at **~400 V** — the same tube and the same plateau as Photon's three,
 so **the ring takes the one 400 V module on `Quark-Tubes`** over a bus, and this board carries no
-converter, no rectifier, no filter bank and no feedback divider (`../HARDWARE.md`, *The one
-400 V source*). The load is nothing — thirteen tubes at their 1 000 CPS ceiling are 0,65 µA — and
-the sag is the module's ~20 µF reservoir's: the ring's one-particle salvo of thirteen pulses,
-0,65 nC, moves the bus under 0,1 mV.
+converter, no rectifier, no filter bank and no feedback divider (`../HARDWARE.md`, *The one 400 V
+source*). The load is nothing — thirteen tubes at their ~5 000 CPS ceiling are 3,3 µA — and the sag
+is the module's ~20 µF reservoir's: the ring's one-particle salvo of thirteen pulses, 0,65 nC, moves
+the bus under 0,1 mV.
 
 | Part | Sets | Value | Note |
 |---|---|---|---|
@@ -94,8 +94,9 @@ board carries no LDO and no logic rail.
 
 ## 5. Output — 13 wires, and the length is the constraint
 
-The 13 lines run **across the assembly** to Quark-Tubes, not down a cable to a node: Quark-Tubes and this
-board are one build (`../README.md`). Keep them short and away from the HV bus; `Rs` at this end is what limits the clamp current at the far one (§3).
+The 13 lines run **across the assembly** to Quark-Tubes, not down a cable to a node: Quark-Tubes and
+this board are one build (`../README.md`). Keep them short and away from the HV bus; `Rs` at this
+end is what limits the clamp current at the far one (§3).
 
 ---
 
@@ -112,10 +113,11 @@ and its return away from the 13 pulse traces.
 
 ## 7. No thermometer
 
-**None — by the station-wide temperature policy** (`../../../NAMING.md`, *Temperature-sensor policy*): Geiger-plateau counting is
-temperature-stable and the threshold-vs-background is drift-tolerant; classic dosimeters omit it,
-correctly. The ring's channel on `Quark-Tubes` reads that board's own NTC — the block's ambient
-(`../HARDWARE.md`, *The thermometers sit on the head boards*).
+**None — by the station-wide temperature policy** (`../../../NAMING.md`, *Temperature-sensor
+policy*): Geiger-plateau counting is temperature-stable and the threshold-vs-background is
+drift-tolerant; classic dosimeters omit it, correctly. The ring's channel on `Quark-Tubes` reads
+that board's own NTC — the block's ambient (`../HARDWARE.md`, *The thermometers sit on the head
+boards*).
 
 ---
 

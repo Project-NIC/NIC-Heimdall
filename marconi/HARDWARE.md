@@ -50,8 +50,8 @@ build, its orientation and its mount are `CONSTRUCTION.md`.
 
 ### Nothing goes in series with the loop
 
-**The loop is bare: no series resistor beyond the clamp's two 2 Ω (§2), no series capacitor.** Both were worked out and both are
-rejected, for one reason that outranks their own numbers.
+**The loop is bare: no series resistor beyond the clamp's two 2 Ω (§2), no series capacitor.** Both
+were worked out and both are rejected, for one reason that outranks their own numbers.
 
 **A virtual short makes the response antenna-independent in *shape*.** `I = N·A·B/L` is flat, in
 phase with `B`, from the winding-resistance corner up to where the amplifier stops holding zero.
@@ -81,20 +81,22 @@ because the surge is **induced in the loop itself**, and a transformer would pas
 through. The isolation this board needs is one step further out and already exists: **everything
 leaving the enclosure crosses a Galvani board** (`../galvani/README.md`).
 
-**What arrives, in numbers** — a 30 kA stroke, differential EMF over a 1 µs front:
+**What arrives, in numbers** — a 30 kA stroke, `B` = µ0·I/2πd, the field of a long straight
+current, which a channel kilometres long is at these distances; the differential EMF on the 1 m
+loop over a 1 µs front, and the peak it drives through the 4 Ω and the clamp:
 
-| distance | `B` | EMF | loop short-circuit current |
+| distance | `B` | EMF | peak current |
 |---|---|---|---|
-| 100 m | 26,7 µT | **21 V** | 7,1 A |
-| 30 m | 88,9 µT | 70 V | — |
-| 10 m | 267 µT | 210 V | — |
+| 100 m | 60 µT | **47 V** | 8,5 A |
+| 30 m | 200 µT | 157 V | ~29 A |
+| 10 m | 600 µT | 471 V | ~88 A |
 
-**Tens to hundreds of volts differential, and amps into a virtual short.** The kilovolts are
-**common mode on the whole island**, which floats and is therefore not stressed.
+**Tens to hundreds of volts differential, and amps to tens of amps into a virtual short.** The
+kilovolts are **common mode on the whole island**, which floats and is therefore not stressed.
 
-**A transimpedance input makes the clamp free.** Its inputs sit at zero volts differential in
-normal operation — that is what a virtual short is — so they can be clamped at **±0,9 V**, a diode's drop, without
-touching the signal. A voltage-mode front end has no such margin.
+**A transimpedance input makes the clamp free.** Its inputs sit at zero volts differential in normal
+operation — that is what a virtual short is — so they can be clamped at **±0,9 V**, a diode's drop,
+without touching the signal. A voltage-mode front end has no such margin.
 
 ```
 loop ──[ 2 Ω ]──┬── IN−
@@ -102,27 +104,28 @@ loop ──[ 2 Ω ]──┬── IN−
 loop ──[ 2 Ω ]──┴── IN+
 ```
 
-**The clamp is one `BAV199`, Tesla's part** — pins 1 and 2 tied make one node and pin 3 the
-other, so the series pair inside becomes an anti-parallel pair across the amplifier's inputs. The
-sheet is what picks it: **`I_FSM` 4,5 A at 1 µs**, leakage 5 nA at 25 °C and 80 nA at 150 °C
-(its shot noise is fA/√Hz against the `LMH5401`'s 3,5 pA), 2 pF, 0,9 V at 1 mA. **The pulse is
-the loop's own**: 21 V of EMF over 2,9 µH rises at (21 − 1,5) / 2,9 = 6,7 A/µs, so the peak at
-the end of the 1 µs front is 5–7 A and it decays in L/R ≈ 0,6 µs — a microsecond-class pulse
-of tens of µJ, which is the rating the part carries. With the clamp at 1,2 V about `VOCM` 1,65 V
-the pins sit at 1,05 / 2,25 V, inside the `LMH5401`'s (VS−) − 0,7 … (VS+) + 0,7 V, and the
-current runs through the diodes, not the 10 mA the pins allow. **A `BAS416` is the same diode in
+**The clamp is one `BAV199`, Tesla's part** — pins 1 and 2 tied make one node and pin 3 the other,
+so the series pair inside becomes an anti-parallel pair across the amplifier's inputs. The sheet is
+what picks it: **`I_FSM` 4,5 A at 1 µs**, leakage 5 nA at 25 °C and 80 nA at 150 °C (its shot noise
+is fA/√Hz against the `LMH5401`'s 3,5 pA), 2 pF, 0,9 V at 1 mA. **The pulse is the loop's own**: the
+EMF drives 2,9 µH through the 4 Ω and the clamp, L/R = 0,73 µs, so the current climbs through the
+1 µs front and decays at the same rate after it — at 100 m 8,5 A at the peak and 57 A²µs, against
+the 20 A²µs of the part's 4,5 A for 1 µs. **One `BAV199` holds a 30 kA stroke from ~190 m out, where
+the peak falls to its 4,5 A; nearer, the pulse is past its rating.** With the clamp at 1,2 V about
+`VOCM` 1,65 V the pins sit at 1,05 / 2,25 V, inside the `LMH5401`'s (VS−) − 0,7 … (VS+) + 0,7 V, and
+the current runs through the diodes, not the 10 mA the pins allow. **A `BAS416` is the same diode in
 two packages, and the `PESD5V0X1BL` class is an ESD part at 1,3 A (8/20 µs) — weaker than the
 `BAV199` in this pulse, and 9 kV ESD is nothing a closed ring in PPR meets.** One part, one tier.
 
-**The 2 Ω do not limit the current** — the clamp does. Their job is to decouple the clamp's
-capacitance from the summing node and give the amplifier's own input structure something to work
-into; **pulse-rated 0805 thick film**, since 7 A across 2 Ω is 100 W for a microsecond. Both sit in series with the loop — 4 Ω, a corner at 220 kHz under the band — and cost
-**0,77 dB at 0,5 MHz** and 0,05 dB at 2 MHz, inside the one calibrated curve.
+**The 2 Ω halve the current** — 8,5 A at 100 m against the 16 A the loop would put through the clamp
+alone — and decouple the clamp's capacitance from the summing node, giving the amplifier's own input
+structure something to work into; **pulse-rated 0805 thick film**, since 8,5 A across 2 Ω is 145 W
+for a microsecond. Both sit in series with the loop — 4 Ω, a corner at 220 kHz under the band — and
+cost **0,77 dB at 0,5 MHz** and 0,05 dB at 2 MHz, inside the one calibrated curve.
 
-**An air loop does not self-limit.** A ferrite rod **saturates** and acts
-as a soft limiter that partly protects the front end by itself (`../tesla/WHY.md`, *Records and protocol*). An air loop
-has no core and does not self-limit, so **this clamp is more necessary here than on Tesla, not
-less.**
+**An air loop does not self-limit.** A ferrite rod **saturates** and acts as a soft limiter that
+partly protects the front end by itself (`../tesla/WHY.md`, *Records and protocol*). An air loop has
+no core and does not self-limit, so **this clamp is more necessary here than on Tesla, not less.**
 
 ## 3. Direct sampling
 
@@ -209,14 +212,17 @@ only the imbalance residue and the converter's own switching kick-back. The 200 
 stiff — the unbuffered switched-capacitor input draws a real average current through the bias
 path, and a high-value bias (kΩ-class) would let that current drag the pins off `VCM`.
 
-**The overdrive case — checked against the absolute maximums.** The pin window is
-**−0,3 V to AVDD + 0,2 V = 2,0 V**. In range, the pins swing 0,4–1,4 V; but S2 on 3,3 V can
-swing ~±1,45 V a leg at full clip, which through the coupling lands the pin at −0,55…+2,35 V —
-**~0,3 V past the window at both ends**. What limits it is the 27 Ω series arm: ~11 mA class
-into the converter's internal clamps, transient, and only when the range is already exhausted.
-**A `BAV199` pair per pin to AVDD/AGND is fitted** — its ~1,5 pF vanishes against the 150 pF
-reservoir, the part is already on Tesla's BOM, and a few cents is the price of never running the
-converter past its absolute maximum.
+**The overdrive case — checked against the absolute maximums.** The pin window is **−0,3 V to AVDD +
+0,2 V = 2,0 V**. In range, the pins swing 0,4–1,4 V; but S2 on 3,3 V can swing ~±1,45 V a leg at
+full clip, which through the coupling lands the pin at −0,55…+2,35 V — **0,25–0,35 V past the
+window**, and only when the range is already exhausted. **No diode to the rails holds that:** a
+silicon junction, the converter's own or an added one, conducts from ~0,6 V, and a Schottky's ~0,3 V
+at a milliamp is the excursion itself. So at a full clip a pin stands up to 0,35 V past its absolute
+maximum, 0,55 V from the rail, where the converter's own diodes barely conduct and the 27 Ω would
+cap anything at ~20 mA; the burst is already marked clipped (`FIRMWARE.md` §6). **A `BAV199` pair
+per pin to AVDD/AGND is fitted** for what goes further: a pin driven past ~0,6 V, which a clip does
+not do, shares its current between the pair and the converter's own diodes. Its ~1,5 pF vanishes
+against the 150 pF reservoir, and the part is already on Tesla's BOM.
 
 **The `Rs` + shunt network stays as drawn, and the datasheet sanctions it.** Its own figure uses
 12 pF a leg, and it says in as many words that *"the RC component values should be chosen based on
@@ -273,9 +279,10 @@ falls below 2, the transimpedance stops following `Rf` and starts following `GBW
 
 **And a voltage-mode stage does not escape it.** Removing the coil from the feedback replaces `β`
 with `1/G`, but `A(f)` stays: **`THS4551` has an open-loop gain of 8,4 at 16 MHz** against **264**
-at Tesla's 512 kHz band top — both read off the same 135 MHz GBW. The band is **31× higher, so
-there is 31× less gain to spend**, whatever is built around it. Voltage mode would also add a **+30,1 dB tilt** across the band, because the loop's
-EMF rises with ω — a transimpedance stage is flat and needs no equaliser.
+at Tesla's 512 kHz band top — both read off the same 135 MHz GBW. The band is **31× higher, so there
+is 31× less gain to spend**, whatever is built around it. Voltage mode would also add a **+30,1 dB
+tilt** across the band, because the loop's EMF rises with ω — a transimpedance stage is flat and
+needs no equaliser.
 
 ### Intermodulation in S1 — the fix is `Rf1` and the exchange rate is 17 dB for 1
 
@@ -335,8 +342,8 @@ which corrects another 5.
 **One value, one channel.** `Rf1` is fixed at build and there is nothing to match it against.
 
 **And the second half is firmware:** the sweep rejects candidates on `2f`, `3f`, `2f₁−f₂` and
-`2f₂−f₁` of the strong list whose level follows their parents' (`BAND.md`). What gets past the resistor is caught in software and never
-becomes a beacon.
+`2f₂−f₁` of the strong list whose level follows their parents' (`BAND.md`). What gets past the
+resistor is caught in software and never becomes a beacon.
 
 ### The differential convention — read this before picking a resistor
 
@@ -348,13 +355,13 @@ loop bridged across the inputs, so for a signal current `I_s`:
 V(OUT+) = V_cm + I_s·R      V(OUT−) = V_cm − I_s·R      V_diff = 2·I_s·R
 ```
 
-The transimpedance is `2R`. Everything here — `Z_t`, the loop gain `K/Rf1`, the noise gain
-`1 + Rf1/ωL` — is written with the differential value so the equations stay single-ended in form,
-and **the factor of two lands in the BOM**: the fitted `Rf1` = 2,35 kΩ differential is **1,18 kΩ ×2** on the
-board. Any `Cf` would be the reverse — twice the stated value, twice — because the pole `R·C` per
-leg is what has to stay put. **`Rg`, `Rf2` and `Rs` are already per leg** and do not carry it.
-Tesla states the same convention; **Helion does not need it**, its `LTC6268` is single-ended
-against ground.
+The transimpedance is `2R`. Everything here — `Z_t`, the loop gain `K/Rf1`, the noise gain `1 +
+Rf1/ωL` — is written with the differential value so the equations stay single-ended in form, and
+**the factor of two lands in the BOM**: the fitted `Rf1` = 2,35 kΩ differential is **1,18 kΩ ×2** on
+the board. Any `Cf` would be the reverse — twice the stated value, twice — because the pole `R·C`
+per leg is what has to stay put. **`Rg`, `Rf2` and `Rs` are already per leg** and do not carry it.
+Tesla states the same convention; **Helion does not need it**, its `LTC6268` is single-ended against
+ground.
 
 ### The parts and the values — `LMH5401`, then `THS4541`
 
@@ -376,12 +383,12 @@ electrical table, adjustable `VOCM`, HD3 −96 dBc at 100 MHz.
 resistor, not the ±30 % of `GBW`.
 
 **The `LMH5401` is decompensated: stable for a noise gain above 2 V/V** (SBOS710D, *Parameter
-Measurement Information*). This board's is 130 at 1 MHz and 9,1 at 16 MHz at the fitted 2,35 kΩ, and past the loop's
-35 MHz self-resonance the source turns capacitive and the noise gain rises again, so the loop
-crosses unity near 330 MHz at a noise gain of ~25 — twelve times the floor. **On +3,3 V it is inside
-its sheet**: supply 3,15–5,25 V; the inputs, which sit at `VOCM` 1,65 V with the loop bridged across
-them, against an input common-mode ceiling of `VS+` − 1,41 V = 1,89 V worst case, 0,24 V of room;
-quiescent current 54 mA typical, 62 maximum — 178–205 mW.
+Measurement Information*). This board's is 130 at 1 MHz and 9,1 at 16 MHz at the fitted 2,35 kΩ, and
+past the loop's 35 MHz self-resonance the source turns capacitive and the noise gain rises again, so
+the loop crosses unity near 330 MHz at a noise gain of ~25 — twelve times the floor. **On +3,3 V it
+is inside its sheet**: supply 3,15–5,25 V; the inputs, which sit at `VOCM` 1,65 V with the loop
+bridged across them, against an input common-mode ceiling of `VS+` − 1,41 V = 1,89 V worst case,
+0,24 V of room; quiescent current 54 mA typical, 62 maximum — 178–205 mW.
 
 **S2 does not change and does not need to.** It is a ×1 voltage stage, so its noise gain is 2 rather
 than 130, and its loop gain is `A(f)/2`: **52,6 dB of correction at 1 MHz and 28,8 dB at 16 MHz**,
@@ -414,9 +421,9 @@ are, corrects it 12–22 dB better, and its noise sits behind S1's gain. **It wa
 the reason the design closes. The 1,5 µV/m atmospheric figure is **a 5 MHz value**; the floor rises
 steeply going down, so the bottom of the band closes with more margin, not less.
 
-**`Rf1` sets the gain, fixed at build**, exactly as on Tesla: 52,6 dB of headroom against a band that can hold a
-megawatt broadcaster is the margin a real site moves, and the exchange rate for moving it is above —
-17 dB of intermodulation for 1 dB of signal-to-noise.
+**`Rf1` sets the gain, fixed at build**, exactly as on Tesla: 52,6 dB of headroom against a band
+that can hold a megawatt broadcaster is the margin a real site moves, and the exchange rate for
+moving it is above — 17 dB of intermodulation for 1 dB of signal-to-noise.
 
 ### One layout rule this creates
 
@@ -441,13 +448,13 @@ ADC ENC   = HCLK / 4 = 2²⁶ = 67,108864 MHz    the encode, from a timer output
 PSSI_PDCK = ADC DCO  = 2²⁶            the read clock, the encode retimed by the converter
 ```
 
-Nothing divides by anything but a power of two, all the way down to the network's 2²³. **The converter does
-not get an oscillator of its own** — it takes the encode the MCU hands it, and that comes off the
-core. An integer PLL from the 2²² line clock reaches 2²⁸ directly, so **no
-fractional divider exists anywhere on the board**, and neither do its spurs. **Verified against
-DS13195 Table 55**: PLL input 4,194304 MHz sits in the 2–16 MHz window, VCO ×128 = 536,9 MHz in
-the 128–560 MHz range, and the cycle-to-cycle jitter at that VCO is **±15–20 ps** — the number
-the clock buffer's paragraph and the cleaner-PLL contingency are priced against.
+Nothing divides by anything but a power of two, all the way down to the network's 2²³. **The
+converter does not get an oscillator of its own** — it takes the encode the MCU hands it, and that
+comes off the core. An integer PLL from the 2²² line clock reaches 2²⁸ directly, so **no fractional
+divider exists anywhere on the board**, and neither do its spurs. **Verified against DS13195 Table
+55**: PLL input 4,194304 MHz sits in the 2–16 MHz window, VCO ×128 = 536,9 MHz in the 128–560 MHz
+range, and the cycle-to-cycle jitter at that VCO is **±15–20 ps** — the number the clock buffer's
+paragraph and the cleaner-PLL contingency are priced against.
 
 Nyquist is **33,55 MHz** against a 16 MHz band edge.
 
@@ -456,15 +463,16 @@ its *sample rate* — every stage of the pipeline runs off that one edge — so 
 and the "80 Msps" in the part number is that pin's ceiling, not an internal rate. The MCU already
 produces the clock; there is nothing to build.
 
-**One gate re-squares the edge at the converter — a single-gate buffer on the 1,8 V rail,
-placed tight against the `CLK` pin** — the **`74AUC1G34`**: the AUC family
-is characterised for 1,8 V and is the steeper edge there; **no Schmitt input** — hysteresis converts threshold noise into time. It fixes the one jitter component a part can fix: amplitude
-noise picked up along the trace divides by the edge's slew rate at the receiver's threshold, so
-a slow edge arriving from across the board costs picoseconds a sharp local edge does not. The
-PLL's own jitter it does not touch — no divider or gate can, an edge's position passes through
-logic unchanged — and the recorded escalation for that, if a site's strongest carrier ever
-demands it, is a narrow-loop cleaner PLL between MCO and `ENC`. The gate and the converter sit
-close together, the gate with its own decoupling on the clean 1,8 V.
+**One gate re-squares the edge at the converter — a single-gate buffer on the 1,8 V rail, placed
+tight against the `CLK` pin** — the **`74AUC1G34`**: the AUC family is characterised for 1,8 V and
+is the steeper edge there; **no Schmitt input** — hysteresis converts threshold noise into time. It
+fixes the one jitter component a part can fix: amplitude noise picked up along the trace divides by
+the edge's slew rate at the receiver's threshold, so a slow edge arriving from across the board
+costs picoseconds a sharp local edge does not. The PLL's own jitter it does not touch — no divider
+or gate can, an edge's position passes through logic unchanged — and the recorded escalation for
+that, if a site's strongest carrier ever demands it, is a narrow-loop cleaner PLL between MCO and
+`ENC`. The gate and the converter sit close together, the gate with its own decoupling on the clean
+1,8 V.
 
 **And running it slower would make it worse, not better.** The sample-and-hold's noise is `kT/C`,
 which is fixed by the capacitor and **independent of both the switch resistance and the acquisition
@@ -522,7 +530,8 @@ weaker carriers become readable. That is the real gain and it is not a fix for a
 into AXI SRAM through DMA, against the 64-bit AXI's ~2,15 GB/s. The converter is 16-bit and the
 port is 16-bit, so nothing is pulled down and nothing is wasted.
 
-**The FMC is not used.** It reads only in bursts, and a burst boundary costs samples on a converter that does not wait.
+**The FMC is not used.** It reads only in bursts, and a burst boundary costs samples on a converter
+that does not wait.
 
 **The PSSI is a slave and `PSSI_PDCK` is an input**, so the read clock arrives from the converter's
 `DCO` — which is the encode the MCU sent, retimed. The read therefore closes on the part's own
@@ -546,7 +555,7 @@ bench with the converter's ramp pattern through all 524 288 words.
 | **converter** | **AD9265-80** | **single-channel 16-bit**, 80 Msps, entirely 1,8 V (`DRVDD` 1,8–3,3), **79,0 dBFS SNR / 93 dBc SFDR**, SPI configuration, **48-lead LFCSP 7×7 mm**, 1,8 V CMOS or LVDS output, internal clock divider 1–8. **Input 2 V<sub>PP</sub> differential about `VCM` from its own pin; the S/H is switched-capacitor with no buffer, so the RC at the pins is not optional.** **80 Msps is the stopping point** — 2²⁶ is the last rung the clock tree reaches |
 | **MCU** | **STM32H7A3IIT6** | Cortex-M7 at 280 MHz, **1414 CoreMark / 599 DMIPS**, **1380 KB SRAM** — 1024 KB of it AXI in three contiguous blocks from `0x2400 0000`, plus 128 KB DTCM and 64 KB ITCM. **6 SPI**, PSSI, two OCTOSPI |
 | **front end** | **`LMH5401` on S1, `THS4541` on S2** | **Tesla's topology, not Tesla's part.** Differential transimpedance into a virtual short, then a band-defining stage — S1 on an 8 GHz GBP part, because a 2,9 µH loop caps the transimpedance at `2π·GBW·L`: 148 kΩ on the `LMH5401` against 2,46 kΩ on the `THS4551`, so the loop gain is 63 at the fitted `Rf1` and the gain is the resistor. `LMH5401` 1,25 nV/√Hz, 3,5 pA/√Hz; `THS4541` on S2, 850 MHz, 2,2 nV/√Hz, 1,9 pA/√Hz, 10,1 mA. Both on **+3,3 V** with `VOCM` = **1,65 V mid-rail** — the path to the converter is ac-coupled and the dc level at the pins is set by the 200 Ω pair to `VCM` (see *The front end* above) |
-| **slow-data RAM** | **APS25608N-OBR-BD — 32 MB octal PSRAM, DDR, on OCTOSPI at 2²⁶**; a second one on OCTOSPI2 is the `LONG` option (§10) | the capture burst is 524 288 × 2 B = exactly the 1 MB of AXI SRAM, so logs, ionogram parameters and, where the option is built, the long records go outside and the whole megabyte stays with the capture. 1,8 V part, mini-BGA 24 at 1,0 mm, self-refresh, Halfsleep 40 µA with retention. **The clock is settled by the pad**: DS13195 Table 91 caps octal DDR at **120 MHz** (15 pF, VOS0, DHQC), so 2²⁷ = 134,2 MHz is out and the bus runs **2²⁶ — 134 MB/s peak**. What that changes is the full-rate path: a one-channel full-rate stream (134 MB/s) would sit exactly at one bus's peak, so **the long record is the `LONG` option, split over two memories at half load each** (§5) — 2 097 152 samples at fs 2²⁶, 32 Hz bins (Doppler at 1 Hz moves 0,03 cycles across the 31 ms record — still coherent). **Tesla carries the same position** |
+| **slow-data RAM** | **APS25608N-OBR-BD — 32 MB octal PSRAM, DDR, on OCTOSPI at 2²⁶**; a second one on OCTOSPI2 is the `LONG` option (§10) | the capture burst is 524 288 × 2 B = exactly the 1 MB of AXI SRAM, so logs, ionogram parameters, the burst's float transform and, where the option is built, the long records go outside and the whole megabyte stays with the capture. 1,8 V part, mini-BGA 24 at 1,0 mm, self-refresh, Halfsleep 40 µA with retention. **The clock is settled by the pad**: DS13195 Table 91 caps octal DDR at **120 MHz** (15 pF, VOS0, DHQC), so 2²⁷ = 134,2 MHz is out and the bus runs **2²⁶ — 134 MB/s peak**. What that changes is the full-rate path: a one-channel full-rate stream (134 MB/s) would sit exactly at one bus's peak, so **the long record is the `LONG` option, split over two memories at half load each** (§5) — 2 097 152 samples at fs 2²⁶, 32 Hz bins (Doppler at 1 Hz moves 0,03 cycles across the 31 ms record — still coherent). **Tesla carries the same position** |
 | **station interface** | **3,3 V through two direction-set `SN74AXC8T245` and a `PCA9306` — Tesla's, one for one** | the Galvani body is 3,3 V logic on every board in the station; a board whose processor runs 1,8 V crosses on translators and the connector does not change. Which lines cross and which need nothing is in §10, *The station interface* |
 | **rails** | 3,3 V analog + 1,8 V digital — **no 5 V on this board**; the unit power board hands it 12 V and nothing lower | **two `TPS629206` make 4,0 V and 1,8 V straight from the 12 V**, both in forced PWM — the 4,0 V at 2,5 MHz, the 1,8 V at 1 MHz, where 12 → 1,8 V is 150 ns of on-time against the part's 40 ns (`../galvani/HARDWARE.md`, *The buck cell*) — and never switched from a pin: off is `ENABLE` at the source power board, which takes the whole feed and every rail here with it; the FDAs and the converter's analog side run on a **clean 3,3 V LDO off the 4,0 V**, each amplifier's supply pin behind the bead `GZ2012D601TF` into 100 nF, the station interface and the communication board on a second, ordinary 3,3 V LDO off the same 4,0 V (0,7 V × 125 mA at most on an optical end, × 18 mA on copper); the **MCU and the PSRAM ride the 1,8 V**, and the converter's `DRVDD` takes that 1,8 V through the shielded 2,2 µH into 10 µF + 100 nF, then the bead `GZ2012D601TF` into 100 nF at the pin, no regulator of its own; the converter's analog `VDD` takes a quiet 1,8 V from a **TPS7A2018** off the clean 3,3 V — ~110 mA at 67 MSPS, 131 mA at the sheet's maximum: 44 % of the part and ~200 mW in it, the board's largest analogue load; its `AVDD` pins stand behind the bead `GZ2012D601TF` into 100 nF at each, 131 mA through 0,30 Ω being 39 mV inside `AVDD`'s 1,7–1,9 V. **Spread spectrum is what disqualifies the alternative here**: this board's band is 0,5–16 MHz, so no buck frequency is out of it and the comb's only defence is being discrete and known (`../galvani/HARDWARE.md`, *The buck cell*); every buck on the board is in forced PWM and never enters power save. The station interface stays 3,3 V through fixed-direction translators of the `SN74AXC` class, as on Tesla (`../tesla/HARDWARE.md` §6). Ranging: `RXD` and `TXD` on channels of one timer, `RXD` on CH1/CH2 (`../bifrost/HARDWARE.md`, *Ranging*) |
 
@@ -598,9 +607,9 @@ equalisation curve is measured again after it.
 
 ## 10. The processor — pins, timers, clock tree
 
-*The record to draw the H7A3 from and to set CubeMX by. Package LQFP176, `STM32H7A3IIT6` — the LDO-supply part, no SMPS pins; pin
-numbers and alternate functions from DS13195 Rev 8, the LQFP176 column. Every pin below is either
-assigned or listed free — nothing is left to guess.*
+*The record to draw the H7A3 from and to set CubeMX by. Package LQFP176, `STM32H7A3IIT6` — the
+LDO-supply part, no SMPS pins; pin numbers and alternate functions from DS13195 Rev 8, the
+LQFP176 column. Every pin below is either assigned or listed free — nothing is left to guess.*
 
 ### Peripherals
 
@@ -817,7 +826,10 @@ it. The `DCO` phase and polarity are a converter register, written at boot (`FIR
 | 175 | PI6 | `D6` | `PSSI_D6` | in |  |
 | 176 | PI7 | `D7` | `PSSI_D7` | in |  |
 
-**55 GPIO used, 84 free — the `LONG` option's eleven among them — `PH1` unconnected** (PA1–PA5 · PA8–PA12 · PA15 · PB0–PB2 · PB4 · PB5 · PB10 · PB12–PB15 · PC2–PC7 · PC9 · PC11 · PC13–PC15 · PD0 · PD1 · PD3–PD15 · PE0 · PE1 · PE3 · PE5–PE15 · PF7–PF10 · PF13–PF15 · PG5 · PG6 · PG8 · PG9 · PG13–PG15 · PH5–PH8 · PH13 · PI5 · PI8–PI10).
+**55 GPIO used, 84 free — the `LONG` option's eleven among them — `PH1` unconnected** (PA1–PA5 ·
+PA8–PA12 · PA15 · PB0–PB2 · PB4 · PB5 · PB10 · PB12–PB15 · PC2–PC7 · PC9 · PC11 · PC13–PC15 · PD0 ·
+PD1 · PD3–PD15 · PE0 · PE1 · PE3 · PE5–PE15 · PF7–PF10 · PF13–PF15 · PG5 · PG6 · PG8 · PG9 ·
+PG13–PG15 · PH5–PH8 · PH13 · PI5 · PI8–PI10).
 
 ### Timers
 
@@ -834,10 +846,10 @@ it. The `DCO` phase and polarity are a converter register, written at boot (`FIR
 
 **Connectors: `NB IN` · `PWR IN` · `LOOP` · `12V`** (`../galvani/README.md`, *Connector names*).
 
-**Marconi is a measuring unit and stands outside the enclosure, always behind a unit power board,
-so both bodies are unit-end sockets**: what sits on the Galvani boards runs from the moment the
-feed arrives, held there by resistors, and no processor pin switches anything on them. **`NB IN`** is
-the data body, **`PWR IN`** the power body, both `BX2.54-2xNA` shrouded headers, 2×6 and 2×4; **`12V`**
+**Marconi is a measuring unit and stands outside the enclosure, always behind a unit power board, so
+both bodies are unit-end sockets**: what sits on the Galvani boards runs from the moment the feed
+arrives, held there by resistors, and no processor pin switches anything on them. **`NB IN`** is the
+data body, **`PWR IN`** the power body, both `BX2.54-2xNA` shrouded headers, 2×6 and 2×4; **`12V`**
 the 12 V terminals.
 
 **Every one-way line crosses a direction-set translator; the I²C crosses a `PCA9306`.** The
@@ -877,7 +889,8 @@ resistance and cable capacitance.
 | 11 | `SD` | through the inbound translator onto PE4; 100 kΩ to ground on the 3,3 V side — a copper board leaves it unpopulated and it reads quiet |
 | 12 | `3,3 V` | the ordinary 3,3 V, the interface LDO off the 4,0 V (§7) |
 
-**`PWR IN` — the power body.** One power socket on the board, so its `INA237` is 0x40, alone on I2C1.
+**`PWR IN` — the power body.** One power socket on the board, so its `INA237` is 0x40, alone on
+I2C1.
 
 | pin | signal | on this board |
 |---|---|---|
@@ -890,10 +903,10 @@ resistance and cable capacitance.
 | 7 | `ALERT` | through the inbound translator onto PC8, GPIO on EXTI; **100 kΩ to ground on the 3,3 V side, high = alarm** |
 | 8 | `3,3 V` | the same ordinary 3,3 V — the power board's supply |
 
-**`12V` — the 12 V terminals.** Two two-pole Degson **`DGPS2.5R-5.0`**, 5 mm, 0,75–2,5 mm², an
-input and a tap on the same node, taking the unit power board's island output off its own
-terminals; the board's two `TPS629206` make the 4,0 V and the 1,8 V from it. No 12 V rides a ribbon: pin 12 of
-`NB IN` and pin 8 of `PWR IN` are this board's 3,3 V, and nothing else on the bodies is a supply.
+**`12V` — the 12 V terminals.** Two two-pole Degson **`DGPS2.5R-5.0`**, 5 mm, 0,75–2,5 mm², an input
+and a tap on the same node, taking the unit power board's island output off its own terminals; the
+board's two `TPS629206` make the 4,0 V and the 1,8 V from it. No 12 V rides a ribbon: pin 12 of `NB
+IN` and pin 8 of `PWR IN` are this board's 3,3 V, and nothing else on the bodies is a supply.
 
 **The parts the interface adds:** 2× `SN74AXC8T245` · `PCA9306` · 2× `DGPS2.5R-5.0` · the resistors
 — `ID` 10 kΩ 1 % ×2, `LINE_EN` 10 kΩ, 100 kΩ ×7 (five inbound, two outbound), 4,7 kΩ
@@ -934,11 +947,17 @@ The figures are AP Memory's rev. 1.2 sheet.
 
 ### Analogue and reference
 
-**Every filter inductor on this board is a π filter: 10 µF 1206 + 100 nF 0603 before it on the rail and
-the same pair at the pins behind it** — the house rule (`../core/POWER.md`, *The filter parts*).
+**Every filter inductor on this board is a π filter: 10 µF 1206 + 100 nF 0603 before it on the rail
+and the same pair at the pins behind it** — the house rule (`../core/POWER.md`, *The filter parts*).
 
-**The converter's `DRVDD` takes the 1,8 V through the shielded 2,2 µH into 10 µF + 100 nF, then the bead `GZ2012D601TF` into 100 nF at the pin** — the `AD9265`'s words at 67 MHz put a data line's fundamental at 34 MHz at most, about the inductor's self-resonance (32 MHz at the least), and the edges' harmonics above it, where the inductor is a capacitor and the bead absorbs them. `VDDA` and `VREF+` are one node on the **1,8 V** through one shielded 2,2 µH `WPN252012H2R2MT`, 10 µF + 100 nF at the pins — the rail is a buck's own, so the filter is the buck-noise inductor of `../core/POWER.md` and not a ferrite; `VSSA` to
-the ground plane at one point — the LQFP176 bonds `VREF−` to `VSSA` inside. The two `ID` inputs are read
-single-ended against `VREF+`, and their 10 kΩ 1 % pull-ups hang on the same 1,8 V, so the reading is a
-ratio and the rail's tolerance drops out; the bodies' 3,3 V is not used for the `ID` on this
-board. The arrived 12 V and the input current are the power body's `INA237`, over I2C1.
+**The converter's `DRVDD` takes the 1,8 V through the shielded 2,2 µH into 10 µF + 100 nF, then the
+bead `GZ2012D601TF` into 100 nF at the pin** — the `AD9265`'s words at 67 MHz put a data line's
+fundamental at 34 MHz at most, about the inductor's self-resonance (32 MHz at the least), and the
+edges' harmonics above it, where the inductor is a capacitor and the bead absorbs them. `VDDA` and
+`VREF+` are one node on the **1,8 V** through one shielded 2,2 µH `WPN252012H2R2MT`, 10 µF + 100 nF
+at the pins — the rail is a buck's own, so the filter is the buck-noise inductor of
+`../core/POWER.md` and not a ferrite; `VSSA` to the ground plane at one point — the LQFP176 bonds
+`VREF−` to `VSSA` inside. The two `ID` inputs are read single-ended against `VREF+`, and their 10 kΩ
+1 % pull-ups hang on the same 1,8 V, so the reading is a ratio and the rail's tolerance drops out;
+the bodies' 3,3 V is not used for the `ID` on this board. The arrived 12 V and the input current are
+the power body's `INA237`, over I2C1.

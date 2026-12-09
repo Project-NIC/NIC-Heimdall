@@ -14,11 +14,12 @@ decides.** The STM32F7 was never in it: 532 KB and no PSSI or equivalent.
 ## Antenna — the ones that stay held, and what would bring each one back
 
 The antenna is one vertical loop; its two azimuth nulls are a siting condition (`CONSTRUCTION.md`,
-*One loop, standing, and its two nulls are a siting condition*). Nothing below is wrong — each is out on one named condition, so a build without it can
-pick the antenna up again. **This section is not a graveyard and is not to be trimmed to one
-line when the graveyard is optimised.**
+*One loop, standing, and its two nulls are a siting condition*). Nothing below is wrong — each is
+out on one named condition, so a build without it can pick the antenna up again. **This section is
+not a graveyard and is not to be trimmed to one line when the graveyard is optimised.**
 
-### The condition that rules out every electric antenna: the station does not know where it will stand
+### The condition that rules out every electric antenna: the station does not know where it will
+stand
 
 A short vertical — whip, cross, ring, top hat, any height — has its null at the zenith, where a
 near transmitter arrives. One hop off F2 at a 300 km virtual height:
@@ -247,3 +248,12 @@ rejects WWV itself**: 10000 and 15000 are exactly the second and third harmonic 
 test plan kept 15000. The frequency now only makes a suspect; a suspect is rejected when its level
 follows its parents' over the hour, which a product does by construction and a transmitter on its
 own path does not.
+
+## The burst's transform in int16, in place — superseded by float through the PSRAM
+
+**int16 block floating point, in place in the burst buffer, twiddles in DTCM.** It kept the whole
+transform inside the 1 MB of AXI SRAM, and it fell short three ways: its rounding sits ~89 dB under
+a full-scale tone's bin against the 117–133 dB a bin counts on (`BAND.md`); a radix-2 transform of
+2¹⁸ points wants 512 kB of twiddles against the 96 kB of DTCM; and the long record's 4 B points
+carried the same limit. **32-bit float through the PSRAM, four-step, two passes** replaces it on
+both records (`FIRMWARE.md` §6). q31 would hold the floor as well; float is the M7's own unit.

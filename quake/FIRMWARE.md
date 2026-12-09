@@ -58,25 +58,25 @@ settling (`../core/PROTOCOL.md` §4).
                  └── ENDED (END: the parts stop, the buffer is flushed and answered; then the clock and the feed go)
 ```
 
-`RC` — the HSI, the USART at 38 400, transmitting nothing; a DATA frame does not exist off the
-clock (the mute rule). `ENROLLED` — the node has answered `DISCOVER` and taken `ASSIGN_ADDR`; it
-holds a NUMBER and a slot and is still at 38 400. `LOCKED` — `BUSCFG` received, HSE switched onto
-the wire, the USART on the rung, the sensor clocks started; no frame has left. `RUNNING` — `SYNC`
-loaded the index, the sensors are phase-locked, the node fires every period. `ENDED` — on `END`:
-the sensors go to standby, the ring is flushed and answered, the clock stays and the node listens
-for as long as it lasts. **Clock lost** is a fault, not a state: the CSS raises an NMI, the node drops to the HSI,
+`RC` — the HSI, the USART at 38 400, transmitting nothing; a DATA frame does not exist off the clock
+(the mute rule). `ENROLLED` — the node has answered `DISCOVER` and taken `ASSIGN_ADDR`; it holds a
+NUMBER and a slot and is still at 38 400. `LOCKED` — `BUSCFG` received, HSE switched onto the wire,
+the USART on the rung, the sensor clocks started; no frame has left. `RUNNING` — `SYNC` loaded the
+index, the sensors are phase-locked, the node fires every period. `ENDED` — on `END`: the sensors go
+to standby, the ring is flushed and answered, the clock stays and the node listens for as long as it
+lasts. **Clock lost** is a fault, not a state: the CSS raises an NMI, the node drops to the HSI,
 mutes, stops the sensor clocks, and comes back through the rejoin (§4).
 
 ## 4. The bus — the unit's side
 
 **The enrolment.** A `DISCOVER` broadcast at 38 400 is answered once by a node not in a running
-round: the CONTROL frame `tag.0 · tag.1 · TYPE|NUM · 0 · DISCOVER · 0 · 0 · 0 · 0 · 0 · CRC`, after **tag × 10 µs**,
-having listened first on `RXD_ECHO` — an edge seen while waiting restarts the wait; a bad CRC on
-its own echo is a collision and the node waits a new delay, CRC-16 over the UID and the attempt
-number. `ASSIGN_ADDR` with the node's tag in the time bytes gives it its NUMBER (`arg0`) and slot
-(`arg1`); the node writes both to the cells, answers `ACK` and keeps them. `GET slots` is answered
-**1** — a Quake takes one slot. A `DISCOVER` heard at 38 400 wins over the clock: a node with a
-persisted set answers with the name it holds and lets the sweep validate it.
+round: the CONTROL frame `tag.0 · tag.1 · TYPE|NUM · 0 · DISCOVER · 0 · 0 · 0 · 0 · 0 · CRC`, after
+**tag × 10 µs**, having listened first on `RXD_ECHO` — an edge seen while waiting restarts the wait;
+a bad CRC on its own echo is a collision and the node waits a new delay, CRC-16 over the UID and the
+attempt number. `ASSIGN_ADDR` with the node's tag in the time bytes gives it its NUMBER (`arg0`) and
+slot (`arg1`); the node writes both to the cells, answers `ACK` and keeps them. `GET slots` is
+answered **1** — a Quake takes one slot. A `DISCOVER` heard at 38 400 wins over the clock: a node
+with a persisted set answers with the name it holds and lets the sweep validate it.
 
 **`BUSCFG`** arrives as three broadcasts — `NODE_COUNT`, `FRAME_RATE` (the code; 7 is 128 Hz),
 `RUNG` (2²⁰ alone, 2²¹ chained). On the third the node validates the clock it has been hearing
@@ -94,27 +94,27 @@ route early, in ticks of 2²⁷, so the grid is the card's and not the delayed o
 **The ADXL355's `SYNC` pulse train (TIM3) is started from the same origin, 0,54 frame late**
 (§5), so that what each sample describes falls exactly on a frame boundary.
 
-**The slot.** A TIM2 compare fires the transmit: the frame is already assembled in the DMA
-buffer, `DE` (PE2, a GPIO) goes up, the USART starts at the compare, `DE` drops on the USART's
-transmission-complete after the last stop bit — so the driver's current into the termination
-flows only while the node talks. The spur is point-to-point and full duplex: the
-node is the one talker on its pair and waits on nobody. **The echo:** the node's own frame arrives on `RXD_ECHO`
-(USART3, DMA); its CRC is checked when it ends; a miss counts `NIC_ERRC_BUS` in `HEALTH` and
-holds the frame in the circular buffer for the `RESEND` the card will send.
+**The slot.** A TIM2 compare fires the transmit: the frame is already assembled in the DMA buffer,
+`DE` (PE2, a GPIO) goes up, the USART starts at the compare, `DE` drops on the USART's
+transmission-complete after the last stop bit — so the driver's current into the termination flows
+only while the node talks. The spur is point-to-point and full duplex: the node is the one talker on
+its pair and waits on nobody. **The echo:** the node's own frame arrives on `RXD_ECHO` (USART3,
+DMA); its CRC is checked when it ends; a miss counts `NIC_ERRC_BUS` in `HEALTH` and holds the frame
+in the circular buffer for the `RESEND` the card will send.
 
-**The gaps.** CONTROL frames addressed to the node arrive in its own block's third frame-time
-and are answered in the fourth — `GET` under `GET`, `SET` with `ACK`, `RESEND frame · unix.0`
-with the buffered frame from the circular buffer of `DELAY` frames (a `RESEND` reply displaces that period's
+**The gaps.** CONTROL frames addressed to the node arrive in its own block's third frame-time and
+are answered in the fourth — `GET` under `GET`, `SET` with `ACK`, `RESEND frame · unix.0` with the
+buffered frame from the circular buffer of `DELAY` frames (a `RESEND` reply displaces that period's
 DATA sample; the buffer holds the displaced one too). A broadcast (0xFF) is taken by every node.
 `TICK` is ignored by a running node.
 
 **Ranging.** `SET` of the ranging register arms the turnaround for the next DATA frame's block:
 after its DATA frame the node switches PB6/PB7 from USART1 to TIM4, raises `DE`, and TIM4 runs
 one-pulse mode — CH2's capture of the incoming edge starts the counter, CH1 raises the return at
-`CCR` = **256 ticks** (1,91 µs, past the incoming pulse's tail and the driver's turnaround) and drops it at `ARR` = `CCR` + the width the card asked for; CH2 in PWM-input mode
-captures both edges of the incoming pulse and the width goes up in the next frame's `status`
-register on `GET`. Then the pins go back to the USART. No interrupt is in the path; the constant
-is 256 ticks by construction.
+`CCR` = **256 ticks** (1,91 µs, past the incoming pulse's tail and the driver's turnaround) and
+drops it at `ARR` = `CCR` + the width the card asked for; CH2 in PWM-input mode captures both edges
+of the incoming pulse and the width goes up in the next frame's `status` register on `GET`. Then the
+pins go back to the USART. No interrupt is in the path; the constant is 256 ticks by construction.
 
 **The rejoin.** After any reset the node reads three things: is the clock there, does it hold a
 set, has it heard the phase. Clock and set → HSE locked, the USART on the persisted rung,
@@ -125,13 +125,14 @@ restarted** at that point so their phase re-locks (the ADXL355 by its `SYNC` tra
 a standby–run cycle). No clock → RC, silent, wait for a sweep. Clock and no set → 38 400, silent,
 wait for a sweep.
 
-**`END`.** The sensors into standby (ADXL355 `POWER_CTL` standby, ICM `PWR_MGMT0`
-off, SCL3300 power-down command, RM3100 idle), the ring flushed and the answer sent, the sensor
-clocks kept running, the USART kept listening; the next CONTROL frame addressed to the node wakes it, the sensors are reconfigured
-from scratch and re-phased on the next `SYNC`-equivalent — the node waits for a `TICK` and
-restarts its sensor clocks at that edge. `END` takes no argument: what follows it is the card's
-`PORT_CLK` 0 and then `PORT_PWR` 0, and the returning feed is a boot (`../core/PROTOCOL.md` §7).
-No rail is switched (`../galvani/README.md`, *`ENABLE`, `LINE_EN` and the three states*).
+**`END`.** The sensors into standby (ADXL355 `POWER_CTL` standby, ICM `PWR_MGMT0` off,
+SCL3300 power-down command, RM3100 idle), the ring flushed and the answer sent, the sensor clocks
+kept running, the USART kept listening; the next CONTROL frame addressed to the node wakes it, the
+sensors are reconfigured from scratch and re-phased on the next `SYNC`-equivalent — the node waits
+for a `TICK` and restarts its sensor clocks at that edge. `END` takes no argument: what follows it
+is the card's `PORT_CLK` 0 and then `PORT_PWR` 0, and the returning feed is a boot
+(`../core/PROTOCOL.md` §7). No rail is switched (`../galvani/README.md`, *`ENABLE`, `LINE_EN` and
+the three states*).
 
 ## 5. Time on the node
 
@@ -156,46 +157,45 @@ decimation on it.
 | ADXL355 `SYNC` | TIM3 CH1, prescaler 16, `ARR` 65535, `CCR` 33; the counter preloaded so the first pulse lands **35 389 prescaled ticks = 4,219 ms** after the origin | ÷2²⁰ | **128 Hz**, a 3,9 µs pulse, **0,54 frame after each frame boundary** | pin 14 `DRDY` |
 | ICM-42688-P `CLKIN` | TIM15 CH1, PWM 50 %, `ARR` 3199 | ÷3200 | **41,94304 kHz** | pin 9 |
 
-The ADXL355 runs in full external-clock mode (`EXT_SYNC` 01, `EXT_CLK` 1): its ODR tap ÷8192
-lands on 2²⁰ / 8192 = **128 Hz exactly**, and the `SYNC` pulse pins each sample's phase to the
-frame boundary; the 2,4 % above the part's nominal 1,024 MHz is inside its working tolerance
-— the part's own internal clock is guaranteed across ~±2,6 %, and its whole grid scales with
-`EXT_CLK`. The ICM's 100 Hz ODR field scales with `CLKIN`: 100 × 41 943,04 / 32 768 =
-**128 Hz exactly**, in the middle of the part's 31–50 kHz window. **Each sensor's digital filter delays what its sample describes — `LAT`, per sensor, from
-its datasheet** (`../core/PROTOCOL.md` §7). **ADXL355: 1,54 ODR cycles** — Table 10 of its
-datasheet (Rev. D), the 125 Hz row, in the external-sync mode without interpolation the data
-"represents a sample point group delay earlier in time"; at our 128 Hz that is **12,03 ms**.
-The delay is in cycles, so it does not move with the clock. **The `SYNC` train is placed 0,54
-frame after the frame boundary** — TIM3 preloaded so its first pulse lands 35 389 prescaled
-ticks (4,219 ms) after the origin — and what the sample taken at that pulse describes is
-`boundary + 0,54 − 1,54` frames = **the start of the previous frame, exactly on the grid**; the
-0,005-cycle rounding of the table is 40 µs. The ADXL355's sample that describes the start of
-frame `N` arrives during frame `N + 1` and ships in frame **`N + 2`**: a fixed lag of two frames,
-a constant of the type the archive subtracts, as Gauss's four. **ICM-42688-P: 12,9 ms at the
-nominal 100 Hz ODR** — its datasheet (DS-000347 v1.9, *Group Delay @DC*, 2nd-order UI filter, the
-default order, at `UI_FILT_BW` 5 = max(400 Hz, ODR)/16, 23,8 Hz) — plus the 2nd-order anti-alias
-filter at its reset bandwidths, computed at DC as √2 / (2π · BW): 0,19 ms on the accelerometer (1163
-Hz) and 0,38 ms on the gyro (~585 Hz). Every stage runs off `CLKIN`, so at our 128 Hz the whole
-scales by 100/128: **accelerometer 10,23 ms = 1,31 frame, gyro 10,38 ms = 1,33 frame**. The ICM has
-no sync pin; its ODR's phase is set by the instant it is enabled and locked to `CLKIN` from then on.
-So it is enabled at a TIM2 instant chosen to put `DRDY` **0,31 frame after the frame boundary**; the
-first `DRDY`'s timestamp (the `INT_ICM` handler reads TIM2) checks the phase, and one re-enable
-corrects it if it missed by more than 0,02 frame. From then on every ICM sample describes the start
-of the previous frame — the gyro 0,15 ms before it, 1° at 20 Hz, accepted — and
-ships with the ADXL355's at the same two-frame lag. Both sensors ride the one payload at the one
-lag; the ring holds the frames between.
+The ADXL355 runs in full external-clock mode (`EXT_SYNC` 01, `EXT_CLK` 1): its ODR tap ÷8192 lands
+on 2²⁰ / 8192 = **128 Hz exactly**, and the `SYNC` pulse pins each sample's phase to the frame
+boundary; the 2,4 % above the part's nominal 1,024 MHz is inside its working tolerance — the part's
+own internal clock is guaranteed across ~±2,6 %, and its whole grid scales with `EXT_CLK`. The ICM's
+100 Hz ODR field scales with `CLKIN`: 100 × 41 943,04 / 32 768 = **128 Hz exactly**, in the middle
+of the part's 31–50 kHz window. **Each sensor's digital filter delays what its sample describes —
+`LAT`, per sensor, from its datasheet** (`../core/PROTOCOL.md` §7). **ADXL355: 1,54 ODR cycles** —
+Table 9 of its datasheet (Rev. A), the 125 Hz row, in the external-sync mode without interpolation
+the data "represents a sample point group delay earlier in time"; at our 128 Hz that is
+**12,03 ms**. The delay is in cycles, so it does not move with the clock. **The `SYNC` train is
+placed 0,54 frame after the frame boundary** — TIM3 preloaded so its first pulse lands 35
+389 prescaled ticks (4,219 ms) after the origin — and what the sample taken at that pulse describes
+is `boundary + 0,54 − 1,54` frames = **the start of the previous frame, exactly on the grid**; the
+0,005-cycle rounding of the table is 40 µs. The ADXL355's sample that describes the start of frame
+`N` arrives during frame `N + 1` and ships in frame **`N + 2`**: a fixed lag of two frames, a
+constant of the type the archive subtracts, as Gauss's four. **ICM-42688-P: 12,9 ms at the nominal
+100 Hz ODR** — its datasheet (DS-000347 v1.9, *Group Delay @DC*, 2nd-order UI filter, the default
+order, at `UI_FILT_BW` 5 = max(400 Hz, ODR)/16, 23,8 Hz) — plus the 2nd-order anti-alias filter at
+its reset bandwidths, computed at DC as √2 / (2π · BW): 0,19 ms on the accelerometer (1163 Hz) and
+0,38 ms on the gyro (~585 Hz). Every stage runs off `CLKIN`, so at our 128 Hz the whole scales by
+100/128: **accelerometer 10,23 ms = 1,31 frame, gyro 10,38 ms = 1,33 frame**. The ICM has no sync
+pin; its ODR's phase is set by the instant it is enabled and locked to `CLKIN` from then on. So it
+is enabled at a TIM2 instant chosen to put `DRDY` **0,31 frame after the frame boundary**; the first
+`DRDY`'s timestamp (the `INT_ICM` handler reads TIM2) checks the phase, and one re-enable corrects
+it if it missed by more than 0,02 frame. From then on every ICM sample describes the start of the
+previous frame — the gyro 0,15 ms before it, 1° at 20 Hz, accepted — and ships with the ADXL355's at
+the same two-frame lag. Both sensors ride the one payload at the one lag; the ring holds the frames
+between.
 
 **The SCL3300 has no clock input** and free-runs on its own oscillator; it is read at the
 housekeeping cadence (§6) and carried at its latest value — its time is the frame's, exact
 enough for a tilt moving over minutes.
 
-**The RM3100 is Gauss's channel on this board and is read Gauss's way** (`../gauss/FIRMWARE.md`
-§4): `POLL` on a TIM2 compare every 4th frame, **32 Hz**; `DRDY` on PD10 (EXTI10) timestamps
-TIM2 in its handler — the handler's microseconds against a 3,5 ms conversion; the sample's
-instant is `DRDY` less 1,76 ms — the middle axis's middle — the three axes as one instant; and the frame at grid
-instant `g` carries the field at **`g − 4 frames`**, interpolated linearly between the two
-samples that bracket it — the same fixed lag as Gauss, so the archive subtracts one constant
-for both.
+**The RM3100 is Gauss's channel on this board and is read Gauss's way** (`../gauss/FIRMWARE.md` §4):
+`POLL` on a TIM2 compare every 4th frame, **32 Hz**; `DRDY` on PD10 (EXTI10) timestamps TIM2 in its
+handler — the handler's microseconds against a 3,5 ms conversion; the sample's instant is `DRDY`
+less 1,76 ms — the middle axis's middle — the three axes as one instant; and the frame at grid
+instant `g` carries the field at **`g − 4 frames`**, interpolated linearly between the two samples
+that bracket it — the same fixed lag as Gauss, so the archive subtracts one constant for both.
 
 ## 6. Acquisition — one period
 
@@ -251,12 +251,12 @@ throughout.
 I2C1 into `VIN`; outside `VIN_WINDOW` the node sets the **SUPPLY flag** in its own header and
 holds it while it lasts — no byte is streamed (`../core/PROTOCOL.md` §5).
 
-**The ALARM flag** in the header is **`nq-detect`**: a short-term / long-term average ratio on
-the seismic source's vertical axis after levelling — STA **0,5 s**, LTA **30 s**, trigger at
-**ratio 4**, release at **1,5** — set while the condition lasts; the node holds no window and
-sends no event, the head decides what an alarm is worth (`../core/PROTOCOL.md` §9, `EVENT`).
-The LTA is not valid for its first 30 s after `SYNC` and the flag stays 0 until it is. The QC
-verdict is `status` 2 SENSOR, the `FAULT` flag and `HEALTH` (§9), as on every unit; nothing of it rides the payload.
+**The ALARM flag** in the header is **`nq-detect`**: a short-term / long-term average ratio on the
+seismic source's vertical axis after levelling — STA **0,5 s**, LTA **30 s**, trigger at **ratio
+4**, release at **1,5** — set while the condition lasts; the node holds no window and sends no
+event, the head decides what an alarm is worth (`../core/PROTOCOL.md` §9, `EVENT`). The LTA is not
+valid for its first 30 s after `SYNC` and the flag stays 0 until it is. The QC verdict is `status`
+2 SENSOR, the `FAULT` flag and `HEALTH` (§9), as on every unit; nothing of it rides the payload.
 
 ## 7. Calibration — the levelling matrix
 
@@ -328,7 +328,9 @@ computed here — the head takes the arctangent of the SCL3300 vector.
 | `0xFF10 ID` | r | the two `ID` codes read at boot |
 | `0xFF13 DELAY` | r/w | the frames the unit holds before it sends — written by its parent at floor-up, 32 on a Bifrost port and 16 behind an Argus, and persisted; never below 8, the image's floor, because `RESEND` is answered from this buffer (`../core/PROTOCOL.md` §7) |
 
-**Up the link unasked:** `ACK` after a critical command and the `REPORT` frame once a minute — nothing else. `ERROR` only answers a command that failed; a fault is the header's `FAULT` flag, and its detail waits in `HEALTH` for the head's `GET HEALTH` (`../core/PROTOCOL.md` §1, §5, §7).
+**Up the link unasked:** `ACK` after a critical command and the `REPORT` frame once a minute —
+nothing else. `ERROR` only answers a command that failed; a fault is the header's `FAULT` flag, and
+its detail waits in `HEALTH` for the head's `GET HEALTH` (`../core/PROTOCOL.md` §1, §5, §7).
 
 ## 9. Health, QC and self-test
 
@@ -343,13 +345,13 @@ delta on each axis — and the SCL3300's `STO` self-test output; a delta outside
 `SELFTEST_FAIL`. The stream carries the disturbed samples with `status` 4 WARMUP for the test's
 duration and the head drops them.
 
-**Value QC, at the write cadence (once a second), never per sample:** a railed axis (±32767 on
-two consecutive reads) → bit 1 *saturated*; a seismic axis without its ±LSB noise floor for a
-second (a stuck sensor reads a constant) → bit 2 *dead*; a cross-sensor disagreement — the ICM
-accelerometer's levelled vertical against the ADXL355's, more than 5 % of g apart for a second —
-→ bit 3 *inconsistent*. A sensor flagged dead is soft-reset once, reconfigured, and its next
-frames carry `status` 4 WARMUP; a second failure within a minute is `DEGRADED` in `HEALTH`, `FAULT` up.
-**Flag, never fake**: the raw value always goes up.
+**Value QC, at the write cadence (once a second), never per sample:** a railed axis (±32767 on two
+consecutive reads) → bit 1 *saturated*; a seismic axis without its ±LSB noise floor for a second (a
+stuck sensor reads a constant) → bit 2 *dead*; a cross-sensor disagreement — the ICM accelerometer's
+levelled vertical against the ADXL355's, more than 5 % of g apart for a second — → bit 3
+*inconsistent*. A sensor flagged dead is soft-reset once, reconfigured, and its next frames carry
+`status` 4 WARMUP; a second failure within a minute is `DEGRADED` in `HEALTH`, `FAULT` up. **Flag,
+never fake**: the raw value always goes up.
 
 **Watchdogs.** The IWDG at 1 s, fed from the main loop after each period's packing; a hang is a
 reset and a rejoin (§4), counted in `HEALTH`. The CSS on HSE loss: NMI, HSI, mute, sensor clocks

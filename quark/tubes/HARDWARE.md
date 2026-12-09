@@ -7,9 +7,11 @@
 
 > **The HV variant's one board.** What the unit is and what stands on it: [`README.md`](README.md);
 > the heads it counts — the GM shaper board: [`HEADS.md`](HEADS.md), Helion's He³ tube:
-> [`helion/`](helion/), the Gadolin/Rhodion ring: [`gadolin/`](gadolin/); the mini frame: [`BUS.md`](BUS.md); the firmware:
-> [`FIRMWARE.md`](FIRMWARE.md). The two low-voltage boards are [`../scintillation/photon/`](../scintillation/photon/) and
-> [`../scintillation/positron/`](../scintillation/positron/). Rejected and superseded states are [`../WHY.md`](../WHY.md).
+> [`helion/`](helion/), the Gadolin/Rhodion ring: [`gadolin/`](gadolin/); the mini frame:
+> [`BUS.md`](BUS.md); the firmware: [`FIRMWARE.md`](FIRMWARE.md). The two low-voltage boards are
+> [`../scintillation/photon/`](../scintillation/photon/) and
+> [`../scintillation/positron/`](../scintillation/positron/). Rejected and superseded states are
+> [`../WHY.md`](../WHY.md).
 
 **`Quark-Tubes` is the unit — NodBus mini type 2, the tube counter — and its one board. `Quark`
 alone is the radiation part and its folder, never a unit and never a board.** Nothing here carries
@@ -48,33 +50,32 @@ accuracy. **For Gadolin/Rhodion the ring's thirteen tubes merge into the single 
 that channel reads the board's sensor — one corrected count cannot carry thirteen temperatures,
 and a thermometer per ring tube would be a diagnostic bought with thirteen pins (`../WHY.md`).
 
-**Five NTCs of one kind, on `ADC1`.** The part is **`NCP18XH103F03RB`** — Murata, 0603, 10 kΩ
-±1 % at 25 °C, B 3380 K ±1 %, −40…+125 °C, JLCPCB basic `C8545` — on the pattern Gauss and
-Quake carry between the coils: a ratiometric divider against a 10 kΩ 1 % fixed resistor, the
-divider's top on **`NTC_EN`, PE7**, high for the conversion only, read against `VREF+` so the
-rail drops out. `NTC_B` on PC3 is the board's own, the block's ambient; `NTC_1`…`NTC_4` on
-PA0–PA3 are the four heads', K1 to K4 in that order, two wires each on the head cable, the
-fixed resistor and the station's **3 kΩ + 100 nF at the ADC pin** on this board, so that what a tube's
-discharge couples into the pair (~50 pF a metre) lands on 100 nF and decays in a millisecond.
-The reading is 0,3–0,5 °C absolute uncalibrated and 0,1 °C after one point; nothing on this
-board asks for more. **An open divider reads full scale and is a head without its sensor**, which
-then uses the board's — the map of which head has its own is made at bring-up (`FIRMWARE.md`
-§A2) and a reading that jumps is dropped, not believed (`FIRMWARE.md` §A6). One GPIO feeds five
-20 kΩ dividers at under 1 mA.
+**Five NTCs of one kind, on `ADC1`.** The part is **`NCP18XH103F03RB`** — Murata, 0603, 10 kΩ ±1 %
+at 25 °C, B 3380 K ±1 %, −40…+125 °C, JLCPCB basic `C8545` — on the pattern Gauss and Quake carry
+between the coils: a ratiometric divider against a 10 kΩ 1 % fixed resistor, the divider's top on
+**`NTC_EN`, PE7**, high for the conversion only, read against `VREF+` so the rail drops out. `NTC_B`
+on PC3 is the board's own, the block's ambient; `NTC_1`…`NTC_4` on PA0–PA3 are the four heads',
+K1 to K4 in that order, two wires each on the head cable, the fixed resistor and the station's
+**3 kΩ + 100 nF at the ADC pin** on this board, so that what a tube's discharge couples into the
+pair (~50 pF a metre) lands on 100 nF and decays in a millisecond. The reading is 0,3–0,5 °C
+absolute uncalibrated and 0,1 °C after one point; nothing on this board asks for more. **An open
+divider reads full scale and is a head without its sensor**, which then uses the board's — the map
+of which head has its own is made at bring-up (`FIRMWARE.md` §A2) and a reading that jumps is
+dropped, not believed (`FIRMWARE.md` §A6). One GPIO feeds five 20 kΩ dividers at under 1 mA.
 
-**The one 400 V source.** Every GM tube of a build — Photon's K1–K3 and, where the ring is
-fitted, Gadolin/Rhodion's thirteen — is the same `SI-22G` class on the same plateau, so one
-module feeds them all and Gadolin carries no source of its own. The load never decides it: a GM
-pulse is ~50 pC (3,1·10⁸ e⁻), a tube at its 1 000 CPS ceiling draws 50 nA, sixteen tubes all at
-the ceiling 0,8 µA — 0,3 mW at 400 V — and the monitor divider and the bleeder are the whole
-standing draw at a few µA. What the bus is built for is the sag: **~20 µF at the module** holds
-the rail to microvolts a pulse, and the ring's one-particle salvo of thirteen tubes, 0,65 nC, to
-under 0,1 mV. **Per tube, on the bus side: an `R_iso` of ~1 MΩ and 100 nF to ground, then `Ra`
+**The one 400 V source.** Every GM tube of a build — Photon's K1–K3 and, where the ring is fitted,
+Gadolin/Rhodion's thirteen — is the same `SI-22G` class on the same plateau, so one module feeds
+them all and Gadolin carries no source of its own. The load never decides it: a GM pulse is ~50 pC
+(3,1·10⁸ e⁻), a tube at its ~5 000 CPS ceiling, set by the ~190 µs dead time, draws 250 nA, sixteen
+tubes all at the ceiling 4 µA — 1,6 mW at 400 V — and the monitor divider and the bleeder are the
+whole standing draw at a few µA. What the bus is built for is the sag: **~20 µF at the module**
+holds the rail to microvolts a pulse, and the ring's one-particle salvo of thirteen tubes, 0,65 nC,
+to under 0,1 mV. **Per tube, on the bus side: an `R_iso` of ~1 MΩ and 100 nF to ground, then `Ra`
 per the tube's sheet at the anode** — the RC is what keeps one tube's discharge off the others'
-cathodes through their own capacitance, and it stands before `Ra` because anything between
-`Ra` and the anode is charge that dumps into the discharge. `HV_EN` and `HV_MON` are the
-module's; the bus and the anode strings are wire, terminals and the per-tube parts on the head
-boards (`HEADS.md`, `gadolin/HARDWARE.md`).
+cathodes through their own capacitance, and it stands before `Ra` because anything between `Ra` and
+the anode is charge that dumps into the discharge. `HV_EN` and `HV_MON` are the module's; the bus
+and the anode strings are wire, terminals and the per-tube parts on the head boards (`HEADS.md`,
+`gadolin/HARDWARE.md`).
 
 ## The processor — `Quark-Tubes`: pins, timers, clock tree
 
@@ -210,7 +211,8 @@ EXTI and sits on PB13, above the ring's 0–12: PC8 is EXTI8 and tube 9 is on PD
 | 99 | VSS | | | | |
 | 100 | VDD | 3,3 V | | | |
 
-**42 GPIO used, 38 free** (PA4–PA12 · PB0–PB2 · PB5 · PB10 · PB12 · PB15 · PC5 · PC7–PC8 · PC10–PC15 · PD13 · PD15 · PE0 · PE3 · PE8 · PE10–PE15 · PH0–PH1).
+**42 GPIO used, 38 free** (PA4–PA12 · PB0–PB2 · PB5 · PB10 · PB12 · PB15 · PC5 · PC7–PC8 · PC10–PC15
+· PD13 · PD15 · PE0 · PE3 · PE8 · PE10–PE15 · PH0–PH1).
 
 ### Timers
 
@@ -244,16 +246,18 @@ second, and the counter is cleared on every second, long before it wraps.
 
 ### Analogue and reference
 
-**Every filter inductor on this board is a π filter: 10 µF 1206 + 100 nF 0603 before it on the rail and
-the same pair at the pins behind it** — the house rule (`../../core/POWER.md`, *The filter parts*).
+**Every filter inductor on this board is a π filter: 10 µF 1206 + 100 nF 0603 before it on the rail
+and the same pair at the pins behind it** — the house rule (`../../core/POWER.md`, *The filter
+parts*).
 
-`VDDA` and `VREF+` off the 3,3 V through the shielded 2,2 µH `WPN252012H2R2MT` each, 10 µF + 100 nF at the pins; `VREF−`
-and `VSSA` to the ground plane at one point. The two `ID` inputs are read single-ended against
-`VREF+`, and the 10 kΩ 1 % pull-up of each `ID` resistor hangs on `VREF+` itself, so the reading is a
-ratio and the rail's tolerance drops out. The arrived 12 V and the input current are the power
-body's `INA237`, over I2C1 — no divider on this board. The HV monitor on PC2 is read through the module's own divider, against
-the same reference. The five NTC dividers hang on `NTC_EN` and are read against `VREF+` the
-same way — a ratio, since the GPIO's high level and `VREF+` are both the 3,3 V.
+`VDDA` and `VREF+` off the 3,3 V through the shielded 2,2 µH `WPN252012H2R2MT` each, 10 µF + 100 nF
+at the pins; `VREF−` and `VSSA` to the ground plane at one point. The two `ID` inputs are read
+single-ended against `VREF+`, and the 10 kΩ 1 % pull-up of each `ID` resistor hangs on `VREF+`
+itself, so the reading is a ratio and the rail's tolerance drops out. The arrived 12 V and the input
+current are the power body's `INA237`, over I2C1 — no divider on this board. The HV monitor on
+PC2 is read through the module's own divider, against the same reference. The five NTC dividers hang
+on `NTC_EN` and are read against `VREF+` the same way — a ratio, since the GPIO's high level and
+`VREF+` are both the 3,3 V.
 
 ### The rung disciplines the core
 
@@ -290,7 +294,9 @@ potted ~400 V module. **No rail is switched from a pin**: the module sleeps by i
 
 ## The sockets — the data body and the power body
 
-**Connectors: `MINI IN` · `PWR IN` · `K1`…`K4` — the heads · `RING` — Gadolin/Rhodion's thirteen lines · `HV GM` — the 400 V bus · `HV He` — the kV source's feed to the He³ head · `12V`** (`../../galvani/README.md`, *Connector names*).
+**Connectors: `MINI IN` · `PWR IN` · `K1`…`K4` — the heads · `RING` — Gadolin/Rhodion's thirteen
+lines · `HV GM` — the 400 V bus · `HV He` — the kV source's feed to the He³ head · `12V`**
+(`../../galvani/README.md`, *Connector names*).
 
 **`Quark-Tubes` is a measuring unit and stands at the U end of its segment, never in the station's
 enclosure.** Everything on the Galvani boards behind it runs whenever the board does, held by
