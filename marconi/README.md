@@ -33,9 +33,6 @@ STM32H7A3 that transforms it on the board.
 | **Marconi** | **F-region** | HF carrier levels, 0,5–16 MHz — MUF / `foF2`, the passive ionogram, the time stations' Doppler |
 | **Sputnik** | the integrated column | GNSS dual-frequency TEC |
 
-Named for the 1901 transatlantic transmission, which worked because of the layer this board
-measures — the Kennelly–Heaviside layer was proposed the year after, to explain it.
-
 ## How it hangs on the station
 
 **Marconi is alone on its own Bifrost spur — point-to-point, full duplex, the unit end of the

@@ -233,7 +233,7 @@ The house table of every unit (`../FIRMWARE.md` §8), with these registers:
 | `0x0015 LEARN` | r | per carrier: the mean residual, the 24 hourly values, the age of the learning, `kind` 5 |
 | `0x0016 TIME` | r | the decoded UTC, its source, the minute's agreement count, the vote's members and spread |
 | `0x0017 XTALK` · `0x0020 CALIBRATE` | r/w · w | as Tesla's |
-| `0x0021 RANGE` | w | the `NB IN` turnaround, `arg1` the width |
+| `0x0021 RANGE` | w | the `NB IN` turnaround, the value the width |
 | `0x0038 REPORT` · `0x003A HEALTH` | r | as Tesla's — the `REPORT` frame, `kind` 6, with `NTC_PCB` as its thermometer; the `HEALTH` frame, `kind` 8, with `TIME OUT`'s state among the counters |
 | `0x0039 FLOOR` | r | the background, 14-bit log |
 | `0xFF00`–`0xFF10` | r | `VERSION` · `IDENT` · `TAG` · `slots` 1 · `HEALTH` (echo/CRC misses, resends, clock losses, IWDG resets, converter faults; carriers promoted and dropped, dissenters, minutes decoded and rejected, heartbeats missed, `TIME OUT` drops) · `SENSORS` (as Tesla's, plus bit 9 `TIME OUT` served) · `ID` (the three codes) |

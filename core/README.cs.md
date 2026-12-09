@@ -110,8 +110,10 @@ Znovupoužitelné hardwarové bloky sdílené všemi uzly a mastery — blok zko
 
 ```
 core/                    the node core — the bus, the frame, the clock, the uplink
-├── archive/             MLF, the container · NRC, the codec · the exporters · ref/, the reference library
-└── blocks/              the hardware blocks, one file each
+├── archive/             MLF, the container · NRC, the codec · the exporters ·
+│                        ref/, the reference library · export/, the exporters' code
+├── blocks/              the hardware blocks, one file each
+└── proto/               the protocol's code — the head's portable libraries, the card, Kronos
 ```
 
 ## Soubory
@@ -132,7 +134,9 @@ core/                    the node core — the bus, the frame, the clock, the up
 | [`archive/MLF.md`](archive/MLF.md) | profil Heimdallu pro MLF, kontejner s jádrem v NIC-SDK — řada souborů na jednotku, pravidla záznamu a odesílání, uplink |
 | [`archive/NRC.md`](archive/NRC.md) | profil Heimdallu pro NRC, kodek s jádrem v NIC-SDK — uchované záznamy jedné adresy rozdělené na řady, sloupec po sloupci, bezztrátově |
 | [`archive/EXPORTERS.md`](archive/EXPORTERS.md) | čtečky archivu — miniSEED, IAGA-2002, RINEX, BUFR, CWOP, IOC, kvalita vzduchu, Blitzortung, CSV, SQL, prohlížeč; každý jedna šablona |
-| [`archive/ref/`](archive/ref/README.md) | referenční kód, Python — kodér a dekodér NRC, Steim-2, měření |
+| [`archive/ref/`](archive/ref/README.md) | referenční kód, Python a C — kodér a dekodér NRC, Steim-2, měření |
+| [`archive/export/`](archive/export/README.cs.md) | kód exportérů, jak je `archive/EXPORTERS.md` zavádí |
+| [`proto/`](proto/README.cs.md) | kód protokolu — přenositelné knihovny hlavy, karta, Kronos; C99, s testy |
 
 ---
 

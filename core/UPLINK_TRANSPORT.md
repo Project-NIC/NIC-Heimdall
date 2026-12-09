@@ -175,7 +175,7 @@ Where neither a LoRa gateway nor a reachable AP exists:
   **dwarfs the whole station's own draw** (not a burst you can duty-cycle), **and** it is weather-fragile
   (drops from ~50–100 Mb/s to a trickle in heavy rain). A low-power station wants small-burst sat + LoRa,
   not a broadband dish.)*
-- **The exception — a sunny site with energy to spare** (the owner, 21 Nov 2026). The rule above is
+- **The exception — a sunny site with energy to spare**. The rule above is
   for the many stations of a world network. A station whose site has the sun all year (the equator,
   the dry middle latitudes) and room to bank it — sodium-ion cells in the vault, cheap enough to fit
   at three times a lithium pack: a bigger pit, and a hilltop keeps the water out — may carry Starlink
@@ -198,8 +198,8 @@ gateway:**
   on that, and the archive stays on each leaf's card until a fatter link or a visit takes it. Push
   the ratio high: the gateway's uplink is the dominant cost and power, so **minimise gateways**, and
   let the mesh **re-route** if one dies (don't over-concentrate).
-- **Over open water the limit is the horizon, not interference** (`d ≈ 4.12(√h1 + √h2)` km) — antenna
-  height sets the hop, so hilly/volcanic islands reach far and flat atolls stay short.
+- **Over open water the limit is the horizon, not interference** (`d ≈ 4,12(√h1 + √h2)` km) —
+  antenna height sets the hop, so hilly/volcanic islands reach far and flat atolls stay short.
 - **Starlink is the one place it fits:** the per-station "avoid Starlink" rule stands (the satellite
   note above), but a **shared cluster gateway** is a bigger, better-powered site where a broadband dish
   aggregating many leaves *can* justify its draw — the exception that proves the per-node rule. A

@@ -144,7 +144,7 @@ family (SCAS339U Rev U, July 2024):
 |---|---|
 | **why this one and not the `125A`** | **its `OE` is active HIGH** — *"each output is disabled when the associated output-enable (`OE`) input is low"* — so each gate's `OE` sits **on a GPIO of its own, `OE_1`–`OE_4`** (`PE9` · `PB14` · `PB15` · `PD8`), low from reset and held there by its pull-down. The same silicon as the `125A`, whose `OE` is active low; the delay is identical |
 | what that buys | **a port's clock is switched on its own** — shut for `PORT_CLK` and while a port is probing with its feed up, shut with the feed for `PORT_PWR` — and a shorted port is killed clock-side by firmware |
-| **four pull-downs, and they are not optional** | the sheet: *"to ensure the high-impedance state during power up or power down, `OE` must be tied to GND through a pulldown resistor"*. **100 kΩ from each `OE` to GND** — the house's one pull value; the H523's GPIO sources far more than enough to pull them up against that, and until the processor drives them the ports are Hi-Z rather than beating |
+| **four pull-downs, and they are not optional** | the sheet: *"to ensure the high-impedance state during power up and power down, `OE` must be tied to GND through a pulldown resistor"*. **100 kΩ from each `OE` to GND** — the house's one pull value; the H523's GPIO sources far more than enough to pull them up against that, and until the processor drives them the ports are Hi-Z rather than beating |
 | supply | 1,65–3,6 V; on the card's own 3,3 V, **0,1 µF at the `VCC` pin** as the sheet asks |
 | **temperature** | **−40 to +125 °C specified** — the station wants −40…+85, so it is inside with 40 K of margin |
 | **delay** | `t_pd` at 3,3 V ± 0,3 V: **2,5 ns typical, 4,5 ns max at 25 °C, 4,7 ns max over −40…+85 °C**. `t_en` from `OE`: 2,5 ns typ, 5,7 ns max over the same range. A port's own ranging measures it out |
@@ -336,7 +336,7 @@ length in `BUSCFG`. The up port turns edges round on TIM5 and counts only its pr
 | MCO1 | HSE, prescaler 1 → **2²²** on PA8 | HSE, prescaler 8 → **2¹⁹** on PA8 |
 | decided by | `ATTN` at boot — high is a Bifrost | |
 
-Every timer counts the same 2²⁷, and the VCO sits inside the part's 192–836 MHz window. Nothing
+Every timer counts the same 2²⁷, and the VCO sits inside the part's 128–560 MHz window. Nothing
 in the tree changes with the role: the role changes the source ahead of `OSC_IN` and `MCO1`'s
 prescaler behind it.
 
@@ -502,7 +502,7 @@ and **a card's off is a deep sleep of the processor with its down ports dark by 
 a band. A communication board has no terminal and no buck; it takes its 3,3 V over the connector,
 and a source power board takes the host side of its isolator from the same pins.
 
-**`TPS629206` — the processor's and the up port's cell**, from its sheet (SLVSGE2): 3–17 V in,
+**`TPS629206` — the processor's and the up port's cell**, from its sheet (SLVSGE1): 3–17 V in,
 **18 V absolute maximum**, the part the input transil is chosen under.
 
 | position | value |

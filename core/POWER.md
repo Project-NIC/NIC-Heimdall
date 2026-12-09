@@ -56,15 +56,14 @@ of them draws on the station's pack.
 - **Wind, wave and tide are a site's add-on, not the base — and only where the site's worst weather
   leaves them standing.**
 
-**Everything on the surface is built for the site's worst weather, not its average** (the owner,
-21 Nov 2026; a recommendation to the builder). The source, its mounting and the structure are
-chosen against the extreme the site can see, a hurricane included where it can come. A station
-that loses its panels in every storm pays for a boat, a crew, the parts and the repair each time,
-and leaves square metres of wreck in the sea or the landscape. Where storms reach, a moving
-harvester in the open is the first thing taken, so there the source is the sun and the pack; a
-panel lies flat on its base with no gap under it for the wind to lift, glassless where debris
-flies, and the pack is made big enough to carry the station through the storm and the overcast
-days after it.
+**Everything on the surface is built for the site's worst weather, not its average** (a
+recommendation to the builder). The source, its mounting and the structure are chosen against the
+extreme the site can see, a hurricane included where it can come. A station that loses its panels in
+every storm pays for a boat, a crew, the parts and the repair each time, and leaves square metres of
+wreck in the sea or the landscape. Where storms reach, a moving harvester in the open is the first
+thing taken, so there the source is the sun and the pack; a panel lies flat on its base with no gap
+under it for the wind to lift, glassless where debris flies, and the pack is made big enough to
+carry the station through the storm and the overcast days after it.
 
 **Low power is what makes the network affordable.** Solar and storage cost scales with the draw: a
 kilowatt station needs kilowatt-class solar and storage and is still short in winter, a
@@ -392,13 +391,13 @@ itself, so its protection is dimensioned for 48 V and nothing else. **300 V is t
 one nominal, picked by watts × distance. Which carries how far on which cross-section is
 `../galvani/README.md`'s; so is every board.
 
-**A regulated 12 V exists only as a unit power board's island output or as `G-12-S`'s isolated
-output**, and it is what a bought Modbus sensor runs on: many will not run below 9 V and waste power
-at 15, and the common windows on a bought part — 10–30 V, 12–24 V, 5–24 V — all hold 12. A part that
-cannot run there is not the part. `G-12-S` is unregulated off the battery through its `SN6507`,
-inside every one of those windows (`../galvani/README.md`). **No other voltage is handed to a
-board**: Pluvius's head takes 24 V from `G-24-S`, a source power board on Palatine's `PWR EXT`,
-switched by `ENABLE` and standing off between runs — a load, not a rail.
+**12 V reaches a board only as a unit power board's regulated island output or as `G-12-S`'s
+isolated output**, and it is what a bought Modbus sensor runs on: many will not run below 9 V and
+waste power at 15. `G-12-S` is unregulated, the battery through its `SN6507`, so its port swings
+~10,7–16,2 V (`../galvani/HARDWARE.md`): **a part on it runs from 10,7 V.** A 10–30 V or 5–24 V
+window holds that, a 12–24 V window does not, and a part that cannot run there is not the part. **No
+other voltage is handed to a board**: Pluvius's head takes 24 V from `G-24-S`, a source power board
+on Palatine's `PWR EXT`, switched by `ENABLE` and standing off between runs — a load, not a rail.
 
 ## 8. Grounding and lightning — everything that leaves the box is isolated
 

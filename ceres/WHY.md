@@ -100,3 +100,13 @@ The family's land-board bulk was copied onto this board. It is an 8 × 10,2 mm c
 leaves ~4 mm above the board under the back — the can does not fit, and Sakura's thin block even
 less. Four 10 µF 50 V 1206 leave ~16–20 µF at 12 V after the bias derating, which a board drawing
 ~50 mA through a read does not miss.
+
+## The crystal for the baud — superseded
+
+The page held that the crystal stayed for RTU's baud tolerance. The request that wakes the board
+arrives in Stop, on the HSI, so the baud never rested on the crystal; the crystal is the read's ω.
+
+## `CURVE` at `0x0011`, `C` in fF — superseded
+
+The 32-register table ran over `KAPPA`, `OFFSET` and `YQ`, and a uint16 in fF topped at 65,5 pF
+against a node of the 100 pF class. Now `CURVE` at `0x0020–0x003F` and `C` in 10 fF.

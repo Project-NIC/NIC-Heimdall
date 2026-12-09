@@ -12,7 +12,7 @@ Pomocník pro oživení bez notebooku pro **Mayak**, centrálu stanice (`../FIRM
 
 > **Koncept ve fázi návrhu — žádná aplikace není napsána.** Tento soubor je popisem aplikace a GATT kontraktu, který Mayak dodržuje; aplikace se postaví podle něj, jakmile firmware Mayaku zpřístupní níže uvedený kontrakt.
 
-**Stack — doporučení, ne příkaz:** jedna kódová základna pro Android **i** iOS — Flutter s `flutter_blue_plus` jako BLE central je propracovaná volba; React Native s `react-native-ble-plx` nebo nativní Kotlin a Swift udělají totéž. BLE, ne klasický BT: nízká spotřeba, a ESP32-S31 v Mayaku stejně umí jen BLE (BT 5.4 LE).
+**Stack — doporučení, ne příkaz:** jedna kódová základna pro Android **i** iOS — Flutter s `flutter_blue_plus` jako BLE central je propracovaná volba; React Native s `react-native-ble-plx` nebo nativní Kotlin a Swift udělají totéž. BLE, ne klasický BT: nízká spotřeba, a ESP32-S31 v Mayaku slouží přes BLE (BT 5.4 LE); jeho klasické rádio zůstává vypnuté.
 
 ---
 

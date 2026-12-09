@@ -17,7 +17,7 @@ osadí, když nemá Sputnik: čistě časový přijímač GNSS na zásuvce `TIME
 
 ```
    ACGPSA, active antenna, mast-top, on an insulating bracket
-        │ coax ≤ 4 m, the station's two DC-pass arresters on it
+        │ coax ≤ 7 m, the station's two DC-pass arresters on it
         ▼ SMA
    ┌────────────────────────────────────┐
    │ POLARIS — the carrier              │

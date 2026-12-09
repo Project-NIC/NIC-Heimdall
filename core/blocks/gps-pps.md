@@ -31,7 +31,7 @@ that instant and interpolates onto the grid (Gauss: 4 ms of placement error is 7
 
 | term | where it comes from | ± |
 |---|---|---|
-| the receiver's PPS against UTC | a timing-grade module, sawtooth-corrected — its datasheet | 30–50 ns |
+| the receiver's PPS against UTC | Polaris's `NEO-M8N`, its sawtooth averaged by Kronos's loop, not corrected (`../../kronos/polaris/HARDWARE.md`) | 60 ns at 99 %, 30 ns RMS |
 | `CAB` + `INT` — the typed numbers' error | 1 m of cable is 5 ns; `INT` from the datasheet ±20 ns | 30 ns |
 | Kronos's loop — the residual phase of PPS-K against the corrected edge | one 7,45 ns tick plus the servo's residual, estimated (`../../kronos/FIRMWARE.md` §13) | 50 ns |
 | the time bus, Kronos → card | M-LVDS onto a 30–40 cm ribbon: the `DS91C176`'s 3,4 ns and the `THVD1450`'s 25 ns (typical, datasheets) are the four ticks the card subtracts; what remains is the receiver's spread to its 40 ns maximum (15 ns), the driver's part-to-part spread (1,3 ns), the pulse skew (0,4 ns driver, 3,5 ns receiver), the tap's place on the ribbon (≤ 2 ns) and a capture of ±1 tick | 30 ns |
@@ -40,7 +40,7 @@ that instant and interpolates onto the grid (Gauss: 4 ms of placement error is 7
 | the record's quantisation — the project tick 2⁻²⁰ s | half a tick | **477 ns** |
 | Tesla's CFD at 20 dB SNR — the measurement's own resolution, Tesla only | `../../tesla/FIRMWARE.md` §13 | 300 ns |
 | Tesla's chain latency `LAT` — what remains is the group-delay curve's slope across the band the edge sits in | `../../tesla/FIRMWARE.md` §5 | 250 ns |
-| **sum** | | **~1,26 µs on glass with Tesla · ~0,71 µs without** |
+| **sum** | | **~1,27 µs on glass with Tesla · ~0,72 µs without** |
 
 - **The station's own part — Kronos to the unit's `SYNC` — is ~150 ns even on glass**; what the
   contract spends is the record and, on Tesla, the physics of the edge and its own chain.
@@ -129,11 +129,12 @@ mast cannot see the sky is sited wrong**, and the answer is to move the station,
 - **Pip is the one exception**: its antennas are ferrite and cannot be in the box, so it stands
   where the band is quiet, on `TIME IN 2`, and **its run is ranged**.
 
-**The coax stays short — ≤ 4 m is the target** (a low mast and a shallow vault): its delay is ~20 ns,
-typed once as `CAB`, and the active antenna covers the loss. **No PPS or UART is ever run raw over
-distance**; only the RF is long, and RF does not care. **No optocoupler on a PPS inside the box** —
-one adds tens of ns of jitter and an isolated supply for nothing; a PPS leaves the enclosure only on
-a Galvani board's channel B, isolated there like every other line.
+**The coax stays short — ≤ 7 m is the target**, the antenna's own 5 m and a short run to the
+receiver (a low mast and a shallow vault): its delay is ~35 ns, typed once as `CAB`, and the active
+antenna covers the loss. **No PPS or UART is ever run raw over distance**; only the RF is long, and
+RF does not care. **No optocoupler on a PPS inside the box** — one adds tens of ns of jitter and an
+isolated supply for nothing; a PPS leaves the enclosure only on a Galvani board's channel B,
+isolated there like every other line.
 
 **The capability for a remote receiver stays fitted, and the deployment rule is what leaves it
 unused.** Every NOD link is the same link, so nothing is deleted for being unused in the base build:

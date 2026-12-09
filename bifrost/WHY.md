@@ -35,7 +35,8 @@ select instead. An analogue switch passes the edge and adds ~17 pF; a buffer red
 ## Ranging — what lost to the timed turnaround
 
 - **Overclocking the core.** No kernel multiplexer on the timers, so every unit's timebase moves;
-  32 launches at 7,45 ns already average ~1,3 ns.
+  the median of three launches already holds ±1 tick, 7,45 ns, a line of the time budget
+  (`../core/blocks/gps-pps.md`).
 - **Copying the pulse.** It copies the shortening; a pulse of its own, with the received width
   reported, separates the two directions.
 - **A data packet instead of a pulse.** A UART edge is a sampling window within a 477 ns bit at

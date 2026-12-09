@@ -144,8 +144,9 @@ for the 300 V feed in one jacket.
 
 **An option on A — a breach liner.** A thin metal sleeve inside the PVDF shell, spaced off the
 board and wired to one feed conductor: seawater through a cracked shell puts that conductor on the
-sea, and the station's leak watch reads it at once. Any metal that lasts in seawater until the pod is
-recovered serves — aluminium, stainless.
+sea, and the station's leak watch reads it at once. Any non-ferrous metal that lasts in seawater
+until the pod is recovered serves — aluminium or titanium; not stainless, which turns weakly
+magnetic where it is worked, beside a Gauss's coils (`../gauss/CONSTRUCTION.md`).
 
 **The line sits at the full V₀ before the pod draws**, so a restart into a discharged bulk is the one
 moment the load is not constant-power: the unit power board limits the inrush, or the line pulls

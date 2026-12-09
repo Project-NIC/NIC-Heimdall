@@ -252,6 +252,25 @@ register** — Palatine's arm-table row (6 B) and roster entry (10 B), Gauss's c
 unit's third frame-time, answered `ACK`, relayed like `TUNNEL` and by `SUB` — no new kind or opcode
 (`PROTOCOL.md` §1, §9).
 
+## The register in one byte and the value in two — superseded by 16 and 24 bits
+
+`GET` and `SET` carried the register in `arg0`, one byte, while the house block is numbered from
+`0xFF00`, so neither could reach `ROUTE`, `SKEW` or `DELAY`. The register is now 16 bits in
+`arg0 · arg1` and the value up to 24 bits in `arg2` and the two reserve bytes. Sixteen bits of
+value were short: `ROUTE` over 100 km of fibre is ~65 700 ticks of 2²⁷, past 65 535. Not taken:
+a frame whose length follows the register, because the 12 B frame fills the same slot either way
+and a narrower register only leaves its upper bytes 0, its width written in the house map; and
+`ROUTE` alone as a `kind` 5 frame, 32 B and a path of its own for one number
+(`PROTOCOL.md` §1, §9).
+
+## The recovery ladder's eight rounds — superseded by 4 s
+
+Step 2 waited 8 rounds, 62,5 ms, for a unit to reset and rejoin by itself. A rejoin takes up to a
+second on a wrong rung and a second more for the `TICK` on a port where no neighbour speaks, so
+every reset ran on into a power cut, which on a shared segment takes the neighbours down too.
+Step 2 now waits the 4 s step 4 gives a rejoin after the cut (`PROTOCOL.md` §10,
+`../bifrost/FIRMWARE.md` §11).
+
 ## The alarm byte in the payload — withdrawn
 
 Quake's byte 30 and Gauss's and Pascal's mini byte 6 carried the trigger — `nq-detect`, a field

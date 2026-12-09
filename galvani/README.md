@@ -662,7 +662,7 @@ loss. Loop resistance, both cores at 20 °C: **22,93 Ω/km on 1,5 mm², 13,76 Ω
 
 | length | 1,5 mm² | 2,5 mm² |
 |---|---|---|
-| 100 m | **22,8 W** | 23,3 W |
+| 100 m | **22,8 W** | 23,0 W |
 | 250 m | **21,9 W** | 22,5 W |
 | 500 m | **20,4 W** | **21,6 W** |
 | 1 km | 17,0 W | 19,8 W |
@@ -831,9 +831,9 @@ differ in the winding, in `R_SNS` and in the rectifier.
 | | **`G-300-U-6`** | **`G-300-U-40`** |
 |---|---|---|
 | the winding | **`11338-T195`** — CEEH178, 14:1:1,7, 1000 µH, 19 × 17,4 × 8,6 mm SMD, basic 3000 V AC | **`11328-T078`** — PQ2620, 8:1:1, 670 µH, 31 × 28,5 × 23,5 mm PIN, reinforced 3 kV |
-| `R_SNS` | **130 mΩ** | **58 mΩ** |
+| `R_SNS` | **120 mΩ** | **58 mΩ** |
 | rated output | **6 W** at 12 V | **40 W** at 12 V — the source's ~47 W less this board's 3,7 W of loss, declared under the 11 V corner |
-| the rectifier | **`V10P10-M3`**, 100 V / 10 A — 33 V of reverse stress, 0,5 A | **`V10P10-M3`**, 100 V / 10 A — 50 V of reverse stress, 3,7 A, two thirds of the board's loss |
+| the rectifier | **`V10P10-M3`**, 100 V / 10 A — 33 V of reverse stress, 0,5 A | **`V10P10-M3`**, 100 V / 10 A — 50 V of reverse stress, 3,33 A, two thirds of the board's loss |
 | `f` at full load | 140 kHz, the part's clamp — discontinuous | 91 kHz |
 | on the FET's drain | 472 V of its 650; **550 V on its RCD clamp** — `US3M`, 100 nF 1 kV, 2× 38,3 kΩ — fitted, for the winding's 34 µH of leakage | 402 V of its 650 |
 | **the bulk bank** | **5× 1 µF 500 V X7R 2220** — ceramic, **a pressure board** | **4× 1 µF 630 V polypropylene film + 100 nF 1 kV X7R 1812** — **land only**; a pressure build takes `G-300-U-6`'s bank and recalculates |

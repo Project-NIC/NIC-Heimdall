@@ -119,7 +119,13 @@ sodium-ion, an 18650, a 21700 or a thin prismatic cell**, held to one condition 
 ## A wide-temperature Li-ion NCM cell as the backup — not taken
 
 UltraXel's `HL18650V` — 2900 mAh, −40…+85 °C, charge from −20 °C — was weighed. **It is NCM, not
-LiFePO4**: full at 4,2 V it is over the module's 3,6 V maximum, and floated at the rail's 3,43 V it
+LiFePO4**: full at 4,2 V it is over the module's 3,6 V maximum, and floated at the rail's 3,44 V it
 holds a few percent of its charge. It would need its own charger and a regulator to the rail; the
 backup cell is on the rail through the eFuse alone, so only a chemistry whose voltage sits in the
 module's window is taken — LiFePO4 or sodium-ion.
+
+## The 16 B values frame — superseded
+
+It was the frame of a station a fraction the size. **At 32 B the frame is still one LoRa packet
+at every spreading factor**, 1,8 s at SF12 against 1,3 s for 16 B, so one format serves the
+heartbeat and the marker (`FIRMWARE.md` §9).

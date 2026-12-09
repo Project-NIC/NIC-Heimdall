@@ -189,20 +189,19 @@ until it is swapped; the primary for reads is slot 0 unless slot 0 is the failed
 cover a card's wear-levelling stall; a stall longer than 8 s costs the oldest records and counts.
 The writer is the MLF/NRC reference library in C, the same code the readers use.
 
-**The circle and the second card** (the owner, 14 Nov 2026). **512 MB stays free on each card**:
-when either falls below it the oldest files go from both, never an open one, and a file given up
-before the server acknowledged it whole is a line in the event log (`../core/archive/MLF.md`).
-**A card is taken out by the `card` command** — from the handset or the console: the head writes
-every buffer to it, stops writing it, closes its files, and the status document and the LED say it
-may come out; the other card carries on alone. A card pulled without it loses at most the segment
-being written. **A card put back is brought level.** The head tries an empty slot every 10 s; a card
-that answers has each file's last good entry found by binary search, and the files open now are
-created on it where missing, before the writer turns to it. From then the writer writes both
-cards, and the head copies across in the background, below every write, what the card lacks: the
-open files' gap first, then every other file newest first — a missing file whole, a short one from
-its last good entry — and a file the circle took meanwhile is deleted from it. An empty card is
-filled the same way, about a day and a half for 512 GB at 5 MB/s. The cards level is a line in the
-event log.
+**The circle and the second card.** **512 MB stays free on each card**: when either falls below it
+the oldest files go from both, never an open one, and a file given up before the server acknowledged
+it whole is a line in the event log (`../core/archive/MLF.md`). **A card is taken out by the `card`
+command** — from the handset or the console: the head writes every buffer to it, stops writing it,
+closes its files, and the status document and the LED say it may come out; the other card carries on
+alone. A card pulled without it loses at most the segment being written. **A card put back is
+brought level.** The head tries an empty slot every 10 s; a card that answers has each file's last
+good entry found by binary search, and the files open now are created on it where missing, before
+the writer turns to it. From then the writer writes both cards, and the head copies across in the
+background, below every write, what the card lacks: the open files' gap first, then every other file
+newest first — a missing file whole, a short one from its last good entry — and a file the circle
+took meanwhile is deleted from it. An empty card is filled the same way, ~28 h for 512 GB at 5 MB/s.
+The cards level is a line in the event log.
 
 **The rules are the only processing on the way to the card.** What the head derives beside the
 archive is only what its own thin frame needs: the alive mask, the event count, the last peak,
@@ -278,26 +277,26 @@ TYPE + NUMBER → port and slot — is its spine, and per-unit configuration han
 travels as a command to the unit and is **written to the mirror only when the unit confirms it**;
 the phone reads the mirror and never crawls the station.
 
-**Rows and cells** (the owner, 14 Nov 2026). Each enrolled thing is a **row** — a card, a unit,
-an Argus NUMBER, a sonde, a ModBus sensor on a Palatine arm, Chinook's among them — **512 rows**: 16
-cards, the 128 units behind them, 32 Argus NUMBERs, the 247 ModBus addresses, and room. A row's own
-fields and every register it holds are **cells**, the node's fixed flash cells
-(`../core/PROTOCOL.md` §7) one level up: `key 4 B · value 10 B · CRC-16 2 B`, 16 B, the key the row
-(10 bits), a page (4 bits), a read-only flag and the register (16 bits); a wider value takes pages,
-up to 157 B — page 0 carries the length, the CRC-16 of the whole value and its first 7 B, and is
-written last, so a value cut short by a lost supply is never taken. Entry *i* of a table register
-*r* — the Palatine roster, Marconi's sounders — is kept as the register `0x8000 | r«7 | i`. The
-row's own fields are the registers `0xFE00`–`0xFE03`, which no unit uses: its identity, 11 B (bus ·
-TYPE|NUM · tag · second tag · card · port · slot or position · the Argus or Palatine NUMBER above it
-· the arm), its recording rule and file size, its send rule per link, and what the sweep measured —
-the route, the rung, the `DELAY`, the segment row, the Argus position. **Everything goes in**: the
-registers the head writes, the ModBus modules' settings it writes through the tunnel, the Palatine
-roster and arm table, and the bench's calibrations read back, flagged read-only. So an address and a
-field never move across a reset, a re-enrol or a fresh boot, only the values do, and the phone shows
-in one place what a unit is set to and what the sweep measured about it — nothing crawled, nothing
-typed, and the firmware hard-codes only the dictionary. **A base station holds ~930 cells, 14 kB;
-a full one ~5400, 85 kB** (measured, `../core/proto/test/test_mirror.c`); each half of its flash area
-is 128 kB, and is doubled if it ever runs short.
+**Rows and cells.** Each enrolled thing is a **row** — a card, a unit, an Argus NUMBER, a sonde, a
+ModBus sensor on a Palatine arm, Chinook's among them — **512 rows**: 16 cards, the 128 units behind
+them, 32 Argus NUMBERs, the 247 ModBus addresses, and room. A row's own fields and every register it
+holds are **cells**, the node's fixed flash cells (`../core/PROTOCOL.md` §7) one level up: `key 4 B
+· value 10 B · CRC-16 2 B`, 16 B, the key the row (10 bits), a page (4 bits), a read-only flag and
+the register (16 bits); a wider value takes pages, up to 157 B — page 0 carries the length, the
+CRC-16 of the whole value and its first 7 B, and is written last, so a value cut short by a lost
+supply is never taken. Entry *i* of a table register *r* — the Palatine roster, Marconi's sounders —
+is kept as the register `0x8000 | r«7 | i`. The row's own fields are the registers
+`0xFE00`–`0xFE03`, which no unit uses: its identity, 11 B (bus · TYPE|NUM · tag · second tag · card
+· port · slot or position · the Argus or Palatine NUMBER above it · the arm), its recording rule and
+file size, its send rule per link, and what the sweep measured — the route, the rung, the `DELAY`,
+the segment row, the Argus position. **Everything goes in**: the registers the head writes, the
+ModBus modules' settings it writes through the tunnel, the Palatine roster and arm table, and the
+bench's calibrations read back, flagged read-only. So an address and a field never move across a
+reset, a re-enrol or a fresh boot, only the values do, and the phone shows in one place what a unit
+is set to and what the sweep measured about it — nothing crawled, nothing typed, and the firmware
+hard-codes only the dictionary. **A base station holds ~930 cells, 14 kB; a full one ~5400, 85 kB**
+(measured, `../core/proto/test/test_mirror.c`); each half of its flash area is 128 kB, and is
+doubled if it ever runs short.
 
 **A value has three states, and the phone shows all three**: *edited* locally and not yet sent ·
 *pending* — sent to the unit, awaiting its confirmation · *confirmed* — the unit's `ACK` through the
@@ -368,48 +367,45 @@ is never sent anywhere.
 
 ## 9. The uplink
 
-**The modem — the thin backbone, outbound.** The module in the modem position sends the **32 B values
-frame** (the owner, 14 Nov 2026: the 16 B it had was the frame of a station a fraction the size),
-little-endian: `station 3 B · second 4 B · pack 2 B` (mV) `· temperature 1 B` (the board's, °C,
-signed) `· events 2 B` (the weak events since the last frame, held at 65 535) `· alive 16 B` (a bit
-a unit, card × 8 + slot, set when it answered through the last minute) `· flags 1 B` ([1:0] the
-clock's state from the SOH byte · [2] a marker · [5:3] its reason — 0 the heartbeat, 1 a strong
-event, 2 a `FAULT`, 3 a SUPPLY edge, 4 `NO_CLOCK`, 5 `NO_STORE`, 6 `NO_BMS`, 7 a shed or a wake ·
-[7:6] power — normal, shed, survival, on the backup cell) `· peak 1 B` (dB over the window's
+**The modem — the thin backbone, outbound.** The module in the modem position sends the **32 B
+values frame**, little-endian: `station 3 B · second 4 B · pack 2 B` (mV) `· temperature 1 B` (the
+board's, °C, signed) `· events 2 B` (the weak events since the last frame, held at 65 535) `· alive
+16 B` (a bit a unit, card × 8 + slot, set when it answered through the last minute) `· flags 1 B`
+([1:0] the clock's state from the SOH byte · [2] a marker · [5:3] its reason — 0 the heartbeat, 1 a
+strong event, 2 a `FAULT`, 3 a SUPPLY edge, 4 `NO_CLOCK`, 5 `NO_STORE`, 6 `NO_BMS`, 7 a shed or a
+wake · [7:6] power — normal, shed, survival, on the backup cell) `· peak 1 B` (dB over the window's
 median, in 0,5 dB, §12) `· CRC-16 2 B`, the station's. One frame serves both uses: 32 B is still one
 LoRa packet at every spreading factor — 1,8 s at SF12 against 1,3 s for 16 B — and a second format
-would buy nothing. **Once an hour as the
-heartbeat**, and **immediately on a marker** — a line of the event log whose code is in the marker
-set (§6): a `strong` event from a unit's ALARM flag with the peak of §12, a card's `FAULT` of the
-set, a SUPPLY edge, `NO_CLOCK`, `NO_STORE`, `NO_BMS`, a shed or a wake — rate-limited to one marker
-a minute so aftershocks do not flood. **Every marker restarts the hour**: it carries the same
-fields, so the next heartbeat is due an hour after the last frame of either kind. Nothing that is
-merely OK is sent; the heartbeat exists because silence cannot be told from death, and the pack and
-the alive mask in it are the two numbers that predict a fault before it is one. Weak events sum into
-the heartbeat's count. **What comes back depends on the modem.** On LoRa and a satellite module the
-one downlink is a resend request for a frame the server missed, answered from the last 16 frames
-kept, and nothing else is accepted on that radio. **An LTE-M / NB-IoT modem runs the session of
-Wi-Fi below** — `HELLO`, the `CURSOR`, the command channel under its MAC — within
-its tariff's volume. Duty cycle is a configured cap per hour and the summary cadence stretches to
-meet it.
+would buy nothing. **Once an hour as the heartbeat**, and **immediately on a marker** — a line of
+the event log whose code is in the marker set (§6): a `strong` event from a unit's ALARM flag with
+the peak of §12, a card's `FAULT` of the set, a SUPPLY edge, `NO_CLOCK`, `NO_STORE`, `NO_BMS`, a
+shed or a wake — rate-limited to one marker a minute so aftershocks do not flood. **Every marker
+restarts the hour**: it carries the same fields, so the next heartbeat is due an hour after the last
+frame of either kind. Nothing that is merely OK is sent; the heartbeat exists because silence cannot
+be told from death, and the pack and the alive mask in it are the two numbers that predict a fault
+before it is one. Weak events sum into the heartbeat's count. **What comes back depends on the
+modem.** On LoRa and a satellite module the one downlink is a resend request for a frame the server
+missed, answered from the last 16 frames kept, and nothing else is accepted on that radio. **An
+LTE-M / NB-IoT modem runs the session of Wi-Fi below** — `HELLO`, the `CURSOR`, the command channel
+under its MAC — within its tariff's volume. Duty cycle is a configured cap per hour and the summary
+cadence stretches to meet it.
 
 **Wi-Fi — the rich channel, when the site has it.** In a configured window the head joins the site's
-network, takes NTP once, and runs the session of `../core/PROTOCOL.md` §6 — `HELLO` MAC'd with K0‖K1
-carrying the command counter, every archive packet with its 8 B truncated HMAC chained to the
+network, takes NTP once, and runs the session of `../core/PROTOCOL.md` §6 — `HELLO` MAC'd with
+K0‖K1 carrying the command counter, every archive packet with its 8 B truncated HMAC chained to the
 session, the live packet and the values frames bare: `HELLO` with the station identity, the server's
 `CURSOR` per address — the file and the last description entry it holds — and the head sends
-**archive packets** forward from each — the named file on from the entry after, then the
-address's later files, each with its header; an address the cursor leaves out from its oldest file;
-the event log first, the others a packet each in turn; caught up, the live files' segments as they
-are written (`../core/PROTOCOL.md` §6) — and cumulative `ACK`s, which trim nothing: the head
-forgets nothing, the cards are the store, and the last `ACK` is how far behind the server is, shown
-on the handset and the console. **Ethernet, on Proteus and Mimir** (14 Nov 2026): a link that is up carries the same session all
-the time — `HELLO`, the archive forward, the live packet, the commands — and the
-Wi-Fi window is not opened while it holds; the router behind it dies with the 12 V, so the modem
-keeps its frame and the last report. **Bounded windows on demand**: the server asks `(ts, ±window)` and
-the head cuts the segments that touch it out of the files, answered before the forward stream,
-eight waiting at most, each file searched to a minute past the window's end
-(`../core/PROTOCOL.md` §6).
+**archive packets** forward from each — the named file on from the entry after, then the address's
+later files, each with its header; an address the cursor leaves out from its oldest file; the event
+log first, the others a packet each in turn; caught up, the live files' segments as they are written
+(`../core/PROTOCOL.md` §6) — and cumulative `ACK`s, which trim nothing: the head forgets nothing,
+the cards are the store, and the last `ACK` is how far behind the server is, shown on the handset
+and the console. **Ethernet, on Proteus and Mimir**: a link that is up carries the same session all
+the time — `HELLO`, the archive forward, the live packet, the commands — and the Wi-Fi window is not
+opened while it holds; the router behind it dies with the 12 V, so the modem keeps its frame and the
+last report. **Bounded windows on demand**: the server asks `(ts, ±window)` and the head cuts the
+segments that touch it out of the files, answered before the forward stream, eight waiting at most,
+each file searched to a minute past the window's end (`../core/PROTOCOL.md` §6).
 
 **The live packet** goes on every link given a cadence — Wi-Fi, cellular, a satellite module on a
 freed trunk UART: what each address's **send rule** for that link selects from what was recorded
@@ -433,11 +429,11 @@ archive (`../core/INTEROP.md`); the head emits MLF and nothing else.
 
 ## 10. The service window — the phone, the button, the LED, the console
 
-**The phone is the screen, over BLE.** BLE and not classic Bluetooth: it works on Android and
-iOS alike, it is low-power, and the S31 carries BLE 5.4 and no classic radio. There is no IP stack
-on this link, no access point and no captive portal — pair, read, write; the app owns the whole
-UI and the head stays a thin serializer. Wi-Fi keeps the data-home job, the archive, NTP and OTA,
-which BLE cannot carry, and the two coexist. **Where there is no phone, or no firmware, the USB
+**The phone is the screen, over BLE.** BLE and not classic Bluetooth: it works on Android and iOS
+alike, it is low-power, and the S31 carries BLE 5.4; its classic radio is left off. There is no IP
+stack on this link, no access point and no captive portal — pair, read, write; the app owns the
+whole UI and the head stays a thin serializer. Wi-Fi keeps the data-home job, the archive, NTP and
+OTA, which BLE cannot carry, and the two coexist. **Where there is no phone, or no firmware, the USB
 console is the way in** (below).
 
 **The button (`GPIO0`) opens the window: BLE advertising and the LED for 5 minutes**, extended
@@ -462,14 +458,14 @@ before its first write.
 reads OK, and the corrections table has no missing `route` on a remoted receiver
 (`handset/README.md`); anything else is NO-GO with the offending names.
 
-**USB Serial/JTAG** carries a console in every state — a line-oriented command set that reads
-the mirror, the tree, the event log, the archive's tail, and Hermes's block, and in `USB
-SERVICE` is the only thing alive. The commands (14 Nov 2026): `mirror` · `tree` · `log` · `tail`
-· `hermes` · `id` · `card out 0|1` · `k0`; a line ends in CR, LF or both, 128 B at most, and an
-answer is closed by `ok` or `error` and why. **`k0` answers once** — the provisioning tool's one read
-of K0 into the operator's key store, marked read in the key store before it is shown — and is
-refused for ever after; a board whose K0 is lost is flashed again over `BOOT0` and makes a new
-one. At the first boot, with no K0 in the key store, the TRNG makes it. `EFUSE_DIS_USB_JTAG` is never burnt.
+**USB Serial/JTAG** carries a console in every state — a line-oriented command set that reads the
+mirror, the tree, the event log, the archive's tail, and Hermes's block, and in `USB SERVICE` is the
+only thing alive. The commands: `mirror` · `tree` · `log` · `tail` · `hermes` · `id` · `card out
+0|1` · `k0`; a line ends in CR, LF or both, 128 B at most, and an answer is closed by `ok` or
+`error` and why. **`k0` answers once** — the provisioning tool's one read of K0 into the operator's
+key store, marked read in the key store before it is shown — and is refused for ever after; a board
+whose K0 is lost is flashed again over `BOOT0` and makes a new one. At the first boot, with no K0 in
+the key store, the TRNG makes it. `EFUSE_DIS_USB_JTAG` is never burnt.
 
 ## 11. Power — Hermes, the coulomb count, the ordered shutdown, survival
 

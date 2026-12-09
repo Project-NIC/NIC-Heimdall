@@ -33,8 +33,8 @@ period.
 
 - **LSM6DSV32X for the ICM-42688-P** — `INT2` sync, same gyro noise, worse accelerometer; the LSM
   disciplines toward the clock, the ICM's `CLKIN` **derives the ODR from it by construction**.
-- **IIS2ICLX and IIS3DHHC for the SCL3300** — quieter or cheaper; the SCL3300 keeps its certified
-  life-long drift (< 0,05°) and angle output.
+- **IIS2ICLX and IIS3DHHC for the SCL3300** — quieter or cheaper; the SCL3300 keeps its angle output
+  and its lifetime drift stated from stress tests, ±4 mg typical.
 - **IIS3DHHC as a cheaper seismic front** — no external clock input, so resampling.
 
 ## Two bucks and ten LDOs, an RC on the RM3100, one branch per sensor — superseded
@@ -75,9 +75,25 @@ A run carries one node, so the phase comes from the card's `TICK`.
 
 ## Hard potting in polyurethane — superseded
 
-Now a meltable gel: hot water re-opens it.
+Now the station's silicone gel: it peels.
 
 ## DoubleBarrel 60 cm and QuatroBarrel 120 cm — superseded
 
 30 / 60 / 120 cm, the long one hanging. Now 25 cm steps, Barrel to QuadroBarrel, each lying full
 length: **gel-filled, a hanging 50 cm tube rings at 24 Hz**.
+
+## A meltable fill, paraffin or gel-wax — superseded
+
+Hot water re-opened it, but it shrinks as it sets and leaves voids at the sensors, and it was
+Quake's alone. Now the station's two-part silicone gel, which cures without shrinking and peels.
+
+## The SCL3300 as the drift reference — superseded
+
+It rested on "< 0,05° over life", which the sheet does not give: its offset lifetime drift is
+±4 mg typical, ±0,23° (SCL3300-D01, Doc.No. 4921 Rev. 4), of the order of the ADXL355's
+ten-year repeatability. Now a second, independent tilt reading.
+
+## The ICM's UI filter at its default `UI_FILT_BW` 1 — superseded
+
+92,3 Hz at the nominal 100 Hz ODR, ~118 Hz at our `CLKIN`, above the 64 Hz Nyquist of 128 Hz:
+64–118 Hz folded into the band. Now `UI_FILT_BW` 5.

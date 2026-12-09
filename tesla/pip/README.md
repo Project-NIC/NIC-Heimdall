@@ -30,8 +30,6 @@ not a date without a time-code station, and a severe solar event takes GNSS and 
 As the SID channel it is useful wherever a carrier is heard, which is most land. `FIRMWARE.md` says
 what the image does; the image is written after the board.
 
-Named for **the pips** — the six beeps of the BBC Greenwich Time Signal, on air since 1924.
-
 ## How it hangs on the station
 
 **The board is Tesla's, identical to the last part** — the rods, the chain, the converter, the

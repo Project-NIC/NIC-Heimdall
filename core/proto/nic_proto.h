@@ -86,7 +86,13 @@ typedef struct {
 
 void nic_ctrl_build(const nic_ctrl *c, uint8_t out[NIC_CTRL_LEN]);
 int nic_ctrl_parse(const uint8_t f[NIC_CTRL_LEN], nic_ctrl *c);
-static inline uint16_t nic_ctrl_value(const nic_ctrl *c) { return (uint16_t)(c->arg1 | c->arg2 << 8); }
+
+/* GET and SET (§1, §9): the register, 16 bits, in arg0 · arg1; the value, up to 24 bits, in arg2
+ * and the two reserve bytes, low byte first. A register's width and sign are its own (the house
+ * map); a narrower one leaves the upper bytes 0. c gives the header and the op; its args are
+ * ignored on build and filled on parse. */
+void nic_reg_build(const nic_ctrl *c, uint16_t reg, uint32_t value, uint8_t out[NIC_CTRL_LEN]);
+int nic_reg_parse(const uint8_t f[NIC_CTRL_LEN], nic_ctrl *c, uint16_t *reg, uint32_t *value);
 
 /* An Argus swaps the last hop. Down: TYPE|NUM ← SUB, SUB ← 0 — -1 when SUB is 0, the frame being
  * the Argus's own. Up: SUB ← the sonde's TYPE|NUM, TYPE|NUM ← the Argus's NUMBER. The CRC is

@@ -223,7 +223,8 @@ and Kronos the source end:
 | **TIM2** | 32 | 2²⁷ | CH2 capture ← PB3, CH1 capture ← PA15 | the free-running timebase; the card's frame start places the round on the grid, and the UM980's PPS captured on the same counter is the receiver's epoch on that grid — what `BUS.md`'s epoch is stamped against |
 | **TIM3** | 16 | 2²⁷ | CH1 → PC6, CH2 ← PC7 | the clock run's turnaround: Kronos fires, this board returns the edge after `CCR` ticks |
 | TIM1 · TIM5 · TIM8 · TIM12 · TIM15 · LPTIM1 · LPTIM2 | | | | free |
-| TIM6 · TIM7 | 16 | | | free — the basic timers |
+| TIM6 | 16 | 2²⁷ | — | the firmware's housekeeping tick (`FIRMWARE.md` §12) |
+| TIM7 | 16 | | | free — a basic timer |
 
 ### Clock tree
 

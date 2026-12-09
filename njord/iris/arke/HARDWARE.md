@@ -36,7 +36,7 @@ Both on Arke's input pair as ModBus slaves, read at every wake as Hermes reads t
 | sensors switched, a smart BMS at 20 mA | ~10 Wh | 20 W |
 | sensors always on | 17–35 Wh | 50 W |
 
-**The node is 27 mWh of it, the radio 105 mWh — the MPPT's and the BMS's own draw size the panel and
+**The node is 27 mWh of it, the radio 116 mWh — the MPPT's and the BMS's own draw size the panel and
 the pack.** Seven dark days want 2–19 Ah at 13 V.
 
 ## 3 The arm

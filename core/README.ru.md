@@ -116,8 +116,10 @@
 
 ```
 core/                    the node core — the bus, the frame, the clock, the uplink
-├── archive/             MLF, the container · NRC, the codec · the exporters · ref/, the reference library
-└── blocks/              the hardware blocks, one file each
+├── archive/             MLF, the container · NRC, the codec · the exporters ·
+│                        ref/, the reference library · export/, the exporters' code
+├── blocks/              the hardware blocks, one file each
+└── proto/               the protocol's code — the head's portable libraries, the card, Kronos
 ```
 
 ## Файлы
@@ -138,7 +140,9 @@ core/                    the node core — the bus, the frame, the clock, the up
 | [`archive/MLF.md`](archive/MLF.md) | профиль Heimdall для MLF, контейнера с ядром в NIC-SDK — серия файлов на блок, правила записи и отправки, аплинк |
 | [`archive/NRC.md`](archive/NRC.md) | профиль Heimdall для NRC, кодека с ядром в NIC-SDK — сохранённые записи одного адреса, разрезанные на ряды, столбец за столбцом, без потерь |
 | [`archive/EXPORTERS.md`](archive/EXPORTERS.md) | читатели архива — miniSEED, IAGA-2002, RINEX, BUFR, CWOP, IOC, качество воздуха, Blitzortung, CSV, SQL, просмотрщик; по шаблону на каждый |
-| [`archive/ref/`](archive/ref/README.md) | эталонный код, Python — кодер и декодер NRC, Steim-2, измерение |
+| [`archive/ref/`](archive/ref/README.md) | эталонный код, Python и C — кодер и декодер NRC, Steim-2, измерение |
+| [`archive/export/`](archive/export/README.ru.md) | код экспортёров, по мере того как `archive/EXPORTERS.md` их вводит |
+| [`proto/`](proto/README.ru.md) | код протокола — переносимые библиотеки головы, карта, Kronos; C99, с тестами |
 
 ---
 

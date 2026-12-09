@@ -69,7 +69,9 @@ and steals frequency-dependently. The amplifier upgrade bought 17,5 dB instead.
 
 **`THS4541` on S1 — the first choice there.** At 4,7 kΩ on 2,9 µH, a loop gain of 3,3: 12,7 dB of
 distortion correction and a transimpedance set 23 % by the ±30 % GBW, no longer following the
-resistor. The `LMH5401` took S1; the `THS4541` stays on S2.
+resistor. The `LMH5401` took S1; the `THS4541` stays on S2. Against it, the `LMH5401` at the same
+4,7 kΩ: distortion and intermodulation 17,5 dB better, noise 4,9 · 4,6 · 2,9 dB better at
+1 · 5 · 16 MHz, `Z_t` 3,1 % below `Rf1` instead of 23 %.
 
 **`LTC6409`.** 1,1 nV/√Hz, but `i_n·Rf` = 41 nV swamps the band top — 1,4 dB behind the
 `THS4541`.
@@ -108,6 +110,9 @@ every site; the clamp pair across `Rf2` is the one field provision.
 beside a magnetic antenna, no SMD self-resonance in band, one filter principle on all three units.
 The RC chain's shortfall (80 dB at 2 m, 40 dB at the first fold) is carried by the sparse HF
 spectrum and digital notches. If a site drowns in 2 m/FM intermodulation, the ladder waits here.
+
+**A shunt-inductor high-pass — dropped.** An SMD inductor beside the loop puts its own
+self-resonance inside the band.
 
 **The switched scale divider — removed with Tesla's.** Fixed gain sized to the realistic worst
 case; the plug-in attenuation position across `Rf2` replaces every switched mechanism.

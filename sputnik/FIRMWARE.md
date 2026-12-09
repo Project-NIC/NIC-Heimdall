@@ -143,9 +143,9 @@ later; the relay's bytes queue up meanwhile and go out when the pins return. No 
 the path.
 
 **The same PPS drives the clock run's channel B outward in hardware** — the net on PA15 is the
-second socket's `CLK/PPS` through the buffer — and the firmware does nothing for it. Kronos
-disciplines against it and ranges the run to know its delay (§6); this node contributes the
-turnaround and nothing else.
+second socket's `CLK/PPS` through 33 Ω — and the firmware does nothing for it. Kronos disciplines
+against it and ranges the run to know its delay (`../kronos/FIRMWARE.md` §7); this node contributes
+the turnaround and nothing else.
 
 **No PPS for 3 s** while the receiver reports a fix is a `HEALTH` DEGRADED for the receiver: the
 epochs still go up with `pps_tick` from the last edge, and the flag says so.
@@ -216,16 +216,19 @@ message the node builds the epoch in a 3 kB buffer:
 | Tier C | the decoded augmentation pages that changed since the last epoch, each as `source · length · page` | as they come |
 | padding | zeros to the chunk boundary — the reader walks records until a zero at a PRN position; **an epoch that would end exactly on a chunk boundary is followed by one chunk of zeros**, so an epoch's first chunk is always the first non-zero chunk after padding | ≤ 32 B |
 
-**The arc base.** A 4 B millimetre field cannot carry a 20 000 km pseudorange, so every
-satellite's pseudorange and carrier phase are sent **relative to a base the node declares when
-the satellite's arc begins**: the first epoch a PRN appears in carries an **arc record** ahead
-of its Tier B record — `PRN · 0xFF · flags · slot count`, then `base pseudorange (int64, mm) ·
-base phase (int64, 0,001 cycle)` per slot, 4 + 3 × 16 = 52 B — and every epoch after carries the 31 B record with
-the differences. A cycle slip the receiver flags starts a new arc for that satellite. **The arc records
-are re-sent round-robin, one satellite per epoch**, so with 60 satellites every base recurs
-within 12 s and a reader joining mid-stream, or one that lost a chunk, has every base within
-that; between re-sends a satellite's record with no base in hand is held by the reader, not
-guessed.
+**The arc base.** A 4 B millimetre field cannot carry a 20 000 km pseudorange, so every satellite's
+pseudorange and carrier phase are sent **relative to a base the node declares when the satellite's
+arc begins**: the first epoch a PRN appears in carries an **arc record** ahead of its Tier B record
+— `PRN · 0xFF · flags · slot count`, then `base pseudorange (int64, mm) · base phase (int64, 0,001
+cycle)` per slot, 4 + 3 × 16 = 52 B — and every epoch after carries the 31 B record with the
+differences. A cycle slip the receiver flags starts a new arc for that satellite. **The arc records
+are re-sent round-robin, one satellite per epoch**, so with 60 satellites every base recurs within
+12 s and a reader joining mid-stream, or one that lost a chunk, has every base within that; between
+re-sends a satellite's record with no base in hand is held by the reader, not guessed. **A re-sent
+arc record carries the base as it stands at that epoch** — the old base plus that epoch's
+differences — and the records after it are relative to it, so a difference spans at most the ~12 s
+between re-sends, ~11 km and ~60 000 cycles on L1, far inside int32; from the arc's start the range
+moves up to ~5 400 km and the L1 phase would leave int32 after ~7 min.
 
 **The time reference.** The first epoch to begin in each station second — the reader knows
 it from the frame header's `unix.0`, which changes at frame 0 — is preceded by 8 B: the Unix
@@ -273,7 +276,7 @@ lock and health bits.
 | `0x0010 RATE` | r/w | the epoch rate in Hz: 1 · 2 · **5** · 8; 10 refused |
 | `0x0011 TIER_C` | r/w | the augmentation pages on the wire, default 1 |
 | `0x0012 SIGNALGROUP` | r/w | the receiver's signal group, **2** |
-| `0x0021 RANGE` | w | arms the ranging turnaround for the next block, `arg1` the width in ticks |
+| `0x0021 RANGE` | w | arms the ranging turnaround for the next block, the value the width in ticks |
 | `0x0030 GNSS` | r | tracked · used · fix quality · the receiver's week and ms of the last epoch · latitude · longitude · height, `kind` 5 |
 | `0x0031 EPOCH` | r | the last epoch's satellite count, size in chunks, lag, the queue depth |
 | `0x0038 REPORT` | r | answers with the `REPORT` frame itself, `kind` 6 |

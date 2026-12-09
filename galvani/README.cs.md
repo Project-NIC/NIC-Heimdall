@@ -656,7 +656,7 @@ trasa dodá menší z obou hodnot minus ztrátu desky jednotky. Odpor smyčky, o
 
 | délka | 1,5 mm² | 2,5 mm² |
 |---|---|---|
-| 100 m | **22,8 W** | 23,3 W |
+| 100 m | **22,8 W** | 23,0 W |
 | 250 m | **21,9 W** | 22,5 W |
 | 500 m | **20,4 W** | **21,6 W** |
 | 1 km | 17,0 W | 19,8 W |
@@ -825,9 +825,9 @@ kaskáda pro 300 V, tytéž konektory, tatáž telemetrie. Liší se vinutím, `
 | | **`G-300-U-6`** | **`G-300-U-40`** |
 |---|---|---|
 | vinutí | **`11338-T195`** — CEEH178, 14:1:1,7, 1000 µH, 19 × 17,4 × 8,6 mm SMD, základní izolace 3000 V AC | **`11328-T078`** — PQ2620, 8:1:1, 670 µH, 31 × 28,5 × 23,5 mm PIN, zesílená izolace 3 kV |
-| `R_SNS` | **130 mΩ** | **58 mΩ** |
+| `R_SNS` | **120 mΩ** | **58 mΩ** |
 | jmenovitý výstup | **6 W** na 12 V | **40 W** na 12 V — ~47 W zdroje minus 3,7 W ztrát této desky, deklarováno pod pracovním bodem 11 V |
-| usměrňovač | **`V10P10-M3`**, 100 V / 10 A — 33 V závěrného namáhání, 0,5 A | **`V10P10-M3`**, 100 V / 10 A — 50 V závěrného namáhání, 3,7 A, dvě třetiny ztrát desky |
+| usměrňovač | **`V10P10-M3`**, 100 V / 10 A — 33 V závěrného namáhání, 0,5 A | **`V10P10-M3`**, 100 V / 10 A — 50 V závěrného namáhání, 3,33 A, dvě třetiny ztrát desky |
 | `f` při plné zátěži | 140 kHz, omezení součástky — přerušovaný režim | 91 kHz |
 | na drainu FET | 472 V z jeho 650; **550 V na jeho omezovači RCD** — `US3M`, 100 nF 1 kV, 2× 38,3 kΩ — osazeném kvůli 34 µH rozptylové indukčnosti vinutí | 402 V z jeho 650 |
 | **vyhlazovací banka** | **5× 1 µF 500 V X7R 2220** — keramika, **tlaková deska** | **4× 1 µF 630 V polypropylenový film + 100 nF 1 kV X7R 1812** — **jen pozemní**; tlakové provedení převezme banku `G-300-U-6` a přepočítá se |

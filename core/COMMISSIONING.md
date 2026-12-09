@@ -57,9 +57,9 @@ Power on and walk the station up on the app — no laptop:
 4. **Level Quake** — send the **calibrate** command; virtual levelling records the current gravity
    vector as the reference zero (a bubble level to ±1–2° is plenty — the matrix takes the rest,
    `../quake/FIRMWARE.md` §7). Only needed where a Quake is fitted.
-5. **Survey the delays** — enter the **antenna coax** delay (≤ 4 m → ~20 ns, negligible — usually just
-   note it). The spur cable delays, which are what keep the cross-node budget at distance, are not
-   entered at all: they are measured on the card (below).
+5. **Survey the delays** — enter the **antenna coax** delay (≤ 7 m → ~35 ns, negligible — usually
+   just note it). The spur cable delays, which are what keep the cross-node budget at distance, are
+   not entered at all: they are measured on the card (below).
    - **A NodBus spur measures itself — there is nothing to type in.** The Bifrost ranges each of its
      runs at floor-up and again every `RANGE_INTERVAL`, and writes the route to the unit (`../bifrost/HARDWARE.md`), so a remote unit's
      cable delay never passes through a person. What is left for this step is the **antenna coax**

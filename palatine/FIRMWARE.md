@@ -274,8 +274,8 @@ register on the node.
 | `END` | §4 |
 | `HARD_RESET` | the NUMBER to 15, the arm table, the roster and the schedule cleared, and the QC thresholds to their defaults; then a reset — the node comes up fresh at 38 400 with every arm dark |
 | `RESEND frame · unix.0` | the frame from the circular buffer, in the node's own slot |
-| `GET reg` | up to 16 bits under `GET`; a wider register as a DATA frame, `kind` 5, the register number first |
-| `SET reg · value` | up to 16 bits in `arg1 · arg2`; a wider register — an `ARM` row, a `ROSTER` entry — arrives as a `kind` 5 frame, the register number first; written, applied, `ACK`; a change to the arm table or the roster marks the first affected frame `status` 5 CHANGED |
+| `GET reg` | up to 24 bits under `GET`; a wider register as a DATA frame, `kind` 5, the register number first |
+| `SET reg · value` | up to 24 bits in `arg2` and the two reserve bytes; a wider register — an `ARM` row, a `ROSTER` entry — arrives as a `kind` 5 frame, the register number first; written, applied, `ACK`; a change to the arm table or the roster marks the first affected frame `status` 5 CHANGED |
 
 **The registers.**
 
@@ -286,10 +286,10 @@ register on the node.
 | `0x0014 ROSTER` | r/w | the roster, one entry per `SET`: index · arm · address · function · start · count · interval · tag · quirk — 10 B, `kind` 5; read back with the phase the node gave it; index 0xFF with a zero address clears the roster |
 | `0x0015 PROV` | w | `arm · rate code` opens a learning session on that arm; `0 · 0` closes it |
 | `0x0016 SWEEP` | w | 1 runs the house sweep on every fitted arm now |
-| `0x0017 QC` | r/w | `arg1` the CRC-miss rate that faults an arm, in misses per hundred transactions, default **20**; `arg2` the cool-off in minutes, default 10 — one `SET` |
+| `0x0017 QC` | r/w | 2 B: the low byte the CRC-miss rate that faults an arm, in misses per hundred transactions, default **20**; the high byte the cool-off in minutes, default 10 — one `SET` |
 | `0x001D SITING` | r/w | **the WMO siting classes of the station's instruments** (WMO-No. 8, Vol. I, Annex 1.D), four nibbles: air temperature and humidity · precipitation · wind · global radiation, each `class 1–5` in three bits and the `S` flag in the fourth; 0 = not classified. Written at commissioning, rewritten at every change of the surroundings and at least every five years; persisted, and carried by the head as the station's metadata beside its coordinates |
 | `0x001E ROUGH` | r/w | **the roughness class of the terrain upwind**, Davenport–Wieringa index 1–8 per 45° sector from north, eight nibbles — 4 B, `kind` 5; 0 = not surveyed. What the 10 m wind is derived with (`SITING.md`); persisted and carried with `SITING` |
-| `0x0021 RANGE` | w | arms the ranging turnaround for the next block, `arg1` the width in ticks |
+| `0x0021 RANGE` | w | arms the ranging turnaround for the next block, the value the width in ticks |
 | `0x0031 MISSED` | r | the roster indices missed in the last pass, as a 64-bit mask, `kind` 5 |
 | `0x0039 PORTS` | r | answers with the `PORTS` frame itself, `kind` 7 — behind a barrier socket 0 is the up port's reading, and the SUPPLY flag in the header when it leaves `0xFF0A VIN_WINDOW`; in the box the body is empty, socket 0 reads zero and the code never sets |
 | `0x003A HEALTH` | r | answers with the `HEALTH` frame, `kind` 8: the H523's die temperature, per arm the `EN` state and the transactions and misses in the last minute |

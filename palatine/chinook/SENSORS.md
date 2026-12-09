@@ -18,7 +18,7 @@ in a hundred housings on every continent and on every marketplace, the housing d
 and the map comes on the sheet with the unit. A unit is bought by its **sensing principle** — the
 tables below — and by the lines under *What every unit must meet*; its register run is read from
 its sheet and entered in the arm's roster at commissioning, like the T/RH probe's
-(`../FIRMWARE.md` §7). Where a sheet does not carry a figure, the unit is not bought.
+(`../FIRMWARE.md` §6). Where a sheet does not carry a figure, the unit is not bought.
 
 ## What to buy
 

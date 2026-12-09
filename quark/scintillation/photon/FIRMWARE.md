@@ -263,7 +263,7 @@ The house table of every unit (`../../../marconi/FIRMWARE.md` §8), with these r
 | `0x001A MUON` | r | the PIN's daily muon peak in area counts, and the bench value |
 | `0x001B SPECTRUM` | r | per channel, the second's 256-bin histogram, `kind` 5, paged |
 | `0x001C BURST` | r | the burst ring's headers (onset index, length, peak current) — up to 256 with the PSRAM, two without — and a waveform by index, `kind` 5, paged |
-| `0x0021 RANGE` | w | the ranging turnaround, `arg1` the width in ticks |
+| `0x0021 RANGE` | w | the ranging turnaround, the value the width in ticks |
 | `0x0023 SELFTEST` | w | 1 runs the self-test (§B9) |
 | `0x0038 REPORT` | r | answers with the `REPORT` frame itself, `kind` 6: `VBUS` · `CURRENT` raw · `NTC_X`, the crystal's NTC — on `Quark-Neutron/Positron` the block's — int16 in 0,01 °C · 0 |
 | `0x003A HEALTH` | r | answers with the `HEALTH` frame, `kind` 8: the MCU die temperature, the SiPM's and the PIN's NTCs, the bias monitors, the error counters |

@@ -107,7 +107,7 @@ reader comparing stations needs them as much as the values.
 | global radiation and UV | the mast top, equatorward arm, nothing above them | rule 5; the Modbus arm |
 | snow radar | **an arm ≥ 1 m from the mast**, looking down on a level white target the size of its footprint: snow around a pole drifts and scours, and a reading under the pipe is the pipe's | the Modbus arm (`../palatine/CONSTRUCTION.md`, *The snow radar's shroud*) |
 | the modem position's antenna | the mast or a post, at the height the link wants — a buried vault cannot radiate | coax + DC-short arrester at the entry; the whip is sacrificial |
-| Iris's antenna, Njord's 868 MHz | the mast top, ~8 m — its height is the field units' reach (`../njord/LINK.md`); omni, ~3 dBi | coax + DC-short arrester at the entry, on an insulating bracket, as the modem's |
+| Iris's antenna, Njord's 868 MHz | the mast top, ~3 m — its height is the field units' reach (`../njord/LINK.md`); a taller pole is the builder's own structure, as a 10 m wind mast is; omni, ~3 dBi | coax + DC-short arrester at the entry, on an insulating bracket, as the modem's |
 | the Wi-Fi antenna, directional | the mast or its own post, aimed at the partner access point, line of sight | coax + DC-short arrester at the entry, on an insulating bracket like every antenna (`../core/UPLINK_TRANSPORT.md`) |
 | solar panel | its own low frame, ≥ 10 m from the shield (rule 1), its top below 2 m (rule 2) | the string travels at string voltage to the vault, arresters ahead of the MPPT (`../core/POWER.md`); the 12 V never leaves the vault |
 | rain gauge | on the ground, rule 3 | a ModBus arm: its four-wire cable, and the head's 24 V on a 2-core of its own from `G-24-S`, both buried (`../pluvius/HARDWARE.md`) |
@@ -229,7 +229,7 @@ Eight rules:
 
    | term | order | at a realistic front |
    |---|---|---|
-   | the mast, ~6 m at ~1 µH/m | ~6 µH | 7,5 kV at 1,25 × 10⁹ A/s · **1,2 MV** at 2 × 10¹¹ |
+   | the mast, ~4 m at ~1 µH/m | ~4 µH | 5 kV at 1,25 × 10⁹ A/s · **0,8 MV** at 2 × 10¹¹ |
    | the bond conductor and the strap | ~1 µH a metre | 1,25 kV to 200 kV a metre |
    | the lug-to-point lead | ~1 nH a millimetre | tens of volts to kilovolts |
    | **the electrode itself** | 1 Ω well made, **50–200 Ω for one lonely 2 m rod** | **30 kV at 30 kA** · **1,5–6 MV for the lonely rod** |
@@ -473,9 +473,9 @@ the trunk — but service does.
 
 - **A classic IP68 box**, plastic by default, **metal variant when more ruggedness is wanted** —
   and **three of them side by side: battery · power (MPPT, BMS, the fuses) · logic**
-  (Mayak, Kronos, the cards, Palatine, gel-topped). Three boxes are one box electrically — the
-  12 V crosses on a metre of 2,5 mm² — and separate for what is not electrical: a battery fault
-  stays in its own box.
+  (Mayak, Kronos, the cards, Palatine, Sputnik, gel-topped). Three boxes are one box
+  electrically — the 12 V crosses on a metre of 2,5 mm² — and separate for what is not
+  electrical: a battery fault stays in its own box.
 - **The battery box vents.** A LiFePO₄ cell that fails off-gases, and a sealed IP68 box holds the
   pressure; a membrane vent (a Gore-type plug) above the lid lets gas and the summer's
   condensation out and nothing in. The logic and power boxes stay sealed.
@@ -485,7 +485,7 @@ the trunk — but service does.
 
   | | 1 Hz | 20 kHz | 140 kHz | 694 kHz |
   |---|---|---|---|---|
-  | δ (aluminium) | 84 mm | 0,58 mm | 0,22 mm | 0,10 mm |
+  | δ (aluminium) | 82 mm | 0,58 mm | 0,22 mm | 0,10 mm |
   | 2 mm wall | ~0 | 3,5 δ | 9 δ | 20 δ |
 
   So the box and a switcher's frequency **multiply**: at 20 kHz the wall is the limit, above ~140 kHz
@@ -513,11 +513,11 @@ the trunk — but service does.
 
 | | boards |
 |---|---|
-| logic — Mayak · Kronos · 4× Bifrost · Argus · Palatine | **8** |
-| Galvani port positions — 4 cards × 4 ports | **16** |
-| Galvani port positions — Argus's 4 mini segments | **4** |
-| Galvani port positions — Palatine's 4 ModBus arms and `PWR EXT` | **5** |
-| | **33** |
+| logic — Mayak · Kronos · 4× Bifrost · Argus · Palatine · Sputnik | **9** |
+| Galvani — 4 cards × 4 ports, a communication and a power board a port | **32** |
+| Galvani — Argus's 4 mini segments, two boards a segment | **8** |
+| Galvani — Palatine's 4 ModBus arms, two boards an arm, and `PWR EXT` | **9** |
+| | **58** |
 
 Quark-Tubes is outside and does not count; nor do the units themselves.
 
@@ -529,17 +529,18 @@ the cards. Nothing is fastened board by board and a card is pulled by hand.
 what holds it at 20 mm is the **1×9 optical module** on the glass boards, and a pitch that varies
 by card position is a build error waiting to happen.
 
-**An 800 × 600 plate holds it with room.** 800 mm at 20 mm pitch is **40 slots a row**, so 33
-positions is **one row and a stub of a second**. Board height sets the row spacing; at the
+**An 800 × 600 plate holds it with room.** 800 mm at 20 mm pitch is **40 slots a row**, so 58
+boards is **one row and a stub of a second**. Board height sets the row spacing; at the
 family's ~100 mm that is ~250 mm of the 600, leaving the rest for the battery, the glands and the
 cable loops.
 
-**Order the rows by what plugs into what:** Mayak at one edge, the four Bifrosts beside it, Palatine
-and Argus below — about 20 cm of the first row — and the Galvani cards fill the rest and the second
-row. Every logic-to-logic link is then a short cable inside one row (`../galvani/README.md`).
+**Order the rows by what plugs into what:** Mayak at one edge, the four Bifrosts beside it, then
+Kronos, Argus, Palatine and Sputnik — about 18 cm of the first row — and the Galvani boards fill
+the rest and the second row. Every logic-to-logic link is then a short cable inside one row
+(`../galvani/README.md`).
 
 **A real station is nowhere near this.** Most sites run a handful of spurs, so the plate is mostly
-empty and a smaller box does. The 33 is what the enclosure must not *preclude*, not what it carries.
+empty and a smaller box does. The 58 is what the enclosure must not *preclude*, not what it carries.
 **A vault holds the normal station; the full cabinet stands above ground.** A concrete ring takes
 three IP68 boxes, not an 800 × 600 plate — a station that fills the plate is built under a roof
 (*Above-ground*).

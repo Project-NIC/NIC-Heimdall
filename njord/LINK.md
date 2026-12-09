@@ -24,16 +24,17 @@ tunes to each unit's own in that unit's slot (§5).
 
 **The reach** (`calc/link.py`: the SX1262's sensitivity, −124 dBm at SF7 and −137 at SF12 in its
 sheet's table 3-8; the two-ray ground model a unit a metre over the grass sees; 10 dB of margin; the
-trees bracketed), the receiver's antenna at 8 m:
+trees bracketed), the receiver's antenna at the mast top, 3 m:
 
 | | open ground | 15 dB of trees | 30 dB |
 |---|---|---|---|
-| h1.8, 5 mW, SF7 | 3,4 km | 1,5 km | 0,6 km |
-| h1.8, 5 mW, SF10 | 5,3 km | 2,3 km | 1,0 km |
-| h1.7, 22 dBm, SF7 | 8,1 km | 3,4 km | 1,4 km |
-| h1.7, 22 dBm, SF10 | 12,5 km | 5,3 km | 2,2 km |
+| h1.8, 5 mW, SF7 | 2,1 km | 0,9 km | 0,4 km |
+| h1.8, 5 mW, SF10 | 3,2 km | 1,4 km | 0,6 km |
+| h1.7, 22 dBm, SF7 | 5,0 km | 2,1 km | 0,9 km |
+| h1.7, 22 dBm, SF10 | 7,6 km | 3,2 km | 1,4 km |
 
-The receiver's antenna height is worth most: at 3 m the reach is two thirds of these.
+The receiver's antenna height is worth most: on a builder's own pole at 8 m the reach is ~1,6
+times these, 3,4 / 5,3 / 8,1 / 12,5 km in the open, and the pole is the site's tallest object.
 
 ## 2 The cadence
 

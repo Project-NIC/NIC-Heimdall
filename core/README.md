@@ -112,8 +112,10 @@ Reusable hardware blocks shared by every node and master — copy a block, don't
 
 ```
 core/                    the node core — the bus, the frame, the clock, the uplink
-├── archive/             MLF, the container · NRC, the codec · the exporters · ref/, the reference library
-└── blocks/              the hardware blocks, one file each
+├── archive/             MLF, the container · NRC, the codec · the exporters ·
+│                        ref/, the reference library · export/, the exporters' code
+├── blocks/              the hardware blocks, one file each
+└── proto/               the protocol's code — the head's portable libraries, the card, Kronos
 ```
 
 ## Files
@@ -134,7 +136,9 @@ core/                    the node core — the bus, the frame, the clock, the up
 | [`archive/MLF.md`](archive/MLF.md) | Heimdall's profile of MLF, the container, its core in NIC-SDK — a series of files per unit, the recording and send rules, the uplink |
 | [`archive/NRC.md`](archive/NRC.md) | Heimdall's profile of NRC, the codec, its core in NIC-SDK — one address's kept records cut into series, column by column, lossless |
 | [`archive/EXPORTERS.md`](archive/EXPORTERS.md) | the archive's readers — miniSEED, IAGA-2002, RINEX, BUFR, CWOP, IOC, air quality, Blitzortung, CSV, SQL, the viewer; one template each |
-| [`archive/ref/`](archive/ref/README.md) | the reference code, Python — NRC's coder and decoder, Steim-2, the measurement |
+| [`archive/ref/`](archive/ref/README.md) | the reference code, Python and C — NRC's coder and decoder, Steim-2, the measurement |
+| [`archive/export/`](archive/export/README.md) | the exporters' code, as `archive/EXPORTERS.md` enters each one |
+| [`proto/`](proto/README.md) | the protocol's code — the head's portable libraries, the card, Kronos; C99, tested |
 
 ---
 

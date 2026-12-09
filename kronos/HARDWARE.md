@@ -33,9 +33,10 @@ buys **holdover**, not accuracy — 1 ppm is 86 ms a day with no source; accurac
 drives `OSC_IN` directly in HSE bypass, with no shaper in front of it.
 
 - **Pads**, from the sheet's table: 1 not connected · 2 ground · 3 output · 4 `VDD`.
-- **Draw: 21 mA typical at 3,3 V running, 18 mA with the output disabled.** The output enable
-  only tri-states the output, so the part has no off and none is added; in the lockdown it keeps
-  its ~20 mA, 66 mW, nearly all Kronos draws, and its self-heating stays where the holdover table
+- **Draw: 21 mA typical at 3,3 V running, 18 mA with the output disabled** — **open: Mercury's sheet
+  for the MQF574 series is not at hand, so the draw and the pads are unverified**. The output enable
+  only tri-states the output, so the part has no off and none is added; in the lockdown it keeps its
+  ~20 mA, 66 mW, nearly all Kronos draws, and its self-heating stays where the holdover table
   learned it.
 - **Its supply**: the 3,3 V through its own shielded 2,2 µH, 10 µF + 100 nF at pad 4. Supply-induced
   jitter on this part is picoseconds against a ±1 µs contract; the local filter is the whole
@@ -58,7 +59,7 @@ nothing.
 | | | |
 |---|---|---|
 | M ÷2 | F_REF | 8,388608 MHz = 2²³ — inside `PLLRGE` 8–16 MHz |
-| N ×32 | VCO | 268,435456 MHz = 2²⁸ — inside the wide range's 192–836 MHz |
+| N ×32 | VCO | 268,435456 MHz = 2²⁸ — inside the wide range's 128–560 MHz (DS14540 Rev 3, Table 46) |
 | **Q ÷64** | **4,194304 MHz = 2²²** | the time bus's clock → MCO1, prescaler 1 — the spur's own rate |
 | **P ÷2** | **134,217728 MHz = 2²⁷** | SYSCLK → APB1 → the capture timers |
 
@@ -83,21 +84,24 @@ resolution is `tick / gate` and the tick does not set the loop. **It sets the ph
 
 | P ÷ | SYSCLK = TIMxCLK | tick | phase RMS (`tick/√12`) | core | added to a ~20 ns source PPS |
 |---|---|---|---|---|---|
-| **÷2** | **2²⁷ = 134,217728 MHz** | 7,45 ns | **2,15 ns** | 11,5 mA | **+0,6 %** |
-| ÷4 | 2²⁶ = 67,108864 MHz | 14,9 ns | 4,3 ns | 5,8 mA | +2 % |
-| ÷8 | 2²⁵ = 33,554432 MHz | 29,8 ns | 8,6 ns | 2,9 mA | +9 % |
-| ÷16 | 2²⁴ = 16,777216 MHz | 59,6 ns | 17,2 ns | 1,4 mA | +32 % |
+| **÷2** | **2²⁷ = 134,217728 MHz** | 7,45 ns | **2,15 ns** | ~13,4 mA | **+0,6 %** |
+| ÷4 | 2²⁶ = 67,108864 MHz | 14,9 ns | 4,3 ns | ~6,7 mA | +2 % |
+| ÷8 | 2²⁵ = 33,554432 MHz | 29,8 ns | 8,6 ns | ~3,8 mA | +9 % |
+| ÷16 | 2²⁴ = 16,777216 MHz | 59,6 ns | 17,2 ns | < 3,1 mA | +32 % |
+
+The core column is DS14540 Rev 3, Table 26 — code from flash, all peripherals off, VOS2 to
+150 MHz and VOS3 below — read between its rows; the last row is under its lowest, 25 MHz.
 
 **÷2, because a card ranges its spurs at 2²⁷**: every timing measurement in the station is then
-counted on one grid, and a conversion to the 2²³ timebase is a four-bit shift. The cost is ~6 mA
+counted on one grid, and a conversion to the 2²³ timebase is a four-bit shift. The cost is ~7 mA
 against the TCXO's 20. **÷32** would be a 119 ns tick, 34 ns RMS — coarser than the pulse it
 measures.
 
 **The core runs at 2²⁷ because the timers do.** A timer has no kernel-clock mux of its own —
 `TIMxCLK` comes off APB and never exceeds HCLK — so HCLK is what the capture needs. **APB1's
-prescaler is 1**: a prescaler above 1 doubles `TIMxCLK` back up and lands it on a different
-number. 134,217728 MHz is well inside the part's 250 MHz. The saving is in `WFI`, not in the
-clock.
+prescaler is 1**, so `TIMxCLK` is HCLK by the plainest route; with `TIMPRE` set a prescaler of 2 or
+4 gives HCLK too (DS14540 Rev 3, Table 103, note 3). 134,217728 MHz is well inside the part's
+250 MHz. The saving is in `WFI`, not in the clock.
 
 ## The time bus
 
@@ -248,9 +252,8 @@ shielded, `I_SAT` ≥ 3,5 A; `R_FBT` 30 kΩ / `R_FBB` 13 kΩ → 3,31 V, `C_FF` 
 `BOOT` 100 nF to `SW`; `PGOOD` to PD14 through 100 kΩ to 3,3 V. The 12 V node carries 47 µF 50 V
 hybrid polymer + 10 µF 50 V 1206 + 100 nF at the terminals.
 
-**What the board draws**, typical: the TCXO 21 mA, the core at 2²⁷ ~11,5 mA and its peripherals,
-the two drivers 40 mA, the `TMP117` microamps — **~80 mA at 3,3 V, ~0,26 W**, ~25 mA from the
-12 V.
+**What the board draws**, typical: the TCXO 21 mA, the core at 2²⁷ ~13,4 mA and its peripherals, the
+two drivers 40 mA, the `TMP117` microamps — **~80 mA at 3,3 V, ~0,26 W**, ~25 mA from the 12 V.
 
 ## The processor — pins, timers, clock tree
 
@@ -446,7 +449,7 @@ tolerance drops out.
 | 10 µF 50 V 1206 | 1 | the 12 V node |
 | 4,7 µF 50 V | 1 | the buck's `C_IN` |
 | 10 µF 1206 | 3 | the buck's `C_OUT` |
-| 10 µF | 4 | the processor's bulk, `VDDA`, `VREF+`, the TCXO |
+| 10 µF 1206 | 7 | the processor's bulk; `VDDA`, `VREF+` and the TCXO, before and behind each filter |
 | 1 µF 50 V 0805 | 4 | `VCAP`, two on each |
 | 1 µF | 1 | the buck's `VCC` |
 | 100 nF 50 V X7R | ~20 | every `VDD` of the H523, `VDDA`, `VREF+`, `VCAP` two on each, each driver, the `TMP117`, the TCXO, `BOOT`, `NRST`, the buck's input and output, the 12 V node |

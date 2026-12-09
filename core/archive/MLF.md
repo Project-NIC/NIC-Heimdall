@@ -81,13 +81,13 @@ uplink*).
   `52/20261001/120000.mlf` — the address in two upper-case hex digits, then the date, then the
   file's first second, the second read as a calendar without leap seconds. The head's event log is
   the series of address `00`.
-- **The cards fill in a circle** (the owner, 14 Nov 2026). Both cards carry the same files, and
-  **512 MB is kept free on each**: when either falls below it, the oldest files go — by their first
-  second, whatever the address, never a file still open — from both cards, until both are above it
-  again, so a write never meets a full card. A file goes whole; exFAT frees no part of one. A card
-  of hundreds of GB holds a year and more of a station under its default rules, so the circle
-  turns only where nobody comes; a file given up before the server acknowledged it whole is a line
-  in the event log.
+- **The cards fill in a circle.** Both cards carry the same files, and **512 MB is kept free on
+  each**: when either falls below it, the oldest files go — by their first second, whatever the
+  address, never a file still open — from both cards, until both are above it again, so a write
+  never meets a full card. A file goes whole; exFAT frees no part of one. A 512 GB card holds ~6
+  weeks of the full station at the raw ceiling and decades of a station of slow quantities
+  (`../UPLINK_TRANSPORT.md`), so the circle turns only where nobody comes; a file given up before
+  the server acknowledged it whole is a line in the event log.
 - **The two cards carry the same bytes.** The second card is the mirror.
 
 ## The header — the source and the sections

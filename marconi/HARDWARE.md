@@ -40,7 +40,7 @@ with radius and only logarithmically with conductor thickness. λ at 5 MHz is 60
 |---|---|
 | inductance | ≈ 2,9 µH |
 | \|Z\| at 5 MHz | 92 Ω |
-| self-resonance | ≈ 35 MHz — **above** the band; it lifts the response **+2,1 dB at 16 MHz**, which calibrates out |
+| self-resonance | ≈ 35 MHz — **above** the band, and open-circuit only: under the virtual short its capacitance carries no voltage and the response is not lifted (below) |
 | flat at 0,5 MHz | ωL 9,2 Ω against 18 mΩ of copper |
 
 **Not a ferrite rod.** Mn-Zn is lossy above ~1 MHz, and a wound rod's self-resonance (≈285 kHz on
@@ -150,7 +150,7 @@ to 58,9 MHz and therefore past the loop's own 34,8 MHz resonance. **The filter d
 
 **All-RC, no inductor anywhere** — the only wound part in the receive chain is the loop itself,
 and no SMD inductor sits next to a magnetic antenna with its own self-resonance waiting inside
-the band (the shunt-inductor high-pass died on exactly that). The chain, per leg: **three
+the band. The chain, per leg: **three
 sections between S1 and S2 — `R1` 39 Ω → `C1` 120 pF across the pair → `R2` 51 Ω → `C2` 82 pF →
 `R3` 56 Ω → `C3` 110 pF — into `Cin` 3,3 nF and `Rg` 51 Ω**; `Cf2` **47 pF** across `Rf2` 200 Ω
 closes the chain at 16,9 MHz. Effective low-pass poles **16,9 · 19,1 · 19,9 · 21,2 · 21,2 MHz**
@@ -195,9 +195,9 @@ user must provide a dc bias externally,"* with `VCM` = AVDD/2 recommended for op
 performance:
 
 ```
-      +---- 0,1 uF ---+--- 200 R ---+                +-- 24,9 R --+--> AIN+
+      +---- 0,1 uF ---+--- 200 R ---+                +--- 27 R ---+--> AIN+
   S2 -|               |             +---- VCM -------|            = 150 pF
-      +---- 0,1 uF ---+--- 200 R ---+                +-- 24,9 R --+--> AIN-
+      +---- 0,1 uF ---+--- 200 R ---+                +--- 27 R ---+--> AIN-
 ```
 
 **The two 200 Ω resistors are S2's load — 400 Ω differential — and they set the dc level
@@ -332,9 +332,7 @@ rate is the same whichever part is fitted, because both terms scale together.
 intermodulation goes with its square — 12 dB for the first 6. And `T = K/Rf` rises as `Rf` falls,
 which corrects another 5.
 
-**One value, one channel.** `Rf1` is fixed at build and there is nothing to match it against; if a
-second input ever returns with a crossed pair, it is **one trim for both, not two
-trims** — separately trimmed inputs stop being a pair.
+**One value, one channel.** `Rf1` is fixed at build and there is nothing to match it against.
 
 **And the second half is firmware:** the sweep rejects candidates on `2f`, `3f`, `2f₁−f₂` and
 `2f₂−f₁` of the strong list whose level follows their parents' (`BAND.md`). What gets past the resistor is caught in software and never
@@ -372,27 +370,10 @@ electrical table, adjustable `VOCM`, HD3 −96 dBc at 100 MHz.
 | **`LMH5401`** | **1,25 nV** | **3,5 pA** | **4,4** | **357 Ω** |
 | `LTC6409` | 1,1 nV | 8,8 pA | 9,7 | 125 Ω |
 
-`LMH5401` and `THS4541` sit on the same hyperbola; the move is along it, toward the end this board
-needs. **`LTC6409` sits on a worse one and was rejected on it** — 1,1 nV looks better until `i_n·Rf`
-= 41 nV swamps the top of the band, where it comes out 1,4 dB *behind* the `THS4541`. `LMH3401` was
-rejected on topology: it is a fixed-gain part with internal feedback resistors, so its
-transimpedance would be a few hundred ohms against the 4,7 kΩ this chain needs, and the converter
-would become the limit.
+`LMH5401` and `THS4541` sit on the same hyperbola; S1 needs its low-`e_n` end.
 
-**What the change buys, with nothing else touched** — same `Rf1`, same loop, same filter:
-
-| | |
-|---|---|
-| distortion and intermodulation | **17,5 dB better** |
-| noise at 1 MHz | 4,9 dB better |
-| noise at 5 MHz | 4,6 dB better |
-| noise at 16 MHz | 2,9 dB better |
-| `Z_t` against `Rf1` | **3,1 % below, instead of 23 %** |
-| signal | unchanged |
-
-**The last row is a separate win.** At `T` = 3,3 the transimpedance was still partly set by `GBW`,
-which carries a ±30 % part tolerance — the same objection this section raises against the
-`THS4551`, only smaller. At `T` = 31 the gain is a resistor value again.
+**At the fitted `Rf1` the loop gain is 63**, so `Z_t` sits 1,6 % below `Rf1` and the gain is the
+resistor, not the ±30 % of `GBW`.
 
 **The `LMH5401` is decompensated: stable for a noise gain above 2 V/V** (SBOS710D, *Parameter
 Measurement Information*). This board's is 130 at 1 MHz and 9,1 at 16 MHz at the fitted 2,35 kΩ, and past the loop's
@@ -416,7 +397,7 @@ are, corrects it 12–22 dB better, and its noise sits behind S1's gain. **It wa
 | **`Rf1`** | **2,35 kΩ** differential → **1,18 kΩ ×2** | the −6 dB default: 6 dB of headroom and 17 dB of intermodulation for 1,0 dB of SNR, fixed at build — there is no field trim (the clamp pair across `Rf2` is the only provision). On the `LMH5401` the loop gain stays high enough that the gain is the resistor, not the process |
 | **`Cf1`** | **not fitted** | minimum stable is **0,63 pF** against the loop's ~10 pF — below any part worth placing, even before the convention's factor of two |
 | **S2** | **gain ×1,015** | `Rf2` **200 Ω** against the chain's series sum of 197 Ω (`R1`+`R2`+`R3`+`Rg` — the ladder resistors are part of the gain resistance); `Cf2` **47 pF** across `Rf2` closes the chain at 16,9 MHz. There is no voltage gain anywhere on this board; the RC chain it terminates is above, in *Direct sampling* |
-| `Rs` at the converter | **27 Ω** ×2 (Preferred `C25190`) + **150 pF** differential | 19,6 MHz, above the band and below Nyquist. The `AD9265` input is an unbuffered switched-capacitor S/H, so this is not optional. **Re-anchored against the datasheet ✅**: the driver figure uses a 33 Ω / 10 pF-class network and says the values are chosen per application; ours is deliberately the larger charge reservoir — the sample-and-hold settles against the 150 pF and the series arm only recharges it across the whole sample period |
+| `Rs` at the converter | **27 Ω** ×2 (Preferred `C25190`) + **150 pF** differential | 19,6 MHz, above the band and below Nyquist. The `AD9265` input is an unbuffered switched-capacitor S/H, so this is not optional. The datasheet's driver figure uses a 33 Ω / 10 pF-class network and says the values are chosen per application; ours is deliberately the larger charge reservoir — the sample-and-hold settles against the 150 pF and the series arm only recharges it across the whole sample period |
 | termination at the converter | **200 Ω ×2 to `VCM`**, behind **0,1 µF ×2** | 400 Ω differential — S2's load and the dc bias in one pair of parts, straight from the datasheet's differential-amplifier front end (the RC ladder terminates upstream, into `Rg`) |
 | power | **~0,8–1,2 W board, ~0,95–1,4 W from 12 V** | `LMH5401` ~180 mW + `THS4541` 34 mW + `AD9265-80` ~250 mW (its sheet at 80 MSPS: `AVDD` 126 mA typical, 131 maximum, and `DRVDD` 14 mA in CMOS, 254 mW with a sine input — ~110 mA on `AVDD` at the board's 67 MSPS) + MCU ~200 mW + PSRAM ≤ 36 mW + the LDOs' drops and the communication board, 60 mW on copper to ~400 mW on glass, through the buck at ~87 %. Inside the measuring unit's 3 W |
 
@@ -439,18 +420,18 @@ megawatt broadcaster is the margin a real site moves, and the exchange rate for 
 
 ### One layout rule this creates
 
-**There is no feedback capacitor, so the feedback stray *is* the compensation.** At 4,7 kΩ
-differential — the fitted 2,35 kΩ doubles every pole below:
+**There is no feedback capacitor, so the feedback stray *is* the compensation.** At the fitted
+2,35 kΩ differential, the stray across each leg's 1,18 kΩ:
 
-| stray across `Rf1` | pole |
+| stray across each 1,18 kΩ | pole |
 |---|---|
-| 0,5 pF | 67,7 MHz |
-| 1,0 pF | 33,9 MHz |
-| **2,0 pF** | **16,9 MHz** |
-| 3,0 pF | **11,3 MHz — inside the band** |
+| 1 pF | 135 MHz |
+| 2 pF | 67,7 MHz |
+| 4 pF | 33,9 MHz |
+| **8,5 pF** | **16 MHz — the band top** |
 
-**Keep it under 1 pF**: short feedback traces, no ground plane under them, no via stitching beside
-them. This is the one place on the board where a routing habit changes a measurement.
+**Keep it under 1 pF a leg**: short feedback traces, no ground plane under them, no via stitching
+beside them. This is the one place on the board where a routing habit changes a measurement.
 
 ## 5. The clock chain — every rung a power of two
 
@@ -610,8 +591,10 @@ buying 6 dB of headroom and 17 dB of intermodulation for 1,0 dB of SNR, so the r
 site is covered from the factory and every board ships identical. Nothing switches: the boards
 are assembled in one BOM and a soldered trim does not exist in the field. The one provision is
 **two unpopulated push-in clamp positions across the `Rf2` legs of S2** — a pressed-in metal-film
-resistor per leg lowers the driver gain without touching any filter corner, for the site that
-turns out to sit under a live transmitter.
+resistor per leg lowers the driver gain, for the site that turns out to sit under a live
+transmitter. It moves the `Cf2` pole with it — at −6 dB from 16,9 to 33,8 MHz — which gives up
+about 5 dB of the rejection at the 51,1 MHz fold and lifts the band top by about 2 dB, so the
+equalisation curve is measured again after it.
 
 ## 10. The processor — pins, timers, clock tree
 
@@ -763,7 +746,7 @@ it. The `DCO` phase and polarity are a converter register, written at boot (`FIR
 | 104 | PD14 | — | | | free |
 | 105 | PD15 | — | | | free |
 | 106 | PG2 | `PDWN` | GPIO | out | the AD9265's `PDWN` — the converter asleep |
-| 107 | PG3 | `SYNC` | GPIO | out | the AD9265's `SYNC` — the clock divider's phase, pulsed once at start |
+| 107 | PG3 | `SYNC` | GPIO | out | the AD9265's `SYNC`, held low — the clock divider is 1 and has no phase to align |
 | 108 | PG4 | `OR` | GPIO, EXTI | in | the converter's over-range — one encode clock long, so it is latched by EXTI during the burst, not polled |
 | 109 | PG5 | — | | | free |
 | 110 | PG6 | `NCS_B` | `OCTOSPIM_P1_NCS` | out | the `LONG` option's second PSRAM; 10 kΩ to the 1,8 V as the first's — free on a board without it |

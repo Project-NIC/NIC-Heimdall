@@ -217,3 +217,9 @@ air; a vessel draining through a small hole has its flow set by surface tension,
 hole of 1 mm holds ~29 mm of water before it flows, where Torricelli's head for 1 mm/h through 1 mm² is
 0,004 mm. Proposed again for a small gauge on 20 Nov 2026 and left again. A bubbler, which renews its
 air and so does not drift, needs a pump: a moving part and its power. Weighing is where the road ended.
+
+## Two half bridges with tied gates on `ACX1`/`ACX2` under the four-wire mode — superseded
+
+That wiring is the sheet's two-wire mode (`CHOP` 10, complementary switches), and a half with
+tied gates conducts through both transistors while a gate passes its thresholds. Now the sheet's
+four-wire circuit (SBAS824, Figure 82): each gate on its own drive, non-overlapping.

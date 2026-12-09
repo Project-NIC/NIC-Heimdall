@@ -132,17 +132,15 @@ typedef struct {
     uint32_t since;         /* ms */
 } nic_ladder;
 
-#define NIC_LADDER_ROUNDS   8u
 #define NIC_LADDER_OFF_MS   1000u
-#define NIC_LADDER_WAIT_MS  4000u
+#define NIC_LADDER_WAIT_MS  4000u   /* steps 2 and 4: a rejoin — a wrong rung and a TICK fit in it */
 #define NIC_LADDER_TRIES    3u
 
 /* Step 1: the unit marked faulty — silent, slipped, three slot failures, two CRC misses. */
 void nic_ladder_fault(nic_ladder *l, uint32_t now);
 /* A whole frame from the unit in its place: the ladder left. */
 void nic_ladder_alive(nic_ladder *l);
-/* Called as time passes; `round_ms` the round's length (7,8125 ms at 128 Hz, given in µs × 1000
- * as round_us). */
-enum nic_ladder_action nic_ladder_tick(nic_ladder *l, uint32_t now, uint32_t round_us);
+/* Called as time passes, `now` in ms. */
+enum nic_ladder_action nic_ladder_tick(nic_ladder *l, uint32_t now);
 
 #endif

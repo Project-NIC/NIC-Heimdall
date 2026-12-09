@@ -110,9 +110,9 @@ and is still the buy.
 | **80 GHz radar** | **low-cost FMCW level meter** | **−40 °C as standard** | reads the surface echo; dry powder is a weak return |
 | snow-rated purpose-built | snow sensor | −45 / −40 °C | 50–100× the radar's price |
 
-Snow and ice are nearly transparent at 80 GHz, so the beam reads the surface where a laser scatters
-and a ping is absorbed, and no speed-of-sound correction exists to make. The 3° beam lights a small
-spot clear of the mast and the vegetation; the dead zone is ~8 cm.
+Falling and blowing snow are nearly transparent at 80 GHz, so the beam reads the surface where a
+laser scatters and a ping is absorbed, and no speed-of-sound correction exists to make. The 3° beam
+lights a small spot clear of the mast and the vegetation; the dead zone is ~8 cm.
 
 **Icing.** Dry snow and frost on the lens cost nothing; a wet film of ice or water attenuates and
 detunes. The lens is the unit's own PTFE — no grease or coating, which collects dust and does not

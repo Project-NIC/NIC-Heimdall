@@ -235,12 +235,12 @@ void nic_ladder_alive(nic_ladder *l)
     l->attempts = 0;
 }
 
-enum nic_ladder_action nic_ladder_tick(nic_ladder *l, uint32_t now, uint32_t round_us)
+enum nic_ladder_action nic_ladder_tick(nic_ladder *l, uint32_t now)
 {
     uint32_t dt = now - l->since;
     switch (l->step) {
-    case NIC_L_WAIT:                       /* step 2: eight rounds for the unit to rejoin itself */
-        if ((uint64_t)dt * 1000 < (uint64_t)NIC_LADDER_ROUNDS * round_us)
+    case NIC_L_WAIT:                       /* step 2: four seconds for the unit to rejoin itself */
+        if (dt < NIC_LADDER_WAIT_MS)
             return NIC_LA_NONE;
         break;
     case NIC_L_OFF:                        /* step 3: the feed off for a second */

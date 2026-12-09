@@ -49,7 +49,7 @@ Charged particles stop in millimetres or less; photons do not.
   the tube wall**, or the moderator swallows the product.
 
 Ranges in polyethylene: a 100 keV conversion electron ~0,15 mm · a 1 MeV beta ~4 mm · a 2 MeV beta
-~10 mm · alpha and protons µm. **A stainless tube wall passes only a hard beta above ~0,7 MeV**, set
+~10 mm · alpha and protons µm. **A stainless tube wall passes only a hard beta above ~0,6 MeV**, set
 by its areal density — so the Gd route stands on the gamma alone, and no converter for a charged
 product can be laid on the outside of a tube, metal or glass. Rhodium plated on the conductive
 stainless wall works because its product is exactly that hard beta.
@@ -66,14 +66,14 @@ decay always has a half-life** — there is no prompt hard beta.
 **The delay does not cost the lightning correlation**: the time `T0` comes from Tesla, the count from
 the foil. The activity is ∝ e^(−t/τ) from `T0`, so a decay-weighted integration from `T0` — a matched
 filter — collects the signal where it is dense and ignores the late tail. The price is a spread into
-minutes of background, the √ penalty, largely paid back by the ~100 % per-capture beta and by the
+minutes of background, the √ penalty, largely paid back by the ~30× per-capture yield and by the
 epithermal response (Rh's 1,26 eV resonance). **Gd is the best signal-to-noise per event; Rh the
 integrated flux and the broader spectrum.**
 
 ```
 production   R = N_foil · σ · φ_th                 saturation   A_sat = R
 build-up     A(t)  = A_sat · (1 − e^(−λt))         decay        A(t') = A_end · e^(−λt'),  λ = ln2 / T½
-counts       ∫ A(t') · ε_β dt',   ε_β ~0,3–0,5 on a GM tube
+counts       ∫ A(t') · ε_β dt',   ε_β ~0,2–0,4 on a GM tube, by its wall
 ```
 
 A 25 µm rhodium foil is ~1,8 × 10²⁰ cm⁻² and captures ~2,6 % of thermal neutrons per pass — more over

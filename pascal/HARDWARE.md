@@ -199,7 +199,7 @@ sensor read must never wait behind a telemetry read.
 | **TIM2** | 32 | the rung on `ETR` (PA15), external clock mode 2 | CH2 capture ← PB3; CH3/CH4 compares, no pin | **the grid**: the counter runs on the segment's rung — this board has no crystal at all — and a compare every 2ⁿ ticks is the sample instant — at 2¹⁹, 4096 ticks is 128 Hz; the capture of Argus's frame start anchors the slot |
 | **TIM5** | 32 | 2²⁷ | no pin — latched by `TIM2`'s frame compare over the internal trigger | **the discipline loop's gate**: the core counted against the rung, 1 048 576 counts a frame at 0,95 ppm each, or a second's worth at 0,0075 ppm (*The rung disciplines the core*) |
 | TIM1 · TIM3 · TIM8 · TIM12 · TIM15 · LPTIM1 · LPTIM2 | | | | free |
-| **TIM6** | 16 | 2²⁷ | no pin | **the conversion timing**: the compare 18 ms after each D1/D2 command that reads the gauge's result (`FIRMWARE.md` §5) |
+| **TIM6** | 16 | 2²⁷ | no pin | **the conversion timing**: the compare 20 ms after each D1/D2 command that reads the gauge's result (`FIRMWARE.md` §5) |
 | TIM7 | 16 | | | free |
 
 The burst is a compare train on TIM2: the gauge's conversions are started at 2ⁿ-tick intervals
@@ -266,8 +266,8 @@ PLL because what is steered has to be what is measured.
   one firmware serves the mini tier's land boards as well.
 - **The trim curve is not monotonic, and the firmware must know it.** Table 43 gives the step as
   *negative* at particular codes — −0,25 % typical at every multiple of 32, −0,8 % at 64, 192, 320
-  and 488, and −1,8 % typical and −5,2 % minimum at 128, 256 and 384; that last one is four times
-  the whole `FRACN` window. So `HSITRIM` is never binary-searched and never left sitting on a
+  and 488, and −1,8 % typical and −5,2 % minimum at 128, 256 and 384; that last one is close to
+  twice the whole `FRACN` window. So `HSITRIM` is never binary-searched and never left sitting on a
   multiple of 32: every candidate code is measured on the gate, which costs one frame, and a code
   that lands on one of those boundaries is stepped off it.
 

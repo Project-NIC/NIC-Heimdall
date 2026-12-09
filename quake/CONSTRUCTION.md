@@ -83,11 +83,11 @@ own loop.
 - **The seismic sensors sit at the deep end**, where the coupling is best and the cable with the
   surface's noise is furthest away.
 - **The seismic sensors are hard-mounted to the tube**, screwed to an insert or bulkhead. A sensor
-  floating in fill is a spring-mass system, and fill creep is slow tilt — on the part that is the
-  drift reference.
+  floating in fill is a spring-mass system, and fill creep is slow tilt — on the parts that read the
+  tilt.
 - **The sensor half is a non-ferrous zone**: brass or nylon hardware only.
-- **The fill is a meltable gel** — paraffin or gel-wax class, melting at ~55–70 °C — so a pot of
-  hot water re-opens the node: the station's gel, not potting, rule (`../daedalus/CONSTRUCTION.md`).
+- **The fill is the station's two-part silicone dielectric gel** (`../daedalus/CONSTRUCTION.md`):
+  it cures soft at room temperature without shrinking, and it peels, so the node re-opens.
   It fills around the sensors against moisture and voids; it holds nothing.
 - **The axis mapping follows the orientation** — a vertical bore and a horizontal trench map the
   ADXL355 and SCL3300 axes differently, and the mapping is set at installation.

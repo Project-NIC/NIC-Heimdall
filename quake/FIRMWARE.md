@@ -171,17 +171,17 @@ ticks (4,219 ms) after the origin — and what the sample taken at that pulse de
 `boundary + 0,54 − 1,54` frames = **the start of the previous frame, exactly on the grid**; the
 0,005-cycle rounding of the table is 40 µs. The ADXL355's sample that describes the start of
 frame `N` arrives during frame `N + 1` and ships in frame **`N + 2`**: a fixed lag of two frames,
-a constant of the type the archive subtracts, as Gauss's four. **ICM-42688-P: 5,1 ms at the
-nominal 100 Hz ODR** — its datasheet (DS-000347 v1.6, *Group Delay @DC*, 2nd-order UI filter, the
-default order, at `UI_FILT_BW` 1 = max(400 Hz, ODR)/4) — plus the 2nd-order anti-alias filter at
-its reset bandwidths, computed at DC as √2 / (2π · BW): 0,19 ms on the accelerometer (1163 Hz)
-and 0,38 ms on the gyro (~585 Hz). Every stage runs off `CLKIN`, so at our 128 Hz the whole
-scales by 100/128: **accelerometer 4,13 ms = 0,53 frame, gyro 4,28 ms = 0,55 frame**. The ICM
-has no sync pin; its ODR's phase is set by the instant it is enabled and locked to `CLKIN` from
-then on. So it is enabled at a TIM2 instant chosen to put `DRDY` **0,53 frame after the frame
-boundary**; the first `DRDY`'s timestamp (the `INT_ICM` handler reads TIM2) checks the phase,
-and one re-enable corrects it if it missed by more than 0,02 frame. From then on every ICM
-sample describes the frame boundary — the gyro 0,15 ms after it, 1° at 20 Hz, accepted — and
+a constant of the type the archive subtracts, as Gauss's four. **ICM-42688-P: 12,9 ms at the
+nominal 100 Hz ODR** — its datasheet (DS-000347 v1.9, *Group Delay @DC*, 2nd-order UI filter, the
+default order, at `UI_FILT_BW` 5 = max(400 Hz, ODR)/16, 23,8 Hz) — plus the 2nd-order anti-alias
+filter at its reset bandwidths, computed at DC as √2 / (2π · BW): 0,19 ms on the accelerometer (1163
+Hz) and 0,38 ms on the gyro (~585 Hz). Every stage runs off `CLKIN`, so at our 128 Hz the whole
+scales by 100/128: **accelerometer 10,23 ms = 1,31 frame, gyro 10,38 ms = 1,33 frame**. The ICM has
+no sync pin; its ODR's phase is set by the instant it is enabled and locked to `CLKIN` from then on.
+So it is enabled at a TIM2 instant chosen to put `DRDY` **0,31 frame after the frame boundary**; the
+first `DRDY`'s timestamp (the `INT_ICM` handler reads TIM2) checks the phase, and one re-enable
+corrects it if it missed by more than 0,02 frame. From then on every ICM sample describes the start
+of the previous frame — the gyro 0,15 ms before it, 1° at 20 Hz, accepted — and
 ships with the ADXL355's at the same two-frame lag. Both sensors ride the one payload at the one
 lag; the ring holds the frames between.
 
@@ -218,14 +218,14 @@ processor asleep in `WFI` between them.
 
 | sensor | setting | value | why |
 |---|---|---|---|
-| ADXL355 | range | **±2 g** (`CFG` 0: ±2 / ±4 / ±8) | 3,81 µg per step under 25 µg/√Hz — noise-limited, not step-limited (`HARDWARE.md`) |
+| ADXL355 | range | **±2 g** (`CFG` 0: ±2 / ±4 / ±8) | 3,9 µg per step under 25 µg/√Hz — noise-limited, not step-limited (`HARDWARE.md`) |
 | | ODR / filter | ÷8192 tap, LPF ~32 Hz, no HPF | 128 Hz at 2²⁰ |
 | | clock | `EXT_SYNC` 01, `EXT_CLK` 1; `DRDY` on `INT1`, `INT2` = clock in, `DRDY` pin = sync in | phase-locked to the grid (§5) |
 | | mode | measurement; standby for a range write and on `END` | a range write needs standby — one or two samples perturbed, `status` 5 CHANGED |
 | ICM-42688-P | accel range | **±8 g** (`CFG` 1: ±2 / ±8 / ±16) | twice the strongest recorded ground acceleration; the ADXL355 owns everything under 2 g |
 | | gyro range | **±15,625 dps** (`CFG` 2) | the most sensitive — seismic rotation is tiny |
 | | ODR | the 100 Hz field, in `RTC_MODE` with pin 9 = `CLKIN` | 128 Hz at 41,94304 kHz |
-| | filters | UI filter 2nd order at `UI_FILT_BW` 1 — the defaults, 128 Hz bandwidth at our `CLKIN`; the anti-alias filters at their reset bandwidths; no on-chip decimation | raw 1:1, one sample one frame; the group delays are §5's `LAT` |
+| | filters | UI filter 2nd order at `UI_FILT_BW` 5, accelerometer and gyro — 23,8 Hz at the nominal 100 Hz, 30,5 Hz at our `CLKIN`, under the 64 Hz Nyquist; the anti-alias filters at their reset bandwidths; no on-chip decimation | raw 1:1, one sample one frame; the group delays are §5's `LAT` |
 | | interrupts | `INT1` data-ready, push-pull, pulse | |
 | SCL3300 | mode | **Mode 1** (±90°) or **Mode 4** (±10°), `CFG` 3, chosen once at calibration (§7) | range against resolution; a near-level install takes Mode 4's 10 Hz LPF and lowest noise. The mode commands, CRC included: Mode 1 `0xB400001F` · Mode 2 `0xB4000102` · Mode 3 `0xB4000225` · Mode 4 `0xB4000338` |
 | | read | `ACC_X/Y/Z` and `TEMP`, 32-bit pipelined frames, CRC-8 poly 0x1D checked, `RS` bits checked | |
@@ -298,8 +298,8 @@ computed here — the head takes the arctangent of the SCL3300 vector.
 | `END` | §4 |
 | `HARD_RESET` | the NUMBER to 15, the matrix to the identity, the ranges and the mode to the defaults, the present-mask cleared; then a reset — the node comes up fresh at 38 400 |
 | `RESEND frame · unix.0` | the frame from the circular buffer, in the node's own slot |
-| `GET reg` | up to 16 bits under `GET`; a wider register as a DATA frame, `kind` 5, the register number first |
-| `SET reg · value` | up to 16 bits in `arg1 · arg2`; a wider register — `R_level` — arrives as a `kind` 5 frame, the register number first; written, applied, `ACK`; a setting that reaches the sensor marks the first affected frame `status` 5 CHANGED |
+| `GET reg` | up to 24 bits under `GET`; a wider register as a DATA frame, `kind` 5, the register number first |
+| `SET reg · value` | up to 24 bits in `arg2` and the two reserve bytes; a wider register — `R_level` — arrives as a `kind` 5 frame, the register number first; written, applied, `ACK`; a setting that reaches the sensor marks the first affected frame `status` 5 CHANGED |
 
 **The registers** — the house block and the house positions are the house map's
 (`../core/blocks/modbus.md`, *The house map*):
@@ -313,7 +313,7 @@ computed here — the head takes the arctangent of the SCL3300 vector.
 | `0x0012 CFG 2` | r/w | ICM gyro range: 0 ±15,625 dps up to 7 ±2000 dps |
 | `0x0013 CFG 3` | r/w | SCL3300 mode 1..4 |
 | `0x0020 CALIBRATE` | w | 1 starts §7 |
-| `0x0021 RANGE` | w | arms the ranging turnaround for the next block, `arg1` the width in ticks |
+| `0x0021 RANGE` | w | arms the ranging turnaround for the next block, the value the width in ticks |
 | `0x0023 SELFTEST` | w | 1 runs the self-test in the next quiet window (§9) |
 | `0x0038 REPORT` | r | answers with the `REPORT` frame itself, `kind` 6 |
 | `0x003A HEALTH` | r | answers with the `HEALTH` frame, `kind` 8: the ADXL355 · ICM · SCL3300 · MCU die temperatures, int16 0,01 °C, then the error counters |

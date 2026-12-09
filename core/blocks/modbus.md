@@ -151,24 +151,27 @@ one shape, and a type's profile says only the scale and the names.
 ModBus alike (`../PROTOCOL.md` §9); a unit answers the ones its bus has and an exception, or
 `ERROR` on NodBus, for the rest:
 
-| register | name | bus | contents |
-|---|---|---|---|
-| `0xFF00` | `VERSION` ro | both | the firmware version |
-| `0xFF01` | `IDENT` ro | both | the house code — the same on every slave one board presents |
-| `0xFF02` | `TAG` ro | both | CRC-16-CCITT of the 96-bit UID |
-| `0xFF03` | `slots` ro | NodBus | the NUMBERs and slots the unit takes, 1 to 5 |
-| `0xFF04` | `HEALTH` ro | both | the counters — the unit's own list in its profile |
-| `0xFF05` | `NUMBER` rw | ModBus | the slave's NUMBER, written by the sweep; on NodBus `ASSIGN_ADDR` does it |
-| `0xFF06` | `BOOT_COUNT` ro | ModBus | boots since the cells were last written |
-| `0xFF07` | `STATUS` ro | ModBus | the engine's state |
-| `0xFF08` | `RATE` rw | ModBus | the arm's rate code, 9 600 or 19 200, persisted |
-| `0xFF09` | `SENSORS` ro | both | the present-mask, one bit a part the profile names |
-| `0xFF0A` | `VIN_WINDOW` rw | NodBus | the supply window, the header's SUPPLY flag outside it (`../../quake/FIRMWARE.md`) |
-| `0xFF0B` | `REPORT_INTERVAL` rw | NodBus | seconds between `REPORT` frames, default 60; 0 disables (`../PROTOCOL.md` §5) |
-| `0xFF10` | `ID` ro | NodBus | the bodies' `ID` codes read at boot |
-| `0xFF11` | `ROUTE` rw | NodBus | the run's delay the card ranged, ticks of 2²⁷, persisted (`../PROTOCOL.md` §7) |
-| `0xFF12` | `SKEW` ro | NodBus | the board's own delays, int8 in the unit's ticks, an image constant (`../PROTOCOL.md` §7) |
-| `0xFF13` | `DELAY` rw | NodBus | the frames the unit holds before it sends, written at floor-up, never below 8 (`../PROTOCOL.md` §7) |
+| register | name | bus | width on NodBus | contents |
+|---|---|---|---|---|
+| `0xFF00` | `VERSION` ro | both | 2 B | the firmware version |
+| `0xFF01` | `IDENT` ro | both | 2 B | the house code — the same on every slave one board presents |
+| `0xFF02` | `TAG` ro | both | 2 B | CRC-16-CCITT of the 96-bit UID |
+| `0xFF03` | `slots` ro | NodBus | 1 B | the NUMBERs and slots the unit takes, 1 to 5 |
+| `0xFF04` | `HEALTH` ro | both | `kind` 5 | the counters — the unit's own list in its profile |
+| `0xFF05` | `NUMBER` rw | ModBus | — | the slave's NUMBER, written by the sweep; on NodBus `ASSIGN_ADDR` does it |
+| `0xFF06` | `BOOT_COUNT` ro | ModBus | — | boots since the cells were last written |
+| `0xFF07` | `STATUS` ro | ModBus | — | the engine's state |
+| `0xFF08` | `RATE` rw | ModBus | — | the arm's rate code, 9 600 or 19 200, persisted |
+| `0xFF09` | `SENSORS` ro | both | 2 B | the present-mask, one bit a part the profile names |
+| `0xFF0A` | `VIN_WINDOW` rw | NodBus | `kind` 5 — three values of 16 bits, 6 B | the supply window, the header's SUPPLY flag outside it (`../../quake/FIRMWARE.md`) |
+| `0xFF0B` | `REPORT_INTERVAL` rw | NodBus | 2 B | seconds between `REPORT` frames, default 60; 0 disables (`../PROTOCOL.md` §5) |
+| `0xFF10` | `ID` ro | NodBus | 3 B — one a body | the bodies' `ID` codes read at boot |
+| `0xFF11` | `ROUTE` rw | NodBus | 3 B, signed — ±62 ms | the run's delay the card ranged, ticks of 2²⁷, persisted (`../PROTOCOL.md` §7) |
+| `0xFF12` | `SKEW` ro | NodBus | 1 B, signed | the board's own delays, int8 in the unit's ticks, an image constant (`../PROTOCOL.md` §7) |
+| `0xFF13` | `DELAY` rw | NodBus | 1 B | the frames the unit holds before it sends, written at floor-up, never below 8 (`../PROTOCOL.md` §7) |
+
+**The width is what a NodBus `GET` or `SET` fills of its three value bytes**, the rest 0;
+`kind` 5 is a register wider than three, which travels as a DATA frame (`../PROTOCOL.md` §1, §9).
 
 **And the house positions in the unit's own range on a NodBus unit** — taken where the unit has
 the thing, never reused for anything else: `0x0002 STATUS` · `0x0020 CALIBRATE` w · `0x0021

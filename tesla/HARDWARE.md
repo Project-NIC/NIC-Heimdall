@@ -86,7 +86,7 @@ transimpedance one.
 | `Cf2` | **68 pF** ×2 | C0G | the closing low-pass pole, **1,17 MHz** |
 | **attenuation terminals** | 2× push-in clamp across the `Rf2` legs, **unpopulated** | — | the only field trim: a metal-film resistor pressed in per leg lowers the driver gain without touching any filter corner. For the site that turns out to sit under a transmitter; every board ships identical |
 | `Rs2` | **27 Ω ×2** | 1 % thick film, JLCPCB Preferred `C25190` | the series arm between S2 and the converter — they form the RC at `AIN±` with the footprint below; the datasheet's own input network asks 24,9 Ω, and 27 Ω is the nearest Basic or Preferred value on the side that isolates the amplifier more |
-| `Cd` | **not populated — settled** | — | the datasheet's 2 × 22 Ω + 2,2 nF is the charge reservoir for a sampling input; with the precharge buffers ON the input is a fixed ±1,5 µA and `Rs2` alone is the network. Fitted, 2,2 nF against 2 × 27 Ω is a fifth pole at 1,34 MHz — 0,6 dB more droop at 512 kHz and 1,3 dB more at 1 MHz, inside the one curve the FIR corrects and worth neither. The footprint stays across `AIN±` as the fallback if the buffers are ever turned off |
+| `Cd` | **not populated — settled** | — | the datasheet's 2 × 22 Ω + 2,2 nF is the charge reservoir for a sampling input; with the precharge buffers ON the input is a fixed ±1,5 µA and `Rs2` alone is the network. Fitted, 2,2 nF against 2 × 27 Ω is a fifth pole at 1,34 MHz — 0,6 dB more droop at 512 kHz and 1,9 dB more at 1 MHz, inside the one curve the FIR corrects and worth neither. The footprint stays across `AIN±` as the fallback if the buffers are ever turned off |
 
 **Nothing in the chain switches.** The gain is a build constant sized to a clip field that is the
 same everywhere (≈ 690 nT on the prototype rod, §0.4), so there is nothing left for a per-site
@@ -184,7 +184,7 @@ d = 0,19 · I · (1 nT / B_det)        km, I in amps
 
 `B_det` is the detection threshold — the running floor times the arming multiple. A site
 detecting at **10 nT** reaches **16 km** on a 400 kV flashover, **4,3 km** on 110 kV, **850 m** on
-22 kV and **50–950 m** on a tracking insulator; a quiet site an order lower reaches ten times
+22 kV and **40–950 m** on a tracking insulator; a quiet site an order lower reaches ten times
 further. **The floor is measured on site at commissioning, and the horizon with it.**
 
 **Two horizons, not one.** Detecting an arc as a *condition* gets the repetition gain — 100 to
@@ -663,7 +663,7 @@ anyway.
 
 - **Supplies:** `AVDD1 = +5,0 V`, **`AVDD2 = +1,8 V` off the processor's rail
   through the shielded 2,2 µH, 2× 10 µF + 100 nF and the bead into 100 nF** — 20 µF puts the corner at
-  ~24 kHz with a Q of ~2, ~65 dB at the buck's 1 MHz (the sheet allows 1,74–5,5 V: the rail's
+  ~24 kHz with a Q of ~3, ~65 dB at the buck's 1 MHz (the sheet allows 1,74–5,5 V: the rail's
   1,782 V at −1 % less ~8 mV across the two parts leaves 1,774 V), `AVSS = 0 V = AGND`, **`IOVDD = +1,8 V`** — the digital interface is
   **1,8 V CMOS only**, and IOVDD also feeds the converter's digital core through an internal
   regulator, so the rail carries more than pin drive. Every H7A3 pin facing the ADC therefore lives
@@ -912,7 +912,8 @@ cannot be the answer and is not asked to be. Three things carry it:
   against noise. **This is what the high strip stands on** (§2).
 
 **The `Cd` footprint across `AIN±` stays unpopulated** (§0.2) — fitted, it is a fifth pole at
-1,45 MHz and buys 0,6 dB against the first fold, 1,7 dB at 1 MHz; a station under a transmitter takes the attenuation
+1,34 MHz and buys 0,6 dB against the first fold, 1,9 dB at 1 MHz; a station under a transmitter
+takes the attenuation
 terminals and the notches instead. **Commissioning records which carriers the site receives**, in
 band and folded alike, beside the crosstalk matrix; the notches are set from that list.
 
@@ -925,7 +926,7 @@ top of the band:
 | at the 512 kHz band top | full-scale sine | the real ceiling — a carrier ≥ 40 dB under clip (§0.4) |
 |---|---|---|
 | to reach the part's own 101,2 dB | 2,7 ps | — |
-| to equal the chain's 28,9 µV floor — a **3 dB** loss | 3,0 ps | **311 ps** |
+| to equal the chain's 28,9 µV floor — a **3 dB** loss | 3,1 ps | **311 ps** |
 | to cost the chain 0,5 dB | 1,1 ps | 109 ps |
 | to cost the chain 0,1 dB | 0,48 ps | **48 ps** |
 
@@ -1141,7 +1142,7 @@ nothing on it wants feedstock.
   galvanically isolated from the digital corner; isolation lives on the spur, where it crosses a
   ground domain. Grounding: one solid analog ground, AGND↔DGND meet at a single star point under
   the ADC.
-- **Thermal: nothing is interesting.** The LDOs drop 0,3 V across tens of mA; the bucks run
+- **Thermal: nothing is interesting.** The LDOs drop 0,4 V across tens of mA; the bucks run
   ~80–85 % from 12 V. **The board's biggest single consumer is the MCU, and its anchor is DS13195
   Table 34**: at VOS0/280 MHz the part draws 69,5 mA typ with peripherals off and 133,5 mA with
   everything on (106/173 mA max at TJ 85 °C) — expect **~75–130 mA on the 1,8 V rail** at 2²⁸
@@ -1159,7 +1160,7 @@ nothing on it wants feedstock.
   | **the 12 V** | the three `TPS629206` at ~80–85 % | **~1,1 W on copper, ~1,5 W on glass** |
 
   Inside the measuring-unit class of 3 W either way, and the thermal line above holds: the
-  three LDOs drop 0,3 V across 59 mA, 18 mW.
+  three LDOs drop 0,4 V across 59 mA, 24 mW.
 
 ## 7. Temperature — four NTCs, read ratiometrically by the H7A3
 

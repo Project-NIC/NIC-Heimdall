@@ -69,7 +69,8 @@ cannot hold both. The construction: an `LT8331` flyback into a half-wave Cockcro
 
 ### The ladder — 400 V a stage, populated to the ceiling, tapped to the voltage
 
-The winding delivers 400 V and every ladder stage adds 400 V. **The number of stages fitted sets
+The winding swings 400 V a cycle — 240 V while the switch is on, 12 V × 20, and a 160 V flyback
+pulse — and every ladder stage adds that swing, 400 V. **The number of stages fitted sets
 the ceiling; the `FBX` ratio sets the voltage under it.**
 
 | stages fitted | ceiling | build |
@@ -109,15 +110,15 @@ is no crowbar. **The output stays charged for minutes after power-off**: the str
 | `I_SAT` | **2 A** typ. | against `LT8331`'s 0,5–0,7 A limit — **4×** |
 | leakage `L_S` | **3 µH max** | 3 % of the primary; the clamp takes ~10 mW and `BZX55C62` is a 500 mW part — **50×** |
 | interwinding `C` | 30 pF max | the grounds are common, so the displacement current returns locally and this is not a common-mode path |
-| insulation N1 ⇒ N2,3 | **1500 V AC** | against ~640 V of winding excursion at the 2 kV build — **2,3×** |
+| insulation N1 ⇒ N2,3 | **1500 V AC** | against the winding's 400 V swing — **3,75×** |
 | `RDC` | 0,22 Ω primary, 28,5 Ω per secondary | 0,05 V at the divider's current |
 | temperature | −40 … +125 °C | |
 
-**Both secondaries in series, 1:20.** On one secondary alone the reflected voltage at the 2 kV build
-is 50 V against `BZX55C62`'s 62 V — a 1,24× margin, which would have the clamp conducting every cycle
-instead of only on the leakage spike. In series the reflected voltage is 25 V and the margin is 2,5×;
-the drain sits at 37 V and is clamped at 74 V against a switch rated 140 V. One transformer with two
-secondaries, not two transformers.
+**Both secondaries in series, 1:20.** The 160 V pulse reflects to the primary as 8 V: the drain
+sits at ~20 V and is clamped at 74 V against a switch rated 140 V, and `BZX55C62`'s 62 V stands
+7,7× above the reflection, so the clamp conducts only on the leakage spike. On one secondary, 1:10,
+the on-time gives 120 V, the pulse would be 280 V and the reflection 28 V, 2,2× under the zener;
+the series pair is the margin. One transformer with two secondaries, not two transformers.
 
 **A flyback, and it stays a flyback.** The gapped core stores the energy; a forward or push-pull
 stage would want an ungapped core and a reset, and no catalogue winding makes the 400 V base
@@ -198,7 +199,7 @@ board washed, because flux conducts at kilovolts; the HV section potted. Every p
 **`Rf`'s bounds, on the 3,3 V rail.** Below, τ must outlast the 4–8 µs of charge collection or
 the peak under-reads the charge: a step of duration `T` into τ peaks at `(τ/T)·(1 − e^(−T/τ))` of
 `Q/Cf`, which is **84–96 % at τ 22–47 µs** — the deficit the thresholds are set under — and would
-be 55–75 % at 4,7–10 µs. **`Rf` ≥ 22 MΩ.** Above, the stage's output sits at 1,65 V with ~1,3 V of
+be 48–82 % at 4,7–10 µs. **`Rf` ≥ 22 MΩ.** Above, the stage's output sits at 1,65 V with ~1,3 V of
 usable swing; the 200 mV step is allowed for, so `I_leak · Rf` ≤ ~1,1 V — **50 nA of leakage at
 22 MΩ, 23 nA at 47 MΩ**. A proportional tube's sheet gives an insulation resistance above 10¹² Ω
 at its bias, which is a nanoampere or less, so a tube that does not fit the window is a bad tube

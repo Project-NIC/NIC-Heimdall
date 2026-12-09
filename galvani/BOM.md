@@ -59,7 +59,7 @@ own table names them by their block name.
 | ref | part / value | how | note |
 |---|---|---|---|
 | `PWR` | **`BX2.54-2x4NA`** | code | the power connector, 8 pins: `ENABLE` 1 · `GND` 2 · `ID` 3 · `SDA` 4 · `A_SEL` 5 · `SCL` 6 · `ALERT` 7 · `3,3 V` 8. The cable end is `FC-8P` |
-| R_ID | **1 %, E96 — the value is the board's** | value | to ground; read against the host's 10 kΩ |
+| R_ID | **1 %, Basic or Preferred — the value is the board's** | value | to ground; read against the host's 10 kΩ |
 | R_EN | **100 kΩ 0603** | value | on a source board from `EN`/`UVLO` to ground, `ENABLE` from the connector drives the pin; on a unit board from `EN` to the input — the board runs whenever the feed is there |
 
 *The data connector on a communication board is `BX2.54-2x6NA`, 12 pins, cable end `FC-12P`; its
@@ -91,7 +91,7 @@ measures it, and holds the source end of the ladder.
 
 | ref | part / value | how | note |
 |---|---|---|---|
-| U1 | **`LT3748`**, MSOP-16E — `LT3748EMS#PBF` (`C117158`) | code | no-opto flyback controller, boundary mode, no burst — the board carries a minimum load of 0,65 W |
+| U1 | **`LT3748`**, MSOP-16 with four leads removed — `LT3748EMS#PBF` (`C117158`) | code | no-opto flyback controller, boundary mode, no burst — the board carries a minimum load of 0,65 W |
 | Q1 | **`ISC165N15NM6`** | code | 150 V; 26 V on the plateau, 78 V at the leakage clamp's worst corner |
 | T1 | **`750310988`** | code | 1:4,42 · `L_PRI` 14 µH ±10 % · `I_SAT` 15 A min · leakage 200 nH · 1500 V AC · SMD 32,3 × 27,0 × 13,7 mm |
 | R_SENSE | **9,1 mΩ, 2512, 1 W** | value | 0,9 W peak dissipation. `I_pk` 9,90 A at the guaranteed 90 mV, the 110 mV corner 12,1 A — 81 % of the winding's saturation |
@@ -206,11 +206,12 @@ and nothing lower, hands it out on its two terminals, passes the feed on to the 
 | ref | part / value | how | note |
 |---|---|---|---|
 | U1 · Q1 | **`LT3748`** (`LT3748EMS#PBF`, `C117158`) · **`ISC165N15NM6`** | code | 82 V on the plateau, 133 V at the clamp's corner, 151 V with a surge residue on the bulk — 1 V into the rated avalanche, `E_AS` 123 mJ |
-| T1 | **`750311607`** | code | 2,5:1 · `L_PRI` 14 µH · `I_SAT` 9,5 A · 1500 V AC · 29,1 × 23,1 × 11,4 mm |
+| T1 | **`750311607`** | code | 2,5 : 1 : 0,83, `N3` (pins 5–6) for the gate · `L_PRI` 14 µH · `I_SAT` 9,5 A · 1500 V AC · 29,1 × 23,1 × 11,4 mm |
 | R_SENSE | **15 mΩ, 2512, 1 W** | value | the largest the winding rule allows: 12,5 µH needed against 12,6 µH at −10 %. `I_pk` 6,0 A at 90 mV, 3,00 A at the declared ~25 W; the corner 7,33 A, 77 % of saturation, 0,81 W peak |
 | R_REF · R_FB · R_TC | **5,6 kΩ + 1 kΩ trimmer · 160 kΩ · 62 kΩ**, 1 %, Preferred | value | at `N_PS` 2,5, `V_F` 0,75 V → **12 V**, set by the trimmer; 194 µA through `R_FB` against the sheet's ~200 |
 | R_C, C_C · C_SS · R_GATE | as `G-48-S` | class | |
-| C_VIN · C_VCC | **2,2 µF 100 V X7R 1210 · 4,7 µF 50 V X7R 1206** | class | the gate drive comes off 48 V through the part's LDO, ~0,64 W at the light-load clamp |
+| C_VIN · C_VCC | **2,2 µF 100 V X7R 1210 · 4,7 µF 50 V X7R 1206** | class | `C_VCC` holds `INTVCC`, fed from `N3` |
+| R_AUX · D_AUX | **68 Ω 1 % 0603 · `BAV20W-7-F`** | value / code | `N3` → `R_AUX` → `D_AUX` → `INTVCC`, as in the `LT3748` sheet's Figure 25: the gate at ~9 V off the winding, ~60 mW, not ~0,32 W off 48 V; `N3` phased like the secondary, pin 5 (the dot) to ground with the primary's dot on `V_IN`; 26 V of reverse stress against the diode's 150 V |
 | R_CL | **2× 845 Ω, 2512, 2 W class** | value | 60 V, 2,1 W rated, 4,1 W at the corner — a fault, until the `INA237` trips the source |
 | C_CL | **2,2 µF 100 V X7R 1210** | class | |
 | D_CL | **`V5N22-M3`** | code | |
@@ -222,7 +223,7 @@ and nothing lower, hands it out on its two terminals, passes the feed on to the 
 | D1 | **`V10P10-M3`** | code | 100 V / 10 A; `PIV` 32 V, 2,0 A average, 7,5 A secondary peak at the rated point, 18,3 A at the shunt's 110 mV corner — a fault, carried by its surge rating until the source trips |
 | L_OUT | **100 µH** | value | on the 12 V output |
 | C_OUT | **8× 10 µF 50 V X5R 1206** | class | ceramic only — 3,6 A rms shared eight ways |
-| TVS3 | **`5.0SMDJ12A`** | code | on the 12 V output: breakdown 13,3–14,7 V, holds the rail under the 17 V of the smallest buck behind it below the cell's floor |
+| TVS3 | **`5.0SMDJ12A`** | code | on the 12 V output: breakdown 13,3–14,7 V; should the load fall below the cell's minimum and the rail rise, it holds it under the 17 V of the smallest buck behind it |
 | `12V` | **`DGPS2.5R-5.0`** ×2 | `10060008518` | the 12 V out — the unit's rails, and the tap a bought device takes at ≤ 0,5 A |
 
 ## 4 · Telemetry, island, connector
@@ -256,8 +257,8 @@ the rectifier, the bank and `R_ID` differ.
 | Q1 | **`FCD260N65S3`**, D-PAK | code | 650 V; 402 V of it on `-40` at the steady rail; 472 V on `-6`, 550 V on its clamp |
 | T1, `G-300-U-40` | **`11328-T078`** | code | Sumida PQ2620, 8:1:1, `N_TS` 1, 670 µH, 3,0 A, reinforced 3 kV, 31 × 28,5 × 23,5 mm, pins |
 | T1, `G-300-U-6` | **`11338-T195`** | code | Sumida CEEH178, 14:1:1,7, 1000 µH ±10 %, 0,9 A, leakage 34 µH max, basic 3 kV, 19 × 17,4 × 8,6 mm, SMD |
-| R_SNS | **58 mΩ** on `-40` · **130 mΩ** on `-6`, 1210 | value | `-40`: `I_pk` 1,55 A at 90 mV · `-6`: the largest the sampling floor allows, 0,33 A at full load |
-| R_IREG | **75 kΩ** on `-40` (4,14 A) · **15 kΩ** on `-6` (0,65 A), 1 % | value | the output-current regulation point, `2,5 MΩ · I_OUT · R_SNS / N_PS` |
+| R_SNS | **58 mΩ** on `-40` · **120 mΩ** on `-6`, 1210 | value | `-40`: `I_pk` 1,55 A at 90 mV · `-6`: what the sampling floor allows at the part's 850 ns, 0,33 A at full load |
+| R_IREG | **75 kΩ** on `-40` (4,14 A) · **15 kΩ** on `-6` (0,70 A), 1 % | value | the output-current regulation point, `2,5 MΩ · I_OUT · R_SNS / N_PS` |
 | R_FB1 · R_FB2 · R_TC, `G-300-U-40` | **4,7 kΩ + 1 kΩ trimmer · 47 kΩ · 130 kΩ**, 1 % | value | `N_TS` 1, `V_F` 0,3 V, the diode's TC −1,5 mV/°C; `R_TC` from TC to FB |
 | R_FB1 · R_FB2 · R_TC, `G-300-U-6` | **4,7 kΩ + 1 kΩ trimmer · 82 kΩ · 130 kΩ**, 1 % | value | `N_TS` 1,7 — 12,0 V out, set by the trimmer; `BIAS` 20,9 V |
 | D_BIAS · C_BIAS | **`PMEG10020ELR` · 4,7 µF 50 V X7R 1206** | code / class | `BIAS` off the tertiary, 12,3 V, inside the 10–30 V window |
@@ -270,7 +271,7 @@ the rectifier, the bank and `R_ID` differ.
 
 | ref | part / value | how | note |
 |---|---|---|---|
-| D1, `G-300-U-40` | **`V10P10-M3`** | code | 100 V / 10 A; `PIV` 50 V, 3,7 A average — two thirds of the board's loss |
+| D1, `G-300-U-40` | **`V10P10-M3`** | code | 100 V / 10 A; `PIV` 50 V, 3,33 A average at the declared 40 W — two thirds of the board's loss |
 | D1, `G-300-U-6` | **`V10P10-M3`** | code | 100 V / 10 A; `PIV` 33 V, 0,5 A, 4,6 A peak |
 | C_OUT, `G-300-U-6` | **8× 10 µF 50 V X5R 1206** | class | ceramic |
 | C_OUT, `G-300-U-40` | **2× hybrid polymer 47 µF 50 V + 2× 10 µF 50 V X5R 1206** | class | land |

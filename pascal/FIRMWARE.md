@@ -54,8 +54,8 @@ window is full.
 **TIM2 counts the rung** (external clock mode 2 on `ETR`); a compare every 2ⁿ ticks is the
 grid — every frame, 4096 ticks at 2¹⁹, its origin the `SYNC` edge less the written `ROUTE`,
 scaled to the rung by a shift (`../core/PROTOCOL.md` §7) — and every 8th compare starts a pressure conversion. A
-conversion's instant is its start on the grid plus half its conversion time, **8,6 ms at OSR
-8192**, a constant of the setting. The mean of §5 is placed at the middle of its window, a
+conversion's instant is its start on the grid plus half its typical conversion time, **8,2 ms at
+OSR 8192**, a constant of the setting. The mean of §5 is placed at the middle of its window, a
 fixed lag of half the window — **8 s** at the default — which the archive subtracts; nothing
 on the wire carries an age.
 
@@ -113,10 +113,11 @@ exact from the first edge.
 ## 5. Acquisition — one conversion, one mean
 
 1. The compare fires: the D1 (pressure) conversion command at the configured OSR — **8192**
-   by default, 17,2 ms — over I2C3, 2 bytes, 50 µs.
-2. A TIM6 compare 18 ms later: the 24-bit result read, 4 bytes, 100 µs; the core in `WFI`
-   between. Once a second the D2 (temperature) conversion runs in the next slot of the train in
-   place of a D1, and its result is held for the compensation.
+   by default, 16,44 ms typical and 18,08 ms at most — over I2C3, 2 bytes, 50 µs.
+2. A TIM6 compare 20 ms later: the 24-bit result read, 4 bytes, 100 µs; the core in `WFI`
+   between. Once a second the D2 (temperature) conversion is started right after that read, in
+   the same 62,5 ms slot, and read at 40 ms; its result is held for the compensation, and the
+   pressure train stays at 16 a second.
 3. The datasheet's second-order compensation from the six PROM coefficients: pressure in
    0,01 mbar, temperature in 0,01 °C — the gauge's own arithmetic, in the node.
 4. The pressure into a ring of **256 samples** — 16 s at 16 Hz, the wave period a 15 s swell
@@ -155,7 +156,7 @@ it — it just no longer rides every frame.
 | `0x0012 ALARM` | r/w | the threshold in 0,01 mbar, default 1000 |
 | `0x0014 RAW` | r | the last D1 and D2, the six coefficients, `kind` 5 |
 | `0x0015 HOUR` | r | the 1 h mean, uint32 in 0,01 mbar |
-| `0x0021 RANGE` | w | the ranging turnaround, `arg1` the width in ticks |
+| `0x0021 RANGE` | w | the ranging turnaround, the value the width in ticks |
 | `0x0038 REPORT` | r | answers with the `REPORT` frame itself, `kind` 6 |
 | `0x003A HEALTH` | r | answers with the `HEALTH` frame, `kind` 8: the MCU die temperature, the discipline loop's `FRACN` and `HSITRIM` and its two raw sensor readings, the last D1 and D2, the error counters |
 | `0xFF00`–`0xFF10` | r | `VERSION` · `IDENT` · `TAG` · `slots` 1 · `HEALTH` (echo/CRC misses, resends, rung losses, IWDG resets, gauge misses, alarms) · `SENSORS` (bit 0 the gauge) · `ID` |

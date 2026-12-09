@@ -133,8 +133,8 @@ that already carry `status` 4 WARMUP.
    activity in the pod, and the next `POLL` is 31 ms away: bus traffic and measurement never overlap.
 3. The raw 24-bit counts become nT by the cycle count's gain — **75 counts/µT at 200, scaling
    with the count** — then the pod's calibration: `B = M × (raw − offset)`, `M` the 3×3
-   sphere-fit matrix (gains and non-orthogonality) and `offset` the hard-iron vector, both in
-   2⁻¹⁴ from the tumble at the wellhead (§9).
+   sphere-fit matrix (gains and non-orthogonality) in 2⁻¹⁴ and `offset` the hard-iron vector in
+   raw counts, both from the tumble at the wellhead (§9).
 4. The temperature correction: `B × (1 + γ × (T − 20 °C))` per axis, γ in 2⁻¹⁶/K from the
    cells, `T` the NTC between the coils — the sensor's own temperature — read every 10 s, the
    divider on for the microseconds of the conversion only, so no current stands in the coils' field.
@@ -174,7 +174,7 @@ brings it now, and the **SUPPLY flag** in the header says when the supply left
 | `0x0013 GAMMA` | r/w | 3 × int16 temperature coefficients in 2⁻¹⁶/K |
 | `0x0014 ALARM` | r/w | the trigger threshold in nT, default 200 |
 | `0x0016 RAW` | r | the last sample's raw counts and its instant, `kind` 5 |
-| `0x0021 RANGE` | w | the ranging turnaround, `arg1` the width in ticks |
+| `0x0021 RANGE` | w | the ranging turnaround, the value the width in ticks |
 | `0x0038 REPORT` | r | answers with the `REPORT` frame itself, `kind` 6 |
 | `0x003A HEALTH` | r | answers with the `HEALTH` frame, `kind` 8: the MCU die temperature, the discipline loop's `FRACN` and `HSITRIM` and its two raw sensor readings, the error counters |
 | `0xFF00`–`0xFF10` | r | `VERSION` · `IDENT` · `TAG` · `slots` 1 · `HEALTH` (echo/CRC misses, resends, rung losses, IWDG resets, missed `DRDY`s, clips, alarms) · `SENSORS` (bit 0 RM3100 · 1 the coil NTC · 2 the wall thermometer) · `ID` |

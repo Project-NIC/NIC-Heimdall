@@ -160,7 +160,7 @@ the archive applies it from `TUBE`; the node ships what it counted.
 | `0x0012 ALPHA` | r/w | four × int16, the temperature coefficients in 2⁻¹⁶/K, `kind` 5 |
 | `0x0013 HV` | r/w | bit 0 on/off; the monitor window, two × uint16 in raw ADC counts |
 | `0x0014 WINDOW` | r/w | the merge window in rung ticks, default the value of 16 µs at the learned rung |
-| `0x0021 RANGE` | w | arms the ranging turnaround, `arg1` the width in ticks |
+| `0x0021 RANGE` | w | arms the ranging turnaround, the value the width in ticks |
 | `0x0031 HV_MON` | r | the module's monitor, raw ADC counts |
 | `0x0032 HE3` | r/w | with a tube on `K4`: the last second's `K4A` and `K4`, the hour's ratio, and the bench ratio it is held against — the bench writes that one; `kind` 5 |
 | `0x0038 REPORT` | r | answers with the `REPORT` frame itself, `kind` 6: `VBUS` · `CURRENT` raw · `NTC_B`, the board's NTC, int16 in 0,01 °C · 0 |

@@ -196,7 +196,7 @@ larger, more open core; the gain is **higher capture and lower fast-streaming**.
 |---|---|---|
 | Signal window | ~**ms**, near-zero background | smeared over ~**minutes**, full background |
 | Single-strike SNR | **best** (2–3 counts significant) | weaker (√-background penalty) |
-| Per-capture detection | ~**1 %** (gamma → GM) | ~**100 %** (hard beta caught on entry) |
+| Per-capture detection | ~**1 %** (gamma → GM) | ~**25 %** (every beta that crosses the wall counts; §3) |
 | Spectrum | thermal | **+ epithermal** (1,26 eV resonance → grabs faster neutrons) |
 | Moderation need | full | **less** (activates epithermal) |
 | Best at | one strike | **accumulated / statistical** fluence |
@@ -205,7 +205,7 @@ The Rh **42 s ½-life is a smooth exponential** (activity ∝ e^(−t/61 s), **d
 **not** a fixed delay. It is fine for **TGF correlation** because the precise strike time **T0 already
 comes from Tesla** — you **separate TIME (Tesla) from COUNT (Rh)** and run a **matched-filter integral**
 from T0 (weight counts by the decay curve). So the delay is a **non-issue for this network**; the real
-cost is background smearing, largely offset by the ~100 % per-capture efficiency and the broader
+cost is background smearing, largely offset by the ~25 % per-capture efficiency and the broader
 spectrum.
 
 ### Why *rhodium* specifically (not silver / vanadium / manganese)

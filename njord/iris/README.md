@@ -21,7 +21,7 @@ its first start from the current its switched output draws, and keeps until a ma
 |---|---|
 | class | **MOD** — ModBus type **8**, the radio gateway; one slave on a Palatine arm, up to four Irises a station |
 | feed | the arm's isolated 12 V on its male M12 input, with the arm's pair |
-| radio | Wio-SX1262 at 868 MHz, its antenna ~3 dBi on the mast's insulating bracket, ~8 m up |
+| radio | Wio-SX1262 at 868 MHz, its antenna ~3 dBi on the mast's insulating bracket, at the mast top, ~3 m up |
 | MCU | STM32H523, LQFP48 |
 | link | [`../LINK.md`](../LINK.md) |
 

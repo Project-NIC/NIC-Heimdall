@@ -306,3 +306,13 @@ from the pool** — don't add a redundant sensor.
   peak against gamma) feels a gain drift even in a sealed tube, and the correction is digital.
 - **Modbus environmental sensors** (pressure / humidity / VOC) — **none extra**: temperature is built
   into the sensor IC and self-calibrated, so Modbus already delivers a clean value.
+
+## Where the names come from
+
+- **Daedalus** — the engineer of the myth who built working machines from what was at hand.
+- **Tesla** — Nikola Tesla.
+- **Steinmetz** — Charles Proteus Steinmetz, who wrote the arithmetic of transients on lines.
+- **Pip** — the six beeps of the BBC Greenwich Time Signal.
+- **Marconi** — the 1901 transatlantic transmission, carried by the layer the board measures.
+- **Proteus** — Steinmetz's middle name.
+- **Mimir** — Mímir, whose well lies under the root of the tree and keeps Heimdall's horn.

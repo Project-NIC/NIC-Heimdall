@@ -300,7 +300,7 @@ shape of the CGGTTS convention — two typed, one measured:**
 
 | term | what | how it is known | size |
 |---|---|---|---|
-| **`CAB`** | the antenna cable | typed: metres × the cable's ns/m, ~5 ns/m for coax | ≤ 4 m, ≤ 20 ns — the receiver lives in the enclosure |
+| **`CAB`** | the antenna cable | typed: metres × the cable's ns/m, ~5 ns/m for coax | ≤ 7 m, ~35 ns — the antenna's own 5 m and a short coax; the receiver lives in the enclosure |
 | **`INT`** | the antenna and the receiver as one number — the antenna's group delay and LNA, the module from antenna port to PPS pin, the pigtail, the in-box hop | **a constant of the receiver's type**: its datasheet figure, or measured once on the bench against a second receiver on a common antenna | tens of ns |
 | **`ROUTE`** | the run of a remoted source | **ranged by this board**, never typed (below) | ~5 ns/m of glass, 1 km ≈ 5 µs; an in-box receiver's run is centimetres and lands in `INT` |
 
@@ -346,9 +346,11 @@ head sets `RANGE` (§8), the firmware ranges the run once, the way a card ranges
    after 20 ms UART4 is stopped and PA0 becomes `TIM5_CH1` compare, PA1 `TIM5_CH2` capture.
 2. CH1 fires one rising edge at a compare value; the far end's one-pulse timer returns it
    after the house constant; CH2 latches the return.
-3. `return − fire − T` is twice the route, in ticks, `T` = **256 ticks** — the house
-   turnaround, 1,91 µs on every board that turns an edge (`../bifrost/HARDWARE.md`,
-   *Ranging*); **32 launches**, 10 ms apart, the median taken, ±1 tick.
+3. `return − fire − T` is twice the route, in ticks, `T` = the far end's `CCR`, **256 ticks** — the
+   house turnaround, 1,91 µs on every board that turns an edge (`../bifrost/HARDWARE.md`, *Ranging*)
+   — plus 3 of the far end's timer clocks for its synchroniser and compare, as a card subtracts them
+   (`../bifrost/FIRMWARE.md` §4): **259 ticks** for a Sputnik at 2²⁷, **257,5** for a Pip at 2²⁸;
+   **32 launches**, 10 ms apart, the median taken, ±1 tick.
 4. UART4 is restored; the route is written to `corr` as `route_ticks / 2` and to its cell, and
    reported read-only as the `route` term.
 
@@ -401,9 +403,9 @@ absence is what `UNLABELLED` on the cards means.
 | `0xA1 GATE` | w | 1 B: 0 cold-stop, drivers off (§3) · 1 drivers on |
 | `0xA2 HARD_RESET` | w | the tag's low 16 bits, as the node contract's confirmation: the cells erased, the board reboots as fresh |
 | `0xA4 PORT` | r/w | 1 B per socket: 0 off · 1 on — the socket's `LINE_EN`. The head writes 1 after the run is wired and what is on the far end is established, never before (`../galvani/README.md`, *`ENABLE`, `LINE_EN` and the three states*) |
+| `0xB0 HEALTH` | r | counters, uint16 each, to `0xDF` at most: glitches dropped by the gate, sentence checksum failures per socket, check failures per socket per kind, the receiver dialogue's failures per socket, handovers, holdover entries, hours with neither source, lost arbitrations, label writes, label re-sends, steps, boots |
 | `0xE0 IDS` | r | the two `ID` ratios as read at boot, uint16 in 2⁻¹⁰ |
-| `0xF0 HEALTH` | r | counters, uint16 each: glitches dropped by the gate, sentence checksum failures per socket, check failures per socket per kind, handovers, holdover entries, lost arbitrations, label writes, steps |
-| `0xF8 IDENT` | r | the tag, 2 B; the firmware version, 2 B; the board name, `KRONOS`, 8 B |
+| `0xF0 IDENT` | r | the tag, 2 B; the firmware version, 2 B; the board name, `KRONOS`, 8 B |
 
 A write to a read-only field is refused by not acknowledging the byte. Every r/w register that
 survives a boot is a cell (§11) and is written to flash when the write completes.
@@ -490,13 +492,13 @@ jitter, it locks 9 s after the first usable second with one step, holds |`e`| un
 24 h, drops a 3 µs glitch, walks 2,4 ms in a day of holdover on the table it filed, and slews a
 TCXO that jumped by 1 ppm — 84 ms after the day — back in 2,05 h at 15,3 ppm with no step.
 
-**On a PC, with the pins replaced by callbacks:** the parser and the three checks against
-recorded NMEA — a receiver losing its fix, a date frozen for a minute, a sentence 950 ms late,
-a leap second inserted; the pairing of sentences with captures; the loop against a simulated
-TCXO with ±1 ppm drift and 20 ns of pulse jitter — lock within 2 min of the first usable
-second, |`e`| under 134 ticks for 24 h, a 3 µs glitch dropped by the gate; a day of holdover
-followed by re-lock — pulled in at 15 ppm with no step; the handover GNSS → Pip → GNSS with the
-phase moved by Pip's drift only; the seed path and the one step; lock under 20 s from the first usable second; the label bytes and their CRC; the heartbeat every second on both sockets;
+**On a PC, with the pins replaced by callbacks:** the parser and the three checks against recorded
+NMEA — a receiver losing its fix, a date frozen for a minute, a sentence 950 ms late, a leap second
+inserted; the pairing of sentences with captures; the loop against a simulated TCXO with ±1 ppm
+drift and 20 ns of pulse jitter — |`e`| under 134 ticks for 24 h, a 3 µs glitch dropped by the gate;
+a day of holdover followed by re-lock — pulled in at 15 ppm with no step; the handover GNSS → Pip →
+GNSS with the phase moved by Pip's drift only; the seed path and the one step; lock under 20 s from
+the first usable second; the label bytes and their CRC; the heartbeat every second on both sockets;
 the receiver dialogue against a recorded NEO-M8N — at 9600 as shipped and at 115 200 configured, a
 `NAK`, a wrong hardware version, a receiver that does not answer — and each item written only where
 it differed; the register map, every refusal; the cells.

@@ -300,7 +300,7 @@ behind its data: `VBUS` · `CURRENT` raw from the `INA237` · `NTC_PCB`, int16 i
 | `0x0019 LAT` | r/w | the chain's latency in **quarter-ticks (2⁻²² s)** — a finer unit than the record's field on purpose, because the constant is known to better than a tick and is applied before the one rounding (§5); default 14 from the datasheet and the worksheet; persisted |
 | `0x001A SRC_FMIN` | r/w | **the envelope-rate floor in Hz, default 100** — a source locking below it is not slotted and ships as UFO (§7). A railway build works it down to 33 and gets its own archive epoch for it |
 | `0x0020 CALIBRATE` | w | 1 runs the crosstalk calibration: the node injects nothing — it records 10 s of the three rods' mutual coherence on the site's strongest carrier and reports the matrix as `kind` 5 for the head to confirm and write back |
-| `0x0021 RANGE` | w | arms the ranging turnaround, `arg1` the width |
+| `0x0021 RANGE` | w | arms the ranging turnaround, the value the width |
 | `0x0023 SELFTEST` | w | 1 runs the self-test (§9) |
 | `0x0038 REPORT` | r | answers with the `REPORT` frame itself, `kind` 6: `VBUS` · `CURRENT` raw · `NTC_PCB`, the board's NTC, int16 in 0,01 °C · 0 |
 | `0x0039 FLOOR` | r | the background, 14-bit log |

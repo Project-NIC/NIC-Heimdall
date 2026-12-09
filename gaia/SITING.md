@@ -157,8 +157,8 @@ radiated all round.
 **The selection.** From 135 candidates — places with people, a road and power — a greedy pass
 takes the one that adds most and keeps 500 km between stations, until a station adds less than
 one target. A candidate inside a basin is reached by storms and is built for the worst
-(`../core/POWER.md` §2). **The place is chosen for the geometry, people or none** (the owner,
-21 Nov 2026): rule 2 holds for the first wave; a storm station brings its own infrastructure.
+(`../core/POWER.md` §2). **The place is chosen for the geometry, people or none**: rule 2 holds
+for the first wave; a storm station brings its own infrastructure.
 
 **The uplink follows what the place has.** Where the local network reaches — fibre, a mobile
 network, Wi-Fi — it carries the station. Where nothing reaches, **Starlink switched per session**

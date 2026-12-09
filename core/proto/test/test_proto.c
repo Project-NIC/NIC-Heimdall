@@ -98,16 +98,22 @@ static void trunk(void)
 static void control(void)
 {
     uint8_t f[12];
-    nic_ctrl c = {0x34, 0, 0x31, 0x12, NIC_SET, 0x04, 0x34, 0x12}, d;
-    nic_ctrl_build(&c, f);
-    CHECK(!nic_ctrl_parse(f, &d) && !memcmp(&c, &d, sizeof c) && nic_ctrl_value(&d) == 0x1234);
-    CHECK(f[8] == 0 && f[9] == 0);
+    nic_ctrl c = {0x34, 0, 0x31, 0x12, NIC_SET, 0, 0, 0}, d;
+    uint16_t reg;
+    uint32_t value;
+    nic_reg_build(&c, 0xFF11, 65726, f);            /* ROUTE over 100 km of fibre: 24 bits */
+    CHECK(f[5] == 0x11 && f[6] == 0xFF && f[7] == 0xBE && f[8] == 0x00 && f[9] == 0x01);
+    CHECK(!nic_reg_parse(f, &d, &reg, &value) && d.op == NIC_SET);
+    CHECK(reg == 0xFF11 && value == 65726);
+    nic_reg_build(&c, 0xFF13, 8, f);                /* DELAY, one byte: the rest stay 0 */
+    CHECK(f[7] == 8 && f[8] == 0 && f[9] == 0 && !nic_reg_parse(f, &d, &reg, &value) && value == 8);
     /* down through an Argus: the sonde sees its own address and SUB 0 */
     CHECK(!nic_argus_down(f) && !nic_ctrl_parse(f, &d) && d.addr == 0x12 && d.sub == 0 && d.op == NIC_SET);
     CHECK(nic_argus_down(f) == -1);                                /* SUB 0: the frame is the Argus's */
     /* the sonde's ACK up: the Argus's NUMBER in front, the sonde in SUB */
     nic_ctrl ack = {0x34, 0, 0x12, 0, NIC_ACK, NIC_SET, 0, 0};
     nic_ctrl_build(&ack, f);
+    CHECK(f[8] == 0 && f[9] == 0);                  /* the reserve bytes 0 elsewhere */
     nic_argus_up(f, 0x31);
     CHECK(!nic_ctrl_parse(f, &d) && d.addr == 0x31 && d.sub == 0x12 && d.op == NIC_ACK && d.arg0 == NIC_SET);
     f[4] ^= 0x80;

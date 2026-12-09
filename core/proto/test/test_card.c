@@ -133,24 +133,23 @@ int main(void)
     CHECK(nic_range_update(&rg, 1, 1301) == NIC_RANGE_WRITE && rg.route == 1301);      /* two agreeing */
     CHECK(nic_range_update(&rg, 0, 0) == NIC_RANGE_LOST && rg.unranged && rg.route == 1301);
     CHECK(nic_range_update(&rg, 1, 1301) == NIC_RANGE_KEEP && !rg.unranged);
-    /* the ladder: eight rounds, then the feed off a second and four to come back, three times, dead */
+    /* the ladder: four seconds, then the feed off a second and four to come back, three times, dead */
     nic_ladder ld = {0};
-    const uint32_t round_us = 7813;
     nic_ladder_fault(&ld, 1000);
-    CHECK(nic_ladder_tick(&ld, 1050, round_us) == NIC_LA_NONE);                   /* 50 ms < 62,5 */
+    CHECK(nic_ladder_tick(&ld, 3100) == NIC_LA_NONE);    /* a lone unit: a wrong rung and a TICK, 2,1 s */
     nic_ladder_alive(&ld);                                                         /* it rejoined */
-    CHECK(ld.step == NIC_L_OK && nic_ladder_tick(&ld, 9000, round_us) == NIC_LA_NONE);
+    CHECK(ld.step == NIC_L_OK && nic_ladder_tick(&ld, 9000) == NIC_LA_NONE);
     nic_ladder_fault(&ld, 10000);
     int offs = 0, ons = 0, dead = 0;
     uint32_t dead_at = 0;
     for (uint32_t t = 10000; t < 40000; t++) {
-        enum nic_ladder_action a = nic_ladder_tick(&ld, t, round_us);
+        enum nic_ladder_action a = nic_ladder_tick(&ld, t);
         offs += a == NIC_LA_POWER_OFF;
         ons += a == NIC_LA_POWER_ON;
         if (a == NIC_LA_DEAD) { dead++; dead_at = t; }
     }
     CHECK(offs == 3 && ons == 3 && dead == 1 && ld.step == NIC_L_DEAD);
-    CHECK(dead_at == 10000 + 63 + 3 * (1000 + 4000));                             /* 8 rounds, 3 × (1 s + 4 s) */
+    CHECK(dead_at == 10000 + 4000 + 3 * (1000 + 4000));                           /* 4 s, 3 × (1 s + 4 s) */
     nic_ladder_fault(&ld, 50000);
     CHECK(ld.step == NIC_L_DEAD);                                                  /* dead stays dead */
     if (fails) {

@@ -39,15 +39,11 @@ document differs, this section wins.**
     **10 Mb/s** module. A 2²² square wave is 8,39 M transitions a second and fits it; 2²³ would
     want ~16,8 Mb/s, where no DC-coupled part exists. **That module is on the station for the
     clock channel and no other.**
-- **Reception on a node:** 2²² on HSE → **÷2 first**, from one edge polarity, so the cable's duty
-  distortion and edge jitter die before the multiplier → a clean 2²¹ reference → **×4 = 2²³
-  on-board**. An integer PLL's loop filter smooths jitter, but it multiplies whatever edges it is
-  given; only the ÷2 off one polarity is immune to duty distortion, so the ÷2 kills the duty and
-  the PLL polishes the rest. A fractional PLL is out — it adds spurs of its own. Where the ÷2→×4
-  path does not fall out of a part's clock tree, any integer HSE→PLL synthesis to 2²³ does the
-  same job; **what is decided is the wire frequency.** **The PLL input window is 2–16 MHz on both
-  parts** (H523 DS14540 Rev 3 Table 46, H7A3 DS13195 Table 55): 2²² sits in it, and 2²¹ — a node's
-  reference after its ÷2 — clears the 2 MHz floor by 4,9 %.
+- **Reception on a node:** 2²² on HSE **straight into the PLL, `M` 1** → VCO 2²⁸ → SYSCLK 2²⁷ on
+  an H523, VCO 2²⁹ → 2²⁸ on an H7A3 (`clocks.md`). An integer PLL's loop filter smooths the
+  cable's edge jitter; a fractional PLL is out — it adds spurs of its own. **What is decided is the
+  wire frequency.** **The PLL input window is 2–16 MHz on both parts** (H523 DS14540 Rev 3
+  Table 46, H7A3 DS13195 Table 55), and 2²² sits in it as it stands.
 - **Kronos hands the cards 2²²** — its PLL's Q output, 2²⁸ ÷ 64. **A Bifrost passes it to its
   ports undivided**: the clock that arrives on the ribbon leaves on the card's `MCO1` at prescaler
   1, through the port buffer, so every spur carries Kronos's own edge. An Argus takes 2²² off its
@@ -107,11 +103,10 @@ THE CLOCK, END TO END — 2²³ is what is COUNTED, 2²² is what is TRANSMITTED
   ON A NODE
   ──────────────────────────────────────────────────────────────────────────
 
-     CLK ──▶ OSC_IN ──▶ ÷2 ──▶ 2²¹ ──▶ ×4 ──▶ 2²³ on-board, and no further
-                        │              │
-                        │              └ an integer PLL polishes what is left
-                        └ one edge polarity only, which kills the cable's
-                          duty distortion before anything multiplies it
+     CLK ──▶ OSC_IN ──▶ PLL, M 1 ──▶ VCO 2²⁸ ──▶ SYSCLK 2²⁷ — an H7A3: VCO 2²⁹, 2²⁸
+                         │
+                         └ 2²² inside the 2–16 MHz input window; an integer
+                           PLL's loop filter polishes the cable's edge jitter
 ```
 
 ## The link under the protocol

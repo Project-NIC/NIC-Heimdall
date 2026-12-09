@@ -35,7 +35,7 @@ never at the station's coordinates.
 | **geomagnetics** | INTERMAGNET | **no** — needs an *absolute observatory*: weekly DI-flux measurements by a human on a fixed pier (see below) | — | out of scope by design |
 | | **SuperMAG** | **yes** — aggregates ~600 *variometers*, strips baselines itself | **IAGA-2002**, `Data Type: variation` | the IAGA-2002 exporter on the MLF reader (calibrated nT out of the archive) |
 | **GNSS: TEC** | Madrigal (MIT Haystack) | **yes** — takes any dual-frequency RINEX | **RINEX** | the RINEX exporter on the MLF reader, from Sputnik's Tier B |
-| **GNSS: geodesy** | Nevada Geodetic Lab, EarthScope | **yes** — NGL processes any submitted RINEX (20k+ stations) → PPP positions, crustal motion | RINEX upload | the same RINEX export — pairs beautifully with Quake |
+| **GNSS: geodesy** | Nevada Geodetic Lab, EarthScope | **yes** — NGL processes any submitted RINEX (20k+ stations) → PPP positions, crustal motion | RINEX upload | the same RINEX export, beside Quake's |
 | | CORS / IGS densification | **yes** — the UM980 is survey/geodetic class | RINEX + site info | needs a decent antenna |
 | | IGS core | per-station — needs a **calibrated antenna (ANTEX) + monument + site log**; the receiver is NOT the blocker | RINEX | achievable where a station earns it |
 | **tsunami / sea level** | IOC Sea Level Station Monitoring Facility (VLIZ) | **yes** — aggregates ~1000 radar gauges worldwide | station registration + HTTP push | the IOC exporter on the server; Pascal is a bottom-pressure gauge, a class the facility also takes |
@@ -92,7 +92,7 @@ of weekly ritual — the exact opposite of an unattended potted sonde.
 And it does not matter: everything the network hunts — storms, pulsations, SSC, tsunami,
 dB/dt, GIC — is a **variation**, and the absolute baseline cancels in every variation
 product. The world has run on *a handful of absolute observatories + a sea of variometers*
-for 150 years. **We are the sea; SuperMAG is where the sea reports.** (The variometer
+for 150 years. (The variometer
 doctrine ①–④: `../gauss/CONSTRUCTION.md`, *Calibration without rotating the site*.)
 
 ## Registrations — and the gate on them

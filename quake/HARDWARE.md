@@ -44,7 +44,7 @@ separation of the layout comes first; the common orientation is kept within it.
   ground; **`V1P8ANA` (10) and `V1P8DIG` (8) 1 µF to ground and nothing else** — internal LDO
   outputs, never loaded; `RESERVED` (7) to ground or open; pin 2 used as `SCLK` selects SPI.
 - **SCL3300**: `AVSS`, `DVSS`, `EMC_GND` to ground; **`A_EXTC` (2) and `D_EXTC` (10) a capacitor to
-  ground only**; `DVIO` (9) the sensor's 3,3 V; `RESERVED` (3) per the sheet.
+  ground only**; `DVIO` (9) the sensor's 3,3 V; `RESERVED` (3) to ground.
 
 ## The sensors
 
@@ -57,12 +57,12 @@ its samples sit on the grid (`FIRMWARE.md` §5).
 |---|---|
 | noise density | 25 µg/√Hz |
 | range | ±2 / ±4 / ±8 g — **±2 g** in service |
-| resolution | 20 bits; 3,81 µg a step at ±2 g |
+| resolution | 20 bits; 3,9 µg a step at ±2 g (256 000 LSB/g) |
 | package | LCC-14, 6,0 × 6,0 × 2,1 mm, hermetic |
 | cross-axis | 1 % |
 
 The hermetic LCC is what holds its zero over years in the ground. **±2 g keeps it noise-limited**:
-3,81 µg a step against 25 µg/√Hz; at ±8 g the step is 15,3 µg and eats the margin. Range is the
+3,9 µg a step against 25 µg/√Hz; at ±8 g the step is 15,6 µg and eats the margin. Range is the
 other accelerometer's job.
 
 ### 6-axis IMU — ICM-42688-P (TDK InvenSense), SPI2
@@ -95,19 +95,20 @@ building, rock or station.
 
 ### Inclinometer — SCL3300-D01 (Murata), SPI3
 
-**The tilt and long-term drift reference.** A purpose-built 3-axis inclinometer with its stability
-over temperature and lifetime as the primary specification — where a general accelerometer's
-offset drift corrupts an angle over time.
+**A second, independent tilt reading.** A purpose-built 3-axis inclinometer with its own angle
+output, and the cross-check of the ADXL355's zero. Its lifetime drift, ±4 mg typical, is of the
+order of the ADXL355's ten-year repeatability, ±3,5 mg on X and Y and ±9 mg on Z, so neither is
+the other's reference: a slow change both read is the ground's, one only one reads is a part's.
 
 | parameter | value |
 |---|---|
 | modes | 1: ±1,2 g (±90°) · 2: ±2,4 g (±90°) · 3 and 4: ±10°, the fine ones |
-| noise density | 0,6 mg/√Hz (Mode 1, 10 Hz bandwidth) |
-| long-term stability | < 0,05° over life |
+| noise density | 41 µg/√Hz in Mode 1 (40 Hz filter); 20 µg/√Hz X and Z, 15 µg/√Hz Y in Mode 4 (10 Hz) |
+| offset lifetime drift | ±0,23° typical, ±0,46° maximum on X and Z; ±0,34° / ±0,69° on Y |
 | output | SPI, 32-bit pipelined frames, CRC-8 — acceleration, angle, temperature |
 | supply | 3,0–3,6 V |
-| temperature | −40 to +85 °C |
-| package | LGA-12, 8,6 × 7,6 × 3,3 mm — a footprint of its own |
+| temperature | −40 to +125 °C |
+| package | 12 pins, pre-molded plastic, 8,6 × 7,6 × 3,3 mm — a footprint of its own |
 
 **It has no clock input, so it cannot be the seismic channel** — it free-runs on its own
 oscillator and is read slowly. **Mode 4 or Mode 1, chosen once at calibration** from the resting
@@ -116,7 +117,8 @@ deliberately tilted install. During a large event it saturates and its values ar
 
 ### Magnetometer — RM3100, SPI3 by population
 
-**Built from the chipset**: the 13156 ASIC and three 13104 coils, **`REXT` 33 kΩ thin-film 0,1 %**
+**Built from the chipset**: the 13156 ASIC, two 13104 Sen-XY-f coils and one 13101 Sen-Z-f,
+**`REXT` 33 kΩ thin-film 0,1 %**
 — the timing reference, the oscillator budget's one precision resistor — and **6× 120 Ω**,
 JLCPCB Basic, in series with the coils for PNI's 121 Ω thin film, a gain term that cancels to first order in the ± polarity
 difference; the rest is gain calibration and temperature regression. On SPI3 with its own `CS`,
@@ -347,7 +349,8 @@ clocks on three timers, one per frequency.
 | **TIM3** | 16 | 2²⁷ ÷ 16 = 2²³ | CH1 → PB4 | `SYNC` for the ADXL355: `ARR` 65535 → **128 Hz** exactly, `CCR` 33 → a 3,9 µs pulse (≥ 4 `EXT_CLK` cycles) |
 | **TIM15** | 16 | 2²⁷ | CH1 → PE5 | `CLKIN` for the ICM-42688-P: `ARR` 3199 → **41,94304 kHz**, 50 % |
 | TIM5 · TIM8 · TIM12 · LPTIM1 · LPTIM2 | | | | free |
-| TIM6 · TIM7 | 16 | | | free — the basic timers |
+| TIM6 | 16 | 2²⁷ | — | the firmware's housekeeping tick (`FIRMWARE.md` §12) |
+| TIM7 | 16 | | | free — a basic timer |
 
 All three sensor clocks are integer divisions of the one 2²⁷ the card's clock makes, so the
 sample instants sit on the grid by construction and the archive's differences need no resampling.
@@ -427,7 +430,7 @@ power board's island output lands on the input, and nothing on this board carrie
 | ADXL355 | 1 | SPI1, the precise accelerometer |
 | ICM-42688-P | 1 | SPI2, the IMU |
 | SCL3300-D01 | 1 | SPI3, the inclinometer |
-| RM3100 chipset — 13156 + 3× 13104 | 1 set | SPI3, by population |
+| RM3100 chipset — 13156 + 2× 13104 + 13101 | 1 set | SPI3, by population |
 | 33 kΩ thin-film 0,1 % | 1 | the RM3100's `REXT` |
 | 120 Ω 1 %, Basic `C22787` | 6 | the RM3100's coil series resistors |
 | NTC + switched divider | 1 | between the coils, with the RM3100 |

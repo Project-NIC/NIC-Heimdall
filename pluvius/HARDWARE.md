@@ -11,7 +11,7 @@
 |---|---|
 | **`STM32H523VE`**, LQFP100 | the ModBus slave; reads the bridge over SPI, answers in grams |
 | **`ADS1235`** | the 24-bit weigh-scale converter — ratiometric reference, PGA 64, AC excitation sequenced by its own GPIO |
-| **`LP2985-5.0`** at 5,0 V behind an **`LMR43610`** at 5,5 V, into the house π filter | the one LDO — the converter's `AVDD` and the bridge's excitation, one node |
+| **`LP2985-5.0`** at 5,0 V behind an **`LMR43610`** at 5,67 V, into the house π filter | the one LDO — the converter's `AVDD` and the bridge's excitation, one node |
 | **`LMR43610`** at 3,3 V | the MOD's buck, 36 V in so it outlives the transil clamp: the MCU, the `THVD1450`, the converter's `DVDD` through the shielded 2,2 µH |
 | **`THVD1450`**, 2× 10 Ω, `SM712`, 2× `5.0SMDJ18A` | the line front and the basic set of every MOD (`../core/blocks/modbus.md`) |
 | **four MOSFETs — 2× `BSS84`, 2× `2N7002`** | the bridge that reverses the excitation between conversions — the converter's own four-wire circuit (*AC bridge excitation*) |
@@ -80,7 +80,7 @@ error budget against a 100 mm one.
 
 **The 30 kg row is the reference build and it is the expensive one.** It is chosen so one
 mechanical design covers a wet tropical month and a temperate year, not because it measures well.
-A site with road access should be built on the 5 kg row and will resolve five times finer.
+A site with road access should be built on the 5 kg row and will resolve six times finer.
 
 **`v` is a bound on accuracy, not the noise floor and not the reported step.** `WEIGHT` reports
 1 g and the converter resolves far below that; what `v` bounds is how far the reading may be from
@@ -187,8 +187,9 @@ stopped by whichever sees it first.
 window must show stands clear above the noise of the cell and its converter — never a figure the
 chain cannot tell from nothing. The `KPHM600` removes ~10 g/s and the `KPHM900` ~13 g/s, so a 5 s
 window sees 50–65 g; the heaviest rain the catch can see, 100 mm/h, adds back 0,55 g/s, 3 g in
-the window; the cell's noise is under a gram. **20 g is the default** — a fifth of what the 600
-removes, twenty times the noise, and a slower head that manages 100–200 ml/min still clears it.
+the window; the cell's noise is under a gram. **20 g is the default** — two fifths of what the 600
+removes, twenty times the noise; a head under ~280 ml/min, which takes out less than the 20 g and
+the heaviest rain's 3 g in the window, takes a lower `DEAD_G`.
 The register is `DEAD_G` in the calibration block (`MODBUS.md`).
 
 **So the drain has one pump and three fits of the pickup, differing only in what they can
@@ -481,8 +482,8 @@ carries no clock — a local 2²⁴ crystal, one RS-485 pair.
        ├── 12 V ─▶ 2× 5.0SMDJ18A ─▶ LMR43610 ─▶ 3,3 V ──┬─▶ the MCU and the THVD1450 — they do not care
        │                                             └─▶ 2,2 µH + 10 µF + 100 nF ─▶ ADS1235 DVDD — a converter's digital supply, no LDO
        │
-       └── 12 V ─▶ LMR43610 ─▶ 5,5 V ─▶ LP2985-5.0 ─▶ π, 2,2 µH ─▶ 5,0 V ─┬─▶ ADS1235 AVDD
-                                                                          └─▶ the excitation bridge — EXC+ / EXC−
+       └── 12 V ─▶ LMR43610 ─▶ 5,67 V ─▶ LP2985-5.0 ─▶ π, 2,2 µH ─▶ 5,0 V ─┬─▶ ADS1235 AVDD
+                                                                           └─▶ the excitation bridge — EXC+ / EXC−
 
    the head ── nothing on this board: the switched 24 V on Palatine's EXT body, asked for in STATUS bit 1 (The switch, above)
 
@@ -505,7 +506,7 @@ the converter's `DVDD` is a digital supply and takes the same rail through the s
 on the board is the shielded 2,2 µH under the MCU's `VDDA`/`VREF+` (*Analogue and reference*). The 5,0 V sits on the 5,67 V — 0,67 V of headroom against the `LP2985`'s dropout, at most 148 mV at 10 mA over −40…+125 °C and 145 mV at 50 mA (SNVS018AB), ~21 mA here.
 **Both bucks are the `LMR43610`**, one order code, because the 12 V node is behind the transils
 and they clamp at ~29 V: a 17 V part there dies on the first surge it was fitted to survive. The
-5,5 V branch runs in PFM — its ~20 mA cannot fill a 2 MHz cycle with any inductor the part
+5,67 V branch runs in PFM — its ~20 mA cannot fill a 2 MHz cycle with any inductor the part
 allows — and the `LP2985` behind it, with the π filter behind that, is the filter, so it takes the 3,3 V's 10 µH
 (a ripple of 0,12–0,18 A, one inductor part on the board); the 3,3 V branch at ~150 mA runs CCM on 10 µH — the house cell at 2,08 MHz with the inductor of a rail that feeds a measurement (`../galvani/HARDWARE.md`, *The buck cell*).
 Ranging does not apply to a MOD; the ModBus arm carries no clock.
@@ -527,7 +528,21 @@ the 189 µs start-conversion delay ends (*AC bridge excitation*).
 
 ### AC bridge excitation
 
-**The bridge is excited AC by a bridge of four MOSFETs on the 5,0 V — the converter's own four-wire circuit (SBAS824, *AC-Bridge Excitation Mode*), unmodified.** Two halves, each a P-channel `BSS84` from the 5,0 V over an N-channel `2N7002` to ground, the two gates of a half tied together and driven straight by one of the ADS1235's two excitation outputs — `ACX1` on `AIN0`/`GPIO0` the one half, `ACX2` on `AIN1`/`GPIO1` the other, complementary — so one mid-point stands at 5,0 V while the other stands at ground, and both swap at every conversion. The outputs are referred to `AVDD`, so a 5 V gate turns the `2N7002` fully on and a 0 V gate the `BSS84`; **100 Ω in each gate lead**, and **1 µF + 100 nF on the 5,0 V at the bridge** for the instant both transistors of a half conduct while a gate passes its thresholds. The on-resistances — up to 10 Ω on the P side (`LBSS84LT1G` at 5 V) and 7 Ω on the N side (the CJ `2N7002` at 5 V and 50 mA), 14 mA through them — drop at most ~0,24 V that the Kelvin-sensed reference measures and cancels, their drift with temperature with it; the two phases differ a little and the combination of the pair absorbs that too. The excitation polarity
+**The bridge is excited AC by four MOSFETs on the 5,0 V, in the converter's four-wire circuit
+(SBAS824, 9.1.5, Figure 82).** Two halves, each a P-channel `BSS84` from the 5,0 V over an
+N-channel `2N7002` to ground, every gate driven on its own: the EXC+ half's P gate from
+`AIN0`/`GPIO0` (`ACX1` inverted) and its N gate from `AIN3`/`GPIO3` (`ACX2`); the EXC− half's
+P gate from `AIN1`/`GPIO1` (`ACX2` inverted) and its N gate from `AIN2`/`GPIO2` (`ACX1`). In one
+phase EXC+ stands at 5,0 V and EXC− at ground, in the other the reverse, and both swap at every
+conversion. The converter keeps the drives non-overlapping, so the two transistors of a half are
+never on together. The outputs are referred to `AVDD`, so a 5 V gate turns the `2N7002` fully on
+and a 0 V gate the `BSS84`. **100 kΩ from each P gate to the 5,0 V and from each N gate to
+ground** hold the bridge off from power-on until the converter's drives are set; **100 Ω in each
+gate lead**, and **1 µF + 100 nF on the 5,0 V at the bridge** for the switching edges. The
+on-resistances — up to 10 Ω on the P side (`LBSS84LT1G` at 5 V) and 7 Ω on the N side (the CJ
+`2N7002` at 5 V and 50 mA), 14 mA through them — drop at most ~0,24 V that the Kelvin-sensed
+reference measures and cancels, their drift with temperature with it; the two phases differ a little
+and the combination of the pair absorbs that too. The excitation polarity
 reverses between conversions and the pair is combined, which cancels **thermocouple EMFs** across
 the cell and its wiring (µV-class, a gram on a 30 kg span, weather-dependent), **the converter's
 own offset and its 1/f drift** — exactly where a once-a-minute measurement lives — and **parasitic
@@ -536,7 +551,8 @@ rather than specified out, which is why the electronics need not be a precision 
 remains is the cell's ageing, and the drain policy handles that.
 
 **The mode and the settle time, from the converter's sheet (SBAS824).** **Four-wire mode**,
-`CHOP[1:0]` = 11: **`ACX1` and `ACX2` complementary on `GPIO0` and `GPIO1`**, and the reversal is
+`CHOP[1:0]` = 11 (Table 7): **`ACX1` on `GPIO2`, `ACX2` on `GPIO3`, their inverses on `GPIO0`
+and `GPIO1`**, the GPIOs connected to `AIN0`–`AIN3` and set as outputs; the reversal is
 sequenced by the converter itself, once per conversion. **The start-conversion delay is `DELAY[3:0]` = 0110, 189 µs**: the sheet asks for at
 least 15 time constants of the input and reference filters, and the slower of them is the signal
 side — the bridge's 350 Ω plus the two 100 Ω legs into 10,5 nF, 5,8 µs, so 87 µs — which 189 µs
@@ -744,7 +760,7 @@ processor sees counts over SPI.
 
 ## Parts
 
-**JLCPCB's Basic first** (the owner, 10 Nov 2026): a Basic or Preferred part wherever one does
+**JLCPCB's Basic first**: a Basic or Preferred part wherever one does
 the job, with its order code; Basic and Preferred carry no loading fee. What stays Extended is the
 processor, the converter, the regulators, the line parts, the house inductors and buck divider,
 and the converter's C0G, which its sheet asks for on the inputs and across `CAPP`/`CAPN`
@@ -765,12 +781,13 @@ and the converter's C0G, which its sheet asks for on the inputs and across `CAPP
 | 1 nF C0G | 4 | each cell leg to ground | `CC0603JRNPO9BN102` `C106246` |
 | `BSS84` · `2N7002` | 2 each | the excitation bridge | `LBSS84LT1G` `C8492` Preferred · `2N7002` `C8545` Basic |
 | 100 Ω | 4 | the bridge's gate leads | `C22775` Basic |
+| 100 kΩ | 4 | the bridge's gates off at power-on, P to the 5,0 V, N to ground | `C25803` Basic |
 | 1 µF + 100 nF | 1 set | the 5,0 V at the bridge | `C28323` · `C14663` Basic |
 | 33 Ω | 8 | `SCLK` · `DIN` · `DOUT` · `CS_ADC` · `START` · `RESET` · `PWDN` · `DRDY` | `C23140` Basic |
 | `LP2985IM5X-5.0` — `ON/OFF` to `VIN` · 1 µF at `VIN` · 10 nF `BYPASS`; its output capacitor is the π's first 10 µF + 100 nF | 1 set | the 5,0 V | `C5380652` · `C28323` · `C57112` Basic |
-| `LMR43610R3RPER` | 2 | the 3,3 V and the 5,5 V | `C20345531` |
+| `LMR43610R3RPER` | 2 | the 3,3 V and the 5,67 V | `C20345531` |
 | `R_FBT` / `R_FBB` 30 k / 13 k · 56 k / 12 k, `C_FF` 22 pF C0G | 1 set each | the two dividers — 3,31 V and 5,67 V (`../galvani/HARDWARE.md`, *The buck cell*) | `C22984` · `C22797` · `C23206` · `C22790` · 22 pF `C1653` Basic |
-| 10 µH shielded, `I_SAT` ≥ 2,1 A | 2 | the 3,3 V's and the 5,5 V's inductor | the house part — no power inductor is Basic |
+| 10 µH shielded, `I_SAT` ≥ 2,1 A | 2 | the 3,3 V's and the 5,67 V's inductor | the house part — no power inductor is Basic |
 | 3× 10 µF 50 V 1206 + 100 nF · 4,7 µF 50 V + 100 nF · 1 µF · 100 nF | 2 sets | each buck's `C_OUT` · `C_IN` · `VCC` · `BOOT` | `C13585` · `C29823` · `C28323` · `C14663` Basic |
 | 100 kΩ | 1 | the 3,3 V buck's `PG` up, to PD14 | `C25803` Basic |
 | `5.0SMDJ18A` | 2 | the 12 V input | `C284071` |

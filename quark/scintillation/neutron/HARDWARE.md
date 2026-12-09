@@ -116,7 +116,7 @@ capacitor anywhere in the signal path.**
 
 The cost is a photocathode at full HV inside a grounded shield, and that is what the shield's **air
 gap** buys back: 30 mm of air in series with 2 mm of glass drops the field in the glass from
-550 V/mm to **7,2 V/mm**, and the sodium migration and glass luminescence that a touching shield
+600 V/mm to **7,9 V/mm**, and the sodium migration and glass luminescence that a touching shield
 causes do not start.
 
 ### The candidates — the 3 to 5 inch class
@@ -276,7 +276,7 @@ is the second reason the ladder above is fitted.
 **Mu-metal inside, thick steel outside, neither alone.** They answer different fields: the mu-metal's
 permeability shunts the Earth's static field, and the steel's **conductivity** stops the transient —
 5 mm of steel is ~54 skin depths at 10 kHz, and a stroke at 100 m puts **0,6 gauss** across the tube,
-which is where a `9390B` loses half its gain.
+more than half the 1 gauss at which a `9390B` loses half its gain.
 
 **The Earth's field is not the reason.** A bolted-down station does not rotate, so a constant offset
 is a gain setting. **The stroke's own transient is the reason**, and it arrives microseconds before

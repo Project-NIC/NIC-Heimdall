@@ -2,12 +2,10 @@
 
 # NIC Core — Platform Design Decisions (the index)
 
-The decision log of the **universal, front-agnostic NIC platform** has been dissolved into
-the documents that own the things — the reasoning moved to where a builder is already
-reading, it was not dropped. The protocol and data architecture consolidated into
-**[`PROTOCOL.md`](PROTOCOL.md)**; the hardware decisions live with their hardware. What
-remains here is the index: the numbers stay valid as handles, and each row says where the
-content now lives.
+The decisions of the **universal, front-agnostic NIC platform** live in the documents that own
+the things, where a builder is already reading: the protocol and the data architecture in
+**[`PROTOCOL.md`](PROTOCOL.md)**, the hardware decisions with their hardware. This page is their
+index: the numbers are handles, and each row says where the content lives.
 
 The seismograph front's own numbers — D2–D5, D8, D11, D14–D18, D21, D22 — share the one number
 space and are indexed below with the rest; a number is never issued twice.
@@ -23,7 +21,7 @@ space and are indexed below with the rest; a number is never issued twice.
 | D8 | Quake: the levelling is computed and applied on the node | `../quake/FIRMWARE.md` §7 |
 | D11 | Quake: every sensor in one orientation, no per-unit alignment | `../quake/HARDWARE.md` |
 | D14 | Quake: 16 bits an axis on the wire | `../quake/BUS.md` |
-| D15 | Quake: the SCL3300 as the tilt and drift reference | `../quake/HARDWARE.md` |
+| D15 | Quake: the SCL3300 as a second, independent tilt reading | `../quake/HARDWARE.md` |
 | D16 | Quake: the ranges, and the ICM as the seismic fallback | `../quake/HARDWARE.md` |
 | D17 | Quake: the SCL3300 read slowly; ranges are deployment settings | `../quake/FIRMWARE.md` §6 |
 | D18 | Quake: the tilt angle on the head; compression at storage | `../quake/FIRMWARE.md` §7 · `../quake/BUS.md` |
@@ -61,7 +59,7 @@ space and are indexed below with the rest; a number is never issued twice.
 | D38 | Universal per-NODE_TYPE wire schema | `PROTOCOL.md` §5 |
 | D39 | Master-side storage: a recording rule per unit selects by bytes; a send rule per unit and link | `archive/MLF.md` · `PROTOCOL.md` §5 |
 | D40 | Master split: ESP32 data head + a separate STM32 clock board | `../kronos/README.md` · `../mayak/README.md` |
-| D41 | One universal MCU across the whole project: STM32H523 | `../NAMING.md` |
+| D41 | The house MCU: STM32H523 on the nodes, the cards and the MODs; STM32H7A3 on the DSP boards; ESP32-S31 in the head | `../NAMING.md` |
 | D42 | A station is a modular master + node-subset bus; freed slots are open extension points | `PROTOCOL.md` §8 |
 | D43 | One bus; the sample rate follows the fastest node present | `PROTOCOL.md` §3 |
 | D44 | Naming: "Quake" is the seismograph node; the product is the Station | `../NAMING.md` |
@@ -70,7 +68,7 @@ space and are indexed below with the rest; a number is never issued twice.
 | D47 | Leap seconds: acquire on a continuous scale, derive UTC only at the edge | `PROTOCOL.md` §4 |
 | D48 | microSD power-loss integrity: FAT kept, self-healing archive, flush on brownout | `PROTOCOL.md` §6 |
 | D49 | Clock state-of-health: a low-rate channel, not a bit in every record | `PROTOCOL.md` §4 |
-| D50 | Instrument-response gain is a USER setting (mantissa × 10^exp10) — done | `PROTOCOL.md` §5 |
+| D50 | Instrument-response gain is a USER setting (mantissa × 10^exp10) | `PROTOCOL.md` §5 |
 | D51 | Settling / cold-start flag: mark warm-up data, don't drop it | `PROTOCOL.md` §4 |
 | D52 | Sensor self-test: the node checks its own sensors in quiet periods | `PROTOCOL.md` §7 |
 | D53 | Universal per-sensor diagnostics → master: report WHICH sensor is failing | `PROTOCOL.md` §7 |

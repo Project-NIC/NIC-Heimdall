@@ -89,3 +89,9 @@ WMO's definition.
 ## The battery in a structure of its own — shelved
 
 The three boxes side by side stand (`CONSTRUCTION.md`, *Enclosure — classic IP68, three boxes*).
+
+## Njord's antenna at ~8 m on the mast — superseded
+
+The reference mast stands 2–3 m, and an 8 m pole is the tallest object on the site, in the
+direct-strike zone, which takes an isolated air termination. Now the mast top at ~3 m; a taller pole
+is the builder's own structure.

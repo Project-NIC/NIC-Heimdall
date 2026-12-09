@@ -33,9 +33,6 @@ removed between the two.
   give 30–35 dB, and a pair of units straddling the fault resolves ~150 m — a short list of
   towers, and the alarm a source changing class from UFO to arc over days.
 
-Named for **Charles Proteus Steinmetz**, who wrote the arithmetic of transients on transmission
-lines and built lightning in a laboratory to test them.
-
 ## How it hangs on the station
 
 ```

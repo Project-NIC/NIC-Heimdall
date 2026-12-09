@@ -759,3 +759,25 @@ One 2,2 µH serves the filters and the cell, so the six boards with this buck �
 the two scintillation Quarks, the card and Quake — carry one inductor kind, not two. `I_SAT`
 2,6 A against 3,3, still over the ~2,2 A the limit overshoots to; `DCR` 0,12 Ω against 0,082,
 ~14 mW more at the cell's 0,6 A ceiling; $0,04 against $0,15 (11 Nov 2026).
+
+## An 800 V FET on `G-300-U-6` — not taken
+
+The drain sits at the input plus the clamp's 250 V: 640 V of the `FCD260N65S3`'s 650 with the
+input at the transils' ~390 V, and ~680 V at the top of the `5.0SMDJ350A`'s ±5 % (~430 V). Two
+cures were weighed: a clamp at 210 V, which raises its loss from 0,81 W to ~1,4 W on a 6 W board,
+and an 800 V part in the same D-PAK. The `FCD260N65S3` stays, one FET on both 300 V unit boards.
+
+## 130 mΩ for `G-300-U-6`'s `R_SNS` — superseded by 120 mΩ
+
+130 mΩ met the sampling floor at a `t_OFF(MIN)` of 800 ns, 896 µH against the winding's 900 at its
+low corner; the part's own range runs to 850 ns, which asks 951 µH. 120 mΩ asks 877 µH there; the
+switch peak rises to 0,83 A, under the winding's 0,9 A, and `R_IREG` stays 15 kΩ, its limit
+0,70 A, 140 % of the load inside the 120–150 % the sheet's rule gives.
+
+## `G-48-U`'s gate off the `LT3748`'s own regulator — superseded by the winding's `N3`
+
+The regulator that makes `INTVCC` runs off `V_IN`, so on a 48 V input the gate's charge is paid at
+48 V: ~0,32 W at full load, ~0,75 W near the 1,05 MHz peak, up to +68 °C in the part at its
+90 °C/W. `750311607` already carries a third winding at 0,83 of the secondary, ~10 V, and the
+sheet's answer above 20 V in is that winding into `INTVCC` through a resistor and a diode. One
+resistor and one diode, and the gate costs ~60 mW off the winding.

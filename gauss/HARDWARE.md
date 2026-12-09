@@ -84,8 +84,8 @@ PLL because what is steered has to be what is measured.
   never fire; on land it fires a few times a year.
 - **The trim curve is not monotonic, and the firmware must know it.** Table 43 gives the step as
   *negative* at particular codes — −0,25 % typical at every multiple of 32, −0,8 % at 64, 192, 320
-  and 488, and −1,8 % typical and −5,2 % minimum at 128, 256 and 384; that last one is four times
-  the whole `FRACN` window. So `HSITRIM` is never binary-searched and never left sitting on a
+  and 488, and −1,8 % typical and −5,2 % minimum at 128, 256 and 384; that last one is close to
+  twice the whole `FRACN` window. So `HSITRIM` is never binary-searched and never left sitting on a
   multiple of 32: every candidate code is measured on the gate, which costs one frame, and a code
   that lands on one of those boundaries is stepped off it.
 
@@ -161,7 +161,7 @@ from the board.
 
 **The RM3100 needs no LDO.** It counts oscillator cycles, and its sheet asks the supply for
 2,0–3,6 V with at most **50 mV peak-to-peak of ripple** on `AVDD` or `DVDD`. 2,2 µH into 10 µF is
-a ~34 kHz corner, ~70 dB down at the buck's 2,08 MHz, with a Q of ~2,8.
+a ~34 kHz corner, ~70 dB down at the buck's 2,08 MHz, with a Q of ~4.
 
 **`AVDD` and `DVDD` stay within the sheet's 0,1 V.** The coil drive peaks at no more than
 3,3 V / (120 + 30 + 120 Ω) ≈ 12 mA on `AVDD`, 0,12 Ω × 12 mA = 1,4 mV; the average is 70–260 µA;
@@ -186,9 +186,9 @@ beside it.
 
 ## The RM3100 — the chipset build and the parts around it
 
-Built from the chipset, as on Quake: the **`13156` ASIC and three `13104` coils**, sequential
-along the tube, axes orthogonal — the field is homogeneous over 20 cm, so position is free and
-orientation is not.
+Built from the chipset, as on Quake: the **`13156` ASIC, two `13104` Sen-XY-f coils and one
+`13101` Sen-Z-f**, sequential along the tube, axes orthogonal — the field is homogeneous over
+20 cm, so position is free and orientation is not.
 
 - **`REXT` 33 kΩ thin-film 0,1 %** — the LR timing reference: its value and tempco enter the
   reading as a gain term.
@@ -499,7 +499,7 @@ that averaging cannot touch. **The pod ships the deviation and does no analysis*
 | 2× 1 µF 50 V 0805 + 2× 100 nF 0603 | 2 sets | `VCAP` |
 | 100 nF 50 V | one a supply pin | every `VDD` |
 | 100 nF · 10 kΩ | 1 each | `NRST` · `BOOT0` to ground |
-| `13156` + 3× `13104` | 1 set | the RM3100 chipset, the coils at the tip |
+| `13156` + 2× `13104` + `13101` | 1 set | the RM3100 chipset, the coils at the tip |
 | 33 kΩ thin-film 0,1 % | 1 | `REXT` |
 | 120 Ω 1 %, Basic `C22787` | 6 | the coil series resistors |
 | 33 Ω | 4 | `SCK` · `MISO` · `MOSI` · `SSN` |

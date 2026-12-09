@@ -80,12 +80,12 @@ salinity correction of the curve. The open-pad offset — the electrode node's s
 the bench with the pad open and stored — is subtracted from `C`.
 
 **The finished value.** `VWC = curve(C_corrected)`, the calibration curve a table of 16 points
-(`C` in fF against VWC in 0,1 %) in the cells, linearly interpolated, written at the bench
+(`C` in 10 fF against VWC in 0,1 %) in the cells, linearly interpolated, written at the bench
 against gravimetric samples of the soil class the probe is for; then the temperature
 compensation `VWC × (1 + κ × (T − 20 °C))`, κ per curve in the cells. Clipped to 0–1000.
 
 **The registers are written under one copy**: `VWC`, `TEMP`, `RAW` (the corrected `C` in
-fF) and `STATUS` change together at the cycle's end.
+10 fF) and `STATUS` change together at the cycle's end.
 
 ## 5. The registers
 
@@ -96,12 +96,12 @@ fF) and `STATUS` change together at the cycle's end.
 | `0x0000 VWC` | uint16, 0,1 %, the finished value |
 | `0x0001 TEMP` | 0,1 °C, the soil temperature at the depth — the second value; `0x8000` absent |
 | `0x0002 STATUS` | bit 0 VALID (calibrated, the last cycle sane) · bit 1 SENSOR_FAULT · bit 2 COMP_STALE (the thermometer's last reading older than a minute) |
-| `0x0003 RAW` | uint16, `C` corrected, fF |
+| `0x0003 RAW` | uint16, `C` corrected, 10 fF, 0–655 pF |
 | `0x0010 INTERVAL` | r/w, seconds between cycles, 10–3600, default 60; persisted |
-| `0x0011 CURVE` | r/w, 16 × (uint16, uint16), the calibration table; persisted; the bench writes it |
-| `0x0012 KAPPA` | r/w, int16 in 2⁻¹⁶/K |
-| `0x0013 OFFSET` | r/w, the open-pad `C` in fF, and `R` in Ω; the bench writes them |
-| `0x0014 YQ` | r, the six `(G, C)` pairs of the last cycle — bench and diagnostics |
+| `0x0011 KAPPA` | r/w, int16 in 2⁻¹⁶/K |
+| `0x0012–0x0013 OFFSET` | r/w, the open-pad `C` in 10 fF, then `R` in Ω; the bench writes them |
+| `0x0014–0x001F YQ` | r, the six `(G, C)` pairs of the last cycle, `G` in µS, `C` in 10 fF — bench and diagnostics |
+| `0x0020–0x003F CURVE` | r/w, 16 × (uint16 `C` in 10 fF, uint16 in 0,1 %), the calibration table; persisted; the bench writes it |
 | `0xFF00+` | the house block (`../core/blocks/modbus.md`, *The house map*), type **6** |
 
 ## 6. Faults

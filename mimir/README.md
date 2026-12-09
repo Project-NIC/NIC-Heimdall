@@ -20,8 +20,6 @@ with their fuses. Outward it has **two NodBus ports, four mini segments, four Mo
 `PWR EXT`, one spare MasterNOD for a Bifrost of its own, Ethernet and USB**. It is the box of a
 station that measures the weather, a few spurs and a few sondes, and grows by one more card.
 
-Named for **Mímir**, whose well lies under the root of the tree and holds Heimdall's horn.
-
 ```
             ┌──────────────────────────────────────────────────────────────────────────────┐
  12V in ────┤  KRONOS ── CLK · PPS_K · SDA · SCL · ATTN as traces ──▶ BIFROST              │

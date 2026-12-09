@@ -21,8 +21,6 @@ Each section is laid out as its own document draws it, pins and firmware unchang
 classic structure on one PCB. **The modem is an LTE-M modem**, and with the Mayak and Hermes it is
 what the backup cell carries: when the 12 V goes, the last report still leaves.
 
-Named for **Charles Proteus Steinmetz**'s middle name.
-
 ```
    vehicle 12 V / pack ──▶ [isolated DC/DC brick] ──▶ the 12 V node ── INA237 (LP I²C)
                                                         │

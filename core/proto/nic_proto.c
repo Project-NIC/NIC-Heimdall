@@ -164,6 +164,27 @@ int nic_ctrl_parse(const uint8_t f[NIC_CTRL_LEN], nic_ctrl *c)
     return 0;
 }
 
+void nic_reg_build(const nic_ctrl *c, uint16_t reg, uint32_t value, uint8_t out[NIC_CTRL_LEN])
+{
+    nic_ctrl r = *c;
+    r.arg0 = (uint8_t)reg;
+    r.arg1 = (uint8_t)(reg >> 8);
+    r.arg2 = (uint8_t)value;
+    nic_ctrl_build(&r, out);
+    out[8] = (uint8_t)(value >> 8);
+    out[9] = (uint8_t)(value >> 16);
+    put_crc(out, 10);
+}
+
+int nic_reg_parse(const uint8_t f[NIC_CTRL_LEN], nic_ctrl *c, uint16_t *reg, uint32_t *value)
+{
+    if (nic_ctrl_parse(f, c))
+        return -1;
+    *reg = (uint16_t)(c->arg0 | c->arg1 << 8);
+    *value = c->arg2 | (uint32_t)f[8] << 8 | (uint32_t)f[9] << 16;
+    return 0;
+}
+
 int nic_argus_down(uint8_t f[NIC_CTRL_LEN])
 {
     if (f[3] == 0)

@@ -21,7 +21,7 @@ send **provision / re-commission** commands.
 **Stack — a recommendation, not a mandate:** one codebase for Android **and** iOS — Flutter with
 `flutter_blue_plus` as the BLE central is the worked choice; React Native with
 `react-native-ble-plx`, or native Kotlin and Swift, do the same. BLE, not classic BT: low power, and the
-Mayak's ESP32-S31 is BLE-only anyway (BT 5.4 LE).
+Mayak's ESP32-S31 serves BLE (BT 5.4 LE); its classic radio is left off.
 
 ---
 

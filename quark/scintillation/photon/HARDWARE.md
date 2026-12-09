@@ -526,7 +526,7 @@ hands the board 12 V and nothing lower**, so every rail below that is made here.
 
 | rail | part | off | what stands on it |
 |---|---|---|---|
-| **4,0 V** | **`TPS629206`**, forced PWM at 2,5 MHz, `MODE/S-CONF` 9,1 kΩ, `R1` 390 kΩ / `R2` 68 kΩ → 4,047 V; never switched | the 12 V | the two 3,3 V LDOs and the `LT3571` — ~200 mA at the ceiling, 33 % of the part |
+| **4,0 V** | **`TPS629206`**, forced PWM at 2,5 MHz, `MODE/S-CONF` 9,1 kΩ, `R1` 390 kΩ / `R2` 68 kΩ → 4,041 V; never switched | the 12 V | the two 3,3 V LDOs and the `LT3571` — ~200 mA at the ceiling, 33 % of the part |
 | **clean 3,3 V** | **`TPS7A2033`** | the 4,0 V | the `THS4551`s, the `LTC6268` where it is fitted, and the converter's analogue side — its ~50 mA through the `TPS7A2018` the largest share. **Each amplifier takes it through the bead `GZ2012D601TF`, 100 nF on either side of it — the first beside the LDO's output capacitor, the second at its supply pin**: the LDO rejects 45 dB at 1 MHz and less above, and the bead holds what the LDO passes in the tens of MHz where the front works |
 | **3,3 V, ordinary** | a second **`TPS7A2033`** | the 4,0 V | the station interface and the plugged communication board |
 | **1,8 V** | **`TPS629206`**, forced PWM at 1 MHz, `MODE/S-CONF` 22 kΩ, `R1` 300 kΩ / `R2` 150 kΩ → 1,800 V — ~205 mA at the ceiling, 34 % of the part | the 12 V | **the H7A3 entire** — `VDDA`/`VREF+` behind the shielded 2,2 µH `WPN252012H2R2MT` into 10 µF + 100 nF, the buck-noise inductor of `../../../core/POWER.md`; 12 → 1,8 V at 1 MHz is 150 ns of on-time against the part's 40 ns |

@@ -66,8 +66,12 @@ millisecond.
 **The arc base.** A 4 B millimetre field cannot carry a 20 000 km pseudorange, so pseudorange and
 phase ride **relative to a base declared when the satellite's arc begins**; a cycle slip the
 receiver flags starts a new arc. **The arc records are re-sent round-robin, one satellite per
-epoch**, so with 60 satellites every base recurs within 12 s: a reader that joins mid-stream or
-lost a chunk has every base within that, and holds a record whose base it lacks rather than guess.
+epoch**, so with 60 satellites every base recurs within 12 s: a reader that joins mid-stream or lost
+a chunk has every base within that, and holds a record whose base it lacks rather than guess. **A
+re-sent arc record carries the base as it stands at that epoch** — the old base plus that epoch's
+differences — and the records after it are relative to it, so a difference spans at most the ~12 s
+between re-sends, ~11 km and ~60 000 cycles on L1, far inside int32; from the arc's start the range
+moves up to ~5 400 km and the L1 phase would leave int32 after ~7 min.
 
 **The azimuth rides the same way.** A satellite moves across the sky about half a degree a minute
 and the station does not move, so its azimuth is not sent every epoch: **one geometry record an

@@ -16,12 +16,13 @@ that stopped lower would see the bottom of the ionogram and watch the critical f
 top of its range for most of the day.
 
 **The top is 16 MHz, and the reason is WWV, not `foF2`.** 12 MHz already catches `foF2` nearly
-always. What 16 adds is two more permanent carriers and a third rung on the ladder:
+always. What 16 adds is three more permanent carriers and a third rung on the ladder:
 
 | above 12 MHz | |
 |---|---|
 | **CHU** | 14 670 kHz |
-| **WWV / WWVH** | **15 000 kHz** |
+| **RWM** | 14 996 kHz |
+| **WWV / WWVH / BPM** | **15 000 kHz** |
 
 WWV then reads as a **triplet 5000 / 10000 / 15000**. Two frequencies give one absorption point;
 three give a **slope**, which is a different measurement and a better one.
@@ -37,9 +38,10 @@ night, and that daily cycle is itself the measurement.**
 
 ## The targets — transmitters that never change
 
-Time stations — WWV/WWVH/BPM 2500 · 5000 · 10000, RWM 4996 · 9996, CHU 7850, YVTO 5000; the
-Russian channel markers — the Buzzer 4625 continuous, the Pip 5448 day / 3756 night, the Squeaky
-Wheel 5367 / 3363,5; maritime NAVTEX 4209,5 and 518/490; NDB and DGPS beacons below the band.
+Time stations — WWV/WWVH/BPM 2500 · 5000 · 10000 · 15000, RWM 4996 · 9996 · 14996, CHU 3330 ·
+7850 · 14670, YVTO 5000; the Russian channel markers — the Buzzer 4625 continuous, the Pip 5448
+day / 3756 night, the Squeaky Wheel 5367 / 3363,5; maritime NAVTEX 4209,5 and 518/490; NDB and
+DGPS beacons below the band.
 **Broadcast AM is not a target**: its power, pattern and schedule move for reasons that are not
 ionospheric.
 

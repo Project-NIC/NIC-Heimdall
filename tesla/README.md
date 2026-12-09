@@ -13,7 +13,7 @@
 
 **Tesla is the station's lightning receiver: NodBus type 7, a NOD.** Three ferrite rods, a
 differential front end, a four-channel ΔΣ converter at 2²⁰ SPS and the STM32H7A3 that runs the
-detection share one board in one sealed plastic box, the rods inside it. Named for Nikola Tesla.
+detection share one board in one sealed plastic box, the rods inside it.
 
 **What it measures** — every impulse in 5 kHz – 512 kHz, and for each one:
 

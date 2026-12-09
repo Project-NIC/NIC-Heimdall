@@ -43,7 +43,7 @@ the box, a few bytes a second on the wire** (`BUS.md`).
 | 2 | RC | HSI; the flash cells read (§11): the set, the carrier list, the strong list, the revisit, the sounder table, the equalisation curve; the tag computed — CRC-16-CCITT over the 96-bit UID | a set that fails its check is no set: the node boots as fresh |
 | 3 | the rails | `PGOOD` (PH2) read; the 1,8 V is the processor's own | low: `HEALTH` *rail*, `FAULT` up |
 | 4 | the converter, found | SPI3: `CHIP_ID` (0x01) read — the AD9265's; anything else and the node enrols with `HEALTH` NO_RESPONSE for the front | — |
-| 5 | the converter, configured | `PDWN` low; over SPI3: the output in **parallel CMOS, twos complement**, the clock divider **1**, `DCO` **enabled** — it is the PSSI's read clock — the test pattern **off**, the internal reference; every register read back; then one `SYNC` pulse so the pipeline's phase against the encode edge is known | a read-back mismatch: `PDWN` pulsed, the sequence repeated once, then `HEALTH` DEGRADED and the node runs the bus alone |
+| 5 | the converter, configured | `PDWN` low; over SPI3: the output in **parallel CMOS, twos complement**, the clock divider **1**, `DCO` **enabled** — it is the PSSI's read clock — the test pattern **off**, the internal reference; every register read back; no `SYNC` pulse — at divider 1 the pipeline's phase is fixed, its 9 clocks in `LAT` | a read-back mismatch: `PDWN` pulsed, the sequence repeated once, then `HEALTH` DEGRADED and the node runs the bus alone |
 | 6 | the clock | the data body's `CLK` on `OSC_IN` validated — N clean periods at 2²² against the HSI — and **not taken** until `BUSCFG`; the encode is not started off the HSI: the converter is never encoded from a ±1 % source | no clock: RC, silent, waiting |
 | 7 | the amplifiers | `PD` low on the `LMH5401` and the `THS4541`; **500 ms** of settling before the first burst | — |
 | 8 | the PSSI | 16-bit receive, `DE`/`RDY` disabled, one DMA linear transfer of 524 288 half-words; one burst of the converter's checkerboard test pattern captured and every line checked | a stuck line is a wiring fault: `HEALTH` DEGRADED *bus*, the line named |
@@ -130,16 +130,15 @@ read and the frame carries `status` 6 CLIPPED; three clipped bursts in a row is 
 
 **The transform.** One real channel rides a **half-length complex transform**: the 524 288 real
 samples are read as 262 144 complex points, transformed in place in the burst buffer, int16 block
-floating point, twiddles in DTCM, and unpacked afterwards by the conjugate-symmetry identity — the
-same 262 144-point transform and the same ~0,3 s of the core at 2²⁸ as the two-channel build, for
-twice the frequency resolution. A **Hann** window is applied on the way in; the level of a tone is
-the power of its peak bin plus its two neighbours, the window's loss folded into the equalisation.
+floating point, twiddles in DTCM, and unpacked afterwards by the conjugate-symmetry identity —
+~0,3 s of the core at 2²⁸. A **Hann** window is applied on the way in; the level of a tone is the
+power of its peak bin plus its two neighbours, the window's loss folded into the equalisation.
 **The bins are 128 Hz wide**, 131 072 of them across 0–2²⁴ Hz. The carrier record's frequency word
 stays **256 Hz steps** — the bus format is the band top / 2¹⁶ and does not follow the transform — so
 a slot maps to two bins and the level is read from the pair (`BUS.md`).
 
-**The equalisation.** The chain's response — S2's knee at 16 MHz, the loop's self-resonance
-lift, the window's loss — is one measured curve, held in the cells as **64 points
+**The equalisation.** The chain's response — S2's knee at 16 MHz, the 4 Ω corner at the band's
+bottom, the window's loss — is one measured curve, held in the cells as **64 points
 in 2⁻⁶ dB across the band** and interpolated per bin; it is written at the bench once per built
 board (§13) and every level below is read through it.
 
@@ -172,8 +171,9 @@ excluded by the node; the head removes what it does not want.
 
 **The chirp.** The sounder table (§8) names each sounder the site hears: its start instant within
 the hour, its rate, its start and stop frequency. When a sounder is due the node runs
-**1 ms bursts every 100 ms** — 65 536 words, the same MDMA path — for the length of the sweep;
-in each burst the signal is mixed down at the frequency the schedule predicts for the direct
+**1 ms bursts every 100 ms** — 65 536 words into AHB SRAM1–2, the same MDMA path — for the length
+of the sweep; in each burst the signal is mixed down at the frequency the schedule predicts for the
+direct
 path at that instant, decimated by 512 to a 128-sample record of a 65 kHz window, transformed,
 and the strongest tone's offset from zero, divided by the sounder's rate, is the **group delay
 at that frequency** — 100 Hz of offset at 100 kHz/s is 1 ms, and the peak is interpolated to a
@@ -195,8 +195,9 @@ itself, as (frequency, delay) pairs, answers `GET` for a reader that wants more.
 **The Doppler.** Up to four carriers of the Doppler table (§8) — time stations whose carrier is
 atomic-referenced: WWV and WWVH, BPM, CHU, RWM — are tracked in phase for the shift a moving
 reflection puts on them, the travelling disturbance's signature in the F-region. The node runs
-**1 ms bursts every 100 ms without pause**, 65 536 words on the chirp's path; while a sounder is
-due the chirp's own bursts serve, read before the chirp's mix. In each burst a Goertzel at each
+**1 ms bursts every 100 ms**, 65 536 words on the chirp's path, stopping only while the revisit's
+transform holds the core, ~0,3 s; while a sounder is due the chirp's own bursts serve, read
+before the chirp's mix. In each burst a Goertzel at each
 table frequency, exact to the hertz, gives the carrier's phase against the burst's start — a TIM2
 compare on the grid — so an atomic carrier is read against Kronos's GNSS-held clock and moves only
 with its path. The ten phases of a second are unwrapped and fitted to a line; its slope is the
@@ -290,7 +291,7 @@ records once a second and three parameters per sounder sweep — under 60 B a se
 | `0x0016 EQ` | r/w | the equalisation curve, 64 × int16 in 2⁻⁶ dB, `kind` 5, paged; written at the bench |
 | `0x0017 LONG` | r/w | 1 runs the long record in place of the burst (§6); refused on a board without the second PSRAM |
 | `0x0018 DOPPLER` | r/w | the Doppler table, 4 × uint32 frequency in Hz, 0 = free, `kind` 5; an atomic-referenced carrier only |
-| `0x0021 RANGE` | w | arms the ranging turnaround for the next block, `arg1` the width in ticks |
+| `0x0021 RANGE` | w | arms the ranging turnaround for the next block, the value the width in ticks |
 | `0x0023 SELFTEST` | w | 1 runs the converter's test pattern (§9) |
 | `0x0038 REPORT` | r | answers with the `REPORT` frame itself, `kind` 6 |
 | `0x003A HEALTH` | r | answers with the `HEALTH` frame, `kind` 8: the MCU die temperature, the converter's and the amplifiers' state, the error counters |
@@ -364,7 +365,7 @@ being worked and are gone at a reset.
 | DMA | 4 — USART1 TX, USART3 RX, ADC1, I2C1 | 16 |
 | timers | TIM2 timebase (CH2 the capture, the slot and burst compares) · TIM3 CH2 the encode · TIM4 ranging · TIM6 the housekeeping second | |
 | interrupts, by priority | 0 the RXD capture · 1 the slot compare · 2 the MDMA completion · 3 `OR` · 4 the USART idle lines · 5 SPI3 · 6 `ALERT` · 7 ADC1 · 8 TIM6 | |
-| SRAM | the burst 1 MB in AXI SRAM · the transform's twiddles and state in DTCM, 96 kB · the chirp's decimated record · the lists · the circular buffer 32 × 40 B | 1,4 MB |
+| SRAM | the burst 1 MB in AXI SRAM · the 1 ms bursts 128 kB in AHB SRAM1–2 · the transform's twiddles and state in DTCM, 96 kB · the chirp's decimated record · the lists · the circular buffer 32 × 40 B | 1,4 MB |
 | PSRAM | the trace; with the `LONG` option the raw record 4 MB and its transposed copy 4 MB, across the two memories | 32 MB, 64 with the option |
 | flash | the image · the cells 16 KB | 2 MB |
 | CPU | the transform ~0,3 s per revisit — 1,5 % at 20 s, ~0,5 s where `LONG` runs; the sweep and the carriers ~10 ms; a chirp burst ~2 ms per 100 ms while a sounder is due; the Doppler's four Goertzels ~3 ms per 100 ms; `WFI` otherwise | 2²⁸ |

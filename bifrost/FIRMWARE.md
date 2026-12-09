@@ -371,7 +371,7 @@ waits in the queue; the timeout is the master's, not the card's.
 | `PORT_CLK port · 0/1` | the port's `OE` low or high: its gate in the quad buffer shut or opened, the feed and the line side untouched. The unit mutes on the loss and rejoins on the return by itself; the card does nothing else |
 | `END` | relayed to every port first and the units given their answer, then the ports' clocks stopped and their feeds cut, then the card's own deep sleep — the circular buffer is flushed up the trunk before it goes. It wakes on the next start bit on the trunk; the units come back on their feeds, which is a boot for each. There is no `ENABLE` above a card, so this is the only off it has. The next command on the up link wakes it |
 | `HARD_RESET` | the flash cells' port sets cleared; the card's own NUMBER back to default; then a reset. The units are not touched — they keep their own sets and are found by the next sweep |
-| `GET reg` | up to 16 bits answered under `GET`; a wider register as a DATA frame, `kind` 5, the register number first — and a wider register is written the same way, a `kind` 5 frame down, `ACK` back |
+| `GET reg` | up to 24 bits answered under `GET`; a wider register as a DATA frame, `kind` 5, the register number first — and a wider register is written the same way, a `kind` 5 frame down, `ACK` back |
 | `SET reg · value` | written, then `ACK`; the registers below |
 | `RESEND frame · unix.0` | the card's own frames — the segment table, a `kind` 5 answer, a `PORTS` frame — re-sent from a two-deep hold; port frames are not held after they leave the FIFO, and the head does not ask for them |
 
@@ -386,7 +386,6 @@ waits in the queue; the timeout is the master's, not the card's.
 | `0xFF03 slots` | r | an Argus: ⌈sondes/4⌉; a Bifrost: 0 — it takes no slot |
 | `0xFF04 HEALTH` | r | link-error count on the up link; wider: per port CRC misses, junk, slot-check failures, PPS-K glitches, label slips |
 | `0xFF13 DELAY` | r/w | an Argus: the 32 its Bifrost writes at floor-up — it holds 16 and writes 16 to each sonde; a Bifrost: 0, it takes none |
-| `0xFF10 + port` | r | port state (§3), the two `ID` codes, the `INA237` bus voltage and current |
 | `0xFF20 + port` | r/w | **the per-port current limit**, in the `INA237`'s shunt LSBs — the one sanctioned `SET` across every port-carrying board. Written to the part's threshold register and to the flash cells |
 | `0xFF30 + port` | r/w | the rung pin: 0 by count · 1 pin 2²⁰ · 2 pin 2²¹ |
 | `0xFF40 + port` | r/w | **the `DELAY` written to the port's units** — 32 by default on a Bifrost, 16 on an Argus, never below 8; the card holds 128 less it (an Argus: 32 less it) and the path stays 128; persisted |
@@ -394,6 +393,7 @@ waits in the queue; the timeout is the master's, not the card's.
 | `0xFF60 + port` | r | the port's `PGOOD`, `SD`, `ALERT` at the moment of the read |
 | `0xFF70 + port` | r/w | **`RANGE_INTERVAL`** — uint16, seconds between re-rangings of the port's units; 0 never. Default 60 where the port's `ID` names a Galvani board, 0 on an in-box cable; persisted |
 | `0xFF80 + port` | r/w | **`RANGE_WIDTH`** — the return pulse's width the units are asked for, in ticks of 2²⁷ (a unit at 2²⁸ doubles the count); default 128, 0,95 µs — clear of every transceiver's and module's rise time and inside every gap; persisted |
+| `0xFF90 + port` | r | port state (§3), the two `ID` codes, the `INA237` bus voltage and current — clear of `0xFF10`–`0xFF13`, the house `ID`, `ROUTE`, `SKEW` and `DELAY` an Argus carries as a unit |
 
 **Up the link, on the card's own initiative:** the segment table after `FLOOR` and on any
 change — a port killed, lost or unknown is a slot's status in it (3 dead · 4 unknown board ·
@@ -412,7 +412,7 @@ told at every step and can override with `PORT_PWR` / `PORT_CLK`; nothing waits 
 | # | trigger | action | what goes up |
 |---|---|---|---|
 | 1 | a unit silent in its slot, a slipped `unix.0`, three slot-check failures, two CRC misses on one frame | mark faulty; filler with the reason every round | fillers |
-| 2 | — | wait **N = 8 rounds** (62,5 ms at 128 Hz): the unit resets and rejoins on its own; most faults end here | the filler stops |
+| 2 | — | wait **4 s**, as in step 4: the unit resets and rejoins on its own — up to a second on a wrong rung, a second more for the `TICK` where no neighbour speaks; most faults end here | the filler stops |
 | 3 | still silent | `PORT_PWR` off, **1 s**, `PORT_PWR` on: the unit boots cold, hears the clock, rejoins. **On a shared segment this takes the neighbours down too** — accepted; on a point-to-point port it costs nobody | the table re-sent, that slot's status 5 *port faulted*; `FAULT` up |
 | 4 | still silent after **4 s** | repeat step 3, three attempts in all | the table each time |
 | 5 | still nothing | **dead**: a standing filler with reason *unit missing*; the port stays fed; `DISCOVER` once a minute resumes on the port only if every unit on it is dead | the table, that slot's status 3 *dead*; `FAULT` up |

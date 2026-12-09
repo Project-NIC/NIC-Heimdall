@@ -13,8 +13,7 @@
 
 **Daedalus is the physical station**: the mast, the earth, the cable routing, the enclosure, the
 vault and the finish — **everything a station has that is not a board and not a measurement.**
-Named for the mythic engineer who built working machines — including wings — from what was at
-hand, and the rule throughout is his: **classic, cheap, off-the-shelf, adapted by the builder.**
+The rule throughout: **classic, cheap, off-the-shelf, adapted by the builder.**
 
 **It holds only what every station shares.** A seat, a sonde or a sensor tube belongs to the unit
 that uses it, and a board belongs to its own project — nothing here names a board or a part.

@@ -20,7 +20,7 @@ prvním startu z proudu, který odebírá její spínaný výstup, a drží si t
 |---|---|
 | třída | **MOD** — ModBus typ **8**, rádiová brána; jeden slave na větvi Palatine, až čtyři Iris na stanici |
 | napájení | izolovaných 12 V větve na samčím vstupu M12, s párem větve |
-| rádio | Wio-SX1262 na 868 MHz, anténa ~3 dBi na izolačním držáku stožáru, ~8 m vysoko |
+| rádio | Wio-SX1262 na 868 MHz, anténa ~3 dBi na izolačním držáku stožáru, ~3 m vysoko |
 | MCU | STM32H523, LQFP48 |
 | spojení | [`../LINK.md`](../LINK.md) |
 

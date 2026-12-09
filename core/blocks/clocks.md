@@ -86,7 +86,7 @@ deep the body goes.
 these are potted or oil-filled bodies that pass hydrostatic pressure straight through to the
 parts; the tube wall protects nothing. It is the same rule that keeps a 1×9 optical module out of
 a sonde. **And the numbers close it**: a lid's stress goes as `p·(span/thickness)²`, so a 0,1 mm
-lid over a 2,5 mm span sees **~20 MPa at 5 bar, ~2 GPa at 30 bar and tens of GPa at 800 bar**
+lid over a 2,5 mm span sees **~310 MPa at 5 bar, ~2 GPa at 30 bar and tens of GPa at 800 bar**
 against a few hundred MPa of yield. **Depth is not a grade question and no vendor rates it** —
 past the shallow envelope the part simply goes, and short of it it is still pulled off frequency
 by a stress nobody specifies. **So the position is deleted in both builds, not graded per build**

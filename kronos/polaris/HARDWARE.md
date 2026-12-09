@@ -50,15 +50,17 @@ receiver at every boot and the station keeps no time across a power cut. Leave t
 A 10 Hz fix rate advertised on such a board is not used either; the dialogue sets Kronos's `NAV_RATE`,
 1 Hz as shipped.
 
-**Draw:** the module 30 mA tracking and 67 mA at its peak, the antenna through the bias tee 5–20 mA
-(the module's integration manual) — under 100 mA in all, on a connector pin rated 1 A and sized for an optical board's 175 mA.
+**Draw:** the module 30 mA tracking and 67 mA at its peak, the antenna through the bias tee 8 mA at
+most (MikroTik) — under 100 mA in all, on a connector pin rated 1 A and sized for an optical board's
+175 mA.
 
 ## The antenna — bought, on an insulating bracket
 
-**MikroTik `ACGPSA`** — an active GPS L1 antenna: SMA male on a fixed ~3 m cable, magnetic base,
-IP67, −40…+85 °C, fed 3–5 V over the coax — `VCC_RF`'s 3,2 V is inside it — ≥ 26 dB of LNA. L1 is
-all the `M8N` receives, so a single-band antenna is the right one; a multi-band module gets a multi-band
-antenna, and the mounting below is the same.
+**MikroTik `ACGPSA`** — an active GPS L1 antenna: SMA male on a fixed 5 m RG-174 cable, magnetic
+base, IP67, −40…+85 °C, fed 3 V ± 0,3 V over the coax at 8 mA at most — `VCC_RF`'s 3,2 V is inside
+it — 26 dB of LNA (MikroTik, *ACGPSA* brochure). L1 is all the `M8N` receives, so a single-band
+antenna is the right one; a multi-band module gets a multi-band antenna, and the mounting below is
+the same.
 
 **Mounting.** The antenna stands at the mast top on an **insulating bracket** — the coax shield is
 the one conductor on the station that cannot be isolated, so the antenna body must not bond it to
@@ -66,9 +68,9 @@ the mast (`../../core/blocks/gps-pps.md`, *The coax, the arresters and the brack
 steel: a steel disc, ~100 mm, screwed to the plastic bracket, is both what the magnet holds and
 the antenna's ground plane.
 
-**The run.** The antenna's own 3 m cable, an in-line DC-pass arrester at its end, the enclosure's
+**The run.** The antenna's own 5 m cable, an in-line DC-pass arrester at its end, the enclosure's
 coax down to the entry, the second DC-pass arrester there bonded to the entry earth, and a short
-coax to the carrier's SMA — **≤ 4 m in all**, ~20 ns, typed as `CAB`. Both arresters are the
+coax to the carrier's SMA — **≤ 7 m in all**, ~35 ns, typed as `CAB`. Both arresters are the
 station's, not this carrier's, and both pass DC because the bias-tee current has to reach the LNA
 through them.
 
@@ -126,7 +128,7 @@ nothing. The carrier is in the same box, centimetres away.
 
 | term | value | how |
 |---|---|---|
-| `CAB` | metres of coax × ~5 ns/m — ≤ 4 m, ≤ 20 ns | typed on Kronos from the run as built |
+| `CAB` | metres of coax × ~5 ns/m — ≤ 7 m, ~35 ns | typed on Kronos from the run as built |
 | `INT` | the antenna's group delay and LNA, the module from antenna port to `PPS` pin, the ribbon | a constant of the type: the module's sheet, or once on a bench against a second receiver on a common antenna; tens of ns |
 
 Nothing here is ranged: the carrier has no processor to turn Kronos's ranging edge round, and at

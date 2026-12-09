@@ -118,10 +118,13 @@ says (§3), and an `ERROR` or `EVENT` from a unit carries its instant without an
   the firmware of a sonde and of a spur unit is the same firmware. The two address spaces
   collide in the byte — Pascal 1 and Argus 1 are both 0x31 — and `SUB` is what keeps them
   apart on the trunk without merging them.
-- **`op · arg0 · arg1 · arg2`** — a verb and three whole-byte arguments; the table is §9. `arg2`
-  is the high byte of a 16-bit value on `SET` and on a byte-wide `GET` answer, 0 elsewhere.
-  Nothing is packed into a half-byte anywhere. **The two reserve bytes are 0 and undefined** — but
-  in the sweep's `DISCOVER` reply and `ASSIGN_ADDR`, which carry the second tag in them (§2).
+- **`op · arg0 · arg1 · arg2`** — a verb and three whole-byte arguments; the table is §9. **On
+  `GET` and `SET` the register is 16 bits in `arg0 · arg1` and the value up to 24 bits in `arg2`
+  and the two reserve bytes**, low byte first. How many of the three a register fills is its width,
+  given in its table (the house block's in `blocks/modbus.md`), and the rest are 0. Nothing is
+  packed into a half-byte anywhere. **The two reserve bytes are 0 and undefined** — but under
+  `GET` and `SET`, and in the sweep's `DISCOVER` reply and `ASSIGN_ADDR`, which carry the second
+  tag in them (§2).
 - **No transaction id.** One question, one answer: the master has at most one request open per
   unit, and the next frame of the matching kind from that unit is the reply — `GET` answers
   under `GET`, a tunnel package with `TUNNEL_REPLY`. The timeout is the master's.
@@ -746,7 +749,7 @@ reads it off the BMS; its arms' and `EXT`'s feeds are sockets 1–5 of the same 
   8 s behind; a repaired record, older than the newest its address has given, never goes live; an
   address holds 8 kB of records between packets, past which the oldest give way to the newest;
   a packet longer than the link takes carries the addresses that fit and the rest wait for the
-  next (13 Nov 2026). A station with no Wi-Fi that sends Palatine's hourly row over the modem and keeps
+  next. A station with no Wi-Fi that sends Palatine's hourly row over the modem and keeps
   everything else on its card is the same mechanism with other rules. MLF and NRC live only from the
   head on (variable length would wreck the TDMA). Under `ALL` everywhere the full station's raw
   ceiling is ~1,1 Mb/s, less after NRC; the SD buffers bursts.
@@ -756,7 +759,7 @@ reads it off the BMS; its arms' and `EXT`'s feeds are sockets 1–5 of the same 
   Resume is server-authoritative and idempotent — the head discards its guess, opens the file the
   cursor names and sends forward from the entry after it; a segment sent twice is the same bytes
   under the same entry, so conservative rewinds are free. The SD card is the buffer; the head
-  retains nothing it cannot re-derive. **From the cursor on** (the owner, 13 Nov 2026): the file
+  retains nothing it cannot re-derive. **From the cursor on**: the file
   the cursor names goes forward from the entry after the one held, then every later file of that
   address in order, each opening with its header; an address the cursor does not name goes from
   its oldest file on the cards, and a sequence the cards cannot place — before their oldest file,
@@ -858,7 +861,7 @@ else it has to send**, address by address and file by file; eight windows wait t
 ninth is refused. An entry's second is its segment's last and never goes back, so a file is
 searched from the first entry at or after the window's start, and the search stops a minute past
 its end: a segment spans 8 s and a repair comes within seconds of its own record, so nothing later
-holds the window (13 Nov 2026). `CURSOR`, `ACK`,
+holds the window. `CURSOR`, `ACK`,
 and `LIVE` carry no tag: a forged `CURSOR` or `ACK` costs a resend at most, since the head
 forgets nothing, and a reading is open by doctrine.
 
@@ -1082,8 +1085,8 @@ alike (`0x0000` the value · `0x0001` a second value where the quantity has one 
 | END | 6 | bcast or addressed | — | — | **stop measuring, flush, answer, expect the supply to go.** Courtesy before the clock and the feed, and skippable — `PORT_CLK` and `PORT_PWR` are what do it (§7, §10). WAKE deliberately has no opcode: a board wakes on the link it already has |
 | HARD_RESET | 7 | bcast or addressed | — | — | back to the default number and the default configuration cells; the TYPE and a factory calibration stay (§2) |
 | RESEND | 8 | M→N | frame | unix.0 | CRC miss → send that frame again from the buffer |
-| GET | 9 | M→N; the reply N→M under the same op | register | reply: the value, `arg1` low and `arg2` high | up to 16 bits answer here; a wider register answers as a DATA frame, `kind` 5, the register number first; **`GET REPORT` · `GET PORTS` · `GET HEALTH` answer with that frame itself** (§5). The node's own registers only — never the ModBus bridge, which is the tunnel's alone |
-| SET | 10 | M→N | register | value, `arg1` low and `arg2` high | written, then ACK. **A register wider than 16 bits is written as a DATA frame down, `kind` 5, the register number first, the value after it, zeros to 32 B — the same frame a `GET` answers with, sent the other way** — in the unit's third frame-time like any CONTROL, and answered `ACK`; a card relays it as it relays a `TUNNEL` frame, an Argus by `SUB` onto the segment. **One sanctioned use across every port-carrying board: the per-port current limit** — the number the firmware trips on, read from the block's INA237 and executed with `PORT_PWR`, so a limit is set from the handset at run time and **nothing in the frame grows for it** (`../galvani/HARDWARE.md`, *Protecting the feed*) |
+| GET | 9 | M→N; the reply N→M under the same op | register, `arg0` low and `arg1` high | reply: the value in `arg2` and the two reserve bytes, low first | up to 24 bits answer here; a wider register answers as a DATA frame, `kind` 5, the register number first; **`GET REPORT` · `GET PORTS` · `GET HEALTH` answer with that frame itself** (§5). The node's own registers only — never the ModBus bridge, which is the tunnel's alone |
+| SET | 10 | M→N | register, `arg0` low and `arg1` high | value in `arg2` and the two reserve bytes, low first | written, then ACK. **A register wider than 24 bits is written as a DATA frame down, `kind` 5, the register number first, the value after it, zeros to 32 B — the same frame a `GET` answers with, sent the other way** — in the unit's third frame-time like any CONTROL, and answered `ACK`; a card relays it as it relays a `TUNNEL` frame, an Argus by `SUB` onto the segment. **One sanctioned use across every port-carrying board: the per-port current limit** — the number the firmware trips on, read from the block's INA237 and executed with `PORT_PWR`, so a limit is set from the handset at run time and **nothing in the frame grows for it** (`../galvani/HARDWARE.md`, *Protecting the feed*) |
 | ACK | 11 | N→M | the op acknowledged | — | |
 | ERROR | 12 | N→M, **only as the answer to a command** | code | the op it answers | the op that failed and why — a register the node does not have, a tunnel that timed out, a calibration too noisy. **Never unasked**: a board's own fault is the header's `FAULT` flag and `HEALTH` on `GET` (§1, §7) |
 | DIAG | 13 | — | — | — | **retired, the number not reused** — its vocabulary is the `HEALTH` frame's, its trigger the `FAULT` flag (`WHY.md`) |
@@ -1113,8 +1116,8 @@ it onto the arm verbatim; the sensor's whole reply comes up verbatim as **`kind`
 in the gaps. **One question, one answer**: the Mayak holds one package open per bridge and pairs
 the reply by that alone. **The node composes nothing, parses nothing and retries nothing** — a
 timeout is an `ERROR` from the node, and end-to-end retry is the Mayak's, which also validates
-the RTU CRC itself. **A package is told by its length**, the payload's first byte, both ways
-(the owner, 14 Nov 2026): RTU frames end in silence, not in a mark, and a CRC may end in a zero,
+the RTU CRC itself. **A package is told by its length**, the payload's first byte, both ways:
+RTU frames end in silence, not in a mark, and a CRC may end in a zero,
 so the node streams exactly that many bytes onto the arm and sends up exactly what the arm gave.
 A package is capped at 31 B — no fragmentation: a write of at most 11 registers (FC16), a read of
 at most 13 (FC03), a longer read cut into several by the Mayak; **the mini bus
@@ -1165,7 +1168,7 @@ above, but nothing waits for it — a site with a dead uplink still recovers its
 | # | step | what the master sees |
 |---|---|---|
 | 1 | mark the unit faulty, **hold its slot with filler** | filler + reason code, every round |
-| 2 | **wait 8 rounds**, 62,5 ms at 128 Hz — the unit resets itself and rejoins on its own (§3); most faults end here | the filler stops; normal data resumes |
+| 2 | **wait 4 s**, as after the power cut in step 4 — the unit resets itself and rejoins on its own (§3): up to a second on a wrong rung, and a second more for the `TICK` on a port where no neighbour speaks; most faults end here | the filler stops; normal data resumes |
 | 3 | still silent → **cut the port's power** at the Galvani `EN`, let it sit down, **restore it** — the unit boots cold, hears the clock, rejoins | the table re-sent, that slot's status 5 *port faulted*; `FAULT` up on the card's frames |
 | 4 | still silent → **retry, three attempts total** | the table each time |
 | 5 | still nothing → **declare it dead** and keep filling | a standing reason code, and the uplink carries the detail |
