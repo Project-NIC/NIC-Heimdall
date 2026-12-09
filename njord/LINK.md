@@ -55,7 +55,7 @@ ModBus the very bytes that flew. Raw LoRa has no address: **the first byte is th
 | byte | field | size | |
 |---|---|---|---|
 | 0 | the unit's number | 1 | 1–255 |
-| 1 | kind and flags | 1 | data or a resend from the ring; a setting applied; a weak cell |
+| 1 | kind and flags | 1 | data or a resend from the ring; a setting applied; a weak cell; a start since the last acknowledged packet |
 | 2–3 | counter | 2 | the low half of the unit's 32-bit sequence: a replay refused, a resend and a duplicate known |
 | 4–5 | age | 2 | how long before this packet the unit measured, in 10 ms |
 | 6–7 | T at 2 m | 2 | 0,1 °C |
@@ -97,6 +97,22 @@ their blocks.
 | (7–8) | its value | 2 | when bit 7 |
 | 6–13 / 9–16 | tag | 8 | |
 
+**A boot record, unit → receiver, two packets of 47 B** — NIC-SDK's record of 64 B, one start of the
+unit (`BOOTLOG.md` there), sent when the receiver asks (§6):
+
+| byte | field | size | |
+|---|---|---|---|
+| 0 | the unit's number | 1 | |
+| 1 | kind and flags | 1 | a boot record |
+| 2–3 | counter | 2 | one for both packets |
+| 4–5 | age | 2 | 0 |
+| 6 | part | 1 | as Arke's: this packet's index, of two |
+| 7–38 | half the record | 32 | its bytes 0–31, then 32–63, as they lie |
+| 39–46 | tag | 8 | |
+
+92 ms a packet at SF7, 575 ms at SF10, 2,3 s at SF12 (`calc/power.py`). The receiver puts the two
+together and takes the record by its own CRC-32.
+
 ## 4 The tag and the keys
 
 **The tag is the station's own:** HMAC-SHA-256 under the unit's key, truncated to its first 8 B,
@@ -128,7 +144,13 @@ the tunnel it already has (`../core/proto/nic_tunnel.c`) into the unit's window 
 next acknowledgement, the unit's next packet saying it applied it. A value that touches the link —
 the band, the power, the cadence — is tried and falls back if the acknowledgements stop for a few
 cadences, as `APPLY`'s trial boot does. **Never the register set, never the firmware** over a public
-band. A unit's boot log is asked for the same way.
+band.
+
+**A unit's boot log is asked for the same way:** setting id 255, its value the record wanted, 0 the
+newest to 63; the settings take their ids from 1. At its next wake the unit sends that record after
+its own packet, in its slot, the two packets acknowledged per part as Arke's. **A unit that has
+started since its last acknowledged packet says so in its flags** (§3), so the head asks for the
+newest record without being told to.
 
 ## 7 On LoRaWAN
 
@@ -166,7 +188,8 @@ marks on its own crystal, set once a day by LoRaWAN's `DeviceTimeReq` (1.0.3) �
 time, to within a tenth of a second — and the server stamps nothing but the arrival; the age gives the time
 measured, as at Iris. **Settings from afar** ride a downlink the same way, signed under the unit's
 key as an acknowledgement's setting is, one at a time and a link setting on trial (§6); the
-firmware and the register set never.
+firmware and the register set never. **The boot log** is asked by the same downlink and comes up
+as its two packets of 47 B, inside the network's 51 B at any spreading factor.
 
 ## 8 Capacity
 

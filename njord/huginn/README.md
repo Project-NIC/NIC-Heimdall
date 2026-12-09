@@ -26,3 +26,17 @@ set to. A LoRaWAN gateway does the same with a network server behind it; Huginn 
 **One Huginn holds many units:** the acknowledgements are its air, ~7 800 an hour at SF7 within
 h1.7's 10 %. Reach sets the count, not the air: a unit a metre over the grass reaches a Huginn at a
 window some kilometres in the open, less through trees and walls (`LINK.md` §1).
+
+**The boot log is NIC-SDK's** (`BOOTLOG.md` there): a record of 64 B a start, the last 64 kept in
+the ESP32-S3's NVS, a blob a record at its number modulo 64, written as the start goes and closed by
+the next start. **The reset's cause** is ESP-IDF's `esp_reset_reason()`, a bit a reason in the
+enumeration's order (`esp_system.h`, v5.4.1): `unknown`, `poweron`, `ext`, `sw`, `panic`, `int_wdt`,
+`task_wdt`, `wdt`, `deepsleep`, `brownout`, `sdio`, `usb`, `jtag`, `efuse`, `pwr_glitch`,
+`cpu_lockup`. **Its steps:** `nvs`, its settings read; `radio`, the SX1262 answers; `wifi`, the set
+network joined, or its own access point up where none is set; `ntp`, the time taken and written into
+the record; `server`, the first post answered. **The run's end** is read from the next start's cause
+— `panic` a fault, a watchdog's the watchdog, `sw` a restart, else not known — and the run's length
+waits in RTC memory a reset leaves (`RTC_NOINIT_ATTR`). Not filled: the cell, there being none, the
+fault's address, the commit, the temperature. **Its page shows the log as text,** a start a line.
+**A field unit's boot record** is asked from the page — setting 255 in that unit's acknowledgement
+([`../LINK.md`](../LINK.md) §6) — and posted like its data, the two packets as they flew.
