@@ -1,6 +1,14 @@
-★ N.I.C. ★
+<div align="center">
 
-# Mayak — the graveyard
+# Mayak: the graveyard
+
+**The graveyard: what was tried, rejected or superseded, and why.**
+
+↑ [Mayak](README.md) · [NIC-Heimdall](../README.md)
+
+</div>
+
+---
 
 Rejected alternatives and superseded states, with the reason. Nothing returns from here and
 nothing is deleted from it. Hermes's own superseded states are in `../hermes/WHY.md`.

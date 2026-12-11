@@ -1,15 +1,16 @@
-<p align="center">
-  <img src="NIC-Ceres.svg" width="200"/>
-</p>
+<div align="center">
 
-★ N.I.C. ★
+<img src="NIC-Ceres.svg" width="200"/>
 
-# Ceres — the soil-moisture sensor
+# Ceres
 
-**English** · [Čeština](README.cs.md) · [Русский](README.ru.md)
+**The soil-moisture sensor.**
 
-> **Design-stage concept — nothing built.** The figures are verified against the parts' sheets
-> and the parts before a board is made.
+↑ [NIC-Heimdall](../README.md)
+
+</div>
+
+---
 
 **Ceres measures soil volumetric water content at a WMO reference depth, and the soil temperature
 there: ModBus type 6, a MOD on a Palatine arm.** A comb electrode on the board's underside reads

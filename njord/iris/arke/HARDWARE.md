@@ -1,9 +1,14 @@
-★ N.I.C. ★
+<div align="center">
 
-# Arke — the hardware, what differs from Iris
+# Arke: the hardware, what differs from Iris
 
-> **Design-stage concept — nothing built.** The figures are verified against the parts' sheets and
-> the parts before a board is made.
+**The board: its parts, values and pins, and the arithmetic behind them.**
+
+↑ [Arke](README.md) · [NIC-Heimdall](../../../README.md)
+
+</div>
+
+---
 
 The board is Iris's (`../HARDWARE.md`), the GNSS fitted. What is Arke's own:
 

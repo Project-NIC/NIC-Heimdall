@@ -1,9 +1,14 @@
-★ N.I.C. ★
+<div align="center">
 
-# Sakura — the firmware, as it differs from Ceres's
+# Sakura: the firmware, as it differs from Ceres's
 
-> **Design-stage concept.** The figures are verified against the parts' sheets and the parts
-> before the build is written. The registers of both units: `../MODBUS.md`.
+**The firmware: boot, states, the bus, time, registers and faults.**
+
+↑ [Sakura](README.md) · [NIC-Heimdall](../../README.md)
+
+</div>
+
+---
 
 **The firmware is Ceres's, whole, and `../FIRMWARE.md` is the description** — the boot, the
 60 s cycle in Stop mode on the LPTIM, the read at three frequencies, the de-embedding against

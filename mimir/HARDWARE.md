@@ -1,9 +1,14 @@
-★ N.I.C. ★
+<div align="center">
 
-# Mimir — the board
+# Mimir: the board
 
-> **Design-stage concept — nothing built.** The figures are verified against the parts' sheets
-> and the parts before a board is made.
+**The board: its parts, values and pins, and the arithmetic behind them.**
+
+↑ [Mimir (mini-Heimdall)](README.md) · [NIC-Heimdall](../README.md)
+
+</div>
+
+---
 
 **One PCB, six sections, five documents.** Mimir is not boards joined together: it is one
 printed board, and on it the station's classic structure — the time bus as M-LVDS pairs, the

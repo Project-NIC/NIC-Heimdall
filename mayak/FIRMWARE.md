@@ -1,6 +1,14 @@
-★ N.I.C. ★
+<div align="center">
 
-# Mayak — the firmware, described
+# Mayak: the firmware, described
+
+**The firmware: boot, states, the bus, time, registers and faults.**
+
+↑ [Mayak](README.md) · [NIC-Heimdall](../README.md)
+
+</div>
+
+---
 
 > **This document is the deliverable, not a description of code.** It says everything the
 > head's firmware does, in the order it does it, with the numbers it uses — enough to write the

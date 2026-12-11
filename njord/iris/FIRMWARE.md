@@ -1,9 +1,14 @@
-★ N.I.C. ★
+<div align="center">
 
-# Iris and Arke — the firmware
+# Iris and Arke: the firmware
 
-> **Design-stage concept — nothing built.** The figures are verified against the parts' sheets and
-> the parts before a board is made.
+**The firmware: boot, states, the bus, time, registers and faults.**
+
+↑ [Iris](README.md) · [NIC-Heimdall](../../README.md)
+
+</div>
+
+---
 
 **One firmware, two roles**, on the MODs' engine (`nic-mod`) with the radio added and `core/proto`'s
 portable C beneath — the tag as `nic_cmd` computes it, the packet and the acknowledgement of

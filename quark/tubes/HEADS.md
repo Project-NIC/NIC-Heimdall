@@ -1,11 +1,12 @@
-★ N.I.C. ★
+<div align="center">
 
-# The heads — what stands on `Quark-Tubes`
+# The heads: what stands on `Quark-Tubes`
 
-> **Design-stage concept — nothing built.** The figures are verified against the parts' sheets and
-> the parts before a head is made. The board is [`HARDWARE.md`](HARDWARE.md); the Gadolin/Rhodion ring and Helion's He³ / BF₃ tube,
-> which have builds of their own, are [`gadolin/`](gadolin/) and [`helion/`](helion/). **A head carries no MCU**: tube, HV where it is the head's,
-> pulse shaping, its thermometer, and a wire to the board.
+↑ [Quark-Tubes](README.md) · [NIC-Heimdall](../../README.md)
+
+</div>
+
+---
 
 ## Photon's GM head — three tubes, K1 · K2 · K3
 

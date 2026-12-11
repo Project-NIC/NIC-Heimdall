@@ -1,6 +1,14 @@
-★ N.I.C. ★
+<div align="center">
 
-# Galvani — the graveyard
+# Galvani: the graveyard
+
+**The graveyard: what was tried, rejected or superseded, and why.**
+
+↑ [Galvani](README.md) · [NIC-Heimdall](../README.md)
+
+</div>
+
+---
 
 Rejected alternatives and superseded states, with the reason. Nothing returns from here. Board
 and sheet numbers below are the retired schemes' (*The sheet numbers — both schemes*); read a

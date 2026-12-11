@@ -1,12 +1,16 @@
-<p align="center">
-  <img src="NIC-Handset.svg" width="200"/>
-</p>
+<div align="center">
 
-★ N.I.C. ★
+<img src="NIC-Handset.svg" width="200"/>
 
-# Handset — the station's bring-up and service companion (BLE)
+# Handset
 
-**English** · [Čeština](README.cs.md) · [Русский](README.ru.md)
+**The station's bring-up and service companion (BLE).**
+
+↑ [Mayak](../README.md) · [NIC-Heimdall](../../README.md)
+
+</div>
+
+---
 
 The laptop-free bring-up companion for the **Mayak**, the station's head (`../FIRMWARE.md` §10,
 the service window). You assemble a station, press the Mayak's commissioning
@@ -14,14 +18,14 @@ button, open this app, and it shows **who registered** and **which sensor is
 unprovisioned / failing, by name** — a **GO / NO-GO** you read on the phone. It can also
 send **provision / re-commission** commands.
 
-> **Design-stage concept — no app is written.** This file is the app's description and the GATT
+> **No app is written.** This file is the app's description and the GATT
 > contract the Mayak keeps; the app is built against it once the Mayak's firmware exposes the
 > contract below.
 
 **Stack — a recommendation, not a mandate:** one codebase for Android **and** iOS — Flutter with
 `flutter_blue_plus` as the BLE central is the worked choice; React Native with
-`react-native-ble-plx`, or native Kotlin and Swift, do the same. BLE, not classic BT: low power, and the
-Mayak's ESP32-S31 serves BLE (BT 5.4 LE); its classic radio is left off.
+`react-native-ble-plx`, or native Kotlin and Swift, do the same. BLE, not classic BT: low power, and
+the Mayak's ESP32-S31 serves BLE (BT 5.4 LE); its classic radio is left off.
 
 ---
 
@@ -61,11 +65,11 @@ One full document per line; a document **may span several notifications** (reass
 - `go` — overall GO/NO-GO (all fitted sensors OK).
 - `counter` — the station's command counter; the next write carries `counter` + 1.
 - `n` node NUMBER, `type` node TYPE — **the code of the bus's own type table**
-  (`../../core/PROTOCOL.md` §2: NodBus 1 Mayak · 2 Bifrost · 3 Argus · 4 Marconi · 5 Quake ·
-  6 Palatine · 7 Tesla · 8 Sputnik · 9 Photon · 10 reserved (Neutron) · 11 Positron · 12 Pip · 13 Steinmetz; mini 1 Gauss · 2 Quark-Tubes ·
-  3 Pascal; ModBus 4..61, one per quantity at a position), and `bus` says which table. The
-  optional `label` field is a debug courtesy only — the code, never the
-  name, is the identity.
+  (`../../core/PROTOCOL.md` §2: NodBus 1 Mayak · 2 Bifrost · 3 Argus · 4 Marconi · 5 Quake · 6
+  Palatine · 7 Tesla · 8 Sputnik · 9 Photon · 10 reserved (Neutron) · 11 Positron · 12 Pip · 13
+  Steinmetz; mini 1 Gauss · 2 Quark-Tubes · 3 Pascal; ModBus 4..61, one per quantity at a position),
+  and `bus` says which table. The optional `label` field is a debug courtesy only — the code, never
+  the name, is the identity.
 - per sensor: `id` = the node-local sensor # (Modbus roster address, or the SPI
   sensor index), `name` human label, `h` = **the sensor's health code**: `0` OK, `1`
   SELFTEST_FAIL, `2` NO_RESPONSE, `3` DEGRADED.
@@ -74,12 +78,13 @@ One full document per line; a document **may span several notifications** (reass
 
 **Everything the station subtracts is in this table, and all of it is Kronos's.** One term the
 station measured itself — a remote receiver's clock run, ranged by Kronos — comes back
-**read-only**, so the operator can see what was found rather than guess. The rest cannot be measured and has to be typed, and there are **two numbers**: the antenna
-cable, as metres, and the antenna-plus-receiver constant, as nanoseconds from the receiver's
-datasheet or one bench measurement — the shape the timing world's CGGTTS convention uses
-(`../../kronos/FIRMWARE.md` §7, the delay table). They are **fixed biases**, so they are subtracted
-rather than tolerated. The phone is where a human enters them, because a human is the only
-thing on site that knows how much cable was actually pulled.
+**read-only**, so the operator can see what was found rather than guess. The rest cannot be measured
+and has to be typed, and there are **two numbers**: the antenna cable, as metres, and the
+antenna-plus-receiver constant, as nanoseconds from the receiver's datasheet or one bench
+measurement — the shape the timing world's CGGTTS convention uses (`../../kronos/FIRMWARE.md` §7,
+the delay table). They are **fixed biases**, so they are subtracted rather than tolerated. The phone
+is where a human enters them, because a human is the only thing on site that knows how much cable
+was actually pulled.
 
 **Kronos holds its own copy in flash and offers it at start-up; the head is the authority.**
 So the app shows what the station believes, and a write replaces it — a replaced Kronos is

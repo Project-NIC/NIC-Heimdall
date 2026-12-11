@@ -1,9 +1,14 @@
-★ N.I.C. ★
+<div align="center">
 
-# Proteus — the board
+# Proteus: the board
 
-> **Design-stage concept — nothing built.** The figures are verified against the parts' sheets
-> and the parts before a board is made.
+**The board: its parts, values and pins, and the arithmetic behind them.**
+
+↑ [Proteus](README.md) · [NIC-Heimdall](../README.md)
+
+</div>
+
+---
 
 **One PCB, four sections, four documents.** Proteus is not boards joined together: it is one
 printed board carrying the station's classic structure as traces. The Mayak section is

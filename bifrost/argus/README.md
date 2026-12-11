@@ -1,15 +1,16 @@
-<p align="center">
-  <img src="NIC-Argus.svg" width="200"/>
-</p>
+<div align="center">
 
-★ N.I.C. ★
+<img src="NIC-Argus.svg" width="200"/>
 
-# Argus — the card carrying four NodBus mini segments
+# Argus
 
-**English** · [Čeština](README.cs.md) · [Русский](README.ru.md)
+**The card carrying four NodBus mini segments.**
 
-> **Design-stage concept — nothing built.** The figures are verified against the parts' sheets and
-> the parts before a board is made.
+↑ [Bifrost](../README.md) · [NIC-Heimdall](../../README.md)
+
+</div>
+
+---
 
 **Argus is the Bifrost card with nothing on its `ATTN` pin** — the same board, the same firmware,
 the low level at boot making it an Argus (`../`). It has no sensor of its own: it is a

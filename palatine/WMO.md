@@ -1,9 +1,12 @@
-★ N.I.C. ★
+<div align="center">
 
-# Palatine — mode B, the WMO tables
+# Palatine: mode B, the WMO tables
 
-> **Design-stage concept — nothing built.** The figures are verified against the parts' sheets and
-> the parts before a board is made.
+↑ [Palatine](README.md) · [NIC-Heimdall](../README.md)
+
+</div>
+
+---
 
 **Palatine runs in one of two modes, set by its `MODE` register.** **Mode A is the base**: it ships
 every sensor's reply as a raw block and computes nothing (`README.md`, `FIRMWARE.md`). **Mode B**

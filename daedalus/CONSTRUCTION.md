@@ -1,9 +1,14 @@
-★ N.I.C. ★
+<div align="center">
 
-# Daedalus — building and seating the station
+# Daedalus: building and seating the station
 
-> **Design-stage concept — nothing built.** The figures are verified against the parts' sheets and
-> the parts before a board is made.
+**How it is built.**
+
+↑ [Daedalus](README.md) · [NIC-Heimdall](../README.md)
+
+</div>
+
+---
 
 **Only what every station shares**: the structures and what hangs on them, what the station is
 protected against, grounding, cable routing and the drawn cables, the enclosures, the vault, the

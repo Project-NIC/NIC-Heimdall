@@ -1,9 +1,14 @@
-★ N.I.C. ★
+<div align="center">
 
-# Ratatoskr — the hardware
+# Ratatoskr: the hardware
 
-> **Design-stage concept — nothing built.** The figures are verified against the parts' sheets and
-> the parts before a board is made.
+**The board: its parts, values and pins, and the arithmetic behind them.**
+
+↑ [Ratatoskr](README.md) · [NIC-Heimdall](../../README.md)
+
+</div>
+
+---
 
 ## 1 The power chain
 

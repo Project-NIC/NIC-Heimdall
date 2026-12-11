@@ -1,8 +1,12 @@
-★ N.I.C. ★
+<div align="center">
 
 # The protocol's core
 
-**English** · [Čeština](README.cs.md) · [Русский](README.ru.md)
+↑ [NIC Core](../README.md) · [NIC-Heimdall](../../README.md)
+
+</div>
+
+---
 
 The bytes every board of the station speaks, as [`../PROTOCOL.md`](../PROTOCOL.md) §1, §2 and §9
 fix them — the first of the portable libraries §8 names: C99, no allocation, no hardware, reaching

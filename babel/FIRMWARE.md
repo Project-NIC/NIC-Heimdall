@@ -1,9 +1,14 @@
-★ N.I.C. ★
+<div align="center">
 
-# Babel — the firmware, described
+# Babel: the firmware, described
 
-> **Design-stage concept.** The figures are verified against the parts' sheets and the parts
-> before the build is written.
+**The firmware: boot, states, the bus, time, registers and faults.**
+
+↑ [Babel](README.md) · [NIC-Heimdall](../README.md)
+
+</div>
+
+---
 
 The board: `HARDWARE.md`; the identity and the registers: `MODBUS.md`; the leaf bus:
 `../core/blocks/modbus.md`; the host's sweep and poll: `../palatine/FIRMWARE.md` §6; the node

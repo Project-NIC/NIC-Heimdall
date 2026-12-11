@@ -1,9 +1,14 @@
-★ N.I.C. ★
+<div align="center">
 
-# Polaris — the hardware
+# Polaris: the hardware
 
-> **Design-stage concept.** The figures are verified against the parts' sheets and the parts
-> before a carrier is made.
+**The board: its parts, values and pins, and the arithmetic behind them.**
+
+↑ [Polaris](README.md) · [NIC-Heimdall](../../README.md)
+
+</div>
+
+---
 
 **Polaris is a bought GNSS module and a bought active antenna on a carrier of ours the size of the
 module.** The carrier holds one connector, one pin row and two resistors. Everything it is handed

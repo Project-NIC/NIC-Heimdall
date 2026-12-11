@@ -1,15 +1,16 @@
-<p align="center">
-  <img src="NIC-Quark.svg" width="200"/>
-</p>
+<div align="center">
 
-★ N.I.C. ★
+<img src="NIC-Quark.svg" width="200"/>
 
-# Quark — the radiation part
+# Quark
 
-**English** · [Čeština](README.cs.md) · [Русский](README.ru.md)
+**The radiation part.**
 
-> **Design-stage concept — nothing built.** The figures are verified against the parts' sheets and
-> the parts before a board is made.
+↑ [NIC-Heimdall](../README.md)
+
+</div>
+
+---
 
 > **Quark is the station's radiation part: what it measures, and the two builds that measure it.**
 > Photons, beta and neutrons, read **two ways that do not share a part**:

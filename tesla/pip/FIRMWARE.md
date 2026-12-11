@@ -1,6 +1,14 @@
-★ N.I.C. ★
+<div align="center">
 
-# Pip — the firmware, described
+# Pip: the firmware, described
+
+**The firmware: boot, states, the bus, time, registers and faults.**
+
+↑ [Pip](README.md) · [NIC-Heimdall](../../README.md)
+
+</div>
+
+---
 
 > **This document is the deliverable, not a description of code.** It says everything the
 > unit's firmware does, in the order it does it, with the numbers it uses — enough to write the

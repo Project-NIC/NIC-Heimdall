@@ -1,9 +1,14 @@
-★ N.I.C. ★
+<div align="center">
 
-# Palatine — construction
+# Palatine: construction
 
-> **Design-stage concept — nothing built.** The figures are verified against the parts' sheets and
-> the parts before a board is made.
+**How it is built.**
+
+↑ [Palatine](README.md) · [NIC-Heimdall](../README.md)
+
+</div>
+
+---
 
 The mechanical build Palatine owns: the soil column and the snow radar's shroud. The exposure of
 each instrument is `SITING.md`.

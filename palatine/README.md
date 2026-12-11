@@ -1,15 +1,16 @@
-<p align="center">
-  <img src="NIC-Palatine.svg" width="200"/>
-</p>
+<div align="center">
 
-★ N.I.C. ★
+<img src="NIC-Palatine.svg" width="200"/>
 
-# Palatine — the meteorological base
+# Palatine
 
-**English** · [Čeština](README.cs.md) · [Русский](README.ru.md)
+**The meteorological base.**
 
-> **Design-stage concept — nothing built.** The figures are verified against the parts' sheets and
-> the parts before a board is made.
+↑ [NIC-Heimdall](../README.md)
+
+</div>
+
+---
 
 **Palatine is the station's ModBus host.** One `STM32H523` that is the master of four ModBus RTU
 arms and a NodBus unit toward its card: it polls the bought sensors and the house MODs its roster

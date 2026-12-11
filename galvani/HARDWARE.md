@@ -1,9 +1,14 @@
-★ N.I.C. ★
+<div align="center">
 
-# Galvani — the parts
+# Galvani: the parts
 
-> **Design-stage concept — nothing built.** The figures are verified against the parts' sheets and
-> the parts before a board is made.
+**The board: its parts, values and pins, and the arithmetic behind them.**
+
+↑ [Galvani](README.md) · [NIC-Heimdall](../README.md)
+
+</div>
+
+---
 
 The component layer of the family: which chip sits in which position, the windings, the
 rectifiers, the protection ladder's parts and values, the worksheets, the optics, and each board's

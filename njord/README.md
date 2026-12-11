@@ -1,11 +1,14 @@
-★ N.I.C. ★
+<div align="center">
 
-# Njord — Heimdall's air part
+# Njord
 
-**English** · [Čeština](README.cs.md) · [Русский](README.ru.md)
+**Heimdall's air part.**
 
-> **Design-stage concept — nothing built.** The figures are verified against the parts' sheets and
-> the parts before a board is made.
+↑ [NIC-Heimdall](../README.md)
+
+</div>
+
+---
 
 **Njörðr is the part of Heimdall that reaches by radio.** Midgard — the station on its cables and its
 glass — measures where a cable reaches; Njord measures beyond it: slow quantities, a sample every ten

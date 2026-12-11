@@ -1,15 +1,16 @@
-<p align="center">
-  <img src="NIC-Babel.svg" width="200"/>
-</p>
+<div align="center">
 
-★ N.I.C. ★
+<img src="NIC-Babel.svg" width="200"/>
 
-# Babel — the protocol converter
+# Babel
 
-**English** · [Čeština](README.cs.md) · [Русский](README.ru.md)
+**The protocol converter.**
 
-> **Design-stage concept — nothing built.** The figures are verified against the parts' sheets
-> and the parts before a board is made.
+↑ [NIC-Heimdall](../README.md)
+
+</div>
+
+---
 
 **Babel puts a sensor that is not sold as a Modbus unit on a ModBus arm.** The sensor's own
 interface — I²C, SPI, UART or 1-Wire — goes in on one side; Modbus RTU comes out on the other,

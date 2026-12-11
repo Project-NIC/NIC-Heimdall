@@ -1,9 +1,14 @@
-★ N.I.C. ★
+<div align="center">
 
-# Gauss — the sensor board
+# Gauss: the sensor board
 
-> **Design-stage concept — nothing built.** The figures are verified against the parts' sheets
-> and the parts before a board is made.
+**The board: its parts, values and pins, and the arithmetic behind them.**
+
+↑ [Gauss](README.md) · [NIC-Heimdall](../README.md)
+
+</div>
+
+---
 
 **Gauss is a magnetometer and its thermometers, nothing else**: the `RM3100` chipset, a wall
 `TMP117`/`STS35`, an NTC between the coils, and an H523. It is a **mini-NOD on a NodBus mini

@@ -1,9 +1,12 @@
-★ N.I.C. ★
+<div align="center">
 
-# Palatine — siting and the radiation shield
+# Palatine: siting and the radiation shield
 
-> **Design-stage concept — nothing built.** The figures are verified against the parts' sheets and
-> the parts before a board is made.
+↑ [Palatine](README.md) · [NIC-Heimdall](../README.md)
+
+</div>
+
+---
 
 How Palatine's instruments are placed: the radiation shield, and the exposure of each. The
 brackets and bolts are the builder's.

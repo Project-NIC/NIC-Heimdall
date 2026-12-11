@@ -1,9 +1,14 @@
-★ N.I.C. ★
+<div align="center">
 
-# Quark-Tubes — the counting board
+# Quark-Tubes: the counting board
 
-> **Design-stage concept — nothing built.** The figures are verified against the parts' sheets and
-> the parts before a board is made.
+**The board: its parts, values and pins, and the arithmetic behind them.**
+
+↑ [Quark-Tubes](README.md) · [NIC-Heimdall](../../README.md)
+
+</div>
+
+---
 
 > **The HV variant's one board.** What the unit is and what stands on it: [`README.md`](README.md);
 > the heads it counts — the GM shaper board: [`HEADS.md`](HEADS.md), Helion's He³ tube:

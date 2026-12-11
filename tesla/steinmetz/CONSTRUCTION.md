@@ -1,9 +1,14 @@
-★ N.I.C. ★
+<div align="center">
 
-# Steinmetz — the vehicle mount
+# Steinmetz: the vehicle mount
 
-> **Design-stage concept — nothing built.** The figures are verified against the parts' sheets
-> and the parts before a board is made.
+**How it is built.**
+
+↑ [Steinmetz](README.md) · [NIC-Heimdall](../../README.md)
+
+</div>
+
+---
 
 **At a static site Steinmetz is built as Tesla is** (`../CONSTRUCTION.md`): the frustum of three
 rods in its one plastic box at ground level, the hybrid cable its only penetration. This document

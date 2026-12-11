@@ -1,15 +1,16 @@
-<p align="center">
-  <img src="NIC-Marconi.svg" width="200"/>
-</p>
+<div align="center">
 
-★ N.I.C. ★
+<img src="NIC-Marconi.svg" width="200"/>
 
-# Marconi — the HF ionosphere monitor, 0,5 to 16 MHz
+# Marconi
 
-**English** · [Čeština](README.cs.md) · [Русский](README.ru.md)
+**The HF ionosphere monitor, 0,5 to 16 MHz.**
 
-> **Design-stage concept — nothing built.** The figures are verified against the parts' sheets
-> and the parts before a board is made.
+↑ [NIC-Heimdall](../README.md)
+
+</div>
+
+---
 
 **Marconi reads the F-region: NodBus type 4, a NOD.** A one-metre air-core loop, a transimpedance
 front end and a 16-bit converter sampling the whole 0,5–16 MHz band at once, read by the

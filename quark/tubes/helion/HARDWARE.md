@@ -1,11 +1,14 @@
-★ N.I.C. ★
+<div align="center">
 
-# Helion — the He³ / BF₃ proportional tube and the kV source
+# Helion: the He³ / BF₃ proportional tube and the kV source
 
-> **Design-stage concept — nothing built.** The figures are verified against the parts' sheets and
-> the parts before a head is built. What Helion is: [`README.md`](README.md); the board it counts
-> on is `Quark-Tubes` ([`../HARDWARE.md`](../HARDWARE.md)); rejected and superseded states are
-> [`WHY.md`](WHY.md).
+**The board: its parts, values and pins, and the arithmetic behind them.**
+
+↑ [Helion](README.md) · [NIC-Heimdall](../../../README.md)
+
+</div>
+
+---
 
 **One quantity, neutron, on the HV variant: the tube, its bias and its charge front end, counted
 on `Quark-Tubes`' `K4`.** The bias is Helion's kV source, tapped for the tube, 1300–2000 V (§2). Gadolin's 13-tube

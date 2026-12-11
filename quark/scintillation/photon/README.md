@@ -1,15 +1,16 @@
-<p align="center">
-  <img src="NIC-Photon.svg" width="200"/>
-</p>
+<div align="center">
 
-★ N.I.C. ★
+<img src="NIC-Photon.svg" width="200"/>
 
-# Photon — the gamma unit
+# Photon
 
-**English** · [Čeština](README.cs.md) · [Русский](README.ru.md)
+**The gamma unit.**
 
-> **Design-stage concept — nothing built.** The figures are verified against the parts' sheets and
-> the parts before a board is made.
+↑ [Quark-Scintillation](../README.md) · [NIC-Heimdall](../../../README.md)
+
+</div>
+
+---
 
 > The board and the H7A3 layer both scintillation boards share: [`HARDWARE.md`](HARDWARE.md); the rails' parts are the family's (`../../../galvani/HARDWARE.md`). **The GM-tube build of Photon is the HV variant**, counted on `Quark-Tubes`: [`../../tubes/HEADS.md`](../../tubes/HEADS.md).
 

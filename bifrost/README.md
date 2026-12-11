@@ -1,15 +1,16 @@
-<p align="center">
-  <img src="NIC-Bifrost.svg" width="200"/>
-</p>
+<div align="center">
 
-★ N.I.C. ★
+<img src="NIC-Bifrost.svg" width="200"/>
 
-# Bifrost — the card between the head and the units
+# Bifrost
 
-**English** · [Čeština](README.cs.md) · [Русский](README.ru.md)
+**The card between the head and the units.**
 
-> **Design-stage concept — nothing built.** The figures are verified against the parts' sheets and
-> the parts before a board is made.
+↑ [NIC-Heimdall](../README.md)
+
+</div>
+
+---
 
 **One card on an STM32H523: one port up to the Mayak, four ports down to the units, and the
 absolute second put on every frame that passes.** Each of the Mayak's four trunk UARTs is a

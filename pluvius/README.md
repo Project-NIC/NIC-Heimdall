@@ -1,15 +1,16 @@
-<p align="center">
-  <img src="NIC-Pluvius.svg" width="200"/>
-</p>
+<div align="center">
 
-★ N.I.C. ★
+<img src="NIC-Pluvius.svg" width="200"/>
 
-# Pluvius — the weighing rain gauge
+# Pluvius
 
-**English** · [Čeština](README.cs.md) · [Русский](README.ru.md)
+**The weighing rain gauge.**
 
-> **Design-stage concept — nothing built.** The figures are verified against the parts' sheets
-> and the parts before a board is made.
+↑ [NIC-Heimdall](../README.md)
+
+</div>
+
+---
 
 **Pluvius weighs precipitation: ModBus type 5, a MOD on a Palatine arm.** A 200 cm² catch pours
 into a vessel that **hangs from a load cell**; the cell is read ratiometrically by a weigh-scale

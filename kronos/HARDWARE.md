@@ -1,9 +1,14 @@
-★ N.I.C. ★
+<div align="center">
 
-# Kronos — the hardware
+# Kronos: the hardware
 
-> **Design-stage concept.** The figures are verified against the parts' sheets and the parts
-> before a board is made.
+**The board: its parts, values and pins, and the arithmetic behind them.**
+
+↑ [Kronos](README.md) · [NIC-Heimdall](../README.md)
+
+</div>
+
+---
 
 ```
    IN                                                  OUT

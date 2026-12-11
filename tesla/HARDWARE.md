@@ -1,9 +1,14 @@
-★ N.I.C. ★
+<div align="center">
 
-# Tesla — the board
+# Tesla: the board
 
-> **Design-stage concept.** The figures are verified against the parts' sheets and the parts
-> before a board is made.
+**The board: its parts, values and pins, and the arithmetic behind them.**
+
+↑ [Tesla](README.md) · [NIC-Heimdall](../README.md)
+
+</div>
+
+---
 
 **One board**: the three-rod magnetic front end, the `ADS127L14` converter with its reference and
 clock, the STM32H7A3IIT6 that runs the detection, the rails, the thermometers and the Galvani

@@ -1,15 +1,16 @@
-<p align="center">
-  <img src="NIC-Tesla.svg" width="200"/>
-</p>
+<div align="center">
 
-★ N.I.C. ★
+<img src="NIC-Tesla.svg" width="200"/>
 
-# Tesla — the lightning and sferic receiver
+# Tesla
 
-**English** · [Čeština](README.cs.md) · [Русский](README.ru.md)
+**The lightning and sferic receiver.**
 
-> **Design-stage concept — nothing built.** The figures are verified against the parts' sheets
-> and the parts before a board is made.
+↑ [NIC-Heimdall](../README.md)
+
+</div>
+
+---
 
 **Tesla is the station's lightning receiver: NodBus type 7, a NOD.** Three ferrite rods, a
 differential front end, a four-channel ΔΣ converter at 2²⁰ SPS and the STM32H7A3 that runs the

@@ -1,9 +1,14 @@
-★ N.I.C. ★
+<div align="center">
 
-# Marconi — the board
+# Marconi: the board
 
-> **Design-stage concept.** The figures are verified against the parts' sheets and the parts
-> before a board is made.
+**The board: its parts, values and pins, and the arithmetic behind them.**
+
+↑ [Marconi](README.md) · [NIC-Heimdall](../README.md)
+
+</div>
+
+---
 
 **One board in one box at the loop's feed**: the loop's front end, the band-defining RC chain, the
 `AD9265-80` converter sampling the whole 0,5–16 MHz band at 2²⁶, the STM32H7A3IIT6 reading it on

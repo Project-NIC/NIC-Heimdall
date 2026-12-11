@@ -1,9 +1,12 @@
-★ N.I.C. ★
+<div align="center">
 
-# Time — the GNSS anchor, Kronos, and the precision contract
+# Time: the GNSS anchor, Kronos, and the precision contract
 
-> **Design-stage concept — nothing built.** The figures are verified against the parts' sheets and
-> the parts before a board is made.
+↑ [NIC Core](../README.md) · [NIC-Heimdall](../../README.md)
+
+</div>
+
+---
 
 This document owns the station's absolute time: the precision contract and its budget, the GNSS
 receiver and where it stands, how the second travels from the receiver through Kronos to the cards

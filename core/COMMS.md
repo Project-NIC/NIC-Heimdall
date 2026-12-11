@@ -1,6 +1,12 @@
-★ N.I.C. ★
+<div align="center">
 
-# NIC Core — the communication map
+# NIC Core: the communication map
+
+↑ [NIC Core](README.md) · [NIC-Heimdall](../README.md)
+
+</div>
+
+---
 
 **Every exchange in the station, in one table, with the document that owns it.** This file
 settles *what talks to what, over what, carrying what*. It settles nothing else: frames,

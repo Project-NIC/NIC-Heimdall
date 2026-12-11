@@ -1,9 +1,12 @@
-★ N.I.C. ★
+<div align="center">
 
-# Njord — the link
+# Njord: the link
 
-> **Design-stage concept — nothing built.** The figures are verified against the parts' sheets and
-> the parts before a board is made.
+↑ [Njord](README.md) · [NIC-Heimdall](../README.md)
+
+</div>
+
+---
 
 **Every Njord unit speaks one link: LoRa on an SX1262 at 868 MHz, our own packet on raw LoRa.** The
 receiver is Iris at a station or Huginn at a window; every unit runs on a LoRaWAN network as well,

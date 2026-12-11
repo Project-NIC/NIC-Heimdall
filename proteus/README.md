@@ -1,15 +1,16 @@
-<p align="center">
-  <img src="NIC-Proteus.svg" width="200"/>
-</p>
+<div align="center">
 
-★ N.I.C. ★
+<img src="NIC-Proteus.svg" width="200"/>
 
-# Proteus — the head, the clock, a Bifrost and Hermes on one small PCB
+# Proteus
 
-**English** · [Čeština](README.cs.md) · [Русский](README.ru.md)
+**The head, the clock, a Bifrost and Hermes on one small PCB.**
 
-> **Design-stage concept — nothing built.** The figures are verified against the parts' sheets
-> and the parts before a board is made.
+↑ [NIC-Heimdall](../README.md)
+
+</div>
+
+---
 
 **Proteus is the smallest PCB that is a whole station head: Mayak, Kronos, a Bifrost and Hermes on
 one printed board, Polaris plugged into it, with one copper NodBus run on the board itself and

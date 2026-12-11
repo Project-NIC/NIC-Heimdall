@@ -1,9 +1,12 @@
-★ N.I.C. ★
+<div align="center">
 
-# Tesla — the bus
+# Tesla: the bus
 
-> **Design-stage concept.** The figures are verified against the parts' sheets and the parts
-> before a board is made.
+↑ [Tesla](README.md) · [NIC-Heimdall](../README.md)
+
+</div>
+
+---
 
 Tesla is NodBus **type 7**, one, two or three NODs, one 40 B DATA frame a NOD a period at
 128 frames/s. The frames, the opcodes and the node contract are the station's

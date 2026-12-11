@@ -1,15 +1,16 @@
-<p align="center">
-  <img src="NIC-Quake.svg" width="200"/>
-</p>
+<div align="center">
 
-★ N.I.C. ★
+<img src="NIC-Quake.svg" width="200"/>
 
-# Quake — the seismograph
+# Quake
 
-**English** · [Čeština](README.cs.md) · [Русский](README.ru.md)
+**The seismograph.**
 
-> **Design-stage concept — nothing built.** The figures are verified against the parts' sheets
-> and the parts before a node is made.
+↑ [NIC-Heimdall](../README.md)
+
+</div>
+
+---
 
 **Quake is the station's seismograph: NodBus type 5, a NOD.** A sealed tube seated in a hole in
 rock or soil, left alone for years. It measures ground acceleration on two accelerometers at

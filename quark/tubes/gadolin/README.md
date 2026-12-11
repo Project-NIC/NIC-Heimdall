@@ -1,16 +1,16 @@
-<p align="center">
-  <img src="NIC-Gadolin.svg" width="200"/>
-</p>
+<div align="center">
 
-★ N.I.C. ★
+<img src="NIC-Gadolin.svg" width="200"/>
 
-# Gadolin — the Gd neutron head
+# Gadolin
 
-**English** · [Čeština](README.cs.md) · [Русский](README.ru.md)
+**The Gd neutron head.**
 
-> **Design-stage concept — nothing built.** Shared neutron physics → [`../../NEUTRONS.md`](../../NEUTRONS.md); detector build →
-> [`CONSTRUCTION.md`](CONSTRUCTION.md); readout electronics → [`HARDWARE.md`](HARDWARE.md); the
-> graveyard → [`WHY.md`](WHY.md).
+↑ [Quark-Tubes](../README.md) · [NIC-Heimdall](../../../README.md)
+
+</div>
+
+---
 
 **Gadolin** is the **cheap** way to catch **neutrons**. It is named after **Johan Gadolin**, the Finnish
 chemist behind gadolinium — the element it leans on. It's the budget counterpart to **Helion** (the

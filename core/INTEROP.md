@@ -1,9 +1,12 @@
-★ N.I.C. ★
+<div align="center">
 
-# INTEROP — feeding the world's existing systems
+# INTEROP: feeding the world's existing systems
 
-> **Design-stage concept — nothing built.** The figures are verified against the parts' sheets and
-> the parts before a board is made.
+↑ [NIC Core](README.md) · [NIC-Heimdall](../README.md)
+
+</div>
+
+---
 
 **The claim, up front: NIC does not compete with the global scientific networks — it feeds
 them.** Most of the world's geophysical infrastructure is not a closed club; it is a set of

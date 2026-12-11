@@ -1,11 +1,14 @@
-★ N.I.C. ★
+<div align="center">
 
-# Iris — Njord's receiver at the station
+# Iris
 
-**English** · [Čeština](README.cs.md) · [Русский](README.ru.md)
+**Njord's receiver at the station.**
 
-> **Design-stage concept — nothing built.** The figures are verified against the parts' sheets and
-> the parts before a board is made.
+↑ [Njord](../README.md) · [NIC-Heimdall](../../README.md)
+
+</div>
+
+---
 
 **Iris brings the field into the station: a MOD on a Palatine arm, ModBus type 8, the radio gateway.**
 It receives every Njord unit within reach, acknowledges each, keeps the beat of their slots, and holds

@@ -1,9 +1,14 @@
-★ N.I.C. ★
+<div align="center">
 
-# Quake — hardware
+# Quake: hardware
 
-> **Design-stage concept.** The figures are verified against the parts' sheets and the parts
-> before the board is made.
+**The board: its parts, values and pins, and the arithmetic behind them.**
+
+↑ [Quake](README.md) · [NIC-Heimdall](../README.md)
+
+</div>
+
+---
 
 ## The board
 

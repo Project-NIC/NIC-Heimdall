@@ -1,10 +1,12 @@
-★ N.I.C. ★
+<div align="center">
 
-# Pluvius — the ModBus contract
+# Pluvius: the ModBus contract
 
-> **Design-stage concept.** What Pluvius is: `README.md`; the board: `HARDWARE.md`; the firmware:
-> `FIRMWARE.md`. The bus itself — framing, the ModBus arm, addressing — is
-> `../core/blocks/modbus.md`, which wins on any bus question.
+↑ [Pluvius](README.md) · [NIC-Heimdall](../README.md)
+
+</div>
+
+---
 
 **Address:** the computed one, `TYPE«2 | NUMBER` — ModBus type **5**, so **0x14** for unit 0
 (`../core/PROTOCOL.md` §2, which owns the three type spaces and their packings).

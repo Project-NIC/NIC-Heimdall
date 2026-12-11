@@ -1,9 +1,12 @@
-★ N.I.C. ★
+<div align="center">
 
-# Palatine — the sensors on the arms
+# Palatine: the sensors on the arms
 
-> **Design-stage concept — nothing built.** The figures are verified against the parts' sheets and
-> the parts before a board is made.
+↑ [Palatine](README.md) · [NIC-Heimdall](../README.md)
+
+</div>
+
+---
 
 **Every sensor of Palatine's is a ModBus RTU slave on one of its arms** — Palatine has no other
 input. **Palatine is the weather; what the air is made of is Chinook's** (`chinook/`), on the same

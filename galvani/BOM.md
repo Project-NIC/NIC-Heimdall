@@ -1,11 +1,12 @@
-★ N.I.C. ★
+<div align="center">
 
-# Galvani — BOM
+# Galvani: BOM
 
-> **Design-stage concept — nothing drawn, nothing built.** This file collects into one place what
-> [`HARDWARE.md`](HARDWARE.md) decides board by board; where the two disagree, `HARDWARE.md` wins.
-> **It is a concept: before a schematic is drawn, every figure here is verified against the parts'
-> sheets and the parts themselves.**
+↑ [Galvani](README.md) · [NIC-Heimdall](../README.md)
+
+</div>
+
+---
 
 ## How to read a table
 

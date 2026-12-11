@@ -1,9 +1,14 @@
-★ N.I.C. ★
+<div align="center">
 
-# Ceres — hardware
+# Ceres: hardware
 
-> **Design-stage concept — nothing built.** The figures are verified against the parts' sheets
-> and the parts before a board is made.
+**The board: its parts, values and pins, and the arithmetic behind them.**
+
+↑ [Ceres](README.md) · [NIC-Heimdall](../README.md)
+
+</div>
+
+---
 
 **One board for Ceres and Sakura, and one enclosure.** The electronics is identical and so is the
 build — a round board in a borosilicate Petri dish, the comb on its underside reading through the

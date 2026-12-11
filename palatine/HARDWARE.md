@@ -1,9 +1,14 @@
-★ N.I.C. ★
+<div align="center">
 
-# Palatine — hardware
+# Palatine: hardware
 
-> **Design-stage concept — nothing built.** The figures are verified against the parts' sheets and
-> the parts before a board is made.
+**The board: its parts, values and pins, and the arithmetic behind them.**
+
+↑ [Palatine](README.md) · [NIC-Heimdall](../README.md)
+
+</div>
+
+---
 
 ## What is on it
 

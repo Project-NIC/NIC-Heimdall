@@ -1,9 +1,12 @@
-★ N.I.C. ★
+<div align="center">
 
-# The scintillation record — Photon and Positron on the NodBus
+# The scintillation record: Photon and Positron on the NodBus
 
-> **Design-stage concept — nothing built.** The figures are verified against the parts' sheets and
-> the parts before a board is made.
+↑ [Photon](README.md) · [NIC-Heimdall](../../../README.md)
+
+</div>
+
+---
 
 > What the units are: [`../../README.md`](../../README.md), [`../positron/README.md`](../positron/README.md).
 > The bus itself — framing, addressing, TDMA — is [`../../../core/blocks/nodbus.md`](../../../core/blocks/nodbus.md),

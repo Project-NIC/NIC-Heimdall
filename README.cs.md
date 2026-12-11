@@ -1,6 +1,6 @@
-<p align="center">
-  <img src="NIC-Heimdall.svg" width="200"/>
-</p>
+<div align="center">
+
+<img src="NIC-Heimdall.svg" width="200"/>
 
 ★ N.I.C. ★
 
@@ -8,57 +8,30 @@
 
 [English](README.md) · **Čeština** · [Русский](README.ru.md)
 
-**Hardwarová strana NIC: jedna soběstačná stanice měřící více druhů jevů — senzorové frontendy, které
-sledují pevnou Zemi, atmosféru a ionosféru, a centrála, hodiny, karty, napájení a kabeláž, které je
-nesou. Běžně dostupné součástky a data dost lehká na zpracování na domácím počítači.**
+**Jedna soběstačná stanice měřící více druhů jevů** — senzorové frontendy, které sledují pevnou
+Zemi, atmosféru a ionosféru, a centrála, hodiny, karty, napájení a kabeláž, které je nesou. Běžně
+dostupné součástky a data dost lehká na zpracování na domácím počítači.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-red.svg)](https://opensource.org/licenses/MIT)
 [![License: CERN-OHL-P v2](https://img.shields.io/badge/License-CERN--OHL--P%20v2-red.svg)](https://ohwr.org/cern_ohl_p_v2.txt)
 ![Version: 0.5.2 — concept](https://img.shields.io/badge/version-0.5.2%20concept-blue.svg)
 
-> ⚠️ **Koncept ve fázi návrhu — NEOVĚŘENO na hardwaru.** Architektura, přenosový protokol a archiv
-> jsou propracované do hloubky, archiv a přenositelné knihovny firmwaru jsou napsané a **otestované
-> na počítači**; **nic nebylo postaveno ani spuštěno na skutečném hardwaru** — žádná deska nebyla
-> vyrobena, žádný senzor kalibrován, vrstva firmwaru u desek není napsaná. Psáno pro **zkušené stavitele**: dává topologii
-> a zdůvodnění, ne návod. **Koncept této velikosti BUDE obsahovat chyby** — konzistence mezi
-> dokumenty není totéž co správnost. Našli jste nějakou? To systém funguje — ověřte ji proti
-> záznamu a záznam opravte.
+</div>
 
-> **Katalogová čísla na našich vlastních deskách jsou propracované referenční body, ne povinnost.**
-> Dokumenty určují topologii a cílové hodnoty; konkrétní součástku konkrétního výrobce volí ten, kdo
-> desku staví. **Kupované senzory se typem nejmenují vůbec** — pojmenovaná součástka je přesně ta,
-> kterou stavitel v jiné zemi nesežene. Každá kupovaná jednotka je specifikována tím, co musí
-> splnit (*Co se kupuje*, níže).
+> ⚠️ **Koncept 0.5.2:** architektura, přenosový protokol a archiv jsou propracované do hloubky,
+> archiv a přenositelné knihovny firmwaru jsou napsané a otestované na počítači; nic nebylo
+> postaveno ani spuštěno na hardwaru: žádná deska nebyla vyrobena, žádný senzor kalibrován, vrstva
+> firmwaru u desek není napsaná.
 
-> **Schéma zatím neexistuje — schématem je popis.** Koncept této velikosti se vyvíjí v dokumentech,
-> ne v EDA: `HARDWARE.md` každé desky nese její součástky, hodnoty, piny a výpočty za nimi. Schémata
-> patří ke kroku od konceptu ke stavbě a [`schematics/`](schematics/) na ně čeká. Kdo nakreslí první
-> desku, začíná z hotového popisu, ne z prázdné stránky — a jste-li to vy, složka je vaše.
-> Číslování v rámci celé stanice neexistuje; desku najdete pod jejím projektem podle jména.
-
-*(Archiv — MLF, kontejner, a NRC, kodek — je vlastní součástí stanice, v
-[`core/archive/`](core/archive/MLF.md).)*
-
-## Začněte zde
-
-| chcete-li vědět | čtěte |
-|---|---|
-| **co měří** | [*Jednotky*](#jednotky--co-měří-a-čím-to-měří), níže — jeden řádek na jednotku, každý s odkazem na její složku |
-| **jak stanice drží pohromadě** | [*Co je stanice*](#co-je-stanice), pak [`core/`](core/README.md) a [`core/COMMS.md`](core/COMMS.md) — sběrnice, hodiny, každé spojení v jedné tabulce |
-| **jak se data uchovávají a sdílejí** | [`core/archive/MLF.md`](core/archive/MLF.md), [`EXPORTERS.md`](core/archive/EXPORTERS.md) a [`core/INTEROP.md`](core/INTEROP.md) — archiv, jeho čtečky a kdo data přebírá |
-| **jak se staví** | [`daedalus/`](daedalus/README.md) pro stanici jako konstrukci, `HARDWARE.md` každé desky pro desku, [`schematics/`](schematics/README.md) pro budoucí výkresy |
-| **proč je taková, jaká je** | `WHY.md` v každé složce — co se zkusilo, co padlo a proč |
-| **jak pomoci a jak citovat** | [`CONTRIBUTING.md`](CONTRIBUTING.md) · [`CITATION.cff`](CITATION.cff) |
-
-## Co je stanice
+## Co to je
 
 **Stanice je jedna skříň a ty frontendy, které daná lokalita potřebuje.** Uvnitř skříně: centrála
 (Mayak), hodiny (Kronos), jedna nebo více karet (Bifrost / Argus), převodník BMS/MPPT (Hermes),
 baterie a solární nabíječ. Každý kabel, který opouští skříň, prochází deskou Galvani — izolace,
 přepěťová ochrana a napájení. Venku: jednotky, každá vlastní deska ve vlastní krabici, zavěšené na
 odbočce bod–bod (měď do 500 m, dál sklo), plus kupované senzory na větvích ModBus (arm) Palatine.
-**Vyměňte frontendy a je to jiný přístroj na stejné sběrnici a se stejným kódem.** Členství v síti je
-vlastností nasazení, ne stanice: data se předávají sítím, které už existují (`core/INTEROP.md`).
+**Vyměňte frontendy a je to jiný přístroj na stejné sběrnici a se stejným kódem.** Členství v síti
+je vlastností nasazení, ne stanice: data se předávají sítím, které už existují (`core/INTEROP.md`).
 
 ```
    sky
@@ -80,26 +53,11 @@ vlastností nasazení, ne stanice: data se předávají sítím, které už exis
    bus to the cards is M-LVDS (kronos/HARDWARE.md).
 ```
 
-**Čas pochází z jednoho místa.** Kronos disciplinuje síťové hodiny na GNSS a každý uzel počítá
-*ty*, nikdy svůj vlastní krystal. Vzdálené jednotky visí za kartou na odbočkách bod–bod, každá
-odbočka je vlastní časovou doménou s měřením zpoždění (ranging); dodaná přesnost je **±1 µs** v celé
-stanici.
+Stránky jsou psané pro zkušené stavitele: dávají topologii a zdůvodnění, ne návod.
 
-## Tři sběrnice
+## Části
 
-| sběrnice | rámec | kdo ji nese | kdo na ní visí |
-|---|---|---|---|
-| **NodBus** | rámec 40 B, payload (užitečná data) 32 B, TDMA, taktovaná | karta **Bifrost**: jedna kmenová linka nahoru, čtyři porty odboček dolů | plné jednotky — Quake, Tesla, Marconi, Sputnik, Palatine, Photon, Positron, Pip, Steinmetz, Argus |
-| **NodBus mini** | rámec 16 B, payload 8 B, TDMA, taktovaná | karta **Argus**: jedno spojení nahoru, čtyři segmenty dolů | malé taktované jednotky — Gauss, Quark-Tubes, Pascal |
-| **ModBus** | Modbus RTU, dotazovaná (polling), 9 600 nebo 19 200 | **Palatine**, čtyři izolované větve a `PWR EXT`, jedna rychlost na větev | každý kupovaný senzor a vlastní MODy — Pluvius, Ceres, Sakura, Babel, Iris |
-
-**Identita je adresa**: `TYPE«4 | NUMBER` na NodBus a mini, `TYPE«2 | NUMBER` na ModBus, jeden
-bajt, samopopisná, nikdy se nepřekládá. Typy NodBus: 1 Mayak · 2 Bifrost · 3 Argus · 4 Marconi ·
-5 Quake · 6 Palatine · 7 Tesla · 8 Sputnik · 9 Photon · 10 rezervováno pro `Neutron` · 11 Positron ·
-12 Pip · 13 Steinmetz. Mini: 1 Gauss · 2 Quark-Tubes · 3 Pascal. ModBus: 4 Babel, holý · 5 Pluvius ·
-6 Ceres · 7 Sakura · 8 Iris, dále jeden typ na každou kupovanou veličinu na pozici (`core/PROTOCOL.md`).
-
-## Centrála a co na ní visí
+### Centrála a co na ní visí
 
 | | | MCU |
 |---|---|---|
@@ -116,7 +74,7 @@ bajt, samopopisná, nikdy se nepřekládá. Typy NodBus: 1 Mayak · 2 Bifrost ·
 | **[Proteus](proteus/)** | Mayak, Kronos, Bifrost a Hermes na jedné malé DPS, zasunutý Polaris, modem LTE-M na záložním článku, jedna měděná trasa NodBus na desce, izolovaný modul DC/DC na vstupu, Ethernet a USB-C — celá centrála stanice v pozici 1-DIN | ESP32-S31 + 3× STM32H523 |
 | **[Atlantis](atlantis/)** | vodní provedení — desky Galvani v tlakovém provedení a kabel zvolený pro prostředí; žádná vlastní jednotka. Úroveň 1 (Pascal a Gauss pár set metrů od břehu) se staví z rodiny Galvani; úroveň 2 (magnetometr 50–100 km od břehu na 300 V) je **odložena** | — |
 
-## Jednotky — co měří a čím to měří
+### Jednotky — co měří a čím to měří
 
 **Jednotky NodBus** (rámec 40 B, payload 32 B, za Bifrostem):
 
@@ -141,7 +99,8 @@ bajt, samopopisná, nikdy se nepřekládá. Typy NodBus: 1 Mayak · 2 Bifrost ·
 | **[Quark-Tubes](quark/tubes/)** | záření pomocí trubic — každý kanál trubice se počítá na jedné desce, jen počty | deska `Quark-Tubes`: počítací H523; hlavice s trubicemi (GM trubice Photonu za odstupňovaným olovem, trubice He³/BF₃ Helionu, záchyt na Gd + GM trubice **Gadolinu** s **Rhodionem**, aktivace Rh) nemají MCU a dodávají jí impulzy | STM32H523 |
 | **[Pascal](pascal/)** | vodní sloupec nad ním — měřič tsunami na mořském dně | piezorezistivní hloubkoměr na 30 bar, zalitý v trubce plněné olejem | STM32H523 |
 
-**Vlastní MODy ModBus** (na větvi Palatine, napájené izolovanými 12 V větve, s vlastním vstupem `THVD1450`):
+**Vlastní MODy ModBus** (na větvi Palatine, napájené izolovanými 12 V větve, s vlastním vstupem
+`THVD1450`):
 
 | | měří | senzorová část | MCU |
 |---|---|---|---|
@@ -150,15 +109,18 @@ bajt, samopopisná, nikdy se nepřekládá. Typy NodBus: 1 Mayak · 2 Bifrost ·
 | **[Sakura](ceres/sakura/)** | ovlhčení listů a teplota na destičce | deska Ceres v téže misce, zavěšená v korunách pod 45°, sklem k obloze | STM32H523 |
 | **[Babel](babel/)** | jakýkoli senzor, který se neprodává jako RS-485 Modbus — převedený přímo u senzoru, takže po stanici nikdy nejede cizí sběrnice | vstup I²C · SPI · UART · 1-Wire, výstup Modbus RTU; až čtyři pozice, každá odpovídá jako typ své veličiny | STM32H523 |
 
-**Záření ve dvou provedeních:** **[Quark](quark/)** je radiační část, která měří tytéž veličiny dvěma způsoby — **[Quark-Tubes](quark/tubes/)**, vysoké napětí, každá trubice počítaná na jedné desce (GM trubice Photonu, **[Helion](quark/tubes/helion/)** a **[Gadolin](quark/tubes/gadolin/)** jsou na ní hlavice s trubicemi, ne samostatné jednotky), a **[Quark-Scintillation](quark/scintillation/)**, nízké napětí — Photon, Positron a jeho kanál `Neutron`.
+**Záření ve dvou provedeních:** **[Quark](quark/)** je radiační část, která měří tytéž veličiny
+dvěma způsoby — **[Quark-Tubes](quark/tubes/)**, vysoké napětí, každá trubice počítaná na jedné
+desce (GM trubice Photonu, **[Helion](quark/tubes/helion/)** a **[Gadolin](quark/tubes/gadolin/)**
+jsou na ní hlavice s trubicemi, ne samostatné jednotky), a
+**[Quark-Scintillation](quark/scintillation/)**, nízké napětí — Photon, Positron a jeho kanál
+`Neutron`.
 
-**MCU, a v Midgardu jsou tři** — čtvrtý je STM32U535 Ratatoskra v Njordu (`NAMING.md`). `ESP32-S31` v centrále · `STM32H523` (LQFP100, jediný footprint v Midgardu; v Njordu LQFP48) na uzlech, Kronosu, kartě a každém podřízeném modulu · `STM32H7A3IIT6` (LQFP176) na úrovni DSP — Tesla/Pip, Marconi a obě scintilační desky. **Čtyři desky H7A3 sdílejí jednu digitální polovinu**: stejné LQFP176, pozici `APS25608N-OBR-BD` na portu 2 OCTOSPI1 na týchž jedenácti pinech (osazenou tam, kde ji obraz firmwaru chce — Marconi vždy, Tesla pro klasifikátor, Photon pro záznamy záblesků, u Positronu otevřené), stejný výstup Galvani. Liší se analogový vstup a datová cesta převodníku — port frame-sync převodníku `ADS127L14` na SAI u Tesly/Pipu, paralelní port na PSSI u ostatních tří.
+### Njord — vzdušná část
 
-## Njord — vzdušná část
-
-**Midgard je stanice na kabelech a skle; Njord je její vzdušná část** — pomalé jednotky tam, kam kabel
-nedosáhne, na vlastním panelu a článku, přes LoRa na 868 MHz, vzorek každých deset minut, pro Iris, pro Huginna nebo přes síť LoRaWAN
-([`njord/`](njord/README.md)).
+**Midgard je stanice na kabelech a skle; Njord je její vzdušná část** — pomalé jednotky tam, kam
+kabel nedosáhne, na vlastním panelu a článku, přes LoRa na 868 MHz, vzorek každých deset minut, pro
+Iris, pro Huginna nebo přes síť LoRaWAN ([`njord/`](njord/README.md)).
 
 | | co to je | MCU |
 |---|---|---|
@@ -167,56 +129,33 @@ nedosáhne, na vlastním panelu a článku, přes LoRa na 868 MHz, vzorek každ�
 | **[Ratatoskr](njord/ratatoskr/)** | malá polní jednotka — teplota a vlhkost ve 2 m a v 5 cm, tlak, srážky tam, kde je Imber; jeden článek, malý skleněný panel | STM32U535 (LQFP48) |
 | **[Huginn](njord/huginn/)** | brána do internetu tam, kde žádná stanice nestojí — LoRa dovnitř, Wi-Fi ven, čas z NTP | ESP32-S3, koupená |
 
-## Co se kupuje
+### Co se kupuje
 
 **Pravidlo: hotová jednotka stojí o pár dolarů víc než holý senzor uvnitř ní a snímací prvek je za
 každou cenu tatáž součástka — takže nic, co se dá koupit, se nestaví.** Vlastní desky stanice jsou
 ty, které trh neprodává v podobě, která vydrží: centrála, hodiny, karta, rodina Galvani, jednotky
 výše. Všechno ostatní je nákup a je specifikováno tím, co musí splnit; kde dokument jmenuje typ, je
-to doporučení, od kterého může stavitel začít, nikdy požadavek.
+to doporučení, od kterého může stavitel začít, nikdy požadavek. Co se kupuje a co musí každá věc
+splnit: [`PARTS.md`](PARTS.md).
 
-**Kupované senzory — na větvích ModBus Palatine** (`palatine/SENSORS.md`). Všechny **RS-485
-Modbus RTU, 9 600 nebo 19 200 8N1, napájené z 12 V větve (vstup 10–30 V), dimenzované do −40 °C**,
-v jednom pouzdru s kabelem:
+## Jak to funguje
 
-| veličina | počet | co jednotka musí splnit |
-|---|---|---|
-| teplota + vlhkost vzduchu | 2 — ve 2 m v radiačním krytu, v 5 cm nad trávou bez něj | ≤ ±0,3 °C, ≤ ±2 % RH, nerezová sonda IP6x, v radiačním krytu |
-| teplota půdy | hloubky Ceres | **hlásí ji Ceres**, vždy — druhá hodnota každé jednotky Ceres; teploměr v jakékoli jiné hloubce či výšce je vlastní kupovaná jednotka RS-485 dané lokality na větvi, ne součást základu |
-| tlak | 1 | absolutní 300–1100 hPa, ≤ ±1 hPa; na větvi jako všechno ostatní |
-| vítr | 1 | rychlost + směr; mechanický nebo ultrazvukový podle klimatu |
-| sluneční záření | 1 | pyranometr 0–2000 W/m² |
-| UV | 1 | UV index, 290–390 nm; UVA + UVB ve W/m², pokud je jednotka poskytuje; žádné UVC |
-| výška sněhu | 1 | radarový hladinoměr FMCW 80 GHz, svazek ≤ 3°, ±1 mm, mrtvá zóna pod ~10 cm, IP67, pro sypké materiály, standardně −40 °C |
-| vlhkost půdy | 2, dvě hloubky | **Ceres je vlastní provedení** — vlhkost i teplota půdy z jedné jednotky; kupovaná kapacitní sonda RS-485 jen tam, kde ji nikdo nepostaví |
-| kvalita vzduchu (volitelně) | dle potřeby | v základu žádná — lokalita osazuje podle prostředí (les CO na úrovni požáru, město PM/NO₂/O₃, průmysl svůj vlastní plyn), každá z nich hotová jednotka RTU a spotřební materiál (`palatine/chinook/`) |
+**Čas pochází z jednoho místa.** Kronos disciplinuje síťové hodiny na GNSS a každý uzel počítá
+*ty*, nikdy svůj vlastní krystal. Vzdálené jednotky visí za kartou na odbočkách bod–bod, každá
+odbočka je vlastní časovou doménou s měřením zpoždění (ranging); dodaná přesnost je **±1 µs** v celé
+stanici.
 
-**Kupované díly jinde ve stanici:**
+**Tři sběrnice.** NodBus nese plnohodnotné jednotky za kartou Bifrost, rámce 40 B v taktovaných
+slotech TDMA; NodBus mini malé taktované jednotky za Argusem, rámce 16 B; ModBus každý kupovaný
+senzor a vlastní MODy, dotazované na čtyřech izolovaných větvích Palatine. Adresa jednotky je její
+identita, jeden bajt, nikdy se nepřekládá.
 
-| co | kde | co musí splnit |
-|---|---|---|
-| přijímač GNSS, jen čas | Polaris, v patici Kronosu | kupovaný u-blox NEO-M8N, jediný typově určený druh, s aktivní anténou na stožáru; typ je pevně daný, nikdy se nedetekuje a Kronos ho konfiguruje při každém startu |
-| přijímač GNSS, TEC + čas | Sputnik | `UM980`, vícepásmový |
-| baterie | skříň | LiFePO4, 2P4S po 314 Ah, 8,0 kWh — strop; nabíjená mezi 20 a 80 %, ~5 dní plného zatížení — stanice energií nešetří |
-| BMS a MPPT | za Hermem | jakýkoli pár, který mluví 485 Modbus RTU, TTL, I²C nebo CAN; BMS se musí sama znovu zapnout, když se akumulátor dobije |
-| solární panel | stožár | dimenzovaný podle lokality (`gaia/`) |
-| datový kabel | každá napájená trasa | venkovní UTP Cat 6, všechny čtyři páry: data TX · hodiny · zem · data RX — plný duplex |
-| napájecí kabel | každá napájená trasa | dvoužilový, 2× 1,5 nebo 2,5 mm², třída 300/500 V, na souši samostatně — hybridní kabel jako možnost, pod vodou vlastní plášť datového kabelu |
-| optické moduly | `G-O-10-10` · `G-O-2-100` | třída 10 Mb/s se stejnosměrnou vazbou do 10 km; `OPT2-55A03STR` (1550 nm, 1 m až 100 km) na desce 2 Mb/s |
-| transformátory | napájecí buňky Galvani | šest katalogových vinutí — `750310988` · `750311607` · `750310349` · `11328-T078` · `11338-T195` · `750311592` |
-| skříň, stožár, uzemnění | Daedalus | `daedalus/CONSTRUCTION.md` |
-| brána do internetu | Huginn | ESP32-S3 s SX1262 na 868 MHz a Wi-Fi, z 5 V USB (`njord/huginn/`) |
-| články, packy a panely Njordu | Ratatoskr, Arke | otevřené — co musí splnit, je v `njord/` |
+**Napájení.** Bateriový rozvod je 12 V stanice; napájená trasa opouští skříň na 48 V, nebo na 300 V
+tam, kde 48 V neunese zátěž tak daleko, a deska na vzdáleném konci je převádí zpět na 12 V. Měď do
+500 m, dál sklo.
 
-## Napájení v jednom odstavci
-
-Bateriový rozvod je 12 V stanice, hvězda z pojistkového pole skříně, jedna pojistka na desku; každá
-deska si z něj dělá vlastní nízká napětí. Napájená trasa opouští skříň na **48 V**, nebo na
-**300 V** tam, kde 48 V neunese zátěž tak daleko; vyrábí je zdrojová buňka Galvani a deska jednotky
-na vzdáleném konci je převádí zpět na 12 V. Vypínací bod trasy se měří při uvádění do provozu
-a programuje do `INA237` na straně zdroje, pod stropem buňky — ~26 W při 48 V, ~47 W při 300 V.
-Měď do 500 m, dál sklo. **Koncept stojí na tom, co se běžně prodává**: běžný venkovní Cat 6, ne
-speciální kabel (`galvani/README.md`).
+Sběrnice, adresy a napájení celé: [`PRINCIPLE.md`](PRINCIPLE.md); jádro uzlu:
+[`core/`](core/README.md).
 
 ## Proč na tom záleží
 
@@ -235,15 +174,14 @@ speciální kabel (`galvani/README.md`).
 
 Lákavá „jednoduchá“ stanice posílá svůj surový signál ven a přemýšlení nechá na serveru. Je to
 falešná úspora na tom jediném rozpočtu, který svazuje bezobslužný solární uzel: **energii.** DSP na
-okraji stojí pár miliampér na procesoru, který stejně běží; streamování surových dat drží
-zaměstnané **rádio**, a rádio je žrout. **Takže složitý uzel je ten s nízkou spotřebou** — a spotřeba
-není číslo o výdrži baterie, je to cena stanice, protože spotřeba lineárně škáluje solár
-i úložiště.
+okraji stojí pár miliampér na procesoru, který stejně běží; streamování surových dat drží zaměstnané
+**rádio**, a rádio je žrout. **Takže složitý uzel je ten s nízkou spotřebou** — a spotřeba není
+číslo o výdrži baterie, je to cena stanice, protože spotřeba lineárně škáluje solár i úložiště.
 
 Stejná doktrína platí pro data: **ukládej změnu, ne surová data** · **detekce, ne metrologie** —
-vědět, *že* se něco stalo, je jeden práh, absolutní tok je místo, kde se náklady násobí. **Přístrojem
-je síť.** A protože okraj už vyrábí hotový produkt za každou stanici, připojení k existujícímu
-agregátoru je na jeho straně triviální vložení, ne nová pipeline.
+vědět, *že* se něco stalo, je jeden práh, absolutní tok je místo, kde se náklady násobí.
+**Přístrojem je síť.** A protože okraj už vyrábí hotový produkt za každou stanici, připojení k
+existujícímu agregátoru je na jeho straně triviální vložení, ne nová pipeline.
 
 ## Kolik to stojí
 
@@ -277,15 +215,49 @@ koordinace**. NIC je navržen tak, aby rostl zdola: každá stanice je autonomn�
 po kousku a k tomu, abyste začali se stovkou stanic v jedné zemi, nepotřebujete svolení celého
 kontinentu.
 
-## Kód
+## Kde co najít
+
+Stránky jsou anglicky.
+
+| stránka | co |
+|---|---|
+| **Začni tady** | |
+| [`STATUS.md`](STATUS.md) | co je uzavřené, co otevřené, co řekne až postavená deska |
+| [`REQUIREMENTS.md`](REQUIREMENTS.md) | co musí stanice umět, v rozsazích |
+| [`PRINCIPLE.md`](PRINCIPLE.md) | jak stanice funguje: čas, sběrnice, adresy, napájení |
+| [`PARTS.md`](PARTS.md) | co stanice staví, co kupuje a co musí každá věc splnit; procesory |
+| [`NAMES.md`](NAMES.md) | jména, typy a adresy; kdo je NOD a kdo MOD |
+| **Stanice** | |
+| [`core/`](core/README.md) | jádro uzlu: sběrnice, rámec, hodiny |
+| [`core/COMMS.md`](core/COMMS.md) | co mluví s čím a po čem: každý spoj v jedné tabulce |
+| [`core/INTEROP.md`](core/INTEROP.md) | kdo přebírá data a v jakém formátu |
+| [`core/archive/`](core/archive/MLF.md) | archiv: MLF, kontejner, a NRC, kodek |
+| [`core/archive/EXPORTERS.md`](core/archive/EXPORTERS.md) | exportéry: každý formát, který svět přijímá, zapsaný z archivu |
+| **Stavba** | |
+| [`daedalus/`](daedalus/README.md) | stanice jako stavba: stožár, ukotvení, šachta, uzemnění, skříň, vedení kabelů |
+| [`gaia/`](gaia/README.md) | kam na planetě stanice patří |
+| [`schematics/`](schematics/README.md) | výkresy, které přijdou, jedna složka na desku |
+| **Pozadí** | |
+| [`WHY.md`](WHY.md) | co se zvažovalo a odložilo, část po části |
+| [`CONTRIBUTING.md`](CONTRIBUTING.md) | jak přichází změna a co pomůže nejvíc |
+
+Složka každé části má svůj `README.md` a podle potřeby `HARDWARE.md`, `FIRMWARE.md`,
+`CONSTRUCTION.md` a `WHY.md`. **Schéma zatím neexistuje — schématem je popis.** Koncept této
+velikosti se vyvíjí v dokumentech, ne v EDA: `HARDWARE.md` každé desky nese její součástky, hodnoty,
+piny a výpočty za nimi. Schémata patří ke kroku od konceptu ke stavbě a [`schematics/`](schematics/)
+na ně čeká. Kdo nakreslí první desku, začíná z hotového popisu, ne z prázdné stránky — a jste-li to
+vy, složka je vaše. Číslování v rámci celé stanice neexistuje; desku najdete pod jejím projektem
+podle jména.
+
+### Kód
 
 **Přenositelná vrstva firmwaru je napsaná, vrstva u desek ne.** Firmware jednotky je popsán v jejím
 `FIRMWARE.md` — start, stavy, sběrnice, čas, registry, poruchy. Co leží nad piny — bajty, proud
-obrazu, datová cesta karty, archiv a **celá přenositelná vrstva hlavy** (0.4): příjem, odesílání
-na server s okny a živým paketem, obě karty v kruhu, zrcadlo konfigurace, tunel ModBus, rámec
-hodnot pro modem, strana GATT pro telefon, napájení a konzole — je přenositelné C, testované na
-počítači a přeložené pro Cortex-M33 v H523 a RISC-V hlavy; co sahá na piny, časovače a DMA, se píše, jakmile
-se `HARDWARE.md` desky ustálí: nejdřív deska, potom tato vrstva.
+obrazu, datová cesta karty, archiv a **celá přenositelná vrstva hlavy** (0.4): příjem, odesílání na
+server s okny a živým paketem, obě karty v kruhu, zrcadlo konfigurace, tunel ModBus, rámec hodnot
+pro modem, strana GATT pro telefon, napájení a konzole — je přenositelné C, testované na počítači a
+přeložené pro Cortex-M33 v H523 a RISC-V hlavy; co sahá na piny, časovače a DMA, se píše, jakmile se
+`HARDWARE.md` desky ustálí: nejdřív deska, potom tato vrstva.
 
 | | |
 |---|---|
@@ -294,7 +266,7 @@ se `HARDWARE.md` desky ustálí: nejdřív deska, potom tato vrstva.
 | exportéry | [`core/archive/export/`](core/archive/export/) — lepidlo Heimdallu k miniSEED + StationXML a IAGA-2002 z NIC-SDK; CSV a SQL; čtené z archivu dodatečně |
 | výpočty za dokumenty | [`gaia/tools/`](gaia/tools/) mapy umístění · [`gauss/models/`](gauss/models/) model umístění v mělké vodě · [`marconi/models/`](marconi/models/) směrování smyčky · [`tesla/design/`](tesla/design/) pracovní list tyče, výpočet jejího pole a limitace a šumové dno řetězce · [`njord/calc/`](njord/calc/) spotřeba a dosah Njordu |
 
-## Strom
+### Strom
 
 Každý projekt je složka a díl, který patří k jinému, sedí v jeho podsložce. Pravý sloupec je
 sběrnice a typ.
@@ -345,24 +317,17 @@ NIC-Heimdall/
 └── core/               the node core — bus, frame, clock, archive
 ```
 
-## Kde je zbytek
+## Co je otevřené
 
-| | |
-|---|---|
-| jádro uzlu, sběrnice, rámec, hodiny | **[`core/`](core/README.md)** |
-| co mluví s čím a po čem | **[`core/COMMS.md`](core/COMMS.md)** |
-| názvy, přiřazení MCU, kdo je NOD a kdo MOD | **[`NAMING.md`](NAMING.md)** |
-| kdo přebírá naše data a v jakém formátu | **[`core/INTEROP.md`](core/INTEROP.md)** |
-| archiv — MLF, kontejner, a NRC, kodek | **[`core/archive/`](core/archive/MLF.md)** |
-| exportéry — každý formát, který svět přijímá, zapsaný z archivu | **[`core/archive/EXPORTERS.md`](core/archive/EXPORTERS.md)** |
+Co je uzavřené, co otevřené a co řekne až postavená deska, je v [`STATUS.md`](STATUS.md). Koncept
+této velikosti bude obsahovat chyby a konzistence mezi stránkami není totéž co správnost: kdo
+nějakou najde, ověří ji proti záznamu a opraví záznam ([`CONTRIBUTING.md`](CONTRIBUTING.md)).
 
-## Otevřenost
-
-Hardware pod **CERN-OHL-P v2**, software pod **MIT**. Postavte to, změňte to, rozšiřujte to — jak
-pomoci, je v [`CONTRIBUTING.md`](CONTRIBUTING.md), a jak citovat, v [`CITATION.cff`](CITATION.cff).
+Software pod licencí MIT, viz [LICENSE](LICENSE); návrh hardwaru, stránky a obrázky pod CERN-OHL-P
+v2, viz [LICENSE-HW](LICENSE-HW).
 
 ## Poděkování
 
 AI asistentovi Claude (Anthropic) za velkou pomoc s tímto projektem.
 
-★ Viva La Resistánce ★
+Vive la résistance ! ✊

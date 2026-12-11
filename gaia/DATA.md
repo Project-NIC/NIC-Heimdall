@@ -1,6 +1,12 @@
-★ N.I.C. ★
+<div align="center">
 
-# GAIA — the public data shelf
+# GAIA: the public data shelf
+
+↑ [Gaia](README.md) · [NIC-Heimdall](../README.md)
+
+</div>
+
+---
 
 The datasets the maps stand on are **public, free and already categorized** — nobody has to survey
 an ocean to plan the network. What each one is for:

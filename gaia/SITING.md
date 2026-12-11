@@ -1,10 +1,12 @@
-★ N.I.C. ★
+<div align="center">
 
-# Gaia — the siting rules and the computed first wave
+# Gaia: the siting rules and the computed first wave
 
-> **Design-stage concept — nothing built.** The figures are verified against the parts' sheets and
-> the parts before a board is made. **All coordinates are approximate and representative — a siting
-> guide, not survey data.**
+↑ [Gaia](README.md) · [NIC-Heimdall](../README.md)
+
+</div>
+
+---
 
 ## The siting rules
 

@@ -1,9 +1,14 @@
-★ N.I.C. ★
+<div align="center">
 
-# Marconi — construction
+# Marconi: construction
 
-> **Design-stage concept.** The figures are verified against the parts' sheets and the parts
-> before a unit is made.
+**How it is built.**
+
+↑ [Marconi](README.md) · [NIC-Heimdall](../README.md)
+
+</div>
+
+---
 
 ## One loop, standing, and its two nulls are a siting condition
 

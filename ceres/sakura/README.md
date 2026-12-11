@@ -1,15 +1,16 @@
-<p align="center">
-  <img src="NIC-Sakura.svg" width="200"/>
-</p>
+<div align="center">
 
-★ N.I.C. ★
+<img src="NIC-Sakura.svg" width="200"/>
 
-# Sakura — the leaf-wetness sensor
+# Sakura
 
-**English** · [Čeština](README.cs.md) · [Русский](README.ru.md)
+**The leaf-wetness sensor.**
 
-> **Design-stage concept — nothing built.** The figures are verified against the parts' sheets
-> and the parts before a board is made.
+↑ [Ceres](../README.md) · [NIC-Heimdall](../../README.md)
+
+</div>
+
+---
 
 **Sakura measures leaf-surface wetness — the in-canopy condition that drives fungal-disease models
 and dew and frost timing — and the temperature of the plate that carries it: ModBus type 7, a MOD

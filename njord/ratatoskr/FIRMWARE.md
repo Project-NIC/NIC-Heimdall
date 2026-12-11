@@ -1,9 +1,14 @@
-★ N.I.C. ★
+<div align="center">
 
-# Ratatoskr — the firmware
+# Ratatoskr: the firmware
 
-> **Design-stage concept — nothing built.** The figures are verified against the parts' sheets and
-> the parts before a board is made.
+**The firmware: boot, states, the bus, time, registers and faults.**
+
+↑ [Ratatoskr](README.md) · [NIC-Heimdall](../../README.md)
+
+</div>
+
+---
 
 **A firmware of its own on the U535**, `core/proto`'s portable C beneath it: the packet, the tag, the
 acknowledgement of [`../LINK.md`](../LINK.md).

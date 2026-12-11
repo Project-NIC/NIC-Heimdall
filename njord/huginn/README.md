@@ -1,11 +1,14 @@
-★ N.I.C. ★
+<div align="center">
 
-# Huginn — Njord's gateway to the internet
+# Huginn
 
-**English** · [Čeština](README.cs.md) · [Русский](README.ru.md)
+**Njord's gateway to the internet.**
 
-> **Design-stage concept — nothing built.** The figures are verified against the parts' sheets and
-> the parts before a board is made.
+↑ [Njord](../README.md) · [NIC-Heimdall](../../README.md)
+
+</div>
+
+---
 
 **Huginn receives Njord's units where no station stands and sends their data on over the internet** —
 a small unit with LoRa and Wi-Fi at a window or on a balcony, on a USB supply. To the units it is a

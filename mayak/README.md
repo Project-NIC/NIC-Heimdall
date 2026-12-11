@@ -1,15 +1,16 @@
-<p align="center">
-  <img src="NIC-Mayak.svg" width="200"/>
-</p>
+<div align="center">
 
-★ N.I.C. ★
+<img src="NIC-Mayak.svg" width="200"/>
 
-# Mayak — the station's head
+# Mayak
 
-**English** · [Čeština](README.cs.md) · [Русский](README.ru.md)
+**The station's head.**
 
-> **Design-stage concept — nothing built.** The figures are verified against the parts' sheets
-> and the parts before a board is made.
+↑ [NIC-Heimdall](../README.md)
+
+</div>
+
+---
 
 **Mayak records the station and is its one door to the world.** One board on an ESP32-S31: it brings
 the cards' floors up, receives the finished, stamped records they hand it, closes each second, keeps

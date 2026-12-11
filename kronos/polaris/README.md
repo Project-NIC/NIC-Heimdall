@@ -1,15 +1,16 @@
-<p align="center">
-  <img src="NIC-Polaris.svg" width="200"/>
-</p>
+<div align="center">
 
-★ N.I.C. ★
+<img src="NIC-Polaris.svg" width="200"/>
 
-# Polaris — Kronos's GNSS front, bought
+# Polaris
 
-**English** · [Čeština](README.cs.md) · [Русский](README.ru.md)
+**Kronos's GNSS front, bought.**
 
-> **Design-stage concept — nothing built.** The figures are verified against the parts' sheets
-> and the parts before a carrier is made.
+↑ [Kronos](../README.md) · [NIC-Heimdall](../../README.md)
+
+</div>
+
+---
 
 **A bought receiver module, a bought active antenna, and a carrier the size of the module that
 puts them on Kronos's data connector. No processor, no bus, no address.** Polaris is what a

@@ -1,9 +1,14 @@
-★ N.I.C. ★
+<div align="center">
 
-# Mayak — the board
+# Mayak: the board
 
-> **Design-stage concept.** The figures are verified against the parts' sheets and the parts
-> before a board is made.
+**The board: its parts, values and pins, and the arithmetic behind them.**
+
+↑ [Mayak](README.md) · [NIC-Heimdall](../README.md)
+
+</div>
+
+---
 
 **One board: a dual-core ESP32-S31 module, its connectors, its 3,3 V, a backup cell and the modem.** The S31
 and no other — the S3 has too few UARTs. The clock is Kronos's, a board of its own beside it.

@@ -1,9 +1,12 @@
-★ N.I.C. ★
+<div align="center">
 
-# Chinook — the air units
+# Chinook: the air units
 
-> **Design-stage concept — nothing built.** The figures are verified against the parts' sheets and
-> the parts before a board is made.
+↑ [Chinook](README.md) · [NIC-Heimdall](../../README.md)
+
+</div>
+
+---
 
 What to buy when a site fits air chemistry, and what each unit must meet. **Every air unit is a
 finished RS-485 ModBus module**, bought like the T/RH probe and the pyranometer: Palatine reads its

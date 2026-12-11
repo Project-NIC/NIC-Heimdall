@@ -1,6 +1,14 @@
-★ N.I.C. ★
+<div align="center">
 
-# Palatine — the firmware, described
+# Palatine: the firmware, described
+
+**The firmware: boot, states, the bus, time, registers and faults.**
+
+↑ [Palatine](README.md) · [NIC-Heimdall](../README.md)
+
+</div>
+
+---
 
 > **This document is the deliverable, not a description of code.** It says everything the
 > node's firmware does, in the order it does it, with the numbers it uses — enough to write the

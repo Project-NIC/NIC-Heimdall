@@ -1,9 +1,14 @@
-★ N.I.C. ★
+<div align="center">
 
-# Chinook — the housing
+# Chinook: the housing
 
-> **Design-stage concept — nothing built.** The figures are verified against the parts' sheets and
-> the parts before a board is made.
+**How it is built.**
+
+↑ [Chinook](README.md) · [NIC-Heimdall](../../README.md)
+
+</div>
+
+---
 
 The air units are bought in their own outdoor housings; what the station builds is the **shelter**
 that lets outdoor air reach them and keeps rain, spray, sun and insects off. It is a chimney, not a

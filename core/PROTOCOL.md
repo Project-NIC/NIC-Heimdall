@@ -1,9 +1,12 @@
-★ N.I.C. ★
+<div align="center">
 
-# NIC Core — Protocol & Data Architecture
+# NIC Core: Protocol & Data Architecture
 
-> **Design-stage concept — nothing built.** The figures are verified against the parts' sheets and
-> the parts before a board is made.
+↑ [NIC Core](README.md) · [NIC-Heimdall](../README.md)
+
+</div>
+
+---
 
 **The station's protocol and data design** — the frames, addressing, the TDMA schedule, the time
 model, the data tiers, storage and uplink, and the node's contract. `DESIGN.md` is the index of

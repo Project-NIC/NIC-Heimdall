@@ -1,6 +1,12 @@
-★ N.I.C. ★
+<div align="center">
 
-# NIC Core — Platform Design Decisions (the index)
+# NIC Core: Platform Design Decisions (the index)
+
+↑ [NIC Core](README.md) · [NIC-Heimdall](../README.md)
+
+</div>
+
+---
 
 The decisions of the **universal, front-agnostic NIC platform** live in the documents that own
 the things, where a builder is already reading: the protocol and the data architecture in
@@ -59,11 +65,11 @@ space and are indexed below with the rest; a number is never issued twice.
 | D38 | Universal per-NODE_TYPE wire schema | `PROTOCOL.md` §5 |
 | D39 | Master-side storage: a recording rule per unit selects by bytes; a send rule per unit and link | `archive/MLF.md` · `PROTOCOL.md` §5 |
 | D40 | Master split: ESP32 data head + a separate STM32 clock board | `../kronos/README.md` · `../mayak/README.md` |
-| D41 | The house MCU: STM32H523 on the nodes, the cards and the MODs; STM32H7A3 on the DSP boards; ESP32-S31 in the head | `../NAMING.md` |
+| D41 | The house MCU: STM32H523 on the nodes, the cards and the MODs; STM32H7A3 on the DSP boards; ESP32-S31 in the head | `../NAMES.md` |
 | D42 | A station is a modular master + node-subset bus; freed slots are open extension points | `PROTOCOL.md` §8 |
 | D43 | One bus; the sample rate follows the fastest node present | `PROTOCOL.md` §3 |
-| D44 | Naming: "Quake" is the seismograph node; the product is the Station | `../NAMING.md` |
-| D45 | The master is the universal Station head-end; top-level `mayak/`, not under `quake/` | `../NAMING.md` |
+| D44 | Naming: "Quake" is the seismograph node; the product is the Station | `../NAMES.md` |
+| D45 | The master is the universal Station head-end; top-level `mayak/`, not under `quake/` | `../NAMES.md` |
 | D46 | Master Modbus cadence on free-running HW timers, never PPS | `PROTOCOL.md` §3 |
 | D47 | Leap seconds: acquire on a continuous scale, derive UTC only at the edge | `PROTOCOL.md` §4 |
 | D48 | microSD power-loss integrity: FAT kept, self-healing archive, flush on brownout | `PROTOCOL.md` §6 |

@@ -1,10 +1,12 @@
-★ N.I.C. ★
+<div align="center">
 
-# Babel — the ModBus contract
+# Babel: the ModBus contract
 
-> **Design-stage concept.** What the board is: `README.md`; the board: `HARDWARE.md`; the
-> firmware: `FIRMWARE.md`. The bus itself — framing, the ModBus arm, addressing — is
-> `../core/blocks/modbus.md`, which wins on any bus question.
+↑ [Babel](README.md) · [NIC-Heimdall](../README.md)
+
+</div>
+
+---
 
 ## 1. Role
 

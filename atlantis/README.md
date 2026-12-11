@@ -1,15 +1,16 @@
-<p align="center">
-  <img src="NIC-Atlantis.svg" width="200"/>
-</p>
+<div align="center">
 
-★ N.I.C. ★
+<img src="NIC-Atlantis.svg" width="200"/>
 
-# Atlantis — everything that goes in the water
+# Atlantis
 
-**English** · [Čeština](README.cs.md) · [Русский](README.ru.md)
+**Everything that goes in the water.**
 
-> **Design-stage concept — nothing built.** The figures are verified against the parts' sheets and
-> the parts before a board is made.
+↑ [NIC-Heimdall](../README.md)
+
+</div>
+
+---
 
 **Atlantis is the water build of the station's own units: the Galvani boards in their pressure
 build, a pod body, and a cable chosen for the environment — nothing more.** It is no unit and adds

@@ -1,6 +1,14 @@
-★ N.I.C. ★
+<div align="center">
 
-# Iris and Arke — why
+# Iris and Arke: why
+
+**The graveyard: what was tried, rejected or superseded, and why.**
+
+↑ [Iris](README.md) · [NIC-Heimdall](../../README.md)
+
+</div>
+
+---
 
 The graveyard of the board and of Njord's link: what was weighed and left, and why.
 

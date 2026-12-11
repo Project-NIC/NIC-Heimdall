@@ -1,15 +1,16 @@
-<p align="center">
-  <img src="NIC-QuarkTubes.svg" width="200"/>
-</p>
+<div align="center">
 
-★ N.I.C. ★
+<img src="NIC-QuarkTubes.svg" width="200"/>
 
-# Quark-Tubes — the tube unit
+# Quark-Tubes
 
-**English** · [Čeština](README.cs.md) · [Русский](README.ru.md)
+**The tube unit.**
 
-> **Design-stage concept — nothing built.** The figures are verified against the parts' sheets and
-> the parts before a board is made.
+↑ [Quark](../README.md) · [NIC-Heimdall](../../README.md)
+
+</div>
+
+---
 
 > **mini-NOD, NodBus mini type 2 `Quark-Tubes`** — the high-voltage build of Quark, the radiation
 > part: every tube of the assembly counted on one H523, four channels in the 8 B mini payload behind

@@ -1,15 +1,16 @@
-<p align="center">
-  <img src="NIC-Gauss.svg" width="200"/>
-</p>
+<div align="center">
 
-★ N.I.C. ★
+<img src="NIC-Gauss.svg" width="200"/>
 
-# Gauss — the magnetometer sonde
+# Gauss
 
-**English** · [Čeština](README.cs.md) · [Русский](README.ru.md)
+**The magnetometer sonde.**
 
-> **Design-stage concept — nothing built.** The figures are verified against the parts' sheets
-> and the parts before a board is made.
+↑ [NIC-Heimdall](../README.md)
+
+</div>
+
+---
 
 **Gauss watches the slow magnetic field** — storms, sudden commencements, pulsations, dB/dt, and
 under the sea the tsunami's motional-induction signal. It is a three-axis magneto-inductive

@@ -1,15 +1,16 @@
-<p align="center">
-  <img src="NIC-Pascal.svg" width="200"/>
-</p>
+<div align="center">
 
-★ N.I.C. ★
+<img src="NIC-Pascal.svg" width="200"/>
 
-# Pascal — the pressure sonde
+# Pascal
 
-**English** · [Čeština](README.cs.md) · [Русский](README.ru.md)
+**The pressure sonde.**
 
-> **Design-stage concept — nothing built.** The figures are verified against the parts' sheets
-> and the parts before a board is made.
+↑ [NIC-Heimdall](../README.md)
+
+</div>
+
+---
 
 **Pascal reads the water column above it from the sea floor: NodBus mini type 3, a mini-NOD on an
 Argus segment.** It is the Tier 1 tsunami gauge — where a coastal site cannot keep a radar mast,

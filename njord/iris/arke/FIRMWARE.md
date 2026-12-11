@@ -1,9 +1,14 @@
-★ N.I.C. ★
+<div align="center">
 
-# Arke — the firmware, what differs from Iris
+# Arke: the firmware, what differs from Iris
 
-> **Design-stage concept — nothing built.** The figures are verified against the parts' sheets and
-> the parts before a board is made.
+**The firmware: boot, states, the bus, time, registers and faults.**
+
+↑ [Arke](README.md) · [NIC-Heimdall](../../../README.md)
+
+</div>
+
+---
 
 The firmware is Iris's (`../FIRMWARE.md`), the role Arke; **the boot log** is the board's
 (`../FIRMWARE.md` §5), the role's own steps `gnss`, `pack`, `arm` and `first_packet`, its records

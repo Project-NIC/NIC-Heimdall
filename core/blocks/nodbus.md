@@ -1,9 +1,12 @@
-★ N.I.C. ★
+<div align="center">
 
-# NodBus — the protocol and its clock
+# NodBus: the protocol and its clock
 
-> **Design-stage concept — nothing built.** The figures are verified against the parts' sheets and
-> the parts before a board is made.
+↑ [NIC Core](../README.md) · [NIC-Heimdall](../../README.md)
+
+</div>
+
+---
 
 NodBus is the 40 B TDMA bus behind a Bifrost and, one width down, the 16 B NodBus mini behind an
 Argus. This document owns the network clock, the link the protocol sits on, how a bus starts and

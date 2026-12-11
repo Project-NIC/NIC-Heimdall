@@ -1,9 +1,14 @@
-★ N.I.C. ★
+<div align="center">
 
-# Gauss — construction
+# Gauss: construction
 
-> **Design-stage concept — nothing built.** The figures are verified against the parts' sheets
-> and the parts before a pod is made.
+**How it is built.**
+
+↑ [Gauss](README.md) · [NIC-Heimdall](../README.md)
+
+</div>
+
+---
 
 ## Two builds, one board
 

@@ -1,9 +1,14 @@
-★ N.I.C. ★
+<div align="center">
 
-# Quake — construction
+# Quake: construction
 
-> **Design-stage concept.** The figures are verified against the parts' sheets and the parts
-> before a node is made.
+**How it is built.**
+
+↑ [Quake](README.md) · [NIC-Heimdall](../README.md)
+
+</div>
+
+---
 
 ## The seat — a hole, coupled to the ground
 

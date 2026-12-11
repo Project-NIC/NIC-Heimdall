@@ -1,15 +1,16 @@
-<p align="center">
-  <img src="NIC-Hermes.svg" width="200"/>
-</p>
+<div align="center">
 
-★ N.I.C. ★
+<img src="NIC-Hermes.svg" width="200"/>
 
-# Hermes — the BMS/MPPT converter
+# Hermes
 
-**English** · [Čeština](README.cs.md) · [Русский](README.ru.md)
+**The BMS/MPPT converter.**
 
-> **Design-stage concept — nothing built.** The figures are verified against the parts' sheets
-> and the parts before a board is made.
+↑ [NIC-Heimdall](../README.md)
+
+</div>
+
+---
 
 **Hermes is a small H523 card between the Mayak's LP I²C and the bought power boards.** It polls
 the BMS and the MPPT on whatever bus they come with, holds the latest register set, and the Mayak

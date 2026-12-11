@@ -1,9 +1,12 @@
-★ N.I.C. ★
+<div align="center">
 
-# Tesla — detection
+# Tesla: detection
 
-> **Design-stage concept.** The figures are verified against the parts' sheets and the parts
-> before a board is made.
+↑ [Tesla](README.md) · [NIC-Heimdall](../README.md)
+
+</div>
+
+---
 
 What the node does with the 2²⁰ SPS stream: how it times an edge, how it cuts the band, what
 separates a stroke from an arc, and where the node's decisions stop and the server's begin. The

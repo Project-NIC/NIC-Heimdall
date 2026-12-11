@@ -1,16 +1,16 @@
-<p align="center">
-  <img src="NIC-Neutron.svg" width="200"/>
-</p>
+<div align="center">
 
-★ N.I.C. ★
+<img src="NIC-Neutron.svg" width="200"/>
 
-# Neutron — the photomultiplier neutron channel
+# Neutron
 
-**English** · [Čeština](README.cs.md) · [Русский](README.ru.md)
+**The photomultiplier neutron channel.**
 
-> **Design-stage concept — nothing built.** The head, the screens and the readout →
-> [`HARDWARE.md`](HARDWARE.md); the board it lands on → [`../positron/HARDWARE.md`](../positron/HARDWARE.md); the
-> graveyard → [`WHY.md`](WHY.md).
+↑ [Quark-Scintillation](../README.md) · [NIC-Heimdall](../../../README.md)
+
+</div>
+
+---
 
 **`Neutron` counts neutrons on the low-voltage variant**: a stack of two `⁶LiF/ZnS(Ag)` screens with
 a PMMA moderator between them, read by a photomultiplier of the 3 to 5 inch class, its anode on **channel 1 of

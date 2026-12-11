@@ -1,9 +1,14 @@
-★ N.I.C. ★
+<div align="center">
 
-# Steinmetz — what differs from Tesla's build
+# Steinmetz: what differs from Tesla's build
 
-> **Design-stage concept — nothing built.** The figures are verified against the parts' sheets
-> and the parts before a board is made.
+**The board: its parts, values and pins, and the arithmetic behind them.**
+
+↑ [Steinmetz](README.md) · [NIC-Heimdall](../../README.md)
+
+</div>
+
+---
 
 **The board is Tesla's and is not described here**: `../HARDWARE.md` is the board, to the last
 part. This document is the one value that differs, the run, the feed, the vehicle's supply and

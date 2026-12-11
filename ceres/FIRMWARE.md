@@ -1,12 +1,14 @@
-★ N.I.C. ★
+<div align="center">
 
-# Ceres — the firmware, described
+# Ceres: the firmware, described
 
-> **Design-stage concept.** The figures are verified against the parts' sheets and the parts
-> before the build is written. What the unit is: `README.md`; the measurement, the chain, the pins
-> and the bench criteria: `HARDWARE.md`; the registers: `MODBUS.md`; the slave's side of the arm —
-> the RTU frames, the sweep, the rate, the house block — is Babel's and the same here
-> (`../babel/FIRMWARE.md` §4, §6). Where this document and one of those differ, that one wins.
+**The firmware: boot, states, the bus, time, registers and faults.**
+
+↑ [Ceres](README.md) · [NIC-Heimdall](../README.md)
+
+</div>
+
+---
 
 ## 1. What the firmware is
 

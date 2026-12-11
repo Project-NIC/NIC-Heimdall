@@ -1,9 +1,14 @@
-★ N.I.C. ★
+<div align="center">
 
-# Hermes — hardware
+# Hermes: hardware
 
-> **Design-stage concept — nothing built.** The figures are verified against the parts' sheets
-> and the parts before a board is made.
+**The board: its parts, values and pins, and the arithmetic behind them.**
+
+↑ [Hermes](README.md) · [NIC-Heimdall](../README.md)
+
+</div>
+
+---
 
 **The board:** an STM32H523 (LQFP100), a `THVD1450`, a `TCAN334`, a `PCA9306`, the `ID`
 resistor, four two-pole terminal blocks, two pin headers, the SWD header, the status LED and the

@@ -1,6 +1,12 @@
-★ N.I.C. ★
+<div align="center">
 
-# An example build — one card in a box
+# An example build: one card in a box
+
+↑ [Galvani](README.md) · [NIC-Heimdall](../README.md)
+
+</div>
+
+---
 
 > **This is an EXAMPLE, not doctrine.** Nothing on this page is a requirement — sizes,
 > boxes and fasteners are illustrative, the builder decides at the bench. The binding

@@ -1,15 +1,16 @@
-<p align="center">
-  <img src="NIC-Chinook.svg" width="200"/>
-</p>
+<div align="center">
 
-★ N.I.C. ★
+<img src="NIC-Chinook.svg" width="200"/>
 
-# Chinook — what the air is made of
+# Chinook
 
-**English** · [Čeština](README.cs.md) · [Русский](README.ru.md)
+**What the air is made of.**
 
-> **Design-stage concept — nothing built.** The figures are verified against the parts' sheets and
-> the parts before a board is made.
+↑ [Palatine](../README.md) · [NIC-Heimdall](../../README.md)
+
+</div>
+
+---
 
 **Chinook is Palatine's air-composition set, not a board and not a unit.** Every air sensor worth
 fitting is a bought RS-485 ModBus unit on a Palatine arm, a slave at the address written into it

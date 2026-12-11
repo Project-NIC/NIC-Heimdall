@@ -1,8 +1,14 @@
-★ N.I.C. ★
+<div align="center">
 
-# Schematics — waiting for the first builder
+# Schematics
 
-**English** · [Čeština](README.cs.md) · [Русский](README.ru.md)
+**Waiting for the first builder.**
+
+↑ [NIC-Heimdall](../README.md)
+
+</div>
+
+---
 
 **This folder is empty on purpose.** NIC-Heimdall is a concept, and a concept this size is designed
 in its documents: every board's `HARDWARE.md` carries the parts, the values, the pins and the

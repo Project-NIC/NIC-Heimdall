@@ -1,8 +1,14 @@
-★ N.I.C. ★
+<div align="center">
 
-# Daedalus — drawings
+# Daedalus: drawings
 
-**English** · [Čeština](README.cs.md) · [Русский](README.ru.md)
+**The station's mechanical drawings, filled as they are made.**
+
+↑ [Daedalus](../README.md) · [NIC-Heimdall](../../README.md)
+
+</div>
+
+---
 
 Mechanical construction drawings for the station: the mast and its brackets, the earth, the
 cable routing, the enclosures and the vault. A seat, a sonde or a sea run is drawn with the unit

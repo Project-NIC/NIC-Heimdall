@@ -1,9 +1,12 @@
-★ N.I.C. ★
+<div align="center">
 
-# EXPORTERS — what the world takes, written from the archive
+# EXPORTERS: what the world takes, written from the archive
 
-> **Design-stage concept — nothing built.** What each exporter takes and writes is fixed here; the
-> code is written against this page when the reference library runs, and checked as each entry says.
+↑ [NIC Core](../README.md) · [NIC-Heimdall](../../README.md)
+
+</div>
+
+---
 
 **An exporter is a reader.** It opens MLF files (`MLF.md`) through the one reference library,
 takes the records of the addresses and the window it is asked for, and writes a format someone

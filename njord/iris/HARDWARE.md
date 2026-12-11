@@ -1,9 +1,14 @@
-★ N.I.C. ★
+<div align="center">
 
-# Iris and Arke — the board
+# Iris and Arke: the board
 
-> **Design-stage concept — nothing built.** The figures are verified against the parts' sheets and
-> the parts before a board is made.
+**The board: its parts, values and pins, and the arithmetic behind them.**
+
+↑ [Iris](README.md) · [NIC-Heimdall](../../README.md)
+
+</div>
+
+---
 
 **One board for Iris and Arke**: the MOD's front twice, the radio, a switched 12 V out, in a sealed
 box with two round connectors. What only Arke fits — its GNSS — is on this board, unfitted on Iris.

@@ -1,8 +1,14 @@
-★ N.I.C. ★
+<div align="center">
 
-# gauss/models — the shallow-water siting model
+# Gauss: the models
 
-**English** · [Čeština](README.cs.md) · [Русский](README.ru.md)
+**The shallow-water siting model.**
+
+↑ [Gauss](../README.md) · [NIC-Heimdall](../../README.md)
+
+</div>
+
+---
 
 The computation behind the **depth siting rule** in [`../ARRAY.md`](../ARRAY.md)
 (*Where along the slope*): a linear 2-D shallow-water sweep past a

@@ -1,9 +1,12 @@
-★ N.I.C. ★
+<div align="center">
 
-# MLF — the station's archive, Heimdall's profile
+# MLF: the station's archive, Heimdall's profile
 
-> **Design-stage concept — nothing built.** The format is fixed here; its figures are reasoned,
-> and NRC's ratios measured on open recordings only.
+↑ [NIC Core](../README.md) · [NIC-Heimdall](../../README.md)
+
+</div>
+
+---
 
 The station's archive is written as **MLF, the Matroshka Log File** — its core in NIC-SDK's
 [`MLF.md`](https://github.com/Project-NIC/NIC-SDK/blob/main/MLF.md): the file taken whole, the data growing up and the description down,

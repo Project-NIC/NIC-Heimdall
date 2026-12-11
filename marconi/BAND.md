@@ -1,9 +1,12 @@
-★ N.I.C. ★
+<div align="center">
 
-# Marconi — the band and the targets
+# Marconi: the band and the targets
 
-> **Design-stage concept.** The figures are verified against the parts' sheets and the parts
-> before a board is made.
+↑ [Marconi](README.md) · [NIC-Heimdall](../README.md)
+
+</div>
+
+---
 
 What Marconi listens to, why the band runs 0,5–16 MHz, and how a carrier 80 dB under the loudest
 thing in the band is still read. The firmware that does it is `FIRMWARE.md`; the chain is

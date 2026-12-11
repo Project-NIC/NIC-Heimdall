@@ -1,10 +1,12 @@
-★ N.I.C. ★
+<div align="center">
 
-# Ceres and Sakura — the ModBus contract
+# Ceres and Sakura: the ModBus contract
 
-> **Design-stage concept.** What the units are: `README.md`, `sakura/README.md`; the board:
-> `HARDWARE.md`; the firmware: `FIRMWARE.md`. The bus itself — framing, the ModBus arm,
-> addressing — is `../core/blocks/modbus.md`, which wins on any bus question.
+↑ [Ceres](README.md) · [NIC-Heimdall](../README.md)
+
+</div>
+
+---
 
 **Address:** the computed one, `TYPE«2 | NUMBER` — ModBus type **6** for Ceres, **0x18** for unit 0;
 type **7** for Sakura, **0x1C** for unit 0 (`../core/PROTOCOL.md` §2, which owns the three type

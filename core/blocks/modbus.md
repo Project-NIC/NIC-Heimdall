@@ -1,9 +1,12 @@
-★ N.I.C. ★
+<div align="center">
 
-# NIC HW Block — ModBus: the Modbus RTU leaf
+# NIC HW Block: ModBus: the Modbus RTU leaf
 
-> **Design-stage concept.** The figures are verified against the parts' sheets and the parts
-> before a board is made.
+↑ [NIC Core](../README.md) · [NIC-Heimdall](../../README.md)
+
+</div>
+
+---
 
 **A sensor hangs on a ModBus arm, and Palatine carries them** — the bought units and the slow house
 modules. Argus carries **NodBus mini** segments instead, not arms. The **Mayak carries no ModBus

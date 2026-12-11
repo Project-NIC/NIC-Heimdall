@@ -1,12 +1,14 @@
-★ N.I.C. ★
+<div align="center">
 
-# Neutron — the photomultiplier head and the screen
+# Neutron: the photomultiplier head and the screen
 
-> **Design-stage concept — nothing built.** The figures are verified against the parts' sheets and
-> the parts before a head is built. What `Neutron` is: [`README.md`](README.md); the board its
-> anode lands on, channel 1 of `Quark-Neutron/Positron`, is [`../positron/HARDWARE.md`](../positron/HARDWARE.md); the
-> firmware's three-window sort is [`../photon/FIRMWARE.md`](../photon/FIRMWARE.md) B6.
-> Rejected and superseded states are [`WHY.md`](WHY.md).
+**The board: its parts, values and pins, and the arithmetic behind them.**
+
+↑ [Neutron](README.md) · [NIC-Heimdall](../../../README.md)
+
+</div>
+
+---
 
 **`Neutron` is the low-voltage variant's neutron channel**: the `⁶LiF/ZnS(Ag)` screens read by a
 photomultiplier, its anode into a `THS4551` on channel 1 of `Quark-Neutron/Positron`, published as

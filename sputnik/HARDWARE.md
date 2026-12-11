@@ -1,9 +1,14 @@
-★ N.I.C. ★
+<div align="center">
 
-# Sputnik — the board
+# Sputnik: the board
 
-> **Design-stage concept.** The figures are verified against the parts' sheets and the parts
-> before a board is made.
+**The board: its parts, values and pins, and the arithmetic behind them.**
+
+↑ [Sputnik](README.md) · [NIC-Heimdall](../README.md)
+
+</div>
+
+---
 
 **The house NodBus unit on the STM32H523, with a UM980 GNSS receiver on the same board.** The link
 leaves as plain logic on the Galvani data body; **there is no 485 part on this board** — the

@@ -1,15 +1,16 @@
-<p align="center">
-  <img src="NIC-Kronos.svg" width="200"/>
-</p>
+<div align="center">
 
-★ N.I.C. ★
+<img src="NIC-Kronos.svg" width="200"/>
 
-# Kronos — the station's clock
+# Kronos
 
-**English** · [Čeština](README.cs.md) · [Русский](README.ru.md)
+**The station's clock.**
 
-> **Design-stage concept — nothing built.** The figures are verified against the parts' sheets and
-> the parts before a board is made.
+↑ [NIC-Heimdall](../README.md)
+
+</div>
+
+---
 
 **A board of its own on an STM32H523, carrying the one precise part in the station: a 2²⁴ TCXO
 disciplined to a received pulse.** Kronos takes PPS and NMEA from a GNSS receiver, or from Pip,

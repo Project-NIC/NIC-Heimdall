@@ -1,10 +1,12 @@
-★ N.I.C. ★
+<div align="center">
 
-# Gauss — the array: tsunami and ocean flow
+# Gauss: the array: tsunami and ocean flow
 
-> **Design-stage concept — Tier 2, the theory shelf.** The offshore array is a complete worked reference design, not a
-> build target: submarine cables and deep hardware are government- or consortium-scale
-> (`../gaia/SITING.md`, *The two tiers*). The pod it uses is the sea build (`CONSTRUCTION.md`).
+↑ [Gauss](README.md) · [NIC-Heimdall](../README.md)
+
+</div>
+
+---
 
 ![Trench roster](coverage.svg)
 

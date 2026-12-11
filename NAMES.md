@@ -1,6 +1,14 @@
-★ N.I.C. ★
+<div align="center">
 
-# NIC — canonical board / front names
+# Names
+
+**The boards' canonical names: the name is the type, the address is the identity.**
+
+↑ [NIC-Heimdall](README.md)
+
+</div>
+
+---
 
 > **The rule: a board gets a name.** Anything with its own PCB is a named
 > front/module. A chip that rides on another board's PCB is just a module, not a name.

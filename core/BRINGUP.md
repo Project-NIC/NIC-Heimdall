@@ -1,9 +1,12 @@
-★ N.I.C. ★
+<div align="center">
 
-# NIC — bring-up (from JLC box to green data)
+# NIC: bring-up (from JLC box to green data)
 
-> **Design-stage concept.** The figures are verified against the parts' sheets and the parts
-> before a board is made.
+↑ [NIC Core](README.md) · [NIC-Heimdall](../README.md)
+
+</div>
+
+---
 
 **The order, and the gates.** Every line is a gate — do not skip forward past a red one. What a
 board must show on the bench is its own `HARDWARE.md`'s, under *Bench criteria*; this page is the

@@ -1,9 +1,14 @@
-★ N.I.C. ★
+<div align="center">
 
-# Gadolin — the readout electronics
+# Gadolin: the readout electronics
 
-> **Design-stage concept — nothing built.** The figures are verified against the parts' sheets and
-> the parts before a board is made.
+**The board: its parts, values and pins, and the arithmetic behind them.**
+
+↑ [Gadolin](README.md) · [NIC-Heimdall](../../../README.md)
+
+</div>
+
+---
 
 The **Gadolin readout board**, block by block with its values: the ~400 V GM supply, the **13×
 per-tube front-end**, and the **13 tube lines out to Quark-Tubes' EXTI** — no MCU on this board
@@ -113,7 +118,7 @@ and its return away from the 13 pulse traces.
 
 ## 7. No thermometer
 
-**None — by the station-wide temperature policy** (`../../../NAMING.md`, *Temperature-sensor
+**None — by the station-wide temperature policy** (`../../../NAMES.md`, *Temperature-sensor
 policy*): Geiger-plateau counting is temperature-stable and the threshold-vs-background is
 drift-tolerant; classic dosimeters omit it, correctly. The ring's channel on `Quark-Tubes` reads
 that board's own NTC — the block's ambient (`../HARDWARE.md`, *The thermometers sit on the head

@@ -1,15 +1,16 @@
-<p align="center">
-  <img src="NIC-Pip.svg" width="200"/>
-</p>
+<div align="center">
 
-★ N.I.C. ★
+<img src="NIC-Pip.svg" width="200"/>
 
-# Pip — the longwave carriers: the SID channel, and time for the station
+# Pip
 
-**English** · [Čeština](README.cs.md) · [Русский](README.ru.md)
+**The longwave carriers: the SID channel, and time for the station.**
 
-> **Design-stage concept — nothing built.** The figures are verified against the parts' sheets
-> and the parts before a board is made.
+↑ [Tesla](../README.md) · [NIC-Heimdall](../../README.md)
+
+</div>
+
+---
 
 **Pip is Tesla's board under its own image: NodBus type 12, a NOD.** It does two things with one
 signal path:

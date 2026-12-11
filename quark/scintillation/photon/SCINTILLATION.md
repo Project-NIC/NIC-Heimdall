@@ -1,14 +1,12 @@
-★ N.I.C. ★
+<div align="center">
 
-# The scintillation build — the gamma head's physics, and what the three LV heads share
+# The scintillation build: the gamma head's physics, and what the three LV heads share
 
-> **Design-stage concept — nothing built.** The figures are verified against the parts' sheets and
-> the parts before a head is built. The gamma board is [`HARDWARE.md`](HARDWARE.md), the beta
-> block and its board [`../positron/HARDWARE.md`](../positron/HARDWARE.md), the neutron screens
-> and their photomultiplier [`../neutron/HARDWARE.md`](../neutron/HARDWARE.md),
-> the record [`BUS.md`](BUS.md). What is here besides the gamma head — the calibration chain, the
-> reference tables, survivability, the deposition plate, the bill of materials — serves all three.
-> Rejected alternatives are [`../../WHY.md`](../../WHY.md).
+↑ [Photon](README.md) · [NIC-Heimdall](../../../README.md)
+
+</div>
+
+---
 
 **Nothing on the two boards exceeds ~30 V.** The one kilovolt source on this side is the
 photomultiplier's, Helion's kV module on its own board (`../../tubes/helion/HARDWARE.md` §2). What

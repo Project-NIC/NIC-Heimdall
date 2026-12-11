@@ -1,9 +1,12 @@
-★ N.I.C. ★
+<div align="center">
 
-# NRC — the archive's records as series, Heimdall's profile
+# NRC: the archive's records as series, Heimdall's profile
 
-> **Design-stage concept — nothing built.** The coding is fixed here; its ratios are measured on
-> open recordings only.
+↑ [NIC Core](../README.md) · [NIC-Heimdall](../../README.md)
+
+</div>
+
+---
 
 **NRC, the NIC Rice Codec**, is codec 1 of an MLF segment ([`MLF.md`](MLF.md)); its core — the
 series, the modes, the Rice partitions, the coder's choices — is NIC-SDK's

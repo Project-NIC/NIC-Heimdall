@@ -1,8 +1,14 @@
-★ N.I.C. ★
+<div align="center">
 
-# The archive's reference code — Python and C
+# The archive's reference code
 
-**English** · [Čeština](README.cs.md) · [Русский](README.ru.md)
+**Python and C.**
+
+↑ [NIC Core](../../README.md) · [NIC-Heimdall](../../../README.md)
+
+</div>
+
+---
 
 The reference library `MLF.md` names, in Python and in C: MLF and NRC as `MLF.md` and `NRC.md` fix
 them, the two writing the same bytes, and the measurement that settles its ratios against Steim-2 on

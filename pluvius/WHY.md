@@ -1,6 +1,14 @@
-★ N.I.C. ★
+<div align="center">
 
-# Pluvius — the graveyard
+# Pluvius: the graveyard
+
+**The graveyard: what was tried, rejected or superseded, and why.**
+
+↑ [Pluvius](README.md) · [NIC-Heimdall](../README.md)
+
+</div>
+
+---
 
 Rejected alternatives and superseded states, with the reason. Nothing returns from here and
 nothing is deleted from it.

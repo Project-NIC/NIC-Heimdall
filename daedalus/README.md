@@ -1,15 +1,16 @@
-<p align="center">
-  <img src="NIC-Daedalus.svg" width="200"/>
-</p>
+<div align="center">
 
-★ N.I.C. ★
+<img src="NIC-Daedalus.svg" width="200"/>
 
-# Daedalus — the station as a structure
+# Daedalus
 
-**English** · [Čeština](README.cs.md) · [Русский](README.ru.md)
+**The station as a structure.**
 
-> **Design-stage concept — nothing built.** The figures are verified against the parts' sheets and
-> the parts before a board is made.
+↑ [NIC-Heimdall](../README.md)
+
+</div>
+
+---
 
 **Daedalus is the physical station**: the mast, the earth, the cable routing, the enclosure, the
 vault and the finish — **everything a station has that is not a board and not a measurement.**

@@ -1,11 +1,14 @@
-★ N.I.C. ★
+<div align="center">
 
-# Arke — a ModBus arm in the field
+# Arke
 
-**English** · [Čeština](README.cs.md) · [Русский](README.ru.md)
+**A ModBus arm in the field.**
 
-> **Design-stage concept — nothing built.** The figures are verified against the parts' sheets and
-> the parts before a board is made.
+↑ [Iris](../README.md) · [NIC-Heimdall](../../../README.md)
+
+</div>
+
+---
 
 **Arke is Iris's board in its second role: the master of a ModBus arm of its own, beyond a cable's
 reach**, on its own 12 V pack and panel, reporting to Iris or Huginn — a small Heimdall that knows only

@@ -1,11 +1,21 @@
-★ N.I.C. ★
+<div align="center">
 
-# Contributing to NIC-Heimdall
+# Contributing
 
-**NIC-Heimdall is a concept, and its documents are the design.** Nothing has been built yet; what
-is here is the description a builder works from — the parts, the values, the pins and the
+**How a change comes into NIC-Heimdall.**
+
+↑ [NIC-Heimdall](README.md)
+
+</div>
+
+---
+
+NIC-Heimdall is a concept, and its pages are the design: the parts, the values, the pins and the
 arithmetic behind them, and the reasons for each choice. Helping means making that description
-truer, or taking it one step towards hardware.
+truer, or taking it one step towards hardware. This repository holds the published design; the
+work goes on in a private repository and comes here in whole steps. A change is welcome all the
+same: open an issue or a discussion with what you found, or a pull request against `main`. It is
+read, taken into the work, and comes out with the next step, credited in its commit.
 
 ## What helps most
 
@@ -18,29 +28,31 @@ truer, or taking it one step towards hardware.
 | **write a reader of the archive** | an exporter as [`core/archive/EXPORTERS.md`](core/archive/EXPORTERS.md) enters it, on the MLF reference |
 | **site a station** | where one would fill a gap — [`gaia/`](gaia/README.md) |
 
-## The rules of the record
+## The pages
 
-- **One document owns each fact.** A change goes into the document that owns it; another
-  document may repeat it, never contradict it. When two disagree, the owner is right until it is
-  corrected.
-- **Nothing is deleted from a `WHY.md`.** Every project keeps one: what was tried, what was
-  rejected or superseded, and why. A change that replaces a decision adds an entry there — the
-  reason is the part worth keeping.
-- **A figure comes from a source.** A part's sheet, a standard, a measurement, a calculation shown
+- **One page owns each fact.** A change goes into the page that owns it; another page may repeat
+  it, never contradict it. When two disagree, the owner is right until it is corrected.
+- **A page states the design alone:** what is, not what was or what else was weighed. What was
+  tried, rejected or superseded goes into the part's `WHY.md`, where nothing is deleted; what is
+  not yet decided into [`STATUS.md`](STATUS.md), *What is open*.
+- **Every fact cites its source:** a part's sheet, a standard, a measurement, a calculation shown
   in the text. "About" is allowed; unsourced is not.
-- **Our own parts are reference points, not a mandate.** A part number fixes the topology and the
-  target values; an equivalent part that meets them is as good.
-- **Bought sensors are specified by what they must meet**, never by type: a named part is the one
-  a builder in another country cannot get.
-- **English is the master text.** Every README has its Czech and Russian translation beside it
-  (`README.cs.md`, `README.ru.md`); a change to a README is carried into both. The other documents
-  follow once the design settles.
+- **The form:** English; lines of 100 characters at most outside tables and links; names as
+  [`NAMES.md`](NAMES.md) has them. No prices and no stock: they change faster than the pages.
+- **The three READMEs go together:** a change to `README.md` is made in `README.cs.md` and
+  `README.ru.md` too, in the same place.
+- **Links hold:** relative links and `#anchors` keep working; a moved section takes its links with
+  it.
+- **Our own parts are reference points, not a mandate,** and **bought sensors are specified by what
+  they must meet,** never by type ([`PARTS.md`](PARTS.md)).
 
-## Issues and pull requests
+## The code
 
-- **An issue for a question or a finding, a pull request for a change** — one topic each, small.
-- Say **which document owns** the change, and add the `WHY.md` entry when a decision moves.
-- Keep relative links and `#anchors` working; a moved section takes its links with it.
+- **The protocol's core,** [`core/proto/`](core/proto/), is C99: `make check` runs its tests on a
+  PC, `make cross` builds it for the processors.
+- **The archive's reference library,** [`core/archive/ref/`](core/archive/ref/), is Python and C
+  writing the same bytes; each of its tests runs as `python3 tests/test_<name>.py` in that folder.
+- A change to the design and a change to the code go together: the page first, the code to it.
 
 ## Safety
 
@@ -50,7 +62,6 @@ for. Nothing here replaces the judgement of the person at the bench.
 
 ## Licence
 
-By contributing you agree that your contribution is licensed as the repository is: **hardware
-under CERN-OHL-P v2** ([`LICENSE-HW`](LICENSE-HW)), **software under MIT** ([`LICENSE`](LICENSE)).
-
-★ Viva La Resistánce ★
+By contributing you agree that your contribution is licensed as the repository is: the software
+under the MIT licence ([`LICENSE`](LICENSE)); the hardware design, the pages and the pictures under
+the CERN-OHL-P v2 ([`LICENSE-HW`](LICENSE-HW)).

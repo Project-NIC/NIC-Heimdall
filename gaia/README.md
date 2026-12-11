@@ -1,16 +1,16 @@
-<p align="center">
-  <img src="NIC-Gaia.svg" width="200"/>
-</p>
+<div align="center">
 
-★ N.I.C. ★
+<img src="NIC-Gaia.svg" width="200"/>
 
-# Gaia — where the stations go
+# Gaia
 
-**English** · [Čeština](README.cs.md) · [Русский](README.ru.md)
+**Where the stations go.**
 
-> **Design-stage concept — nothing built.** The figures are verified against the parts' sheets and
-> the parts before a board is made. **All coordinates are approximate and representative — a siting
-> guide, not survey data.**
+↑ [NIC-Heimdall](../README.md)
+
+</div>
+
+---
 
 **Gaia is the map of dots: where stations go across the Earth, at what density, and on what is
 already there.** The unit of design is one station; membership of a network is a property of

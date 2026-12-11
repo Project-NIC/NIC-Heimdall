@@ -1,9 +1,12 @@
-★ N.I.C. ★
+<div align="center">
 
-# Sputnik — the bus and the archive
+# Sputnik: the bus and the archive
 
-> **Design-stage concept.** The figures are verified against the parts' sheets and the parts
-> before a board is made.
+↑ [Sputnik](README.md) · [NIC-Heimdall](../README.md)
+
+</div>
+
+---
 
 Sputnik is NodBus **type 8**, **five NUMBERs and five slots** on one board, one 40 B DATA frame a
 slot a period at 128 frames/s. The frames, the opcodes and the node contract are the station's

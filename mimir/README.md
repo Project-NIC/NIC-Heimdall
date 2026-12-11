@@ -1,15 +1,16 @@
-<p align="center">
-  <img src="NIC-Mimir.svg" width="200"/>
-</p>
+<div align="center">
 
-★ N.I.C. ★
+<img src="NIC-Mimir.svg" width="200"/>
 
-# Mimir (mini-Heimdall) — the head, the clock, two cards and Palatine on one board
+# Mimir (mini-Heimdall)
 
-**English** · [Čeština](README.cs.md) · [Русский](README.ru.md)
+**The head, the clock, two cards and Palatine on one board.**
 
-> **Design-stage concept — nothing built.** The figures are verified against the parts' sheets
-> and the parts before a board is made.
+↑ [NIC-Heimdall](../README.md)
+
+</div>
+
+---
 
 **Mimir is one PCB carrying six sections of the station — Mayak, Kronos, a Bifrost, an Argus,
 Palatine, and Hermes — each laid out as its own document draws it, its pins unchanged

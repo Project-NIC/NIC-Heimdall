@@ -1,15 +1,16 @@
-<p align="center">
-  <img src="NIC-Core.svg" width="200"/>
-</p>
+<div align="center">
 
-★ N.I.C. ★
+<img src="NIC-Core.svg" width="200"/>
 
-# NIC Core — the universal platform
+# NIC Core
 
-**English** · [Čeština](README.cs.md) · [Русский](README.ru.md)
+**The universal platform.**
 
-> **Design-stage concept — nothing built.** The figures are verified against the parts' sheets and
-> the parts before a board is made.
+↑ [NIC-Heimdall](../README.md)
+
+</div>
+
+---
 
 This is the **front-agnostic** half of NIC: the libraries and hardware blocks that
 every product front (Quake, Palatine, Sputnik, …) reuses *unchanged*. Core knows nothing

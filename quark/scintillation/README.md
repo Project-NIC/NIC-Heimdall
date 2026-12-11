@@ -1,17 +1,16 @@
-<p align="center">
-  <img src="NIC-QuarkScintillation.svg" width="200"/>
-</p>
+<div align="center">
 
-★ N.I.C. ★
+<img src="NIC-QuarkScintillation.svg" width="200"/>
 
-# Quark-Scintillation — the low-voltage radiation units
+# Quark-Scintillation
 
-**English** · [Čeština](README.cs.md) · [Русский](README.ru.md)
+**The low-voltage radiation units.**
 
-> **Design-stage concept — nothing built.** **The low-voltage build of Quark**, the
-> radiation part ([`../README.md`](../README.md)); the high-voltage build is
-> [`Quark-Tubes`](../tubes/). This file is the group's map: what stands in it and where each
-> thing is written.
+↑ [Quark](../README.md) · [NIC-Heimdall](../../README.md)
+
+</div>
+
+---
 
 **Scintillators read by electronics, on two boards.** A crystal, a plastic block or a screen turns
 a particle into a flash of light; a SiPM, a PIN diode or a photomultiplier turns the light into a

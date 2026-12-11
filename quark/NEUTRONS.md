@@ -1,10 +1,12 @@
-★ N.I.C. ★
+<div align="center">
 
-# Neutrons — the physics every neutron head stands on
+# Neutrons: the physics every neutron head stands on
 
-> **Design-stage concept — nothing built.** The figures are verified against the parts' sheets and
-> the parts before a head is built. The heads are Helion (`tubes/helion/`), Gadolin/Rhodion
-> (`tubes/gadolin/`) and `Neutron` (`scintillation/neutron/`); this file is what they share.
+↑ [Quark](README.md) · [NIC-Heimdall](../README.md)
+
+</div>
+
+---
 
 **The neutron heads are a relative monitor, not dosimetry.** A tube head's detection efficiency is
 of the order of 1 % on the Gd route, which is the edge of detectability for a weak event; the value

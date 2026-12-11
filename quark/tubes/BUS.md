@@ -1,9 +1,12 @@
-★ N.I.C. ★
+<div align="center">
 
-# Quark-Tubes — the bus contract
+# Quark-Tubes: the bus contract
 
-> **Design-stage concept — nothing built.** The figures are verified against the parts' sheets and
-> the parts before a board is made.
+↑ [Quark-Tubes](README.md) · [NIC-Heimdall](../../README.md)
+
+</div>
+
+---
 
 > What Quark-Tubes is and how it counts: [`../README.md`](../README.md). The bus itself — framing,
 > the arm, addressing — is [`../../core/blocks/nodbus.md`](../../core/blocks/nodbus.md), which wins

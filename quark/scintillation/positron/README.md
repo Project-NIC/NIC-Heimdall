@@ -1,16 +1,16 @@
-<p align="center">
-  <img src="NIC-Positron.svg" width="200"/>
-</p>
+<div align="center">
 
-★ N.I.C. ★
+<img src="NIC-Positron.svg" width="200"/>
 
-# Positron — the beta unit
+# Positron
 
-**English** · [Čeština](README.cs.md) · [Русский](README.ru.md)
+**The beta unit.**
 
-> **Design-stage concept — nothing built.** The physics, the entrance window, the tile
-> and the whole front end live in [`../photon/SCINTILLATION.md`](../photon/SCINTILLATION.md); the
-> record in [`../photon/BUS.md`](../photon/BUS.md). This file is the unit's identity.
+↑ [Quark-Scintillation](../README.md) · [NIC-Heimdall](../../../README.md)
+
+</div>
+
+---
 
 **Positron** detects **beta radiation, both signs** — β⁻ and β⁺ carry the same mass and the same
 magnitude of charge, ionise alike, and one head reads both. The name is the β⁺ particle, and it

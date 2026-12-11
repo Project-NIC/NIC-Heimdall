@@ -1,6 +1,14 @@
-★ N.I.C. ★
+<div align="center">
 
-# Photon and Positron — the firmware, described
+# Photon and Positron: the firmware, described
+
+**The firmware: boot, states, the bus, time, registers and faults.**
+
+↑ [Photon](README.md) · [NIC-Heimdall](../../../README.md)
+
+</div>
+
+---
 
 > **This document is the deliverable, not a description of code.** It says everything the
 > firmware of the two scintillation boards does, in the order it does it, with the numbers it

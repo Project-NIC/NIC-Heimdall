@@ -1,15 +1,16 @@
-<p align="center">
-  <img src="NIC-Sputnik.svg" width="200"/>
-</p>
+<div align="center">
 
-★ N.I.C. ★
+<img src="NIC-Sputnik.svg" width="200"/>
 
-# Sputnik — the GNSS ionosphere front, and the station's time
+# Sputnik
 
-**English** · [Čeština](README.cs.md) · [Русский](README.ru.md)
+**The GNSS ionosphere front, and the station's time.**
 
-> **Design-stage concept — nothing built.** The figures are verified against the parts' sheets
-> and the parts before a board is made.
+↑ [NIC-Heimdall](../README.md)
+
+</div>
+
+---
 
 **Sputnik reads the ionosphere from GNSS: NodBus type 8, a NOD.** One multi-constellation,
 multi-frequency Unicore **UM980** receiver and one STM32H523 on one board. It streams the raw

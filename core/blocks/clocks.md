@@ -1,9 +1,12 @@
-★ N.I.C. ★
+<div align="center">
 
-# NIC HW Block — the station's oscillators, tier by tier
+# NIC HW Block: the station's oscillators, tier by tier
 
-> **Design-stage concept.** The figures are verified against the parts' sheets and the parts
-> before a board is made.
+↑ [NIC Core](../README.md) · [NIC-Heimdall](../../README.md)
+
+</div>
+
+---
 
 **Exactly ONE deliberately precise oscillator per station; everything else is wire, commodity or
 calibration.** What follows is by tier, because what a board owes its oscillator is decided by how

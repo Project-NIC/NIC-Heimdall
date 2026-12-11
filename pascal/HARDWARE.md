@@ -1,9 +1,14 @@
-★ N.I.C. ★
+<div align="center">
 
-# Pascal — hardware
+# Pascal: hardware
 
-> **Design-stage concept — nothing built.** The figures are verified against the parts' sheets
-> and the parts before a board is made.
+**The board: its parts, values and pins, and the arithmetic behind them.**
+
+↑ [Pascal](README.md) · [NIC-Heimdall](../README.md)
+
+</div>
+
+---
 
 **The body is Gauss's sea build** (`../gauss/CONSTRUCTION.md`); what Pascal adds to it is
 `CONSTRUCTION.md`. This file is the board.

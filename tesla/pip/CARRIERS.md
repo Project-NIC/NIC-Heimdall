@@ -1,9 +1,12 @@
-★ N.I.C. ★
+<div align="center">
 
-# Pip — the carriers
+# Pip: the carriers
 
-> **Design-stage concept.** The figures are verified against the parts' sheets and the parts
-> before a board is made.
+↑ [Pip](README.md) · [NIC-Heimdall](../../README.md)
+
+</div>
+
+---
 
 What Pip listens to, what each carrier gives, what the path costs, and how the image keeps the
 atmosphere's noise out of a carrier's level and phase. The firmware that does it, step by step,

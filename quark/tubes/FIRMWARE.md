@@ -1,6 +1,14 @@
-★ N.I.C. ★
+<div align="center">
 
-# Quark-Tubes — the firmware, described
+# Quark-Tubes: the firmware, described
+
+**The firmware: boot, states, the bus, time, registers and faults.**
+
+↑ [Quark-Tubes](README.md) · [NIC-Heimdall](../../README.md)
+
+</div>
+
+---
 
 > **This document is the deliverable, not a description of code.** It says everything the
 > firmware of `Quark-Tubes` does, in the order it does it, with the numbers it uses — enough to

@@ -1,13 +1,14 @@
-★ N.I.C. ★
+<div align="center">
 
-# Positron — the block and the SiPM, and the board they land on
+# Positron: the block and the SiPM, and the board they land on
 
-> **Design-stage concept — nothing built.** The figures are verified against the parts' sheets and
-> the parts before the board is made. What Positron is and why the unit exists is [`README.md`](README.md). The block and its window
-> are below; the isotope reach tables, the calibration chain and the deployment geometry are
-> [`../photon/SCINTILLATION.md`](../photon/SCINTILLATION.md). The board, `Quark-Neutron/Positron`,
-> is below too, and the H7A3 layer it shares with `Quark-Photon` is
-> [`../photon/HARDWARE.md`](../photon/HARDWARE.md).
+**The board: its parts, values and pins, and the arithmetic behind them.**
+
+↑ [Positron](README.md) · [NIC-Heimdall](../../../README.md)
+
+</div>
+
+---
 
 **Positron is one quantity — beta, both signs — and one build, on the low-voltage board.** It
 carries no MCU of its own and no high voltage; on a station that runs tubes the beta is the bare K1

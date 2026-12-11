@@ -1,18 +1,16 @@
-<p align="center">
-  <img src="NIC-Galvani.svg" width="200"/>
-</p>
+<div align="center">
 
-★ N.I.C. ★
+<img src="NIC-Galvani.svg" width="200"/>
 
-# Galvani — the transport boards
+# Galvani
 
-**English** · [Čeština](README.cs.md) · [Русский](README.ru.md)
+**The transport boards.**
 
-> **Design-stage concept — nothing drawn, nothing built.** This file is the doctrine and the
-> function of every board; the parts, values and calculations are [`HARDWARE.md`](HARDWARE.md),
-> the bill of materials [`BOM.md`](BOM.md), the rejected alternatives [`WHY.md`](WHY.md). **It is a
-> concept: before a schematic is drawn, every figure here is verified against the parts' sheets
-> and the parts themselves.**
+↑ [NIC-Heimdall](../README.md)
+
+</div>
+
+---
 
 **Galvani is the station's transport layer, built as a kit of small boards.** A **power board**
 makes the feed or takes it off the cable; a **communication board** carries the link. A host —

@@ -1,8 +1,12 @@
-★ N.I.C. ★
+<div align="center">
 
 # The exporters
 
-**English** · [Čeština](README.cs.md) · [Русский](README.ru.md)
+↑ [NIC Core](../../README.md) · [NIC-Heimdall](../../../README.md)
+
+</div>
+
+---
 
 What the world takes, written from the archive after the fact, as [`../EXPORTERS.md`](../EXPORTERS.md)
 enters each one. **Nothing here is the station's record**: the record is the MLF files and the

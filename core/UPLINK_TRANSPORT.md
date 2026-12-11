@@ -1,10 +1,12 @@
-★ N.I.C. ★
+<div align="center">
 
-# NIC-Heimdall — uplink transport (how a station reaches the server)
+# NIC-Heimdall: uplink transport (how a station reaches the server)
 
-> **Design-stage concept.** This is the **physical link** a station uses to send data home —
-> the layer *below* the uplink **session** protocol (HELLO / CURSOR / ACK, the archive forward from the CURSOR, windows on demand —
-> `PROTOCOL.md` §6). The session decides *what* and *when*; this decides *over what radio*.
+↑ [NIC Core](README.md) · [NIC-Heimdall](../README.md)
+
+</div>
+
+---
 
 ## The principle — the card is the truth, the uplink is thin and layered
 

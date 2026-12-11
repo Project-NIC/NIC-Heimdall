@@ -1,6 +1,14 @@
-★ N.I.C. ★
+<div align="center">
 
-# Bifrost — the graveyard
+# Bifrost: the graveyard
+
+**The graveyard: what was tried, rejected or superseded, and why.**
+
+↑ [Bifrost](README.md) · [NIC-Heimdall](../README.md)
+
+</div>
+
+---
 
 Rejected alternatives and superseded states, with the reason. Nothing returns from here and
 nothing is deleted from it. Argus's own entries are `argus/WHY.md`.

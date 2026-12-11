@@ -1,9 +1,14 @@
-★ N.I.C. ★
+<div align="center">
 
-# Pascal — construction
+# Pascal: construction
 
-> **Design-stage concept — nothing built.** The figures are verified against the parts' sheets
-> and the parts before a pod is made.
+**How it is built.**
+
+↑ [Pascal](README.md) · [NIC-Heimdall](../README.md)
+
+</div>
+
+---
 
 **The body is Gauss's sea build, whole** — the PVDF tube, the fused caps, the glued gland at the
 bottom, the water-blocked cable, the oil or petroleum jelly filled under vacuum with no gas

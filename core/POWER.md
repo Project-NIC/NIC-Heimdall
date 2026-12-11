@@ -1,9 +1,12 @@
-★ N.I.C. ★
+<div align="center">
 
-# Power and temperature — the source, the pack, the lockdown and the vault
+# Power and temperature: the source, the pack, the lockdown and the vault
 
-> **Design-stage concept — nothing built.** The figures are verified against the parts' sheets and
-> the parts before a board is made.
+↑ [NIC Core](README.md) · [NIC-Heimdall](../README.md)
+
+</div>
+
+---
 
 This document owns where the station's energy comes from, how it is stored, how the station goes
 down when it runs out, and how the electronics survive −40 to +60 °C. What happens to the 12 V

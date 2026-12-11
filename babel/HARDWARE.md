@@ -1,9 +1,14 @@
-★ N.I.C. ★
+<div align="center">
 
-# Babel — the board
+# Babel: the board
 
-> **Design-stage concept — nothing built.** The figures are verified against the parts' sheets
-> and the parts before a board is made.
+**The board: its parts, values and pins, and the arithmetic behind them.**
+
+↑ [Babel](README.md) · [NIC-Heimdall](../README.md)
+
+</div>
+
+---
 
 Parts, values and pins are the house's (`../galvani/HARDWARE.md`, *The buck cell*; `../core/blocks/modbus.md`, the basic
 set; `../core/POWER.md`, the capacitor and filter rules).

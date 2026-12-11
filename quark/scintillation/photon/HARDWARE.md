@@ -1,14 +1,14 @@
-★ N.I.C. ★
+<div align="center">
 
-# Photon — the `Quark-Photon` board
+# Photon: the `Quark-Photon` board
 
-> **Design-stage concept — nothing built.** The figures are verified against the parts' sheets and
-> the parts before the board is made. What Photon is and what it publishes is [`README.md`](README.md). The crystal's physics, the
-> charge economy and the noise budgets are [`SCINTILLATION.md`](SCINTILLATION.md); the record on
-> the wire is [`BUS.md`](BUS.md); the firmware — one image, this board and Positron's — is
-> [`FIRMWARE.md`](FIRMWARE.md). **The GM-tube build of Photon is the HV variant and counts on
-> `Quark-Tubes`** ([`../../tubes/HEADS.md`](../../tubes/HEADS.md)). Rejected and superseded states are
-> [`../../WHY.md`](../../WHY.md).
+**The board: its parts, values and pins, and the arithmetic behind them.**
+
+↑ [Photon](README.md) · [NIC-Heimdall](../../../README.md)
+
+</div>
+
+---
 
 **This board is also the record of the H7A3 layer the two scintillation boards share** — the
 converter's port, the clock tree, the rails, the bias supply — and `Quark-Neutron/Positron` refers

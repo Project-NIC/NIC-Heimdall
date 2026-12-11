@@ -1,15 +1,16 @@
-<p align="center">
-  <img src="NIC-Helion.svg" width="200"/>
-</p>
+<div align="center">
 
-★ N.I.C. ★
+<img src="NIC-Helion.svg" width="200"/>
 
-# Helion — the He³ / BF₃ neutron head
+# Helion
 
-**English** · [Čeština](README.cs.md) · [Русский](README.ru.md)
+**The He³ / BF₃ neutron head.**
 
-> **Design-stage concept — nothing built.** The head and its kV source → [`HARDWARE.md`](HARDWARE.md); the
-> graveyard → [`WHY.md`](WHY.md).
+↑ [Quark-Tubes](../README.md) · [NIC-Heimdall](../../../README.md)
+
+</div>
+
+---
 
 **Helion** counts **neutrons** on the tube variant: a **³He proportional tube** — or BF₃, or a
 boron-lined tube, set per the fitted tube's sheet — on `Quark-Tubes`' neutron channel **`K4`**, with

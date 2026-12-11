@@ -1,9 +1,12 @@
-★ N.I.C. ★
+<div align="center">
 
-# Quake — the bus
+# Quake: the bus
 
-> **Design-stage concept.** The figures are verified against the parts' sheets and the parts
-> before a board is made.
+↑ [Quake](README.md) · [NIC-Heimdall](../README.md)
+
+</div>
+
+---
 
 Quake is NodBus **type 5**, one slot, one 40 B DATA frame a period at 128 frames/s. The frames,
 the opcodes and the node contract are the station's (`../core/PROTOCOL.md`); what is Quake's is

@@ -1,12 +1,12 @@
-★ N.I.C. ★
+<div align="center">
 
-# NIC-Heimdall — commissioning (bench → field → bring-up)
+# NIC-Heimdall: commissioning (bench → field → bring-up)
 
-> **Design-stage concept.** The end-to-end procedure for putting a station in the ground and turning
-> it on. It ties together the physical build ([`../daedalus/CONSTRUCTION.md`](../daedalus/CONSTRUCTION.md)), the power/thermal case
-> ([`POWER.md`](POWER.md)), the timing survey ([`blocks/gps-pps.md`](blocks/gps-pps.md)) and the
-> master's GO/NO-GO readout (`../mayak/FIRMWARE.md` §10, `../mayak/handset/`). Written for an experienced builder:
-> it is the **sequence and the intent**, not a hand-holding checklist.
+↑ [NIC Core](README.md) · [NIC-Heimdall](../README.md)
+
+</div>
+
+---
 
 The guiding rule, everywhere below: **fail in the garage, not in the bog.** As much as possible is
 verified on the bench before anything is driven to a remote site — because the site may be a day's hike

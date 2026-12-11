@@ -1,9 +1,12 @@
-★ N.I.C. ★
+<div align="center">
 
-# Palatine — describing a period against the normal
+# Palatine: describing a period against the normal
 
-> **Design-stage concept — nothing built.** The figures are verified against the parts' sheets and
-> the parts before a board is made.
+↑ [Palatine](README.md) · [NIC-Heimdall](../README.md)
+
+</div>
+
+---
 
 What a finished month, half-year or year is called against the climate of the place — the
 vocabulary a period of Palatine's data is labelled with; a mode-B Palatine's `DAY` rows are the

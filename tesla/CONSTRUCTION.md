@@ -1,9 +1,14 @@
-★ N.I.C. ★
+<div align="center">
 
-# Tesla — construction
+# Tesla: construction
 
-> **Design-stage concept.** The figures are verified against the parts' sheets and the parts
-> before a unit is made.
+**How it is built.**
+
+↑ [Tesla](README.md) · [NIC-Heimdall](../README.md)
+
+</div>
+
+---
 
 ## The antenna — three untuned ferrite rods at 120°, on a triangular frustum
 

@@ -1,11 +1,14 @@
-★ N.I.C. ★
+<div align="center">
 
-# Quake — the firmware, described
+# Quake: the firmware, described
 
-> **Design-stage concept.** The figures are verified against the parts' sheets and the parts
-> before the build is written. The frames, the opcodes and the node contract are
-> `../core/PROTOCOL.md`'s, the clock and the bus start `../core/blocks/nodbus.md`'s; where this
-> document and one of those differ, that one wins.
+**The firmware: boot, states, the bus, time, registers and faults.**
+
+↑ [Quake](README.md) · [NIC-Heimdall](../README.md)
+
+</div>
+
+---
 
 ## 1. What the firmware is
 

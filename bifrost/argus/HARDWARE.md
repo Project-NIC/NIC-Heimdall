@@ -1,9 +1,14 @@
-★ N.I.C. ★
+<div align="center">
 
-# Argus — hardware
+# Argus: hardware
 
-> **Design-stage concept.** The figures are verified against the parts' sheets and the parts
-> before a board is made.
+**The board: its parts, values and pins, and the arithmetic behind them.**
+
+↑ [Argus](README.md) · [NIC-Heimdall](../../README.md)
+
+</div>
+
+---
 
 **What differs from a Bifrost, and Argus at a distance.** The card itself — its pins, sockets,
 supply and parts — is `../HARDWARE.md`.

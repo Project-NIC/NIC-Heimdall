@@ -1,13 +1,14 @@
-★ N.I.C. ★
+<div align="center">
 
-# Hermes — the firmware, described
+# Hermes: the firmware, described
 
-> **Design-stage concept.** The figures are verified against the parts' sheets and the parts
-> before the build is written. What the card is: [`README.md`](README.md);
-> the board, the pins and the faces: [`HARDWARE.md`](HARDWARE.md); the head's side of the link
-> and the survival loop: [`../mayak/FIRMWARE.md`](../mayak/FIRMWARE.md) §11; the power
-> doctrine: [`../core/POWER.md`](../core/POWER.md). Where this document and one of those differ,
-> that one wins.
+**The firmware: boot, states, the bus, time, registers and faults.**
+
+↑ [Hermes](README.md) · [NIC-Heimdall](../README.md)
+
+</div>
+
+---
 
 ## 1. What the firmware is
 

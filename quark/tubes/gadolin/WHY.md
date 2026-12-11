@@ -1,6 +1,14 @@
-★ N.I.C. ★
+<div align="center">
 
-# Gadolin — the graveyard
+# Gadolin: the graveyard
+
+**The graveyard: what was tried, rejected or superseded, and why.**
+
+↑ [Gadolin](README.md) · [NIC-Heimdall](../../../README.md)
+
+</div>
+
+---
 
 Rejected alternatives and superseded states, with the reason. Nothing returns from here and
 nothing is deleted from it.
@@ -14,7 +22,7 @@ second — hence 13 lines.
 
 It went because Quark-Tubes carries the assembly's MCU, so the lines reach it directly; **a second
 H523 centimetres away bought a part, a crystal, a rail and a boot pin**. Every detector board is
-MCU-less for this (`../../../NAMING.md`). The V1.0 sheet went with the pre-Galvani schematics.
+MCU-less for this (`../../../NAMES.md`). The V1.0 sheet went with the pre-Galvani schematics.
 
 ## The original per-channel build — a source on every board, a Schmitt at every tube
 

@@ -1,12 +1,14 @@
-★ N.I.C. ★
+<div align="center">
 
-# Pluvius — the firmware, described
+# Pluvius: the firmware, described
 
-> **Design-stage concept.** The figures are verified against the parts' sheets and the parts
-> before the build is written. What the gauge is: `README.md`; the board, the chain, the pickup,
-> the dead-drain rule: `HARDWARE.md`; the registers: `MODBUS.md`; the slave's side of the arm — the
-> RTU frames, the sweep, the rate, the house block — is Babel's and the same here
-> (`../babel/FIRMWARE.md` §4, §6). Where this document and one of those differ, that one wins.
+**The firmware: boot, states, the bus, time, registers and faults.**
+
+↑ [Pluvius](README.md) · [NIC-Heimdall](../README.md)
+
+</div>
+
+---
 
 ## 1. What the firmware is
 

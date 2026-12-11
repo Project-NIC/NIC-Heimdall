@@ -1,9 +1,12 @@
-★ N.I.C. ★
+<div align="center">
 
-# Marconi — the bus
+# Marconi: the bus
 
-> **Design-stage concept.** The figures are verified against the parts' sheets and the parts
-> before a board is made.
+↑ [Marconi](README.md) · [NIC-Heimdall](../README.md)
+
+</div>
+
+---
 
 **NodBus type 4, one slot, 40 B, behind a Bifrost.** Marconi #1 is `0x41`. Everything runs on the
 board and what ships is **a log level per carrier** — the record Pip's SID channel ships — plus the

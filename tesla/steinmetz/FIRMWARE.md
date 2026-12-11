@@ -1,9 +1,14 @@
-★ N.I.C. ★
+<div align="center">
 
-# Steinmetz — the firmware, described
+# Steinmetz: the firmware, described
 
-> **Design-stage concept — nothing built.** The figures are verified against the parts' sheets
-> and the parts before a board is made.
+**The firmware: boot, states, the bus, time, registers and faults.**
+
+↑ [Steinmetz](README.md) · [NIC-Heimdall](../../README.md)
+
+</div>
+
+---
 
 **The image is Tesla's — the ring, the ladder, the strips, the detector, the CFD, the source
 tracker, the three NODs, the control plane (`../FIRMWARE.md` §4–§8) — with four changes: the two

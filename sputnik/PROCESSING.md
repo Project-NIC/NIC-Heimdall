@@ -1,9 +1,12 @@
-★ N.I.C. ★
+<div align="center">
 
-# Sputnik — where the computation lives
+# Sputnik: where the computation lives
 
-> **Design-stage concept.** The figures are verified against the parts' sheets and the parts
-> before a board is made.
+↑ [Sputnik](README.md) · [NIC-Heimdall](../README.md)
+
+</div>
+
+---
 
 The station ships one GNSS stream (`BUS.md`); the science — slant TEC, vertical TEC, the pierce
 points, precipitable water vapour, the tomography — is computed from it somewhere. **Where is a

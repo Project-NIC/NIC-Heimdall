@@ -1,8 +1,14 @@
-★ N.I.C. ★
+<div align="center">
 
-# marconi/models — the loop's orientation
+# Marconi: the models
 
-**English** · [Čeština](README.cs.md) · [Русский](README.ru.md)
+**The loop's orientation: the arithmetic behind its siting.**
+
+↑ [Marconi](../README.md) · [NIC-Heimdall](../../README.md)
+
+</div>
+
+---
 
 The arithmetic behind *One loop, standing, and its two nulls are a siting condition* in
 [`../CONSTRUCTION.md`](../CONSTRUCTION.md): the great-circle bearing from the station to every

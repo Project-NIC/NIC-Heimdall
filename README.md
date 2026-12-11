@@ -1,6 +1,6 @@
-<p align="center">
-  <img src="NIC-Heimdall.svg" width="200"/>
-</p>
+<div align="center">
+
+<img src="NIC-Heimdall.svg" width="200"/>
 
 ★ N.I.C. ★
 
@@ -8,49 +8,22 @@
 
 **English** · [Čeština](README.cs.md) · [Русский](README.ru.md)
 
-**The hardware side of NIC: one self-contained, multi-phenomenon measuring station — the sensing
-fronts that watch the solid Earth, the atmosphere and the ionosphere, and the head, clock, cards,
-power and cabling that carry them. Commodity parts, light enough to process on a home machine.**
+**One self-contained, multi-phenomenon measuring station** — the sensing fronts that watch the solid
+Earth, the atmosphere and the ionosphere, and the head, clock, cards, power and cabling that carry
+them. Commodity parts, light enough to process on a home machine.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-red.svg)](https://opensource.org/licenses/MIT)
 [![License: CERN-OHL-P v2](https://img.shields.io/badge/License-CERN--OHL--P%20v2-red.svg)](https://ohwr.org/cern_ohl_p_v2.txt)
 ![Version: 0.5.2 — concept](https://img.shields.io/badge/version-0.5.2%20concept-blue.svg)
 
-> ⚠️ **Design-stage concept — NOT hardware-validated.** The architecture, the wire protocol and the
-> archive are worked in depth, and the archive and the firmware's portable libraries are written
-> and **host-tested**; **nothing has been built or run on real hardware** — no board fabricated, no
-> sensor calibrated, the boards' own firmware layer not written.
-> Written for **experienced builders**: it gives the topology and the reasoning, not a tutorial.
-> **A concept this size WILL contain mistakes** — consistency between documents is not correctness.
-> Found one? That is the system working — check it against the record and fix the record.
+</div>
 
-> **Part numbers on our own boards are worked reference points, not a mandate.** The documents fix
-> the topology and the target values; the exact vendor part is whoever builds it's choice.
-> **Bought sensors are never named by type at all** — a named part is the one a builder in another
-> country cannot get. Every bought unit is specified by what it must meet (*What is bought*, below).
+> ⚠️ **Concept 0.5.2:** the architecture, the wire protocol and the archive are worked in depth, and
+> the archive and the firmware's portable libraries are written and tested on a PC; nothing has been
+> built or run on hardware: no board fabricated, no sensor calibrated, the boards' own firmware
+> layer not written.
 
-> **There is no schematic yet — the description is the schematic.** A concept this size moves in
-> the documents, not in EDA: every board's `HARDWARE.md` carries its parts, values, pins and the
-> arithmetic behind them. Schematics belong to the step from concept to build, and
-> [`schematics/`](schematics/) is waiting for them. Whoever draws the first board starts from a
-> finished description, not a blank page — and if that is you, the folder is yours. There is no
-> station-wide numbering; a board is found under its project by its name.
-
-*(The archive — MLF, the container, and NRC, the codec — is the station's own, in
-[`core/archive/`](core/archive/MLF.md).)*
-
-## Start here
-
-| if you want to know | read |
-|---|---|
-| **what it measures** | [*The units*](#the-units--what-it-measures-and-what-it-measures-it-with), below — one row a unit, each linking to its folder |
-| **how a station fits together** | [*What a station is*](#what-a-station-is), then [`core/`](core/README.md) and [`core/COMMS.md`](core/COMMS.md) — the bus, the clock, every link in one table |
-| **how the data is kept and shared** | [`core/archive/MLF.md`](core/archive/MLF.md), [`EXPORTERS.md`](core/archive/EXPORTERS.md) and [`core/INTEROP.md`](core/INTEROP.md) — the archive, its readers, and who takes the data |
-| **how it is built** | [`daedalus/`](daedalus/README.md) for the station as a structure, each board's `HARDWARE.md` for the board, [`schematics/`](schematics/README.md) for the drawings to come |
-| **why it is the way it is** | the `WHY.md` in every folder — what was tried, what was dropped, and the reason |
-| **how to help, and how to cite it** | [`CONTRIBUTING.md`](CONTRIBUTING.md) · [`CITATION.cff`](CITATION.cff) |
-
-## What a station is
+## What it is
 
 **A station is one enclosure and whatever fronts a site needs.** Inside the enclosure: the head
 (Mayak), the clock (Kronos), one or more cards (Bifrost / Argus), the BMS/MPPT converter (Hermes), a
@@ -81,25 +54,12 @@ handed to the networks that already exist (`core/INTEROP.md`).
    bus to the cards is M-LVDS (kronos/HARDWARE.md).
 ```
 
-**Time comes from one place.** Kronos disciplines the network clock to GNSS and every node counts
-*that*, never its own crystal. Remote units hang behind a card on point-to-point spurs, each spur
-its own ranged timing domain; the delivered precision is **±1 µs** across the station.
+The pages are written for experienced builders: they give the topology and the reasoning, not a
+tutorial.
 
-## The three buses
+## The parts
 
-| bus | frame | who carries it | who hangs on it |
-|---|---|---|---|
-| **NodBus** | 40 B frame, 32 B payload, TDMA, clocked | a **Bifrost** card: one trunk up, four spur ports down | the full-size units — Quake, Tesla, Marconi, Sputnik, Palatine, Photon, Positron, Pip, Steinmetz, Argus |
-| **NodBus mini** | 16 B frame, 8 B payload, TDMA, clocked | an **Argus** card: one link up, four segments down | the small clocked units — Gauss, Quark-Tubes, Pascal |
-| **ModBus** | Modbus RTU, polled, 9 600 or 19 200 | **Palatine**, four isolated arms and `PWR EXT`, one rate per arm | every bought sensor, and the house MODs — Pluvius, Ceres, Sakura, Babel, Iris |
-
-**Identity is the address**: `TYPE«4 | NUMBER` on NodBus and mini, `TYPE«2 | NUMBER` on ModBus, one
-byte, self-describing, never translated. NodBus types: 1 Mayak · 2 Bifrost · 3 Argus · 4 Marconi ·
-5 Quake · 6 Palatine · 7 Tesla · 8 Sputnik · 9 Photon · 10 reserved for `Neutron` · 11 Positron · 12 Pip · 13 Steinmetz. Mini: 1 Gauss ·
-2 Quark-Tubes · 3 Pascal. ModBus: 4 Babel, bare · 5 Pluvius · 6 Ceres · 7 Sakura · 8 Iris, then one type per bought quantity at a
-position (`core/PROTOCOL.md`).
-
-## The head, and what hangs off it
+### The head, and what hangs off it
 
 | | | MCU |
 |---|---|---|
@@ -116,7 +76,7 @@ position (`core/PROTOCOL.md`).
 | **[Proteus](proteus/)** | Mayak, Kronos, a Bifrost and Hermes on one small PCB, Polaris plugged in, an LTE-M modem on the backup cell, one copper NodBus run on the board, an isolated DC/DC brick at the input, Ethernet and USB-C — a whole station head in a 1-DIN slot | ESP32-S31 + 3× STM32H523 |
 | **[Atlantis](atlantis/)** | the water build — the Galvani boards in their pressure build and a cable chosen for the environment; no unit of its own. Tier 1 (Pascal and Gauss a few hundred metres out) is built from the Galvani family; Tier 2 (a magnetometer 50–100 km out on 300 V) is **shelved** | — |
 
-## The units — what it measures, and what it measures it with
+### The units — what it measures, and what it measures it with
 
 **NodBus units** (40 B frame, 32 B payload, behind a Bifrost):
 
@@ -150,15 +110,17 @@ position (`core/PROTOCOL.md`).
 | **[Sakura](ceres/sakura/)** | leaf wetness and the temperature at the plate | Ceres's board in the same bowl, hung in the canopy at 45°, glass to the sky | STM32H523 |
 | **[Babel](babel/)** | any sensor not sold as RS-485 Modbus — converted at the sensor, so no foreign bus ever rides the station | I²C · SPI · UART · 1-Wire in, Modbus RTU out; up to four positions, each answering as its quantity's type | STM32H523 |
 
-**Radiation, in two builds:** **[Quark](quark/)** is the radiation part, measuring the same quantities two ways — **[Quark-Tubes](quark/tubes/)**, high voltage, every tube counted on one board (Photon's GM tubes, **[Helion](quark/tubes/helion/)** and **[Gadolin](quark/tubes/gadolin/)** are tube heads on it, not units of their own), and **[Quark-Scintillation](quark/scintillation/)**, low voltage — Photon, Positron and its `Neutron` channel.
+**Radiation, in two builds:** **[Quark](quark/)** is the radiation part, measuring the same
+quantities two ways — **[Quark-Tubes](quark/tubes/)**, high voltage, every tube counted on one board
+(Photon's GM tubes, **[Helion](quark/tubes/helion/)** and **[Gadolin](quark/tubes/gadolin/)** are
+tube heads on it, not units of their own), and **[Quark-Scintillation](quark/scintillation/)**, low
+voltage — Photon, Positron and its `Neutron` channel.
 
-**MCUs, and there are three in Midgard** — Njord's Ratatoskr the one more, an STM32U535 (`NAMING.md`). `ESP32-S31` at the head · `STM32H523` (LQFP100, the one footprint in Midgard; Njord's in LQFP48) on nodes, Kronos, the card and every slave module · `STM32H7A3IIT6` (LQFP176) on the DSP tier — Tesla/Pip, Marconi and the two scintillation boards. **The four H7A3 boards share one digital half**: the same LQFP176, the `APS25608N-OBR-BD` position on OCTOSPI1 port 2 on the same eleven pins (fitted where the image wants it — Marconi always, Tesla for the classifier, Photon for the burst records, Positron open), the same Galvani output. What differs is the analogue front and the converter's data path — the `ADS127L14`'s frame-sync port on SAI on Tesla/Pip, a parallel port on PSSI on the other three.
-
-## Njord — the air part
+### Njord — the air part
 
 **Midgard is the station on its cables and its glass; Njord is its air part** — slow units beyond a
-cable's reach, on their own panel and cell, over LoRa at 868 MHz, a sample every ten minutes, to Iris, to Huginn or over a LoRaWAN network
-([`njord/`](njord/README.md)).
+cable's reach, on their own panel and cell, over LoRa at 868 MHz, a sample every ten minutes, to
+Iris, to Huginn or over a LoRaWAN network ([`njord/`](njord/README.md)).
 
 | | what it is | MCU |
 |---|---|---|
@@ -167,56 +129,32 @@ cable's reach, on their own panel and cell, over LoRa at 868 MHz, a sample every
 | **[Ratatoskr](njord/ratatoskr/)** | the small field unit — T/RH at 2 m and 5 cm, pressure, rain where Imber is fitted; one cell, a small glass panel | STM32U535 (LQFP48) |
 | **[Huginn](njord/huginn/)** | the gateway to the internet where no station stands — LoRa in, Wi-Fi out, the time from NTP | ESP32-S3, bought |
 
-## What is bought
+### What is bought
 
-**The rule: a finished unit costs a few dollars more than the bare sensor inside it, and the
-sensing element is the same part at every price — so nothing that can be bought is built.** The
-station's own boards are the ones the market does not sell in a form that lasts: the head, the
-clock, the card, the Galvani family, the units above. Everything else is a purchase, and it is
-specified by what it must meet; where a document names a type, it is a recommendation a builder can start from, never a requirement.
+**The rule: a finished unit costs a few dollars more than the bare sensor inside it, and the sensing
+element is the same part at every price — so nothing that can be bought is built.** The station's
+own boards are the ones the market does not sell in a form that lasts: the head, the clock, the
+card, the Galvani family, the units above. Everything else is a purchase, and it is specified by
+what it must meet; where a document names a type, it is a recommendation a builder can start from,
+never a requirement. What is bought, and what each must meet: [`PARTS.md`](PARTS.md).
 
-**Bought sensors — on Palatine's ModBus arms** (`palatine/SENSORS.md`). All of them **RS-485
-Modbus RTU, 9 600 or 19 200 8N1, powered from the arm's 12 V (10–30 V input), rated to −40 °C**,
-in one housing with a cable:
+## How it works
 
-| quantity | qty | what the unit must meet |
-|---|---|---|
-| air temperature + humidity | 2 — at 2 m in a shield, at 5 cm above the grass without one | ≤ ±0,3 °C, ≤ ±2 % RH, stainless IP6x probe, in a radiation shield |
-| soil temperature | the Ceres depths | **Ceres reports it**, always — the second value of every Ceres; a thermometer at any other depth or height is the site's own bought RS-485 unit on an arm, not the base |
-| pressure | 1 | absolute 300–1100 hPa, ≤ ±1 hPa; on an arm like everything else |
-| wind | 1 | speed + direction; mechanical or ultrasonic by climate |
-| solar radiation | 1 | pyranometer 0–2000 W/m² |
-| UV | 1 | UV index, 290–390 nm; UVA + UVB in W/m² where the unit gives them; no UVC |
-| snow depth | 1 | 80 GHz FMCW radar level sensor, ≤ 3° beam, ±1 mm, blanking under ~10 cm, IP67, solids-rated, −40 °C standard |
-| soil moisture | 2, two depths | **Ceres is the house build** — the moisture and the soil temperature from one unit; a bought capacitive RS-485 probe only where nobody builds it |
-| air quality (optional) | as wanted | none in the base — a site fits by setting (forest CO at fire level, city PM/NO₂/O₃, industry its own gas), every one a finished RTU unit and a consumable (`palatine/chinook/`) |
+**Time comes from one place.** Kronos disciplines the network clock to GNSS and every node counts
+*that*, never its own crystal. Remote units hang behind a card on point-to-point spurs, each spur
+its own ranged timing domain; the delivered precision is **±1 µs** across the station.
 
-**Bought parts elsewhere in the station:**
+**Three buses.** NodBus carries the full-size units behind a Bifrost card, 40 B frames in clocked
+TDMA slots; NodBus mini the small clocked units behind an Argus, 16 B frames; ModBus every bought
+sensor and the house MODs, polled on Palatine's four isolated arms. A unit's address is its
+identity, one byte, never translated.
 
-| what | where | what it must meet |
-|---|---|---|
-| GNSS receiver, time-only | Polaris, on Kronos's socket | a bought u-blox NEO-M8N, the one typed kind, with an active antenna on the mast; typed, never detected, and configured by Kronos at every boot |
-| GNSS receiver, TEC + time | Sputnik | `UM980`, multi-band |
-| battery | the enclosure | LiFePO4, 2P4S of 314 Ah, 8,0 kWh — the ceiling; charged between 20 and 80 %, ~5 days of the full load — the station does not save power |
-| BMS and MPPT | behind Hermes | any pair that speaks 485 Modbus RTU, TTL, I²C or CAN; the BMS must switch itself back on when the pack recharges |
-| solar panel | the mast | sized by the site (`gaia/`) |
-| data cable | every fed run | outdoor UTP Cat 6, all four pairs: data TX · clock · ground · data RX — full duplex |
-| power cable | every fed run | 2-core, 2× 1,5 or 2,5 mm², 300/500 V class, on its own on land — a hybrid cable the option, the data cable's own jacket under water |
-| optical modules | `G-O-10-10` · `G-O-2-100` | the 10 Mb/s DC-coupled class to 10 km; `OPT2-55A03STR` (1550 nm, 1 m to 100 km) on the 2 Mb/s board |
-| transformers | the Galvani feed cells | six catalogue windings — `750310988` · `750311607` · `750310349` · `11328-T078` · `11338-T195` · `750311592` |
-| enclosure, mast, earthing | Daedalus | `daedalus/CONSTRUCTION.md` |
-| the internet gateway | Huginn | an ESP32-S3 with an SX1262 at 868 MHz and Wi-Fi, on 5 V USB (`njord/huginn/`) |
-| Njord's cells, packs and panels | Ratatoskr, Arke | open — what they must meet is in `njord/` |
+**Power.** The battery rail is the station's 12 V; a fed run leaves the enclosure at 48 V, or 300 V
+where 48 does not carry the load that far, and the board at the far end converts it back to 12 V.
+Copper to 500 m, glass beyond.
 
-## Power, in one paragraph
-
-The battery rail is the station's 12 V, a star from the enclosure's fuse field, one fuse a board;
-every board makes its own low rails from it. A fed run leaves the enclosure at **48 V**, or **300 V** where 48 does not carry
-the load that far, made by a Galvani source cell and converted back to 12 V by the unit board at the
-far end. A run's trip point is measured at commissioning and programmed into an `INA237` at the
-source end, under the cell's ceiling — ~26 W at 48 V, ~47 W at 300 V. Copper to 500 m, glass beyond.
-**The concept is built on what is normally on sale**: stock outdoor Cat 6, not a specialist cable
-(`galvani/README.md`).
+The buses, the addresses and the power in full: [`PRINCIPLE.md`](PRINCIPLE.md); the node core:
+[`core/`](core/README.md).
 
 ## Why it matters
 
@@ -238,8 +176,9 @@ source end, under the cell's ceiling — ~26 W at 48 V, ~47 W at 300 V. Copper t
 The tempting "simple" station streams its raw signal out and lets a server think. It is a false
 economy on the one budget that binds an unattended solar node: **power.** DSP at the edge costs a
 few milliamps on a processor that is running anyway; streaming raw keeps the **radio** busy, and the
-radio is the glutton. **So the complex node is the low-power node** — and power is not a battery-life
-number, it is the price of the station, because consumption scales solar and storage linearly.
+radio is the glutton. **So the complex node is the low-power node** — and power is not a
+battery-life number, it is the price of the station, because consumption scales solar and storage
+linearly.
 
 The same doctrine on the data: **store the change, not the raw** · **detection, not metrology** —
 knowing *that* something happened is one threshold, absolute flux is where cost multiplies. **The
@@ -278,7 +217,41 @@ coordination**. NIC is architected to grow bottom-up: every station is autonomou
 assembles piece by piece, and you do not need permission from a continent to start with a hundred
 stations in one.
 
-## Code
+## Where to find what
+
+The pages are in English.
+
+| page | what |
+|---|---|
+| **Start here** | |
+| [`STATUS.md`](STATUS.md) | what is closed, what is open, what only a built board can tell |
+| [`REQUIREMENTS.md`](REQUIREMENTS.md) | what a station must do, in ranges |
+| [`PRINCIPLE.md`](PRINCIPLE.md) | how a station works: the time, the buses, the addresses, the power |
+| [`PARTS.md`](PARTS.md) | what the station builds, what it buys, and what each must meet; the processors |
+| [`NAMES.md`](NAMES.md) | the names, the types and the addresses; who is a NOD and who a MOD |
+| **The station** | |
+| [`core/`](core/README.md) | the node core: the bus, the frame, the clock |
+| [`core/COMMS.md`](core/COMMS.md) | what talks to what, over what: every link in one table |
+| [`core/INTEROP.md`](core/INTEROP.md) | who takes the data, and in what format |
+| [`core/archive/`](core/archive/MLF.md) | the archive: MLF, the container, and NRC, the codec |
+| [`core/archive/EXPORTERS.md`](core/archive/EXPORTERS.md) | the exporters: every format the world takes, written from the archive |
+| **The build** | |
+| [`daedalus/`](daedalus/README.md) | the station as a structure: mast, seat, vault, earthing, enclosure, cable routing |
+| [`gaia/`](gaia/README.md) | where stations go on the planet |
+| [`schematics/`](schematics/README.md) | the drawings to come, one folder a board |
+| **Behind it** | |
+| [`WHY.md`](WHY.md) | what was considered and set aside, part by part |
+| [`CONTRIBUTING.md`](CONTRIBUTING.md) | how a change comes in, and what helps most |
+
+Every part's folder holds its `README.md` and, as it needs, `HARDWARE.md`, `FIRMWARE.md`,
+`CONSTRUCTION.md` and `WHY.md`. **There is no schematic yet — the description is the schematic.** A
+concept this size moves in the documents, not in EDA: every board's `HARDWARE.md` carries its parts,
+values, pins and the arithmetic behind them. Schematics belong to the step from concept to build,
+and [`schematics/`](schematics/) is waiting for them. Whoever draws the first board starts from a
+finished description, not a blank page — and if that is you, the folder is yours. There is no
+station-wide numbering; a board is found under its project by its name.
+
+### Code
 
 **The firmware's portable layer is written; the boards' own layer is not.** A unit's firmware is
 described in its `FIRMWARE.md` — boot, states, the bus, time, registers, faults. What sits above the
@@ -296,10 +269,10 @@ board first, that layer second.
 | the exporters | [`core/archive/export/`](core/archive/export/) — Heimdall's glue to NIC-SDK's miniSEED + StationXML and IAGA-2002; CSV and SQL; read from the archive after the fact |
 | the calculations behind the documents | [`gaia/tools/`](gaia/tools/) the siting maps · [`gauss/models/`](gauss/models/) the shallow-water siting model · [`marconi/models/`](marconi/models/) the loop's pointing · [`tesla/design/`](tesla/design/) the rod worksheet, its field solve and the chain's clip and floor · [`njord/calc/`](njord/calc/) Njord's power and reach |
 
-## The tree
+### The tree
 
-Every project is a folder, and a part that belongs to another sits in a subfolder of it. The right-hand
-column is the bus and the type.
+Every project is a folder, and a part that belongs to another sits in a subfolder of it. The
+right-hand column is the bus and the type.
 
 ```
 NIC-Heimdall/
@@ -347,24 +320,17 @@ NIC-Heimdall/
 └── core/               the node core — bus, frame, clock, archive
 ```
 
-## Where the rest lives
-
-| | |
-|---|---|
-| the node core, the bus, the frame, the clock | **[`core/`](core/README.md)** |
-| what talks to what, over what | **[`core/COMMS.md`](core/COMMS.md)** |
-| names, MCU assignment, who is a NOD and who a MOD | **[`NAMING.md`](NAMING.md)** |
-| who takes our data and in what format | **[`core/INTEROP.md`](core/INTEROP.md)** |
-| the archive — MLF, the container, and NRC, the codec | **[`core/archive/`](core/archive/MLF.md)** |
-| the exporters — every format the world takes, written from the archive | **[`core/archive/EXPORTERS.md`](core/archive/EXPORTERS.md)** |
-
 ## Open
 
-Hardware under **CERN-OHL-P v2**, software under **MIT**. Build it, change it, ship it — how to
-help is [`CONTRIBUTING.md`](CONTRIBUTING.md), and how to cite it [`CITATION.cff`](CITATION.cff).
+What is closed, what is open and what only a built board can tell is in [`STATUS.md`](STATUS.md). A
+concept this size will contain mistakes, and consistency between pages is not correctness: found
+one, check it against the record and fix the record ([`CONTRIBUTING.md`](CONTRIBUTING.md)).
+
+The software under the MIT licence, see [LICENSE](LICENSE); the hardware design, the pages and the
+pictures, under the CERN-OHL-P v2, see [LICENSE-HW](LICENSE-HW).
 
 ## Acknowledgements
 
 To the AI assistant Claude (Anthropic), for its great help with this project.
 
-★ Viva La Resistánce ★
+Vive la résistance ! ✊

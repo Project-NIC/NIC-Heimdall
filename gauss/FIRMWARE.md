@@ -1,13 +1,14 @@
-★ N.I.C. ★
+<div align="center">
 
-# Gauss — the firmware, described
+# Gauss: the firmware, described
 
-> **Design-stage concept.** The figures are verified against the parts' sheets and the parts
-> before the build is written. What the sonde is and the payload: `README.md`; the calibration
-> without rotating the site: `CONSTRUCTION.md`; the board, the pins and the timers: `HARDWARE.md`;
-> the mini contract every mini-NOD runs: `../quark/tubes/FIRMWARE.md` Part A, §A4; the frames and
-> the opcodes: `../core/PROTOCOL.md`; the clock and the mini rung: `../core/blocks/nodbus.md`.
-> Where this document and one of those differ, that one wins.
+**The firmware: boot, states, the bus, time, registers and faults.**
+
+↑ [Gauss](README.md) · [NIC-Heimdall](../README.md)
+
+</div>
+
+---
 
 ## 1. What the firmware is
 

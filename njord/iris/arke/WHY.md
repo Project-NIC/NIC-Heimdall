@@ -1,6 +1,14 @@
-★ N.I.C. ★
+<div align="center">
 
-# Arke — why
+# Arke: why
+
+**The graveyard: what was tried, rejected or superseded, and why.**
+
+↑ [Arke](README.md) · [NIC-Heimdall](../../../README.md)
+
+</div>
+
+---
 
 Arke's own entries; the board's graveyard is Iris's (`../WHY.md`).
 

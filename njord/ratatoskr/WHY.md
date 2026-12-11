@@ -1,6 +1,14 @@
-★ N.I.C. ★
+<div align="center">
 
-# Ratatoskr — why
+# Ratatoskr: why
+
+**The graveyard: what was tried, rejected or superseded, and why.**
+
+↑ [Ratatoskr](README.md) · [NIC-Heimdall](../../README.md)
+
+</div>
+
+---
 
 ## The H523, turned off by the nPM1300's Hibernate timer
 

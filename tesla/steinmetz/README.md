@@ -1,15 +1,16 @@
-<p align="center">
-  <img src="NIC-Steinmetz.svg" width="200"/>
-</p>
+<div align="center">
 
-★ N.I.C. ★
+<img src="NIC-Steinmetz.svg" width="200"/>
 
-# Steinmetz — line faults on power lines, from a vehicle or a site
+# Steinmetz
 
-**English** · [Čeština](README.cs.md) · [Русский](README.ru.md)
+**Line faults on power lines, from a vehicle or a site.**
 
-> **Design-stage concept — nothing built.** The figures are verified against the parts' sheets
-> and the parts before a board is made.
+↑ [Tesla](../README.md) · [NIC-Heimdall](../../README.md)
+
+</div>
+
+---
 
 **Steinmetz is Tesla's board under its own image: NodBus type 13, a NOD.** The image does one
 thing: it finds and classifies the mains-locked impulsive sources of a power line — arcing,

@@ -1,9 +1,14 @@
-★ N.I.C. ★
+<div align="center">
 
-# Sakura — the board, as Sakura uses it
+# Sakura: the board, as Sakura uses it
 
-> **Design-stage concept — nothing built.** The figures are verified against the parts' sheets
-> and the parts before a board is made.
+**The board: its parts, values and pins, and the arithmetic behind them.**
+
+↑ [Sakura](README.md) · [NIC-Heimdall](../../README.md)
+
+</div>
+
+---
 
 **Sakura has no board of its own. The board is Ceres's, whole, and `../HARDWARE.md` is the
 document to draw from** — the comb, the drive, the follower, the detectors, `C_ref`, the rails and
