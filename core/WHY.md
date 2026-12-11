@@ -103,12 +103,12 @@ unit rejoins.
 ## PPS-SEED, the ATTN interrupt, two I²C buses, and the role by firmware and socket — superseded by the time socket
 
 Kronos reached the cards over "three wires on the upstream connector" the 24-pin body had no pins
-for, took a seed pulse from the head (PPS-SEED), ran two I²C buses (labels; an ESP-mastered
-register link with an ATTN interrupt), and a card's role came from firmware and socket. Replaced
-by one time-socket pinout for cards and head, with `ATTN` tied to 3V3 on Kronos against a card pull-down: **the presence level makes the role, so one firmware
-serves both** and no Argus jumper is needed. The seed went: a head with only Wi-Fi NTP or a LoRa
-beacon has no edge worth disciplining a 0,3 ppm oscillator against, so it writes the coarse second
-and Kronos tags the time seeded.
+for, took a seed pulse from the head (PPS-SEED), ran two I²C buses (labels; an ESP-mastered register
+link with an ATTN interrupt), and a card's role came from firmware and socket. Replaced by one
+time-socket pinout for cards and head, with `ATTN` tied to 3V3 on Kronos against a card pull-down:
+**the presence level makes the role, so one firmware serves both** and no Argus jumper is needed.
+The seed went: a head with only Wi-Fi NTP or a LoRa beacon has no edge worth disciplining a 0,3 ppm
+oscillator against, so it writes the coarse second and Kronos tags the time seeded.
 
 ## A unit asking for a repeat of what it received badly — declined
 
@@ -239,13 +239,14 @@ segment table). Opcode 13 is not reused.
 
 ## CONTROL at 8 B, and the sonde addressed by its byte alone — superseded by the 12 B CONTROL with `SUB`
 
-CONTROL was `unix.0 · frame · TYPE|NUM · op · arg0 · arg1 · CRC16`, a sonde behind an Argus
-reached by address hop by hop. **The mini and NodBus type spaces share the byte**, mini types
-landing on host numbers — Gauss 0x1n on the Mayak's, Quark 0x2n on the Bifrosts', Pascal 0x3n on
-the Arguses' — so a `GET` to Pascal 1 reads as Argus 1 on a trunk, and a Bifrost knows only its
-children. `SUB` names the last hop, and only an Argus acts on it. Merging the spaces was refused: three NodBus codes and three mini types are left. 12 B, not 16,
-because **16 B is the mini DATA frame and length alone tells frames apart**; `arg2` gave `SET` and
-a byte-wide `GET` 16 bits (Pascal's `ALARM`, default 1000).
+CONTROL was `unix.0 · frame · TYPE|NUM · op · arg0 · arg1 · CRC16`, a sonde behind an Argus reached
+by address hop by hop. **The mini and NodBus type spaces share the byte**, mini types landing on
+host numbers — Gauss 0x1n on the Mayak's, Quark 0x2n on the Bifrosts', Pascal 0x3n on the Arguses' —
+so a `GET` to Pascal 1 reads as Argus 1 on a trunk, and a Bifrost knows only its children. `SUB`
+names the last hop, and only an Argus acts on it. Merging the spaces was refused: three NodBus codes
+and three mini types are left. 12 B, not 16, because **16 B is the mini DATA frame and length alone
+tells frames apart**; `arg2` gave `SET` and a byte-wide `GET` 16 bits (Pascal's `ALARM`, default
+1000).
 
 Dropped: a `TUNNEL` frame to the Argus — 40 B for a 12 B question; a second address byte in DATA —
 position carries identity and the 40 B frame had no byte spare; the whole path in the frame — the
@@ -289,9 +290,9 @@ SENSOR, a code cannot.
 
 ## The 15-minute LoRa summary, and the "SOH stream" — superseded by an hourly heartbeat and a state
 
-The head sent its 16 B values frame every 15 minutes, and the minute SOH was called a "stream"
-while §5 said there was none. **Four OKs an hour bought nothing a server could act on**; an hourly
-frame tells alive from dead. The SOH is a RAM state. 16 B stayed — one LoRa packet under its preamble.
+The head sent its 16 B values frame every 15 minutes, and the minute SOH was called a "stream" while
+§5 said there was none. **Four OKs an hour bought nothing a server could act on**; an hourly frame
+tells alive from dead. The SOH is a RAM state. 16 B stayed — one LoRa packet under its preamble.
 
 ## The DS18B20 — withdrawn; an NTC on the ADC takes every lead and every coil
 
@@ -338,15 +339,14 @@ wire or pin.
 
 ## The filter parts — the 33 µH standard, the 600 Ω bead and the RC — superseded
 
-`blocks/protection-power.md` set a shielded 33 µH 5×5 mm inductor behind 10× 100 nF + 10 µF,
-written for 100 kHz-class module converters; no board carried it. Boards then used the 0603 bead
-`GZ1608D601TF` against clock edges, 2,2 µH against bucks, and 33 Ω + 10 µF + 100 nF on
-magnetometer rails. **The bead is 600 Ω at 100 MHz but a few ohms at the 1–2,7 MHz every rail
-carries first**, and the 1×9 module sheets ask ~1 µH, so every position became 2,2 µH into 10 µF +
-100 nF. That lasted a day on fast converter interfaces, whose 17–44 MHz fundamentals and harmonics
-sit **above the inductor's 69 MHz self-resonance, where it is a capacitor**: they add a bead after the
-10 µF, the 0805 `GZ2012D301TF` (300 Ω, 0,20 Ω, 500 mA; the 0603 has
-0,45 Ω, 200 mA).
+`blocks/protection-power.md` set a shielded 33 µH 5×5 mm inductor behind 10× 100 nF + 10 µF, written
+for 100 kHz-class module converters; no board carried it. Boards then used the 0603 bead
+`GZ1608D601TF` against clock edges, 2,2 µH against bucks, and 33 Ω + 10 µF + 100 nF on magnetometer
+rails. **The bead is 600 Ω at 100 MHz but a few ohms at the 1–2,7 MHz every rail carries first**,
+and the 1×9 module sheets ask ~1 µH, so every position became 2,2 µH into 10 µF + 100 nF. That
+lasted a day on fast converter interfaces, whose 17–44 MHz fundamentals and harmonics sit **above
+the inductor's 69 MHz self-resonance, where it is a capacitor**: they add a bead after the 10 µF,
+the 0805 `GZ2012D301TF` (300 Ω, 0,20 Ω, 500 mA; the 0603 has 0,45 Ω, 200 mA).
 
 ## Three equally good crystal values — superseded
 
@@ -383,9 +383,9 @@ record reaches the head exactly one second after it was measured.
 
 The in-box clock went from 2²² to the TCXO's 2²⁴, a Bifrost's PLL ×8 to 2²⁷ and its timer cutting
 2²² back out. **The ×8 bought a quieter PLL, which the ±1 µs contract cannot see** — every unit
-multiplies from 2²² anyway. Back at 2²², both roles lock one PLL (`M` 1 · `N` 64) instead of two trees,
-a Bifrost passing the edge to its spurs undivided on `MCO1`, and the ribbon runs at a quarter of
-the frequency.
+multiplies from 2²² anyway. Back at 2²², both roles lock one PLL (`M` 1 · `N` 64) instead of two
+trees, a Bifrost passing the edge to its spurs undivided on `MCO1`, and the ribbon runs at a quarter
+of the frequency.
 
 ## The pre-Galvani surge design — `blocks/protection-485.md` and `blocks/protection-power.md`
 
@@ -472,16 +472,17 @@ survival.
 
 ## The end-to-end CRC, source routing and the per-rate streams — removed from `PROTOCOL.md`
 
-Never recomputing the CRC, so the node's survives end to end, defends only against an SRAM upset
-in the card's ~6 kB buffer: **at ~1000 FIT/Mbit, one bit roughly every two thousand years per station**. `PATH|SLOT` source routing, as IP's LSRR,
-is deprecated and disabled everywhere; it belongs where topology is dynamic and hops hold no state.
-The type names `seismo`, `basic`, `iono`, `mag`: the type is the board's name. "Master-side storage
-is per-rate streams": the head decodes no DATA payload and archives by TYPE
-(`../mayak/FIRMWARE.md` §6); big-endian ModBus registers are turned where the block is decoded.
+Never recomputing the CRC, so the node's survives end to end, defends only against an SRAM upset in
+the card's ~6 kB buffer: **at ~1000 FIT/Mbit, one bit roughly every two thousand years per
+station**. `PATH|SLOT` source routing, as IP's LSRR, is deprecated and disabled everywhere; it
+belongs where topology is dynamic and hops hold no state. The type names `seismo`, `basic`, `iono`,
+`mag`: the type is the board's name. "Master-side storage is per-rate streams": the head decodes no
+DATA payload and archives by TYPE (`../mayak/FIRMWARE.md` §6); big-endian ModBus registers are
+turned where the block is decoded.
 
 ## NIC-MLA and NIC-DMD as the station's archive — superseded by MLF and NRC
 
-NIC-Arduino's NIC-MLA records and NIC-DMD compression (D30) were built for an append-only
+The NIC-MLA records and NIC-DMD compression (D30) were built for an append-only
 ATmega328 — a record every fifteen minutes, a 16–64 B LoRa packet. The station outgrew them four
 ways:
 
@@ -490,8 +491,8 @@ ways:
 - **MLA's index per record**, where the station queries by second and address.
 - **DMD's delta chain**: a keyframe every seventh packet, so a record cost up to six reads and a
   damaged one took six with it; NRC codes each second alone.
-- **DMD's row deltas** break multi-byte carries and ignore the series down the second: Quake
-  16,8 B a sample quiet, 22,9 B in an event, against ~7,6 / ~14,9 for Steim on columns, as NRC codes.
+- **DMD's row deltas** break multi-byte carries and ignore the series down the second: Quake 16,8 B
+  a sample quiet, 22,9 B in an event, against ~7,6 / ~14,9 for Steim on columns, as NRC codes.
 
 Kept: the pre-allocated 1 MB file with descriptions from the back, the FAT touched only at open, a
 CRC per block; not the in-file header mirror — the second card is the mirror.
@@ -514,7 +515,7 @@ by per-unit files with segments.
 
 ## KSF as an optional encryption layer — removed
 
-No MAC by default, KSF (NIC-Arduino's cipher) for private deployments. Nothing is encrypted: **the
+No MAC by default, KSF, a small Feistel cipher, for private deployments. Nothing is encrypted: **the
 archive is open data**, and control, the one thing worth protecting, gets a signature on the
 command channel, not a cipher on the data.
 
@@ -552,11 +553,11 @@ out-only, a resend request their one downlink.
 
 The same Sunlord 0805 line, 500 mA, JLCPCB Basic (`C1017`) where the 300 Ω was Extended. Its
 0,30 Ω instead of 0,20 Ω drops at most 39 mV, at Marconi's 131 mA, inside every converter's supply
-window, and it doubles the impedance past the inductor's 69 MHz (10 Nov 2026).
+window, and it doubles the impedance past the inductor's 69 MHz.
 
 ## The filter inductor `SWPA252012S2R2MT` — superseded by Sunlord's `WPN252012H2R2MT`
 
-One 2,2 µH for the whole station (the owner, 11 Nov 2026). The `TPS629206` wants `I_SAT` over
+One 2,2 µH for the whole station. The `TPS629206` wants `I_SAT` over
 its 1,7 A limit and the ~2,2 A it overshoots to, which the `SWPA`'s 1,85 A is not, so every board
 with that buck carried two inductor kinds, each an Extended fee; no power inductor is Basic at
 JLCPCB. The `WPN` part has the same size and price, $0,04 (`C98350`), and `I_SAT` 2,6 A. In the
@@ -570,15 +571,14 @@ The handset wrote a newline-terminated JSON line and the documents said every wr
 with no place in the line for a counter or a tag; the server's commands had no message at all.
 One signed message for both, `COMMAND`, gives the head one check. `SET K1` was MAC'd with K0
 and carried the new key as it was, so anyone listening to a re-key had the working key; the key
-now travels XOR'd with an HMAC of K0 over the station and the counter (`PROTOCOL.md` §6, the
-owner, 12 Nov 2026).
+now travels XOR'd with an HMAC of K0 over the station and the counter (`PROTOCOL.md` §6).
 
 ## The archive sent oldest second first across every address — weighed, not taken
 
 Sending by time across the station would put a full 64 MB Quake file between a Palatine and
 the server for a whole window. A packet per address in turn keeps every address moving, and the
 event log goes first because it is small and says what happened to the station. A file's own
-order is kept either way (`PROTOCOL.md` §6, the owner, 13 Nov 2026).
+order is kept either way (`PROTOCOL.md` §6).
 
 ## A tunnel package told by its RTU framing — corrected: a length byte
 
@@ -586,14 +586,14 @@ The package rode the 32 B payload with zeros behind it and nothing said where it
 frame ends in silence on the wire, not in a mark, and its CRC may end in a zero, so the bridge,
 which parses nothing, could not know how many bytes to put on the arm, nor the Mayak how many came
 back. The payload's first byte is now the package's length, both ways; the cap is 31 B, which
-holds a write of 11 registers and a read of 13 (`PROTOCOL.md` §1, §9, the owner, 14 Nov 2026).
+holds a write of 11 registers and a read of 13 (`PROTOCOL.md` §1, §9).
 
 ## The values frame at 16 B — superseded: 32 B
 
 Sixteen bytes were the frame of a station a fifth or a tenth of today's, and they held an alive
 mask of a few bits. With 16 cards and 128 units behind them the mask alone is 16 B; at 32 B it is a
 bit a unit, the pack in millivolts and the event count past 255, and the frame is still one LoRa
-packet, 1,8 s at SF12 against 1,3 s (`../mayak/FIRMWARE.md` §9, the owner, 14 Nov 2026).
+packet, 1,8 s at SF12 against 1,3 s (`../mayak/FIRMWARE.md` §9).
 
 ## The live board — removed
 
@@ -602,24 +602,22 @@ head showed and archived another station's readings while acting on none of them
 no use for another's readings — they are on the server and on that station's own cards — and
 archiving them needed a series of its own, since `0x52` is a Quake on every station. What the
 server sends a head is commands and windows. `BOARD`, type 7, is retired and never used again;
-`HELLO`'s byte that subscribed is reserved, 0, so the message keeps its layout (`PROTOCOL.md` §6,
-the owner, 14 Nov 2026).
+`HELLO`'s byte that subscribed is reserved, 0, so the message keeps its layout (`PROTOCOL.md` §6).
 
 ## No wireless units — reopened for slow ones: Njord
 
 The station measured only where a cable reached: a wireless unit was closed for its cost and, above
 all, for the time — a radio carries no ±1 µs. **Slow quantities do not need it** — a value every ten
-minutes must not run twenty minutes off, and milliseconds are nothing — and the link carries the time
-well enough by itself: Iris's window gives a record's age when Palatine reads it, Huginn stamps from
-NTP, Arke keeps a GNSS. So **Njord** (`../njord/`), Heimdall's air part beside Midgard, its ground part:
-LoRa at 868 MHz for slow units alone; nothing that wants the timebase rides it (the owner, 19–20 Nov
-2026).
+minutes must not run twenty minutes off, and milliseconds are nothing — and the link carries the
+time well enough by itself: Iris's window gives a record's age when Palatine reads it, Huginn stamps
+from NTP, Arke keeps a GNSS. So **Njord** (`../njord/`), Heimdall's air part beside Midgard, its
+ground part: LoRa at 868 MHz for slow units alone; nothing that wants the timebase rides it.
 
 ## The modem out-only — not Njord's acknowledgement
 
-The head's modem stays out-only (*The modem out-only on every module*, above). Njord's acknowledgement
-may carry a value or two from the head, signed with the unit's key, a link value on trial — never the
-register set, never the firmware over a public band (`../njord/LINK.md` §6; the owner, 19 Nov 2026).
+The head's modem stays out-only (*The modem out-only on every module*, above). Njord's
+acknowledgement may carry a value or two from the head, signed with the unit's key, a link value on
+trial — never the register set, never the firmware over a public band (`../njord/LINK.md` §6).
 
 ## The atmospheric field mill — shelved
 

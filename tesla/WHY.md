@@ -90,8 +90,8 @@ interrupts on PD2; `STATUS` is read on its edge only.
 
 **"In a tight SIMD MAC loop the gap narrows to the clock ratio" — wrong twice.** The clocks are 2²⁸
 and 2²⁷, a ratio of two, and the dual-issue M7 out of TCM sustains twice the M33's MACs a cycle:
-**~4× on that loop, 2,9× on Dhrystone** (`HARDWARE.md`, *Why the H7A3*). The memory and the sixth SPI remain
-the reasons.
+**~4× on that loop, 2,9× on Dhrystone** (`HARDWARE.md`, *Why the H7A3*). The memory and the sixth
+SPI remain the reasons.
 
 **STM32H725 — rejected; the compute does not decide it.** 1177 DMIPS against 599, but **the clock
 was never the shortage**: everything on is
@@ -134,8 +134,8 @@ times edges: **flat delay outranks stopband**.
 a digital notch. **The datasheet's 2 × 22 Ω + 2,2 nF** answers a kickback the precharge buffers
 already remove; unpopulated.
 
-**Droop at the band top traded for fold rejection — closed.** 6 dB of droop at 512 kHz buys 3,2 dB at
-the first fold for 2,9 dB of high-strip noise, the converter's noise rising with the signal after
+**Droop at the band top traded for fold rejection — closed.** 6 dB of droop at 512 kHz buys 3,2 dB
+at the first fold for 2,9 dB of high-strip noise, the converter's noise rising with the signal after
 the FIR; 10 dB buys 7,4 for 6,7. **The rise-time strip pays, for MW carriers the notches remove
 anyway.** The chain stays flat (`HARDWARE.md` §2).
 
@@ -198,14 +198,13 @@ nothing is configured per deployment.
 
 ## The SID channel and the Pip task — moved off Tesla's image
 
-The SID channel (a 2¹⁷-stage band scan) was a default-off task in
-Tesla's image; Pip was a second task (`TIME OUT` ranged by TIM15), then a unit in
-`tesla/FIRMWARE.md`. Now Tesla and Pip are one board under two images, the SID channel is Pip's
-(NodBus type 12), and Tesla keeps the floor record as `type = 2`. **A carrier tracker and a lightning
-detector want the core at the same moment, the storm, and the tracker lost every time**; a
-default-off task goes untested; and Pip needs the carriers' phase, which the level task never
-computed. `TASKS` shrank to two bits, `CARRIERS` became `NOTCHES`, and USART2, TIM15 and two DMA
-streams left the budget.
+The SID channel (a 2¹⁷-stage band scan) was a default-off task in Tesla's image; Pip was a second
+task (`TIME OUT` ranged by TIM15), then a unit in `tesla/FIRMWARE.md`. Now Tesla and Pip are one
+board under two images, the SID channel is Pip's (NodBus type 12), and Tesla keeps the floor record
+as `type = 2`. **A carrier tracker and a lightning detector want the core at the same moment, the
+storm, and the tracker lost every time**; a default-off task goes untested; and Pip needs the
+carriers' phase, which the level task never computed. `TASKS` shrank to two bits, `CARRIERS` became
+`NOTCHES`, and USART2, TIM15 and two DMA streams left the budget.
 
 ## 16,7 Hz and 25 Hz AC traction as tracked sources — dropped
 
@@ -279,4 +278,4 @@ the π filter takes the buck's 2,5 MHz where the cheap LDO is weak. JLCPCB on 10
 `Rs1`, `Rf1`, the 10 Ω in `Cf1`'s legs and `Rs2` were 1 % thin film. No dc flows through any of
 them, so thick film's excess noise has nothing to ride on, and at these levels its voltage
 coefficient is nothing: 15 Ω Preferred, 2,2 kΩ Basic for 2,21 kΩ (inside the part's own 1 %), 10 Ω
-Basic, 27 Ω Preferred for the converter's 24,9 Ω, its pole at 1,34 MHz instead of 1,45 (10 Nov 2026).
+Basic, 27 Ω Preferred for the converter's 24,9 Ω, its pole at 1,34 MHz instead of 1,45.

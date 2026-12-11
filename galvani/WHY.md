@@ -31,7 +31,8 @@ orders wrong. Width, silkscreen and the `ID` read tell the bodies apart.
 
 **The class letters, the `L`/`H` split, the thirteen-board family and the 416-up renumbering** — a
 taxonomy that no longer exists; the family splits by job, power board or communication board. The
-pod's optical front is still not a 1×9; the island is still the cap, and the voltage the way past it.
+pod's optical front is still not a 1×9; the island is still the cap, and the voltage the way past
+it.
 
 **Two connector widths as an interlock** (`Galvani 1`, `Galvani 2`) — the feed never rode them, so
 a cross-plug could damage nothing.
@@ -44,8 +45,8 @@ slower module; the two station cells share `LT3748` and the FET. Added: the ModB
 419, 421 and 422 retired, never reused.
 
 **The 6 V rail, `EN_6V`, `PG_6V` and the `NX3008NBKT` gate** — only for three boards' true 5 V
-behind an LDO, 5,5 V being in dropout; gone with the 12 V island, those boards bucking to 5,5 V ahead
-of their `TPS7A4701`.
+behind an LDO, 5,5 V being in dropout; gone with the 12 V island, those boards bucking to 5,5 V
+ahead of their `TPS7A4701`.
 
 **The 12 V board's 250 mA** — a 15 W class held to the ≤ 3 W spur budget for a load never stated;
 the island's rating is the ceiling.
@@ -155,11 +156,12 @@ and transceiver sleep is `ENABLE`. Tied on the board.
 **Two `ENABLE`s per port → one GPIO into both bodies.** No state ever wanted the communication
 board without the feed or the feed without the board.
 
-**The hierarchical `ENABLE` and the wake wire — deleted.** A wire Mayak → card → Argus, so one switch
-folded the station. The owner never asked for it, and a remote hub is killed by a NodBus command,
-the only thing reaching it over glass. **The one-board rule finished it**: Bifrost and Argus are one
-board under one firmware, in the box or at a run's end, so a wired enable or wake would mean two
-things by position. Off stays software, at the cost of a sleep floor — Stop, never Standby.
+**The hierarchical `ENABLE` and the wake wire — deleted.** A wire Mayak → card → Argus, so one
+switch folded the station. Nothing asked for it, and a remote hub is killed by a NodBus
+command, the only thing reaching it over glass. **The one-board rule finished it**: Bifrost and
+Argus are one board under one firmware, in the box or at a run's end, so a wired enable or wake
+would mean two things by position. Off stays software, at the cost of a sleep floor — Stop, never
+Standby.
 
 **`ALERT` one per source → wire-OR.** A host's power boards share one I²C: the pin says something,
 the poll says which.
@@ -347,8 +349,8 @@ measuring during sleep, no board needs a quiet-mode strap.
 
 The data body coded 0,10 for a card and 0,20 for an Argus up port, but a host has one `ID_RET`
 resistor and knows its ports by construction: one code. The bodies' independent scales were sound
-and dropped: **a number meaning two things costs a person time**. One scale, windows 0,05 ± 0,025,
-1 % parts within ±0,005. 0,00 became the fault code, the Mayak moving to 1,10 kΩ lest a dead board on
+and dropped: **a number meaning two things costs a person time**. One scale, windows 0,05 ± 0,025, 1
+% parts within ±0,005. 0,00 became the fault code, the Mayak moving to 1,10 kΩ lest a dead board on
 a Bifrost's up port read as the Mayak.
 
 ## `SN6505B` has no fault output
@@ -374,10 +376,10 @@ body kept its eighth. (Taken by `A_SEL` since.)
 ## `TLP172A` as the `ID` short — retired, and the retirement corrected
 
 Toshiba photorelay, `R_ON` 1 Ω against the 10 kΩ pull-up — a true zero. But it is normally open and
-the fault leaves nothing to light its LED, a Form B part fails on ordering, and it is Not Recommended
-for New Design and rated only from −20 °C. **The correction**: wherever the isolated side is alive —
-a real fault output, the `INA238`'s `ALERT` — a photorelay lands `ID` on the true zero a
-phototransistor cannot.
+the fault leaves nothing to light its LED, a Form B part fails on ordering, and it is Not
+Recommended for New Design and rated only from −20 °C. **The correction**: wherever the isolated
+side is alive — a real fault output, the `INA238`'s `ALERT` — a photorelay lands `ID` on the true
+zero a phototransistor cannot.
 
 ## Crossing `ID`/`ID_RET` by pin position instead of in the cable — cannot be done
 
@@ -529,8 +531,8 @@ pair forced passed and is kept so it is not reopened: `2036-07-SM` 250 V against
 `2036-30-SM`'s 650 V; the 300 V boards' under-mask figure fell to 0,40 mm.
 
 **The chokes at a unit end — removed**: no crowbar to work against, and the run's ~600 µH a
-kilometre dwarfs 22 µH. **The per-port polyfuse — removed**: seconds to trip, re-closes into the arc,
-reports nothing; the current limit, `ALERT` and `ENABLE` do its job.
+kilometre dwarfs 22 µH. **The per-port polyfuse — removed**: seconds to trip, re-closes into the
+arc, reports nothing; the current limit, `ALERT` and `ENABLE` do its job.
 
 ## The three states — normal, sleep, kill — the middle one gone
 
@@ -587,11 +589,11 @@ spreads its spectrum. **`G-12-S`'s limit at
 
 ## The two load classes, the word "hub", and "station" for the S end — superseded
 
-A *measuring unit* at ≤ 3 W and a *hub* at ≤ 24 W were a third number between draw and cell, a
-trap for the first 6 W unit; **the cell is the only ceiling**, the `INA238` threshold set at
-commissioning. *Hub* named a load class after a device. *Station* for the S end was wrong at a remote Argus, whose
-`G-300-S` sources its run: `S` is source, `U` unit. Also dropped: *host*, *switch*, watt-named
-classes, master/slave.
+A *measuring unit* at ≤ 3 W and a *hub* at ≤ 24 W were a third number between draw and cell, a trap
+for the first 6 W unit; **the cell is the only ceiling**, the `INA238` threshold set at
+commissioning. *Hub* named a load class after a device. *Station* for the S end was wrong at a
+remote Argus, whose `G-300-S` sources its run: `S` is source, `U` unit. Also dropped: *host*,
+*switch*, watt-named classes, master/slave.
 
 ## "ModBus over glass" — a phrase, not a build
 
@@ -690,7 +692,7 @@ no rating is written on a board.
 
 `R_FBB` 12,1 k with `R_FBT` 28,0 · 36,5 · 29,4 · 54,9 k gave 3,31 · 4,02 · 3,43 · 5,54 V from five
 Extended values, a loading fee each on an assembly order. Basic pairs inside the same 5–10 kΩ window
-hold the rails: 30/13 k 3,31 V, 39/13 k 4,00 V, 20/8,2 k 3,44 V, 56/12 k 5,67 V (10 Nov 2026). The
+hold the rails: 30/13 k 3,31 V, 39/13 k 4,00 V, 20/8,2 k 3,44 V, 56/12 k 5,67 V. The
 one bottom resistor is gone; no rail moved by more than its tolerance except Pluvius's feed, whose
 `LP2985` takes 16 V.
 
@@ -699,7 +701,7 @@ one bottom resistor is gone; no rail moved by more than its tolerance except Plu
 The E96 grid landed every ratio within 0,006 of its code, every value an Extended part. The
 Basic and Preferred values land within 0,009 — the worst 0,35's 5,6 kΩ — and with 1 % parts the
 worst is 0,014 inside the ±0,025 window, so no code moves and every board's `ID` resistor costs
-no loading fee (10 Nov 2026). The 10 kΩ reference, the scale itself, did not change.
+no loading fee. The 10 kΩ reference, the scale itself, did not change.
 
 ## The flyback cells' E96 resistors — superseded by JLCPCB Basic values
 
@@ -709,7 +711,7 @@ the feeds by 2–3 % — `G-48-S` 48,9 V, `G-48-U` 11,7 V, the 24 V cell 23,3 V,
 inside the sheet's ±5 % board-to-board and re-trimmed on the first build; the `R_TC`s a few percent
 of a small correction; `R_IREG` 75 k (4,14 A, 124 % of the declared), `R_LIM` 33 k (~0,74 A,
 further above the switches' 0,5 A), `R_CLK` 7,5 k (~1,32 MHz, further above the 1,0 MHz floor),
-`R_FB2` 91 k and the compensation's 24 k (10 Nov 2026). Two Basic parts in series for one E96
+`R_FB2` 91 k and the compensation's 24 k. Two Basic parts in series for one E96
 value was tried the same day and dropped: a second part is not worth it where the value need not
 hold. The 2512 clamps and the 1206 `VBUS` and leak-watch legs have no Basic part at their values
 and stay.
@@ -718,18 +720,17 @@ and stay.
 
 The sheet's ±5 % board-to-board was to be taken as it fell, or corrected by re-picking `R_FB` after
 a first build. A sealed cermet trimmer in the loop's ground leg — `R_REF` on the `LT3748`, `R_FB1`
-on the `LT8316` — sets every board to its target on the bench and is locked with lacquer (the owner,
-10 Nov 2026). Not in `R_FB`: it hangs on the switch node, and a lifted wiper there would drive the
-output up.
+on the `LT8316` — sets every board to its target on the bench and is locked with lacquer. Not in
+`R_FB`: it hangs on the switch node, and a lifted wiper there would drive the output up.
 
 ## E96 1206 for the high-voltage legs — superseded by Basic 1206 in more parts
 
 The `VBUS` top legs (90,9 kΩ; 3× 422 kΩ), the leak watch's legs (4× 2,21 MΩ; 4× 1,96 MΩ) and
-`G-48-S`'s clamp (2× 2,43 kΩ 2512) were Extended parts. Size is no concern on a Heimdall board (the
-owner, 10 Nov 2026), so they are Basic 1206s, more of them where the voltage or the power asks:
-100 kΩ and 3× 1 MΩ for `VBUS`, recalibrated at commissioning as before; 9× and 8× 1 MΩ for the leak
-watch, 9 MΩ a leg against 8,84 and 72 V a part at sparkover; 5× 1 kΩ for the 0,68 W clamp. The
-other clamps take 1,5–4,1 W and would want 10–30 parts; they stay 2512.
+`G-48-S`'s clamp (2× 2,43 kΩ 2512) were Extended parts. Size is no concern on a Heimdall board, so
+they are Basic 1206s, more of them where the voltage or the power asks: 100 kΩ and 3× 1 MΩ for
+`VBUS`, recalibrated at commissioning as before; 9× and 8× 1 MΩ for the leak watch, 9 MΩ a leg
+against 8,84 and 72 V a part at sparkover; 5× 1 kΩ for the 0,68 W clamp. The other clamps take
+1,5–4,1 W and would want 10–30 parts; they stay 2512.
 
 ## Two `ISO1452` on `G-I-N-025` — superseded by `ISO1450`s, one to a pair
 
@@ -738,20 +739,20 @@ receiver on the TX pair. The half-duplex `ISO1450` does both jobs on one pair: o
 drives with `RE#` low, so its receiver reads the pair back — the echo; on the RX pair it only
 receives. The same family, the same 50 Mb/s timing (SLLSF22I), one load fewer on the shared pair,
 one part type on the board, and at JLCPCB $3,68 against $7,88 a part with 84 against 36 in stock
-(10 Nov 2026) — as NIC-Crazy_Ivan's units did with the `THVD1450` on 7 Nov.
+(10 Nov 2026).
 
 ## `INA238` on every power board — superseded by the `INA237`
 
-The same registers, pins and 85 V, 16 bits on the same ranges; the `INA238`'s ±5 µV and ±0,1 % bought
-a precision no threshold, baseline or reading in the family uses — trip points are measured and set
-with margin, the feed and the leak watch are calibrated at commissioning. $23,36 against $1,83 a part
-at JLCPCB (10 Nov 2026), eight parts in a full family.
-**It is the cheaper substitute, and the `INA238` drops back in unchanged** — the same pins, registers
-and `ZVBUS` (0,8–1,2 MΩ) — wherever a builder wants the precision. What the `INA237` gives up, over
-60 °C from commissioning: the 300 V leak watch's ratio drifts ±0,7 % against ±0,35 %, so it sees a
-leak to ~200 MΩ instead of ~400 MΩ (a 100 MΩ leak moves it 4,2 %); the 48 V comparison of the two
-ends' currents drifts ±3,3 mA at 0,55 A against ±1,7 mA, the 300 V fallback ±1 mA against ±0,5 mA.
-Both are orders past an insulation monitor's usual 100 Ω/V (11 Nov 2026).
+The same registers, pins and 85 V, 16 bits on the same ranges; the `INA238`'s ±5 µV and ±0,1 %
+bought a precision no threshold, baseline or reading in the family uses — trip points are measured
+and set with margin, the feed and the leak watch are calibrated at commissioning. $23,36 against
+$1,83 a part at JLCPCB (10 Nov 2026), eight parts in a full family. **It is the cheaper substitute,
+and the `INA238` drops back in unchanged** — the same pins, registers and `ZVBUS` (0,8–1,2 MΩ) —
+wherever a builder wants the precision. What the `INA237` gives up, over 60 °C from commissioning:
+the 300 V leak watch's ratio drifts ±0,7 % against ±0,35 %, so it sees a leak to ~200 MΩ instead of
+~400 MΩ (a 100 MΩ leak moves it 4,2 %); the 48 V comparison of the two ends' currents drifts ±3,3 mA
+at 0,55 A against ±1,7 mA, the 300 V fallback ±1 mA against ±0,5 mA. Both are orders past an
+insulation monitor's usual 100 Ω/V.
 
 ## Coilcraft `XGL3530-222` on the `TPS629206` — superseded by Murata's `DFE252012F-2R2M`
 
@@ -759,7 +760,7 @@ The sheet lists both (SLVSGE1, Table 9-4); the Coilcraft part is not stocked at 
 come in on consignment. Murata's `DFE252012` family, in its F grade, is: $0,15 (`C576403`), 82 mΩ
 against 20 — some 15 mW at the cell's ceiling — and `I_SAT` 3,6 A, clear of the 1,7 A high-side
 limit and its overshoot. The house filter inductor, `SWPA252012S2R2MT`, was weighed and not taken:
-its ~2 A saturation sits on that limit (11 Nov 2026).
+its ~2 A saturation sits on that limit.
 
 ## Murata's `DFE252012F-2R2M` on the `TPS629206` — superseded by the house `WPN252012H2R2MT`
 

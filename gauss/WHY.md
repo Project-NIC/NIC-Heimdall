@@ -152,5 +152,5 @@ against.
 ## PNI's 121 Ω thin film at the coils — superseded by Basic 120 Ω
 
 The six coil series resistors are a gain term that cancels to first order in the ± difference and
-is calibrated with the gain; a Basic 120 Ω thick film serves (10 Nov 2026). `REXT`, the timing
+is calibrated with the gain; a Basic 120 Ω thick film serves. `REXT`, the timing
 reference whose value and tempco are the gain, keeps its 33 kΩ thin film at 0,1 %.

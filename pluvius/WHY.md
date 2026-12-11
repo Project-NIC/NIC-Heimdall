@@ -191,12 +191,11 @@ already has. The archive gains the hour and the status word — `FROZEN`, the fa
 ## The `TPS7A4701` at 5,0 V — superseded by an `LP2985-5.0` and the house π filter
 
 A 1 A, 4 µVrms regulator fed ~21 mA, under a reading that is a ratio to its own output: the
-converter's reference is the bridge's sensed excitation, so the regulator's value, drift and
-noise divide out (SBAS824, 9.2), and the board's own text already said the front need not be a
-precision purchase. JLCPCB on 10 Nov 2026: `TPS7A4701RGWR` `C90084` $11,56 a piece, $9,00 at the
-top tier; `LP2985IM5X-5.0` `C5380652` $0,18 and $0,09 — the part NIC-Crazy_Ivan's modules took
-for the same reason on 31 Oct 2026. The LDO's weak megahertz is the house π filter's, behind it,
-for the price of one 2,2 µH and one 10 µF + 100 nF more.
+converter's reference is the bridge's sensed excitation, so the regulator's value, drift and noise
+divide out (SBAS824, 9.2), and the board's own text already said the front need not be a precision
+purchase. JLCPCB on 10 Nov 2026: `TPS7A4701RGWR` `C90084` $11,56 a piece, $9,00 at the top tier;
+`LP2985IM5X-5.0` `C5380652` $0,18 and $0,09. The LDO's weak megahertz is the house π filter's,
+behind it, for the price of one 2,2 µH and one 10 µF + 100 nF more.
 
 ## `BSS138` in the excitation bridge — superseded by the Basic `2N7002`
 
@@ -209,22 +208,23 @@ The N side's on-resistance is inside the Kelvin-sensed reference and cancels; th
 The 60 V part stood at $4,92 with 38 in stock at JLCPCB (10 Nov 2026). The `TPS7A4101DGNR`,
 `C111739`, 50 V in, $1,08 with ~7 800 in stock, takes the same ~10 mA in the same MSOP-8 PowerPAD
 and keeps 4,6 V over the ~45 V clamp — the 2 V an LDO's input keeps over the highest voltage it
-sees (the owner, 10 Nov 2026). It is adjustable: two Basic resistors set the 5 V.
+sees. It is adjustable: two Basic resistors set the 5 V.
 
 ## 4,7 µH on the 5,5 V buck — superseded by the 3,3 V's 10 µH
 
 The branch runs in PFM at its ~20 mA with any inductor, the `LP2985` and the π filter behind it,
 so it takes the 3,3 V's 10 µH: a ripple of 0,12–0,18 A at 2,08 MHz, under the part's ~12 µH
-ceiling, and one inductor kind on the board, one Extended fee less (11 Nov 2026).
+ceiling, and one inductor kind on the board, one Extended fee less.
 
 ## Gauging by the water's level or its pressure — left before Pluvius, and again
 
 Every way of measuring the water's level was gone through before Pluvius and left: a tube read by
-capacitance mists inside; a pressure read through a trapped air bell drifts as the water takes up the
-air; a vessel draining through a small hole has its flow set by surface tension, wetting and dirt — a
-hole of 1 mm holds ~29 mm of water before it flows, where Torricelli's head for 1 mm/h through 1 mm² is
-0,004 mm. Proposed again for a small gauge on 20 Nov 2026 and left again. A bubbler, which renews its
-air and so does not drift, needs a pump: a moving part and its power. Weighing is where the road ended.
+capacitance mists inside; a pressure read through a trapped air bell drifts as the water takes up
+the air; a vessel draining through a small hole has its flow set by surface tension, wetting and
+dirt — a hole of 1 mm holds ~29 mm of water before it flows, where Torricelli's head for 1 mm/h
+through 1 mm² is 0,004 mm. Proposed again for a small gauge and left again. A bubbler, which renews
+its air and so does not drift, needs a pump: a moving part and its power. Weighing is where the road
+ended.
 
 ## Two half bridges with tied gates on `ACX1`/`ACX2` under the four-wire mode — superseded
 
