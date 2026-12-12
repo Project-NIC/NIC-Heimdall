@@ -112,27 +112,27 @@ buffer**, and the two outputs are joined on the pin:
                             OE ◀─ ATTN
 ```
 
-**One level, two opposite enables, so exactly one buffer drives and never both** — a Bifrost
-(`ATTN` high) passes the time bus, an Argus (`ATTN` low) the up port. It is the wiring that does it,
-not the firmware: `ATTN` is tied to 3,3 V on Kronos and pulled down on the card, so it is a defined
-level from the moment there is power, and the joined node needs no resistor. **The unselected
-source is not looked at at all** — both parts disable their input with their output — so the
-level a receiver falls to on an empty tap does not matter — which is what lets the tap carry a
-`THVD1450`, whose failsafe reads high. The two sit beside pin 12: millimetres into `OSC_IN`, and the long runs from the
-connectors end on inputs of **0,9 pF**.
+**One level, two opposite enables, so exactly one buffer drives and never both** — a Bifrost (`ATTN`
+high) passes the time bus, an Argus (`ATTN` low) the up port. It is the wiring that does it, not the
+firmware: `ATTN` is tied to 3,3 V on Kronos and pulled down on the card, so it is a defined level
+from the moment there is power, and the joined node needs no resistor. **The unselected source is
+not looked at at all** — both parts disable their input with their output — so the level a receiver
+falls to on an empty tap does not matter — which is what lets the tap carry a `THVD1450`, whose
+failsafe reads high. The two sit beside pin 12: millimetres into `OSC_IN`, and the long runs from
+the connectors end on inputs of **0,9 pF**.
 
-**A buffer isolates the source and redrives a fresh edge at the pin. Why this family**: `CI` 0,9 pF, `CO` 1,7 pF, `CPD` 4,2 pF at 3,0–3,6 V against the
-`74LVC1G` parts' 4 pF and ~19 pF, Schmitt inputs, `IOFF` for partial power-down, and
-`tpd` **2,4 ns typical, 3,9 ns maximum at 5 pF, 5,4 ns at 15 pF** over −40…+85 °C (Nexperia,
-`74AUP1G125` Rev. 11, `74AUP1G126` Rev. 10). The output is rated ±4 mA, which does not bind:
-`OSC_IN` is a CMOS input with no DC load, so the high level sits at the rail against the
-**0,7 V_DD** the H523 asks of a bypass clock. The active buffer costs ~0,3 mW at 2²².
+**A buffer isolates the source and redrives a fresh edge at the pin. Why this family**: `CI` 0,9 pF,
+`CO` 1,7 pF, `CPD` 4,2 pF at 3,0–3,6 V against the `74LVC1G` parts' 4 pF and ~19 pF, Schmitt inputs,
+`IOFF` for partial power-down, and `tpd` **2,4 ns typical, 3,9 ns maximum at 5 pF, 5,4 ns at 15 pF**
+over −40…+85 °C (Nexperia, `74AUP1G125` Rev. 11, `74AUP1G126` Rev. 10). The output is rated ±4 mA,
+which does not bind: `OSC_IN` is a CMOS input with no DC load, so the high level sits at the rail
+against the **0,7 V_DD** the H523 asks of a bypass clock. The active buffer costs ~0,3 mW at 2²².
 
 **Both roles take 2²² and lock the same PLL, ×32 to 2²⁷**; what differs by role is the source the
-`ATTN` level selects ahead of `OSC_IN` and `MCO1`'s prescaler behind it — and nothing else. The buffer's propagation
-is fixed, a few nanoseconds, on the clock and never on the second: PPS-K reaches its own capture
-pin, and **what the clock's edge carries into a port is inside what that port's ranging
-measures**; nothing engineers it away.
+`ATTN` level selects ahead of `OSC_IN` and `MCO1`'s prescaler behind it — and nothing else. The
+buffer's propagation is fixed, a few nanoseconds, on the clock and never on the second: PPS-K
+reaches its own capture pin, and **what the clock's edge carries into a port is inside what that
+port's ranging measures**; nothing engineers it away.
 
 **ONE clock output, ONE quad buffer, four sockets — and every port of a card carries the same
 clock.** `MCO1` on PA8, sourced from HSE, puts the clock that arrived back out — **prescaler 1 on a
@@ -159,9 +159,9 @@ family (SCAS339U Rev U, July 2024):
 | package | **`RGY` VQFN 3,5 × 3,5 mm** the house choice; `BQA` WQFN 3 × 2,5, `PW` TSSOP and `D` SOIC-14 all exist if a build wants a hand-solderable part |
 
 **It sits on the card's own 3,3 V, not on the ports' `LMR43620` branch**, and that does not defeat
-the branch split (*The card's supply*, below): a shorted `CLK` pin lands on **the buffer's output**, where
-the part's own drive limit is the whole exposure and `OE` takes it off. That is a second reason the
-gate is there at all and the connectors are not driven from a processor pin.
+the branch split (*The card's supply*, below): a shorted `CLK` pin lands on **the buffer's output**,
+where the part's own drive limit is the whole exposure and `OE` takes it off. That is a second
+reason the gate is there at all and the connectors are not driven from a processor pin.
 
 **The number is the card's ROLE, and `ATTN` already names it** — the same pin that picks the
 source on the way in picks the rung on the way out:
@@ -312,7 +312,8 @@ assigned or listed free — nothing is left to guess.*
 | 99 | VSS | | | | |
 | 100 | VDD | 3,3 V | | | |
 
-**59 GPIO used, 20 free, `PH1` unconnected** — free: PA4 · PA5 · PA9–PA12 · PB2–PB5 · PB10 · PC9 · PC12–PC15 · PD0 · PD3 · PD15 · PE0.
+**59 GPIO used, 20 free, `PH1` unconnected** — free: PA4 · PA5 · PA9–PA12 · PB2–PB5 · PB10 · PC9 ·
+PC12–PC15 · PD0 · PD3 · PD15 · PE0.
 
 ### Timers
 
@@ -345,33 +346,34 @@ Every timer counts the same 2²⁷, and the VCO sits inside the part's 128–560
 in the tree changes with the role: the role changes the source ahead of `OSC_IN` and `MCO1`'s
 prescaler behind it.
 
-**A builder may run the core slower.** `HPRE` at ÷2 or ÷4 puts SYSCLK at 2²⁶ or 2²⁵ and the
-timers with it, so the ranging tick coarsens to 15 or 30 ns — still far inside ±1 µs — and the
-port clock, taken off HSE, does not move. It saves some 10 mA per card. The base build does not do it: the
+**A builder may run the core slower.** `HPRE` at ÷2 or ÷4 puts SYSCLK at 2²⁶ or 2²⁵ and the timers
+with it, so the ranging tick coarsens to 15 or 30 ns — still far inside ±1 µs — and the port clock,
+taken off HSE, does not move. It saves some 10 mA per card. The base build does not do it: the
 firmware idles in `WFI` between interrupts anyway, and one clock tree is one clock tree.
 
 ### Analogue and reference
 
-**Every filter inductor on this board is a π filter: 10 µF 1206 + 100 nF 0603 before it on the rail and
-the same pair at the pins behind it** — the house rule (`../core/POWER.md`, *The filter parts*).
+**Every filter inductor on this board is a π filter: 10 µF 1206 + 100 nF 0603 before it on the rail
+and the same pair at the pins behind it** — the house rule (`../core/POWER.md`, *The filter parts*).
 
-`VDDA` and `VREF+` off the 3,3 V through the shielded 2,2 µH `WPN252012H2R2MT` each, 10 µF + 100 nF at the pins; `VREF−`
-and `VSSA` to the ground plane at one point. The ten `ID` inputs are read single-ended against
-`VREF+`, and the 10 kΩ pull-up of every `ID` resistor hangs on the same 3,3 V, so the reading is
-a ratio and the rail's tolerance drops out.
+`VDDA` and `VREF+` off the 3,3 V through the shielded 2,2 µH `WPN252012H2R2MT` each, 10 µF + 100 nF
+at the pins; `VREF−` and `VSSA` to the ground plane at one point. The ten `ID` inputs are read
+single-ended against `VREF+`, and the 10 kΩ pull-up of every `ID` resistor hangs on the same 3,3 V,
+so the reading is a ratio and the rail's tolerance drops out.
 
 ## The sockets — pin by pin
 
-**Connectors: `MNB/NB IN` · `PWR IN` · `NB/MINI OUT 1`…`4` · `PWR OUT 1`…`4` · `TIME BUS` · `12V` — one board, so the silkscreen carries both roles; which runs in a port is the card's** (`../galvani/README.md`, *Connector names*).
+**Connectors: `MNB/NB IN` · `PWR IN` · `NB/MINI OUT 1`…`4` · `PWR OUT 1`…`4` · `TIME BUS` · `12V` —
+one board, so the silkscreen carries both roles; which runs in a port is the card's**
+(`../galvani/README.md`, *Connector names*).
 
 **The up port is a unit end and the four down ports are source ends.** On the up port nothing is
-switched by a processor pin: the plugged boards run whenever the card does, held by resistors in
-the socket. On a down port one GPIO, `EN_n`, is the port's `LINE_EN` and its `ENABLE`; a second, `OE_n`,
-opens its clock gate. Both boot low and carry 100 kΩ to ground, so every down port comes up dark
-and unclocked.
-Every `ID` is an ADC pin with **10 kΩ 1 % to the `VREF+` rail**, the 3,3 V behind its inductor.
-**Each of the three I²C controllers carries one pair of 4,7 kΩ to the processor's 3,3 V**, fitted
-once however many sockets share it; every `ALERT` **100 kΩ to ground, high = alarm**.
+switched by a processor pin: the plugged boards run whenever the card does, held by resistors in the
+socket. On a down port one GPIO, `EN_n`, is the port's `LINE_EN` and its `ENABLE`; a second, `OE_n`,
+opens its clock gate. Both boot low and carry 100 kΩ to ground, so every down port comes up dark and
+unclocked. Every `ID` is an ADC pin with **10 kΩ 1 % to the `VREF+` rail**, the 3,3 V behind its
+inductor. **Each of the three I²C controllers carries one pair of 4,7 kΩ to the processor's 3,3 V**,
+fitted once however many sockets share it; every `ALERT` **100 kΩ to ground, high = alarm**.
 
 ### `MNB/NB IN` — the up port
 
@@ -459,16 +461,18 @@ commands fit. It carries neither a 485 barrier nor a laser, so a build may run i
 against ~40 pF is 13 ns, 5,5 % of a 238 ns bit.
 
 **More than one card on a Mayak port is allowed by the hardware and not implemented by the
-firmware.** The whole provision is **an unfitted pad for a 330 Ω pull-up on each of the Mayak's trunk
-`RXD` lines**, where the cards' outputs meet — no board fits the resistors; the head's `TXD` stays push-pull. The multipoint build is then **each card's
-`TXD` switched to open drain in software** and a different cable, 40 cm at most. Two cards on one
-port are frequency-locked (Kronos's 2²² on the same ribbon) and epoch-locked (the same `PPS_K`
-edge) with the head silent; **the head deals the slot assignment** and checks the cards' stamps
-against its own `PPS_K` capture. **At 2²¹ two cards a port is the limit** — 23 % of the wire for one
-card, 47 % for two, 70 % for three; **at 2²² four fit**, 47 %. Joined cards free trunk ports at the
-head. **The base build keeps one card a port**: a card whose `TXD` sticks low holds the shared
-line and silences every card on it, where on its own port it costs only its own units. Their two `ID_RET` resistors read as one parallel value, which the head does
-not decode: an `ID` names the interface and the dialogue names the partner.
+firmware.** The whole provision is **an unfitted pad for a 330 Ω pull-up on each of the Mayak's
+trunk `RXD` lines**, where the cards' outputs meet — no board fits the resistors; the head's `TXD`
+stays push-pull. The multipoint build is then **each card's `TXD` switched to open drain in
+software** and a different cable, 40 cm at most. Two cards on one port are frequency-locked
+(Kronos's 2²² on the same ribbon) and epoch-locked (the same `PPS_K` edge) with the head silent;
+**the head deals the slot assignment** and checks the cards' stamps against its own `PPS_K` capture.
+**At 2²¹ two cards a port is the limit** — 23 % of the wire for one card, 47 % for two, 70 % for
+three; **at 2²² four fit**, 47 %. Joined cards free trunk ports at the head. **The base build keeps
+one card a port**: a card whose `TXD` sticks low holds the shared line and silences every card on
+it, where on its own port it costs only its own units. Their two `ID_RET` resistors read as one
+parallel value, which the head does not decode: an `ID` names the interface and the dialogue names
+the partner.
 
 ## The card's supply — 12 V in, three bucks
 
@@ -497,8 +501,8 @@ a remote Argus the difference between a bad port and a dead site.
 | the up port | **`TPS629206`**, 600 mA | ~55 mA at an optical end, 125 mA at most; ~18 mA on copper | 21 % of the part at the ceiling |
 | the four down ports | **`LMR43620`**, 2 A | ~420 mA with four optical ends, 700 mA, 2,31 W at their ceiling; ~300 mA with four copper communication boards at ~75 mA each; ~520 mA if all four burst at once | 35 % of its ampere at the heaviest, 15 % at the lightest |
 
-**On the 12 V the whole card is ~0,16 A on average and ~0,27 A at its ceiling** — 1,77 and 2,92 W of 3,3 V at the family's 90 % — and 0,33 A at
-the 10 V bottom of the pin's window.
+**On the 12 V the whole card is ~0,16 A on average and ~0,27 A at its ceiling** — 1,77 and 2,92 W of
+3,3 V at the family's 90 % — and 0,33 A at the 10 V bottom of the pin's window.
 
 **The bucks are fault isolation, not a switch.** None has its `EN` on a pin: every rail runs
 whenever the 12 V is there, a shorted port is caught by its own buck's current limit and hiccup,
@@ -628,18 +632,18 @@ the far unit is armed by **its own slot** rather than by the arrival of the comm
                         and the turnaround is a constant, known in advance
 ```
 
-**The turnaround is the unit's timer — capture + compare, no part on any board.** The unit's
-timer runs in one-pulse mode triggered by its input: the incoming edge on `RXD` (input capture,
-channel 1 or 2 — only those can trigger) starts the counter, and a compare channel on `TXD`
-raises the return after `CCR` ticks and drops it at `ARR` — a pulse of programmed delay and
-programmed width, in ticks of the unit's grid clock, with no CPU in the path. Before the
-measuring frame the processor switches the two pins' alternate functions from the USART to the
-timer and raises `DE`; after it, back. The constant is an exact number of ticks, known by
-construction; the jitter is the synchroniser's one tick — 7,45 ns on an H523 at 2²⁷, 3,73 ns on an H7A3 at
-2²⁸. **The same timer, in PWM-input mode on the same `RXD`, captures both edges of the incoming
-pulse**, so the unit reports the width it received as a number in its next frame; the card's
-double capture on the return gives the up-path width, and the two together are what a loop
-would have given summed — separated by direction instead. No board carries a loop.
+**The turnaround is the unit's timer — capture + compare, no part on any board.** The unit's timer
+runs in one-pulse mode triggered by its input: the incoming edge on `RXD` (input capture, channel 1
+or 2 — only those can trigger) starts the counter, and a compare channel on `TXD` raises the return
+after `CCR` ticks and drops it at `ARR` — a pulse of programmed delay and programmed width, in ticks
+of the unit's grid clock, with no CPU in the path. Before the measuring frame the processor switches
+the two pins' alternate functions from the USART to the timer and raises `DE`; after it, back. The
+constant is an exact number of ticks, known by construction; the jitter is the synchroniser's one
+tick — 7,45 ns on an H523 at 2²⁷, 3,73 ns on an H7A3 at 2²⁸. **The same timer, in PWM-input mode on
+the same `RXD`, captures both edges of the incoming pulse**, so the unit reports the width it
+received as a number in its next frame; the card's double capture on the return gives the up-path
+width, and the two together are what a loop would have given summed — separated by direction
+instead. No board carries a loop.
 
 **What that asks of a board's pin-out, and nothing else:** `RXD` and `TXD` on channels of the
 same timer, `RXD` on CH1 or CH2. Every STM32 in the station has the mode; it is a line in each
@@ -782,7 +786,7 @@ microsecond.
 - `ALERT` to `EN_n` low in under 1 ms; a unit power-cycled by the ladder rejoins in under 4 s.
 - A short on any down port leaves the processor and the up port running.
 - The trunk carries eight units at 128 Hz for 24 h with zero fillers on a bench spur.
-- `ATTN` high gives `OSC_IN` the time bus's 2²² and the ports the same edge; `ATTN` low the up port's
-  2²² and the ports 2¹⁹.
-- `OE_n` low stops one port's clock with its feed and line side still up; `EN_n` low leaves the clock
-  running on a port whose gate is open.
+- `ATTN` high gives `OSC_IN` the time bus's 2²² and the ports the same edge; `ATTN` low the up
+  port's 2²² and the ports 2¹⁹.
+- `OE_n` low stops one port's clock with its feed and line side still up; `EN_n` low leaves the
+  clock running on a port whose gate is open.

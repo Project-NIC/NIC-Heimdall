@@ -43,17 +43,17 @@ that fits another receiver types it and brings its dialogue; the station carries
 4. **An SMA socket with the bias tee on the board** — the module's `VCC_RF` through the board's
    choke onto the centre conductor, so the active antenna is fed from the module's own rail. A
    board with a soldered ceramic patch on IPEX is not it.
-5. **A genuine chip on firmware SPG 3.01 or later.** Cheap listings carry clones. Kronos's boot dialogue is the one test the
-   station has: a part that does not answer `MON-VER` with the u-blox M8 hardware version
-   `00080000` is reported, not configured — a wrong part fails loud and not as a silent time error.
-   An M8N still on SPG 2.01 (protocol 15.00) keeps time and cannot announce a leap second; the
-   `MON-VER` answer names it and Kronos reports it. A station build buys from a
+5. **A genuine chip on firmware SPG 3.01 or later.** Cheap listings carry clones. Kronos's boot
+   dialogue is the one test the station has: a part that does not answer `MON-VER` with the u-blox
+   M8 hardware version `00080000` is reported, not configured — a wrong part fails loud and not as a
+   silent time error. An M8N still on SPG 2.01 (protocol 15.00) keeps time and cannot announce a
+   leap second; the `MON-VER` answer names it and Kronos reports it. A station build buys from a
    distributor; a development bench may buy the listing.
 
 The board's own backup cell and EEPROM, and the module's flash, are not used: Kronos configures the
-receiver at every boot and the station keeps no time across a power cut. Leave them fitted; they do nothing we rely on.
-A 10 Hz fix rate advertised on such a board is not used either; the dialogue sets Kronos's `NAV_RATE`,
-1 Hz as shipped.
+receiver at every boot and the station keeps no time across a power cut. Leave them fitted; they do
+nothing we rely on. A 10 Hz fix rate advertised on such a board is not used either; the dialogue
+sets Kronos's `NAV_RATE`, 1 Hz as shipped.
 
 **Draw:** the module 30 mA tracking and 67 mA at its peak, the antenna through the bias tee 8 mA at
 most (MikroTik) — under 100 mA in all, on a connector pin rated 1 A and sized for an optical board's
@@ -69,9 +69,9 @@ the same.
 
 **Mounting.** The antenna stands at the mast top on an **insulating bracket** — the coax shield is
 the one conductor on the station that cannot be isolated, so the antenna body must not bond it to
-the mast (`../../core/blocks/gps-pps.md`, *The coax, the arresters and the bracket*). The magnetic base needs
-steel: a steel disc, ~100 mm, screwed to the plastic bracket, is both what the magnet holds and
-the antenna's ground plane.
+the mast (`../../core/blocks/gps-pps.md`, *The coax, the arresters and the bracket*). The magnetic
+base needs steel: a steel disc, ~100 mm, screwed to the plastic bracket, is both what the magnet
+holds and the antenna's ground plane.
 
 **The run.** The antenna's own 5 m cable, an in-line DC-pass arrester at its end, the enclosure's
 coax down to the entry, the second DC-pass arrester there bonded to the entry earth, and a short

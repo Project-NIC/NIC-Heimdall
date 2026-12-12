@@ -2,6 +2,8 @@
 
 # Njord: the link
 
+**The one link every Njord unit speaks: the air, the cadence, the packets and the keys.**
+
 ↑ [Njord](README.md) · [NIC-Heimdall](../README.md)
 
 </div>
@@ -21,9 +23,9 @@ public or a site's own, its packet the payload (§7).
 | time on air | no limit | 10 % |
 | bandwidth, coding | 125 kHz, CR 4/5, preamble 8, CRC on | the same |
 
-**The band, the spreading factor and the power are a unit's settings**, not its board: one module and
-one antenna serve both. The receiver listens on one channel and one spreading factor at a time and
-tunes to each unit's own in that unit's slot (§5).
+**The band, the spreading factor and the power are a unit's settings**, not its board: one module
+and one antenna serve both. The receiver listens on one channel and one spreading factor at a time
+and tunes to each unit's own in that unit's slot (§5).
 
 **The reach** (`calc/link.py`: the SX1262's sensitivity, −124 dBm at SF7 and −137 at SF12 in its
 sheet's table 3-8; the two-ray ground model a unit a metre over the grass sees; 10 dB of margin; the
@@ -42,9 +44,9 @@ times these, 3,4 / 5,3 / 8,1 / 12,5 km in the open, and the pole is the site's t
 ## 2 The cadence
 
 **A unit measures and sends every ten minutes; each packet is acknowledged.** No acknowledgement:
-one retry after a random few seconds, then the packet is kept in a ring and sent again after the next
-one. A ten-minute value is a sample, not a mean; a pulse sensor — cups, Imber's tips — is counted
-between the wakes.
+one retry after a random few seconds, then the packet is kept in a ring and sent again after the
+next one. A ten-minute value is a sample, not a mean; a pulse sensor — cups, Imber's tips — is
+counted between the wakes.
 
 ## 3 The packets
 
@@ -130,8 +132,8 @@ the handset at the station, wrapped under the station's K0 as a new K1 is (`../c
 
 ## 5 The slots and the time
 
-**The receiver keeps the beat.** Each acknowledgement gives the milliseconds to the unit's next wake,
-counted on the receiver's 32,768 kHz crystal, so every unit measures at the same instant — an
+**The receiver keeps the beat.** Each acknowledgement gives the milliseconds to the unit's next
+wake, counted on the receiver's 32,768 kHz crystal, so every unit measures at the same instant — an
 orchard's temperatures taken together — and sends in a slot of its own by its number, 600 s divided
 among the units, so packets do not meet. Thirty-two units take ~0,3 % of the air at SF7 each way.
 
@@ -143,9 +145,9 @@ the ages: tens of milliseconds, enough for slow quantities. Arke carries a GNSS 
 ## 6 Back to the unit
 
 **A value or two may be set from afar**, in the acknowledgement, signed: the head's command through
-the tunnel it already has (`../core/proto/nic_tunnel.c`) into the unit's window at Iris, sent with the
-next acknowledgement, the unit's next packet saying it applied it. A value that touches the link —
-the band, the power, the cadence — is tried and falls back if the acknowledgements stop for a few
+the tunnel it already has (`../core/proto/nic_tunnel.c`) into the unit's window at Iris, sent with
+the next acknowledgement, the unit's next packet saying it applied it. A value that touches the link
+— the band, the power, the cadence — is tried and falls back if the acknowledgements stop for a few
 cadences, as `APPLY`'s trial boot does. **Never the register set, never the firmware** over a public
 band.
 
@@ -166,9 +168,9 @@ the same SX1262: EU868, class A, joined over the air (OTAA) with its DevEUI, Joi
 written at the bench beside the unit's key; the network's own encryption and MIC under its session
 keys come on top.
 
-**The air is the network's**: its three default channels, 868,1–868,5 MHz in ERC 70-03's h1.4, at
-25 mW e.r.p. and 1 % time on air. **A public network's fair use** allows some 30 s of uplink a day
-and some ten downlinks, so there a unit **measures every ten minutes and sends hourly, unacknowledged**:
+**The air is the network's**: its three default channels, 868,1–868,5 MHz in ERC 70-03's h1.4, at 25
+mW e.r.p. and 1 % time on air. **A public network's fair use** allows some 30 s of uplink a day and
+some ten downlinks, so there a unit **measures every ten minutes and sends hourly, unacknowledged**:
 
 | byte | field | size |
 |---|---|---|
@@ -178,8 +180,8 @@ and some ten downlinks, so there a unit **measures every ten minutes and sends h
 | 69–76 | tag | 8 |
 
 **77 B, with LoRaWAN's 13 B 90 B on the air: 159 ms at SF7, 3,8 s a day; 513 ms at SF9, 12,3 s a
-day** (`calc/power.py`). Above SF9 the network's ceiling is 51 B — two packets of three samples, 47 B
-each, half-hourly — and SF10 already spends 33 s a day: **a unit that needs SF10 or slower belongs
+day** (`calc/power.py`). Above SF9 the network's ceiling is 51 B — two packets of three samples, 47
+B each, half-hourly — and SF10 already spends 33 s a day: **a unit that needs SF10 or slower belongs
 on Iris, on Huginn or on a site's own network**, where only the band's 1 % binds. With Imber fitted
 each set is six values, 89 B. **An Arke** sends hourly, each sensor's latest reading in its blocks,
 51 B a packet, 118 ms at SF7 — some ten packets an hour within fair use; more sensors than that is
@@ -188,11 +190,11 @@ Iris's or Huginn's work.
 **The gaps:** a downlink every few hours carries the last counter the server holds and a bitmap of
 the hours missing; the unit resends them from its ring. **The time:** the unit keeps its ten-minute
 marks on its own crystal, set once a day by LoRaWAN's `DeviceTimeReq` (1.0.3) — the network's GPS
-time, to within a tenth of a second — and the server stamps nothing but the arrival; the age gives the time
-measured, as at Iris. **Settings from afar** ride a downlink the same way, signed under the unit's
-key as an acknowledgement's setting is, one at a time and a link setting on trial (§6); the
-firmware and the register set never. **The boot log** is asked by the same downlink and comes up
-as its two packets of 47 B, inside the network's 51 B at any spreading factor.
+time, to within a tenth of a second — and the server stamps nothing but the arrival; the age gives
+the time measured, as at Iris. **Settings from afar** ride a downlink the same way, signed under the
+unit's key as an acknowledgement's setting is, one at a time and a link setting on trial (§6); the
+firmware and the register set never. **The boot log** is asked by the same downlink and comes up as
+its two packets of 47 B, inside the network's 51 B at any spreading factor.
 
 ## 8 Capacity
 

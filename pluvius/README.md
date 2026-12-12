@@ -38,9 +38,10 @@ drops dominate the sampling.
 
 ## How it hangs on the station
 
-- **On a Palatine arm like a bought sensor** — the arm's pair and its isolated 12 V on four
-  wires, its own `THVD1450` and the basic set on the board. Palatine polls `RATE · HOUR · STATUS` every 10 s
-  and ships the run as one block, the `PUMP` request in its `STATUS`; the rest is read on demand through the tunnel.
+- **On a Palatine arm like a bought sensor** — the arm's pair and its isolated 12 V on four wires,
+  its own `THVD1450` and the basic set on the board. Palatine polls `RATE · HOUR · STATUS` every 10
+  s and ships the run as one block, the `PUMP` request in its `STATUS`; the rest is read on demand
+  through the tunnel.
 - **The head is a load on the station, not a part of this board.** A peristaltic head pays its
   occlusion friction before it delivers anything and the arm's 0,4 A cannot reach it, so it hangs
   on the switched 24 V at the station on a 2-core of its own. A slave cannot speak first, so the
@@ -84,4 +85,5 @@ tubes*.
 
 ## Licence
 
-Hardware: CERN-OHL-P v2 (`../LICENSE-HW`) · Software: MIT (`../LICENSE`) — Copyright (c) 2026 NIC — Native Intellect Community
+Hardware: CERN-OHL-P v2 (`../LICENSE-HW`) · Software: MIT (`../LICENSE`) — Copyright (c) 2026 NIC —
+Native Intellect Community

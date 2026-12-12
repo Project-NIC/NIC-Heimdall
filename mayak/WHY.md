@@ -33,8 +33,8 @@ The MLA ring buffer and Wi-Fi want the 8 MB class; **the external-antenna `-3U` 
 ## The plug-in display dongle — dropped
 
 A UART or Modbus dongle, or an SPI display, as the no-phone fallback. **It runs on the head's own
-firmware, so it fails in the one case a fallback is for**; a dead head has the ROM's USB Serial/JTAG,
-a live one the phone over BLE.
+firmware, so it fails in the one case a fallback is for**; a dead head has the ROM's USB
+Serial/JTAG, a live one the phone over BLE.
 
 ## The four 330 Ω pull-ups fitted on every head — superseded by unfitted pads
 

@@ -1,6 +1,8 @@
 <div align="center">
 
-# NIC Core: Platform Design Decisions (the index)
+# NIC Core: the design decisions
+
+**The index of the platform's decisions, and the page each one lives in.**
 
 ↑ [NIC Core](README.md) · [NIC-Heimdall](../README.md)
 

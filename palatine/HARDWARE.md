@@ -157,11 +157,15 @@ serves an arm: ModBus carries no clock and is never ranged, and TIM6 times the R
 | 99 | VSS | | | | |
 | 100 | VDD | 3,3 V | | | |
 
-**52 GPIO used, 27 free, `PH1` unconnected** (PA1 · PA8–PA12 · PA15 · PB0 · PB2 · PB4 · PB5 · PB10 · PB14 · PB15 · PC1 · PC13–PC15 · PD0 · PD3 · PD8 · PD15 · PE0 · PE3 · PE9 · PE11 · PE15). The `PWR EXT` body takes two pins of its own, `EN_X` and `ID_X`; its `INA237` shares I2C1 with the up port's and its `ALERT` is one of the six.
+**52 GPIO used, 27 free, `PH1` unconnected** (PA1 · PA8–PA12 · PA15 · PB0 · PB2 · PB4 · PB5 · PB10 ·
+PB14 · PB15 · PC1 · PC13–PC15 · PD0 · PD3 · PD8 · PD15 · PE0 · PE3 · PE9 · PE11 · PE15). The `PWR
+EXT` body takes two pins of its own, `EN_X` and `ID_X`; its `INA237` shares I2C1 with the up port's
+and its `ALERT` is one of the six.
 
 ### The sockets, pin by pin
 
-**Connectors: `NB IN` · `PWR IN` · `MB OUT 1`…`4` · `PWR OUT 1`…`4` · `PWR EXT` · `12V`** (`../galvani/README.md`, *Connector names*).
+**Connectors: `NB IN` · `PWR IN` · `MB OUT 1`…`4` · `PWR OUT 1`…`4` · `PWR EXT` · `12V`**
+(`../galvani/README.md`, *Connector names*).
 
 **The up port** is a unit end: everything on its Galvani boards runs whenever Palatine does, held
 by resistors, and no processor pin switches it. In the enclosure it takes the crossed in-box cable
@@ -197,9 +201,9 @@ to its card instead of a communication board.
 | 7 | `ALERT` | PC8 `ALERT_P`, EXTI8, **100 kΩ to ground, high = alarm** |
 | 8 | `3,3 V` | the `LMR43610`'s 3,3 V — the power board's supply |
 
-**An arm** is a source end: a ModBus communication board on the data body and an arm power board on the power body, both
-switched by the arm's one `EN` GPIO, which boots low — the boards pull down, so every arm is dark
-until the firmware feeds it. Four identical positions; per arm:
+**An arm** is a source end: a ModBus communication board on the data body and an arm power board on
+the power body, both switched by the arm's one `EN` GPIO, which boots low — the boards pull down, so
+every arm is dark until the firmware feeds it. Four identical positions; per arm:
 
 | arm | `TXD` · `RXD` | `DE` | `EN` | data `ID` | power `ID` | I²C | `A_SEL` | `ALERT` |
 |---|---|---|---|---|---|---|---|---|
@@ -276,15 +280,16 @@ same tick and a conversion to the 2²³ timebase is a shift of four bits.
 
 ### Analogue and reference
 
-**Every filter inductor on this board is a π filter: 10 µF 1206 + 100 nF 0603 before it on the rail and
-the same pair at the pins behind it** — the house rule (`../core/POWER.md`, *The filter parts*).
+**Every filter inductor on this board is a π filter: 10 µF 1206 + 100 nF 0603 before it on the rail
+and the same pair at the pins behind it** — the house rule (`../core/POWER.md`, *The filter parts*).
 
 `VDDA` and `VREF+` are one node off the 3,3 V through the shielded 2,2 µH (`WPN252012H2R2MT`) into
 10 µF + 100 nF at the pins, the house filter for an ADC reference on a buck's output
-(`../core/POWER.md`, *The filter parts*); `VREF−` and `VSSA` to the ground plane at one point. The eleven `ID` inputs are read single-ended against
-`VREF+`, and the 10 kΩ 1 % pull-up of each `ID` resistor hangs on the same `VREF+` node, so the reading is a
-ratio and the rail's tolerance drops out. The arms' 12 V and their currents are the four arm power boards' `INA237`s, over I2C3 and I3C1; the
-up port's and `PWR EXT`'s are on I2C1 — no divider on this board.
+(`../core/POWER.md`, *The filter parts*); `VREF−` and `VSSA` to the ground plane at one point. The
+eleven `ID` inputs are read single-ended against `VREF+`, and the 10 kΩ 1 % pull-up of each `ID`
+resistor hangs on the same `VREF+` node, so the reading is a ratio and the rail's tolerance drops
+out. The arms' 12 V and their currents are the four arm power boards' `INA237`s, over I2C3 and I3C1;
+the up port's and `PWR EXT`'s are on I2C1 — no divider on this board.
 
 ## Rain and snow — two blocks from two instruments
 
@@ -298,15 +303,19 @@ from a density, never a measurement here; a site without a radar has no snow blo
 
 ## RS-485 Sensor Bus
 
-**Four RS-485 Modbus RTU arms, one USART each; the STM32H523 is the master on all four.** No
-line side on this board: an arm leaves through a ModBus communication board — always, because the far end of an
-arm is a bought sensor or a MOD and never a host, so no crossed cable lands on an arm — and the sensors on it take their 12 V from an arm power board at the
-station or the unit board's 12 V terminal on a fed run (`../galvani/README.md`). **The arm connectors sit on this board: four Galvani port positions, one per arm, and a fifth power body on its own, `PWR EXT`** — an arm's position is the same two bodies a card's port carries
-(`../galvani/README.md`, *The connectors*): a 12-pin data cable to the communication board, an 8-pin power cable to the power board. **The 12 V is not on the board**: each arm power board taps the 12 V wire on its own terminals, from the tap on this board's terminals and then board to board. The I²C on it (`SDA` ·
-`SCL` · `ALERT`) reaches all **six** power sockets — the four arms, `PWR EXT`, and the up port's own,
-where the feed board sits on a fed run — but **not on one bus: two sockets to a controller**, the
-up port and `PWR EXT` on I2C1, arms 1 and 2 on I2C3, arms 3 and 4 on I3C1. `ENABLE` is one GPIO per
-arm, so an arm's 12 V switches on its own.
+**Four RS-485 Modbus RTU arms, one USART each; the STM32H523 is the master on all four.** No line
+side on this board: an arm leaves through a ModBus communication board — always, because the far end
+of an arm is a bought sensor or a MOD and never a host, so no crossed cable lands on an arm — and
+the sensors on it take their 12 V from an arm power board at the station or the unit board's 12 V
+terminal on a fed run (`../galvani/README.md`). **The arm connectors sit on this board: four Galvani
+port positions, one per arm, and a fifth power body on its own, `PWR EXT`** — an arm's position is
+the same two bodies a card's port carries (`../galvani/README.md`, *The connectors*): a 12-pin data
+cable to the communication board, an 8-pin power cable to the power board. **The 12 V is not on the
+board**: each arm power board taps the 12 V wire on its own terminals, from the tap on this board's
+terminals and then board to board. The I²C on it (`SDA` · `SCL` · `ALERT`) reaches all **six** power
+sockets — the four arms, `PWR EXT`, and the up port's own, where the feed board sits on a fed run —
+but **not on one bus: two sockets to a controller**, the up port and `PWR EXT` on I2C1, arms 1 and 2
+on I2C3, arms 3 and 4 on I3C1. `ENABLE` is one GPIO per arm, so an arm's 12 V switches on its own.
 
 **A jammed board takes its own pair down and nothing else, and `ALERT` is one pin per socket** —
 `ALERT_P` PC8 · `ALERT_1`–`ALERT_4` PC9 · PD10 · PD11 · PC12 · `ALERT_X` PD2, **EXTI 8 · 9 · 10 ·
@@ -317,35 +326,36 @@ that are working. Six pins buy the attribution. What the alert means does not ch
 somebody has a threshold crossed, and which one and why comes from the read that follows, on the
 ordinary poll round. A socket whose `ALERT` sits high is flagged and polled like the rest.
 
-**`PWR EXT` is a power body and nothing else — the switched supply for Pluvius's pump.**
-A source power board plugs into it and is switched by its `ENABLE`, `EN_X` on this board, and
-its `INA237` is the pump's ammeter, and the rule that switches it is in the firmware (`FIRMWARE.md` §6, *The `PWR EXT` body*). The board taps the 12 V wire on
-its own terminals like every source power board, so its watts never cross this board; on a
-remote Palatine they count toward the far end's load, and the feed is picked from the
-load table like any run's (`../galvani/README.md`, *Reach*). Everything that leaves the box
-crosses a Galvani barrier, and the body already carries the switch, the ammeter and the `ID`, so the port costs two pins.
+**`PWR EXT` is a power body and nothing else — the switched supply for Pluvius's pump.** A source
+power board plugs into it and is switched by its `ENABLE`, `EN_X` on this board, and its `INA237` is
+the pump's ammeter, and the rule that switches it is in the firmware (`FIRMWARE.md` §6, *The `PWR
+EXT` body*). The board taps the 12 V wire on its own terminals like every source power board, so its
+watts never cross this board; on a remote Palatine they count toward the far end's load, and the
+feed is picked from the load table like any run's (`../galvani/README.md`, *Reach*). Everything that
+leaves the box crosses a Galvani barrier, and the body already carries the switch, the ammeter and
+the `ID`, so the port costs two pins.
 
 ### Termination and protection
 
-This is the **slow ModBus arm**, not the NodBus. **An arm at 19 200 is not terminated at any
-length up to the 50 m cap — the cap is the arm's 12 V, not the data** (`../core/blocks/modbus.md`, *Two rates, one protocol*),
-and the bought sensors on it carry no terminator either; an arm run faster than that is
-terminated on the Galvani board it leaves through, never here. The clamp likewise sits on the
-Galvani board, not on this one.
+This is the **slow ModBus arm**, not the NodBus. **An arm at 19 200 is not terminated at any length
+up to the 50 m cap — the cap is the arm's 12 V, not the data** (`../core/blocks/modbus.md`, *Two
+rates, one protocol*), and the bought sensors on it carry no terminator either; an arm run faster
+than that is terminated on the Galvani board it leaves through, never here. The clamp likewise sits
+on the Galvani board, not on this one.
 
 ### The sensors
 
 The universal station and the farmers' build, with a recommended type for each, are `SENSORS.md`.
 
-**What feeds the sensors.** A bought sensor, and a house MOD alike, is powered from **the isolated 12 V an arm power board makes at
-the station, or the unit board's 12 V terminal on a fed run** — nominally 12 V, at the station it follows the
-pack through the isolator (`../galvani/README.md`). **No sensor rail on this board.**
-A sensor that cannot run on a 12 V that wanders with the pack is not the sensor; the wide-input
-ModBus class runs to 24–30 V and covers it. **Gating is per sensor, and it follows the part**:
-a hungry sensor is switched at its arm power board's `ENABLE` between reads where the part tolerates
-it, and some do not — a radar can lose its settling and calibration when cut, some reduce
-power instead, some pulse on their own — so the read interval and the gating are
-commissioning settings, never a number this document fixes (`../core/blocks/modbus.md`).
+**What feeds the sensors.** A bought sensor, and a house MOD alike, is powered from **the isolated
+12 V an arm power board makes at the station, or the unit board's 12 V terminal on a fed run** —
+nominally 12 V, at the station it follows the pack through the isolator (`../galvani/README.md`).
+**No sensor rail on this board.** A sensor that cannot run on a 12 V that wanders with the pack is
+not the sensor; the wide-input ModBus class runs to 24–30 V and covers it. **Gating is per sensor,
+and it follows the part**: a hungry sensor is switched at its arm power board's `ENABLE` between
+reads where the part tolerates it, and some do not — a radar can lose its settling and calibration
+when cut, some reduce power instead, some pulse on their own — so the read interval and the gating
+are commissioning settings, never a number this document fixes (`../core/blocks/modbus.md`).
 
 ### Four arms, and what decides the number
 
@@ -360,12 +370,12 @@ on a fed run, not a fifth arm.
 **The fifth body on the board is not an arm**: `PWR EXT` is a power body alone, the switched supply
 for Pluvius's pump (*RS-485 Sensor Bus*, above).
 
-**The arms are an electrical division and nothing else.** A **rate is a property of the arm**, a table entry
-from commissioning that the handler sets per arm, so a slow sensor needs no tier of its own — it
-sits on whichever arm suits its neighbours, and splitting by rate stays what it is, the fallback
-for sensors that cannot be moved off their baud (`../core/blocks/modbus.md`). And an arm is
-**not an address space**: a NUMBER is unique across the station, so the same type on two arms is
-two NUMBERs and the arm never has to disambiguate anything (`../core/PROTOCOL.md` §2).
+**The arms are an electrical division and nothing else.** A **rate is a property of the arm**, a
+table entry from commissioning that the handler sets per arm, so a slow sensor needs no tier of its
+own — it sits on whichever arm suits its neighbours, and splitting by rate stays what it is, the
+fallback for sensors that cannot be moved off their baud (`../core/blocks/modbus.md`). And an arm is
+**not an address space**: a NUMBER is unique across the station, so the same type on two arms is two
+NUMBERs and the arm never has to disambiguate anything (`../core/PROTOCOL.md` §2).
 
 ### The Modbus address map
 
@@ -430,13 +440,15 @@ so a replaced box comes up on the same one.
 
 ## The rails, and what the node draws
 
-**One buck and nothing else.** The 12 V comes in on the board's two terminals, an input and a tap — off the
-battery wire through its own fuse in the enclosure's fuse field, sized by the construction, off a unit power board's terminals on a fed run —
-behind one **`5.0SMDJ14A`** across the input (`../galvani/README.md`, *The rails*). In the box every arm power board
-takes its own fuse in the field; on a fed run, where the unit power board limits its own current, the 12 V leaves on the tap
-for them, ~2,2 A on the wire with four, none of it across this board. An **`LMR43610` at 3,3 V** feeds everything
-on the board: the MCU, the NodBus communication board and the four ModBus communication boards on the arms. This node
-carries no analogue front, so there is nothing to split onto an LDO.
+**One buck and nothing else.** The 12 V comes in on the board's two terminals, an input and a tap —
+off the battery wire through its own fuse in the enclosure's fuse field, sized by the construction,
+off a unit power board's terminals on a fed run — behind one **`5.0SMDJ14A`** across the input
+(`../galvani/README.md`, *The rails*). In the box every arm power board takes its own fuse in the
+field; on a fed run, where the unit power board limits its own current, the 12 V leaves on the tap
+for them, ~2,2 A on the wire with four, none of it across this board. An **`LMR43610` at 3,3 V**
+feeds everything on the board: the MCU, the NodBus communication board and the four ModBus
+communication boards on the arms. This node carries no analogue front, so there is nothing to split
+onto an LDO.
 
 | on the 3,3 V | |
 |---|---|
@@ -451,17 +463,17 @@ and ~60 mA asking**, ~200 mW at the most, as `../galvani/HARDWARE.md` counts it,
 milliseconds of a request.
 
 **Switching an arm off costs this board nothing.** One GPIO per arm reaches the arm's power board
-`ENABLE` on the power body and its communication board's `LINE_EN` on the data body, joined on this board:
-the `SN6507` takes away the sensors' isolated 12 V and the `SN6505B` the line side in the same
-stroke. A switched-off arm draws nothing, so no second buck and no load switch buys anything
+`ENABLE` on the power body and its communication board's `LINE_EN` on the data body, joined on this
+board: the `SN6507` takes away the sensors' isolated 12 V and the `SN6505B` the line side in the
+same stroke. A switched-off arm draws nothing, so no second buck and no load switch buys anything
 here.
 
 ### The budget — what the iron allows, and the trip point that is measured
 
 **Palatine's trip point is measured at commissioning, like every run's**: the start-up peak and the
 running load, with margin, written into the source board's `INA237` through the card's per-port
-register, and rewritten when a sensor is added (`../galvani/README.md`, *The two choices, and they are independent*). There
-is no class to declare; the ceiling is the iron:
+register, and rewritten when a sensor is added (`../galvani/README.md`, *The two choices, and they
+are independent*). There is no class to declare; the ceiling is the iron:
 
 | | |
 |---|---|
@@ -511,10 +523,11 @@ again — a Ceres in the patrona — is numbered before it goes in (`CONSTRUCTIO
 ## The payload — blocks
 
 32 B of self-delimiting blocks, `[address][length][data]`, one per ModBus transaction, whole blocks
-only, a leading zero address closing a payload the blocks do not fill; decoded by the
-module's own address and the profile behind it, where the archive is read (`../core/PROTOCOL.md` §5, `FIRMWARE.md` §7).
-Radiation does not pass through here — Quark-Tubes is a mini-NOD on Argus. The arrived feed and the six
-sockets' readings ride the `PORTS` frame once a minute and never the payload.
+only, a leading zero address closing a payload the blocks do not fill; decoded by the module's own
+address and the profile behind it, where the archive is read (`../core/PROTOCOL.md` §5,
+`FIRMWARE.md` §7). Radiation does not pass through here — Quark-Tubes is a mini-NOD on Argus. The
+arrived feed and the six sockets' readings ride the `PORTS` frame once a minute and never the
+payload.
 
 ## Temperature
 

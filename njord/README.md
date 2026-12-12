@@ -10,11 +10,11 @@
 
 ---
 
-**Njörðr is the part of Heimdall that reaches by radio.** Midgard — the station on its cables and its
-glass — measures where a cable reaches; Njord measures beyond it: slow quantities, a sample every ten
-minutes, from small units on their own panel and cell, joined to Heimdall or straight to the internet
-over LoRa at 868 MHz. Nothing fast rides it: EU 868's air carries tens of bits a second on average,
-where a seismometer needs kilobits.
+**Njörðr is the part of Heimdall that reaches by radio.** Midgard — the station on its cables and
+its glass — measures where a cable reaches; Njord measures beyond it: slow quantities, a sample
+every ten minutes, from small units on their own panel and cell, joined to Heimdall or straight to
+the internet over LoRa at 868 MHz. Nothing fast rides it: EU 868's air carries tens of bits a second
+on average, where a seismometer needs kilobits.
 
 | unit | what it is | where it stands | MCU |
 |---|---|---|---|
@@ -40,11 +40,11 @@ or two may be sent back in the acknowledgement; never the registers, never the f
 **Every unit runs on LoRaWAN as well**, public or a site's own — the same packet as the payload,
 six samples hourly where a public network's fair use binds (`LINK.md` §7).
 
-**What each unit measures follows what a field's decisions need.** Ratatoskr gives the frost, the dew
-and the leaf's wet hours, the pressure and the rain — the frost warning and the fungal models. Arke
-adds the wind at 2 m (spraying stops in wind), the global radiation, the soil (Ceres) and measured leaf
-wetness (Sakura) — with them the evapotranspiration and the irrigation. UV, ozone and particulates are
-the station's.
+**What each unit measures follows what a field's decisions need.** Ratatoskr gives the frost, the
+dew and the leaf's wet hours, the pressure and the rain — the frost warning and the fungal models.
+Arke adds the wind at 2 m (spraying stops in wind), the global radiation, the soil (Ceres) and
+measured leaf wetness (Sakura) — with them the evapotranspiration and the irrigation. UV, ozone and
+particulates are the station's.
 
 | file | what is in it |
 |---|---|

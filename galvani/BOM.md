@@ -1,6 +1,8 @@
 <div align="center">
 
-# Galvani: BOM
+# Galvani: the bill of materials
+
+**The parts of every Galvani block, with their order codes.**
 
 ↑ [Galvani](README.md) · [NIC-Heimdall](../README.md)
 
@@ -10,7 +12,8 @@
 
 ## How to read a table
 
-**An order code beside a part is the cheaper of the maker's packings at JLCPCB** (10 Nov 2026): the `LT3748` in tubes, $5,44 against $10,53 on a reel; the `LT8316` on a reel, $4,92 against $7,81.
+**An order code beside a part is the cheaper of the maker's packings at JLCPCB** (10 Nov 2026): the
+`LT3748` in tubes, $5,44 against $10,53 on a reel; the `LT8316` on a reel, $4,92 against $7,81.
 
 Every row carries a **how** column, and it says what a builder is allowed to change.
 
@@ -140,8 +143,9 @@ at a remote site; the shunt allows ~66 W and block T's threshold holds the 47.
 
 ## 1 · The input
 
-As `G-48-S`: **`DGPS2.5R-5.0`** ×2, `TVS_IN` **`5.0SMDJ14A`**, `L_IN` 1,5 µH; **`C_IN` 3× hybrid 47 µF 50 V + 2× 10 µF 50 V 1206** —
-three, because the ripple is 3,9 A rms. The tap is 4,6 A at the 11 V floor.
+As `G-48-S`: **`DGPS2.5R-5.0`** ×2, `TVS_IN` **`5.0SMDJ14A`**, `L_IN` 1,5 µH; **`C_IN` 3× hybrid 47
+µF 50 V + 2× 10 µF 50 V 1206** — three, because the ripple is 3,9 A rms. The tap is 4,6 A at the 11
+V floor.
 
 ## 2 · The cell
 
@@ -330,13 +334,13 @@ pack, 0,4 A. No unit-end partner.
 
 # `G-24-S` — power, source, 24 V, switched
 
-A switched 24 V across a barrier for a load that is not a sensor (a pump), on the host's dedicated power
-socket; ~33 W; `ENABLE` is the switch and the board stands off between runs.
+A switched 24 V across a barrier for a load that is not a sensor (a pump), on the host's dedicated
+power socket; ~33 W; `ENABLE` is the switch and the board stands off between runs.
 
 ## 1 · The input
 
-As `G-48-S`: **`DGPS2.5R-5.0`** ×2, `TVS_IN` **`5.0SMDJ14A`**, `L_IN` 1,5 µH, **`C_IN` 2× hybrid 47 µF 50 V + 2× 10 µF 50 V 1206**;
-~3 A while the load runs.
+As `G-48-S`: **`DGPS2.5R-5.0`** ×2, `TVS_IN` **`5.0SMDJ14A`**, `L_IN` 1,5 µH, **`C_IN` 2× hybrid 47
+µF 50 V + 2× 10 µF 50 V 1206**; ~3 A while the load runs.
 
 ## 2 · The cell
 
@@ -369,8 +373,8 @@ As `G-48-S`: **`DGPS2.5R-5.0`** ×2, `TVS_IN` **`5.0SMDJ14A`**, `L_IN` 1,5 µH, 
 
 ## 5 · Telemetry, island, connector
 
-**Block T on the output**: `R_SHUNT` **20 mΩ**, `VBUS` straight to the pin. **Block S.** **Block J**:
-`R_ID` **4,3 kΩ**, 0,30; `R_EN` to ground — the switch.
+**Block T on the output**: `R_SHUNT` **20 mΩ**, `VBUS` straight to the pin. **Block S.** **Block
+J**: `R_ID` **4,3 kΩ**, 0,30; `R_EN` to ground — the switch.
 
 ---
 
@@ -439,10 +443,10 @@ No barrier, no ladder, no island, no buck — the fibre isolates by construction
 
 # `G-O-2-100` — communication, glass, 2 Mb/s
 
-The same board with the 2 Mb/s module seated; channel B turns round as on `G-O-10-10`, with the
-same gates, load switches and resistors. One module, 1 m to 100 km — its receiver takes −39 to 0 dBm.
-The catalogue modules are land parts; the pressure build is the same part obtained from the maker
-in a pressure-tolerant form.
+The same board with the 2 Mb/s module seated; channel B turns round as on `G-O-10-10`, with the same
+gates, load switches and resistors. One module, 1 m to 100 km — its receiver takes −39 to 0 dBm. The
+catalogue modules are land parts; the pressure build is the same part obtained from the maker in a
+pressure-tolerant form.
 
 | ref | part / value | how | note |
 |---|---|---|---|

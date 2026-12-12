@@ -10,12 +10,13 @@
 
 ---
 
-**Iris brings the field into the station: a MOD on a Palatine arm, ModBus type 8, the radio gateway.**
-It receives every Njord unit within reach, acknowledges each, keeps the beat of their slots, and holds
-each unit's latest record in a window of registers that Palatine reads like any sensor. **Each field
-unit is a multi-sensor behind Iris's address** — as Palatine already reads a bought box of many values
-in one block (Chinook's gases): the block's first register is the unit's number, the rest its values,
-and the unit's profile — keyed by Iris's type and that number — says what each register is.
+**Iris brings the field into the station: a MOD on a Palatine arm, ModBus type 8, the radio
+gateway.** It receives every Njord unit within reach, acknowledges each, keeps the beat of their
+slots, and holds each unit's latest record in a window of registers that Palatine reads like any
+sensor. **Each field unit is a multi-sensor behind Iris's address** — as Palatine already reads a
+bought box of many values in one block (Chinook's gases): the block's first register is the unit's
+number, the rest its values, and the unit's profile — keyed by Iris's type and that number — says
+what each register is.
 
 **One board, two roles.** The same board in the field is **[Arke](arke/)**; which it is, it finds at
 its first start from the current its switched output draws, and keeps until a magnet resets it.

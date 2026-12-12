@@ -83,15 +83,16 @@ same pins, and everything here is that board's too.*
 **88,080384 MHz on the pins and 44,040192 MSPS per channel**. Fourteen lines on
 `PSSI_D0`–`D13`; `DE` and `RDY` are not used.
 
-**The FMC is not used.** It reads only in bursts, and a burst boundary costs samples on a converter that does not wait.
+**The FMC is not used.** It reads only in bursts, and a burst boundary costs samples on a converter
+that does not wait.
 
 **One clock, 88,080384 MHz, and the MCU owns both instants.** The `AD9251` carries no oscillator:
-`CLK+`/`CLK−` is an encode **input**. **PLL2's `P` output on `MCO2` (PC9) makes 88,080384 MHz** — the
-word rate — and a **`74AUC2G34`** tight against the converter hands it out twice: **one gate to the
-converter's `CLK+`, the other to `PSSI_PDCK` (PA6)**. Inside the converter the **input clock
-divider is set to ÷2** (register `0x0B`), so the part samples at **44,040192 MSPS a channel** off the
-same edges the PSSI reads on. The sampling grid is the station's clock tree and nothing else; **the
-converter's `DCOA` and `DCOB` are left unconnected.**
+`CLK+`/`CLK−` is an encode **input**. **PLL2's `P` output on `MCO2` (PC9) makes 88,080384 MHz** —
+the word rate — and a **`74AUC2G34`** tight against the converter hands it out twice: **one gate to
+the converter's `CLK+`, the other to `PSSI_PDCK` (PA6)**. Inside the converter the **input clock
+divider is set to ÷2** (register `0x0B`), so the part samples at **44,040192 MSPS a channel** off
+the same edges the PSSI reads on. The sampling grid is the station's clock tree and nothing else;
+**the converter's `DCOA` and `DCOB` are left unconnected.**
 
 **Why not the converter's own `DCO`: the interleaved output is double data rate.** The datasheet's
 Figure 3 (*CMOS Interleaved Output Timing*) puts `DCOA` at the encode rate, one period per sample,
@@ -121,14 +122,14 @@ known for as long as the stream runs (`FIRMWARE.md` B2).
 | `SYNC` PG3 | one pulse at start; `0x100` = 0x07; the A/B parity from the per-channel test pattern |
 
 **The timing, off the sheet's three numbers.** A ÷2 divider clocks on the input's rising edges, so
-both edges of the internal encode — and with them every word change of the interleaved output —
-fall on rising edges of the 88 MHz: the data moves **`t_DCO` + `t_SKEW` = 3,1 ns** after a rising
-edge and holds until 3,1 ns after the next, 11,35 ns later. **The PSSI samples on the rising edge**
+both edges of the internal encode — and with them every word change of the interleaved output — fall
+on rising edges of the 88 MHz: the data moves **`t_DCO` + `t_SKEW` = 3,1 ns** after a rising edge
+and holds until 3,1 ns after the next, 11,35 ns later. **The PSSI samples on the rising edge**
 (`PCKPOL`), the one that follows the change: **setup ≈ 8,2 ns against the PSSI's 2 ns, hold ≈ 3,1 ns
 against its 1 ns.** What eats into that is the mismatch of the two gates in one package, a few
-hundred picoseconds, and the difference of the data lines' traces against `PDCK`'s, which is why
-the data lines are routed as a group and `PDCK`'s own trace is kept as short. The converter's `0x17` moves the
-eye, delaying the data in steps of 0,56 ns to 4,48 ns.
+hundred picoseconds, and the difference of the data lines' traces against `PDCK`'s, which is why the
+data lines are routed as a group and `PDCK`'s own trace is kept as short. The converter's `0x17`
+moves the eye, delaying the data in steps of 0,56 ns to 4,48 ns.
 
 **The pipeline latency is not a synchronisation problem.** The part presents word *n* nine encode
 clocks later; the stream never stops, so that is a constant offset of the sample index and nothing
@@ -153,13 +154,14 @@ the **clock input**). `0x14` carries the output mode and **`10` is the 1,8 V CMO
 board needs, with the interleaved mux **on** and the data format set there too. `0x0D` stays at
 `0x00` in service, the test modes being a bring-up tool.
 
-What CMOS costs is on `DRVDD`, and the datasheet gives the arithmetic:
-`I_DRVDD = V_DRVDD × C_LOAD × f_CLK × N`. At 1,8 V, the datasheet's own 5 pF a line, 88,08 MHz on the
-pins and the 14 lines interleaving carries, that is **11,1 mA — 20 mW — as an absolute worst case**, every
-bit toggling every cycle; the real figure is the average number of bits that move. That current is
-what the shielded 2,2 µH, its 10 µF + 100 nF and the bead into 100 nF at `DRVDD`/`IOVDD` exist to hold off the analogue side,
-and the datasheet's own instruction is the layout rule this board follows: keep the output lines
-short and lightly loaded, because the transients degrade the converter's own dynamic performance.
+What CMOS costs is on `DRVDD`, and the datasheet gives the arithmetic: `I_DRVDD = V_DRVDD × C_LOAD ×
+f_CLK × N`. At 1,8 V, the datasheet's own 5 pF a line, 88,08 MHz on the pins and the 14 lines
+interleaving carries, that is **11,1 mA — 20 mW — as an absolute worst case**, every bit toggling
+every cycle; the real figure is the average number of bits that move. That current is what the
+shielded 2,2 µH, its 10 µF + 100 nF and the bead into 100 nF at `DRVDD`/`IOVDD` exist to hold off
+the analogue side, and the datasheet's own instruction is the layout rule this board follows: keep
+the output lines short and lightly loaded, because the transients degrade the converter's own
+dynamic performance.
 
 **The clock is not a question either.** The converter's aperture jitter is **0,1 ps rms**, on a
 channel whose fastest feature is at 6,5 MHz; the part's own SNR-against-jitter curve does not start
@@ -193,9 +195,9 @@ must be followed (`../../../tesla/HARDWARE.md` §8).
 
 ## The processor — `Quark-Photon`: pins, timers, clock tree
 
-*The record to draw the H7A3 from and to set CubeMX by. Package LQFP176, `STM32H7A3IIT6` — the LDO-supply part, no SMPS pins; pin
-numbers and alternate functions from DS13195 Rev 8, the LQFP176 column. Every pin below is either
-assigned or listed free — nothing is left to guess.*
+*The record to draw the H7A3 from and to set CubeMX by. Package LQFP176, `STM32H7A3IIT6` — the
+LDO-supply part, no SMPS pins; pin numbers and alternate functions from DS13195 Rev 8, the LQFP176
+column. Every pin below is either assigned or listed free — nothing is left to guess.*
 
 ### Peripherals
 
@@ -400,7 +402,9 @@ that sleep sleep by their own pins — the converter's `PDWN`, the amplifiers' `
 | 175 | PI6 | `D6` | `PSSI_D6` | in |  |
 | 176 | PI7 | `D7` | `PSSI_D7` | in |  |
 
-**60 GPIO used, 79 free, `PH1` unconnected** (PA3 · PA5 · PA7–PA12 · PA15 · PB0–PB2 · PB4–PB5 · PB10 · PB12–PB15 · PC2 · PC4–PC7 · PC11 · PC13–PC15 · PD0–PD1 · PD3–PD15 · PE0–PE1 · PE3 · PE6–PE15 · PF7–PF10 · PF13–PF15 · PG6 · PG9 · PG13–PG15 · PH4–PH8 · PH13 · PI5 · PI8–PI11).
+**60 GPIO used, 79 free, `PH1` unconnected** (PA3 · PA5 · PA7–PA12 · PA15 · PB0–PB2 · PB4–PB5 · PB10
+· PB12–PB15 · PC2 · PC4–PC7 · PC11 · PC13–PC15 · PD0–PD1 · PD3–PD15 · PE0–PE1 · PE3 · PE6–PE15 ·
+PF7–PF10 · PF13–PF15 · PG6 · PG9 · PG13–PG15 · PH4–PH8 · PH13 · PI5 · PI8–PI11).
 
 ### Timers
 
@@ -417,15 +421,15 @@ that sleep sleep by their own pins — the converter's `PDWN`, the amplifiers' `
 **The station interface stays 3,3 V** — the Galvani body is 3,3 V logic on every board in the
 station and does not change for a board whose processor runs 1,8 V. **Fixed-direction level
 translators** — two `SN74AXC8T245`, one a direction, `DIR` strapped, Marconi's pair (1,2–3,6 V,
-push-pull on both sides, ns-class edges) — carry the connector's lines — **2 out** (`TXD`, `DE`), **5 in** (`RXD`, `RXD_ECHO`, `CLK` into
-`OSC_IN`, `SD`, `ALERT`); **a `PCA9306`** carries `SDA`/`SCL` to the power board's `ISO1642`,
-which does not take 1,8 V, with 4,7 kΩ on each side. `ALERT`, `SD` and `RXD_ECHO` are held low
-by 100 kΩ on the 3,3 V side, so an empty or dead line reads quiet. `ID` needs nothing — it is a
-ratio against the board's own `VREF+`. The rest are resistors and no processor pin: `LINE_EN`
-10 kΩ to 3,3 V, `A_SEL` to ground — one power socket on a unit, so its board is 0x40 — `B_DIR`
-tied to ground, and `ID_RET` and `ENABLE` not connected (*The sockets*). **An auto-direction translator is not used on a clock line**: its
-one-shot accelerators and pass-gate pull-ups round the edges into series resistance and cable
-capacitance.
+push-pull on both sides, ns-class edges) — carry the connector's lines — **2 out** (`TXD`, `DE`),
+**5 in** (`RXD`, `RXD_ECHO`, `CLK` into `OSC_IN`, `SD`, `ALERT`); **a `PCA9306`** carries
+`SDA`/`SCL` to the power board's `ISO1642`, which does not take 1,8 V, with 4,7 kΩ on each side.
+`ALERT`, `SD` and `RXD_ECHO` are held low by 100 kΩ on the 3,3 V side, so an empty or dead line
+reads quiet. `ID` needs nothing — it is a ratio against the board's own `VREF+`. The rest are
+resistors and no processor pin: `LINE_EN` 10 kΩ to 3,3 V, `A_SEL` to ground — one power socket on a
+unit, so its board is 0x40 — `B_DIR` tied to ground, and `ID_RET` and `ENABLE` not connected (*The
+sockets*). **An auto-direction translator is not used on a clock line**: its one-shot accelerators
+and pass-gate pull-ups round the edges into series resistance and cable capacitance.
 
 ### The sockets — the data body and the power body
 
@@ -490,8 +494,9 @@ multiply and one shift, with no remainder.
 ### The PSRAM — a position on the board
 
 **`APS25608N-OBR-BD`, 32 MB octal PSRAM, 1,8 V, on OCTOSPI1 port 2 in octal DDR memory-mapped mode
-at 2²⁶** — the drawing carries the position whether or not it is loaded. **32 MB is the smallest octal part made at this speed**;
-a smaller one would not be cheaper. The figures are the sheet's (AP Memory rev. 1.2).
+at 2²⁶** — the drawing carries the position whether or not it is loaded. **32 MB is the smallest
+octal part made at this speed**; a smaller one would not be cheaper. The figures are the sheet's (AP
+Memory rev. 1.2).
 
 | | |
 |---|---|
@@ -508,21 +513,24 @@ a smaller one would not be cheaper. The figures are the sheet's (AP Memory rev. 
 
 ### Analogue and reference
 
-**Every filter inductor on this board is a π filter: 10 µF 1206 + 100 nF 0603 before it on the rail and
-the same pair at the pins behind it** — the house rule (`../../../core/POWER.md`, *The filter parts*).
+**Every filter inductor on this board is a π filter: 10 µF 1206 + 100 nF 0603 before it on the rail
+and the same pair at the pins behind it** — the house rule (`../../../core/POWER.md`, *The filter
+parts*).
 
-`VDDA` and `VREF+` on the **1,8 V** through the shielded 2,2 µH `WPN252012H2R2MT` into 10 µF + 100 nF; `VSSA` to
-the ground plane at one point — the LQFP176 bonds `VREF−` to `VSSA` inside. The two `ID` inputs are read
-single-ended against `VREF+`, and their 10 kΩ 1 % pull-ups hang on `VREF+` itself, so the reading is a
-ratio and the rail's tolerance drops out; the data body's 3,3 V is not used for the `ID` on this
-board. The arrived 12 V and the input current are the power body's `INA237`, over I2C1. The bias current monitor on PC3 and the DAC on PA4 are
-inside the servo loop, so neither the reference's value nor its drift reaches the measurement.
+`VDDA` and `VREF+` on the **1,8 V** through the shielded 2,2 µH `WPN252012H2R2MT` into 10 µF + 100
+nF; `VSSA` to the ground plane at one point — the LQFP176 bonds `VREF−` to `VSSA` inside. The two
+`ID` inputs are read single-ended against `VREF+`, and their 10 kΩ 1 % pull-ups hang on `VREF+`
+itself, so the reading is a ratio and the rail's tolerance drops out; the data body's 3,3 V is not
+used for the `ID` on this board. The arrived 12 V and the input current are the power body's
+`INA237`, over I2C1. The bias current monitor on PC3 and the DAC on PA4 are inside the servo loop,
+so neither the reference's value nor its drift reaches the measurement.
 
 ## The rails — the two H7A3 boards take Marconi's tree
 
-**Both scintillation boards run the same rails, and they are Marconi's** (`../../../marconi/HARDWARE.md`
-owns the tree; `../../../galvani/HARDWARE.md`, *The low rails*, owns the parts). **A unit power board
-hands the board 12 V and nothing lower**, so every rail below that is made here.
+**Both scintillation boards run the same rails, and they are Marconi's**
+(`../../../marconi/HARDWARE.md` owns the tree; `../../../galvani/HARDWARE.md`, *The low rails*, owns
+the parts). **A unit power board hands the board 12 V and nothing lower**, so every rail below that
+is made here.
 
 | rail | part | off | what stands on it |
 |---|---|---|---|
@@ -534,11 +542,13 @@ hands the board 12 V and nothing lower**, so every rail below that is made here.
 | the PSRAM | **no regulator** — the 1,8 V on its two `VDD` balls, 1 µF at the balls and 10 µF beside the part | the 1,8 V | ≤ 20 mA while a record is written, ≤ 680 µA standing (*The PSRAM*) |
 | the converter's analogue `VDD` | **`TPS7A2018`** | the clean 3,3 V | a quiet 1,8 V of its own — the `AD9251`'s `AVDD`, 1,7–1,9 V: **~50 mA** for the two channels at 44 MSPS — the sheet gives 49,5 / 52,8 mA typical / maximum for the -40 grade at 40 MSPS and 80,5 / 85,5 for the -80 at 80, and the analogue core's power scales with the clock — so ≤ 57 mA at the ceiling: 19 % of the part, (3,3 − 1,8) V × 57 mA = 86 mW in the LDO. The sheet asks separate supplies for `AVDD` and `DRVDD`, which this board has. The analogue side is the converter's hungry supply and it stands on its regulator: the `TPS7A2018`'s output capacitor, then **the bead `GZ2012D601TF` into 100 nF at every `AVDD` pin** — 57 mA through 0,30 Ω is 17 mV, inside `AVDD`'s 1,7–1,9 V; `DRVDD` behind the bead carries ≤ 11 mA |
 
-**Everything rides 1,8 V on purpose.** `DRVDD` would take 3,3 V and buys nothing for it but a
-second rail scheme ([`../../README.md`](../../README.md)). **The station interface stays 3,3 V** through
+**Everything rides 1,8 V on purpose.** `DRVDD` would take 3,3 V and buys nothing for it but a second
+rail scheme ([`../../README.md`](../../README.md)). **The station interface stays 3,3 V** through
 fixed-direction translators of the `SN74AXC` class, as on Tesla and Marconi.
 
-**`Quark-Tubes` needs none of this** — an H523 on 3,3 V off the 12 V, the house `LMR43610` (`../../tubes/HARDWARE.md`). **No rail on any of the three boards is switched from a pin**; what sleeps, sleeps by its own pin — the converter's `PDWN`, the amplifiers' `PD`.
+**`Quark-Tubes` needs none of this** — an H523 on 3,3 V off the 12 V, the house `LMR43610`
+(`../../tubes/HARDWARE.md`). **No rail on any of the three boards is switched from a pin**; what
+sleeps, sleeps by its own pin — the converter's `PDWN`, the amplifiers' `PD`.
 
 ## The SiPM bias supply — the whole recipe, one per SiPM
 
@@ -580,9 +590,9 @@ That window covers the **±0,25 V** part-to-part `V_br` spread and the **2,15 V*
 tempco, which is what lets the servo step one code a minute and never hunt
 (`FIRMWARE.md`, *The bias servo*).
 
-**`IBIAS_MON` is telemetry and its bands are the part's**: 250 nA – 10 µA needs `V_MONIN` above
-10 V, 10 µA – 2,5 mA above 20 V. At 27 V with a SiPM drawing ~1,5 µA the reading sits inside the
-first band at both ends. **It is not the servo's sensor** — the servo reads `N`, the one-cell step, out of
+**`IBIAS_MON` is telemetry and its bands are the part's**: 250 nA – 10 µA needs `V_MONIN` above 10
+V, 10 µA – 2,5 mA above 20 V. At 27 V with a SiPM drawing ~1,5 µA the reading sits inside the first
+band at both ends. **It is not the servo's sensor** — the servo reads `N`, the one-cell step, out of
 the converter's own ring, and this pin answers the bring-up window and the fault only.
 
 **The PIN rides this supply on `Quark-Photon`.** Its common cathode takes the `LT3571`'s output
@@ -594,5 +604,5 @@ against the handover's 500 keV (`SCINTILLATION.md`, *The PIN's bias*).
 ---
 
 *Physics, windows, charge economy, noise budgets, calibration and the isotope reach tables:
-[`SCINTILLATION.md`](SCINTILLATION.md). The tube build: [`../../tubes/`](../../tubes/); the neutron physics:
-[`../../NEUTRONS.md`](../../NEUTRONS.md).*
+[`SCINTILLATION.md`](SCINTILLATION.md). The tube build: [`../../tubes/`](../../tubes/); the neutron
+physics: [`../../NEUTRONS.md`](../../NEUTRONS.md).*

@@ -1,6 +1,6 @@
 <div align="center">
 
-# Core: why not
+# NIC Core: why not
 
 **The graveyard: what was weighed and set aside, and why.**
 

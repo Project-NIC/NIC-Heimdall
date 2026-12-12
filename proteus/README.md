@@ -44,4 +44,5 @@ what the backup cell carries: when the 12 V goes, the last report still leaves.
 
 ## Licence
 
-Hardware: CERN-OHL-P v2 (`../LICENSE-HW`) · Software: MIT (`../LICENSE`) — Copyright (c) 2026 NIC — Native Intellect Community
+Hardware: CERN-OHL-P v2 (`../LICENSE-HW`) · Software: MIT (`../LICENSE`) — Copyright (c) 2026 NIC —
+Native Intellect Community

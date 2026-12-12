@@ -10,13 +10,13 @@
 
 ---
 
-> **This document is the deliverable, not a description of code.** It says everything the
-> unit's firmware does, in the order it does it, with the numbers it uses — enough to write the
-> build from, and enough to test the build against. What the unit *is*: [`README.md`](README.md); the band, the
+> **This document is the deliverable, not a description of code.** It says everything the unit's
+> firmware does, in the order it does it, with the numbers it uses — enough to write the build from,
+> and enough to test the build against. What the unit *is*: [`README.md`](README.md); the band, the
 > transmitters and the gating: [`CARRIERS.md`](CARRIERS.md); the board — Tesla's, identical:
 > [`../HARDWARE.md`](../HARDWARE.md); the converter's bring-up, the ring and the ladder, which Pip
-> runs exactly as Tesla does: [`../FIRMWARE.md`](../FIRMWARE.md) §2, §6; Kronos's
-> side of the second socket — the source rank, the handover, the heartbeat:
+> runs exactly as Tesla does: [`../FIRMWARE.md`](../FIRMWARE.md) §2, §6; Kronos's side of the second
+> socket — the source rank, the handover, the heartbeat:
 > [`../../kronos/FIRMWARE.md`](../../kronos/FIRMWARE.md) §4; the frames, the opcodes and the node
 > contract: [`../../core/PROTOCOL.md`](../../core/PROTOCOL.md). Where this document and one of those
 > differ, that one wins and this one is corrected.
@@ -24,12 +24,12 @@
 ## 1. What the firmware is
 
 **Tesla's board, a different image, two sockets.** Pip is a NodBus unit of **type 12** on `NB IN` —
-it enrols, takes the station's clock, and ships the levels of the VLF and LF carriers it tracks
-as carrier records, eight to a frame: the **SID channel**, the D-region rung of the station's
-ionosphere ladder (Marconi carries the F-region, Sputnik the TEC). On the same carriers it decodes the
-time — the time-code stations' minute frames, eLoran's pulse groups — and on **`TIME OUT`**, where a
-Kronos is on the other end, it presents itself as a GNSS receiver: **PPS on the wire, NMEA on
-the UART**. The two jobs are one signal path: a carrier whose level is a science product is the
+it enrols, takes the station's clock, and ships the levels of the VLF and LF carriers it tracks as
+carrier records, eight to a frame: the **SID channel**, the D-region rung of the station's
+ionosphere ladder (Marconi carries the F-region, Sputnik the TEC). On the same carriers it decodes
+the time — the time-code stations' minute frames, eLoran's pulse groups — and on **`TIME OUT`**,
+where a Kronos is on the other end, it presents itself as a GNSS receiver: **PPS on the wire, NMEA
+on the UART**. The two jobs are one signal path: a carrier whose level is a science product is the
 same carrier whose phase is the time.
 
 **Learning while GNSS is good, steering when it is gone.** The unit's grid is the station's
@@ -66,8 +66,8 @@ the last 64 starts kept through power-off, its steps Tesla's with the rows above
 station's units are settled:** where it lies in the flash and how it is read out, which the node's
 contract (`../../core/PROTOCOL.md` §7) will carry.
 
-**Nothing on `TIME OUT` can hang the unit.** The socket is served only by the heartbeat and dropped by
-its absence; the NodBus side never waits for it.
+**Nothing on `TIME OUT` can hang the unit.** The socket is served only by the heartbeat and dropped
+by its absence; the NodBus side never waits for it.
 
 ## 3. The states
 
@@ -79,18 +79,19 @@ state beside it for the socket:
    TIME OUT:  ABSENT (ID_PIP 1,00) · ARMED (a board, no heartbeat yet) · SERVED (heartbeat within 30 s) · TIMED OUT (30 s without one)
 ```
 
-`SERVED` → `TIMED OUT` on 30 s without a heartbeat: `DE_PIP` low, the PPS compare off, NMEA
-stopped, `HEALTH`, `FAULT` up. `TIMED OUT` → `SERVED` on the next heartbeat. The NodBus states run
-regardless; an `END` stops the trackers and holds the socket as it is; the socket goes with the feed.
+`SERVED` → `TIMED OUT` on 30 s without a heartbeat: `DE_PIP` low, the PPS compare off, NMEA stopped,
+`HEALTH`, `FAULT` up. `TIMED OUT` → `SERVED` on the next heartbeat. The NodBus states run
+regardless; an `END` stops the trackers and holds the socket as it is; the socket goes with the
+feed.
 
 ## 4. The bus — the unit's side
 
-The node contract as on every H7A3 unit (`../FIRMWARE.md` §4): `DISCOVER` at 38 400 with
-the tag, `ASSIGN_ADDR`, `GET slots` **1**, `BUSCFG` locking HSE onto the wire and PLL1 to 2²⁸,
-`SYNC` on TIM2 CH2 zeroing the sample index `ROUTE` early, the slot on a TIM2 compare, the echo on USART3, the
+The node contract as on every H7A3 unit (`../FIRMWARE.md` §4): `DISCOVER` at 38 400 with the tag,
+`ASSIGN_ADDR`, `GET slots` **1**, `BUSCFG` locking HSE onto the wire and PLL1 to 2²⁸, `SYNC` on TIM2
+CH2 zeroing the sample index `ROUTE` early, the slot on a TIM2 compare, the echo on USART3, the
 gaps, ranging on TIM4 at `CCR` = 512 ticks of 2²⁸, the rejoin. Pip's own `TIME OUT` is ranged by
-Kronos: `$PNIC,RANGE` on USART2 arms TIM15 on PA2/PA3 for 500 ms in one-pulse mode, the return
-at 512 ticks (`../../kronos/FIRMWARE.md` §7).
+Kronos: `$PNIC,RANGE` on USART2 arms TIM15 on PA2/PA3 for 500 ms in one-pulse mode, the return at
+512 ticks (`../../kronos/FIRMWARE.md` §7).
 
 ## 5. Time on the node
 
@@ -113,13 +114,13 @@ frequency stable to ±1 bin is promoted to the carrier list, up to **eight**; th
 transmitters of the site's table (§7) are promoted on the first scan that shows them. A
 candidate on `2f` or `3f` of a listed carrier is rejected as a product.
 
-**Per carrier, two things run.** A **Goertzel over 1 s coherent blocks** (≈51 dB of processing
-gain over the stage's 131 kHz) gives the level: 14-bit log in 2⁻⁶ dB, absolute, on the station's one dB
-scale, corrected by the rod's µ(T) curve as Tesla's amplitudes are. And a **phase tracker** —
-a narrowband loop at **1 Hz** bandwidth on the same stage — gives the carrier's phase against
-the grid, the quantity §7 uses. The trackers coast across impulses: an envelope detector on
-the 5–50 kHz product of the 2¹⁷ stage, Tesla's without its emission, arms on a needle above **4 × the background**, the
-tracker's input mutes for the event and the loop carries on across the hole
+**Per carrier, two things run.** A **Goertzel over 1 s coherent blocks** (≈51 dB of processing gain
+over the stage's 131 kHz) gives the level: 14-bit log in 2⁻⁶ dB, absolute, on the station's one dB
+scale, corrected by the rod's µ(T) curve as Tesla's amplitudes are. And a **phase tracker** — a
+narrowband loop at **1 Hz** bandwidth on the same stage — gives the carrier's phase against the
+grid, the quantity §7 uses. The trackers coast across impulses: an envelope detector on the 5–50 kHz
+product of the 2¹⁷ stage, Tesla's without its emission, arms on a needle above **4 × the
+background**, the tracker's input mutes for the event and the loop carries on across the hole
 (`CARRIERS.md`, *The noise floor is impulsive*). **A stroke that clips the chain arms it as well** —
 the detector needs to know that something is far above the background, not how far — **and then the
 mute runs until the chain has recovered, not for the needle's own length** — the recovery time
@@ -179,15 +180,14 @@ only when **two consecutive minutes agree**. That gives the calendar and the min
 second is counted from the minute mark. eLoran gives no date (`CARRIERS.md`): a station with
 eLoran alone recovers the second's phase and holds the date it last had.
 
-**The path.** For each transmitter the great-circle distance from `POSITION` — written by the
-head, from the station's own GNSS or typed once — divided by the groundwave velocity, **3,33 µs
-per km**, is the nominal delay; it is subtracted from the received second mark, and so is the
-chain's own latency **`LAT`** — the converter's 2,95 µs at sinc4, OSR 16 (the sinc4's group delay plus
-the datapath pipeline, from its datasheet, `../FIRMWARE.md` §5), plus
-the front end's group delay at the carrier's frequency from the computed chain in
-`../HARDWARE.md` §2, a constant per carrier held in the image, no bench
-(`../../core/PROTOCOL.md` §7). What the nominal misses — ground conductivity, the skywave's share
-— is what the learning holds.
+**The path.** For each transmitter the great-circle distance from `POSITION` — written by the head,
+from the station's own GNSS or typed once — divided by the groundwave velocity, **3,33 µs per km**,
+is the nominal delay; it is subtracted from the received second mark, and so is the chain's own
+latency **`LAT`** — the converter's 2,95 µs at sinc4, OSR 16 (the sinc4's group delay plus the
+datapath pipeline, from its datasheet, `../FIRMWARE.md` §5), plus the front end's group delay at the
+carrier's frequency from the computed chain in `../HARDWARE.md` §2, a constant per carrier held in
+the image, no bench (`../../core/PROTOCOL.md` §7). What the nominal misses — ground conductivity,
+the skywave's share — is what the learning holds.
 
 **Learning, while `QUALITY` says `LOCKED`.** For every tracked carrier, every second, the
 phase against the grid minus the nominal delay is the path residual; it is averaged over
@@ -211,7 +211,8 @@ tens of µs of wander are the truth of the path. `$PNIC` carries the spread.
 ## 8. `TIME OUT` — Kronos's socket
 
 **Served only under the heartbeat.** Kronos sends `$PNIC,HELLO*hh` on both its sockets every
-**second** (`../../kronos/FIRMWARE.md` §4); **30 s** without one drops the socket as §3 says. A socket at `ID_PIP` 1,00 is never armed and never waited for.
+**second** (`../../kronos/FIRMWARE.md` §4); **30 s** without one drops the socket as §3 says. A
+socket at `ID_PIP` 1,00 is never armed and never waited for.
 
 **Out, every second, while served:**
 
@@ -224,12 +225,13 @@ tens of µs of wander are the truth of the path. `$PNIC` carries the spread.
 
 **In:** `$PNIC,HELLO`, `$PNIC,RANGE` (§4). Nothing else on the UART is parsed.
 
-The socket always carries a communication board — Pip is never in the box. Each end's
-own socket sets channel B: **`TIME OUT`'s `B_DIR` is tied to 3,3 V on Pip's side**, so the board there
-drives the PPS outward, and Kronos's socket ties its `B_DIR` to ground and receives it
-(`../../galvani/README.md`, *The reversed channel*). `LINE_EN` is 10 kΩ to 3,3 V on `TIME OUT` and follows
-no pin: the line side is up before the first heartbeat, which is what lets the heartbeat arrive.
-**Pip never takes a clock off `TIME OUT`** — its clock is `NB IN`'s, off the spur, on `OSC_IN`.
+The socket always carries a communication board — Pip is never in the box. Each end's own socket
+sets channel B: **`TIME OUT`'s `B_DIR` is tied to 3,3 V on Pip's side**, so the board there drives
+the PPS outward, and Kronos's socket ties its `B_DIR` to ground and receives it
+(`../../galvani/README.md`, *The reversed channel*). `LINE_EN` is 10 kΩ to 3,3 V on `TIME OUT` and
+follows no pin: the line side is up before the first heartbeat, which is what lets the heartbeat
+arrive. **Pip never takes a clock off `TIME OUT`** — its clock is `NB IN`'s, off the spur, on
+`OSC_IN`.
 
 ## 9. The control plane
 
@@ -253,8 +255,11 @@ The house table of every unit (`../FIRMWARE.md` §8), with these registers:
 | `0xFF0A VIN_WINDOW` · `0xFF0B REPORT_INTERVAL` | r/w | the house registers — the supply window, and seconds between `REPORT` frames, default 60 |
 | `0xFF13 DELAY` | r/w | the frames the unit holds before it sends — written by its parent at floor-up, 32 on a Bifrost port and 16 behind an Argus, and persisted; never below 8, the image's floor, because `RESEND` is answered from this buffer (`../../core/PROTOCOL.md` §7) |
 
-`HARD_RESET`: the NUMBER to 15, the carrier list and the learning cleared, `SOURCES` to auto;
-the µ(T) curves and the crosstalk matrix kept. **Up the link unasked:** `ACK` after a critical command and the `REPORT` frame once a minute — nothing else. `ERROR` only answers a command that failed; a fault is the header's `FAULT` flag, and its detail waits in `HEALTH` for the head's `GET HEALTH` (`../../core/PROTOCOL.md` §1, §5, §7). The entries: the converter, the rods, `TIME OUT`.
+`HARD_RESET`: the NUMBER to 15, the carrier list and the learning cleared, `SOURCES` to auto; the
+µ(T) curves and the crosstalk matrix kept. **Up the link unasked:** `ACK` after a critical command
+and the `REPORT` frame once a minute — nothing else. `ERROR` only answers a command that failed; a
+fault is the header's `FAULT` flag, and its detail waits in `HEALTH` for the head's `GET HEALTH`
+(`../../core/PROTOCOL.md` §1, §5, §7). The entries: the converter, the rods, `TIME OUT`.
 
 ## 10. Faults
 
@@ -275,11 +280,11 @@ a boot decodes the date again.
 
 ## 12. The processor's budget
 
-Tesla's board and Tesla's always-on cost for the ring and the ladder (~9 %); the eight
-Goertzels ~1 %, the eight trackers ~2 %, the scan ~1 % averaged, the decoders under 1 %; the
-PSRAM unused and the strips not cut — Pip runs no classifier. USART2 and TIM15 on `TIME OUT`, TIM2 CH1 the PPS compare — the resources Tesla's
-`HARDWARE.md` lists for the socket. **No interrupt sits in a timing path**: a carrier's phase
-is a sample index, the PPS is a compare.
+Tesla's board and Tesla's always-on cost for the ring and the ladder (~9 %); the eight Goertzels ~1
+%, the eight trackers ~2 %, the scan ~1 % averaged, the decoders under 1 %; the PSRAM unused and the
+strips not cut — Pip runs no classifier. USART2 and TIM15 on `TIME OUT`, TIM2 CH1 the PPS compare —
+the resources Tesla's `HARDWARE.md` lists for the socket. **No interrupt sits in a timing path**: a
+carrier's phase is a sample index, the PPS is a compare.
 
 ## 13. What is tested, and where
 
@@ -291,10 +296,9 @@ third-zero-crossing pick on a synthetic chain; the path delay from four test pos
 learning's hourly table and the vote with one dissenter; the slew and the one step; the NMEA
 sentences and the heartbeat's 30 s; the register map; the cells.
 
-**On the bench:** the unit at a site that hears DCF77 — the PPS within ±1 µs of GNSS on a
-counter over a day after a day of learning; the same with GNSS pulled from Kronos, the
-station's second held inside the path's wander for 24 h; with nothing on `TIME OUT`, `DE_PIP` low
-for 24 h; a Kronos plugged in after boot served within 2 s of its first heartbeat; `TIME OUT` dropped
-30 s after Kronos's cable is pulled, the NodBus frames unbroken through it, and served again 10 s
-after it is back; eight carrier records and the floor a second on the spur
-for 24 h with zero fillers.
+**On the bench:** the unit at a site that hears DCF77 — the PPS within ±1 µs of GNSS on a counter
+over a day after a day of learning; the same with GNSS pulled from Kronos, the station's second held
+inside the path's wander for 24 h; with nothing on `TIME OUT`, `DE_PIP` low for 24 h; a Kronos
+plugged in after boot served within 2 s of its first heartbeat; `TIME OUT` dropped 30 s after
+Kronos's cable is pulled, the NodBus frames unbroken through it, and served again 10 s after it is
+back; eight carrier records and the floor a second on the spur for 24 h with zero fillers.

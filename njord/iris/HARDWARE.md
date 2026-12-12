@@ -48,7 +48,8 @@ From ST's DS14540 rev 3, Table 13:
 
 ## 3 The connectors
 
-**M12, A-coded, four poles (IEC 61076-2-101), the gender keying it** — the side that feeds is female:
+**M12, A-coded, four poles (IEC 61076-2-101), the gender keying it** — the side that feeds is
+female:
 
 | | gender | 1 brown | 2 white | 3 blue | 4 black |
 |---|---|---|---|---|---|
@@ -60,12 +61,12 @@ outdoor joints under self-amalgamating tape.
 
 ## 4 The enclosure
 
-**Sealed, opened only for service, made for ten years outside:** an **ePTFE pressure-equalising vent**,
-so the lid and the gaskets do not flex with each day's heat and the barometer reads the air; the
-board **conformal-coated** against the dew a cold night brings, upright, never under the coldest wall;
-as little free air inside as the parts allow. The box under a white roof against the sun by day and
-the clear sky by night. No connector for service: Iris and Arke are set, read and updated over their
-input's 485 pair with a USB adapter.
+**Sealed, opened only for service, made for ten years outside:** an **ePTFE pressure-equalising
+vent**, so the lid and the gaskets do not flex with each day's heat and the barometer reads the air;
+the board **conformal-coated** against the dew a cold night brings, upright, never under the coldest
+wall; as little free air inside as the parts allow. The box under a white roof against the sun by
+day and the clear sky by night. No connector for service: Iris and Arke are set, read and updated
+over their input's 485 pair with a USB adapter.
 
 ## 5 Power
 

@@ -47,8 +47,8 @@ and it had no address. Now a NOD, type 12,
 ## The in-box build — superseded
 
 Crossed cables to a card and to Kronos, `ID_RET` carrying the `GNSS` code, `LINE_EN` following
-`DE_PIP` — which held the line side dark while serving waited on a heartbeat that needed it up.
-**A measuring unit is never in the box and a ferrite antenna cannot be**: `TIME OUT` always
-carries a Galvani board, `ID_RET` unconnected, `B_DIR` and `LINE_EN` held in the socket, and takes
-all three communication boards, channel B either way by `B_DIR`. The 2 Mb/s glass board was refused for a while because its channel
-B ran one way, the wrong way.
+`DE_PIP` — which held the line side dark while serving waited on a heartbeat that needed it up. **A
+measuring unit is never in the box and a ferrite antenna cannot be**: `TIME OUT` always carries a
+Galvani board, `ID_RET` unconnected, `B_DIR` and `LINE_EN` held in the socket, and takes all three
+communication boards, channel B either way by `B_DIR`. The 2 Mb/s glass board was refused for a
+while because its channel B ran one way, the wrong way.

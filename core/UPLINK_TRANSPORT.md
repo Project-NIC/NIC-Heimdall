@@ -1,6 +1,8 @@
 <div align="center">
 
-# NIC-Heimdall: uplink transport (how a station reaches the server)
+# NIC Core: the uplink
+
+**How a station reaches the server: the card always, the radios by site.**
 
 ↑ [NIC Core](README.md) · [NIC-Heimdall](../README.md)
 
@@ -173,19 +175,19 @@ Where neither a LoRa gateway nor a reachable AP exists:
   stays on the card and waits for a real link, exactly as everywhere else in this document.
 - *(Avoid Swarm — being wound down. **Avoid Starlink — doubly wrong here** (measured figures, not
   marketing): the **Standard/Gen 3 dish is ~75–100 W active, ~20–50 W idle**, and even the low-power
-  **Mini** (what drone crews use) is **~15–25 W typical, ~60 W startup** — a **continuous** load that
-  **dwarfs the whole station's own draw** (not a burst you can duty-cycle), **and** it is weather-fragile
-  (drops from ~50–100 Mb/s to a trickle in heavy rain). A low-power station wants small-burst sat + LoRa,
-  not a broadband dish.)*
-- **The exception — a sunny site with energy to spare**. The rule above is
-  for the many stations of a world network. A station whose site has the sun all year (the equator,
-  the dry middle latitudes) and room to bank it — sodium-ion cells in the vault, cheap enough to fit
-  at three times a lithium pack: a bigger pit, and a hilltop keeps the water out — may carry Starlink
-  for the volume. **The dish is switched by its own power and on only for a session**: the hourly
-  values ride the small-burst modem as everywhere, a session a day takes the day's products, more
-  when an event is on. What it costs is then the boot and the sky search, minutes at 25–60 W a
-  session, not the continuous load counted above. The source is built for the site's worst weather
-  (`POWER.md` §2): where storms reach, the sun and the pack, no wind, wave or tide.
+  **Mini** (what drone crews use) is **~15–25 W typical, ~60 W startup** — a **continuous** load
+  that **dwarfs the whole station's own draw** (not a burst you can duty-cycle), **and** it is
+  weather-fragile (drops from ~50–100 Mb/s to a trickle in heavy rain). A low-power station wants
+  small-burst sat + LoRa, not a broadband dish.)*
+- **The exception — a sunny site with energy to spare**. The rule above is for the many stations of
+  a world network. A station whose site has the sun all year (the equator, the dry middle latitudes)
+  and room to bank it — sodium-ion cells in the vault, cheap enough to fit at three times a lithium
+  pack: a bigger pit, and a hilltop keeps the water out — may carry Starlink for the volume. **The
+  dish is switched by its own power and on only for a session**: the hourly values ride the
+  small-burst modem as everywhere, a session a day takes the day's products, more when an event is
+  on. What it costs is then the boot and the sky search, minutes at 25–60 W a session, not the
+  continuous load counted above. The source is built for the site's worst weather (`POWER.md` §2):
+  where storms reach, the sun and the pack, no wind, wave or tide.
 
 ### Clustered deployment — many nodes, one gateway (islands / remote fields)
 
@@ -203,17 +205,18 @@ gateway:**
 - **Over open water the limit is the horizon, not interference** (`d ≈ 4,12(√h1 + √h2)` km) —
   antenna height sets the hop, so hilly/volcanic islands reach far and flat atolls stay short.
 - **Starlink is the one place it fits:** the per-station "avoid Starlink" rule stands (the satellite
-  note above), but a **shared cluster gateway** is a bigger, better-powered site where a broadband dish
-  aggregating many leaves *can* justify its draw — the exception that proves the per-node rule. A
-  small-burst sat link still serves a gateway with no power to spare.
+  note above), but a **shared cluster gateway** is a bigger, better-powered site where a broadband
+  dish aggregating many leaves *can* justify its draw — the exception that proves the per-node rule.
+  A small-burst sat link still serves a gateway with no power to spare.
 
 ## Modular — the transport is a swappable radio, like a sensor is a Modbus unit
 
 Wi-Fi is built into the ESP32-S31; its Ethernet MAC is brought out only on Proteus and Mimir
-(`../mayak/HARDWARE.md`, *Ethernet*), the Mayak board's uplink being Wi-Fi and the modem; **the modem is one module in
-the modem position, chosen per site** — LoRa, a satellite module or an LTE-M / NB-IoT modem, the
-UART ones on a freed trunk UART. A site **populates the radio it needs** and leaves the rest off —
-the same "one board, populate for the job" rule as the sensors. No transport is wired-in-forever.
+(`../mayak/HARDWARE.md`, *Ethernet*), the Mayak board's uplink being Wi-Fi and the modem; **the
+modem is one module in the modem position, chosen per site** — LoRa, a satellite module or an LTE-M
+/ NB-IoT modem, the UART ones on a freed trunk UART. A site **populates the radio it needs** and
+leaves the rest off — the same "one board, populate for the job" rule as the sensors. No transport
+is wired-in-forever.
 
 **Radios and antennas on the Mayak (ESP32-S31).** The `-3U` module brings the 2,4 GHz radio out to
 one **external antenna connector**, and the modem has its own, so **the modem and Wi-Fi run to their
@@ -225,11 +228,11 @@ modem → its antenna, Wi-Fi + BLE → the one 2,4 GHz (directional) antenna**.
 
 ## Couples back to power
 
-Every radio has a very different power cost, and the choice **feeds straight back into the solar/battery
-sizing** (`POWER.md`): Wi-Fi and satellite are **duty-cycled** — on only for the periodic dump,
-off otherwise, so the *average* draw stays low. A satellite modem's burst
-current and a directional Wi-Fi session are line items in the power budget; size the source for the
-transport the site actually uses. (This is why Starlink is out per station — a continuous load,
+Every radio has a very different power cost, and the choice **feeds straight back into the
+solar/battery sizing** (`POWER.md`): Wi-Fi and satellite are **duty-cycled** — on only for the
+periodic dump, off otherwise, so the *average* draw stays low. A satellite modem's burst current and
+a directional Wi-Fi session are line items in the power budget; size the source for the transport
+the site actually uses. (This is why Starlink is out per station — a continuous load,
 weather-fragile on top — but at a sunny site that switches it per session; the satellite note above
 has the figures and the exception.)
 
@@ -237,6 +240,7 @@ has the figures and the exception.)
 
 - The session it carries: `PROTOCOL.md` §6 (HELLO/CURSOR/ACK, the spool, the archive and
   live packets, windows on demand, the server contract).
-- The power it draws: [`POWER.md`](POWER.md) (duty-cycled radios in the budget; solar/battery sizing).
+- The power it draws: [`POWER.md`](POWER.md) (duty-cycled radios in the budget; solar/battery
+  sizing).
 - The modem is chosen per deployment — LoRa, a satellite service or an IoT tariff; the station
   fixes only that it is fed from the backup cell's rail and never carries the archive.

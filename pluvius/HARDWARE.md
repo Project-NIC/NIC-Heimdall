@@ -25,8 +25,9 @@
 | the load cell, soldered — `CELL` | the six-wire cell tail on the board's own pads |
 | two 2,54 mm headers — `PUMP`, 5 pins, and the vessel's NTC, 2 | `3,3 V · GND · PULSE · RUN · DIR` to the head's tail board, whose three couplers sit at the head and not here (*The head's tail*), or the Hall switch on three of the five; the NTC's lead |
 
-**The head is not on this board.** Its 24 V is the switched supply on Palatine's `PWR EXT` body; this board asks for the drain in a status bit Palatine
-reads anyway (*The switch*). No Galvani body, no 12 V terminal, no pump silicon here.
+**The head is not on this board.** Its 24 V is the switched supply on Palatine's `PWR EXT` body;
+this board asks for the drain in a status bit Palatine reads anyway (*The switch*). No Galvani body,
+no 12 V terminal, no pump silicon here.
 
 ## The load cell and the signal chain
 
@@ -111,12 +112,12 @@ them.
 
 ### The pickup — the counted drain, fitted or not
 
-**A head with a pulse output counts on its own wire** — the `KPHM600`'s yellow `FG` — through a coupler on the tail board
-(*The head's tail*). **A head without one counts with the house build: a thin neodymium disc on the
-roller cross and a Hall switch outside the cover**, because
-plastic is transparent to a magnetic field. **Littelfuse 55100-3H**: flange-mount,
-25,5 × 11 × 3 mm, screw *or adhesive*, cable already on it, IP67, −40…+100 °C, 2,7–24 V, sinking
-output into a capture pin, 1–2 mA, 20 billion operations.
+**A head with a pulse output counts on its own wire** — the `KPHM600`'s yellow `FG` — through a
+coupler on the tail board (*The head's tail*). **A head without one counts with the house build: a
+thin neodymium disc on the roller cross and a Hall switch outside the cover**, because plastic is
+transparent to a magnetic field. **Littelfuse 55100-3H**: flange-mount, 25,5 × 11 × 3 mm, screw *or
+adhesive*, cable already on it, IP67, −40…+100 °C, 2,7–24 V, sinking output into a capture pin, 1–2
+mA, 20 billion operations.
 
 **Take 3H — 55 G, the most sensitive grade**, so there is the most room to be wrong about the
 magnet. **Unipolar, never a latch:** a latch needs alternating N and S and sits in one state
@@ -126,10 +127,10 @@ forever on a single magnet.
 volume and falls as `1/z³`, so `z ≈ 19 mm × (V/V_ref)^⅓` — a **⌀5 × 1 mm disc lands near 6 mm**,
 comfortable for a cover plus an air gap.
 
-**Placement need not be neat:** a counter cares that there is exactly one pulse per revolution,
-not where in the turn it falls. Direction is not sensed: a head with two wires runs forward only and is
-self-locking. The clearance between cross and cover decides whether the sensor
-sits axial or radial, and changes nothing else.
+**Placement need not be neat:** a counter cares that there is exactly one pulse per revolution, not
+where in the turn it falls. Direction is not sensed: a head with two wires runs forward only and is
+self-locking. The clearance between cross and cover decides whether the sensor sits axial or radial,
+and changes nothing else.
 
 **What the pickup detects is that the motor turned — not that water moved**, and the second is the
 fault worth catching. A slipped tube, a split tube, a blocked outlet and a sucked-in air lock all
@@ -231,10 +232,10 @@ reading.
 ### The head — 24 V; a size and a motor
 
 **The head is a Kamoer `KPHM` peristaltic in its 24 V form and it hangs on the switched 24 V at the
-station, not on this board.** Its two supply wires run from the board's terminal to the head at the gauge on
-a 2-core cable of their own, metres long beside the arm's — a motor on an isolated 24 V, nothing on this board
-touching it. 24 V for the cable: half the current of the 12 V variant, a quarter of the loss. **A
-head is a size and a motor, chosen separately.**
+station, not on this board.** Its two supply wires run from the board's terminal to the head at the
+gauge on a 2-core cable of their own, metres long beside the arm's — a motor on an isolated 24 V,
+nothing on this board touching it. 24 V for the cable: half the current of the 12 V variant, a
+quarter of the loss. **A head is a size and a motor, chosen separately.**
 
 **The size** sets the drain time and nothing else — the register set, the switch and the dead-drain
 rule are the same on both:
@@ -244,9 +245,11 @@ rule are the same on both:
 | **`KPHM600`** — **the build** | **≥ 600 ml/min** brushless, ≥ 540 brushed at 24 V (its manual, CPBZ-KPHM600-01) | **12 W, 0,4 A at 24 V** | **~30 min** · ~100 s | `B17`, BPT, ID 6,4 × OD 9,6 mm, 1000 h |
 | **`KPHM900`** — the option | **700–900 ml/min** at 300 rpm, three rollers | **22 W** — 1,5 A on the 12 V line, **~0,9 A at 24 V by the watts**; the maker publishes no 24 V current line | **~23 min** · ~70 s | `B24`, BPT, ID 6,4 × OD 11,4 mm, 1000 h |
 
-**The motor** decides whether the head brings its own pulse and how it ages. Every other section of this project distinguishes only that — **a head with a pulse output and control wires, or a head with two wires** — and the motor is how a given head comes to have them. **The 600 is sold with
-either motor; the 900 only brushed** (or as a stepper, `-ST`, with a `KMD-542` driver
-— not a fit: a driver board at the station for a head that runs minutes a year):
+**The motor** decides whether the head brings its own pulse and how it ages. Every other section of
+this project distinguishes only that — **a head with a pulse output and control wires, or a head
+with two wires** — and the motor is how a given head comes to have them. **The 600 is sold with
+either motor; the 900 only brushed** (or as a stepper, `-ST`, with a `KMD-542` driver — not a fit: a
+driver board at the station for a head that runs minutes a year):
 
 | | **brushed DC** | **brushless, five wires** |
 |---|---|---|
@@ -289,20 +292,22 @@ isolation is on it.** In the order the 24 V travels:
 The 24 V never leaves the tail board. A head with two wires takes no tail board (below).
 
 **What draws what, and when.** Between drains the switched 24 V is off and the tail board is
-unpowered — nothing on it draws anything, which is what the switched 24 V was for. While it is
-on, the two output couplers draw 3 mA each at most from the 5 V node, and the pulse LED ~3 mA from it once a revolution.
-No PWM anywhere: the white is 0 or 5 V.
+unpowered — nothing on it draws anything, which is what the switched 24 V was for. While it is on,
+the two output couplers draw 3 mA each at most from the 5 V node, and the pulse LED ~3 mA from it
+once a revolution. No PWM anywhere: the white is 0 or 5 V.
 
 **The two parts, and why two.** **`TLP2745`** (Toshiba, Rev. 8.0): **buffer logic — LED on, output
 high**, totem-pole, SO6L, `V_CC` 4,5–30 V, threshold input current 1,6 mA max, `I_F(ON)` 2–10 mA
-recommended, `V_F` 1,35–1,65 V, `V_OH` ≥ `V_CC` − 0,2 V at 3,5 mA, `V_OL` ≤ 0,4 V at 6,5 mA, 5 kVrms — on the 5 V node that is ≥ 4,8 V and ≤ 0,4 V into the head's TTL inputs, against their 2,0 V and 0,8 V. **`TLP2361`** (Toshiba,
-Rev. 5.0): **inverter logic — LED on, output low**, totem-pole, SO6, **`V_CC` 2,7–5,5 V**, threshold
-1,6 mA max, `I_F(ON)` 2–6 mA recommended, `V_F` 1,35–1,65 V at 2 mA, 3,75 kVrms. **The buffer goes
-where the failure direction matters**: a dark Pluvius, a cut cable or a reset leaves both LEDs
-off, so the white sits at 0 and the head stands, and the green at 0, forward. **The pulse comes
-back to Pluvius's 3,3 V**, below the `TLP2745`'s 4,5 V floor, so it takes the `TLP2361`, which
-runs from 2,7 V. Both carry **100 nF ceramic between `V_CC` (6) and `GND` (4) within 1 cm**, as the
-sheets require. Both parts run −40 °C and above; the board is unpowered whenever it is cold anyway.
+recommended, `V_F` 1,35–1,65 V, `V_OH` ≥ `V_CC` − 0,2 V at 3,5 mA, `V_OL` ≤ 0,4 V at 6,5 mA, 5 kVrms
+— on the 5 V node that is ≥ 4,8 V and ≤ 0,4 V into the head's TTL inputs, against their 2,0 V and
+0,8 V. **`TLP2361`** (Toshiba, Rev. 5.0): **inverter logic — LED on, output low**, totem-pole, SO6,
+**`V_CC` 2,7–5,5 V**, threshold 1,6 mA max, `I_F(ON)` 2–6 mA recommended, `V_F` 1,35–1,65 V at 2 mA,
+3,75 kVrms. **The buffer goes where the failure direction matters**: a dark Pluvius, a cut cable or
+a reset leaves both LEDs off, so the white sits at 0 and the head stands, and the green at 0,
+forward. **The pulse comes back to Pluvius's 3,3 V**, below the `TLP2745`'s 4,5 V floor, so it takes
+the `TLP2361`, which runs from 2,7 V. Both carry **100 nF ceramic between `V_CC` (6) and `GND` (4)
+within 1 cm**, as the sheets require. Both parts run −40 °C and above; the board is unpowered
+whenever it is cold anyway.
 
 | coupler | the LED | the output |
 |---|---|---|
@@ -333,10 +338,10 @@ is the regulator's 5,0 V, stiff at the couplers' and the white's few milliamps.
 **A head with two wires has no tail board.** The 900, or a 600 with the brushed motor, takes its
 protection on its own terminals: **two leaded `5KP28A` in parallel and a 100 nF film capacitor,
 soldered across the motor's lugs**, and the 2-core lands on a small two-pole terminal there, or is
-soldered with them — a board for two transils and a capacitor is not built. Where a count is
-wanted, the glued magnet and the `55100-3H` (*The pickup*) go to this board's
-header on `3,3 V · PULSE · GND`. **With this electronics a two-wire head's hose stays full**; a builder
-who wants it emptied adds the direction switching to the head's electronics.
+soldered with them — a board for two transils and a capacitor is not built. Where a count is wanted,
+the glued magnet and the `55100-3H` (*The pickup*) go to this board's header on `3,3 V · PULSE ·
+GND`. **With this electronics a two-wire head's hose stays full**; a builder who wants it emptied
+adds the direction switching to the head's electronics.
 
 **The head does not hang on the weighing side** — ~242 g on the 600, 806 g on the 900; it mounts
 to the structure and only its hose enters the vessel (*The vessel, the shell and the tubes*).
@@ -349,16 +354,17 @@ set.
 
 ### The switch — driven by Palatine
 
-**The 24 V is Palatine's to switch, whichever head is fitted — a head with two wires has no other switch.** A slave cannot speak first on ModBus, so the request
-rides in the answer Palatine asks for anyway: this board sets **`STATUS` bit 1 `PUMP`** when the
-weight passes `THRESH` or `DRAIN` is written, Palatine reads it in its poll and raises `ENABLE` on
-the `PWR EXT` body, and the power board on it puts 24 V on the head. Palatine writes **`HEAD` (`0x0014`)** back as 1
-so this board knows the 24 V is on and starts its dead-drain window from there; **with a head that has control wires
-the 24 V alone turns nothing — this board drives `RUN` from `HEAD` = 1, releases it at `EMPTY`
-and runs a few seconds in reverse** (*The head's tail*); then the board clears `PUMP`, Palatine drops
-`ENABLE` and writes `HEAD` 0. One poll period of
-latency at each edge — Palatine reads this unit every 10 s — which a vessel that is a buffer
-never notices (`../palatine/FIRMWARE.md` §6, *The `PWR EXT` body*).
+**The 24 V is Palatine's to switch, whichever head is fitted — a head with two wires has no other
+switch.** A slave cannot speak first on ModBus, so the request rides in the answer Palatine asks for
+anyway: this board sets **`STATUS` bit 1 `PUMP`** when the weight passes `THRESH` or `DRAIN` is
+written, Palatine reads it in its poll and raises `ENABLE` on the `PWR EXT` body, and the power
+board on it puts 24 V on the head. Palatine writes **`HEAD` (`0x0014`)** back as 1 so this board
+knows the 24 V is on and starts its dead-drain window from there; **with a head that has control
+wires the 24 V alone turns nothing — this board drives `RUN` from `HEAD` = 1, releases it at `EMPTY`
+and runs a few seconds in reverse** (*The head's tail*); then the board clears `PUMP`, Palatine
+drops `ENABLE` and writes `HEAD` 0. One poll period of latency at each edge — Palatine reads this
+unit every 10 s — which a vessel that is a buffer never notices (`../palatine/FIRMWARE.md` §6, *The
+`PWR EXT` body*).
 
 ```
    this board ── STATUS bit 1 PUMP ──▶ Palatine's poll ──▶ EN_X ──▶ ENABLE ══ BARRIER ══▶ 24 V ─▶ 2-core ─▶ the head
@@ -379,12 +385,12 @@ never notices (`../palatine/FIRMWARE.md` §6, *The `PWR EXT` body*).
   12 on Palatine — the head is never told a duration, the ceilings only catch a bit that stuck. A
   cycle a ceiling ends starts again if the weight is still above `THRESH`, so a full vessel is
   emptied in instalments
-- **standing loss:** none — the power board stands off with `ENABLE` low between drains, minutes a year
-  of running (*The head*)
-- **the cable:** 2-core, 2× 1,5 mm² is plenty, on `DGPS2.5R-5.0` at both ends, in the arm's
-  conduit; nothing of it touches this board. **It is metres long, not tens**: the gauge stands
-  beside the enclosure (`README.md`, *Where it stands*). The thin five-conductor cable from this board to
-  the head's tail is a local cable inside the gauge, logic only, not a field cable
+- **standing loss:** none — the power board stands off with `ENABLE` low between drains, minutes a
+  year of running (*The head*)
+- **the cable:** 2-core, 2× 1,5 mm² is plenty, on `DGPS2.5R-5.0` at both ends, in the arm's conduit;
+  nothing of it touches this board. **It is metres long, not tens**: the gauge stands beside the
+  enclosure (`README.md`, *Where it stands*). The thin five-conductor cable from this board to the
+  head's tail is a local cable inside the gauge, logic only, not a field cable
 
 ## The vessel, the shell and the tubes
 
@@ -392,25 +398,25 @@ never notices (`../palatine/FIRMWARE.md` §6, *The `PWR EXT` body*).
 carries the catch at its top, the base with the load cell at its bottom, and the wind — nothing the
 wind does reaches the vessel, which is what keeps the weighed mass still and the cell alive; a
 vessel that sways in gusts is noise on every reading and side-load on a cell that cannot tell it
-from rain. The **vessel** stands inside it with an annular gap, **on the single-point cell, centred**
-— that is the geometry a single-point cell is made for — or hangs from a hanger in the shell's
-axis with the tubes beside it; the shell makes either possible, and nothing touches the vessel but
-the cell. **How the shell is made is the builder's**: a rolled and welded sheet, a bought plastic or
-steel pipe with a cut-out, a laser-cut base. The professional gauges are built this way — a housing
-with the collector on top, the bucket inside on a load cell or on wires, and the housing taking the
-wind — and are expensive for everything else they add. **The shell is the station's solar-reflective
-white** (`../daedalus/CONSTRUCTION.md`, *Finish*), which also keeps the vessel cool against
-evaporation. **It is not a catch wind shield**: the catch is unshielded, and the WMO-SPICE transfer
-functions are applied downstream with the *unshielded* coefficients, from the station's own wind at
-gauge height and its temperature (WMO-No. 8, Vol. I, chapter 6, §6.5.2.1); a single Alter shield
-around the orifice is the site's option, and a site that fits one says so in its metadata.
+from rain. The **vessel** stands inside it with an annular gap, **on the single-point cell,
+centred** — that is the geometry a single-point cell is made for — or hangs from a hanger in the
+shell's axis with the tubes beside it; the shell makes either possible, and nothing touches the
+vessel but the cell. **How the shell is made is the builder's**: a rolled and welded sheet, a bought
+plastic or steel pipe with a cut-out, a laser-cut base. The professional gauges are built this way —
+a housing with the collector on top, the bucket inside on a load cell or on wires, and the housing
+taking the wind — and are expensive for everything else they add. **The shell is the station's
+solar-reflective white** (`../daedalus/CONSTRUCTION.md`, *Finish*), which also keeps the vessel cool
+against evaporation. **It is not a catch wind shield**: the catch is unshielded, and the WMO-SPICE
+transfer functions are applied downstream with the *unshielded* coefficients, from the station's own
+wind at gauge height and its temperature (WMO-No. 8, Vol. I, chapter 6, §6.5.2.1); a single Alter
+shield around the orifice is the site's option, and a site that fits one says so in its metadata.
 
 **The catch, by WMO's requirements of a gauge** (chapter 6, §6.2.1): **200 cm², Ø 159,6 mm, the area
 known to 0,5 %** — a machined or spun ring, never a cut pipe end; **the rim a sharp edge, falling
 vertically inside and bevelled steeply outside**; the vertical wall deep and the funnel at **45° or
 steeper**, so nothing splashes in or out; the orifice **level**, since a tilted orifice biases the
-catch either way; the inner surface smooth, with the least area that drains, against wetting
-loss. **The catch stands at 1 m** — the national height, and height buys nothing for the data — and a
+catch either way; the inner surface smooth, with the least area that drains, against wetting loss.
+**The catch stands at 1 m** — the national height, and height buys nothing for the data — and a
 deep-snow or mountain site raises the whole unit on a pillar above the maximum snow depth, still
 rigid and centred. **A hose from a high funnel to a vessel below is never run**: droplets cling to
 the wall, worse as a film builds, and the lag and the loss are the measurement. The funnel's own
@@ -504,17 +510,20 @@ carries no clock — a local 2²⁴ crystal, one RS-485 pair.
    the 12 V — are on this board, like every MOD's.
 ```
 
-**One LDO, and it is the analogue one.** The MCU takes the raw 3,3 V because it does not care;
-the converter's `DVDD` is a digital supply and takes the same rail through the station's shielded 2,2 µH,
-`WPN252012H2R2MT`, into 10 µF + 100 nF — the position for a converter's digital supply
-(`../core/POWER.md`, *The filter parts*). The one inductor part
-on the board is the shielded 2,2 µH under the MCU's `VDDA`/`VREF+` (*Analogue and reference*). The 5,0 V sits on the 5,67 V — 0,67 V of headroom against the `LP2985`'s dropout, at most 148 mV at 10 mA over −40…+125 °C and 145 mV at 50 mA (SNVS018AB), ~21 mA here.
-**Both bucks are the `LMR43610`**, one order code, because the 12 V node is behind the transils
-and they clamp at ~29 V: a 17 V part there dies on the first surge it was fitted to survive. The
-5,67 V branch runs in PFM — its ~20 mA cannot fill a 2 MHz cycle with any inductor the part
-allows — and the `LP2985` behind it, with the π filter behind that, is the filter, so it takes the 3,3 V's 10 µH
-(a ripple of 0,12–0,18 A, one inductor part on the board); the 3,3 V branch at ~150 mA runs CCM on 10 µH — the house cell at 2,08 MHz with the inductor of a rail that feeds a measurement (`../galvani/HARDWARE.md`, *The buck cell*).
-Ranging does not apply to a MOD; the ModBus arm carries no clock.
+**One LDO, and it is the analogue one.** The MCU takes the raw 3,3 V because it does not care; the
+converter's `DVDD` is a digital supply and takes the same rail through the station's shielded 2,2
+µH, `WPN252012H2R2MT`, into 10 µF + 100 nF — the position for a converter's digital supply
+(`../core/POWER.md`, *The filter parts*). The one inductor part on the board is the shielded 2,2 µH
+under the MCU's `VDDA`/`VREF+` (*Analogue and reference*). The 5,0 V sits on the 5,67 V — 0,67 V of
+headroom against the `LP2985`'s dropout, at most 148 mV at 10 mA over −40…+125 °C and 145 mV at 50
+mA (SNVS018AB), ~21 mA here. **Both bucks are the `LMR43610`**, one order code, because the 12 V
+node is behind the transils and they clamp at ~29 V: a 17 V part there dies on the first surge it
+was fitted to survive. The 5,67 V branch runs in PFM — its ~20 mA cannot fill a 2 MHz cycle with any
+inductor the part allows — and the `LP2985` behind it, with the π filter behind that, is the filter,
+so it takes the 3,3 V's 10 µH (a ripple of 0,12–0,18 A, one inductor part on the board); the 3,3 V
+branch at ~150 mA runs CCM on 10 µH — the house cell at 2,08 MHz with the inductor of a rail that
+feeds a measurement (`../galvani/HARDWARE.md`, *The buck cell*). Ranging does not apply to a MOD;
+the ModBus arm carries no clock.
 
 **The LDO is a 20-cent part because the reading is a ratio.** `SIG` and `SENSE` stand on the
 same excitation, and the converter's reference is the bridge's own sensed voltage, so the
@@ -534,73 +543,81 @@ the 189 µs start-conversion delay ends (*AC bridge excitation*).
 ### AC bridge excitation
 
 **The bridge is excited AC by four MOSFETs on the 5,0 V, in the converter's four-wire circuit
-(SBAS824, 9.1.5, Figure 82).** Two halves, each a P-channel `BSS84` from the 5,0 V over an
-N-channel `2N7002` to ground, every gate driven on its own: the EXC+ half's P gate from
-`AIN0`/`GPIO0` (`ACX1` inverted) and its N gate from `AIN3`/`GPIO3` (`ACX2`); the EXC− half's
-P gate from `AIN1`/`GPIO1` (`ACX2` inverted) and its N gate from `AIN2`/`GPIO2` (`ACX1`). In one
-phase EXC+ stands at 5,0 V and EXC− at ground, in the other the reverse, and both swap at every
-conversion. The converter keeps the drives non-overlapping, so the two transistors of a half are
-never on together. The outputs are referred to `AVDD`, so a 5 V gate turns the `2N7002` fully on
-and a 0 V gate the `BSS84`. **100 kΩ from each P gate to the 5,0 V and from each N gate to
-ground** hold the bridge off from power-on until the converter's drives are set; **100 Ω in each
-gate lead**, and **1 µF + 100 nF on the 5,0 V at the bridge** for the switching edges. The
-on-resistances — up to 10 Ω on the P side (`LBSS84LT1G` at 5 V) and 7 Ω on the N side (the CJ
-`2N7002` at 5 V and 50 mA), 14 mA through them — drop at most ~0,24 V that the Kelvin-sensed
-reference measures and cancels, their drift with temperature with it; the two phases differ a little
-and the combination of the pair absorbs that too. The excitation polarity
-reverses between conversions and the pair is combined, which cancels **thermocouple EMFs** across
-the cell and its wiring (µV-class, a gram on a 30 kg span, weather-dependent), **the converter's
-own offset and its 1/f drift** — exactly where a once-a-minute measurement lives — and **parasitic
-DC** in the wiring — and no DC stands across the cell's joints, so moisture on a terminal neither corrodes nor polarises it. With the ratiometric reference beside it, the front's drift is chopped out
-rather than specified out, which is why the electronics need not be a precision purchase; what
-remains is the cell's ageing, and the drain policy handles that.
+(SBAS824, 9.1.5, Figure 82).** Two halves, each a P-channel `BSS84` from the 5,0 V over an N-channel
+`2N7002` to ground, every gate driven on its own: the EXC+ half's P gate from `AIN0`/`GPIO0` (`ACX1`
+inverted) and its N gate from `AIN3`/`GPIO3` (`ACX2`); the EXC− half's P gate from `AIN1`/`GPIO1`
+(`ACX2` inverted) and its N gate from `AIN2`/`GPIO2` (`ACX1`). In one phase EXC+ stands at 5,0 V and
+EXC− at ground, in the other the reverse, and both swap at every conversion. The converter keeps the
+drives non-overlapping, so the two transistors of a half are never on together. The outputs are
+referred to `AVDD`, so a 5 V gate turns the `2N7002` fully on and a 0 V gate the `BSS84`. **100 kΩ
+from each P gate to the 5,0 V and from each N gate to ground** hold the bridge off from power-on
+until the converter's drives are set; **100 Ω in each gate lead**, and **1 µF + 100 nF on the 5,0 V
+at the bridge** for the switching edges. The on-resistances — up to 10 Ω on the P side (`LBSS84LT1G`
+at 5 V) and 7 Ω on the N side (the CJ `2N7002` at 5 V and 50 mA), 14 mA through them — drop at most
+~0,24 V that the Kelvin-sensed reference measures and cancels, their drift with temperature with it;
+the two phases differ a little and the combination of the pair absorbs that too. The excitation
+polarity reverses between conversions and the pair is combined, which cancels **thermocouple EMFs**
+across the cell and its wiring (µV-class, a gram on a 30 kg span, weather-dependent), **the
+converter's own offset and its 1/f drift** — exactly where a once-a-minute measurement lives — and
+**parasitic DC** in the wiring — and no DC stands across the cell's joints, so moisture on a
+terminal neither corrodes nor polarises it. With the ratiometric reference beside it, the front's
+drift is chopped out rather than specified out, which is why the electronics need not be a precision
+purchase; what remains is the cell's ageing, and the drain policy handles that.
 
 **The mode and the settle time, from the converter's sheet (SBAS824).** **Four-wire mode**,
-`CHOP[1:0]` = 11 (Table 7): **`ACX1` on `GPIO2`, `ACX2` on `GPIO3`, their inverses on `GPIO0`
-and `GPIO1`**, the GPIOs connected to `AIN0`–`AIN3` and set as outputs; the reversal is
-sequenced by the converter itself, once per conversion. **The start-conversion delay is `DELAY[3:0]` = 0110, 189 µs**: the sheet asks for at
-least 15 time constants of the input and reference filters, and the slower of them is the signal
-side — the bridge's 350 Ω plus the two 100 Ω legs into 10,5 nF, 5,8 µs, so 87 µs — which 189 µs
-clears twice over; a once-a-minute measurement pays nothing for the margin. A reversal that has
-not settled before the conversion would put the error back.
+`CHOP[1:0]` = 11 (Table 7): **`ACX1` on `GPIO2`, `ACX2` on `GPIO3`, their inverses on `GPIO0` and
+`GPIO1`**, the GPIOs connected to `AIN0`–`AIN3` and set as outputs; the reversal is sequenced by the
+converter itself, once per conversion. **The start-conversion delay is `DELAY[3:0]` = 0110, 189
+µs**: the sheet asks for at least 15 time constants of the input and reference filters, and the
+slower of them is the signal side — the bridge's 350 Ω plus the two 100 Ω legs into 10,5 nF, 5,8 µs,
+so 87 µs — which 189 µs clears twice over; a once-a-minute measurement pays nothing for the margin.
+A reversal that has not settled before the conversion would put the error back.
 
 ### ADS1235 front-end (6-wire load cell, `CELL`)
 
-- **EXC+ / EXC−** — the two mid-points of the four-transistor bridge on the 5,0 V behind the `LP2985` and its π filter (`AVDD`): one at 5,0 V and the other at ground, both swapped every conversion (*AC bridge excitation*).
+- **EXC+ / EXC−** — the two mid-points of the four-transistor bridge on the 5,0 V behind the
+  `LP2985` and its π filter (`AVDD`): one at 5,0 V and the other at ground, both swapped every
+  conversion (*AC bridge excitation*).
 - **SENSE+/−** → 100 Ω → **REFP0 / REFN0** (Kelvin ratiometric ref) — **10 nF C0G across the pair,
   1 nF C0G from each leg to ground**.
 - **SIG+/−** → 100 Ω → **AIN5 / AIN4** (anti-alias) — the same: **10 nF across, 1 nF each leg to
   ground**, the differential cap ten times the common-mode ones so their mismatch does not convert
   common-mode noise into signal.
-- **`CAPP`/`CAPN`**: 4,7 nF C0G across the pair, the PGA's filter. **`BYPASS`**: 1 µF to `DGND`, the sub-regulator's output. **`AVDD`** 5,0 V and **`DVDD`** 3,3 V: 1 µF + 100 nF at each pin. The sheet's values (SBAS824). **`CLKIN`** to `DGND`: the internal oscillator.
+- **`CAPP`/`CAPN`**: 4,7 nF C0G across the pair, the PGA's filter. **`BYPASS`**: 1 µF to `DGND`, the
+  sub-regulator's output. **`AVDD`** 5,0 V and **`DVDD`** 3,3 V: 1 µF + 100 nF at each pin. The
+  sheet's values (SBAS824). **`CLKIN`** to `DGND`: the internal oscillator.
 - PGA 64×. `AVDD` and the excitation share the one LDO, so the ratiometric cancellation holds;
   the LDO runs whenever the 12 V is there and the converter sleeps by `PWDN#`.
 
 ### Connectors
 
-**Connectors: `MB IN` — the arm's four wires · `CELL` — the load cell · `PUMP` — the cable to the head's tail board, or the Hall switch · `SWD` — programming** (`../galvani/README.md`, *Connector names*).
-**One terminal, and the rest is soldered or on 2,54 mm headers.**
-- **the arm, 4 poles on two of the family's `DGPS2.5R-5.0`** — in the order `A` · `B` · `GND` · `12 V`, the family's for every MOD (`../babel/HARDWARE.md`), the four-wire cable
-  as it comes, like every sensor on the arm. **This is the board's only terminal.** No Galvani
-  body and no 12 V terminal: the pair comes to the terminal and the transceiver is this board's;
-  the 12 V is the arm's. A MOD is an end station: one cable in, nothing carries on.
+**Connectors: `MB IN` — the arm's four wires · `CELL` — the load cell · `PUMP` — the cable to the
+head's tail board, or the Hall switch · `SWD` — programming** (`../galvani/README.md`, *Connector
+names*). **One terminal, and the rest is soldered or on 2,54 mm headers.**
+- **the arm, 4 poles on two of the family's `DGPS2.5R-5.0`** — in the order `A` · `B` · `GND` · `12
+  V`, the family's for every MOD (`../babel/HARDWARE.md`), the four-wire cable as it comes, like
+  every sensor on the arm. **This is the board's only terminal.** No Galvani body and no 12 V
+  terminal: the pair comes to the terminal and the transceiver is this board's; the 12 V is the
+  arm's. A MOD is an end station: one cable in, nothing carries on.
 - **the load cell — soldered**, six conductors on the board's own pads: EXC+, SENSE+, SENSE−,
   SIG−, SIG+, EXC−. The cell arrives with its tail on it and is never unplugged in service, and a
   soldered tail is the joint that does not walk under the vessel's vibration.
 - **the head's tail and the vessel's NTC — 2,54 mm headers**, 5 pins (`3,3 V · GND · PULSE · RUN ·
-  DIR`) and 2. With a head that has control wires the five go on a thin cable to the tail board's couplers
-  (*The head's tail*); with a two-wire head the glued magnet's Hall switch sits on `3,3 V · PULSE ·
-  GND` of the same header. Both headers are inside the enclosure, both are fitted at build, and
-  neither is a field cable.
+  DIR`) and 2. With a head that has control wires the five go on a thin cable to the tail board's
+  couplers (*The head's tail*); with a two-wire head the glued magnet's Hall switch sits on `3,3 V ·
+  PULSE · GND` of the same header. Both headers are inside the enclosure, both are fitted at build,
+  and neither is a field cable.
 - **the head: nothing** — its two supply wires run from the station to the head at the gauge
   and never touch this board.
-- **`SWD` — programming, a 6-pin 2,54 mm header** — `3V3(VTref) · BOOT0(+10k↓) · SWCLK(PA14) · SWDIO(PA13) · NRST · GND` — `NRST` carries its 100 nF and no pull beyond the internal, as on every board.
+- **`SWD` — programming, a 6-pin 2,54 mm header** — `3V3(VTref) · BOOT0(+10k↓) · SWCLK(PA14) ·
+  SWDIO(PA13) · NRST · GND` — `NRST` carries its 100 nF and no pull beyond the internal, as on every
+  board.
 
 ### Series resistors
 
-SPI and control lines to the converter **33 Ω** each, the house SPI value; the 485 pair **10 Ω** per line, the house
-value on every data pair (`../core/blocks/modbus.md`, the basic set); the four load-cell lines **100 Ω**
-into their RC; the bridge transistors' four gate leads **100 Ω**.
+SPI and control lines to the converter **33 Ω** each, the house SPI value; the 485 pair **10 Ω** per
+line, the house value on every data pair (`../core/blocks/modbus.md`, the basic set); the four
+load-cell lines **100 Ω** into their RC; the bridge transistors' four gate leads **100 Ω**.
 
 ## The processor — pins, timers, clock tree
 
@@ -731,7 +748,10 @@ converts.
 | 99 | VSS | | | | |
 | 100 | VDD | 3,3 V | | | |
 
-**24 GPIO used, 56 free** (PA0–PA3 · PA8–PA12 · PA15 · PB2 · PB10 · PB12–PB15 · PC1–PC3 · PC6–PC15 · PD0–PD3 · PD5–PD13 · PD15 · PE0 · PE4–PE15). **The head's 24 V is switched by Palatine, never by a pin here** — the request is a bit in a register Palatine reads; on a head with control wires `RUN` and `DIR` drive it through the tail board's couplers (*The switch*, *The head's tail*).
+**24 GPIO used, 56 free** (PA0–PA3 · PA8–PA12 · PA15 · PB2 · PB10 · PB12–PB15 · PC1–PC3 · PC6–PC15 ·
+PD0–PD3 · PD5–PD13 · PD15 · PE0 · PE4–PE15). **The head's 24 V is switched by Palatine, never by a
+pin here** — the request is a bit in a register Palatine reads; on a head with control wires `RUN`
+and `DIR` drive it through the tail board's couplers (*The switch*, *The head's tail*).
 
 ### Timers
 
@@ -754,14 +774,14 @@ and the baud tolerance is what the crystal's grade is bought for.
 
 ### Analogue and reference
 
-**Every filter inductor on this board is a π filter: 10 µF 1206 + 100 nF 0603 before it on the rail and
-the same pair at the pins behind it** — the house rule (`../core/POWER.md`, *The filter parts*).
+**Every filter inductor on this board is a π filter: 10 µF 1206 + 100 nF 0603 before it on the rail
+and the same pair at the pins behind it** — the house rule (`../core/POWER.md`, *The filter parts*).
 
-`VDDA` and `VREF+` on the 3,3 V through the shielded 2,2 µH, `WPN252012H2R2MT`, into 10 µF + 100 nF —
-the house filter for an ADC reference on a buck's output (`../core/POWER.md`, *The filter parts*). The processor's ADC reads
-one thing, the vessel's NTC — ratiometric against `VREF+`, so the reference's value cancels; the
-measurement is the ADS1235's, ratiometric to the excitation it shares its reference with, and the
-processor sees counts over SPI.
+`VDDA` and `VREF+` on the 3,3 V through the shielded 2,2 µH, `WPN252012H2R2MT`, into 10 µF + 100 nF
+— the house filter for an ADC reference on a buck's output (`../core/POWER.md`, *The filter parts*).
+The processor's ADC reads one thing, the vessel's NTC — ratiometric against `VREF+`, so the
+reference's value cancels; the measurement is the ADS1235's, ratiometric to the excitation it shares
+its reference with, and the processor sees counts over SPI.
 
 ## Parts
 
@@ -808,10 +828,11 @@ and the converter's C0G, which its sheet asks for on the inputs and across `CAPP
 | 2,54 mm headers, 5 · 2 · 6 pins | 1 each | `PUMP` · the NTC · `SWD` | fitted at build |
 | six pads | 1 | `CELL` | — |
 
-**The head's tail board**: 2× `DGPS2.5R-5.0` · 2× `5.0SMDJ28A` · 100 nF film ·
-`TPS7A4101DGNR` (`C111739`) with 10 µF 100 V 1210, 10 µF 50 V 1206 and 39 kΩ / 12 kΩ (`C23153` · `C22790` Basic) · 2× `TLP2745` · `TLP2361` · 3× 100 nF ·
-1,2 kΩ (`C22765` Basic) · 2,54 mm headers, 3 and 5 pins. **A head with two wires**: 2× `5KP28A` and a 100 nF film
-capacitor on its lugs, and the glued magnet with the `55100-3H` where a count is wanted.
+**The head's tail board**: 2× `DGPS2.5R-5.0` · 2× `5.0SMDJ28A` · 100 nF film · `TPS7A4101DGNR`
+(`C111739`) with 10 µF 100 V 1210, 10 µF 50 V 1206 and 39 kΩ / 12 kΩ (`C23153` · `C22790` Basic) ·
+2× `TLP2745` · `TLP2361` · 3× 100 nF · 1,2 kΩ (`C22765` Basic) · 2,54 mm headers, 3 and 5 pins. **A
+head with two wires**: 2× `5KP28A` and a 100 nF film capacitor on its lugs, and the glued magnet
+with the `55100-3H` where a count is wanted.
 
 ## Layout / EMC
 
@@ -819,7 +840,8 @@ capacitor on its lugs, and the glued magnet with the `55100-3H` where a count is
   **Star ground.** The two rail bucks, the transceiver and the basic set sit at the far edge from
   the bridge input, with the arm's terminal.
 - **Ratiometric routing:** tight EXC/SENSE pairs, guard SIG±.
-- **The `LP2985`, its π filter and the bridge** sit together on the quiet island; the 5,0 V is one node from the π's last capacitor to `AVDD` and to the bridge.
+- **The `LP2985`, its π filter and the bridge** sit together on the quiet island; the 5,0 V is one
+  node from the π's last capacitor to `AVDD` and to the bridge.
 - **Clock pin** (HSE) short, away from switching nodes.
 - **Conformal coat** for the humid box — class SR or AR to IPC-CC-830 / IEC 61086, neutral cure
   (nothing acid released against the copper and the cell's wiring), the arm's terminal and the

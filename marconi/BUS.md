@@ -2,6 +2,8 @@
 
 # Marconi: the bus
 
+**Marconi's record on the NodBus, and its sizes.**
+
 ↑ [Marconi](README.md) · [NIC-Heimdall](../README.md)
 
 </div>
@@ -50,9 +52,10 @@ Record (4 B), two little-endian 16-bit words; tag = low 2 bits of word B:
 ```
 
 **One decoder serves the whole ionosphere ladder**: the carrier record is Pip's SID record in shape
-and scale — the type tag (0 here, 2 on Pip) and the frequency step are what the host type
-implies — so the server reads Pip's D-region and Marconi's F-region carriers with one routine,
-and every amplitude anywhere is on the one 2⁻⁶ dB scale. No count field and no variable-length parser: an empty slot is zero.
+and scale — the type tag (0 here, 2 on Pip) and the frequency step are what the host type implies —
+so the server reads Pip's D-region and Marconi's F-region carriers with one routine, and every
+amplitude anywhere is on the one 2⁻⁶ dB scale. No count field and no variable-length parser: an
+empty slot is zero.
 
 **The ionogram ships as parameters, not as an image** — `foF2`, `h'F`, `MUF(3000)` scaled on the
 node. The node ships what was measured, not what it looked like, as Tesla and Quark do.

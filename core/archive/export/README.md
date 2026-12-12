@@ -2,18 +2,20 @@
 
 # The exporters
 
+**The exporters' code: what the world takes, written from the archive after the fact.**
+
 ↑ [NIC Core](../../README.md) · [NIC-Heimdall](../../../README.md)
 
 </div>
 
 ---
 
-What the world takes, written from the archive after the fact, as [`../EXPORTERS.md`](../EXPORTERS.md)
-enters each one. **Nothing here is the station's record**: the record is the MLF files and the
-library in [`../ref/`](../ref/) that writes and reads them; an exporter only reads them, on the
-server or a laptop, and the same files and the same request always write the same bytes.
-**miniSEED with StationXML and IAGA-2002 are NIC-SDK's** (`tools/mlf2mseed.*`, `tools/mlf2iaga.*`),
-for any profile; Heimdall gives them its glue, the reading of its records.
+What the world takes, written from the archive after the fact, as
+[`../EXPORTERS.md`](../EXPORTERS.md) enters each one. **Nothing here is the station's record**: the
+record is the MLF files and the library in [`../ref/`](../ref/) that writes and reads them; an
+exporter only reads them, on the server or a laptop, and the same files and the same request always
+write the same bytes. **miniSEED with StationXML and IAGA-2002 are NIC-SDK's** (`tools/mlf2mseed.*`,
+`tools/mlf2iaga.*`), for any profile; Heimdall gives them its glue, the reading of its records.
 
 | file | what |
 |---|---|

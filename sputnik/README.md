@@ -18,9 +18,9 @@ observables of every tracked satellite on three frequencies — pseudorange, car
 5 Hz, from which the **total electron content** of every path overhead is computed, and with
 Palatine's surface met the **precipitable water vapour**.
 
-**The same receiver is the station's GNSS time source.** Its PPS and a lean NMEA stream go to
-Kronos on the board's second socket; on a station with a Sputnik nothing else is fitted, and a
-station without one fits Polaris (`../kronos/polaris/`). Kronos stays the authority that disciplines and
+**The same receiver is the station's GNSS time source.** Its PPS and a lean NMEA stream go to Kronos
+on the board's second socket; on a station with a Sputnik nothing else is fitted, and a station
+without one fits Polaris (`../kronos/polaris/`). Kronos stays the authority that disciplines and
 distributes — the UM980 is only its source.
 
 ## How it hangs on the station
@@ -56,4 +56,5 @@ distributes — the UM980 is only its source.
 
 ## Licence
 
-Hardware: CERN-OHL-P v2 (`../LICENSE-HW`) · Software: MIT (`../LICENSE`) — Copyright (c) 2026 NIC — Native Intellect Community
+Hardware: CERN-OHL-P v2 (`../LICENSE-HW`) · Software: MIT (`../LICENSE`) — Copyright (c) 2026 NIC —
+Native Intellect Community

@@ -13,9 +13,9 @@
 **Only what every station shares**: the structures and what hangs on them, what the station is
 protected against, grounding, cable routing and the drawn cables, the enclosures, the vault, the
 finish and service. **A seat, a sonde or a sensor tube belongs to the unit that uses it** — the
-borehole is `../quake/CONSTRUCTION.md`'s, the soil seat `../palatine/CONSTRUCTION.md`'s, everything in the
-water `../atlantis/README.md`'s; the pack and the thermal case are `../core/POWER.md`'s. The rule
-throughout: **classic, cheap, off the shelf, adapted by the builder.**
+borehole is `../quake/CONSTRUCTION.md`'s, the soil seat `../palatine/CONSTRUCTION.md`'s, everything
+in the water `../atlantis/README.md`'s; the pack and the thermal case are `../core/POWER.md`'s. The
+rule throughout: **classic, cheap, off the shelf, adapted by the builder.**
 
 ## The structures — a low mast for the sensors, and the rest on whatever the site has
 
@@ -73,9 +73,9 @@ class: temperature, precipitation, wind and radiation each take their own, 1 (a 
 3. **The rain gauge ≥ 2 m from any structure** (side-flash) **and ≥ 2× the height of any obstacle
    above its orifice** — a panel, a shield, a tree, a fence; a bare pipe with small heads on it is
    not one. That is class 2; class 1 wants either a wind shield or a ring of obstacles of uniform
-   height at 2–4× their height, a clearing, which a plot this size does not have. **Orifice 1 m above
-   ground** — the national height, and above the vegetation — raised only where snow would reach it
-   (`../pluvius/HARDWARE.md`).
+   height at 2–4× their height, a clearing, which a plot this size does not have. **Orifice 1 m
+   above ground** — the national height, and above the vegetation — raised only where snow would
+   reach it (`../pluvius/HARDWARE.md`).
 4. **Wind on the mast top at 2–3 m, and that is class 4S by construction**: the classification
    assumes 10 m, and a lower sensor is class 4 or 5 with the flag S whatever the terrain. The 10 m
    value is derived by the logarithmic profile with the roughness length of the upwind terrain,
@@ -191,8 +191,9 @@ Eight rules:
    Rods, ring, depth, the resistance reached — those are local code, and local code differs by
    continent. The station declares which conductor bonds to which, through what, and at what
    class per port. **That part is the same everywhere; the numbers never will be.**
-2. **Everything INSIDE stays maximally ISOLATED from it** — one continuous corrugated conduit
-   per bundle (*The structures*), unbroken into the enclosure: containment by isolation. The mast takes the strike; the plastic keeps it out of the copper.
+2. **Everything INSIDE stays maximally ISOLATED from it** — one continuous corrugated conduit per
+   bundle (*The structures*), unbroken into the enclosure: containment by isolation. The mast takes
+   the strike; the plastic keeps it out of the copper.
 3. **The station's metallic ENTRIES — data, power, and the antenna coaxes — are EARTHED**, and
    the single-point earth is **one rule and no construction: there is exactly ONE common earthing
    point, and everything that joins earthing joins there.**
@@ -206,16 +207,16 @@ Eight rules:
    the basis of every one of them.
 
    **Every SPD common, and the internal system's own bonding conductor, lands on that one point**,
-   so the commons share a literal point and no potential can develop between them. **Two earthing points are a fault**: current then flows between them, and the
-   path is through the equipment. Outside, a **short
-   fat strap, 25–50 mm², flat braid preferred** (lower inductance than round wire), to its own
-   rod — **and the rod is BONDED below grade to the mast's earth: one earth system per site.**
-   Two separated electrodes put a strike's I × R (tens of kV) *between* two points that the
-   coax shield and the PV wiring both bridge — separation buys nothing and arms the
-   difference. The strap stays short; the bond conductor runs buried. Length before
-   cross-section: inductance (~1 µH/m) barely cares about thickness, so every centimetre of
-   the dump path is voltage at a fast front — but at surge currents the resistance bites too,
-   and there the cross-section is a twenty-fold difference:
+   so the commons share a literal point and no potential can develop between them. **Two earthing
+   points are a fault**: current then flows between them, and the path is through the equipment.
+   Outside, a **short fat strap, 25–50 mm², flat braid preferred** (lower inductance than round
+   wire), to its own rod — **and the rod is BONDED below grade to the mast's earth: one earth system
+   per site.** Two separated electrodes put a strike's I × R (tens of kV) *between* two points that
+   the coax shield and the PV wiring both bridge — separation buys nothing and arms the difference.
+   The strap stays short; the bond conductor runs buried. Length before cross-section: inductance
+   (~1 µH/m) barely cares about thickness, so every centimetre of the dump path is voltage at a fast
+   front — but at surge currents the resistance bites too, and there the cross-section is a
+   twenty-fold difference:
 
    | strap | R | drop at 10 kA |
    |---|---|---|
@@ -295,13 +296,13 @@ Eight rules:
 
    **The antenna coax belongs to the internal system, top to bottom** — its shield lands on the
    internal ground and reaches the point on the internal system's own bonding conductor, with a
-   DC-pass tube between centre and shield at the antenna. Bonding the shield to the mast at the top instead is the
-   telecom practice for a **metal** building with a feeder entry plate, where the current is thrown
-   off at the wall and never enters; **this enclosure is plastic, so a top bond would drive the
-   strike down a few square millimetres of shield onto the internal ground.** It follows that
-   **the antenna is mounted on an insulating bracket** — a metal mount bonds the shield to the
-   mast through the antenna body and breaks the scheme from the other end, for the sake of a part
-   that costs nothing.
+   DC-pass tube between centre and shield at the antenna. Bonding the shield to the mast at the top
+   instead is the telecom practice for a **metal** building with a feeder entry plate, where the
+   current is thrown off at the wall and never enters; **this enclosure is plastic, so a top bond
+   would drive the strike down a few square millimetres of shield onto the internal ground.** It
+   follows that **the antenna is mounted on an insulating bracket** — a metal mount bonds the shield
+   to the mast through the antenna body and breaks the scheme from the other end, for the sake of a
+   part that costs nothing.
 
    ### The joint made to it
 
@@ -324,19 +325,19 @@ Eight rules:
    all brass** (`../galvani/README.md`, *The earth leaves a source board on a stud*).
 
 4. **The far / potted end has NO earth — and none is missing**: a pod under the sea cannot be
-   earthed, and **it must not be tried — an electrode there would INVITE the current
-   through the pod** (floating is the protection: with no earth reference, common-mode has no
-   path and rides over; in seawater a metal element is also a galvanic corrosion cell).
-   Physics is on the floating side too: a strike into the sea dies within metres (~4 S/m —
-   the ocean is the best electrode there is), a fast front disperses and attenuates over km
-   of cable, and the surge finds its earth where one EXISTS — at the station (rules 1+3).
-   What remains at the far end is the **differential** stress — small by construction (the twist)
-   and bounded by the line clamps against the internal (−). **The far end carries no gas tube and no chokes** — the
-   transil pair on the feed, the series resistors and the transil on the bus, and nothing else
-   (`../galvani/README.md`, *The protection ladder*). **A tube there would have nothing to
-   discharge into**: the three-electrode part degenerates into two gaps in series when its centre
-   floats, and the differential stress the twist leaves is what a transil is for. The sonde's
-   centimetre of plastic IS its insulation.
+   earthed, and **it must not be tried — an electrode there would INVITE the current through the
+   pod** (floating is the protection: with no earth reference, common-mode has no path and rides
+   over; in seawater a metal element is also a galvanic corrosion cell). Physics is on the floating
+   side too: a strike into the sea dies within metres (~4 S/m — the ocean is the best electrode
+   there is), a fast front disperses and attenuates over km of cable, and the surge finds its earth
+   where one EXISTS — at the station (rules 1+3). What remains at the far end is the
+   **differential** stress — small by construction (the twist) and bounded by the line clamps
+   against the internal (−). **The far end carries no gas tube and no chokes** — the transil pair on
+   the feed, the series resistors and the transil on the bus, and nothing else
+   (`../galvani/README.md`, *The protection ladder*). **A tube there would have nothing to discharge
+   into**: the three-electrode part degenerates into two gaps in series when its centre floats, and
+   the differential stress the twist leaves is what a transil is for. The sonde's centimetre of
+   plastic IS its insulation.
 
 5. **Anything BURIED runs inside an insulation layer** — insulated conduit / jacketing rated
    **≥ 5 kV** — so the soil never gets a cheap way into the copper.
@@ -364,12 +365,12 @@ Eight rules:
    spent in the cable, the far end floats, and the transil handles what differential stress is
    left.
 
-7. **Why float-plus-one-point beats bonding everything, in the numbers.** A strike develops **~1–200 kV per metre of conductor**
-   through `L·di/dt`, so **the more conductor you bond to earth, the more current you invite
-   through it** — the voltage then distributes against earth instead of along the wire, and a
-   heroic thick down-conductor simply carries more. Isolate everything, drain through the tube at
-   the one point, and the whole station **rides the potential rise as one**: no differential path,
-   nothing to blow through.
+7. **Why float-plus-one-point beats bonding everything, in the numbers.** A strike develops **~1–200
+   kV per metre of conductor** through `L·di/dt`, so **the more conductor you bond to earth, the
+   more current you invite through it** — the voltage then distributes against earth instead of
+   along the wire, and a heroic thick down-conductor simply carries more. Isolate everything, drain
+   through the tube at the one point, and the whole station **rides the potential rise as one**: no
+   differential path, nothing to blow through.
 
    **"Equipotential" bonding is a fiction at impulse speed.** The same 1 µH/m across a bonding
    conductor develops **25–200 kV per metre** at lightning `di/dt`, so anything bonded through
@@ -427,9 +428,10 @@ ITU-T K-series telecom cable protection):
 ### The interconnect cables — the drawn ones
 
 **A cable with a connector on both ends is a made part and gets a drawing like any other.** The
-field runs are not on this list: outdoor Cat 6, the 4-wire ModBus arm, the 2-core 48 V feed,
-the PV string, fibre and the GNSS coax are cut to length on site and glanded, so what they need is a pair map and that lives with the port
-boards (`../galvani/README.md`). What is drawn is the short stuff inside the enclosure.
+field runs are not on this list: outdoor Cat 6, the 4-wire ModBus arm, the 2-core 48 V feed, the PV
+string, fibre and the GNSS coax are cut to length on site and glanded, so what they need is a pair
+map and that lives with the port boards (`../galvani/README.md`). What is drawn is the short stuff
+inside the enclosure.
 
 | the cable | ends | topology |
 |---|---|---|
@@ -441,15 +443,15 @@ boards (`../galvani/README.md`). What is drawn is the short stuff inside the enc
 
 **The in-box link is a cable and not a board.** It carries plain 3,3 V logic — `TXD/RXD` crossed,
 `CLK` or `PPS` on the one clock wire, the two `ID` legs crossed so each host reads the other's
-number — **six wires**, and the 12 V off the wire on each host's own terminals — with **no transceiver,
-no barrier, no ladder and no terminator**, because none of that exists for a run that never
-leaves the box. **It makes no rail
-either**: the host on the far end makes its own from the 12 V. The crossing is made in the cable —
-**the six wires are the data body's conductors 1–6 (`CLK/PPS` · `GND` · `TXD` · `RXD` · `ID` ·
-`ID_RET`), and 3–4 and 5–6 are swapped at one end**, two adjacent pairs turned over — and the
-plug fits every socket in the box the same way, so every host carries one pinout. The `CLK` series resistor sits
-at its **source**, on the host board, not in the cable. **It is drawn with the cables and not
-with the boards**, and it has no BOM (`../galvani/README.md`, *The in-box link*).
+number — **six wires**, and the 12 V off the wire on each host's own terminals — with **no
+transceiver, no barrier, no ladder and no terminator**, because none of that exists for a run that
+never leaves the box. **It makes no rail either**: the host on the far end makes its own from the 12
+V. The crossing is made in the cable — **the six wires are the data body's conductors 1–6 (`CLK/PPS`
+· `GND` · `TXD` · `RXD` · `ID` · `ID_RET`), and 3–4 and 5–6 are swapped at one end**, two adjacent
+pairs turned over — and the plug fits every socket in the box the same way, so every host carries
+one pinout. The `CLK` series resistor sits at its **source**, on the host board, not in the cable.
+**It is drawn with the cables and not with the boards**, and it has no BOM (`../galvani/README.md`,
+*The in-box link*).
 
 **The fuses belong to the cabling and not to a board**: PV → MPPT (a fuse or a hydraulic-magnetic
 breaker at ~1,1×), MPPT → pack, pack → BMS, and behind the BMS the enclosure's fuse field, **one
@@ -493,13 +495,13 @@ the trunk — but service does.
   | δ (aluminium) | 82 mm | 0,58 mm | 0,22 mm | 0,10 mm |
   | 2 mm wall | ~0 | 3,5 δ | 9 δ | 20 δ |
 
-  So the box and a switcher's frequency **multiply**: at 20 kHz the wall is the limit, above ~140 kHz
-  the seams and the cable are. Two conditions come with it — **a metal box is never the answer near
-  Gauss, nor for Tesla** (a ferrous or high-µ enclosure distorts and drifts the field Gauss
-  measures — the same rule that keeps a borehole's casing non-ferrous — and a conductive wall shields and
-  eddy-damps Tesla's 5–512 kHz band: its box is plastic, rods inside), and **the wall does nothing for the leads**: without a
-  feedthrough filter or a common-mode choke at the entry, the cable carries the current straight back
-  out and the box shields the quiet part.
+  So the box and a switcher's frequency **multiply**: at 20 kHz the wall is the limit, above ~140
+  kHz the seams and the cable are. Two conditions come with it — **a metal box is never the answer
+  near Gauss, nor for Tesla** (a ferrous or high-µ enclosure distorts and drifts the field Gauss
+  measures — the same rule that keeps a borehole's casing non-ferrous — and a conductive wall
+  shields and eddy-damps Tesla's 5–512 kHz band: its box is plastic, rods inside), and **the wall
+  does nothing for the leads**: without a feedthrough filter or a common-mode choke at the entry,
+  the cable carries the current straight back out and the box shields the quiet part.
 - **Cable entries: cable glands to IEC 62444, metric M16 or M20** — the PG9 and PG11 of older
   European stock take the same holes — **polyamide, UV-stabilised, IP68 to IEC 60529**, each one
   sized so the cable's outer diameter sits inside its clamping range, the thread set in sealant.
@@ -509,8 +511,8 @@ the trunk — but service does.
   can still be opened: a **neutral-cure silicone or an MS-polymer** sealant. **Never an acetoxy
   silicone** — it cures by giving off acetic acid, which the closed box keeps and which corrodes the
   copper and brass inside it; a vinegar smell while it cures is the test.
-- Boxes mount **on the ground, on the mast, or on the frame** — drill a hole, pass the insulating grommets
-  through, pull the cable.
+- Boxes mount **on the ground, on the mast, or on the frame** — drill a hole, pass the insulating
+  grommets through, pull the cable.
 
 ## The head enclosure — cards on edge, in guides
 
@@ -552,38 +554,39 @@ three IP68 boxes, not an 800 × 600 plate — a station that fills the plate is 
 
 ## Burial — a simple vault (the box's hole, not the sensor's)
 
-Distinct from a sensor's borehole: this is the shallow vault the **enclosure and the pack** sit in. The
-thermal case is `../core/POWER.md` §4; mechanically it is deliberately crude:
+Distinct from a sensor's borehole: this is the shallow vault the **enclosure and the pack** sit in.
+The thermal case is `../core/POWER.md` §4; mechanically it is deliberately crude:
 
-- A **shaft** — a concrete ring (skruž) or even a **thick plastic pipe** — buried **~1–2 m** deep, with a
-  **waterproof plug / rubber seal at the bottom**.
-- A **lid on top**, and a **slab of polystyrene under the lid** so the vault equalises to the surrounding
-  ground temperature rather than the surface air.
-- The boxes go in the shaft **side by side** — battery, power, logic; each is IP68 and over-sealed, so
-  standing water in the shaft is not itself a failure — the seal is the barrier. **The battery box's
-  membrane vent is carried up through the lid.**
+- A **shaft** — a concrete ring (skruž) or even a **thick plastic pipe** — buried **~1–2 m** deep,
+  with a **waterproof plug / rubber seal at the bottom**.
+- A **lid on top**, and a **slab of polystyrene under the lid** so the vault equalises to the
+  surrounding ground temperature rather than the surface air.
+- The boxes go in the shaft **side by side** — battery, power, logic; each is IP68 and over-sealed,
+  so standing water in the shaft is not itself a failure — the seal is the barrier. **The battery
+  box's membrane vent is carried up through the lid.**
 
 **Check the water table, and drain accordingly.** Where groundwater is **low**, let water leave: an
-**openable shaft** with the bottom open or a **French drain (trativod)** under it, and the boxes **slightly
-raised** so water soaks away before pooling. Where it is **high**, lean on the sealed-plug + IP68 route (a
-bog is fine — the seal, not dryness, protects the box). Either way the electronics never depend on the
-shaft staying dry.
+**openable shaft** with the bottom open or a **French drain (trativod)** under it, and the boxes
+**slightly raised** so water soaks away before pooling. Where it is **high**, lean on the
+sealed-plug + IP68 route (a bog is fine — the seal, not dryness, protects the box). Either way the
+electronics never depend on the shaft staying dry.
 
 ## Above-ground option — a roof is enough
 
 **Above ground is the build for a full cabinet station and for an LTO pack; a LiFePO₄ pack above
 ground charges only through a BMS that derates below 0 °C** (`../core/POWER.md`). The
-weatherproofing is a simple **canopy / roof (stříška)** — or a small
-"little house" — over it, **glands at the bottom** so water can't track in, and the reflective finish
-(below). That is the whole weatherproofing.
+weatherproofing is a simple **canopy / roof (stříška)** — or a small "little house" — over it,
+**glands at the bottom** so water can't track in, and the reflective finish (below). That is the
+whole weatherproofing.
 
 ## Finish — one solar-reflective white over the whole structure
 
 **A dark mast or frame reaches 70–80 °C in full sun** — a thermal column that heats every sensor
 bolted to it, the temperature channel worst of all, and UV- and thermal-cycles the materials. So
-**the whole structure takes one high-reflectance white coat** — mast, frame, the sensor post, enclosures,
-detector housings, the radiation shield's outer shell and cap, the rain gauge's shell. It is thermal
-design, the physics of a Stevenson screen, and it covers UV and weather in the same coat.
+**the whole structure takes one high-reflectance white coat** — mast, frame, the sensor post,
+enclosures, detector housings, the radiation shield's outer shell and cap, the rain gauge's shell.
+It is thermal design, the physics of a Stevenson screen, and it covers UV and weather in the same
+coat.
 
 **No product is named, because the station is built where it stands** and a tin bought in one
 country is not sold in the next. The coat is any exterior coating that meets every line of the
@@ -643,36 +646,36 @@ conductivity, HV and galvanic problems.
 
 ## Serviceability & longevity — there is almost nothing to service
 
-- **Gel, not potting — so it is repairable.** Sealed units are set in a **removable gel**, not hard casting
-  compound: peel the gel, wash the board, **reflow / swap the dead IC, re-gel, done** — a home repair, not
-  scrap-and-replace. The gel still gives moisture and vibration protection; it just does not weld the
-  board in forever. **The gel is a two-part silicone dielectric gel**, the soft re-enterable kind sold
-  for potting connectors and modules: it cures soft at room temperature with no oven, is rated over
-  **−50 … +150 °C** or wider, has a volume resistivity of **≥ 10¹⁴ Ω·cm** and a dielectric strength
-  of **≥ 15 kV/mm**, and releases nothing acid while it cures. A hard silicone rubber or an epoxy is
-  not a gel: neither peels.
-- **Long life by parts, not luck.** **No electrolytic anywhere** — film / **polypropylene** caps (105 °C,
-  run ≤ half their voltage), quality ceramics, better resistors where it matters; where bulk
-  capacitance is needed on a node of ~25 V or less, the family's **hybrid polymer, 47 µF 50 V, ZA
-  class** (`../galvani/HARDWARE.md`), and none at all on a pressure board. Nothing runs hot, so there
-  is no obvious wear-out mechanism; barring a strike, years with nothing to touch.
+- **Gel, not potting — so it is repairable.** Sealed units are set in a **removable gel**, not hard
+  casting compound: peel the gel, wash the board, **reflow / swap the dead IC, re-gel, done** — a
+  home repair, not scrap-and-replace. The gel still gives moisture and vibration protection; it just
+  does not weld the board in forever. **The gel is a two-part silicone dielectric gel**, the soft
+  re-enterable kind sold for potting connectors and modules: it cures soft at room temperature with
+  no oven, is rated over **−50 … +150 °C** or wider, has a volume resistivity of **≥ 10¹⁴ Ω·cm** and
+  a dielectric strength of **≥ 15 kV/mm**, and releases nothing acid while it cures. A hard silicone
+  rubber or an epoxy is not a gel: neither peels.
+- **Long life by parts, not luck.** **No electrolytic anywhere** — film / **polypropylene** caps
+  (105 °C, run ≤ half their voltage), quality ceramics, better resistors where it matters; where
+  bulk capacitance is needed on a node of ~25 V or less, the family's **hybrid polymer, 47 µF 50 V,
+  ZA class** (`../galvani/HARDWARE.md`), and none at all on a pressure board. Nothing runs hot, so
+  there is no obvious wear-out mechanism; barring a strike, years with nothing to touch.
 - **The one genuinely stressed part** is the **RS-485 termination** — the 10 Ω in series on both
   legs, and the 80,6 Ω put across by its jumper at the two ends of a run — and even that only cooks
   **after a surge**, which the isolation and the sacrificial front contain.
 - **The consumables are the pack and Pluvius's pump tube** — a peristaltic tube rated ~1000 h
   (`../pluvius/HARDWARE.md`); nothing else on the station is replaced on a schedule.
-- **What decides life is build quality, not silicon.** With the cabling pulled **inside the mast**, the real
-  failure path is an all-outside box where **UV degrades the cable behind the glands** — so get the **PCB,
-  the terminals/glands, and the cable jacket** right (plus the reflective finish) and the electronics
-  outlast the install.
+- **What decides life is build quality, not silicon.** With the cabling pulled **inside the mast**,
+  the real failure path is an all-outside box where **UV degrades the cable behind the glands** — so
+  get the **PCB, the terminals/glands, and the cable jacket** right (plus the reflective finish) and
+  the electronics outlast the install.
 
 ## Optimise the build and the cost — not the data
 
-Construction must also weigh **manufacturability and financial cost**, not just "does it work": prefer the
-cheapest build that meets the conditions (a pipe with drilled holes over a bespoke welded mast), and spec
-by **function, not part**, so it can be made in volume for a fraction of the price. **This must never come
-at the expense of the quality and accuracy of the measured data** — the frugality lives in the *structure
-and the process*, never in the physics the sensor needs.
+Construction must also weigh **manufacturability and financial cost**, not just "does it work":
+prefer the cheapest build that meets the conditions (a pipe with drilled holes over a bespoke welded
+mast), and spec by **function, not part**, so it can be made in volume for a fraction of the price.
+**This must never come at the expense of the quality and accuracy of the measured data** — the
+frugality lives in the *structure and the process*, never in the physics the sensor needs.
 
 **Where this design stops.** It is drawn for the ground most of the planet offers: soil that can
 be dug, a sun that comes back in winter, a vault that stays above freezing. Permanently frozen
@@ -681,8 +684,8 @@ and a different power budget — that is a different build, not a variant of thi
 
 ## The through-line — buildable beats perfect
 
-All of the above is **classic material, off the shelf, forgiving**: a pipe, conduit, an IP68 box, IP68
-glands, sealant, a concrete ring, rods, reflective paint. The specifics are left to the **builder** on
-purpose — over-specifying the mechanics is how a project never gets built. The *intent* is fixed —
-insulate the cable inside the mast, couple the sensor to rock, bond at one point, seal a buried box
-hard, reflect the sun — and the builder reaches it with what they have.
+All of the above is **classic material, off the shelf, forgiving**: a pipe, conduit, an IP68 box,
+IP68 glands, sealant, a concrete ring, rods, reflective paint. The specifics are left to the
+**builder** on purpose — over-specifying the mechanics is how a project never gets built. The
+*intent* is fixed — insulate the cable inside the mast, couple the sensor to rock, bond at one
+point, seal a buried box hard, reflect the sun — and the builder reaches it with what they have.

@@ -2,6 +2,8 @@
 
 # NIC Core: the communication map
 
+**Every exchange in the station, in one table, with the page that owns it.**
+
 ↑ [NIC Core](README.md) · [NIC-Heimdall](../README.md)
 
 </div>
@@ -59,9 +61,10 @@ those win on any question of content.
 | CONTROL | **12 B** — `unix.0 · frame · TYPE\|NUM · SUB · op · arg0 · arg1 · arg2 · rsvd · rsvd · CRC`; `SUB` names the sonde behind an Argus NUMBER, 0 otherwise | either direction, on demand | `PROTOCOL.md` §1 |
 | the modem's telemetry | **16 B** values frame | Mayak → server, out only | `PROTOCOL.md` §6 |
 
-Both bus frames are fixed-length, CRC-16-CCITT, delimited by the idle line and told apart by their length — no magic byte. **The address byte is
-`TYPE«4 | NUMBER` on NodBus and mini, `TYPE«2 | NUMBER` on ModBus, and means the same thing always** — the path is never in a frame
-(`PROTOCOL.md` §2).
+Both bus frames are fixed-length, CRC-16-CCITT, delimited by the idle line and told apart by their
+length — no magic byte. **The address byte is `TYPE«4 | NUMBER` on NodBus and mini, `TYPE«2 |
+NUMBER` on ModBus, and means the same thing always** — the path is never in a frame (`PROTOCOL.md`
+§2).
 
 ## Who says what
 
@@ -79,20 +82,21 @@ Both bus frames are fixed-length, CRC-16-CCITT, delimited by the idle line and t
 ## The tunnels
 
 - **Modbus inside NodBus.** The Mayak composes the **complete RTU package** (address, function,
-  data, its RTU CRC) and sends it down as a DATA frame, `kind` TUNNEL, in the gaps; the bridge
-  node (Palatine) is a **byte pipe** — unwrap, stream onto the arm verbatim, wrap the whole
-  reply as `kind` TUNNEL_REPLY. One question open per bridge, one answer. No length field, no fragmentation
-  (32 B cap), no node retry — timeout is an `ERR`, end-to-end retry is the Mayak's. **The head
-  never speaks Modbus onto a spur** and **the mini bus has no tunnel** (`PROTOCOL.md` §1 · §9).
+  data, its RTU CRC) and sends it down as a DATA frame, `kind` TUNNEL, in the gaps; the bridge node
+  (Palatine) is a **byte pipe** — unwrap, stream onto the arm verbatim, wrap the whole reply as
+  `kind` TUNNEL_REPLY. One question open per bridge, one answer. No length field, no fragmentation
+  (32 B cap), no node retry — timeout is an `ERR`, end-to-end retry is the Mayak's. **The head never
+  speaks Modbus onto a spur** and **the mini bus has no tunnel** (`PROTOCOL.md` §1 · §9).
 - **Kronos emulates a GPS to the station.** PPS-K plus the label are exactly what a receiver
   gives, so the Mayak's GPS-handling path is unchanged (`blocks/gps-pps.md`).
-- **A card is addressed like a unit.** `TYPE«4 | NUMBER` with TYPE 2, the same 12 B CONTROL frame, `SUB` 0 —
-  the trunk carries card traffic and proxied unit traffic on one link (`PROTOCOL.md` §10).
-- **A polled front's payload describes itself.** **Palatine** ships **self-delimiting blocks** — `[address][length][data]`, one per ModBus transaction —
-  the module's address, the length, the registers as they came back — so the Mayak decodes one it has never seen,
-  with no schema sent up first. **Argus tiles**: four 8 B mini payloads per 32 B payload at
-  enrollment-fixed positions — the sweep's segment table decodes, an absent sonde's position
-  rides zeros (`PROTOCOL.md` §5, `../bifrost/argus/README.md`).
+- **A card is addressed like a unit.** `TYPE«4 | NUMBER` with TYPE 2, the same 12 B CONTROL frame,
+  `SUB` 0 — the trunk carries card traffic and proxied unit traffic on one link (`PROTOCOL.md` §10).
+- **A polled front's payload describes itself.** **Palatine** ships **self-delimiting blocks** —
+  `[address][length][data]`, one per ModBus transaction — the module's address, the length, the
+  registers as they came back — so the Mayak decodes one it has never seen, with no schema sent up
+  first. **Argus tiles**: four 8 B mini payloads per 32 B payload at enrollment-fixed positions —
+  the sweep's segment table decodes, an absent sonde's position rides zeros (`PROTOCOL.md` §5,
+  `../bifrost/argus/README.md`).
 
 ## What is deliberately absent
 
@@ -106,14 +110,15 @@ Each of these is a settled decision, not a gap.
   sensor bus. It receives the network clock and its firmware uses only PPS-K and the label.
 - **No RTC anywhere.** Time comes from above and its absence is reported.
 - **A ModBus arm carries no clock and no time.** The host stamps a leaf value when it polls it.
-  **There is no exception** — a house unit that needs the clock goes on NodBus mini instead.
-  What ModBus keeps is the fan-out: sixteen units on one arm, one USART, which only a polled bus can do.
+  **There is no exception** — a house unit that needs the clock goes on NodBus mini instead. What
+  ModBus keeps is the fan-out: sixteen units on one arm, one USART, which only a polled bus can do.
 - **No shared RX from the GNSS receiver** — each consumer has its own link.
 - **No burst and no pipelining on any bus.** The house answer is a higher rate and more ports.
 - **No tunnel on the mini bus** — a mini-NOD has no arm and no ModBus registers.
 - **No subcommutation anywhere** — cancelled; Sputnik's epoch spreading is not it (`WHY.md`).
 - **LoRa's and a satellite module's downlink cannot reconfigure anything** — a resend request is the
   whole of it; an LTE-M modem carries the authenticated session as Wi-Fi does (`PROTOCOL.md` §6).
-- **An image or a table goes down as a stream** — `LOAD`, the frames on the master's own line, `APPLY` as a trial boot (`PROTOCOL.md` §7); `BOOT0` stays the factory path.
+- **An image or a table goes down as a stream** — `LOAD`, the frames on the master's own line,
+  `APPLY` as a trial boot (`PROTOCOL.md` §7); `BOOT0` stays the factory path.
 - **The path is never in a frame.** Port 2 is Bifrost 2 by construction and a slot is a time; the
   wiring lives in tables the commissioning sweep builds, and none of them renames anything.

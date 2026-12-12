@@ -2,6 +2,8 @@
 
 # Pip: the carriers
 
+**What Pip listens to, what each carrier gives and what its path costs.**
+
 ↑ [Pip](README.md) · [NIC-Heimdall](../../README.md)
 
 </div>
@@ -84,8 +86,8 @@ corner (JP) WWVB (RU) (CN) (DE) US · CN · KR corner
 ![Nominal coverage](coverage.svg)
 
 > The circles are *nominal free-field* reach. What decides a site is the receiver's surroundings
-> ([`../../gaia/SITING.md`](../../gaia/SITING.md), rule 6); a reinforced-concrete building can cost more
-> than a thousand kilometres.
+> ([`../../gaia/SITING.md`](../../gaia/SITING.md), rule 6); a reinforced-concrete building can cost
+> more than a thousand kilometres.
 
 **eLoran's timing point is the third zero crossing of the 100 kHz carrier**, ~30 µs in, before the
 earliest skywave, so 90–110 kHz must be flat **in phase as well as amplitude** — which Tesla's
@@ -120,17 +122,17 @@ holdover, and the state of health says so.
 ## It finds its own transmitters, and they vote
 
 **No per-site configuration.** The image scans the band, ranks the steady lines by strength and
-stability and tracks the best, up to eight: identical firmware ends on DCF77 in Europe, WWVB in
-the USA, BPC and BPL in China, eLoran in Korea. **Three or more time carriers vote**: a transmitter's
+stability and tracks the best, up to eight: identical firmware ends on DCF77 in Europe, WWVB in the
+USA, BPC and BPL in China, eLoran in Korea. **Three or more time carriers vote**: a transmitter's
 maintenance outage is a re-ranking, local noise hits one frequency and rarely three, and when
 independent atomic-locked sources disagree beyond their spread the fault is at this end — reported,
 never averaged in.
 
-**Learning runs while GNSS is good; steering runs only when it is gone.** While Kronos holds the grid
-to GNSS, Pip measures every carrier's phase against a true grid and learns the path — the offset per
-carrier and its daily shape, which the ionosphere moves repeatably between day and night. When GNSS
-goes, it subtracts the learned curve, and what remains is the grid's real error: a GPSDO's holdover
-discipline.
+**Learning runs while GNSS is good; steering runs only when it is gone.** While Kronos holds the
+grid to GNSS, Pip measures every carrier's phase against a true grid and learns the path — the
+offset per carrier and its daily shape, which the ionosphere moves repeatably between day and night.
+When GNSS goes, it subtracts the learned curve, and what remains is the grid's real error: a GPSDO's
+holdover discipline.
 
 ## The noise floor is impulsive — so it is gated
 
@@ -140,13 +142,14 @@ a sparse train of needles. **Needles are gated, not out-resolved**: an envelope-
 test flags the impulse, the input mutes for its few tens of µs, and a 1 Hz tracking loop coasts
 across the hole.
 
-- **A near stroke that clips is gated too.** The chain rails at **≈ 690 nT** (`../HARDWARE.md` §0.4),
-  and the gate does not need the amplitude, only that something is far above the background; a
-  railed chain says so louder than anything. The detector that serves Tesla's sferics serves as
+- **A near stroke that clips is gated too.** The chain rails at **≈ 690 nT** (`../HARDWARE.md`
+  §0.4), and the gate does not need the amplitude, only that something is far above the background;
+  a railed chain says so louder than anything. The detector that serves Tesla's sferics serves as
   Pip's blanker, clipped or not.
 - **The count costs nothing.** 50 flashes a second at a few tens of µs is **0,25 % of the window**,
   and a 1 s coherent block loses `20·log₁₀(1−f)` of level to a gated fraction `f` — **0,02 dB**,
-  about one step of the record's 2⁻⁶ dB. An overhead storm at ten strokes a second is the same order.
+  about one step of the record's 2⁻⁶ dB. An overhead storm at ten strokes a second is the same
+  order.
 - **What costs is the length of a clipped event**: a needle mutes for tens of µs, a stroke that
   rails the chain mutes until the RC chain and the converter have recovered.
 - **The gated fraction is reported, because a storm and a flare look alike.** Blanking pulls the
@@ -179,14 +182,14 @@ raises the floor. RBU's 66 666 Hz is the one carrier the comb misses.
   gate is **predicted** from the learned fundamental and phase: no detector latency, nothing missed
   at the leading edge, the gate closed before the front arrives. The reactive detector keeps running
   underneath for everything aperiodic.
-- **Constant blanking costs level, not phase.** Blanking multiplies by a real non-negative gate, so a
-  gated carrier loses the gate's mean and gains sidebands a whole comb spacing away — 100 Hz off,
+- **Constant blanking costs level, not phase.** Blanking multiplies by a real non-negative gate, so
+  a gated carrier loses the gate's mean and gains sidebands a whole comb spacing away — 100 Hz off,
   outside a 1 Hz bin. The level drops by `20·log₁₀(1−f)` and the phase does not move: 20 % of
   blanking is 1,9 dB of level and no phase error. Pip is a phase tracker; a level it can lose, a
   phase it cannot.
 - **An arc does not defeat the vote.** Each carrier sits on a different harmonic of the fundamental,
   so the residual phase each picks up differs; three carriers disagreeing beyond their spread is the
   rule that says the fault is at this end, and an arc trips it as local noise does.
-- **The arc's share is measured by the channel that measures it**: whatever moves one carrier's phase
-  against the station's grid and not the others', riding `status` 7 DISTURBED with the gated
+- **The arc's share is measured by the channel that measures it**: whatever moves one carrier's
+  phase against the station's grid and not the others', riding `status` 7 DISTURBED with the gated
   fraction.

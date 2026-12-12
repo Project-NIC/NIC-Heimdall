@@ -1,6 +1,8 @@
 <div align="center">
 
-# Power and temperature: the source, the pack, the lockdown and the vault
+# NIC Core: power and temperature
+
+**The source, the pack, the lockdown when it runs out, and the vault from −40 to +60 °C.**
 
 ↑ [NIC Core](README.md) · [NIC-Heimdall](../README.md)
 
@@ -43,8 +45,8 @@ shrink this: the source is sized against the full load, and the lockdown is surv
 line.
 
 **Njord's units are their own** (`../njord/`): Iris takes its Palatine arm's 12 V like any MOD; Arke
-carries its own 12 V pack — sodium-ion 4S charged as LiFePO4 — and Ratatoskr one sodium-ion cell; none
-of them draws on the station's pack.
+carries its own 12 V pack — sodium-ion 4S charged as LiFePO4 — and Ratatoskr one sodium-ion cell;
+none of them draws on the station's pack.
 
 ## 2. The source — solar or grid, by site
 
@@ -162,10 +164,10 @@ earth lithium yttrium power battery*):
 
 **The standard ESS cells, from their sheets.** Every other maker of a ~300 Ah prismatic cell sells
 standard LiFePO₄, and the sheets agree: **3,65 V charge and 2,5 V discharge cut-off, a recommended
-window of 10–90 %, no charging below 0 °C on any of them**, self-discharge ≤ 3 % a month, storage for
-a year at 0–35 °C and 30–50 % with a cycle every six months, an aluminium can measured and cycled
-**in a 300 kgf fixture**, and a third of a LiFeYPO₄ cell's price. The EVE sheets are the maker's own;
-the CATL 280 Ah is a reseller's one-page sheet and CATL's 2020 BESS brochure:
+window of 10–90 %, no charging below 0 °C on any of them**, self-discharge ≤ 3 % a month, storage
+for a year at 0–35 °C and 30–50 % with a cycle every six months, an aluminium can measured and
+cycled **in a 300 kgf fixture**, and a third of a LiFeYPO₄ cell's price. The EVE sheets are the
+maker's own; the CATL 280 Ah is a reseller's one-page sheet and CATL's 2020 BESS brochure:
 
 | cell · sheet | Ah | `R_i` | currents | charge · discharge °C | in the cold | cycles, 25 °C | case at 300 kgf · kg |
 |---|---|---|---|---|---|---|---|
@@ -182,16 +184,16 @@ UN38.3 and UL2580 — a vehicle platform part, whose availability to a single st
 question.
 
 **Low-temperature cylindrical cells are not a pack of this size**: JYH's and Wiltson's cells are
-1,5–4 Ah, so a 300 Ah string is a hundred cells built to order; a cell of that class, ~3 Ah, is the Mayak's
-backup cell and stays there.
+1,5–4 Ah, so a 300 Ah string is a hundred cells built to order; a cell of that class, ~3 Ah, is the
+Mayak's backup cell and stays there.
 
 ### The pack, mechanically
 
 - **The frame follows the case.** The LiFeYPO₄ cell's plastic case stands on its own, banded in a
-  row. An aluminium-can ESS cell needs **a steel frame**, preloaded at the sheets' 300 kgf and holding
-  up to **50 kN of swelling force at 70 % SOH** — five tonnes across the stack, which no strap or
-  plastic end-plate holds. A bought pack is a genuinely decent one, never the foam-filled commodity
-  kind; the mechanics matter as much as the cells.
+  row. An aluminium-can ESS cell needs **a steel frame**, preloaded at the sheets' 300 kgf and
+  holding up to **50 kN of swelling force at 70 % SOH** — five tonnes across the stack, which no
+  strap or plastic end-plate holds. A bought pack is a genuinely decent one, never the foam-filled
+  commodity kind; the mechanics matter as much as the cells.
 - **The BMS trips at a low current**, so a short cuts out before it becomes a fire.
 - **Behind the BMS the 12 V goes to the enclosure's fuse field, one fast-acting cartridge to a
   board**, sized per install on the branch's input power and its thinnest wire
@@ -209,20 +211,20 @@ hangs there; an external Modbus device reaches the station through a Galvani boa
 else.
 
 **The station names no BMS and no MPPT.** They are bought, by the builder, in whichever of the
-arrangements `../hermes/FIRMWARE.md` §5 describes — a separate MPPT and a separate smart BMS, a hybrid
-charger relaying the BMS, or a pack with its charger inside — and Hermes runs the map the builder
-fills for them. What a unit must bring to be bought: **a digital face Hermes carries** — 485 Modbus
-RTU, a UART with a documented frame, CAN or I²C; a unit with Bluetooth or a cloud alone is not one —
-**the pack's voltage and state of charge readable on it**, and a protocol document the map can be
-written from. Any supply or load output a unit puts on its connector is left unconnected.
+arrangements `../hermes/FIRMWARE.md` §5 describes — a separate MPPT and a separate smart BMS, a
+hybrid charger relaying the BMS, or a pack with its charger inside — and Hermes runs the map the
+builder fills for them. What a unit must bring to be bought: **a digital face Hermes carries** — 485
+Modbus RTU, a UART with a documented frame, CAN or I²C; a unit with Bluetooth or a cloud alone is
+not one — **the pack's voltage and state of charge readable on it**, and a protocol document the map
+can be written from. Any supply or load output a unit puts on its connector is left unconnected.
 
 **What a substitute is checked against, two things:** **it switches itself back on at its own
-recharge threshold**, with no command and no processor alive — on most smart BMS a protection parameter
-of the variant ordered — and its current rating stands over the station's ~5 A peak at 12 V; 50 A is
-the common stock part, and the smallest variant serves. **The self-recovery is a selection
-criterion, not a nicety**: the BMS drop is the station's last recovery — a hard reset of every board
-at once, after which everything comes up from the beginning (`BRINGUP.md`) — and a BMS that latches
-off until somebody presses a button turns a cloudy fortnight into a site visit.
+recharge threshold**, with no command and no processor alive — on most smart BMS a protection
+parameter of the variant ordered — and its current rating stands over the station's ~5 A peak at 12
+V; 50 A is the common stock part, and the smallest variant serves. **The self-recovery is a
+selection criterion, not a nicety**: the BMS drop is the station's last recovery — a hard reset of
+every board at once, after which everything comes up from the beginning (`BRINGUP.md`) — and a BMS
+that latches off until somebody presses a button turns a cloudy fortnight into a site visit.
 
 **What they report**, folded into the head's state of health and the uplink: pack voltage, current
 and state of charge, cell temperature, cycles and health; the solar input and the charge state
@@ -267,12 +269,12 @@ station down in this order:
 typical at 25 °C** — LDO, SRAMs retained, by the voltage scale (DS14540 Rev 3, Table 33; 0,10 mA
 with SRAM2 alone, 0,43–0,81 mA the 25 °C maximum) — and keeps every pin where it was left. **That
 figure is leakage and climbs with heat: 4,0–6,4 mA maximum at T_J 85 °C.** Beside it stand
-**Kronos's TCXO, ~20 mA, 66 mW, the largest single item**, and each card's two `THVD1450`
-time-bus receivers, 1,4 mA, 4,6 mW, their `RE#` tied low because switching them would save nothing
-worth a pin. **Four cards and Kronos sit at ~0,09 W**, of which the five processors are ~3 mW cool
-and up to ~0,1 W at an 85 °C junction. **The TCXO has no off** — disabled, `MQF574T` still draws
-18 mA of its 21 with the oscillator running — so ~0,09 W is the floor. **Standby would be ~3–5 µA**
-(Table 34) and is not used: it buys forty-fold on a part that is not the bill, and it costs the wake.
+**Kronos's TCXO, ~20 mA, 66 mW, the largest single item**, and each card's two `THVD1450` time-bus
+receivers, 1,4 mA, 4,6 mW, their `RE#` tied low because switching them would save nothing worth a
+pin. **Four cards and Kronos sit at ~0,09 W**, of which the five processors are ~3 mW cool and up to
+~0,1 W at an 85 °C junction. **The TCXO has no off** — disabled, `MQF574T` still draws 18 mA of its
+21 with the oscillator running — so ~0,09 W is the floor. **Standby would be ~3–5 µA** (Table 34)
+and is not used: it buys forty-fold on a part that is not the bill, and it costs the wake.
 
 **The way back is the BMS's own hysteresis, with no processor in it.** The recharge threshold stands
 well above the cut — a couple of volts of pack, a set fraction of charge — so a pack just emptied is

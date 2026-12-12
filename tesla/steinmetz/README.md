@@ -18,11 +18,11 @@ corona, partial discharge — with the whole H7A3 given to that task and nothing
 the same on a vehicle roof at 80–100 km/h and on a mast at a static site; nothing is fitted or
 removed between the two.
 
-- **The board is Tesla's, identical to the last part** — the three rods, the chain, the
-  converter, the rails, both data bodies. The three bands stay; **the front is 20 dB down** on Tesla's own attenuation terminals, so
-  the line overhead sits inside the range and the lightning horizon falls to 350–700 km
-  (`HARDWARE.md`); the image is sized for the line, not for the storm beyond the horizon
-  (`FIRMWARE.md`).
+- **The board is Tesla's, identical to the last part** — the three rods, the chain, the converter,
+  the rails, both data bodies. The three bands stay; **the front is 20 dB down** on Tesla's own
+  attenuation terminals, so the line overhead sits inside the range and the lightning horizon falls
+  to 350–700 km (`HARDWARE.md`); the image is sized for the line, not for the storm beyond the
+  horizon (`FIRMWARE.md`).
 - **It hangs on a station like any unit**, the unit end of a run: a communication board for its
   medium and the 12 V on its terminals. In a vehicle the station is a Proteus in the cabin
   (`../../proteus/`), the run **one hybrid cable to the roof** through one gland; the GNSS antenna
@@ -59,4 +59,5 @@ removed between the two.
 
 ## Licence
 
-Hardware: CERN-OHL-P v2 (`../../LICENSE-HW`) · Software: MIT (`../../LICENSE`) — Copyright (c) 2026 NIC — Native Intellect Community
+Hardware: CERN-OHL-P v2 (`../../LICENSE-HW`) · Software: MIT (`../../LICENSE`) — Copyright (c) 2026
+NIC — Native Intellect Community

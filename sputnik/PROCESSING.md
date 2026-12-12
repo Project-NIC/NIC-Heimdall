@@ -2,6 +2,8 @@
 
 # Sputnik: where the computation lives
 
+**Where the GNSS science is computed, while the card always holds the raw stream.**
+
 ↑ [Sputnik](README.md) · [NIC-Heimdall](../README.md)
 
 </div>

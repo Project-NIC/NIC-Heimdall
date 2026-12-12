@@ -33,9 +33,9 @@ half times it.
 
 ## Clock
 
-**4 MHz on the CSI or 8 MHz on the HSI ÷ 8**; no crystal, no PLL. What runs: one I²C (slave to
-the head), two USARTs (485, TTL), one I²C (out), the FDCAN — each clocked only while its face is
-in use. Everything else off. The rates the faces carry: Modbus RTU up to 115 200 8N1 on the 485, a BMS's
+**4 MHz on the CSI or 8 MHz on the HSI ÷ 8**; no crystal, no PLL. What runs: one I²C (slave to the
+head), two USARTs (485, TTL), one I²C (out), the FDCAN — each clocked only while its face is in use.
+Everything else off. The rates the faces carry: Modbus RTU up to 115 200 8N1 on the 485, a BMS's
 UART at 9 600, CAN at 250 kb/s, the head's I²C 100–400 kHz — 4 MHz holds all but 400 kHz I²C.
 
 ## The processor — pins, timers, clock tree
@@ -56,7 +56,8 @@ assigned or listed free — nothing is left to guess.*
 | clock | **CSI** or **HSI ÷ 8** | none | 4 or 8 MHz, no crystal, no PLL | |
 | debug | **SWD** | PA13 · PA14 | | no JTAG, no trace |
 
-The `ID` resistor, **91 kΩ to ground**, sits on the body's `ID` pin and no processor pin reads it; the Mayak does, against its 10 kΩ, as 0,90.
+The `ID` resistor, **91 kΩ to ground**, sits on the body's `ID` pin and no processor pin reads it;
+the Mayak does, against its 10 kΩ, as 0,90.
 
 ### Pins
 
@@ -163,7 +164,8 @@ The `ID` resistor, **91 kΩ to ground**, sits on the body's `ID` pin and no proc
 | 99 | VSS | | | | |
 | 100 | VDD | 3,3 V | | | |
 
-**17 GPIO used, 63 free** (PA0 · PA1 · PA4–PA12 · PA15 · PB0–PB5 · PB10 · PB12–PB15 · PC0–PC7 · PC9–PC15 · PD2 · PD3 · PD5 · PD8–PD15 · PE0 · PE4 · PE6–PE15 · PH0 · PH1).
+**17 GPIO used, 63 free** (PA0 · PA1 · PA4–PA12 · PA15 · PB0–PB5 · PB10 · PB12–PB15 · PC0–PC7 ·
+PC9–PC15 · PD2 · PD3 · PD5 · PD8–PD15 · PE0 · PE4 · PE6–PE15 · PH0 · PH1).
 
 ### Timers
 
@@ -186,11 +188,11 @@ all sit under the CSI's tolerance, and the board has no time role.
 
 ### Analogue and reference
 
-**Every filter inductor on this board is a π filter: 10 µF 1206 + 100 nF 0603 before it on the rail and
-the same pair at the pins behind it** — the house rule (`../core/POWER.md`, *The filter parts*).
+**Every filter inductor on this board is a π filter: 10 µF 1206 + 100 nF 0603 before it on the rail
+and the same pair at the pins behind it** — the house rule (`../core/POWER.md`, *The filter parts*).
 
-`VDDA` and `VREF+` on the 3,3 V through the shielded 2,2 µH `WPN252012H2R2MT`, 10 µF + 100 nF; nothing is measured on this
-board and no ADC channel is used.
+`VDDA` and `VREF+` on the 3,3 V through the shielded 2,2 µH `WPN252012H2R2MT`, 10 µF + 100 nF;
+nothing is measured on this board and no ADC channel is used.
 
 ## Transceivers
 
@@ -209,10 +211,11 @@ is. **485:** no termination and no bias on the board; the cable is in-box and sh
 bought unit carries its own.
 
 **3,3 V is enough on every face and no face carries a supply.** 485 is differential — a 3,3 V
-transceiver drives ≥ 1,5 V into a receiver that thresholds at ±200 mV, whatever the far end runs
-on. CAN is the same: recessive 2,5 V, dominant 3,5 V / 1,5 V, and the `TCAN334` is interoperable
-with 5 V transceivers. A CAN bus is `CANH · CANL · GND` and nothing else; the BMS and the MPPT
-power themselves from the pack. A supply pin a unit puts on its connector — many an MPPT carries +5 V on its RJ45 — is left unconnected.
+transceiver drives ≥ 1,5 V into a receiver that thresholds at ±200 mV, whatever the far end runs on.
+CAN is the same: recessive 2,5 V, dominant 3,5 V / 1,5 V, and the `TCAN334` is interoperable with 5
+V transceivers. A CAN bus is `CANH · CANL · GND` and nothing else; the BMS and the MPPT power
+themselves from the pack. A supply pin a unit puts on its connector — many an MPPT carries +5 V on
+its RJ45 — is left unconnected.
 
 **The faces are not isolated, and the bought parts must be common-negative.** The BMS, the MPPT
 and Hermes stand in the one enclosure on the pack's negative, which is the station's ground, so a

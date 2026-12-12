@@ -10,15 +10,16 @@
 
 ---
 
-**One quantity, neutron, on the HV variant: the tube, its bias and its charge front end, counted
-on `Quark-Tubes`' `K4`.** The bias is Helion's kV source, tapped for the tube, 1300–2000 V (§2). Gadolin's 13-tube
-merge fills the same `K4` on a build that carries it instead.
+**One quantity, neutron, on the HV variant: the tube, its bias and its charge front end, counted on
+`Quark-Tubes`' `K4`.** The bias is Helion's kV source, tapped for the tube, 1300–2000 V (§2).
+Gadolin's 13-tube merge fills the same `K4` on a build that carries it instead.
 
 ## How it detects
 
 A **³He proportional tube**. A neutron carries no charge, so it can't ionise the gas by itself — but
-when it is captured, `³He(n,p)³H`, the reaction fires off a proton and a triton carrying **0,76 MeV**,
-and *those* ionise the gas and make the pulse (family **(a)**, a prompt charged product — `../../NEUTRONS.md`).
+when it is captured, `³He(n,p)³H`, the reaction fires off a proton and a triton carrying **0,76
+MeV**, and *those* ionise the gas and make the pulse (family **(a)**, a prompt charged product —
+`../../NEUTRONS.md`).
 
 **Efficiency ~70–96 %** against the Gadolin ring's ~1 %; He³ is scarce since 2008 and the head
 needs a charge front end, which is the price of that. The fill is a populate-time choice (§5).
@@ -33,13 +34,13 @@ needs a charge front end, which is the price of that. The fill is a populate-tim
             (the tube body insulated from the shield)                                        └──▶ the neutron threshold ──▶ K4   (n)
 ```
 
-**The pulse is read at the cathode and the HV never reaches the amplifier**, as on the GM heads:
-the anode takes the kV through the local RC and its bias resistor, the cathode — the tube body,
+**The pulse is read at the cathode and the HV never reaches the amplifier**, as on the GM heads: the
+anode takes the kV through the local RC and its bias resistor, the cathode — the tube body,
 insulated from the shield — goes through **1 MΩ** into the summing node of an **`LTC6268`** held at
-**`Vcc/2` = 1,65 V** by a 100 k / 100 k divider. **DC-coupled: no blocking capacitor at the input** —
-the stage is a transimpedance amplifier and the tube's own gigohms of DC impedance limit the
-standing current into the virtual ground to the tube's leakage. The 1 MΩ is the input's
-protection; there is no clamp.
+**`Vcc/2` = 1,65 V** by a 100 k / 100 k divider. **DC-coupled: no blocking capacitor at the input**
+— the stage is a transimpedance amplifier and the tube's own gigohms of DC impedance limit the
+standing current into the virtual ground to the tube's leakage. The 1 MΩ is the input's protection;
+there is no clamp.
 
 **`Rf` ‖ `Cf` is the whole shaping.** A capture's charge lands on `Cf` as a step `Q/Cf` and decays
 through `Rf` with τ = `Rf · Cf`; nothing else shapes the pulse — no integrator, no CR-RC² stage, no
@@ -98,9 +99,10 @@ full-wave ladder would be parts without a job. What the ladder's parts must do:
 | **output clamp** | a gas discharge tube across the output, **2,5 kV** class | the one protection against an open loop — an open `FBX` string runs the converter to its current limit and the ladder above its film's rating; no standing current, nothing in the measurement |
 | **bleeder** | none — the `FBX` string is the bleeder | below |
 
-**Stored energy is under 0,1 J** (½CV² on each 47 nF at its 400 V, and on the 22 nF reservoir at the full 1–2 kV) — a bite, not a hazard, and there
-is no crowbar. **The output stays charged for minutes after power-off**: the string drains it with
-τ ≈ 30 s, and the output is shorted before it is touched.
+**Stored energy is under 0,1 J** (½CV² on each 47 nF at its 400 V, and on the 22 nF reservoir at the
+full 1–2 kV) — a bite, not a hazard, and there is no crowbar. **The output stays charged for minutes
+after power-off**: the string drains it with τ ≈ 30 s, and the output is shorted before it is
+touched.
 
 ### The transformer — `750311681`, and its two secondaries go in series
 
@@ -125,32 +127,33 @@ the series pair is the margin. One transformer with two secondaries, not two tra
 
 **A flyback, and it stays a flyback.** The gapped core stores the energy; a forward or push-pull
 stage would want an ungapped core and a reset, and no catalogue winding makes the 400 V base
-directly (`../../WHY.md`, *A push-pull HV supply instead of the flyback and its multiplier*). A ladder on a flyback harvests the whole swing, the on-time and the off-time,
-which is more volts and not a problem. **The tube draws ~zero current, so the transformer is
-voltage-stressed and never current-stressed** — the limit is insulation and creepage, not heat.
+directly (`../../WHY.md`, *A push-pull HV supply instead of the flyback and its multiplier*). A
+ladder on a flyback harvests the whole swing, the on-time and the off-time, which is more volts and
+not a problem. **The tube draws ~zero current, so the transformer is voltage-stressed and never
+current-stressed** — the limit is insulation and creepage, not heat.
 
 ### Regulation — `LT8331`, `FBX` across the real output
 
 **`LT8331`**: a non-isolated flyback controller with a **140 V, 0,5 A switch**, 4,5–100 V in,
-100–500 kHz, 6 µA quiescent in Burst Mode — this module's part, it travels nowhere else. Its **`FBX` pin
-regulates the true output at 1,600 V** (1,568–1,632 V; line regulation 0,005 %/V), and **the `FBX`
-divider sits across the ladder's output, so the whole ladder is inside the loop**: the forward and
-flyback mix, the diodes' leakage and the battery's droop are all corrected. The He³ tube's gas gain
-is ∝ e^V and does not tolerate the sag a primary-side-sensed supply leaves.
+100–500 kHz, 6 µA quiescent in Burst Mode — this module's part, it travels nowhere else. Its **`FBX`
+pin regulates the true output at 1,600 V** (1,568–1,632 V; line regulation 0,005 %/V), and **the
+`FBX` divider sits across the ladder's output, so the whole ladder is inside the loop**: the forward
+and flyback mix, the diodes' leakage and the battery's droop are all corrected. The He³ tube's gas
+gain is ∝ e^V and does not tolerate the sag a primary-side-sensed supply leaves.
 
 - **`FBX` divider: `R_top` 625 MΩ / `R_bottom` 470 kΩ + a 50 kΩ trimmer** — 500 kΩ at mid-travel,
-  ratio 1251, 1,600 V × 1251 = **2 kV**; Basic `C23178` and Bourns `3314J-1-503E` (`C50895`), sealed cermet;
-  standing current **3,2 µA**, 6 mW at 2 kV; τ of the bleed with 47 nF ≈ 30 s. The string is
+  ratio 1251, 1,600 V × 1251 = **2 kV**; Basic `C23178` and Bourns `3314J-1-503E` (`C50895`), sealed
+  cermet; standing current **3,2 µA**, 6 mW at 2 kV; τ of the bleed with 47 nF ≈ 30 s. The string is
   built from 47 MΩ elements and the ratio is a tap on it, one per ladder length.
-- **The `FBX` pin's own current is ±10 nA at most** (`LT8331` sheet: `FBX` pin current at 1,6 V,
-  −10 … +10 nA over temperature), so across 625 MΩ it is **≤ 6,25 V, 0,3 % of 2 kV**, and the
+- **The `FBX` pin's own current is ±10 nA at most** (`LT8331` sheet: `FBX` pin current at 1,6 V, −10
+  … +10 nA over temperature), so across 625 MΩ it is **≤ 6,25 V, 0,3 % of 2 kV**, and the
   reference's own tolerance is 2 %. Both are a static offset: **the trimmer in the bottom leg sets
   the target on the bench**, at the 1,6 V end — 2,13–1,92 kV across its travel, the kV never under
   the screwdriver, a drop of lacquer after; its ±100 ppm/°C on a tenth of the leg is ~10 ppm/°C of
-  the output, and a lifted wiper lowers it. What drifts afterwards — the string's tempco on the gain, ∝ e^V on the tube and
-  V^5,5 on the photomultiplier — is absorbed by the floating thresholds and the ladder like every
-  other slow drift. The full 1250 MΩ string would double the offset and the bleed time for 1,6 µA
-  saved; not taken (`WHY.md`).
+  the output, and a lifted wiper lowers it. What drifts afterwards — the string's tempco on the
+  gain, ∝ e^V on the tube and V^5,5 on the photomultiplier — is absorbed by the floating thresholds
+  and the ladder like every other slow drift. The full 1250 MΩ string would double the offset and
+  the bleed time for 1,6 µA saved; not taken (`WHY.md`).
 - **The string is the minimum load, the bleeder and the sense in one.** A converter with no load
   cannot hold its output: the smallest energy it delivers in a cycle has to go somewhere or the
   voltage walks up, and the 3,2 µA of the string is where it goes. That is half of why `LT8331` is
@@ -180,9 +183,10 @@ milliamps against the part's 1,9 A.
 ### Layout — its own board, potted
 
 **The kV source is its own board, cabled to the head** — the converter, the ladder, the reservoir
-and the `FBX` string together, away from the charge front end. On the tube head the front end
-stays at the tube, where the high-impedance node must be millimetres short (§1), and the cable carries the HV up, the amplifier's supply up and a low-impedance signal down; on
-the photomultiplier head the base is at the tube and the cable carries the HV alone.
+and the `FBX` string together, away from the charge front end. On the tube head the front end stays
+at the tube, where the high-impedance node must be millimetres short (§1), and the cable carries the
+HV up, the amplifier's supply up and a low-impedance signal down; on the photomultiplier head the
+base is at the tube and the cable carries the HV alone.
 
 **Creepage and clearance** by slots and cut-outs between HV nodes; no sharp copper — corona; the
 board washed, because flux conducts at kilovolts; the HV section potted. Every part is rated at its
@@ -249,12 +253,13 @@ off the valley — gas gain, HV, a leaking tube — shows there before it shows 
 
 ## 5. The fill — He³, BF₃ or boron-lined, set per the tube's sheet
 
-The chain is the same for any proportional fill; **the HV, `R_bias`, `Rf` and the two edges are
-set from the fitted tube's sheet** and nothing else changes. He³ gives the highest efficiency and
-is scarce; BF₃ is available and toxic; a boron-lined tube is the non-toxic substitute at lower
+The chain is the same for any proportional fill; **the HV, `R_bias`, `Rf` and the two edges are set
+from the fitted tube's sheet** and nothing else changes. He³ gives the highest efficiency and is
+scarce; BF₃ is available and toxic; a boron-lined tube is the non-toxic substitute at lower
 efficiency. The boron fills give the larger pulse (α + Li, 2,3–2,8 MeV against 0,76) and want the
-higher bias, which the ladder's 2000 V ceiling covers. A `⁶Li` glass or a screen is not a fill
-for this head — that is the `Neutron` channel's photomultiplier (`../../scintillation/neutron/HARDWARE.md`).
+higher bias, which the ladder's 2000 V ceiling covers. A `⁶Li` glass or a screen is not a fill for
+this head — that is the `Neutron` channel's photomultiplier
+(`../../scintillation/neutron/HARDWARE.md`).
 
 **No lead shield.** The tube is gamma-blind by construction and a proportional tube recovers in
 microseconds, locally along the wire, so background gamma never keeps it busy. An intense flash —
@@ -263,6 +268,7 @@ a TGF — could load it for the instant the neutrons arrive, and that instant is
 ## 6. The K channels, and where this head's count lands
 
 The counts ride Quark-Tubes' mini frame as **four `uint16` channels — beta · soft γ · hard γ ·
-neutron** — and [`../BUS.md`](../BUS.md) owns the layout. **Three GM tubes, K1..K3, feed the gamma and
-beta channels and K4 the neutron channel; this head fills `K4`, and `K4A` beside it.** Gadolin/Rhodion's thirteen
-tubes, merged, fill the same `K4` on a build that carries the ring instead (`../gadolin/`).
+neutron** — and [`../BUS.md`](../BUS.md) owns the layout. **Three GM tubes, K1..K3, feed the gamma
+and beta channels and K4 the neutron channel; this head fills `K4`, and `K4A` beside it.**
+Gadolin/Rhodion's thirteen tubes, merged, fill the same `K4` on a build that carries the ring
+instead (`../gadolin/`).

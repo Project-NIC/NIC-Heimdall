@@ -11,13 +11,14 @@
 ---
 
 > **This document is the deliverable, not a description of code.** It says everything the node's
-> firmware does, in the order it does it, with the numbers it uses — enough to write the build
-> from, and enough to test it against. The record and the wire rule: [`BUS.md`](BUS.md); the
-> timing, the strips and the classes: [`DETECTION.md`](DETECTION.md); the chain, the converter, the clock, the pins:
-> [`HARDWARE.md`](HARDWARE.md); Pip, the other image on this board: [`pip/FIRMWARE.md`](pip/FIRMWARE.md);
-> the frames, the opcodes and the node's contract: [`../core/PROTOCOL.md`](../core/PROTOCOL.md);
-> the clock and the bus start: [`../core/blocks/nodbus.md`](../core/blocks/nodbus.md). Where this
-> document and one of those differ, that one wins and this one is corrected.
+> firmware does, in the order it does it, with the numbers it uses — enough to write the build from,
+> and enough to test it against. The record and the wire rule: [`BUS.md`](BUS.md); the timing, the
+> strips and the classes: [`DETECTION.md`](DETECTION.md); the chain, the converter, the clock, the
+> pins: [`HARDWARE.md`](HARDWARE.md); Pip, the other image on this board:
+> [`pip/FIRMWARE.md`](pip/FIRMWARE.md); the frames, the opcodes and the node's contract:
+> [`../core/PROTOCOL.md`](../core/PROTOCOL.md); the clock and the bus start:
+> [`../core/blocks/nodbus.md`](../core/blocks/nodbus.md). Where this document and one of those
+> differ, that one wins and this one is corrected.
 
 ## 1. What the firmware is
 
@@ -79,34 +80,34 @@ contract (`../core/PROTOCOL.md` §7) will carry.
 `RC` — the HSI, transmitting nothing. `ENROLLED` — NUMBER and slot(s) held, still at 38 400.
 `LOCKED` — `BUSCFG` taken, PLL1 at 2²⁸, MCO1 driving `CLKIN` at 2²⁵, the converter out of reset,
 found and configured (steps 4–5 of §2, every register written before `START`, because a write to
-08h–50h restarts the channels), then started (`START` high) and streaming into the ring, the detector running on it, no frame sent yet.
-`RUNNING` — `SYNC` loaded the index; events go up. `ENDED` — on `END`: the converter in standby
-(`START` low), the SAI stopped, the ring flushed and answered, the rung and `CLKIN` kept, the
-USART listening for as long as the clock lasts. **Clock lost** is a fault: the CSS raises an NMI, the node
-drops to the HSI, mutes, stops `CLKIN` (`START` low first, so the converter is not clocked by a
-dying PLL), and comes back through the rejoin (§4).
+08h–50h restarts the channels), then started (`START` high) and streaming into the ring, the
+detector running on it, no frame sent yet. `RUNNING` — `SYNC` loaded the index; events go up.
+`ENDED` — on `END`: the converter in standby (`START` low), the SAI stopped, the ring flushed and
+answered, the rung and `CLKIN` kept, the USART listening for as long as the clock lasts. **Clock
+lost** is a fault: the CSS raises an NMI, the node drops to the HSI, mutes, stops `CLKIN` (`START`
+low first, so the converter is not clocked by a dying PLL), and comes back through the rejoin (§4).
 
 ## 4. The bus — the unit's side
 
 **The enrolment** is the node contract, as on every unit: `DISCOVER` at 38 400 answered once with
-the tag in the time bytes after `tag × 10 µs`, listening first on `RXD_ECHO`, backing off on a
-bad echo; `ASSIGN_ADDR` by tag gives NUMBER and slot, `ACK`; **`GET slots` answers 1, 2 or 3** —
-2 when the second-NOD bit is set, 3 when the supplement bit is set too, and the card then gives
-the further NUMBERs and slots to the same tag. **The supplement's NUMBER is not negotiated: it is
-the base's + 7** (`BUS.md`, *The supplement record*), so the card allocates the slot and the
-NUMBER follows from the arithmetic. `BUSCFG` (count, rate code 7, rung) locks HSE onto the wire, PLL1 to 2²⁸, the
-USART to the rung, MCO1 on, the converter started; the deadline is `round start + (slot − 1) ×
-width` for each slot the node holds. `SYNC`, on a second's boundary, is captured on TIM2 CH2
-(PB3) and loads `unix.0 · frame` at that edge **less `ROUTE`** — 2 × the written route in ticks
-of 2²⁸ before it, so the grid is the card's and not the delayed one (`../core/PROTOCOL.md` §7) —
-and **the converter's sample counter is zeroed there**: from that edge every sample has an index `n` on the node's grid, 8192 samples to the
-frame, 2²⁰ to the second.
+the tag in the time bytes after `tag × 10 µs`, listening first on `RXD_ECHO`, backing off on a bad
+echo; `ASSIGN_ADDR` by tag gives NUMBER and slot, `ACK`; **`GET slots` answers 1, 2 or 3** — 2 when
+the second-NOD bit is set, 3 when the supplement bit is set too, and the card then gives the further
+NUMBERs and slots to the same tag. **The supplement's NUMBER is not negotiated: it is the base's +
+7** (`BUS.md`, *The supplement record*), so the card allocates the slot and the NUMBER follows from
+the arithmetic. `BUSCFG` (count, rate code 7, rung) locks HSE onto the wire, PLL1 to 2²⁸, the USART
+to the rung, MCO1 on, the converter started; the deadline is `round start + (slot − 1) × width` for
+each slot the node holds. `SYNC`, on a second's boundary, is captured on TIM2 CH2 (PB3) and loads
+`unix.0 · frame` at that edge **less `ROUTE`** — 2 × the written route in ticks of 2²⁸ before it, so
+the grid is the card's and not the delayed one (`../core/PROTOCOL.md` §7) — and **the converter's
+sample counter is zeroed there**: from that edge every sample has an index `n` on the node's grid,
+8192 samples to the frame, 2²⁰ to the second.
 
 **The slot.** A TIM2 compare starts USART1's DMA transmit of the 40 B frame the emission stage
-assembled (§7); `DE` up for the frame, down after the last stop bit; the echo on USART3 checked
-when it ends; a miss counted in `HEALTH` and the frame held in the circular buffer of `DELAY` frames it is sent from. **Each
-NOD is one compare a round, one buffer, one frame** — three NODs are three of each, on the one
-USART.
+assembled (§7); `DE` up for the frame, down after the last stop bit; the echo on USART3 checked when
+it ends; a miss counted in `HEALTH` and the frame held in the circular buffer of `DELAY` frames it
+is sent from. **Each NOD is one compare a round, one buffer, one frame** — three NODs are three of
+each, on the one USART.
 
 **The gaps:** `GET`, `SET`, `RESEND` and `HARD_RESET` in the node's block, as §8. `TICK` ignored
 while running; the phase source on a rejoin. **Ranging** on `SET RANGE`: after the next DATA
@@ -123,11 +124,11 @@ high, so its sample counter and the frame counter share one origin again. No clo
 No set → 38 400, silent, a sweep.
 
 **`END`**: `START` low, the SAI stopped, the detector idle, what is in the ring flushed and the
-answer sent. The USART keeps listening until the clock goes, so a CONTROL frame addressed to the node
-brings it back if the shutdown is called off; otherwise the node stops on its watchdog when
-the clock drops and **the returning feed is a boot**. No rail on the board is switched
-(`../galvani/README.md`, *Three states*). If the node is brought back instead, the converter restarts on the
-next `TICK`.
+answer sent. The USART keeps listening until the clock goes, so a CONTROL frame addressed to the
+node brings it back if the shutdown is called off; otherwise the node stops on its watchdog when the
+clock drops and **the returning feed is a boot**. No rail on the board is switched
+(`../galvani/README.md`, *Three states*). If the node is brought back instead, the converter
+restarts on the next `TICK`.
 
 ## 5. Time on the node
 
@@ -221,14 +222,15 @@ registers (§8); the site's noise floor sets the rest through the background. Th
 goes up once a second as a carrier record at frequency 0 (§7).
 
 **The thermometers.** Every 10 s the four NTC dividers are read, 256× oversampled across 100 ms,
-whole periods of 50 and 60 Hz, and the three rod temperatures update the µ(T) amplitude correction from
-the per-unit curve in the cells; the fourth watches the electronics. No temperature rides the
+whole periods of 50 and 60 Hz, and the three rod temperatures update the µ(T) amplitude correction
+from the per-unit curve in the cells; the fourth watches the electronics. No temperature rides the
 data: the board's rides the `REPORT` frame, the rods' the `HEALTH` frame.
 
 **The converter's status**, on the falling edge of `ERROR` (PD2, EXTI) and never polled: `STATUS`
-read over SPI1 and cleared; the flag marks every record of the ring half the DMA is writing — `ALV_FLAG` and `ADC_ERR` set `status` 2 SENSOR on the frame,
-`REG_ERR` triggers a full reconfiguration (step 5) — which restarts the channels, so `START` goes low
-for it and high again at the next phase edge — and `HEALTH` *converter registers*, `FAULT` up.
+read over SPI1 and cleared; the flag marks every record of the ring half the DMA is writing —
+`ALV_FLAG` and `ADC_ERR` set `status` 2 SENSOR on the frame, `REG_ERR` triggers a full
+reconfiguration (step 5) — which restarts the channels, so `START` goes low for it and high again at
+the next phase edge — and `HEALTH` *converter registers*, `FAULT` up.
 
 ## 7. Emission — what goes on the wire, and in which slot
 
@@ -261,13 +263,13 @@ record. With *three*, **NOD 8 carries the supplement** — its payload is positi
 NOD 1's, slot for slot, in the same frame, and a slot whose NOD 1 counterpart is empty is
 emitted as zeros. NOD 8 is never populated with one NOD set.
 
-**Filling the frame**, once per period, before the slot compare: records are taken from the
-event queue in time order, converted to backward offsets against the frame about to be sent,
-packed as two little-endian 16-bit words — **word A the whole 16-bit offset**, word B `sign << 15 | magnitude << 2 |
-type` — eight to the payload, zeros in empty slots. Nothing straddles the word boundary. A record
-whose offset would exceed 2¹⁶ − 1 ticks is dropped and
-counted. **No count, no overflow flag, no `Vin` byte**: an empty slot is zero, eight of eight is
-the overflow flag, and the supply rides the `REPORT` frame.
+**Filling the frame**, once per period, before the slot compare: records are taken from the event
+queue in time order, converted to backward offsets against the frame about to be sent, packed as two
+little-endian 16-bit words — **word A the whole 16-bit offset**, word B `sign << 15 | magnitude <<
+2 | type` — eight to the payload, zeros in empty slots. Nothing straddles the word boundary. A
+record whose offset would exceed 2¹⁶ − 1 ticks is dropped and counted. **No count, no overflow flag,
+no `Vin` byte**: an empty slot is zero, eight of eight is the overflow flag, and the supply rides
+the `REPORT` frame.
 
 **Filling the supplement**, in the same pass and from the same queue entry, so the two payloads
 cannot drift: per event, four stores — the azimuth from the three rods' µ(T)-corrected peaks
@@ -323,7 +325,10 @@ behind its data: `VBUS` · `CURRENT` raw from the `INA237` · `NTC_PCB`, int16 i
 | `0xFF0B REPORT_INTERVAL` | r/w | seconds between `REPORT` frames, default 60; 0 disables |
 | `0xFF13 DELAY` | r/w | the frames the unit holds before it sends — written by its parent at floor-up, 32 on a Bifrost port and 16 behind an Argus, and persisted; never below 8, the image's floor, because `RESEND` is answered from this buffer (`../core/PROTOCOL.md` §7) |
 
-**Up the link unasked:** `ACK` after a critical command and the `REPORT` frame once a minute — nothing else. `ERROR` only answers a command that failed; a fault is the header's `FAULT` flag, and its detail waits in `HEALTH` for the head's `GET HEALTH` (`../core/PROTOCOL.md` §1, §5, §7). `ERROR` *calibration noisy* is such an answer; a converter clock or register fault is `FAULT`.
+**Up the link unasked:** `ACK` after a critical command and the `REPORT` frame once a minute —
+nothing else. `ERROR` only answers a command that failed; a fault is the header's `FAULT` flag, and
+its detail waits in `HEALTH` for the head's `GET HEALTH` (`../core/PROTOCOL.md` §1, §5, §7). `ERROR`
+*calibration noisy* is such an answer; a converter clock or register fault is `FAULT`.
 
 ## 9. Health and self-test
 
@@ -331,14 +336,15 @@ behind its data: `VBUS` · `CURRENT` raw from the `INA237` · `NTC_PCB`, int16 i
 NO_RESPONSE · DEGRADED, for the converter (its `DEV_ID`, its
 `STATUS` flags, its `CLK_CNT`), each rod's thermometer, the PSRAM (a read-back at boot).
 
-**Self-test on `SET SELFTEST`**: the converter's register CRC re-verified, the ring's DMA
-alignment checked (`CH_ID` against the lane and `RPT_DATA` clear on every lane), each rod's noise floor against
-the characterised value ±6 dB — a rod 6 dB quieter than characterised is an open winding, 6 dB
-louder a local fault; either is `DEGRADED` for that rod and the classifier weights it out.
+**Self-test on `SET SELFTEST`**: the converter's register CRC re-verified, the ring's DMA alignment
+checked (`CH_ID` against the lane and `RPT_DATA` clear on every lane), each rod's noise floor
+against the characterised value ±6 dB — a rod 6 dB quieter than characterised is an open winding, 6
+dB louder a local fault; either is `DEGRADED` for that rod and the classifier weights it out.
 
-**QC at the write cadence:** a rod railed for a frame (`MOD_FLAG` set in a sample's header, or the log
-amplitude at its ceiling on the raw stream) marks `status` 6 CLIPPED on that frame — the blind circle is intentional and the
-record still goes up; a rod without its noise floor for a second is *dead* and `HEALTH`, `FAULT` up.
+**QC at the write cadence:** a rod railed for a frame (`MOD_FLAG` set in a sample's header, or the
+log amplitude at its ceiling on the raw stream) marks `status` 6 CLIPPED on that frame — the blind
+circle is intentional and the record still goes up; a rod without its noise floor for a second is
+*dead* and `HEALTH`, `FAULT` up.
 
 **Watchdogs.** The IWDG at 1 s fed from the ring's half-transfer handler's return — a stalled
 DMA is a hang; the CSS on HSE loss.

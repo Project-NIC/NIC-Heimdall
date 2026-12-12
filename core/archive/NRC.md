@@ -1,6 +1,8 @@
 <div align="center">
 
-# NRC: the archive's records as series, Heimdall's profile
+# NIC Core: NRC, the archive's series
+
+**Heimdall's profile of NRC: the input, the layout in force, the stream and its decoding.**
 
 ↑ [NIC Core](../README.md) · [NIC-Heimdall](../../README.md)
 
@@ -10,8 +12,9 @@
 
 **NRC, the NIC Rice Codec**, is codec 1 of an MLF segment ([`MLF.md`](MLF.md)); its core — the
 series, the modes, the Rice partitions, the coder's choices — is NIC-SDK's
-[`NRC.md`](https://github.com/Project-NIC/NIC-SDK/blob/main/NRC.md). **This page is Heimdall's profile** (NRC §7 there): how one address's kept
-records become series, the parts of the stream, its ceiling and how the records come back.
+[`NRC.md`](https://github.com/Project-NIC/NIC-SDK/blob/main/NRC.md). **This page is Heimdall's
+profile** (NRC §7 there): how one address's kept records become series, the parts of the stream, its
+ceiling and how the records come back.
 
 ## The input
 

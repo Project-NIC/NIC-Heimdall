@@ -57,25 +57,24 @@ interpolated from the first two polls after it, with `status` 4 WARMUP on the fr
 
 ## 4. Time on the node
 
-**TIM2 counts the rung** (external clock mode 2 on `ETR`); a compare every 2ⁿ ticks — every
-frame, 4096 ticks at 2¹⁹ — is the grid — its origin the `SYNC` edge less the written `ROUTE`, scaled to the rung by a
-shift (`../core/PROTOCOL.md` §7) — and every 4th of them fires a `POLL`. **`DRDY` is captured
-on TIM3 CH2**, whose counter runs on the trimmed 2²⁷: the capture is converted to the grid by
-the offset between the two counters, read once per poll as the pair (TIM2, TIM3) latched by
-the `POLL` compare itself — a fixed few ticks of core time between the two reads, ±1 tick of
-2²⁷, 7,5 ns, against a conversion of milliseconds. So every sample carries two numbers on one
-grid: when it was asked for and when it was done (`HARDWARE.md`, *Timers*), and the sample's
-instant is the middle of its conversion. **At cycle count 100 an axis takes 1,18 ms** — the
-manual's maximum single-axis rate of 850 Hz (Table 3-1; 1600 Hz at 50, 440 at 200) — and the
-three axes are measured in sequence, **3,5 ms in all**; the instant is `DRDY` minus 1,76 ms, the
-middle axis's middle, the three axes taken as one instant — the ±1,2 ms between them is 2° at
-5 Hz.
+**TIM2 counts the rung** (external clock mode 2 on `ETR`); a compare every 2ⁿ ticks — every frame,
+4096 ticks at 2¹⁹ — is the grid — its origin the `SYNC` edge less the written `ROUTE`, scaled to the
+rung by a shift (`../core/PROTOCOL.md` §7) — and every 4th of them fires a `POLL`. **`DRDY` is
+captured on TIM3 CH2**, whose counter runs on the trimmed 2²⁷: the capture is converted to the grid
+by the offset between the two counters, read once per poll as the pair (TIM2, TIM3) latched by the
+`POLL` compare itself — a fixed few ticks of core time between the two reads, ±1 tick of 2²⁷, 7,5
+ns, against a conversion of milliseconds. So every sample carries two numbers on one grid: when it
+was asked for and when it was done (`HARDWARE.md`, *Timers*), and the sample's instant is the middle
+of its conversion. **At cycle count 100 an axis takes 1,18 ms** — the manual's maximum single-axis
+rate of 850 Hz (Table 3-1; 1600 Hz at 50, 440 at 200) — and the three axes are measured in sequence,
+**3,5 ms in all**; the instant is `DRDY` minus 1,76 ms, the middle axis's middle, the three axes
+taken as one instant — the ±1,2 ms between them is 2° at 5 Hz.
 
 **The interpolation.** The frame at grid instant `g` carries the field at **`g − 4 frames`**, a
 fixed lag of one poll interval (31,25 ms), interpolated linearly between the two samples whose
-instants bracket it. The lag is a constant of the type and the archive subtracts it; nothing
-on the wire carries an age. With a 4 ms placement error at 5 Hz being 7° of phase, the
-interpolation holds it under 0,2° — which the Pc1 band at 0,2–5 Hz sees, and nearest-sample picking does not.
+instants bracket it. The lag is a constant of the type and the archive subtracts it; nothing on the
+wire carries an age. With a 4 ms placement error at 5 Hz being 7° of phase, the interpolation holds
+it under 0,2° — which the Pc1 band at 0,2–5 Hz sees, and nearest-sample picking does not.
 
 ## 4a. The core's clock — the discipline loop
 
@@ -134,9 +133,9 @@ that already carry `status` 4 WARMUP.
 
 1. The `POLL` compare fires: `SSN` low, `POLL` written for all three axes, `SSN` high — the
    chip converts and goes idle; the core goes to `WFI`.
-2. `DRDY` rises: TIM3 captures it; the EXTI on the same pin wakes the core; the nine bytes of
-   `MX · MY · MZ` are read over SPI1 in silence — the chip is idle, the bus traffic is the only
-   activity in the pod, and the next `POLL` is 31 ms away: bus traffic and measurement never overlap.
+2. `DRDY` rises: TIM3 captures it; the EXTI on the same pin wakes the core; the nine bytes of `MX ·
+   MY · MZ` are read over SPI1 in silence — the chip is idle, the bus traffic is the only activity
+   in the pod, and the next `POLL` is 31 ms away: bus traffic and measurement never overlap.
 3. The raw 24-bit counts become nT by the cycle count's gain — **75 counts/µT at 200, scaling
    with the count** — then the pod's calibration: `B = M × (raw − offset)`, `M` the 3×3
    sphere-fit matrix (gains and non-orthogonality) in 2⁻¹⁴ and `offset` the hard-iron vector in
@@ -152,13 +151,12 @@ that already carry `status` 4 WARMUP.
 7. Clipped to int16 in **nT**: ±32 µT of deviation, and `status` 6 CLIPPED when it clips.
 
 **The ALARM flag** in the header sets when the deviation's magnitude changes by more than the
-threshold (`ALARM`, default 200 nT) between two consecutive frames' values, and holds for a
-second. **Bytes 6–7** are reserve, 0. The supply and the temperatures ride the **`REPORT` frame**, `kind` 6,
-once a `REPORT_INTERVAL` (60 s), in the slot's fourth frame-time behind the data: `VBUS` ·
-`CURRENT` as the `INA237`'s raw registers · the wall `TMP117` · the NTC between
-the coils, int16 in 0,01 °C; a reply owed goes first and the report waits a round. `GET REPORT`
-brings it now, and the **SUPPLY flag** in the header says when the supply left
-`VIN_WINDOW` (`../core/PROTOCOL.md` §1, §5).
+threshold (`ALARM`, default 200 nT) between two consecutive frames' values, and holds for a second.
+**Bytes 6–7** are reserve, 0. The supply and the temperatures ride the **`REPORT` frame**, `kind` 6,
+once a `REPORT_INTERVAL` (60 s), in the slot's fourth frame-time behind the data: `VBUS` · `CURRENT`
+as the `INA237`'s raw registers · the wall `TMP117` · the NTC between the coils, int16 in 0,01 °C; a
+reply owed goes first and the report waits a round. `GET REPORT` brings it now, and the **SUPPLY
+flag** in the header says when the supply left `VIN_WINDOW` (`../core/PROTOCOL.md` §1, §5).
 
 ## 6. The payload
 
@@ -191,7 +189,12 @@ brings it now, and the **SUPPLY flag** in the header says when the supply left
 `HARD_RESET`: the NUMBER to 15, the baseline and the alarm cleared, the cycle count to 100; **the
 calibration and the coefficients are kept** — they are the pod's, potted with it.
 
-**Up the link unasked:** `ACK` after a critical command and the `REPORT` frame once a minute — nothing else. `ERROR` only answers a command that failed; a fault is the header's `FAULT` flag, and its detail waits in `HEALTH` for the head's `GET HEALTH`. A CONTROL frame reaches the pod through its Argus — the Argus's NUMBER outside, this pod's address in `SUB` — and arrives here as an ordinary frame addressed to this pod with `SUB` 0, so nothing about the dialogue differs from a unit on a spur (`../core/PROTOCOL.md` §1, §5, §7).
+**Up the link unasked:** `ACK` after a critical command and the `REPORT` frame once a minute —
+nothing else. `ERROR` only answers a command that failed; a fault is the header's `FAULT` flag, and
+its detail waits in `HEALTH` for the head's `GET HEALTH`. A CONTROL frame reaches the pod through
+its Argus — the Argus's NUMBER outside, this pod's address in `SUB` — and arrives here as an
+ordinary frame addressed to this pod with `SUB` 0, so nothing about the dialogue differs from a unit
+on a spur (`../core/PROTOCOL.md` §1, §5, §7).
 
 ## 8. Faults
 
@@ -205,17 +208,17 @@ calibration and the coefficients are kept** — they are the pod's, potted with 
 
 ## 9. Persistence
 
-The H523's cells (`../core/PROTOCOL.md` §7): the set at enrolment · `CYCLE`, `ALARM`, `VIN_WINDOW`, `REPORT_INTERVAL` on
-`SET` · the baseline on `SET BASELINE` · **the calibration and the coefficients at the tumble,
-kept by `HARD_RESET`**.
+The H523's cells (`../core/PROTOCOL.md` §7): the set at enrolment · `CYCLE`, `ALARM`, `VIN_WINDOW`,
+`REPORT_INTERVAL` on `SET` · the baseline on `SET BASELINE` · **the calibration and the coefficients
+at the tumble, kept by `HARD_RESET`**.
 
 ## 10. Budget and tests
 
-USART1 · USART3; TIM2 on the rung; TIM3 the `DRDY` capture; TIM4 ranging; SPI1; I2C1 the power body; I2C2 the wall thermometer; the
-ADC1 for the NTC and the IDs — the interpolation under 0,1 % of the core at 2²⁷; `WFI` between polls; the pod at tens of milliamperes. **On a PC:** the
-calibration and the interpolation against a synthetic field on recorded `DRDY` instants; the
-lag constant; the alarm; the clip; the register map; the cells. **On the bench, against
-`HARDWARE.md`:** the tumble before potting and the sphere fit's residual under 0,5 %; the poll
-train at 32 Hz on a scope with `DRDY` inside 20 ms; the pod in its slot at 128 Hz for 24 h with
-zero fillers on a bench segment; the noise floor at rest under the RM3100's datasheet figure at
-the cycle count.
+USART1 · USART3; TIM2 on the rung; TIM3 the `DRDY` capture; TIM4 ranging; SPI1; I2C1 the power body;
+I2C2 the wall thermometer; the ADC1 for the NTC and the IDs — the interpolation under 0,1 % of the
+core at 2²⁷; `WFI` between polls; the pod at tens of milliamperes. **On a PC:** the calibration and
+the interpolation against a synthetic field on recorded `DRDY` instants; the lag constant; the
+alarm; the clip; the register map; the cells. **On the bench, against `HARDWARE.md`:** the tumble
+before potting and the sphere fit's residual under 0,5 %; the poll train at 32 Hz on a scope with
+`DRDY` inside 20 ms; the pod in its slot at 128 Hz for 24 h with zero fillers on a bench segment;
+the noise floor at rest under the RM3100's datasheet figure at the cycle count.

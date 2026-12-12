@@ -14,12 +14,13 @@
 
 **Palatine is the station's ModBus host.** One `STM32H523` that is the master of four ModBus RTU
 arms and a NodBus unit toward its card: it polls the bought sensors and the house MODs its roster
-names, each at its own interval and spread over the hour so no second is crowded, ships every reply as a self-delimiting block in its
-32 B payload, and relays the head's tunnel packages onto the arms verbatim. **In mode A, the base, it computes nothing
-on a value** — no mean, no gust, no unit conversion — and holds no policy beyond the roster the head
-wrote into it; **in mode B it is the station's weather logger**, computing the WMO statistics and
-shipping a row a minute, ten minutes, hour and day (`WMO.md`). **The weather is Palatine's; what the air is made of is
-Chinook's** (`chinook/`), whose bought units hang on these same arms.
+names, each at its own interval and spread over the hour so no second is crowded, ships every reply
+as a self-delimiting block in its 32 B payload, and relays the head's tunnel packages onto the arms
+verbatim. **In mode A, the base, it computes nothing on a value** — no mean, no gust, no unit
+conversion — and holds no policy beyond the roster the head wrote into it; **in mode B it is the
+station's weather logger**, computing the WMO statistics and shipping a row a minute, ten minutes,
+hour and day (`WMO.md`). **The weather is Palatine's; what the air is made of is Chinook's**
+(`chinook/`), whose bought units hang on these same arms.
 
 | | |
 |---|---|
@@ -37,15 +38,20 @@ Chinook's** (`chinook/`), whose bought units hang on these same arms.
 
 **The house MODs** — our own boards, one Modbus slave each, on the arm's 12 V:
 
-- **Pluvius** (`../pluvius/`) — the weighing rain gauge: a load cell under a shielded vessel, answers in grams, owns its drain; its head's 24 V comes from `PWR EXT`
-- **Ceres** (`../ceres/`) — soil moisture and soil temperature at one depth, one unit per depth; at −10 and −50 cm; a farm's profile −10 · −20 · −50 · −100 cm
+- **Pluvius** (`../pluvius/`) — the weighing rain gauge: a load cell under a shielded vessel,
+  answers in grams, owns its drain; its head's 24 V comes from `PWR EXT`
+- **Ceres** (`../ceres/`) — soil moisture and soil temperature at one depth, one unit per depth; at
+  −10 and −50 cm; a farm's profile −10 · −20 · −50 · −100 cm
 - **Sakura** (`../ceres/sakura/`) — leaf wetness
-- **Babel** (`../babel/`) — a sensor not sold as Modbus, converted at the sensor; one slave per fitted position
+- **Babel** (`../babel/`) — a sensor not sold as Modbus, converted at the sensor; one slave per
+  fitted position
 - **Chinook's air units** (`chinook/`) — the gas and particle set, bought, on an arm like the rest
 
-**The bought RS-485 sensors** — `SENSORS.md` gives the universal station and the farmers' build, a recommended type for each; what is not sold as RS-485 goes through Babel:
+**The bought RS-485 sensors** — `SENSORS.md` gives the universal station and the farmers' build, a
+recommended type for each; what is not sold as RS-485 goes through Babel:
 
-- air temperature and humidity at 2 m in a radiation shield, and the ground temperature at 5 cm (`SITING.md`)
+- air temperature and humidity at 2 m in a radiation shield, and the ground temperature at 5 cm
+  (`SITING.md`)
 - wind, speed and direction at 2 m — mechanical or ultrasonic by climate and budget
 - pyranometer, 0–2000 W/m²
 - UV — the index, UVA/UVB where the unit gives them
@@ -101,4 +107,5 @@ palatine/                     Palatine — the meteo base and the ModBus master 
 
 ## Licence
 
-Hardware: CERN-OHL-P v2 (`../LICENSE-HW`) · Software: MIT (`../LICENSE`) — Copyright (c) 2026 NIC — Native Intellect Community
+Hardware: CERN-OHL-P v2 (`../LICENSE-HW`) · Software: MIT (`../LICENSE`) — Copyright (c) 2026 NIC —
+Native Intellect Community

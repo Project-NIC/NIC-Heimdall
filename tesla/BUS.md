@@ -2,6 +2,8 @@
 
 # Tesla: the bus
 
+**Tesla's frames on the NodBus: the strike time and the event record.**
+
 ↑ [Tesla](README.md) · [NIC-Heimdall](../README.md)
 
 </div>

@@ -1,6 +1,8 @@
 <div align="center">
 
-# NIC HW Block: the station's oscillators, tier by tier
+# NIC Core: the oscillators
+
+**One precise oscillator a station, the rest wire, commodity or calibration, tier by tier.**
 
 ↑ [NIC Core](../README.md) · [NIC-Heimdall](../../README.md)
 
@@ -14,7 +16,8 @@ it gets its time, not by what it measures.
 
 ## The whole station on one page
 
-**One TCXO, four crystals of one part, and everything else takes its frequency off a wire or measures it.**
+**One TCXO, four crystals of one part, and everything else takes its frequency off a wire or
+measures it.**
 
 | what | oscillator | how it reaches SYSCLK |
 |---|---|---|
@@ -39,11 +42,12 @@ Kronos and every crystal board divide by 2 first and the PLL sees 2²³. A 2²²
 inside the band as it stands, which is what every other board is fed — the cards included.
 
 **Two ceilings above that, and the H7A3 tier sits close to both.** The H7A3's wide VCO range is
-128…560 MHz — the H523's is 192…836 MHz (RM0481) — and **the H7A3 boards' 2²⁹ is
-536,870912 MHz — 96 % of the top, with 23 MHz of headroom and no room to go higher.** Their `P` output of 2²⁸ = 268,435456 MHz then needs **VOS0,
-whose ceiling is 280 MHz**; VOS1 stops at 225 and would not carry it, so the scale is a
-requirement on those four boards and not a setting. **On the H523 tier 2²⁷ = 134,217728 MHz needs
-VOS2 or better** — VOS3 stops at 100 MHz — and there is a third of the scale in hand.
+128…560 MHz — the H523's is 192…836 MHz (RM0481) — and **the H7A3 boards' 2²⁹ is 536,870912 MHz — 96
+% of the top, with 23 MHz of headroom and no room to go higher.** Their `P` output of 2²⁸ =
+268,435456 MHz then needs **VOS0, whose ceiling is 280 MHz**; VOS1 stops at 225 and would not carry
+it, so the scale is a requirement on those four boards and not a setting. **On the H523 tier 2²⁷ =
+134,217728 MHz needs VOS2 or better** — VOS3 stops at 100 MHz — and there is a third of the scale in
+hand.
 
 ## The one precise part — Kronos
 
@@ -103,10 +107,11 @@ carries one.
 **What covers it is a loop and not a part: the rung disciplines the HSI through the PLL, the same
 way Kronos disciplines its TCXO against GPS.** The reference is on the pin continuously instead of
 once a second, the steered part is an RC instead of a TCXO, and the correction goes into the same
-place — `FRACN` in PLL1, written with the PLL running, dithered between two codes when the
-residual is finer than one step. **Each board carries the loop written out with its own timers and
-its own consumers** (`../../gauss/HARDWARE.md`, `../../pascal/HARDWARE.md`, `../../quark/tubes/HARDWARE.md`); what belongs here is
-only that the tier owes no oscillator and buys no part for one.
+place — `FRACN` in PLL1, written with the PLL running, dithered between two codes when the residual
+is finer than one step. **Each board carries the loop written out with its own timers and its own
+consumers** (`../../gauss/HARDWARE.md`, `../../pascal/HARDWARE.md`,
+`../../quark/tubes/HARDWARE.md`); what belongs here is only that the tier owes no oscillator and
+buys no part for one.
 
 **There is no fallback part.** A clock multiplier off the rung was the one candidate and it is
 dropped on power (`../WHY.md`); if the loop falls short, the answer is a better use of the rung.
@@ -145,9 +150,9 @@ M 1 · N 32 or M 1 · N 64, two fields of one register — and the load pair fol
 same rule; that is a substitution at the order, not a second house part.
 
 **Package is free on all four.** Sakura and Ceres are potted, but the spacer ring is cut a few
-tenths taller than whatever stands highest and the fill follows it — Ceres filled solid to its
-glass disc — so a can would cost nothing there either, and nothing in this tier goes under water. **The one
-place where the package would have been a selection rule is the mini tier, and it carries no
+tenths taller than whatever stands highest and the fill follows it — Ceres filled solid to its glass
+disc — so a can would cost nothing there either, and nothing in this tier goes under water. **The
+one place where the package would have been a selection rule is the mini tier, and it carries no
 crystal at all** (above).
 
 **What is not free is leaving the binary series.** An ordinary 16,000000 MHz part reaches 2²⁷ by no

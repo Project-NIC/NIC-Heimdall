@@ -31,12 +31,12 @@ read, taken into the work, and comes out with the next step, credited in its com
 ## The pages
 
 - **One page owns each fact.** A change goes into the page that owns it; another page may repeat
-  it, never contradict it. When two disagree, the owner is right until it is corrected.
+  it, never contradict it.
 - **A page states the design alone:** what is, not what was or what else was weighed. What was
-  tried, rejected or superseded goes into the part's `WHY.md`, where nothing is deleted; what is
-  not yet decided into [`STATUS.md`](STATUS.md), *What is open*.
-- **Every fact cites its source:** a part's sheet, a standard, a measurement, a calculation shown
-  in the text. "About" is allowed; unsourced is not.
+  set aside and why goes into the part's `WHY.md`; what is not yet decided into
+  [`STATUS.md`](STATUS.md), *What is open*.
+- **Every fact cites its source:** the datasheet with its revision, the standard, the paper, a
+  measurement, or a calculation shown in the text; and gives the figure as the source gives it.
 - **The form:** English; lines of 100 characters at most outside tables and links; names as
   [`NAMES.md`](NAMES.md) has them. No prices and no stock: they change faster than the pages.
 - **The three READMEs go together:** a change to `README.md` is made in `README.cs.md` and
@@ -57,7 +57,7 @@ read, taken into the work, and comes out with the next step, credited in its com
 ## Safety
 
 Some units work with lethal voltages — the radiation tubes run at 400–2400 V — and with toxic
-materials, never machined beryllium and BF₃ among them. Each project's README says what it asks
+materials, never machined beryllium and BF₃ among them. Each unit's README says what it asks
 for. Nothing here replaces the judgement of the person at the bench.
 
 ## Licence

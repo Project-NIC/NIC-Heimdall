@@ -2,6 +2,8 @@
 
 # Sputnik: the bus and the archive
 
+**Sputnik's frames on the NodBus, and what goes into the archive.**
+
 ↑ [Sputnik](README.md) · [NIC-Heimdall](../README.md)
 
 </div>
@@ -133,8 +135,8 @@ empty on this receiver (`HARDWARE.md`) and is kept for one that tracks it.
 They change every 1–10 s, or once an hour for the models, so they cost little; every one is logged
 `ONCHANGED`. **Two sources that are not here and why**: QZSS **L6E MADOCA** is decoded only in the
 receiver's signal groups that drop part of the Tier B backbone, and the backbone wins; the **SBAS
-ionospheric grid** has no log on this receiver — it tracks SBAS for its own fix and outputs nothing of
-it (`FIRMWARE.md` §6).
+ionospheric grid** has no log on this receiver — it tracks SBAS for its own fix and outputs nothing
+of it (`FIRMWARE.md` §6).
 
 ## The five slots are one pool
 
@@ -155,8 +157,8 @@ per-constellation grouping is the archive's, not the wire's.
 **8 Hz fits at 87 %; at 10 Hz the worst epoch does not fit, so `SET RATE 10` is refused**, and an
 epoch that would overflow the queue is dropped whole, never sent in part. **5 Hz is chosen for the
 science, not the wire**: TEC is a 1 Hz discipline (IGS and IONEX run 1 s or 30 s), so 5 Hz already
-oversamples it fivefold, and the one thing that needs a high rate — scintillation, 50–100 Hz — is out
-of reach on any rate the bus allows. The value is in spatial and frequency diversity — every
+oversamples it fivefold, and the one thing that needs a high rate — scintillation, 50–100 Hz — is
+out of reach on any rate the bus allows. The value is in spatial and frequency diversity — every
 constellation, every satellite, many stations, many ray angles — and the headroom is margin.
 
 ## What is archived

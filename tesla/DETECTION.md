@@ -2,6 +2,8 @@
 
 # Tesla: detection
 
+**How the node times an edge, cuts the band and tells a stroke from an arc.**
+
 ↑ [Tesla](README.md) · [NIC-Heimdall](../README.md)
 
 </div>
@@ -102,11 +104,11 @@ binary centres the mixers cost nothing (±1, ±j) and the CORDIC makes an off-gr
 free. What a strip's height costs in alias protection is the table in `HARDWARE.md` §2 — the
 high strip at its default is the exposed one, and moving it down buys protection back fast.
 
-**Moving a strip is a `SET`**, one register a strip (`FIRMWARE.md` §8), and it is a config in the archive:
-every feature is computed in the strips, so a record means something only against the placement
-that produced it, and the head writes the new placement into the unit's file from the frame it
-took effect (`../core/PROTOCOL.md` §5). The low end does not move: 5 kHz is where sferic energy peaks
-and the long paths live.
+**Moving a strip is a `SET`**, one register a strip (`FIRMWARE.md` §8), and it is a config in the
+archive: every feature is computed in the strips, so a record means something only against the
+placement that produced it, and the head writes the new placement into the unit's file from the
+frame it took effect (`../core/PROTOCOL.md` §5). The low end does not move: 5 kHz is where sferic
+energy peaks and the long paths live.
 
 ## What the classifier sees — three classes of impulse
 

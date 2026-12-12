@@ -26,14 +26,14 @@ is the vehicle.
   one. The distortion is a fixed linear mixing like the rods' own coupling, and **the 3×3 crosstalk
   matrix and the azimuth table are measured with the unit mounted on the vehicle it will run on**;
   a remount or another vehicle is a new commissioning.
-- **The cable** leaves the box through its gland and reaches the cabin through a roof
-  pass-through where the vehicle has one, otherwise in a flat loop through the tailgate seal; it is
-  tied to a bar every 30 cm so nothing flaps. Inside, the Proteus — the DC/DC brick is on its board — and the
-  LTE router sit where the vehicle's fit-out and construction allow, a 1-DIN slot included.
+- **The cable** leaves the box through its gland and reaches the cabin through a roof pass-through
+  where the vehicle has one, otherwise in a flat loop through the tailgate seal; it is tied to a bar
+  every 30 cm so nothing flaps. Inside, the Proteus — the DC/DC brick is on its board — and the LTE
+  router sit where the vehicle's fit-out and construction allow, a 1-DIN slot included.
 - **A display head in the driver's reach, the size of a mobile radio**, on Proteus's Ethernet: a
-  client of the head's own live view showing what the unit sees — the sources in view with their class and
-  their distance along the line, the floor, the GNSS fix and the link. The handset in a holder
-  shows the same over BLE where no head is fitted.
+  client of the head's own live view showing what the unit sees — the sources in view with their
+  class and their distance along the line, the floor, the GNSS fix and the link. The handset in a
+  holder shows the same over BLE where no head is fitted.
 - **The GNSS antenna** is glued to the windscreen inside the cabin, its coax to Polaris on the
   Proteus (`HARDWARE.md`).
 

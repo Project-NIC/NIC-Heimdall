@@ -14,15 +14,17 @@
 printed board, and on it the station's classic structure — the time bus as M-LVDS pairs, the
 trunks and the ports as their UARTs — as traces.
 
-**Mimir is a full station made smaller, and its power is a full station's**: a solar panel, the
-pack and its BMS, the MPPT, read by Hermes, as `../core/POWER.md` has them, the pack sized for
-Mimir's load. **The board takes the pack's 12 V as it stands, with no converter in front**; every
-section makes its own 3,3 V with its own bucks as its document draws them — the house `LMR43610`
-and its one-size-up `LMR43620` (`../galvani/HARDWARE.md`, *The buck cell*) — as in every station. A converter at the input is Proteus's, which goes into a vehicle. The Mayak section is `../mayak/HARDWARE.md`, Kronos
-`../kronos/HARDWARE.md`, both cards `../bifrost/HARDWARE.md` — the same card twice, one on the
-time bus and one off it — Palatine `../palatine/HARDWARE.md` and Hermes `../hermes/HARDWARE.md`; parts, values and pins as
-written there. This document is only what joins them and what is left off. The processors do not
-know the board exists: each sees the pins, the levels and the `ID` codes its document gives it.
+**Mimir is a full station made smaller, and its power is a full station's**: a solar panel, the pack
+and its BMS, the MPPT, read by Hermes, as `../core/POWER.md` has them, the pack sized for Mimir's
+load. **The board takes the pack's 12 V as it stands, with no converter in front**; every section
+makes its own 3,3 V with its own bucks as its document draws them — the house `LMR43610` and its
+one-size-up `LMR43620` (`../galvani/HARDWARE.md`, *The buck cell*) — as in every station. A
+converter at the input is Proteus's, which goes into a vehicle. The Mayak section is
+`../mayak/HARDWARE.md`, Kronos `../kronos/HARDWARE.md`, both cards `../bifrost/HARDWARE.md` — the
+same card twice, one on the time bus and one off it — Palatine `../palatine/HARDWARE.md` and Hermes
+`../hermes/HARDWARE.md`; parts, values and pins as written there. This document is only what joins
+them and what is left off. The processors do not know the board exists: each sees the pins, the
+levels and the `ID` codes its document gives it.
 
 ## What becomes a trace, and what each trace preserves
 
@@ -77,11 +79,11 @@ module and the connectors.
 **It buys** one PCB where a full Heimdall has a box of separate units: no ribbon taps and no crossed
 cables between them, one fuse, one terminal pair and a smaller enclosure.
 
-**It costs** one failure domain: the one fuse and the one PCB take the head, the clock, both
-cards, Palatine and Hermes down together, where a full Heimdall loses one unit. **The backup is the
+**It costs** one failure domain: the one fuse and the one PCB take the head, the clock, both cards,
+Palatine and Hermes down together, where a full Heimdall loses one unit. **The backup is the
 Heimdall's own, unchanged**: the Mayak's cell writes, reports and lets go; everything else goes dark
-with the 12 V, and nothing tries to hold it up. It carries Palatine's and the Argus's
-silicon whether or not the site measures weather or sondes. A station that outgrows its two spurs
-and four segments adds one Bifrost on the spare trunk, on `TIME BUS`; a station that outgrows that is
-not a Mimir. **The firmware does not know it exists** — six processors on six sections, each
-seeing the pins, the levels and the `ID` codes its document gives it.
+with the 12 V, and nothing tries to hold it up. It carries Palatine's and the Argus's silicon
+whether or not the site measures weather or sondes. A station that outgrows its two spurs and four
+segments adds one Bifrost on the spare trunk, on `TIME BUS`; a station that outgrows that is not a
+Mimir. **The firmware does not know it exists** — six processors on six sections, each seeing the
+pins, the levels and the `ID` codes its document gives it.

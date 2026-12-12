@@ -2,6 +2,8 @@
 
 # Chinook: the air units
 
+**What to buy for air chemistry, and what each air unit must meet.**
+
 ↑ [Chinook](README.md) · [NIC-Heimdall](../../README.md)
 
 </div>

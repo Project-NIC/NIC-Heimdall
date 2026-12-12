@@ -23,16 +23,16 @@
 
 ## 1. What the firmware is
 
-**A listener with four ears, one archive and two radios.** The head brings four Bifrost floors
-up with one verb each, then receives what the cards hand it — finished, stamped 48 B records —
-checks their CRCs, closes each second at T+1 s, keeps of each unit what its recording rule
-selects and writes it into that unit's own files on two microSD cards. It composes the station tree from the tables the cards report, holds the
-configuration mirror, and is the one door between the station and the world: the modem's values
-frame out, the Wi-Fi session to the server, the phone over BLE at the open box. It reads the
-pack through Hermes once a minute and is the one thing in the station that puts units down in
-order before a deficit takes them. **It interprets no front's payload**: a Quake sample and a
-Sputnik chunk are bytes under a TYPE, kept or dropped by a rule that compares bytes, and the
-server reads them.
+**A listener with four ears, one archive and two radios.** The head brings four Bifrost floors up
+with one verb each, then receives what the cards hand it — finished, stamped 48 B records — checks
+their CRCs, closes each second at T+1 s, keeps of each unit what its recording rule selects and
+writes it into that unit's own files on two microSD cards. It composes the station tree from the
+tables the cards report, holds the configuration mirror, and is the one door between the station and
+the world: the modem's values frame out, the Wi-Fi session to the server, the phone over BLE at the
+open box. It reads the pack through Hermes once a minute and is the one thing in the station that
+puts units down in order before a deficit takes them. **It interprets no front's payload**: a Quake
+sample and a Sputnik chunk are bytes under a TYPE, kept or dropped by a rule that compares bytes,
+and the server reads them.
 
 **Three processors, three jobs.** Core A captures and stores; core B talks — Wi-Fi, the modem, BLE,
 Hermes, the mirror; the LP core alone survives a deficit. Nothing time-critical crosses a core
@@ -172,24 +172,23 @@ card whose seconds run away from the head's by more than 2 s for a minute is `FL
 
 ## 6. Ingest, the second, and the archive
 
-**The reassembly horizon is T+1 s.** Every good frame lands in the open second's bucket by its
-4 B second — a bucket per second, two buckets open at any moment, 4 × 8 × 128 = 4096 slots of
-40 B each per bucket, 160 kB a bucket in PSRAM. A second is **closed one second after its
-end**: late frames and the answers to `RESEND` fold in until then; after it a repair is a
-record with an older second in the unit's next segment, kept whatever the rule, never the live packet
-(`../core/PROTOCOL.md` §5). A slot no frame
-arrived for by the close is a hole, and the archive carries the card's filler for it, or a
-head-made filler with reason *no data arrived* where the card sent nothing at all.
+**The reassembly horizon is T+1 s.** Every good frame lands in the open second's bucket by its 4 B
+second — a bucket per second, two buckets open at any moment, 4 × 8 × 128 = 4096 slots of 40 B each
+per bucket, 160 kB a bucket in PSRAM. A second is **closed one second after its end**: late frames
+and the answers to `RESEND` fold in until then; after it a repair is a record with an older second
+in the unit's next segment, kept whatever the rule, never the live packet (`../core/PROTOCOL.md`
+§5). A slot no frame arrived for by the close is a hole, and the archive carries the card's filler
+for it, or a head-made filler with reason *no data arrived* where the card sent nothing at all.
 
 **The selection.** At the close the bucket is walked by address, and each address's frames go
 through its **recording rule** — `ALL`, `CHANGE` (on Palatine per ModBus block), `DECIMATE n`,
-`INTERVAL s`, `NONZERO` or `NONE`, `CHANGE` and `NONZERO` with an optional *at least every s* —
-by comparing bytes, never values. Whatever the rule but `NONE`, a frame whose `kind` or `status`
-differs from the last one kept is kept, and so is every report frame. The defaults are per TYPE — `CHANGE` at
-least hourly on Palatine, `NONZERO` at least every minute on Tesla, `ALL` on the rest — and the
-mirror holds the rule per address, set from the handset or by the server; a change is written into
-the unit's file as a config from that second (`../core/archive/MLF.md`). The report frames are the
-one kind the head reads, for the leak watch (§8).
+`INTERVAL s`, `NONZERO` or `NONE`, `CHANGE` and `NONZERO` with an optional *at least every s* — by
+comparing bytes, never values. Whatever the rule but `NONE`, a frame whose `kind` or `status`
+differs from the last one kept is kept, and so is every report frame. The defaults are per TYPE —
+`CHANGE` at least hourly on Palatine, `NONZERO` at least every minute on Tesla, `ALL` on the rest —
+and the mirror holds the rule per address, set from the handset or by the server; a change is
+written into the unit's file as a config from that second (`../core/archive/MLF.md`). The report
+frames are the one kind the head reads, for the leak watch (§8).
 
 **The spool.** **A buffer per address in PSRAM; a buffer becomes one segment when it holds 16 kB or
 8 s after its first record**, coded by the shortest codec — NRC (`../core/archive/NRC.md`) or raw —
@@ -226,28 +225,29 @@ and the SOH.
 document, the console and the heartbeat's flags byte. It is not written to the archive and it
 does not go over the modem; what is merely OK is shown, not sent.
 
-**The event log is what changes, and it is a record.** A line is written when something
-happens — a change of the clock's quality, a `FAULT` edge with the `HEALTH` the head pulled on it, a SUPPLY
-edge with its value, a change of Hermes's fault bits, a card reboot, a MAC failure, a shed, a
-wake — and never on a schedule. Each line goes into the archive as one record of the series of
-address 0: **the head's second · the source address (0 for the head, the card's or the unit's
-otherwise, Hermes as its `ID`) · a code · a detail · a 32-bit value**, 12 B, so it travels to the
-server with the archive and is searched like any record. The last 4096 lines are kept in
-the module's flash as well (§14), the tail that survives a reboot and what the console shows.
-A line whose code is in the **marker set** — a strong ALARM, a `FAULT` whose `HEALTH` is in the set, a SUPPLY
-edge, `NO_CLOCK`, `NO_STORE`, `NO_BMS`, a shed, a wake — also goes out on the modem at once (§9).
+**The event log is what changes, and it is a record.** A line is written when something happens — a
+change of the clock's quality, a `FAULT` edge with the `HEALTH` the head pulled on it, a SUPPLY edge
+with its value, a change of Hermes's fault bits, a card reboot, a MAC failure, a shed, a wake — and
+never on a schedule. Each line goes into the archive as one record of the series of address 0: **the
+head's second · the source address (0 for the head, the card's or the unit's otherwise, Hermes as
+its `ID`) · a code · a detail · a 32-bit value**, 12 B, so it travels to the server with the archive
+and is searched like any record. The last 4096 lines are kept in the module's flash as well (§14),
+the tail that survives a reboot and what the console shows. A line whose code is in the **marker
+set** — a strong ALARM, a `FAULT` whose `HEALTH` is in the set, a SUPPLY edge, `NO_CLOCK`,
+`NO_STORE`, `NO_BMS`, a shed, a wake — also goes out on the modem at once (§9).
 
-**Loss of the 12 V.** The backup cell takes the rail, the rail staying above 3,1 V, and `PG` on `GPIO52` raises
-the highest interrupt on core A: the Wi-Fi off, the charge path (`GPIO51`) off, every buffer
-written to both cards. **Only then is the modem keyed** — the cards' writes and the modem's
-bursts never draw on the cell together, which keeps it under the eFuse's breaker
+**Loss of the 12 V.** The backup cell takes the rail, the rail staying above 3,1 V, and `PG` on
+`GPIO52` raises the highest interrupt on core A: the Wi-Fi off, the charge path (`GPIO51`) off,
+every buffer written to both cards. **Only then is the modem keyed** — the cards' writes and the
+modem's bursts never draw on the cell together, which keeps it under the eFuse's breaker
 (`HARDWARE.md`, *Backup cell*), and a head that browns out at a burst in the cold has lost the
-report, never the data. Core B reads Hermes for the cause, the head sends it on the modem with the charge the cell has given so far — `ILM` on `GPIO53`, 0,601 V/A,
-sampled from the interrupt on and summed — and releases the hold on `GPIO50` — the board goes dark and boots again when
-the 12 V returns (§11). If the 12 V comes back before the release, `PG` falls and the head
-carries on. A short on the rail while on the cell trips the eFuse, which stays off until the
-hold is released; the cut in its `EN` divider turns it off at a rail of 2,82–2,93 V if the head
-never releases it. The brownout detector on the 3,3 V stays as the last guard.
+report, never the data. Core B reads Hermes for the cause, the head sends it on the modem with the
+charge the cell has given so far — `ILM` on `GPIO53`, 0,601 V/A, sampled from the interrupt on and
+summed — and releases the hold on `GPIO50` — the board goes dark and boots again when the 12 V
+returns (§11). If the 12 V comes back before the release, `PG` falls and the head carries on. A
+short on the rail while on the cell trips the eFuse, which stays off until the hold is released; the
+cut in its `EN` divider turns it off at a rail of 2,82–2,93 V if the head never releases it. The
+brownout detector on the 3,3 V stays as the last guard.
 
 **On the cell, the silence of everything else is expected.** The cell carries the head, Hermes and
 the modem and nothing more, so Kronos, the cards and every unit go dark with the 12 V. **From
@@ -348,23 +348,23 @@ a command, and they are replaced wholesale when a country or a normal period cha
 **What comes up unasked, and where it goes:** a `FAULT` edge on a card's or a unit's frames → one
 `GET HEALTH`, the answer to the event log, the SOH, the roster row's health and the phone's status
 document, a marker on the modem's frame if the entry is in the marker set, and *route changed* also
-triggers the route read above; **the ALARM flag on a
-unit's frame → the event board per the policy** (`EVENT` where the policy says so, the marker
-pipeline, one window looked at — below) — the head watches flags, never values; **the SUPPLY
-flag → one `GET REPORT` and a line in the event log with the value, once on the edge in and once
-on the edge out** — the supply's value is the report frames' and never a stream in the
-SOH, the unit's `0xFF0A VIN_WINDOW` is where the thresholds live and the mirror edits them; **a
-`kind` 6 `REPORT` or 7 `PORTS` frame → the report tables**: written to the archive as the slow
-channel under the sender's TYPE and NUMBER, an Argus's `REPORT` payload split by the segment
-table's positions, a host's `PORTS` read in the host's map, and **the 48 V leak watch computed
-here** — a port's `CURRENT` from the host's `PORTS` against the unit's from its `REPORT`, both
-raw and converted by the boards' `ID`s, the difference against the run's threshold into the
-event log; a 300 V port's leak word against the baseline written at commissioning, a drift past
-the threshold into the event log and to the phone (`../galvani/HARDWARE.md`, *Leak watch*); **a
-`kind` 8 `HEALTH` frame** comes only as the answer to a `GET HEALTH` — the minute's round, a `FAULT`
-edge, the phone's — and goes where that asking says, never to the archive as a frame of its own; **Kronos's faults arrive over the
-time bus's I²C**, not as a frame, and go to the SOH; a filler → the archive and the alive mask; a `kind` 4
-table → the tree. **`ACK` closes the open command and moves the mirror's value to confirmed.**
+triggers the route read above; **the ALARM flag on a unit's frame → the event board per the policy**
+(`EVENT` where the policy says so, the marker pipeline, one window looked at — below) — the head
+watches flags, never values; **the SUPPLY flag → one `GET REPORT` and a line in the event log with
+the value, once on the edge in and once on the edge out** — the supply's value is the report frames'
+and never a stream in the SOH, the unit's `0xFF0A VIN_WINDOW` is where the thresholds live and the
+mirror edits them; **a `kind` 6 `REPORT` or 7 `PORTS` frame → the report tables**: written to the
+archive as the slow channel under the sender's TYPE and NUMBER, an Argus's `REPORT` payload split by
+the segment table's positions, a host's `PORTS` read in the host's map, and **the 48 V leak watch
+computed here** — a port's `CURRENT` from the host's `PORTS` against the unit's from its `REPORT`,
+both raw and converted by the boards' `ID`s, the difference against the run's threshold into the
+event log; a 300 V port's leak word against the baseline written at commissioning, a drift past the
+threshold into the event log and to the phone (`../galvani/HARDWARE.md`, *Leak watch*); **a `kind` 8
+`HEALTH` frame** comes only as the answer to a `GET HEALTH` — the minute's round, a `FAULT` edge,
+the phone's — and goes where that asking says, never to the archive as a frame of its own;
+**Kronos's faults arrive over the time bus's I²C**, not as a frame, and go to the SOH; a filler →
+the archive and the alive mask; a `kind` 4 table → the tree. **`ACK` closes the open command and
+moves the mirror's value to confirmed.**
 
 **The command channel from outside** — the phone's writes and the server's group commands and
 window requests — is authenticated: an HMAC over the command with K0‖K1, the nonce the 3-byte
@@ -424,18 +424,18 @@ each file searched to a minute past the window's end (`../core/PROTOCOL.md` §6)
 freed trunk UART: what each address's **send rule** for that link selects from what was recorded
 since the last live packet, coded by NRC, one segment per address (`../core/archive/MLF.md`, *The
 uplink*), taken as the archive writes it — at most a segment's 8 s behind, a repair never, the
-newest kept when an address outgrows its 8 kB between packets (`../core/PROTOCOL.md` §6). It is
-the server's live view and never its archive. A station with no Wi-Fi sends one live
-packet an hour over the modem — a mode-B Palatine's `HOUR` row, and its `DAY` row once a day
-(`../palatine/WMO.md`), 32 B each, every other address `NONE` — and keeps the rest on its cards
-until they are read. **On the modem the live packet is a frame of its own beside the 32 B values
-frame**, sent after the hour's heartbeat and counted in the same duty-cycle cap. **Nothing of
-another station comes down**: what the server sends a head is commands — a reading asked of a
-sensor, a pre-drain, a setting — and windows, on the authenticated channel. **Nothing is encrypted** but a
-key, wrapped under K0: a new K1 in `SET_K1`, a Njord unit's key in the handset's `fieldkey`. OTA is
-head-only and lands in the second app partition, verified by the secure-boot signature before the
-switch, the old image kept for a rollback on a failed boot. The session ends at the window's end or
-when the pack says so (§11); the archive is complete either way.
+newest kept when an address outgrows its 8 kB between packets (`../core/PROTOCOL.md` §6). It is the
+server's live view and never its archive. A station with no Wi-Fi sends one live packet an hour over
+the modem — a mode-B Palatine's `HOUR` row, and its `DAY` row once a day (`../palatine/WMO.md`), 32
+B each, every other address `NONE` — and keeps the rest on its cards until they are read. **On the
+modem the live packet is a frame of its own beside the 32 B values frame**, sent after the hour's
+heartbeat and counted in the same duty-cycle cap. **Nothing of another station comes down**: what
+the server sends a head is commands — a reading asked of a sensor, a pre-drain, a setting — and
+windows, on the authenticated channel. **Nothing is encrypted** but a key, wrapped under K0: a new
+K1 in `SET_K1`, a Njord unit's key in the handset's `fieldkey`. OTA is head-only and lands in the
+second app partition, verified by the secure-boot signature before the switch, the old image kept
+for a rollback on a failed boot. The session ends at the window's end or when the pack says so
+(§11); the archive is complete either way.
 
 **Interop is the server's** — the exporters of `../core/archive/EXPORTERS.md` are readers of the
 archive (`../core/INTEROP.md`); the head emits MLF and nothing else.
@@ -449,23 +449,23 @@ whole UI and the head stays a thin serializer. Wi-Fi keeps the data-home job, th
 OTA, which BLE cannot carry, and the two coexist. **Where there is no phone, or no firmware, the USB
 console is the way in** (below).
 
-**The button (`GPIO0`) opens the window: BLE advertising and the LED for 5 minutes**, extended
-while a phone is connected, closed on the button again or the timeout; in normal running BLE
-is off and the LED gives the station-wide blink. The GATT service is `handset/README.md`'s: one *status* characteristic, notify, a
-newline-delimited JSON document reassembled across notifications; one *command* characteristic,
-write: a `COMMAND` or `SET_K1` message of `../core/PROTOCOL.md` §6 — the JSON command inside a
-counter and a tag, COBS-framed and closed by a zero, the same bytes the server sends. The status document is the head's HEALTH/SOH aggregate
-— `go`, the nodes with TYPE, NUMBER, `bus` and each sensor's health — plus the corrections table
-and the mirror's pending values; it is pushed on connect, on every change, and on `refresh`.
-The commands: `refresh` · `recommission` (every floor run again, the sweep results put to the
-human as *new* / *missing* / *replaced?*) · `provision node` (a Palatine learning session, §6 of
-its document, driven by the phone one sensor at a time) · `corr set` (a typed term written to
-the corrections table, Kronos's copy updated; a ranged term refused) · `card` (a slot's card written up, closed and let out, §6) · `set`, a mirror edit, and `mirror`, one
-unit's whole mirror (`handset/README.md`, *The mirror*). **Every
-write is MAC'd as in §8**; the phone holds K1 and never K0 — it receives a station's K1 from the
-operator's server, for the stations the technician is assigned and for a bounded time, and loads
-it before leaving where it will work offline; it reads the station's command counter over BLE
-before its first write.
+**The button (`GPIO0`) opens the window: BLE advertising and the LED for 5 minutes**, extended while
+a phone is connected, closed on the button again or the timeout; in normal running BLE is off and
+the LED gives the station-wide blink. The GATT service is `handset/README.md`'s: one *status*
+characteristic, notify, a newline-delimited JSON document reassembled across notifications; one
+*command* characteristic, write: a `COMMAND` or `SET_K1` message of `../core/PROTOCOL.md` §6 — the
+JSON command inside a counter and a tag, COBS-framed and closed by a zero, the same bytes the server
+sends. The status document is the head's HEALTH/SOH aggregate — `go`, the nodes with TYPE, NUMBER,
+`bus` and each sensor's health — plus the corrections table and the mirror's pending values; it is
+pushed on connect, on every change, and on `refresh`. The commands: `refresh` · `recommission`
+(every floor run again, the sweep results put to the human as *new* / *missing* / *replaced?*) ·
+`provision node` (a Palatine learning session, §6 of its document, driven by the phone one sensor at
+a time) · `corr set` (a typed term written to the corrections table, Kronos's copy updated; a ranged
+term refused) · `card` (a slot's card written up, closed and let out, §6) · `set`, a mirror edit,
+and `mirror`, one unit's whole mirror (`handset/README.md`, *The mirror*). **Every write is MAC'd as
+in §8**; the phone holds K1 and never K0 — it receives a station's K1 from the operator's server,
+for the stations the technician is assigned and for a bounded time, and loads it before leaving
+where it will work offline; it reads the station's command counter over BLE before its first write.
 
 **GO / NO-GO** is computed here: GO when every roster row is present and every fitted sensor
 reads OK, and the corrections table has no missing `route` on a remoted receiver
@@ -482,21 +482,23 @@ the key store, the TRNG makes it. `EFUSE_DIS_USB_JTAG` is never burnt.
 
 ## 11. Power — Hermes, the coulomb count, the ordered shutdown, survival
 
-**Once a minute** core B reads Hermes's block over the LP I²C — pack voltage and current, SoC
-as the BMS reports it, the cell temperatures, the BMS status and faults, the PV input and the
-charge state (`../hermes/FIRMWARE.md` §6) — and the `SHT45`. The reading goes into the SOH, the
-event log on a change of fault bits, and the modem's summary. **The capacity is the head's, not
-the BMS's**: the head integrates the pack current over the minute readings into its own
-coulomb estimate, re-anchored at full charge — the MPPT's float state, which is the charge stop,
-80 % of the nameplate (`../core/POWER.md` §3) — and that estimate is the SoC the decisions below
-use; a gap of over an hour between readings, a reboot, is not integrated; the BMS's own SoC rides beside it for the record.
+**Once a minute** core B reads Hermes's block over the LP I²C — pack voltage and current, SoC as the
+BMS reports it, the cell temperatures, the BMS status and faults, the PV input and the charge state
+(`../hermes/FIRMWARE.md` §6) — and the `SHT45`. The reading goes into the SOH, the event log on a
+change of fault bits, and the modem's summary. **The capacity is the head's, not the BMS's**: the
+head integrates the pack current over the minute readings into its own coulomb estimate, re-anchored
+at full charge — the MPPT's float state, which is the charge stop, 80 % of the nameplate
+(`../core/POWER.md` §3) — and that estimate is the SoC the decisions below use; a gap of over an
+hour between readings, a reboot, is not integrated; the BMS's own SoC rides beside it for the
+record.
 
 **The thresholds are the head's configuration**, written into Hermes at boot so `ALERT` fires
 between polls (§6 of its document): pack voltage low and high, cell temperature low and high,
 PV lost, SoC low. `ALERT` on `GPIO1` wakes core B to read the block at once.
 
 **The ordered shutdown.** When the head's SoC estimate falls under the **shed threshold**
-(configured; 20 % the default, the station's lockdown — `../core/POWER.md` §3) or the pack voltage under its low threshold:
+(configured; 20 % the default, the station's lockdown — `../core/POWER.md` §3) or the pack voltage
+under its low threshold:
 
 1. a marker goes out on the modem with the reason — *pack depleted* or *low irradiance* — before
    anything is switched;
@@ -514,15 +516,15 @@ PV lost, SoC low. `ALERT` on `GPIO1` wakes core B to read the block at once.
 7. the head enters `SURVIVAL`. **What is left running is this core and Hermes, and nothing
    else** (`../core/POWER.md`, *The lockdown*).
 
-**Survival runs on the LP core alone.** The big cores are powered down; the LP core reads
-Hermes's block over the LP I²C once a minute, keeps a coarse SoC by the same integration in
-LP SRAM, sends nothing, and waits for the **wake threshold** (configured; 50 % the default, and
-the pack voltage above its recovery level for 5 minutes). Then it resets the head and the boot
-of §2 brings the station back: `GATE 1` to Kronos first, the cards fed and floored in order.
-**The BMS's own drop is the unordered case below all of this**: it is a hard reset of every
-board, and every unit's configuration survives it in its own store. The head alone rides it on
-its backup cell long enough to write every buffer and send the cause on the modem (§6), then switches
-itself off, and boots with the rest when the 12 V returns.
+**Survival runs on the LP core alone.** The big cores are powered down; the LP core reads Hermes's
+block over the LP I²C once a minute, keeps a coarse SoC by the same integration in LP SRAM, sends
+nothing, and waits for the **wake threshold** (configured; 50 % the default, and the pack voltage
+above its recovery level for 5 minutes). Then it resets the head and the boot of §2 brings the
+station back: `GATE 1` to Kronos first, the cards fed and floored in order. **The BMS's own drop is
+the unordered case below all of this**: it is a hard reset of every board, and every unit's
+configuration survives it in its own store. The head alone rides it on its backup cell long enough
+to write every buffer and send the cause on the modem (§6), then switches itself off, and boots with
+the rest when the 12 V returns.
 
 **The backup cell's charge** follows the `SHT45`: `GPIO51` is off below −20 °C and on again above
 −17 °C — the low-temperature LiFePO4's charge limit, or the chosen cell's own (`HARDWARE.md`).
@@ -613,15 +615,15 @@ coulomb count, the shed, the ordered shutdown and the survival loop's wake
 (`../core/proto/nic_power.c`, `test/test_power.c`); the console and K0's one read
 (`../core/proto/nic_console.c`, `test/test_console.c`).
 
-**On a PC, with the pins replaced by callbacks:** the trunk parser against recorded traffic —
-a 48 B record cut by a stall, a 12 B `ERROR` between two records, a CRC miss and its
-`RESEND`; the reassembly with frames arriving 0,9 s and 1,1 s late; every recording rule against
-recorded traffic, its edges kept; the spool's segments, entries and file change against the MLF
-reader, and every NRC stream round-tripped; the boot's binary search on a file cut mid-segment; the tree composed from three cards' tables and an
-Argus's; the renumbering cases of §7 one by one; the mirror's three states; the MAC with a
-replayed nonce; the values frame's fields and the rate limit; the session's resume from a
-`CURSOR` in the middle of a file; the coulomb estimate against a recorded week of Hermes
-blocks; the ordered shutdown's sequence and the survival loop's wake; the GO / NO-GO from a
+**On a PC, with the pins replaced by callbacks:** the trunk parser against recorded traffic — a 48 B
+record cut by a stall, a 12 B `ERROR` between two records, a CRC miss and its `RESEND`; the
+reassembly with frames arriving 0,9 s and 1,1 s late; every recording rule against recorded traffic,
+its edges kept; the spool's segments, entries and file change against the MLF reader, and every NRC
+stream round-tripped; the boot's binary search on a file cut mid-segment; the tree composed from
+three cards' tables and an Argus's; the renumbering cases of §7 one by one; the mirror's three
+states; the MAC with a replayed nonce; the values frame's fields and the rate limit; the session's
+resume from a `CURSOR` in the middle of a file; the coulomb estimate against a recorded week of
+Hermes blocks; the ordered shutdown's sequence and the survival loop's wake; the GO / NO-GO from a
 recorded set of `HEALTH` frames; the console's command set.
 
 **On the bench, against `HARDWARE.md`:** four trunks at 2²¹ carrying 32 units at 128 Hz for

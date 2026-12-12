@@ -20,10 +20,10 @@ wave-period mean, and its temperatures and the arrived feed once a minute (`FIRM
 
 **The body is Gauss's sea build with one hole in it**: a PVDF tube, a glued gland at the bottom, a
 water-blocked cable, filled with oil or petroleum jelly, no bladder (`../gauss/CONSTRUCTION.md`),
-and through its wall the depth gauge in its `Bar30` housing, whose gel face is the face in the water.
-The fill protects the electronics and never enters the measurement. A static offset is harmless —
-Pascal measures a *change*, never an absolute depth; creep and thermal drift sit in hours, the wave
-in minutes (`HARDWARE.md`, *What it measures*).
+and through its wall the depth gauge in its `Bar30` housing, whose gel face is the face in the
+water. The fill protects the electronics and never enters the measurement. A static offset is
+harmless — Pascal measures a *change*, never an absolute depth; creep and thermal drift sit in
+hours, the wave in minutes (`HARDWARE.md`, *What it measures*).
 
 | | |
 |---|---|
@@ -38,11 +38,12 @@ in minutes (`HARDWARE.md`, *What it measures*).
 
 ## Where it sits
 
-**150–200 m of water**: deep enough to be under the surface world, shallow enough to sit close in
-on a steep island flank. At 200 m a tsunami is roughly **20 cm ≈ 20 mbar** (Green's law from
-~10 cm in the deep ocean) and travels at √(g·h) ≈ **44 m/s**. The sondes stand in a ring of 4, 8
-or 12 round the island, as Gauss's do — the ring and its ceiling are `../gauss/ARRAY.md`. The pod is anchored to a footing and its cable clamped to it, because a
-pod that rises 10 cm reports 10 mbar that never happened (`CONSTRUCTION.md`).
+**150–200 m of water**: deep enough to be under the surface world, shallow enough to sit close in on
+a steep island flank. At 200 m a tsunami is roughly **20 cm ≈ 20 mbar** (Green's law from ~10 cm in
+the deep ocean) and travels at √(g·h) ≈ **44 m/s**. The sondes stand in a ring of 4, 8 or 12 round
+the island, as Gauss's do — the ring and its ceiling are `../gauss/ARRAY.md`. The pod is anchored to
+a footing and its cable clamped to it, because a pod that rises 10 cm reports 10 mbar that never
+happened (`CONSTRUCTION.md`).
 
 **Depth kills the wind sea and leaves the long swell**, and the swell is the size of the tsunami
 itself; what separates them is the band, seconds against minutes, so Pascal burst-samples and
@@ -69,4 +70,5 @@ averages over the wave period (`HARDWARE.md`, *What it measures*).
 
 ## Licence
 
-Hardware: CERN-OHL-P v2 (`../LICENSE-HW`) · Software: MIT (`../LICENSE`) — Copyright (c) 2026 NIC — Native Intellect Community
+Hardware: CERN-OHL-P v2 (`../LICENSE-HW`) · Software: MIT (`../LICENSE`) — Copyright (c) 2026 NIC —
+Native Intellect Community

@@ -1,6 +1,8 @@
 <div align="center">
 
-# The scintillation record: Photon and Positron on the NodBus
+# Photon: the scintillation record
+
+**What Photon and Positron put on the NodBus.**
 
 ↑ [Photon](README.md) · [NIC-Heimdall](../../../README.md)
 
@@ -8,9 +10,10 @@
 
 ---
 
-> What the units are: [`../../README.md`](../../README.md), [`../positron/README.md`](../positron/README.md).
-> The bus itself — framing, addressing, TDMA — is [`../../../core/blocks/nodbus.md`](../../../core/blocks/nodbus.md),
-> which wins on any bus question; the tube unit's mini frame is [`../../tubes/BUS.md`](../../tubes/BUS.md).
+> What the units are: [`../../README.md`](../../README.md),
+> [`../positron/README.md`](../positron/README.md). The bus itself — framing, addressing, TDMA — is
+> [`../../../core/blocks/nodbus.md`](../../../core/blocks/nodbus.md), which wins on any bus
+> question; the tube unit's mini frame is [`../../tubes/BUS.md`](../../tubes/BUS.md).
 
 **Photon (NodBus type 9) · Positron (11)** are classic NODs behind a Bifrost — counts *and*
 energy do not fit an 8 B payload. **One unit, one NUMBER, one 32 B record a frame.** The contract,
@@ -46,15 +49,15 @@ decided:
   against the persisted constant; a departure over 10 % is `HEALTH` DEGRADED, which is how a
   saturating channel reports itself without a second address.
 - **On `Quark-Neutron/Positron` there is nothing to switch and no handover**: the board carries two
-  charge-stage channels — the block's SiPM and the photomultiplier's anode — and no PIN at all. Its **25 mm plastic block** contains every beta in the band —
-  Y-90's 2,28 MeV ranges 10,7 mm — and a contained Y-90 beta sits at **~2 % cell occupancy**
-  against the ~30 % where the response bends, so there is nothing to hand over to
-  (`../positron/HARDWARE.md`).
+  charge-stage channels — the block's SiPM and the photomultiplier's anode — and no PIN at all. Its
+  **25 mm plastic block** contains every beta in the band — Y-90's 2,28 MeV ranges 10,7 mm — and a
+  contained Y-90 beta sits at **~2 % cell occupancy** against the ~30 % where the response bends, so
+  there is nothing to hand over to (`../positron/HARDWARE.md`).
 - **`Quark-Neutron/Positron` is ONE unit and one NUMBER**, `Positron`. The neutron channel has no
-  energy to send — two screens, a threshold and two height windows give two counts, thermal and epithermal
-  (`../neutron/HARDWARE.md`) — so it is four bytes of the record and not an address that would
-  carry twenty-eight empty ones. **NodBus type 10 is reserved for `Neutron`**: a build that wants
-  the channel on a NUMBER of its own takes type 10.
+  energy to send — two screens, a threshold and two height windows give two counts, thermal and
+  epithermal (`../neutron/HARDWARE.md`) — so it is four bytes of the record and not an address that
+  would carry twenty-eight empty ones. **NodBus type 10 is reserved for `Neutron`**: a build that
+  wants the channel on a NUMBER of its own takes type 10.
 - **A build that wants a finer spectrum may take a SECOND NUMBER carrying bands alone**: 32 B of
   `uint16`, **16 more bands**, for 28 on Photon and 26 on Positron. It is not the base build and
   the firmware need not implement it — **the reason it is not default is the counting statistics,

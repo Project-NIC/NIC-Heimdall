@@ -12,12 +12,11 @@
 
 ## 1. What the firmware is
 
-**A poller with a block.** The firmware finds the BMS and the MPPT on whichever of its four
-faces they answer, polls each on the map the builder filled for it, at its own cadence, folds the answers into
-one 32 B register block, and holds it for the head to read over the LP I²C. It raises `ALERT`
-when a value crosses a threshold the head wrote. It measures nothing, decides nothing, and is
-never asleep — the head in survival reads this block and nothing else, so the block is always
-current.
+**A poller with a block.** The firmware finds the BMS and the MPPT on whichever of its four faces
+they answer, polls each on the map the builder filled for it, at its own cadence, folds the answers
+into one 32 B register block, and holds it for the head to read over the LP I²C. It raises `ALERT`
+when a value crosses a threshold the head wrote. It measures nothing, decides nothing, and is never
+asleep — the head in survival reads this block and nothing else, so the block is always current.
 
 **One profile of the `nic-mod` engine with two faces**: a Modbus master toward the power boards,
 an I²C slave toward the head. The house block a MOD carries on ModBus is here on the I²C, the same
@@ -237,11 +236,12 @@ No value and no time is stored.
 
 ## 11. What is tested, and where
 
-**On a PC, with the pins replaced by callbacks:** the map engine against recorded exchanges of
-the units the first build bought — a Modbus register read, a UART frame and a CAN identifier
-through the same field table, a truncated reply, a bad checksum, a field marked absent; the block's fields and the double buffer under a read that lands mid-poll; every
-threshold crossing, `ALERT` high, and its drop on the `ALERT_CAUSE` read; the probe order with nothing, one and two
-units answering; the cells.
+**On a PC, with the pins replaced by callbacks:** the map engine against recorded exchanges of the
+units the first build bought — a Modbus register read, a UART frame and a CAN identifier through the
+same field table, a truncated reply, a bad checksum, a field marked absent; the block's fields and
+the double buffer under a read that lands mid-poll; every threshold crossing, `ALERT` high, and its
+drop on the `ALERT_CAUSE` read; the probe order with nothing, one and two units answering; the
+cells.
 
 **On the bench, against `HARDWARE.md`:** the build's MPPT and BMS polled for 24 h with zero missed
 polls; the head's 32 B read at 100 kHz under 10 ms; `ALERT` within one poll of a written

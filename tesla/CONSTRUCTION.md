@@ -52,9 +52,9 @@ lead leaves the box, so no entry protection is owed on any.
 
 ## The rod — untuned, specified, and length before everything
 
-**Untuned, broadband.** In this band the winding is an inductor of 78 Ω to 8 kΩ, a low-impedance source,
-so it needs no high-impedance or JFET-input amplifier; that rule belongs to tuned antennas (MΩ at
-resonance) and fA sources. It is wound for **hundreds of turns, not thousands**, with a
+**Untuned, broadband.** In this band the winding is an inductor of 78 Ω to 8 kΩ, a low-impedance
+source, so it needs no high-impedance or JFET-input amplifier; that rule belongs to tuned antennas
+(MΩ at resonance) and fA sources. It is wound for **hundreds of turns, not thousands**, with a
 low-self-capacitance winding, and shielded by a gapped Faraday shield against E-field pickup. The
 winding's self-resonance lands inside the band and is passivated by the front end's virtual short
 (`HARDWARE.md` §2).
@@ -62,11 +62,11 @@ winding's self-resonance lands inside the band and is passivated by the front en
 **The antenna's figure of merit is the product N · A_eff.** The front end's dominant noise, input
 referred, is **B_n = e_n / (ω · N · A_eff)**, independent of `L` and `Rf1`: fewer turns alone raise
 the noise (half the turns on the same rod is twice the noise), and the win is a longer core with
-turns up to the stop rule. **Material is not a noise lever**: µ_rod is demagnetisation-limited
-(µᵢ 800 → 2000 buys ~7 % at `l/d` 15), and the core-loss Johnson term is ~1 nV/√Hz. The levers by yield: **rod
-length** — two rods end to end ≈ 2–2,5× the signal, `l/d` 15 → 30 takes µ_eff from 94 to 236,
-+8,0 dB for one more ferrite stick with nothing on the board touched → turns → parallel-rod
-bundling → `Rf1`.
+turns up to the stop rule. **Material is not a noise lever**: µ_rod is demagnetisation-limited (µᵢ
+800 → 2000 buys ~7 % at `l/d` 15), and the core-loss Johnson term is ~1 nV/√Hz. The levers by yield:
+**rod length** — two rods end to end ≈ 2–2,5× the signal, `l/d` 15 → 30 takes µ_eff from 94 to 236,
++8,0 dB for one more ferrite stick with nothing on the board touched → turns → parallel-rod bundling
+→ `Rf1`.
 
 **The stop rule**: once the electronics sit under atmospheric QRN — 10–20 dB below it outdoors,
 where the chain already is — further sensitivity buys nothing, and more turns only double every
@@ -118,11 +118,11 @@ each station stable, not identical, and a logged temperature makes a drifting fe
 correctable one.
 
 **Mounting.** The NTC bead is glued to the rod and both leads run along the rod before they leave
-it, or the reading drags toward the air. The bead and its leads are conformal-coated — class SR
-to IPC-CC-830 / IEC 61086, neutral cure, flexible at −40 °C — because condensation shunts a 10 kΩ
-leg and reads as heat. **The wiring never forms a turn around a rod** — that is a shorted secondary, which damps
-the rod, moves L and Q and lands its own drift in the calibration. Twisted pair, along the axis,
-out at the end.
+it, or the reading drags toward the air. The bead and its leads are conformal-coated — class SR to
+IPC-CC-830 / IEC 61086, neutral cure, flexible at −40 °C — because condensation shunts a 10 kΩ leg
+and reads as heat. **The wiring never forms a turn around a rod** — that is a shorted secondary,
+which damps the rod, moves L and Q and lands its own drift in the calibration. Twisted pair, along
+the axis, out at the end.
 
 ## The cable
 

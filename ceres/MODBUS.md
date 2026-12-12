@@ -2,6 +2,8 @@
 
 # Ceres and Sakura: the ModBus contract
 
+**The addresses and the registers Ceres and Sakura answer on the ModBus.**
+
 ↑ [Ceres](README.md) · [NIC-Heimdall](../README.md)
 
 </div>

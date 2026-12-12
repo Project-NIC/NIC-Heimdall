@@ -59,12 +59,12 @@ swell straight into the tsunami band.
                                              └─▶ the MS5837
 ```
 
-`MODE` auto — nothing on this board listens in a band. **The 12 V input bank is ceramic only, 5× 10 µF
-50 V 1206 + 100 nF** — no hybrid polymer and no electrolytic in a pressure-balanced body. **~60–185 mA by the communication
-module** — the communication board takes its 3,3 V from this rail; the gauge's own draw is microamps between conversions. Below
-the buck every capacitor is a 50 V X7R: 100 nF at every `VDD` of the H523 with 10 µF of bulk,
-`VCAP` 2× 1 µF 50 V 0805 + 2× 100 nF 50 V 0603 on each of pins 48 and 98, 2,2 µF; the gauge and the thermometer 100 nF each at
-their supply pins.
+`MODE` auto — nothing on this board listens in a band. **The 12 V input bank is ceramic only, 5× 10
+µF 50 V 1206 + 100 nF** — no hybrid polymer and no electrolytic in a pressure-balanced body.
+**~60–185 mA by the communication module** — the communication board takes its 3,3 V from this rail;
+the gauge's own draw is microamps between conversions. Below the buck every capacitor is a 50 V X7R:
+100 nF at every `VDD` of the H523 with 10 µF of bulk, `VCAP` 2× 1 µF 50 V 0805 + 2× 100 nF 50 V 0603
+on each of pins 48 and 98, 2,2 µF; the gauge and the thermometer 100 nF each at their supply pins.
 
 ## The processor — pins, timers, clock tree
 
@@ -194,7 +194,8 @@ sensor read must never wait behind a telemetry read.
 | 99 | VSS | | | | |
 | 100 | VDD | 3,3 V | | | |
 
-**18 GPIO used, 62 free** (PA0–PA12 · PB0–PB2 · PB4 · PB5 · PB10 · PB12–PB15 · PC2–PC7 · PC9–PC15 · PD0–PD3 · PD5 · PD8 · PD10–PD13 · PD15 · PE0 · PE3 · PE5–PE15 · PH0 · PH1).
+**18 GPIO used, 62 free** (PA0–PA12 · PB0–PB2 · PB4 · PB5 · PB10 · PB12–PB15 · PC2–PC7 · PC9–PC15 ·
+PD0–PD3 · PD5 · PD8 · PD10–PD13 · PD15 · PE0 · PE3 · PE5–PE15 · PH0 · PH1).
 
 ### Timers
 
@@ -316,16 +317,16 @@ baud is inside tolerance and waits for nothing else.
 
 ### Analogue and reference
 
-**Every filter inductor on this board is a π filter: 10 µF 1206 + 100 nF 0603 before it on the rail and
-the same pair at the pins behind it** — the house rule (`../core/POWER.md`, *The filter parts*).
+**Every filter inductor on this board is a π filter: 10 µF 1206 + 100 nF 0603 before it on the rail
+and the same pair at the pins behind it** — the house rule (`../core/POWER.md`, *The filter parts*).
 
-`VDDA` and `VREF+` are one node off the 3,3 V through one shielded 2,2 µH `WPN252012H2R2MT`,
-10 µF + 100 nF at the pins — the rail is the buck's, and the ADC on it reads `VSENSE` for the
-holdover table, so the filter is the buck-noise inductor of `../core/POWER.md` and not a
-ferrite; `VREF−` and `VSSA` to the ground plane at one point. The two `ID` inputs are read single-ended against
-`VREF+`, and the 10 kΩ 1 % pull-up of each `ID` resistor hangs on `VREF+` itself, so the reading
-is a ratio and the rail's tolerance drops out. The arrived 12 V and the input current are the power
-body's `INA237`, over I2C1 — no divider on this board.
+`VDDA` and `VREF+` are one node off the 3,3 V through one shielded 2,2 µH `WPN252012H2R2MT`, 10 µF +
+100 nF at the pins — the rail is the buck's, and the ADC on it reads `VSENSE` for the holdover
+table, so the filter is the buck-noise inductor of `../core/POWER.md` and not a ferrite; `VREF−` and
+`VSSA` to the ground plane at one point. The two `ID` inputs are read single-ended against `VREF+`,
+and the 10 kΩ 1 % pull-up of each `ID` resistor hangs on `VREF+` itself, so the reading is a ratio
+and the rail's tolerance drops out. The arrived 12 V and the input current are the power body's
+`INA237`, over I2C1 — no divider on this board.
 
 ## Terminals and bodies
 
@@ -333,8 +334,10 @@ body's `INA237`, over I2C1 — no divider on this board.
 
 **This is a unit end, and a Pascal never stands in the station enclosure.** Everything on the
 plugged Galvani boards runs whenever the sonde does, held by resistors — no processor pin switches
-anything on them. Both bodies are `BX2.54-2xNA` shrouded headers; the pin numbering is the
-family's (`../galvani/README.md`, *The connectors*). The gauge's four leads run from the `Bar30` housing in the tube wall to pads on this board; the `TMP117` sits on the board against the wall. No cable, no connector.
+anything on them. Both bodies are `BX2.54-2xNA` shrouded headers; the pin numbering is the family's
+(`../galvani/README.md`, *The connectors*). The gauge's four leads run from the `Bar30` housing in
+the tube wall to pads on this board; the `TMP117` sits on the board against the wall. No cable, no
+connector.
 
 **The 12 V — two two-pole `DGPS2.5R-5.0` blocks** for 2,5 mm², an input and a
 tap, the same node: the unit power board's island output lands on the input. No 12 V rides either

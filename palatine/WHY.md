@@ -84,12 +84,12 @@ rate and value drift, a sub-−40 °C variant (PT1000 probes, LiSOCl₂ cells), 
 — a −40 °C bimetal on the battery latching two series MOSFETs in the station's supply until it
 closed. It assumed a small battery and a supply that could not stand the cold.
 
-The premise went: the pack was then a 300 Ah LiFeYPO₄ rated −45…+85 °C (now `../core/POWER.md` §3), the
-supplies −55 °C, and the station's dissipation holds an insulated enclosure tens of kelvin above
+The premise went: the pack was then a 300 Ah LiFeYPO₄ rated −45…+85 °C (now `../core/POWER.md` §3),
+the supplies −55 °C, and the station's dissipation holds an insulated enclosure tens of kelvin above
 the air — **the thermal question is summer's**, met by mass and ground coupling. The firmware never
-had a temperature shutdown; its one thermal rule is the arm's CRC-miss rate (`FIRMWARE.md` §9).
-The latch failed on its own: **no unit switches the station's supply** — off is `END` and the
-port's feed, and only the BMS's processor-free lockdown takes the spine (`../core/POWER.md`, *The
+had a temperature shutdown; its one thermal rule is the arm's CRC-miss rate (`FIRMWARE.md` §9). The
+latch failed on its own: **no unit switches the station's supply** — off is `END` and the port's
+feed, and only the BMS's processor-free lockdown takes the spine (`../core/POWER.md`, *The
 lockdown*); a latch would be a second switch on that rail.
 
 ## Writing bought sensors with a USB adapter — superseded

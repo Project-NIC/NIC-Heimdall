@@ -10,15 +10,15 @@
 
 ---
 
-> **This document is the deliverable, not a description of code.** It says everything the
-> firmware of the two scintillation boards does, in the order it does it, with the numbers it
-> uses — enough to write the build from, and enough to test it against. What the units *are*:
+> **This document is the deliverable, not a description of code.** It says everything the firmware
+> of the two scintillation boards does, in the order it does it, with the numbers it uses — enough
+> to write the build from, and enough to test it against. What the units *are*:
 > [`README.md`](README.md), [`../positron/README.md`](../positron/README.md); the record on the
 > wire: [`BUS.md`](BUS.md); the boards, their pins and timers: [`HARDWARE.md`](HARDWARE.md),
 > [`../positron/HARDWARE.md`](../positron/HARDWARE.md); the physics, the handover, the calibration
 > chain and the dose duty: [`SCINTILLATION.md`](SCINTILLATION.md); the frames, the opcodes and the
-> node contract: [`../../../core/PROTOCOL.md`](../../../core/PROTOCOL.md). Where this document and one of
-> those differ, that one wins and this one is corrected. `Quark-Tubes`' firmware is
+> node contract: [`../../../core/PROTOCOL.md`](../../../core/PROTOCOL.md). Where this document and
+> one of those differ, that one wins and this one is corrected. `Quark-Tubes`' firmware is
 > [`../../tubes/FIRMWARE.md`](../../tubes/FIRMWARE.md).
 
 **One image, two boards.** `Quark-Photon` and `Quark-Neutron/Positron` run one H7A3 image: the
@@ -30,15 +30,16 @@ board — Photon, or Positron with the neutron count in its record.
 
 ## B1. What the firmware is
 
-**One image, two boards, three quantities.** The converter streams both channels interleaved —
-88 080 384 words a second on the pins, **44 040 192 samples a channel**, which word is which read once at
-boot from a per-channel test pattern (§B2 step 8) — into a ring the DMA fills without end; the firmware finds every pulse on a decimated view of the ring,
-integrates it at full rate, converts its area to keV — the screen channel sorts its peak instead — against the single-photoelectron ladder it
+**One image, two boards, three quantities.** The converter streams both channels interleaved — 88
+080 384 words a second on the pins, **44 040 192 samples a channel**, which word is which read once
+at boot from a per-channel test pattern (§B2 step 8) — into a ring the DMA fills without end; the
+firmware finds every pulse on a decimated view of the ring, integrates it at full rate, converts its
+area to keV — the screen channel sorts its peak instead — against the single-photoelectron ladder it
 maintains from the SiPM's own dark counts, and ships one 32 B record a frame, every field an
-accumulator reset on the second — or, in list mode, every energy. It holds each SiPM's bias by a servo on
-the 1 p.e. peak, corrects the crystal's light yield by temperature, watches the SiPM/PIN ratio
-on the gamma board, and in a burst reads the PIN as an ion chamber. It computes no dose rate in
-sieverts and no spectrum leaves unasked.
+accumulator reset on the second — or, in list mode, every energy. It holds each SiPM's bias by a
+servo on the 1 p.e. peak, corrects the crystal's light yield by temperature, watches the SiPM/PIN
+ratio on the gamma board, and in a burst reads the PIN as an ion chamber. It computes no dose rate
+in sieverts and no spectrum leaves unasked.
 
 | | `Quark-Photon` | `Quark-Neutron/Positron` |
 |---|---|---|
@@ -75,35 +76,36 @@ contract (`../../../core/PROTOCOL.md` §7) will carry.
 ## B3. The states
 
 The NOD state machine of every H7A3 unit (`../../../marconi/FIRMWARE.md` §3): `RC` → `ENROLLED` →
-`LOCKED` (`ENC` running, the ring filling, the ladder building, nothing sent) → `RUNNING`
-(`SYNC` loaded the index; records go up) · `ENDED` on `END` (`PDWN` high, `PD` high,
-`BIAS_EN` low, the ring flushed and answered, the USART listening) · the CSS NMI on a lost clock (`PDWN`
-high first, mute, the rejoin). **`Quark-Neutron/Positron` is one NOD** — one board,
-one clock, one converter, one NUMBER, one slot and one ring of records; the neutron channel is four
-bytes of that record (`BUS.md`).
+`LOCKED` (`ENC` running, the ring filling, the ladder building, nothing sent) → `RUNNING` (`SYNC`
+loaded the index; records go up) · `ENDED` on `END` (`PDWN` high, `PD` high, `BIAS_EN` low, the ring
+flushed and answered, the USART listening) · the CSS NMI on a lost clock (`PDWN` high first, mute,
+the rejoin). **`Quark-Neutron/Positron` is one NOD** — one board, one clock, one converter, one
+NUMBER, one slot and one ring of records; the neutron channel is four bytes of that record
+(`BUS.md`).
 
 ## B4. The bus — the unit's side
 
 The node contract as on every H7A3 unit (`../../../marconi/FIRMWARE.md` §4), with **`GET slots`
 answering 1 on either board** — one NUMBER, one TIM2 compare a round, one circular buffer, one frame
-(`BUS.md`). `SYNC` on TIM2 CH2 (PB3) loads `unix.0 ·
-frame` at that edge less `ROUTE` (2 × the written route in ticks of 2²⁸, `../../../core/PROTOCOL.md`
-§7) — a tick count becomes a sample index exactly, **× 21 ÷ 128**, because 2²⁸ / fs = 128/21 — and **the ring's write pointer at that origin is sample index 0**: from there every sample
-has an index `n` on the node's grid, **344 064 samples to the frame and 44 040 192 to the second**, and a pulse's
-time is its index less **`LAT`** — the AD9251's pipeline, **9 encode clocks** from its datasheet
-(204 ns at 21 × 2²¹; its 1,0 ns aperture delay is below a tick and not counted),
-plus the front end's delay to the half-peak crossing, **one constant per channel in samples,
-measured on the bench (§B13) and persisted** (`../../../core/PROTOCOL.md` §7). Ranging: TIM4, `CCR` = **512 ticks** of 2²⁸. The rejoin re-zeroes the index at
-the phase edge.
+(`BUS.md`). `SYNC` on TIM2 CH2 (PB3) loads `unix.0 · frame` at that edge less `ROUTE` (2 × the
+written route in ticks of 2²⁸, `../../../core/PROTOCOL.md` §7) — a tick count becomes a sample index
+exactly, **× 21 ÷ 128**, because 2²⁸ / fs = 128/21 — and **the ring's write pointer at that origin
+is sample index 0**: from there every sample has an index `n` on the node's grid, **344 064 samples
+to the frame and 44 040 192 to the second**, and a pulse's time is its index less **`LAT`** — the
+AD9251's pipeline, **9 encode clocks** from its datasheet (204 ns at 21 × 2²¹; its 1,0 ns aperture
+delay is below a tick and not counted), plus the front end's delay to the half-peak crossing, **one
+constant per channel in samples, measured on the bench (§B13) and persisted**
+(`../../../core/PROTOCOL.md` §7). Ranging: TIM4, `CCR` = **512 ticks** of 2²⁸. The rejoin re-zeroes
+the index at the phase edge.
 
 ## B5. Time on the node
 
-**A pulse's time is a sample index and nothing else.** The ring fills at 88 080 384 words a second — 44 040 192 samples a channel — in
-lockstep with the bus clock, the index is zeroed at `SYNC`, and the time of an event is the
-index of the sample where its reconstructed leading edge crosses half its peak — **±1 sample =
-±23 ns**, far inside the µs the station delivers, which is what puts a TGF against Tesla's
-sferic on one clock (`SCINTILLATION.md`, *What a TGF is*). No interrupt is in that path; a
-late handler runs out of ring, and the ring is 5,95 ms against handlers in the tens of
+**A pulse's time is a sample index and nothing else.** The ring fills at 88 080 384 words a second —
+44 040 192 samples a channel — in lockstep with the bus clock, the index is zeroed at `SYNC`, and
+the time of an event is the index of the sample where its reconstructed leading edge crosses half
+its peak — **±1 sample = ±23 ns**, far inside the µs the station delivers, which is what puts a TGF
+against Tesla's sferic on one clock (`SCINTILLATION.md`, *What a TGF is*). No interrupt is in that
+path; a late handler runs out of ring, and the ring is 5,95 ms against handlers in the tens of
 microseconds.
 
 ## B6. Acquisition — from the ring to the energy
@@ -198,26 +200,26 @@ runs every 4th word on this channel** — a rise is ~200 ns, nine samples, and e
 twice. **Every rise is an event**: its peak is taken above the level the stage stood at in the
 samples just before the rise — the baseline when the channel was quiet, the previous capture's tail
 when it was not — and that peak, in ladder units, is the event's one number. The ladder is the
-tube's **single-photoelectron peak** — a `9390B` quotes a peak-to-valley of 2, so it resolves — and it
-tracks temperature, ageing and the HV's own drift through the `FBX` divider's tempco, as the SiPM's
-ladder does. **The peak sorts the event**: under the **threshold**, in photoelectrons, it is noise or
-a gamma — a gamma in a thin screen, the window glass or the PMMA is a few photoelectrons — counted
-in `HEALTH` and not in the record; between the threshold and the edge, and above the edge, are the
-two screens — the **epithermal** and the **thermal** count (`../neutron/HARDWARE.md`, *The
+tube's **single-photoelectron peak** — a `9390B` quotes a peak-to-valley of 2, so it resolves — and
+it tracks temperature, ageing and the HV's own drift through the `FBX` divider's tempco, as the
+SiPM's ladder does. **The peak sorts the event**: under the **threshold**, in photoelectrons, it is
+noise or a gamma — a gamma in a thin screen, the window glass or the PMMA is a few photoelectrons —
+counted in `HEALTH` and not in the record; between the threshold and the edge, and above the edge,
+are the two screens — the **epithermal** and the **thermal** count (`../neutron/HARDWARE.md`, *The
 readout*). The threshold and the edge are bench values in ladder units, persisted, and the only
 tunables in the path.
 
 **Pile-up on the screen channel is counted, not flagged away.** A rise on a falling tail is an event
 of its own and is measured from that tail. Two captures closer than ~300 ns are one rise, ~3 % of
-events at 103 kcps; a peak between 1,6 and 2,6 times the screen's mean is counted twice, in the window
-its half lands in. What no rule resolves — a peak above any single capture's range — is counted in
-`HEALTH` as *over range*, emitted with `status` 6 CLIPPED, never dropped: a near stroke is exactly the
-case where pile-up is the data. The photomultiplier's gain sags with rate on the rule that one percent
-of divider current costs one percent of gain — at ~28 pC a capture on the 100 µA divider, 0,1 % at
-3 600 events/s, 1 % at 36 000/s (`../neutron/HARDWARE.md`, *The base*) — so nothing
-is corrected below the persisted rate, and above it the window edges, being ladder ratios, move with
-the gain and the sort survives. **In a TGF's gamma flood the tube is in deliberate gain collapse
-behind its lead (`../neutron/HARDWARE.md`, *The lead shield*) and this channel is not
+events at 103 kcps; a peak between 1,6 and 2,6 times the screen's mean is counted twice, in the
+window its half lands in. What no rule resolves — a peak above any single capture's range — is
+counted in `HEALTH` as *over range*, emitted with `status` 6 CLIPPED, never dropped: a near stroke
+is exactly the case where pile-up is the data. The photomultiplier's gain sags with rate on the rule
+that one percent of divider current costs one percent of gain — at ~28 pC a capture on the 100 µA
+divider, 0,1 % at 3 600 events/s, 1 % at 36 000/s (`../neutron/HARDWARE.md`, *The base*) — so
+nothing is corrected below the persisted rate, and above it the window edges, being ladder ratios,
+move with the gain and the sort survives. **In a TGF's gamma flood the tube is in deliberate gain
+collapse behind its lead (`../neutron/HARDWARE.md`, *The lead shield*) and this channel is not
 measuring at all**; what it owes there is to say so, and to be counting again within milliseconds.
 
 ## B7. Emission — what goes on the wire
@@ -285,7 +287,9 @@ The house table of every unit (`../../../marconi/FIRMWARE.md` §8), with these r
 | `0xFF0B REPORT_INTERVAL` | r/w | seconds between `REPORT` frames, default 60; 0 disables |
 | `0xFF13 DELAY` | r/w | the frames the unit holds before it sends — written by its parent at floor-up, 32 on a Bifrost port and 16 behind an Argus, and persisted; never below 8, the image's floor, because `RESEND` is answered from this buffer (`../../../core/PROTOCOL.md` §7) |
 
-**Up the link unasked:** `ACK` after a critical command and the `REPORT` frame once a minute — nothing else. `ERROR` only answers a command that failed; a fault is the header's `FAULT` flag, and its detail waits in `HEALTH` for the head's `GET HEALTH` (`../../../core/PROTOCOL.md` §1, §5, §7).
+**Up the link unasked:** `ACK` after a critical command and the `REPORT` frame once a minute —
+nothing else. `ERROR` only answers a command that failed; a fault is the header's `FAULT` flag, and
+its detail waits in `HEALTH` for the head's `GET HEALTH` (`../../../core/PROTOCOL.md` §1, §5, §7).
 
 ## B9. Health and self-test
 
@@ -313,12 +317,12 @@ validity, the handover ratio, the bias windows.
 
 ## B11. Persistence
 
-The H7A3's flash, in the node contract's cells: the set (one NUMBER, its slot, `BUSCFG`,
-one check) at enrolment · `MODE`, `THRESH`, `HANDOVER` on `SET` · **the bench set — `K`,
-`RATIO`, `TEMPCO`, the bias targets and windows, the muon bench value, the delay constant
-per channel, **the screen channel's threshold and height-window edge, in ladder units** — on `SET` at
-characterisation, kept by `HARD_RESET`** · the last settled DAC setpoint per SiPM, once a day.
-The PSRAM holds the burst records and nothing persistent.
+The H7A3's flash, in the node contract's cells: the set (one NUMBER, its slot, `BUSCFG`, one check)
+at enrolment · `MODE`, `THRESH`, `HANDOVER` on `SET` · **the bench set — `K`, `RATIO`, `TEMPCO`, the
+bias targets and windows, the muon bench value, the delay constant per channel, **the screen
+channel's threshold and height-window edge, in ladder units** — on `SET` at characterisation, kept
+by `HARD_RESET`** · the last settled DAC setpoint per SiPM, once a day. The PSRAM holds the burst
+records and nothing persistent.
 
 ## B12. The processor's budget
 
@@ -341,19 +345,22 @@ The PSRAM holds the burst records and nothing persistent.
 
 ## B13. What is tested, and where
 
-**On a PC, with the pins replaced by callbacks:** the scan and the integration against a
-synthetic ring — a 1 µs pulse at 300 p.e., a 54 ns single cell, two pulses 400 ns apart
-(piled up), a burst of 200 pulses in a frame; **the peak sort on the screen channel — a gamma under the threshold, an epithermal capture, a
-thermal capture, a capture on the previous one's tail measured from that tail, two 200 ns apart
-counted twice from the peak, each landing in its window or over range**; the ladder from a synthetic dark stream at 10⁵ and at 10⁷ cells a second, with crosstalk, an offset and the converter's noise, `N` within 2 % of the step put in; the servo's one-code step; the handover blend and the ratio alarm; the dose
-baseline and the burst copy; the record's accumulators and Σ(bands) equal to the count; the
-list packing and the frame-0 layout; the NOD's queue and slot; the register map; the cells.
+**On a PC, with the pins replaced by callbacks:** the scan and the integration against a synthetic
+ring — a 1 µs pulse at 300 p.e., a 54 ns single cell, two pulses 400 ns apart (piled up), a burst of
+200 pulses in a frame; **the peak sort on the screen channel — a gamma under the threshold, an
+epithermal capture, a thermal capture, a capture on the previous one's tail measured from that tail,
+two 200 ns apart counted twice from the peak, each landing in its window or over range**; the ladder
+from a synthetic dark stream at 10⁵ and at 10⁷ cells a second, with crosstalk, an offset and the
+converter's noise, `N` within 2 % of the step put in; the servo's one-code step; the handover blend
+and the ratio alarm; the dose baseline and the burst copy; the record's accumulators and Σ(bands)
+equal to the count; the list packing and the frame-0 layout; the NOD's queue and slot; the register
+map; the cells.
 
-**On the bench, against `HARDWARE.md` and `SCINTILLATION.md`:** the checkerboard through every
-line; `N` read on each SiPM at the bench bias and stable to 1 % over an hour at constant
-temperature, and equal within 2 % to the step seen directly in a histogram of single cells at
-−20 °C in the chamber, where cells are seen alone; `k` measured against a known source per built head and
-written; the SiPM/PIN ratio measured and written; the muon peak seen on the PIN in a day; a
-burst of pulses from a pulsed LED into the crystal recorded as a current-mode waveform at 1 µs;
-the delay constant per channel from the LED pulse's index against its trigger's, written;
-each NOD in its slot at 128 Hz for 24 h with zero fillers on a bench spur.
+**On the bench, against `HARDWARE.md` and `SCINTILLATION.md`:** the checkerboard through every line;
+`N` read on each SiPM at the bench bias and stable to 1 % over an hour at constant temperature, and
+equal within 2 % to the step seen directly in a histogram of single cells at −20 °C in the chamber,
+where cells are seen alone; `k` measured against a known source per built head and written; the
+SiPM/PIN ratio measured and written; the muon peak seen on the PIN in a day; a burst of pulses from
+a pulsed LED into the crystal recorded as a current-mode waveform at 1 µs; the delay constant per
+channel from the LED pulse's index against its trigger's, written; each NOD in its slot at 128 Hz
+for 24 h with zero fillers on a bench spur.

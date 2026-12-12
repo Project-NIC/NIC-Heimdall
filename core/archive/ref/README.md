@@ -14,9 +14,9 @@ The reference library `MLF.md` names, in Python and in C: MLF and NRC as `MLF.md
 them, the two writing the same bytes, and the measurement that settles its ratios against Steim-2 on
 recorded series. Nothing here runs on the head yet; the head will write with the C.
 
-**Heimdall's profiles only, on NIC-SDK's cores**: MLF's container and NRC's series coder are NIC-SDK's
-(`tools/mlf.py`, `tools/nrc.py`, `mlf/`, `nrc/`), found in a checkout of NIC-SDK beside this
-repository or where `NIC_SDK` points; NIC-SDK's own `tests/test_mlf.py` holds the cores alone.
+**Heimdall's profiles only, on NIC-SDK's cores**: MLF's container and NRC's series coder are
+NIC-SDK's (`tools/mlf.py`, `tools/nrc.py`, `mlf/`, `nrc/`), found in a checkout of NIC-SDK beside
+this repository or where `NIC_SDK` points; NIC-SDK's own `tests/test_mlf.py` holds the cores alone.
 
 | file | what |
 |---|---|

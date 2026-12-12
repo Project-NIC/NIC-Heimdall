@@ -1,6 +1,8 @@
 <div align="center">
 
-# Neutrons: the physics every neutron head stands on
+# Quark: neutrons
+
+**The physics every neutron head stands on: a relative monitor, not dosimetry.**
 
 ↑ [Quark](README.md) · [NIC-Heimdall](../README.md)
 
@@ -65,12 +67,12 @@ decay always has a half-life** — there is no prompt hard beta.
 - **Rh, the delayed hard beta**: read ~30× more efficiently per capture, but spread over its
   half-life, with no prompt coincidence.
 
-**The delay does not cost the lightning correlation**: the time `T0` comes from Tesla, the count from
-the foil. The activity is ∝ e^(−t/τ) from `T0`, so a decay-weighted integration from `T0` — a matched
-filter — collects the signal where it is dense and ignores the late tail. The price is a spread into
-minutes of background, the √ penalty, largely paid back by the ~30× per-capture yield and by the
-epithermal response (Rh's 1,26 eV resonance). **Gd is the best signal-to-noise per event; Rh the
-integrated flux and the broader spectrum.**
+**The delay does not cost the lightning correlation**: the time `T0` comes from Tesla, the count
+from the foil. The activity is ∝ e^(−t/τ) from `T0`, so a decay-weighted integration from `T0` — a
+matched filter — collects the signal where it is dense and ignores the late tail. The price is a
+spread into minutes of background, the √ penalty, largely paid back by the ~30× per-capture yield
+and by the epithermal response (Rh's 1,26 eV resonance). **Gd is the best signal-to-noise per event;
+Rh the integrated flux and the broader spectrum.**
 
 ```
 production   R = N_foil · σ · φ_th                 saturation   A_sat = R
@@ -78,8 +80,8 @@ build-up     A(t)  = A_sat · (1 − e^(−λt))         decay        A(t') = A_
 counts       ∫ A(t') · ε_β dt',   ε_β ~0,2–0,4 on a GM tube, by its wall
 ```
 
-A 25 µm rhodium foil is ~1,8 × 10²⁰ cm⁻² and captures ~2,6 % of thermal neutrons per pass — more over
-the many passes the cavity gives; the exact figure is a transport calculation.
+A 25 µm rhodium foil is ~1,8 × 10²⁰ cm⁻² and captures ~2,6 % of thermal neutrons per pass — more
+over the many passes the cavity gives; the exact figure is a transport calculation.
 
 ## The materials, by role
 

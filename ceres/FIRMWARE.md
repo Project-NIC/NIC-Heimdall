@@ -12,13 +12,13 @@
 
 ## 1. What the firmware is
 
-**A synchronous detector read at three frequencies, and one number out.** Once per interval
-the firmware drives the electrode and the reference capacitor in turn at 2²⁰, 2²² and 2²⁴ Hz,
-reads `I` and `Q` for each on two ADCs triggered by the same timer, computes the admittance's
-two parts, separates the water's capacitance from the ions' conductance and the coating's
-polarisation, compensates for temperature, and writes the volumetric water content into one
-register and the soil temperature at the depth into the next. The driver and the follower are off between reads. It is a Modbus slave of type
-**6**, one probe at one depth (`README.md`).
+**A synchronous detector read at three frequencies, and one number out.** Once per interval the
+firmware drives the electrode and the reference capacitor in turn at 2²⁰, 2²² and 2²⁴ Hz, reads `I`
+and `Q` for each on two ADCs triggered by the same timer, computes the admittance's two parts,
+separates the water's capacitance from the ions' conductance and the coating's polarisation,
+compensates for temperature, and writes the volumetric water content into one register and the soil
+temperature at the depth into the next. The driver and the follower are off between reads. It is a
+Modbus slave of type **6**, one probe at one depth (`README.md`).
 
 | the firmware does | on | how often |
 |---|---|---|
@@ -45,12 +45,12 @@ contract (`../core/PROTOCOL.md` §7) will carry.
 
 ## 3. The states
 
-`IDLE` — **Stop mode, so the board does not heat the plate it measures** (`HARDWARE.md`, *The bowl*): the front end off, the `THS4541` in power-down, the thermometer in
-shutdown, HSE off; **LPTIM on LSI** wakes the core for the thermometer every 10 s and for the
-cycle every interval, and **the USART wakes it on a start bit** (kernel clock HSI16 kept for it),
-so a poll is answered inside the RTU turnaround from Stop; `READING` — one cycle, ~53 ms,
-HSE and PLL back on for it; back to `IDLE`. The `THVD1450`'s receiver
-is the one part that never sleeps. A cut arm is a boot.
+`IDLE` — **Stop mode, so the board does not heat the plate it measures** (`HARDWARE.md`, *The
+bowl*): the front end off, the `THS4541` in power-down, the thermometer in shutdown, HSE off;
+**LPTIM on LSI** wakes the core for the thermometer every 10 s and for the cycle every interval, and
+**the USART wakes it on a start bit** (kernel clock HSI16 kept for it), so a poll is answered inside
+the RTU turnaround from Stop; `READING` — one cycle, ~53 ms, HSE and PLL back on for it; back to
+`IDLE`. The `THVD1450`'s receiver is the one part that never sleeps. A cut arm is a boot.
 
 ## 4. The read cycle
 
@@ -122,12 +122,12 @@ compensation `VWC × (1 + κ × (T − 20 °C))`, κ per curve in the cells. Cli
 
 ## 7. Budget and tests
 
-USART1; I2C1; TIM1 and the two ADCs; TIM6 the gap; LPTIM1 the interval and the thermometer's 10 s; five GPIO —
-a cycle of ~53 ms every minute, Stop otherwise; the front end off 99,9 % of the time and the board at ~5 mW between cycles (`HARDWARE.md`, *The bowl*). **On a
-PC, with the pins as callbacks:** the admittance arithmetic against synthetic `(I, Q)` pairs
-for known `G` and `C`, the polarisation slope removed, the curve interpolated at its ends, the
-compensation, the registers. **On the bench, against `HARDWARE.md`:** `C_ref` against a second
-`C_ref` on the pads reading unity within 0,5 % and 1°; an open pad reading `G` ≈ 0 at all three
-frequencies; the stray under a third of the dry electrode's `C`; a read at 1,05 MHz not moving
-with the buck's load; the probe in water, dry sand and a saline solution giving the curve's
-end points and the salinity read in `G`.
+USART1; I2C1; TIM1 and the two ADCs; TIM6 the gap; LPTIM1 the interval and the thermometer's 10 s;
+five GPIO — a cycle of ~53 ms every minute, Stop otherwise; the front end off 99,9 % of the time and
+the board at ~5 mW between cycles (`HARDWARE.md`, *The bowl*). **On a PC, with the pins as
+callbacks:** the admittance arithmetic against synthetic `(I, Q)` pairs for known `G` and `C`, the
+polarisation slope removed, the curve interpolated at its ends, the compensation, the registers.
+**On the bench, against `HARDWARE.md`:** `C_ref` against a second `C_ref` on the pads reading unity
+within 0,5 % and 1°; an open pad reading `G` ≈ 0 at all three frequencies; the stray under a third
+of the dry electrode's `C`; a read at 1,05 MHz not moving with the buck's load; the probe in water,
+dry sand and a saline solution giving the curve's end points and the salinity read in `G`.

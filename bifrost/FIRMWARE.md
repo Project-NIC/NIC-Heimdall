@@ -86,26 +86,27 @@ four starting in sequence is four times nothing.
 ```
 
 **Card states.** `RC` — the HSI, no clock validated. `CLOCKED` — PLL locked, no second yet.
-`LABELLED` — PPS-K and the label both seen; the card stamps. `ASLEEP` — **the card's off, and
-it is a deep sleep and not a state of the bus** (§10): a card sits on the enclosure's battery wire
-with no `ENABLE` above it, so the Mayak, which is master over it, commands it down and it wakes on
-its trunk USART's start bit (`../core/PROTOCOL.md` §7). **The depth is Stop and never Standby**,
-and what fixes it is the port: the trunk is **UART4**, an ordinary full-rate USART and not the
-LPUART, because no bus in this station runs on an LPUART. So the card sleeps with **UART4 still
-kernel-clocked from a source Stop leaves running and its wake-on-start-bit armed**, and every
-other clock, timer and port down. **In Standby there is nothing left to hear the Mayak**, and
-there is no wire to shout on — a card in Standby is a site visit. **The clock gone** in operation is not a reset: the card drops to the HSI, keeps every
-port fed and every port's clock gate shut (`OE_n` low — the port clock is the clock the card no
-longer has), holds the buffer, and reports `UNCLOCKED` up the link at 38 400. The
-returning clock is validated as at boot and the ports' rungs restart; the units on them rejoin by
-themselves (§9).
+`LABELLED` — PPS-K and the label both seen; the card stamps. `ASLEEP` — **the card's off, and it is
+a deep sleep and not a state of the bus** (§10): a card sits on the enclosure's battery wire with no
+`ENABLE` above it, so the Mayak, which is master over it, commands it down and it wakes on its trunk
+USART's start bit (`../core/PROTOCOL.md` §7). **The depth is Stop and never Standby**, and what
+fixes it is the port: the trunk is **UART4**, an ordinary full-rate USART and not the LPUART,
+because no bus in this station runs on an LPUART. So the card sleeps with **UART4 still
+kernel-clocked from a source Stop leaves running and its wake-on-start-bit armed**, and every other
+clock, timer and port down. **In Standby there is nothing left to hear the Mayak**, and there is no
+wire to shout on — a card in Standby is a site visit. **The clock gone** in operation is not a
+reset: the card drops to the HSI, keeps every port fed and every port's clock gate shut (`OE_n` low
+— the port clock is the clock the card no longer has), holds the buffer, and reports `UNCLOCKED` up
+the link at 38 400. The returning clock is validated as at boot and the ports' rungs restart; the
+units on them rejoin by themselves (§9).
 
-**Port states.** `OFF` — `EN` low. `IDENTIFIED` — the two `ID`s read and named. `FED` — `EN`
-high, the port's rail and line side on, `OE` high, the clock running at the card's rung. `PROBING` —
-no unit known: the port fed, its clock gate shut (`OE` low), `DISCOVER` broadcast once a minute at 38 400. `SWEEP` — the RC dialogue running
-(§4). `RANGED` — every unit's route measured. `CONFIGURED` — `BUSCFG` sent, the units on the
-wire clock. `SYNCED` — `SYNC` fired, the round running. `DEGRADED` — one or more units on the
-ladder (§11). `DEAD` — every unit on the port declared dead; the port stays fed and probing.
+**Port states.** `OFF` — `EN` low. `IDENTIFIED` — the two `ID`s read and named. `FED` — `EN` high,
+the port's rail and line side on, `OE` high, the clock running at the card's rung. `PROBING` — no
+unit known: the port fed, its clock gate shut (`OE` low), `DISCOVER` broadcast once a minute at
+38 400. `SWEEP` — the RC dialogue running (§4). `RANGED` — every unit's route measured. `CONFIGURED`
+— `BUSCFG` sent, the units on the wire clock. `SYNCED` — `SYNC` fired, the round running. `DEGRADED`
+— one or more units on the ladder (§11). `DEAD` — every unit on the port declared dead; the port
+stays fed and probing.
 
 ## 4. `FLOOR` — bringing a port up
 
@@ -135,9 +136,9 @@ port takes its old NUMBER back and nothing is renumbered. **The head still owns 
 the table goes up as measured, the Mayak renumbers what collides across the station with
 `ASSIGN_ADDR` through the card, and only the card's confirmation writes the mirror.
 
-**Adding a unit to a running port is service.** The handset says so, the card takes that one
-port's round down — that port's clock dropped, so its units mute, then steps 4 to 11 again — a few
-seconds on that port and nothing else notices. The round is never rewritten while it runs; a unit that
+**Adding a unit to a running port is service.** The handset says so, the card takes that one port's
+round down — that port's clock dropped, so its units mute, then steps 4 to 11 again — a few seconds
+on that port and nothing else notices. The round is never rewritten while it runs; a unit that
 appears on a running port without the service call is heard on the echo receiver as a collision,
 reported, and ignored until the next `FLOOR`.
 
@@ -215,9 +216,9 @@ point-to-point port takes its phase from it (§9).
 interrupt closes a frame and hands its length and its capture time to the port's receive
 routine. The frame is never copied: the buffer it landed in is the buffer that goes up.
 
-**Three lengths, one dispatch.** 40 B (16 B on an Argus segment) is DATA and goes to the circular buffer;
-12 B is CONTROL and goes to the control plane (§10); any other length is junk — counted in the
-port's `HEALTH`, the buffer freed, nothing answered.
+**Three lengths, one dispatch.** 40 B (16 B on an Argus segment) is DATA and goes to the circular
+buffer; 12 B is CONTROL and goes to the control plane (§10); any other length is junk — counted in
+the port's `HEALTH`, the buffer freed, nothing answered.
 
 **The CRC miss.** A DATA frame with a bad CRC gets one `RESEND frame · unix.0` in the unit's own
 next block — its second frame-time — and the buffer's slot stays open for the repeat; a second miss
@@ -238,27 +239,27 @@ well inside the delay. The buffer is 8 × 96 × 48 B ≈ 37 kB, in SRAM1. **At e
 frame that leaves is read before that period's arrivals are written** — a depth equal to the
 delay puts period *p* and *p* + 96 in one place.
 
-**The filler.** A slot whose frame is not there at its instant goes up as a DATA frame under the unit's address,
-`kind` 3, the reason code in payload byte 0 — 1 *unit missing* (silent in its slot) · 2 *no data
-arrived* (the slot was heard but empty) · 3 *arrived corrupt* (two CRC misses) · 4 *slipped*
-(the `unix.0` check failed) · 5 *card unlabelled* — and zeros behind it. **The slot is never
-given up**: a dead unit costs one filler a frame for as long as the round runs.
+**The filler.** A slot whose frame is not there at its instant goes up as a DATA frame under the
+unit's address, `kind` 3, the reason code in payload byte 0 — 1 *unit missing* (silent in its slot)
+· 2 *no data arrived* (the slot was heard but empty) · 3 *arrived corrupt* (two CRC misses) · 4
+*slipped* (the `unix.0` check failed) · 5 *card unlabelled* — and zeros behind it. **The slot is
+never given up**: a dead unit costs one filler a frame for as long as the round runs.
 
 **The trunk.** A Bifrost's up link is point-to-point and the card is the only talker in its
-direction, so the "trunk TDMA" is the card's own transmit order: frames leave the FIFO in the
-order the circular buffer released them, back to back, 48 B each at 2²¹ — 23 % of the link at the full
+direction, so the "trunk TDMA" is the card's own transmit order: frames leave the FIFO in the order
+the circular buffer released them, back to back, 48 B each at 2²¹ — 23 % of the link at the full
 eight units. CONTROL frames to the head (§10) go into the same FIFO ahead of data. An Argus's up
 link is a NodBus slot and the card fires in it like any unit (§8).
 
 **What the head sees.** Every trunk frame carries the whole second, the unit's `frame`, its
-`TYPE|NUM`, its slot, its kind and its status, and 32 B the card never read. **The card
-recomputes the CRC rather than appending a correction**, so a frame never carries an original and
-a fix side by side; what that gives up — the node's own CRC surviving to the head — would guard
-the frame against an SRAM upset in the buffer, about one bit in two thousand years a station.
-**Every frame carries its own second**, not one anchor frame a second, so a lost frame costs
-itself and not the 127 behind it — 8 B a frame, ~4 % of the trunk. **No path field**: port 2
-is Bifrost 2 by construction and a slot is a time the card handed out (`../core/PROTOCOL.md` §2). The card's own
-frames — the segment table, its `GET` answers, its `PORTS` frame — carry the card's own `TYPE|NUM`.
+`TYPE|NUM`, its slot, its kind and its status, and 32 B the card never read. **The card recomputes
+the CRC rather than appending a correction**, so a frame never carries an original and a fix side by
+side; what that gives up — the node's own CRC surviving to the head — would guard the frame against
+an SRAM upset in the buffer, about one bit in two thousand years a station. **Every frame carries
+its own second**, not one anchor frame a second, so a lost frame costs itself and not the 127 behind
+it — 8 B a frame, ~4 % of the trunk. **No path field**: port 2 is Bifrost 2 by construction and a
+slot is a time the card handed out (`../core/PROTOCOL.md` §2). The card's own frames — the segment
+table, its `GET` answers, its `PORTS` frame — carry the card's own `TYPE|NUM`.
 
 ## 7. The segment table
 
@@ -269,25 +270,25 @@ slot order, zeros for an empty slot. The status byte: 0 running · 1 unranged ·
 them — follow on request, `GET` per slot; the head asks for them once, after the table, to
 renumber what collides.
 
-**The card's `PORTS` frame, from its own address as well — `kind` 7, once a minute and on
-`GET PORTS`, in the card's map:** bytes 0–19 the five sockets' `VBUS` and `CURRENT` as raw
-`INA237` registers, 4 B a socket, the up port first and the four down ports in port order, an
-empty socket zeros; bytes 20–27 the leak watch of down ports 1–4 — the second `INA237`'s raw
-`VBUS` where a 300 V source board is seated, 0 elsewhere (`../galvani/HARDWARE.md`, *Leak watch*); bytes
-28–29 the card's own temperature, int16 in 0,01 °C; 30–31 reserve. The card sends no `REPORT`
-about itself — its arrived feed is socket 0. It goes into the FIFO like the segment table and is
-held two deep for `RESEND`. **`GET HEALTH` answers a `kind` 8 frame** in the card's map — the
-link-error counts per port. **A unit's `REPORT` frame is a port
-frame**: the card prepends the second and passes it, reading nothing. **As an Argus, the card is the one hop that reads `SUB`**: a CONTROL frame to one of its
-NUMBERs with `SUB` ≠ 0 is for the sonde `SUB` names — the card writes `TYPE|NUM` ← `SUB`,
+**The card's `PORTS` frame, from its own address as well — `kind` 7, once a minute and on `GET
+PORTS`, in the card's map:** bytes 0–19 the five sockets' `VBUS` and `CURRENT` as raw `INA237`
+registers, 4 B a socket, the up port first and the four down ports in port order, an empty socket
+zeros; bytes 20–27 the leak watch of down ports 1–4 — the second `INA237`'s raw `VBUS` where a 300 V
+source board is seated, 0 elsewhere (`../galvani/HARDWARE.md`, *Leak watch*); bytes 28–29 the card's
+own temperature, int16 in 0,01 °C; 30–31 reserve. The card sends no `REPORT` about itself — its
+arrived feed is socket 0. It goes into the FIFO like the segment table and is held two deep for
+`RESEND`. **`GET HEALTH` answers a `kind` 8 frame** in the card's map — the link-error counts per
+port. **A unit's `REPORT` frame is a port frame**: the card prepends the second and passes it,
+reading nothing. **As an Argus, the card is the one hop that reads `SUB`**: a CONTROL frame to one
+of its NUMBERs with `SUB` ≠ 0 is for the sonde `SUB` names — the card writes `TYPE|NUM` ← `SUB`,
 `SUB` ← 0, recomputes the CRC and puts the frame in that sonde's third frame-time; the sonde's
-`ACK`, `ERROR` or byte answer comes back with `TYPE|NUM` ← the NUMBER and `SUB` ← the sonde.
-**It tiles its sondes' report payloads and `kind` 5 and 8 answers by position under the NUMBER
-that owns each sonde**, in that NUMBER's own block behind its DATA frame, the other positions
-zeros; a `GET REPORT` to the NUMBER with `SUB` 0 makes it ask its four sondes and send the
-quartet. **And it carries the sondes' headers in its own**: the NUMBER's frames fly the OR of
-the four sondes' ALARM, SUPPLY and FAULT, and the most severe of their state codes in the
-protocol's order, a missing sonde as 2 SENSOR (`../core/PROTOCOL.md` §1, §5).
+`ACK`, `ERROR` or byte answer comes back with `TYPE|NUM` ← the NUMBER and `SUB` ← the sonde. **It
+tiles its sondes' report payloads and `kind` 5 and 8 answers by position under the NUMBER that owns
+each sonde**, in that NUMBER's own block behind its DATA frame, the other positions zeros; a `GET
+REPORT` to the NUMBER with `SUB` 0 makes it ask its four sondes and send the quartet. **And it
+carries the sondes' headers in its own**: the NUMBER's frames fly the OR of the four sondes' ALARM,
+SUPPLY and FAULT, and the most severe of their state codes in the protocol's order, a missing sonde
+as 2 SENSOR (`../core/PROTOCOL.md` §1, §5).
 
 ## 8. The Argus layer
 
@@ -303,25 +304,27 @@ constant `CCR` a number the Bifrost knows; the route the Bifrost writes back as 
 applied at the Argus's `SYNC` like any unit's.
 
 **Down.** Four segments, 16 B frames, 8 B payloads. The **sync rung is 2¹⁹ on all four**, out of
-`MCO1` at prescaler 8 through the quad buffer — it is the card's role that names it and no
-port's `ID` is read to pick it (`HARDWARE.md`) — and a sonde divides it to its grid by whole
-powers of two; the **data rung** is the same pair as everywhere, 2²⁰ alone and 2²¹ chained. The floor (§4) runs unchanged, with `DISCOVER` replies and `slots` counted per segment
-and the eight-sonde ceiling counted across the card.
+`MCO1` at prescaler 8 through the quad buffer — it is the card's role that names it and no port's
+`ID` is read to pick it (`HARDWARE.md`) — and a sonde divides it to its grid by whole powers of two;
+the **data rung** is the same pair as everywhere, 2²⁰ alone and 2²¹ chained. The floor (§4) runs
+unchanged, with `DISCOVER` replies and `slots` counted per segment and the eight-sonde ceiling
+counted across the card.
 
-**The tiling.** Each sonde is given, at enrolment, a **position** 0..3 in one of the card's
-upstream NUMBERs — the segment table's row says which NUMBER and which position: the table goes
-up from the Argus's first NUMBER, rows 0–3 positions 0–3 under it, rows 4–7 under its second. The circular
+**The tiling.** Each sonde is given, at enrolment, a **position** 0..3 in one of the card's upstream
+NUMBERs — the segment table's row says which NUMBER and which position: the table goes up from the
+Argus's first NUMBER, rows 0–3 positions 0–3 under it, rows 4–7 under its second. The circular
 buffer is indexed by period: a mini frame that arrives lands, payload untouched, at its position in
-the upstream frame of the period its `unix.0 · frame` names; the upstream frame leaves at its
-index plus the Argus's 16, an absent sonde's position riding zeros. **No byte is
-added** — the frame's own header times all four, and the segment table decodes them.
+the upstream frame of the period its `unix.0 · frame` names; the upstream frame leaves at its index
+plus the Argus's 16, an absent sonde's position riding zeros. **No byte is added** — the frame's own
+header times all four, and the segment table decodes them.
 
-**Stamping on an Argus** is the unit's: the card's `unix.0 · frame` on the upstream frame is its
-own count from its `SYNC`, and the Bifrost above completes the second. Each sonde holds the route the Argus
-ranged and wrote to it (§4, step 8 — the segments on the same `RANGE_INTERVAL` and `RANGE_WIDTH`, per segment) and places its grid that much early; the Argus holds the route its Bifrost wrote
-and does the same on its up port. So a sonde's sample instant is on the Argus's grid, the
-Argus's grid is on its Bifrost's, and the mini frame lands in its period with no arithmetic.
-Two hops, no subtraction.
+**Stamping on an Argus** is the unit's: the card's `unix.0 · frame` on the upstream frame is its own
+count from its `SYNC`, and the Bifrost above completes the second. Each sonde holds the route the
+Argus ranged and wrote to it (§4, step 8 — the segments on the same `RANGE_INTERVAL` and
+`RANGE_WIDTH`, per segment) and places its grid that much early; the Argus holds the route its
+Bifrost wrote and does the same on its up port. So a sonde's sample instant is on the Argus's grid,
+the Argus's grid is on its Bifrost's, and the mini frame lands in its period with no arithmetic. Two
+hops, no subtraction.
 
 ## 9. The card as a unit — what an Argus does on its up port
 
@@ -366,14 +369,14 @@ Bifrost finds its clock on the ribbon when it looks for it.
 
 ## 10. The control plane
 
-**Down the link, CONTROL frames addressed to a unit are relayed, not interpreted.** The card
-looks `TYPE|NUM` up in its port table — **as a Bifrost it never reads `SUB`** — queues the 12 B frame (or the 40 B `TUNNEL` or `kind` 5 frame — a wide `SET`) for
-that port, and sends it in the unit's own block — its third frame-time, the master's asking
-slot — with `DE` raised for the frame. The unit's answer arrives in its fourth frame-time and
-goes up the FIFO ahead of data. A broadcast (0xFF) goes to every `SYNCED` port in the same
-round. An address the table does not hold is answered by the card with `ERROR`, code *no such
-unit*. **One request open per unit**: a second command to a unit whose answer is still owed
-waits in the queue; the timeout is the master's, not the card's.
+**Down the link, CONTROL frames addressed to a unit are relayed, not interpreted.** The card looks
+`TYPE|NUM` up in its port table — **as a Bifrost it never reads `SUB`** — queues the 12 B frame (or
+the 40 B `TUNNEL` or `kind` 5 frame — a wide `SET`) for that port, and sends it in the unit's own
+block — its third frame-time, the master's asking slot — with `DE` raised for the frame. The unit's
+answer arrives in its fourth frame-time and goes up the FIFO ahead of data. A broadcast (0xFF) goes
+to every `SYNCED` port in the same round. An address the table does not hold is answered by the card
+with `ERROR`, code *no such unit*. **One request open per unit**: a second command to a unit whose
+answer is still owed waits in the queue; the timeout is the master's, not the card's.
 
 **Addressed to the card itself** (TYPE 2 or 3, its NUMBER):
 

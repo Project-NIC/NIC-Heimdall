@@ -10,9 +10,9 @@
 
 ---
 
-**Huginn receives Njord's units where no station stands and sends their data on over the internet** —
-a small unit with LoRa and Wi-Fi at a window or on a balcony, on a USB supply. To the units it is a
-receiver like Iris: it acknowledges, keeps the beat of their slots, carries a setting back; to the
+**Huginn receives Njord's units where no station stands and sends their data on over the internet**
+— a small unit with LoRa and Wi-Fi at a window or on a balcony, on a USB supply. To the units it is
+a receiver like Iris: it acknowledges, keeps the beat of their slots, carries a setting back; to the
 internet it is a client that posts each unit's record in the field unit's format to the server it is
 set to. A LoRaWAN gateway does the same with a network server behind it; Huginn needs none.
 

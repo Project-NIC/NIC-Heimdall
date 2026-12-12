@@ -2,6 +2,8 @@
 
 # Gaia: the siting rules and the computed first wave
 
+**The rules for where stations go, and the first wave they compute.**
+
 ↑ [Gaia](README.md) · [NIC-Heimdall](../README.md)
 
 </div>
@@ -74,10 +76,10 @@ They differ only in the local density of existing stations, and both are valid:
   pressure gauge is `../atlantis/README.md`'s.
 - **Tier 2 — the subsea arm: a worked concept, shelved for cost.** The slope-toe magnetometer fans,
   the offshore sondes, the hybrid submarine cables, the cable and depth budget — all of it stands in
-  `../atlantis/README.md` as a complete, costed reference, and none of it is a build target:
-  50–100 km of armoured submarine cable a sonde and up to 500 km a site, ship-laying, permits and
-  170–470 bar hardware is government or international-programme scale. The ocean is watched by Tier 1 and the world's
-  existing deep systems — DART and the cabled networks — that rule 1 defers to.
+  `../atlantis/README.md` as a complete, costed reference, and none of it is a build target: 50–100
+  km of armoured submarine cable a sonde and up to 500 km a site, ship-laying, permits and 170–470
+  bar hardware is government or international-programme scale. The ocean is watched by Tier 1 and
+  the world's existing deep systems — DART and the cabled networks — that rule 1 defers to.
 
 ## Density is per phenomenon, loadout is per site
 
@@ -86,8 +88,8 @@ They differ only in the local density of existing stations, and both are valid:
   smooth over hundreds of kilometres inland, so sparse; VLF lightning is heard across a continent,
   so a handful of receivers. The information lives on gradients, boundaries and active zones.
 - **What — the loadout — follows the place.** No snow radar in the tropics, no lightning front at
-  sea, no rain gauge on an uninhabited islet, cosmic-ray heads only at high latitude or altitude. The
-  station finds its own fit-out at boot; the map records the intended loadout per site.
+  sea, no rain gauge on an uninhabited islet, cosmic-ray heads only at high latitude or altitude.
+  The station finds its own fit-out at boot; the map records the intended loadout per site.
 
 ## The computed first wave — `proposed-network.geojson`
 
@@ -106,10 +108,10 @@ Philippines 107, Algeria 100, Pakistan 97…** — the under-instrumented popula
 
 **The scale.** ~2,4 k sites is the first wave — every real town on a hazard, once. **~10 k units**
 is the whole-planet, all-layers build: about double the world's live seismic network, ~8×
-INTERMAGNET, ~4× IGS for TEC, ~10× DART, for ~$40–90 M of hardware (the root README's model, $4–9 k a station). Japan-grade ~20 km
-early-warning spacing everywhere worth having runs to ~100 k — the ceiling, not the plan. Each added
-station improves the network, and joining the world's networks (`../core/INTEROP.md`) is the plan,
-not a parallel one.
+INTERMAGNET, ~4× IGS for TEC, ~10× DART, for ~$40–90 M of hardware (the root README's model, $4–9 k
+a station). Japan-grade ~20 km early-warning spacing everywhere worth having runs to ~100 k — the
+ceiling, not the plan. Each added station improves the network, and joining the world's networks
+(`../core/INTEROP.md`) is the plan, not a parallel one.
 
 **Magnetometer units for the whole network: 990** — 796 array sondes *(Tier 2)* and 194 backbone
 singles; the seismic towns carry none.

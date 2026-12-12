@@ -2,6 +2,8 @@
 
 # Palatine: describing a period against the normal
 
+**How a finished period is described against the climate of the place.**
+
 ↑ [Palatine](README.md) · [NIC-Heimdall](../README.md)
 
 </div>

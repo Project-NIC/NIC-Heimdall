@@ -10,15 +10,16 @@
 
 ---
 
-> **This document is the deliverable, not a description of code.** It says everything the
-> firmware of `Quark-Tubes` does, in the order it does it, with the numbers it uses — enough to
-> write the build from, and enough to test it against. What the unit *is*: [`README.md`](README.md);
-> the mini frame: [`BUS.md`](BUS.md); the board, its pins and timers: [`HARDWARE.md`](HARDWARE.md);
-> the frames, the opcodes and the node contract: [`../../core/PROTOCOL.md`](../../core/PROTOCOL.md);
-> the clock, the bus start and the mini rung: [`../../core/blocks/nodbus.md`](../../core/blocks/nodbus.md);
-> the card's side of a mini segment: [`../../bifrost/FIRMWARE.md`](../../bifrost/FIRMWARE.md) §8.
-> Where this document and one of those differ, that one wins and this one is corrected. The two
-> scintillation boards' firmware is [`../scintillation/photon/FIRMWARE.md`](../scintillation/photon/FIRMWARE.md).
+> **This document is the deliverable, not a description of code.** It says everything the firmware
+> of `Quark-Tubes` does, in the order it does it, with the numbers it uses — enough to write the
+> build from, and enough to test it against. What the unit *is*: [`README.md`](README.md); the mini
+> frame: [`BUS.md`](BUS.md); the board, its pins and timers: [`HARDWARE.md`](HARDWARE.md); the
+> frames, the opcodes and the node contract: [`../../core/PROTOCOL.md`](../../core/PROTOCOL.md); the
+> clock, the bus start and the mini rung:
+> [`../../core/blocks/nodbus.md`](../../core/blocks/nodbus.md); the card's side of a mini segment:
+> [`../../bifrost/FIRMWARE.md`](../../bifrost/FIRMWARE.md) §8. Where this document and one of those
+> differ, that one wins and this one is corrected. The two scintillation boards' firmware is
+> [`../scintillation/photon/FIRMWARE.md`](../scintillation/photon/FIRMWARE.md).
 
 **One firmware.** `Quark-Tubes` is an H523 mini-NOD that counts pulses on timers and EXTI and
 ships four `uint16` a frame.
@@ -27,15 +28,15 @@ ships four `uint16` a frame.
 
 ## A1. What the firmware is
 
-**Five counters read once a frame.** Three GM tubes and a He³/BF₃ tube, where fitted — its
-neutron threshold and its LLD — clock five hardware counters that the core never sees a pulse of; the thirteen tubes of a
-Gadolin/Rhodion ring raise thirteen EXTI interrupts whose handlers merge them so one particle
-counts once. At every frame boundary — a compare on TIM2, which counts the segment's rung — the
-firmware reads the counters — cleared on the second's boundary only, so every value is the
-running total since the second began (`BUS.md`) — subtracts filtered from less-filtered where the payload
-mode says so, corrects for temperature, and puts four `uint16` into the 8 B mini payload. It
-also holds the ~400 V module on and watches it. Nothing else: no energy, no status byte, no
-spectrum (`BUS.md`).
+**Five counters read once a frame.** Three GM tubes and a He³/BF₃ tube, where fitted — its neutron
+threshold and its LLD — clock five hardware counters that the core never sees a pulse of; the
+thirteen tubes of a Gadolin/Rhodion ring raise thirteen EXTI interrupts whose handlers merge them so
+one particle counts once. At every frame boundary — a compare on TIM2, which counts the segment's
+rung — the firmware reads the counters — cleared on the second's boundary only, so every value is
+the running total since the second began (`BUS.md`) — subtracts filtered from less-filtered where
+the payload mode says so, corrects for temperature, and puts four `uint16` into the 8 B mini
+payload. It also holds the ~400 V module on and watches it. Nothing else: no energy, no status byte,
+no spectrum (`BUS.md`).
 
 ## A2. Boot
 
@@ -66,14 +67,14 @@ contract (`../../core/PROTOCOL.md` §7) will carry.
                  └── ENDED (END: the parts stop, the buffer is flushed and answered; then the rung and the feed go)
 ```
 
-`RC` — the HSI clocks the core, the USART at 38 400, transmitting nothing; the tubes count
-into their counters and the counts are discarded. `ENROLLED` — NUMBER and slot held. `LOCKED` —
-`BUSCFG` taken, TIM2 counting the rung, the USART on the data rung, no frame sent. `RUNNING` —
-`SYNC` loaded the index; a bin every frame. `ENDED` — on `END`: `HV_EN` low (the tubes are the
-draw), the counters stopped and the last bin answered, the USART listening; if the node is
-brought back HV comes back through step 7 of §A2. **Rung lost** is a fault: TIM2's `ETR` stops advancing — detected
-by the core-clocked TIM6 seeing no frame compare for 2 periods — the node mutes and comes
-back through the rejoin (§A4).
+`RC` — the HSI clocks the core, the USART at 38 400, transmitting nothing; the tubes count into
+their counters and the counts are discarded. `ENROLLED` — NUMBER and slot held. `LOCKED` — `BUSCFG`
+taken, TIM2 counting the rung, the USART on the data rung, no frame sent. `RUNNING` — `SYNC` loaded
+the index; a bin every frame. `ENDED` — on `END`: `HV_EN` low (the tubes are the draw), the counters
+stopped and the last bin answered, the USART listening; if the node is brought back HV comes back
+through step 7 of §A2. **Rung lost** is a fault: TIM2's `ETR` stops advancing — detected by the
+core-clocked TIM6 seeing no frame compare for 2 periods — the node mutes and comes back through the
+rejoin (§A4).
 
 ## A4. The bus — the unit's side, on mini
 
@@ -90,17 +91,17 @@ a shift — so the grid is the Argus's (`../../core/PROTOCOL.md` §7); TIM2 CH3'
 from that origin, one compare per frame,
 and **that compare is the bin boundary**.
 
-**The slot.** TIM2 CH4's compare fires the transmit of the 16 B frame: `DE` up, USART1's DMA,
-`DE` down after the last stop bit; the echo on USART3 checked; a miss counted in `HEALTH` and
-the frame held in the circular buffer of `DELAY` frames. **The gaps:** `GET`, `SET`, `RESEND`, `HARD_RESET`
-in the node's block, as §A7. **Ranging** on `SET RANGE` is TIM4 on the disciplined 2²⁷, the house
+**The slot.** TIM2 CH4's compare fires the transmit of the 16 B frame: `DE` up, USART1's DMA, `DE`
+down after the last stop bit; the echo on USART3 checked; a miss counted in `HEALTH` and the frame
+held in the circular buffer of `DELAY` frames. **The gaps:** `GET`, `SET`, `RESEND`, `HARD_RESET` in
+the node's block, as §A7. **Ranging** on `SET RANGE` is TIM4 on the disciplined 2²⁷, the house
 turnaround at `CCR` = **256 ticks**, as on every H523 unit (`../../quake/FIRMWARE.md` §4).
 
-**The rejoin** after any reset: rung and a persisted set → TIM2 on the rung, the USART on the
-data rung, listen; the phase from a neighbour's frame or the Argus's `TICK`, captured on TIM2
-CH2; the node fires in the next round with `status` 1 REJOINED. The counters are cleared at
-the phase edge, so the first second is a partial one under that status. No rung → RC, silent. No set → 38 400, silent, a
-sweep.
+**The rejoin** after any reset: rung and a persisted set → TIM2 on the rung, the USART on the data
+rung, listen; the phase from a neighbour's frame or the Argus's `TICK`, captured on TIM2 CH2; the
+node fires in the next round with `status` 1 REJOINED. The counters are cleared at the phase edge,
+so the first second is a partial one under that status. No rung → RC, silent. No set → 38 400,
+silent, a sweep.
 
 **`END`**: `HV_EN` low, the counters stopped, the last bin flushed and the answer sent, the
 USART listening for as long as the rung lasts; the node then stops on its watchdog when the rung
@@ -109,17 +110,18 @@ a rail (`../../galvani/README.md`, *`ENABLE`, `LINE_EN` and the three states*).
 
 ## A5. Time on the node
 
-**TIM2 counts the rung, not the core.** External clock mode 2 on `ETR` (PA15): the counter
-advances on every edge of the segment's sync rung, so a tick is the wire's and the core is
-out of the time path. A bin boundary is a compare on that counter, 2ⁿ ticks apart; `frame`
-increments at each; `unix.0` every 128th. The core clocks the USART and the ranging timer, and it is
-the rung's own: **the discipline loop** — `TIM5` counting SYSCLK, latched by TIM2's frame
-compare, must read 1 048 576 a frame (0,95 ppm a count, 0,0075 ppm on the one-second gate);
-the error is integrated into `FRACN` with the PLL running and dithered between two codes where
-it is finer than one; `HSITRIM` is set at bring-up by measurement, never by assuming the curve rises, stepped off the
-multiples of 32, and stepped one code toward the centre whenever `FRACN` nears the edge of its window — a land board drifts more over a year than `FRACN` alone can pull (`HARDWARE.md`, *The rung disciplines the core*). **No holdover
-table**: a lost rung mutes the node, the loop freezes on its last code, and on the rejoin it
-closes on the one-frame gate before the first frame goes out.
+**TIM2 counts the rung, not the core.** External clock mode 2 on `ETR` (PA15): the counter advances
+on every edge of the segment's sync rung, so a tick is the wire's and the core is out of the time
+path. A bin boundary is a compare on that counter, 2ⁿ ticks apart; `frame` increments at each;
+`unix.0` every 128th. The core clocks the USART and the ranging timer, and it is the rung's own:
+**the discipline loop** — `TIM5` counting SYSCLK, latched by TIM2's frame compare, must read 1 048
+576 a frame (0,95 ppm a count, 0,0075 ppm on the one-second gate); the error is integrated into
+`FRACN` with the PLL running and dithered between two codes where it is finer than one; `HSITRIM` is
+set at bring-up by measurement, never by assuming the curve rises, stepped off the multiples of 32,
+and stepped one code toward the centre whenever `FRACN` nears the edge of its window — a land board
+drifts more over a year than `FRACN` alone can pull (`HARDWARE.md`, *The rung disciplines the
+core*). **No holdover table**: a lost rung mutes the node, the loop freezes on its last code, and on
+the rejoin it closes on the one-frame gate before the first frame goes out.
 
 **The thirteen-tube merge** reads TIM2 at every EXTI edge — a 1,9 µs grain at 2¹⁹ — and
 counts one neutron when one or more tubes fire within a **window of 16 µs** of the
@@ -146,11 +148,11 @@ Once a frame, in the TIM2 CH3 compare interrupt, within 1 µs of the boundary:
    K2 − K3`, `hard γ = K3`, `neutron = K4`, a negative difference clipped to 0;
 4. four `uint16`, little-endian, into the 8 B payload; an unfitted tube's channel reads 0.
 
-**The He³ threshold is watched, not moved.** With a tube on `K4`, the ratio `K4 / K4A` over the
-last hour is where the neutron threshold stands on the tube's spectrum; a ratio that moves by
-more than **20 %** against its persisted bench value is `HEALTH` DEGRADED *He³ threshold* — gas
-gain, HV or a leaking tube, seen before the neutron count itself is wrong (`helion/HARDWARE.md` §4). Both
-counts are readable in `HE3`.
+**The He³ threshold is watched, not moved.** With a tube on `K4`, the ratio `K4 / K4A` over the last
+hour is where the neutron threshold stands on the tube's spectrum; a ratio that moves by more than
+**20 %** against its persisted bench value is `HEALTH` DEGRADED *He³ threshold* — gas gain, HV or a
+leaking tube, seen before the neutron count itself is wrong (`helion/HARDWARE.md` §4). Both counts
+are readable in `HE3`.
 
 **Dead time is not corrected on the node** — a GM tube's dead-time curve is the tube type's and
 the archive applies it from `TUBE`; the node ships what it counted.
@@ -183,9 +185,11 @@ the archive applies it from `TUBE`; the node ships what it counted.
 | `0xFF0B REPORT_INTERVAL` | r/w | seconds between `REPORT` frames, default 60; 0 disables |
 | `0xFF13 DELAY` | r/w | the frames the unit holds before it sends — written by its Argus at floor-up, 16, and persisted; never below 8, the image's floor, because `RESEND` is answered from this buffer (`../../core/PROTOCOL.md` §7) |
 
-**Up the link unasked:** `ACK` after a critical command and the `REPORT` frame once a minute — nothing else. `ERROR` only answers a command that failed; a fault is the header's `FAULT` flag, and its detail waits in `HEALTH` for the head's `GET HEALTH` (`../../core/PROTOCOL.md` §1, §5, §7). A GM channel whose count
-is zero for **10 minutes** with HV in window is `HEALTH` DEGRADED, `FAULT` up — background never reads zero
-that long.
+**Up the link unasked:** `ACK` after a critical command and the `REPORT` frame once a minute —
+nothing else. `ERROR` only answers a command that failed; a fault is the header's `FAULT` flag, and
+its detail waits in `HEALTH` for the head's `GET HEALTH` (`../../core/PROTOCOL.md` §1, §5, §7). A GM
+channel whose count is zero for **10 minutes** with HV in window is `HEALTH` DEGRADED, `FAULT` up —
+background never reads zero that long.
 
 ## A8. Faults
 
@@ -210,13 +214,13 @@ The H523's flash, in the node contract's append-only cells (`../../core/PROTOCOL
 
 ## A10. Budget and tests
 
-USART1 · USART3; TIM2 on the rung; TIM3 · TIM8 · TIM1 · TIM15 · TIM12 counting; TIM4 ranging; TIM6 the
-rung watchdog; fourteen EXTI; I2C1; ADC1 — under 2 % of the core at the ring's worst rate, a
-few thousand interrupts a second; `WFI` otherwise. **On a PC:** the merge against a synthetic
-ring pattern — thirteen edges within 10 µs counting once, two particles 20 µs apart counting
-twice; the derived arithmetic and the clip; the bin read at the compare; the register map; the
-cells. **On the bench:** a pulse generator into each timer input counted to the pulse over
-10⁶ pulses; the merge on a ring with a source; HV in window within 2 s of enable; the node in
-its slot at 128 Hz for 24 h with zero fillers on a bench segment; an `END` and return.
+USART1 · USART3; TIM2 on the rung; TIM3 · TIM8 · TIM1 · TIM15 · TIM12 counting; TIM4 ranging; TIM6
+the rung watchdog; fourteen EXTI; I2C1; ADC1 — under 2 % of the core at the ring's worst rate, a few
+thousand interrupts a second; `WFI` otherwise. **On a PC:** the merge against a synthetic ring
+pattern — thirteen edges within 10 µs counting once, two particles 20 µs apart counting twice; the
+derived arithmetic and the clip; the bin read at the compare; the register map; the cells. **On the
+bench:** a pulse generator into each timer input counted to the pulse over 10⁶ pulses; the merge on
+a ring with a source; HV in window within 2 s of enable; the node in its slot at 128 Hz for 24 h
+with zero fillers on a bench segment; an `END` and return.
 
 ---

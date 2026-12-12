@@ -2,6 +2,8 @@
 
 # Palatine: the sensors on the arms
 
+**Every sensor of Palatine's, each a ModBus RTU slave on one of its arms.**
+
 ↑ [Palatine](README.md) · [NIC-Heimdall](../README.md)
 
 </div>
@@ -87,10 +89,10 @@ access makes moving parts a liability.
 **Palatine sees three registers of it: `RATE · HOUR · STATUS`**, the running total since the last
 boundary with its `UNSETTLED` bit, the last complete hour, and the status word that carries the
 drain's request, an 8 B block. The drain itself is the unit's own, and its commands and counts ride
-the tunnel as registers, never the payload; the gauge, its cell and its drain are `../pluvius/`, its registers
-`../pluvius/MODBUS.md`. Pluvius is built rather than bought because it owns its drain pump, and
-each drain records a fresh zero that takes out the cell's drift and creep. Its pump's 24 V is
-`PWR EXT` (`FIRMWARE.md` §6).
+the tunnel as registers, never the payload; the gauge, its cell and its drain are `../pluvius/`, its
+registers `../pluvius/MODBUS.md`. Pluvius is built rather than bought because it owns its drain
+pump, and each drain records a fresh zero that takes out the cell's drift and creep. Its pump's 24 V
+is `PWR EXT` (`FIRMWARE.md` §6).
 
 ## Snow — an 80 GHz radar level sensor, bought
 

@@ -1,6 +1,8 @@
 <div align="center">
 
-# INTEROP: feeding the world's existing systems
+# NIC Core: feeding the world's existing systems
+
+**How the station's data reach the global networks, system by system.**
 
 ↑ [NIC Core](README.md) · [NIC-Heimdall](../README.md)
 
@@ -17,12 +19,12 @@ got an FDSN network code (`AM`), its ~2k community stations flow into EarthScope
 ISC cites their picks. NIC walks the same path with ten quantities instead of one.
 
 **Why it is cheap for us:** the architecture already assumes it. The MLF archive is raw and
-self-describing (derive-from-raw, `archive/MLF.md`), so **an export format is just another reader** — no
-change to the station, the bus, or the protocol. How each one is written is
+self-describing (derive-from-raw, `archive/MLF.md`), so **an export format is just another reader**
+— no change to the station, the bus, or the protocol. How each one is written is
 [`archive/EXPORTERS.md`](archive/EXPORTERS.md). And the trade goes both ways: we give the
-aggregators the density they don't have (see `../gaia/` — India, Turkey, Indonesia…), and
-they give us **credibility and calibration for free** (the variometer-vs-observatory
-regression in `../gauss/CONSTRUCTION.md` is exactly this, and FDSN locations validate our picks).
+aggregators the density they don't have (see `../gaia/` — India, Turkey, Indonesia…), and they give
+us **credibility and calibration for free** (the variometer-vs-observatory regression in
+`../gauss/CONSTRUCTION.md` is exactly this, and FDSN locations validate our picks).
 
 **A Njord field unit stands somewhere else than its station** (`../njord/`): its description in the
 head's mirror carries its own latitude, longitude, ground height and sensors' heights, and every
@@ -101,8 +103,8 @@ doctrine ①–④: `../gauss/CONSTRUCTION.md`, *Calibration without rotating th
 ## Registrations — and the gate on them
 
 The registrations and channels (FDSN network code · SuperMAG station registration · IOC SLSMF
-registration · CWOP ID + push · NGL / Madrigal upload jobs) are paperwork + the server's exporters, no
-station change — they live on the server, never on the node.
+registration · CWOP ID + push · NGL / Madrigal upload jobs) are paperwork + the server's exporters,
+no station change — they live on the server, never on the node.
 
 **The gate: no registrations until the hardware is validated.** A network is registered when it
 produces real data. The exporters exist so the door is ready; it opens the day a real station has

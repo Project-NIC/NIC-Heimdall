@@ -1,6 +1,8 @@
 <div align="center">
 
-# NIC HW Block: ModBus: the Modbus RTU leaf
+# NIC Core: ModBus
+
+**The Modbus RTU leaf: the register model and the house map on every unit.**
 
 ↑ [NIC Core](../README.md) · [NIC-Heimdall](../../README.md)
 
@@ -11,16 +13,15 @@
 **A sensor hangs on a ModBus arm, and Palatine carries them** — the bought units and the slow house
 modules. Argus carries **NodBus mini** segments instead, not arms. The **Mayak carries no ModBus
 arm** — nothing is polled for science on the head: its four HP UARTs are the MasterNOD trunks
-(`../../mayak/HARDWARE.md`). **The BMS and the MPPT reach it through Hermes on its
-LP I²C**, internal, never gated; Hermes's standard face is Modbus RTU
-on 485, this block's protocol on a bought unit's terms, not a house arm: no house register block,
-no ranging, no address rule.
-The host MCU is the Modbus master; **the transceiver is not on it.** A ModBus leaf leaves its
-host on a data connector exactly like a NodBus port does, but **the boards a ModBus leaf
-can actually use are not the whole family** — see *What a bought unit plugs into* below. Inside the enclosure the leaf
-is an **in-box cable** and there is no 485 at all (Kronos's time bus to the cards is M-LVDS, `../../kronos/HARDWARE.md`). The leaf bus is the **slow COTS
-class** (below). **ModBus is the slow bus and has no fast form**: what is fast is on NodBus or on
-mini, behind a card.
+(`../../mayak/HARDWARE.md`). **The BMS and the MPPT reach it through Hermes on its LP I²C**,
+internal, never gated; Hermes's standard face is Modbus RTU on 485, this block's protocol on a
+bought unit's terms, not a house arm: no house register block, no ranging, no address rule. The host
+MCU is the Modbus master; **the transceiver is not on it.** A ModBus leaf leaves its host on a data
+connector exactly like a NodBus port does, but **the boards a ModBus leaf can actually use are not
+the whole family** — see *What a bought unit plugs into* below. Inside the enclosure the leaf is an
+**in-box cable** and there is no 485 at all (Kronos's time bus to the cards is M-LVDS,
+`../../kronos/HARDWARE.md`). The leaf bus is the **slow COTS class** (below). **ModBus is the slow
+bus and has no fast form**: what is fast is on NodBus or on mini, behind a card.
 
 - **The link is `G-I-M-005`**, the Galvani family's one half-duplex board: one pair, one `ISO1450`
   behind the family's barrier and ladder, `DE` from the host turning the line frame by frame, no
@@ -43,17 +44,17 @@ mini, behind a card.
 - **An arm is 50 m, and the cap is the 12 V, not the data.** 485 at 19 200 would run far longer; the
   arm's unregulated ~12 V from a `G-12-S` at 0,4 A would not — 50 m of 2,5 mm² loop is 0,7 Ω and
   0,28 V, 500 m is 7 Ω and 2,8 V, under the 10 V floor of half the sensors it feeds. Fifty metres
-  keeps the arm a leaf beside the station; what stands further out is a fed run or a remote Argus on glass.
-  **And the practical length is the sensors' own cables**: a bought sensor comes with its four
-  wires on it, 0,35–0,5 mm², and is stripped at the station into the two boards — the pair onto
+  keeps the arm a leaf beside the station; what stands further out is a fed run or a remote Argus on
+  glass. **And the practical length is the sensors' own cables**: a bought sensor comes with its
+  four wires on it, 0,35–0,5 mm², and is stripped at the station into the two boards — the pair onto
   `G-I-M-005`, the +/− onto `G-12-S`, four positions on each, so an arm is a star of up to four
-  sensor cables and more chain at a sensor. A plot that wants more is reached by a remote
-  Palatine on a fed run, never by longer arms.
+  sensor cables and more chain at a sensor. A plot that wants more is reached by a remote Palatine
+  on a fed run, never by longer arms.
 - **Termination: NONE on a ModBus arm at the standard 19 200, at any length up to the 50 m cap**
-  (*Two rates, one protocol*, below); only an arm run faster than that is terminated,
-  on the Galvani board it leaves through. So no plug and no shunt on an ordinary arm. What the line carries instead is **2× 10 Ω series +
-  SM712** at the transceiver — resistors that are the protection, and which an unterminated bus
-  can afford where a terminated NodBus cannot.
+  (*Two rates, one protocol*, below); only an arm run faster than that is terminated, on the Galvani
+  board it leaves through. So no plug and no shunt on an ordinary arm. What the line carries instead
+  is **2× 10 Ω series + SM712** at the transceiver — resistors that are the protection, and which an
+  unterminated bus can afford where a terminated NodBus cannot.
 - **Protection: SM712** at the block's transceiver, never on the
   host board. The 10 Ω above are **surge resistors, not matching** — one value on every board of
   ours; nothing on this bus is matched to anything.
@@ -80,27 +81,25 @@ THE LEAF, AND WHO IS ALLOWED TO CARRY ONE
                       longer is a NodBus spur, never a longer leaf.
 ```
 
-**Slow = the arm's isolated 12 V, minimal margins.** **A house MOD on an arm is fed like a bought sensor — the arm's isolated 12 V, a `G-12-S`'s at the
-station or the unit board's 12 V terminal on a fed run, on four wires: `A`, `B`, 12 V, GND — and makes
-its own rails on board.**
-**Every MOD carries the basic set, and only the basic set:** on the pair its own `THVD1450`,
-2× 10 Ω and an `SM712` (JLCPCB Basic: ProTek's `PSM712-LF-T7`, `C32677`); on the 12 V input **2× `5.0SMDJ18A`** and a buck that outlives their
-clamp — **the `LMR43610`, 36 V in**, so a transil firing on the input does not take the rail with
-it. No tube and no choke on a MOD: the barrier and the ladder stay on the arm's `G-12-S`, and a
-MOD on a 48 V or 300 V unit board keeps the two transils anyway — they cost nothing and the
-input is the same input. An all-digital MOD's input stage is therefore **that buck at 3,3 V** —
-Babel is that board, and so are Ceres and Sakura, whose front takes the same 3,3 V behind
-its own inductors (`../../ceres/HARDWARE.md`). A MOD with a clean analog rail adds a second buck and the LDOs it
-needs — Pluvius: a second `LMR43610` to 5,5 V and an `LP2985-5.0` at 5,0 V behind it, into the house π
-filter, for the converter's analog side.
-**The feed is the arm's isolated 12 V** — `G-12-S`'s at the station, the unit power board's
-terminal on a fed run — and it follows the battery through the barrier's ratio (10–20 V on the
-pin): a sensor is chosen for that window, and a COTS part that cannot run there is not the part —
-there is no boost at a leaf. The hard voltages in the station are the feeds, 48 V or 300 V
-(`../../galvani/README.md`).
-The margins are cut deliberately:
-this bus carries sleepy COTS-class sensors polled at leisure, and over-engineering it costs money at
-every station for nothing.
+**Slow = the arm's isolated 12 V, minimal margins.** **A house MOD on an arm is fed like a bought
+sensor — the arm's isolated 12 V, a `G-12-S`'s at the station or the unit board's 12 V terminal on a
+fed run, on four wires: `A`, `B`, 12 V, GND — and makes its own rails on board.** **Every MOD
+carries the basic set, and only the basic set:** on the pair its own `THVD1450`, 2× 10 Ω and an
+`SM712` (JLCPCB Basic: ProTek's `PSM712-LF-T7`, `C32677`); on the 12 V input **2× `5.0SMDJ18A`** and
+a buck that outlives their clamp — **the `LMR43610`, 36 V in**, so a transil firing on the input
+does not take the rail with it. No tube and no choke on a MOD: the barrier and the ladder stay on
+the arm's `G-12-S`, and a MOD on a 48 V or 300 V unit board keeps the two transils anyway — they
+cost nothing and the input is the same input. An all-digital MOD's input stage is therefore **that
+buck at 3,3 V** — Babel is that board, and so are Ceres and Sakura, whose front takes the same 3,3 V
+behind its own inductors (`../../ceres/HARDWARE.md`). A MOD with a clean analog rail adds a second
+buck and the LDOs it needs — Pluvius: a second `LMR43610` to 5,5 V and an `LP2985-5.0` at 5,0 V
+behind it, into the house π filter, for the converter's analog side. **The feed is the arm's
+isolated 12 V** — `G-12-S`'s at the station, the unit power board's terminal on a fed run — and it
+follows the battery through the barrier's ratio (10–20 V on the pin): a sensor is chosen for that
+window, and a COTS part that cannot run there is not the part — there is no boost at a leaf. The
+hard voltages in the station are the feeds, 48 V or 300 V (`../../galvani/README.md`). The margins
+are cut deliberately: this bus carries sleepy COTS-class sensors polled at leisure, and
+over-engineering it costs money at every station for nothing.
 
 ## The register model — the options Modbus RTU offers
 
@@ -195,18 +194,18 @@ that shape anyway; so Ceres reports the soil temperature at its depth beside the
 Sakura the temperature at its plate beside the wetness, one address each. A bought part that
 packs eight gases into one transfer is demultiplexed by the host, and we do not build one.
 
-**The one exception is Iris, ModBus type 8, Njord's radio gateway** (`../../njord/iris/`). It carries the
-field units beyond a cable's reach, so it answers as one slave whose windows hold their records — a
-window a unit, the first register the unit's number, the rest its values at the house scale — and
-Palatine reads a window as a run, a block in its payload like any other. **Each field unit is a
-multi-sensor, as a bought box of many values already is**, and its profile is keyed by Iris's type and
-the unit's number, so the decoder reads every window by its own unit's row.
+**The one exception is Iris, ModBus type 8, Njord's radio gateway** (`../../njord/iris/`). It
+carries the field units beyond a cable's reach, so it answers as one slave whose windows hold their
+records — a window a unit, the first register the unit's number, the rest its values at the house
+scale — and Palatine reads a window as a run, a block in its payload like any other. **Each field
+unit is a multi-sensor, as a bought box of many values already is**, and its profile is keyed by
+Iris's type and the unit's number, so the decoder reads every window by its own unit's row.
 
 ## Two rates, one protocol — and no burst
 
-**Everything on a ModBus is primitive RTU, and the house adds nothing to it** — no ranging,
-no user-defined function code. There is no burst mode and no pipelining anywhere on the bus — the house path is **higher speed and more
-ports** (Palatine's arms), not a cleverer protocol.
+**Everything on a ModBus is primitive RTU, and the house adds nothing to it** — no ranging, no
+user-defined function code. There is no burst mode and no pipelining anywhere on the bus — the house
+path is **higher speed and more ports** (Palatine's arms), not a cleverer protocol.
 
 **No freeze latch.** A unit that needs its value at one instant goes on NodBus mini, which
 carries the clock; ModBus manufactures no simultaneity (`../../bifrost/argus/WHY.md`).
@@ -221,37 +220,38 @@ they divide the electricals, never the addresses: a NUMBER is unique across the 
 same type on two arms is two NUMBERs (`../PROTOCOL.md` §2).
 
 **A bought sensor is set once, in the learning mode — never hunted at run time.** The order of
-preference: ① **program every sensor to one rate**, 19 200 — one arm, one rate, one short sweep; ② where baud-locked sensors cannot move, **split
-the arms by rate** (e.g. two arms at 9 600, two at 19 200 — a rate is a UART property, so the
-split costs nothing); ③ **autodetect exists only inside the provisioning session** — the
-two-rate sweep (9 600 · 19 200) runs while a sensor is being learned, and never
-again. Normal running never switches modes: the roster is verified, not extended
-(`../PROTOCOL.md` §7), and an arm's rate is a table entry from commissioning. *(Runtime
-autodetect as the standing default was weighed and dropped — `../WHY.md`.)*
+preference: ① **program every sensor to one rate**, 19 200 — one arm, one rate, one short sweep; ②
+where baud-locked sensors cannot move, **split the arms by rate** (e.g. two arms at 9 600, two at 19
+200 — a rate is a UART property, so the split costs nothing); ③ **autodetect exists only inside the
+provisioning session** — the two-rate sweep (9 600 · 19 200) runs while a sensor is being learned,
+and never again. Normal running never switches modes: the roster is verified, not extended
+(`../PROTOCOL.md` §7), and an arm's rate is a table entry from commissioning. *(Runtime autodetect
+as the standing default was weighed and dropped — `../WHY.md`.)*
 
-**The standard build: everything at 19 200, and the arm's two rates are 9 600 and 19 200 — nothing above.** 19 200 is the highest rate practically every bought
-sensor supports and the highest where the no-termination doctrine
-holds at any arm length with sixteen units on it (38 400 was weighed and dropped — `../WHY.md`) — so one rate serves every arm up to its 50 m, with
-no per-run exceptions. The learning session sets every re-ratable sensor to it and assigns its
-**address from the bought range 0x01..0x0F**; house MODs are given their packed `TYPE«2|NUM`
-by Palatine's sweep (`../PROTOCOL.md` §2). A baud-locked sensor that cannot move is the one exception: it gets an arm at its
-own rate, and the table records it. Nothing else ever differs between arms.
+**The standard build: everything at 19 200, and the arm's two rates are 9 600 and 19 200 — nothing
+above.** 19 200 is the highest rate practically every bought sensor supports and the highest where
+the no-termination doctrine holds at any arm length with sixteen units on it (38 400 was weighed and
+dropped — `../WHY.md`) — so one rate serves every arm up to its 50 m, with no per-run exceptions.
+The learning session sets every re-ratable sensor to it and assigns its **address from the bought
+range 0x01..0x0F**; house MODs are given their packed `TYPE«2|NUM` by Palatine's sweep
+(`../PROTOCOL.md` §2). A baud-locked sensor that cannot move is the one exception: it gets an arm at
+its own rate, and the table records it. Nothing else ever differs between arms.
 
 **The learning mode — provisioning through the tunnel, remote by construction.** Plug the
 factory-fresh sensor **alone** on an arm (factory defaults collide, so one at a time), and the
-handset drives a template: the Mayak puts the arm into a **provisioning session** — `SET` Palatine's `0x0015 PROV`;
-the arm's polling pauses, its UART takes the commanded rate, and the arm becomes tunnel
-passthrough only — then tunnels the type's FC06 writes (address, rate, parity), verifies the
-readback, and closes the session; the arm returns to its roster and its rate. **Writability is shown, never
-assumed** — the app attempts the write and shows the sensor's answer (a guarded or read-only
-register returns the Modbus exception), and the operator decides; nothing here is
-over-automated. **A sensor that must be reached differently** — a save register, a power
-cycle, a config window — **gets an exception entry in the roster**, so the quirk is a table
-row, not tribal knowledge. One button per sensor, written to the mirror when the sensor
-confirms, and the same flow serves the bench and the remote case alike —
-nothing new rides the wire, the tunnel already carries any RTU package. **At every boot the
-persisted tables are verified, not rebuilt**: everything answers as rostered → the station
-runs; a mismatch is a re-announce, never a silent rejoin (`../PROTOCOL.md` §7).
+handset drives a template: the Mayak puts the arm into a **provisioning session** — `SET` Palatine's
+`0x0015 PROV`; the arm's polling pauses, its UART takes the commanded rate, and the arm becomes
+tunnel passthrough only — then tunnels the type's FC06 writes (address, rate, parity), verifies the
+readback, and closes the session; the arm returns to its roster and its rate. **Writability is
+shown, never assumed** — the app attempts the write and shows the sensor's answer (a guarded or
+read-only register returns the Modbus exception), and the operator decides; nothing here is
+over-automated. **A sensor that must be reached differently** — a save register, a power cycle, a
+config window — **gets an exception entry in the roster**, so the quirk is a table row, not tribal
+knowledge. One button per sensor, written to the mirror when the sensor confirms, and the same flow
+serves the bench and the remote case alike — nothing new rides the wire, the tunnel already carries
+any RTU package. **At every boot the persisted tables are verified, not rebuilt**: everything
+answers as rostered → the station runs; a mismatch is a re-announce, never a silent rejoin
+(`../PROTOCOL.md` §7).
 
 **A house MOD is a slave like a bought sensor: it runs at its arm's rate, set once in the learning
 mode and persisted on the board, and nothing on this bus negotiates.** There is no boot rate
@@ -268,14 +268,13 @@ half-duplex part of the family is the one that fits, and 19 200 is nothing to it
 ## What a bought unit plugs into
 
 **A bought ModBus unit is four wires and a ≤30 V supply.** `A`, `B` and its power — that is the
-whole cable, and the power it expects is a 12/24 V-class rail. **`G-I-M-005` and `G-12-S` together give it both**: an
-isolated 485 line side and an isolated feed that follows the battery.
+whole cable, and the power it expects is a 12/24 V-class rail. **`G-I-M-005` and `G-12-S` together
+give it both**: an isolated 485 line side and an isolated feed that follows the battery.
 
-**Every other class fails it on the supply, not on the data.** a NodBus spur carries 48 V or 300 V on
-its own cable, glass carries no copper at all, and a unit power board hands the unit 12 V on
-its two-pole terminal — a run that is already fed answers a bought sensor with that
-terminal. Inside the enclosure the leaf takes an
-**in-box cable** and there is no 485 to have a class about.
+**Every other class fails it on the supply, not on the data.** a NodBus spur carries 48 V or 300 V
+on its own cable, glass carries no copper at all, and a unit power board hands the unit 12 V on its
+two-pole terminal — a run that is already fed answers a bought sensor with that terminal. Inside the
+enclosure the leaf takes an **in-box cable** and there is no 485 to have a class about.
 
 ## Long haul — not this bus
 
@@ -286,10 +285,10 @@ Anything long is a **NodBus optical spur**, full duplex by construction.
 **There is no "ModBus over glass".** A bought slave never runs over an optical converter here;
 the case that once seemed to prove otherwise is withdrawn with its premise (`../WHY.md`).
 
-**The transports, then — and note that the protocol does not pick the board.** In-box logic
-(UART and I²C on an in-box cable, no 485 anywhere) · NodBus copper (≤ 500 m, shared clock / TDMA,
-on `G-I-N-025`; **full duplex, because the feed travels in a 2-core cable of its own and leaves
-all four pairs to data**, `../../galvani/README.md`) · ModBus copper leaf (RTU, local,
-stop-and-wait, on `G-I-M-005`) · **glass — NodBus full duplex**, point to point. NodBus and ModBus are two
-protocols over one family of boards; which board is fitted is decided by where the cable goes,
-never by what speaks over it.
+**The transports, then — and note that the protocol does not pick the board.** In-box logic (UART
+and I²C on an in-box cable, no 485 anywhere) · NodBus copper (≤ 500 m, shared clock / TDMA, on
+`G-I-N-025`; **full duplex, because the feed travels in a 2-core cable of its own and leaves all
+four pairs to data**, `../../galvani/README.md`) · ModBus copper leaf (RTU, local, stop-and-wait, on
+`G-I-M-005`) · **glass — NodBus full duplex**, point to point. NodBus and ModBus are two protocols
+over one family of boards; which board is fitted is decided by where the cable goes, never by what
+speaks over it.

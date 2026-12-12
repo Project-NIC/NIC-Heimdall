@@ -45,16 +45,15 @@ Everything else in `core/` exists to make that contract small, robust and portab
 
 ### NodBus, in one paragraph
 
-**NodBus** is the data + clock backbone the nodes hang on, on copper 485 or glass behind a Galvani board. The UART data rides
-self-timed TDMA slots — **the duplex follows the feed, and every class now takes its power in a
-cable of its own, so every class is full duplex** (`G-I-N-025` on copper, `G-O-10-10` / `G-O-2-100` on glass); there is no half-duplex NodBus
-build. Another pair carries the network clock
-(born on Kronos, the single source being `blocks/nodbus.md`, *The network clock*),
-regenerated at each transceiver so it survives long cable. The NodBus proper starts
-behind the station's Bifrost bridges — the head speaks to it over point-to-point
-MasterNOD links. Bought Modbus sensors and the slow house modules sit on Palatine's ModBus arms —
-same physics, a polled bus with no clock. See `blocks/nodbus.md` (NodBus) and `blocks/modbus.md`
-(ModBus).
+**NodBus** is the data + clock backbone the nodes hang on, on copper 485 or glass behind a Galvani
+board. The UART data rides self-timed TDMA slots — **the duplex follows the feed, and every class
+now takes its power in a cable of its own, so every class is full duplex** (`G-I-N-025` on copper,
+`G-O-10-10` / `G-O-2-100` on glass); there is no half-duplex NodBus build. Another pair carries the
+network clock (born on Kronos, the single source being `blocks/nodbus.md`, *The network clock*),
+regenerated at each transceiver so it survives long cable. The NodBus proper starts behind the
+station's Bifrost bridges — the head speaks to it over point-to-point MasterNOD links. Bought Modbus
+sensors and the slow house modules sit on Palatine's ModBus arms — same physics, a polled bus with
+no clock. See `blocks/nodbus.md` (NodBus) and `blocks/modbus.md` (ModBus).
 
 ## The second load-bearing principle — a unit survives interference without knowing what it is
 
@@ -145,4 +144,5 @@ core/                    the node core — the bus, the frame, the clock, the up
 
 ## Licence
 
-Hardware: CERN-OHL-P v2 (`../LICENSE-HW`) · Software: MIT (`../LICENSE`) — Copyright (c) 2026 NIC — Native Intellect Community
+Hardware: CERN-OHL-P v2 (`../LICENSE-HW`) · Software: MIT (`../LICENSE`) — Copyright (c) 2026 NIC —
+Native Intellect Community

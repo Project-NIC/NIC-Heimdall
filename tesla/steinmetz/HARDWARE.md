@@ -17,10 +17,10 @@ the antenna.
 ## The front, 20 dB down
 
 **Tesla's attenuation terminals are populated: 221 Ω metal film, 1 %, across each `Rf2` leg —
-pressed into the clamp at a static site, soldered into the clamp position on a vehicle.** `Rf2` 2 kΩ ∥ 221 Ω = 199 Ω, so S2's gain falls from ×2,02 to ×0,20 —
-20 dB — and no filter corner moves; the board is Tesla's to the last part and the two resistors
-are the field trim Tesla provides for. What it buys and costs, from `../HARDWARE.md` §0.4 with
-the one factor:
+pressed into the clamp at a static site, soldered into the clamp position on a vehicle.** `Rf2` 2 kΩ
+∥ 221 Ω = 199 Ω, so S2's gain falls from ×2,02 to ×0,20 — 20 dB — and no filter corner moves; the
+board is Tesla's to the last part and the two resistors are the field trim Tesla provides for. What
+it buys and costs, from `../HARDWARE.md` §0.4 with the one factor:
 
 | | Tesla | Steinmetz |
 |---|---|---|
@@ -38,12 +38,12 @@ still tens of dB above 71 pT at 1000 km, an ordinary 5–10 kA stroke reaches th
 
 ## The link to the roof
 
-**Copper, two-pair 485 at both ends — the communication board in the unit's `NB IN`, the same
-parts on the Proteus's own board — on one hybrid cable: four 100 Ω pairs and two 0,75 mm² cores in a PUR jacket,
-shielded, drag-chain rated, −40…+80 °C, through one gland on each enclosure.** The pairs carry
-data TX, the clock at 2²², ground and data RX, full duplex at the rung `BUSCFG` hands down — 2²⁰,
-the one unit on its port — as on every NodBus run; the cores carry the 12 V. The shield lands on
-the station enclosure's ground at the station end only; the roof end floats, as every unit end
+**Copper, two-pair 485 at both ends — the communication board in the unit's `NB IN`, the same parts
+on the Proteus's own board — on one hybrid cable: four 100 Ω pairs and two 0,75 mm² cores in a PUR
+jacket, shielded, drag-chain rated, −40…+80 °C, through one gland on each enclosure.** The pairs
+carry data TX, the clock at 2²², ground and data RX, full duplex at the rung `BUSCFG` hands down —
+2²⁰, the one unit on its port — as on every NodBus run; the cores carry the 12 V. The shield lands
+on the station enclosure's ground at the station end only; the roof end floats, as every unit end
 does. In a vehicle the run is 3–5 m: 15–25 ns of cable against a 954 ns bit, on 100 Ω pairs the
 boards terminate at ~100 Ω.
 

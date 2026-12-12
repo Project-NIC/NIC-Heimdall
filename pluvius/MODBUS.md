@@ -2,6 +2,8 @@
 
 # Pluvius: the ModBus contract
 
+**Pluvius's address, and the totals read from it on the ModBus.**
+
 ↑ [Pluvius](README.md) · [NIC-Heimdall](../README.md)
 
 </div>
@@ -44,14 +46,15 @@ every unit we build and the second value beside it (`../core/blocks/modbus.md`, 
 **What Palatine polls and ships up is the run `RATE · HOUR · STATUS`**, `0x0000`–`0x0002` — the
 running total since the last boundary with its `UNSETTLED` bit, which is the two things anyone asks
 a rain gauge: how much, and whether the level has settled; the last complete hour beside it; and
-`STATUS`, whose `PUMP` bit is the request for the head, so the request rides the poll Palatine
-makes anyway (`../palatine/FIRMWARE.md` §6). On the wire that is an 8 B block,
-`[address][6][RATE · HOUR · STATUS]` (`../core/PROTOCOL.md` §5), and the archive reads 1,5 mm, 2,5 mm, then the hour closes and 0, 0, 3,0 mm — the total
-resets at the boundary, and a drain inside the hour moves nothing in it. **Everything else in the table is state, read on demand**
-through the tunnel — weight, the raw count, the temperatures, the drained volume, the revolution
-count, the hour before and the day accumulations — never polled round after round: the air temperature is
-known from the site's own thermometers, so freezing and snow are known without asking the gauge.
-The register numbers stay here, in the profile; they never ride a frame.
+`STATUS`, whose `PUMP` bit is the request for the head, so the request rides the poll Palatine makes
+anyway (`../palatine/FIRMWARE.md` §6). On the wire that is an 8 B block, `[address][6][RATE · HOUR ·
+STATUS]` (`../core/PROTOCOL.md` §5), and the archive reads 1,5 mm, 2,5 mm, then the hour closes and
+0, 0, 3,0 mm — the total resets at the boundary, and a drain inside the hour moves nothing in it.
+**Everything else in the table is state, read on demand** through the tunnel — weight, the raw
+count, the temperatures, the drained volume, the revolution count, the hour before and the day
+accumulations — never polled round after round: the air temperature is known from the site's own
+thermometers, so freezing and snow are known without asking the gauge. The register numbers stay
+here, in the profile; they never ride a frame.
 
 ## What is actually read — totals, not ingredients
 
@@ -125,11 +128,14 @@ its own profile; pump revolutions, thresholds and the drain command stay on the 
 unit registers.
 
 **Where the pickup is not fitted, `DRAINED` and `PUMP_REV` read zero and stay there**, and the
-accumulation falls back to weight alone. That is the **plain fit**, where the head — on
-the switched 24 V at the station like every build — empties the vessel in a minute or two ([`HARDWARE.md`](HARDWARE.md)). The
-registers do not move and a reader tells the two apart by `DRAINED` never advancing across a cycle
-in which `PUMP` was asserted — **a fitted pickup that has stopped counting is a stall, and an
-absent one reads the same way**. A dead head is caught by the weight not falling on either, and `DRAIN_TIMEOUT` is set the same way; what a build without the count gives up is the ml-per-revolution coefficient and the slipped-tube diagnosis (`HARDWARE.md`, *Detecting a dead drain*).
+accumulation falls back to weight alone. That is the **plain fit**, where the head — on the switched
+24 V at the station like every build — empties the vessel in a minute or two
+([`HARDWARE.md`](HARDWARE.md)). The registers do not move and a reader tells the two apart by
+`DRAINED` never advancing across a cycle in which `PUMP` was asserted — **a fitted pickup that has
+stopped counting is a stall, and an absent one reads the same way**. A dead head is caught by the
+weight not falling on either, and `DRAIN_TIMEOUT` is set the same way; what a build without the
+count gives up is the ml-per-revolution coefficient and the slipped-tube diagnosis (`HARDWARE.md`,
+*Detecting a dead drain*).
 
 **DRAINED free-runs and never resets.** A head with control wires runs in reverse at the end of
 every cycle and empties its tube, so nothing stands in it to freeze; those revolutions are

@@ -36,8 +36,8 @@ it is a carrier, not a Galvani board and not a unit.
 
 **One type, `M8N`, typed into Kronos and never detected.** Kronos checks it at every boot —
 `MON-VER` — and configures it to one profile, so a module out of the box and one somebody
-reconfigured come up alike. **`UM980` is Sputnik's part and does not appear here** — a station with a
-Sputnik has its time source already.
+reconfigured come up alike. **`UM980` is Sputnik's part and does not appear here** — a station with
+a Sputnik has its time source already.
 
 **Its delay is two typed numbers and no measurement.** `CAB` is the coax, metres × ~5 ns/m; `INT`
 is the antenna and the module as one constant of the type. Both are subtracted on Kronos, once.
@@ -49,4 +49,5 @@ is the antenna and the module as one constant of the type. Both are subtracted o
 
 ## Licence
 
-Hardware: CERN-OHL-P v2 (`../../LICENSE-HW`) · Software: MIT (`../../LICENSE`) — Copyright (c) 2026 NIC — Native Intellect Community
+Hardware: CERN-OHL-P v2 (`../../LICENSE-HW`) · Software: MIT (`../../LICENSE`) — Copyright (c) 2026
+NIC — Native Intellect Community

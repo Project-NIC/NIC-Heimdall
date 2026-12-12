@@ -13,9 +13,9 @@
 ---
 
 **Argus is the Bifrost card with nothing on its `ATTN` pin** — the same board, the same firmware,
-the low level at boot making it an Argus (`../`). It has no sensor of its own: it is a
-**NodBus unit on a Bifrost port whose whole job is to carry small clocked units**, the mini-NODs —
-Gauss, Quark-Tubes, Pascal, types 1–3 of the mini space. Four of its six USARTs each drive one **NodBus
+the low level at boot making it an Argus (`../`). It has no sensor of its own: it is a **NodBus unit
+on a Bifrost port whose whole job is to carry small clocked units**, the mini-NODs — Gauss,
+Quark-Tubes, Pascal, types 1–3 of the mini space. Four of its six USARTs each drive one **NodBus
 mini** segment, the fifth is its link up to the Bifrost, the sixth that link's echo receiver.
 
 **NodBus mini is NodBus with an 8 B payload** — the same framing, the same TDMA, the same wire
@@ -54,4 +54,5 @@ Galvani boards.** Every segment leaves on Galvani boards, because a mini-NOD sta
 
 ## Licence
 
-Hardware: CERN-OHL-P v2 (`../../LICENSE-HW`) · Software: MIT (`../../LICENSE`) — Copyright (c) 2026 NIC — Native Intellect Community
+Hardware: CERN-OHL-P v2 (`../../LICENSE-HW`) · Software: MIT (`../../LICENSE`) — Copyright (c) 2026
+NIC — Native Intellect Community

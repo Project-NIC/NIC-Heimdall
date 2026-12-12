@@ -2,9 +2,9 @@
 
 <img src="NIC-Mimir.svg" width="200"/>
 
-# Mimir (mini-Heimdall)
+# Mimir
 
-**The head, the clock, two cards and Palatine on one board.**
+**Mini-Heimdall: the head, the clock, two cards and Palatine on one board.**
 
 ↑ [NIC-Heimdall](../README.md)
 
@@ -42,4 +42,5 @@ station that measures the weather, a few spurs and a few sondes, and grows by on
 
 ## Licence
 
-Hardware: CERN-OHL-P v2 (`../LICENSE-HW`) · Software: MIT (`../LICENSE`) — Copyright (c) 2026 NIC — Native Intellect Community
+Hardware: CERN-OHL-P v2 (`../LICENSE-HW`) · Software: MIT (`../LICENSE`) — Copyright (c) 2026 NIC —
+Native Intellect Community

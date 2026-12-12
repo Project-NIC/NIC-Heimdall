@@ -1,6 +1,8 @@
 <div align="center">
 
-# An example build: one card in a box
+# Galvani: an example build
+
+**One card in a box, as an illustration and not a requirement.**
 
 ↑ [Galvani](README.md) · [NIC-Heimdall](../README.md)
 
@@ -17,15 +19,15 @@ pair of standoffs — a Galvani board is small, roughly 10×5 cm with two mounti
 plastic screws. If the protection parts want room they can stand vertical; the box still
 swallows a complete card with all four ports fitted — two of them, in fact.
 
-**A port is two boards and two ribbons; the 12 V reaches the power board on the wire.** For a fed copper spur that is `G-48-S`, the source
-power board, and `G-I-N-025`, the 485 communication board.
+**A port is two boards and two ribbons; the 12 V reaches the power board on the wire.** For a fed
+copper spur that is `G-48-S`, the source power board, and `G-I-N-025`, the 485 communication board.
 
 Wiring is snap-and-done, and **nothing is screwed to a Galvani board**:
 
 - **the ribbons** — a 12-pin data cable and an 8-pin power cable per port: the card's sockets, the
-  communication board, the power board. No splice. It carries the data, `CLK`/`PPS`, `LINE_EN`
-  and `ID` on the data connector, and `ENABLE`, `ID` and the I²C telemetry on the power connector, plus the
-  3,3 V each plugged board runs on.
+  communication board, the power board. No splice. It carries the data, `CLK`/`PPS`, `LINE_EN` and
+  `ID` on the data connector, and `ENABLE`, `ID` and the I²C telemetry on the power connector, plus
+  the 3,3 V each plugged board runs on.
 - **the 12 V to the power board** — the 12 V wire, 2,5 mm², a star from the fuse field: one fuse
   a board, every board taking it on its own terminals — the card, the power boards, the Mayak.
   No board carries 12 V across itself for another.

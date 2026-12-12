@@ -1,6 +1,8 @@
 <div align="center">
 
-# The scintillation build: the gamma head's physics, and what the three LV heads share
+# Photon: the scintillation build
+
+**The gamma head's physics, and what the three low-voltage heads share.**
 
 ↑ [Photon](README.md) · [NIC-Heimdall](../../../README.md)
 
@@ -112,8 +114,8 @@ small part carries the edge, the large one the charge.
 
 ### The readout impedance is zero
 
-A load resistor's signal voltage **subtracts from the chip's overvoltage**, so cells firing late in a
-pulse see less than the early ones:
+A load resistor's signal voltage **subtracts from the chip's overvoltage**, so cells firing late in
+a pulse see less than the early ones:
 
 | load | 662 keV | **muon 14 MeV** |
 |---|---|---|
@@ -155,10 +157,11 @@ outlast them. A cell recovering in 54 ns inside a 1 µs decay fires up to ~19 ti
 **The ceiling lies between the bounds** — past ~30 % occupancy the response bends, and the
 saturation curve below is what reads it.
 
-**A fast scintillator would hit the cell count hard, which is why the beta block is `EJ-240`.** A
-2 ns plastic lands all its light before any cell recovers: Y-90 at 2,28 MeV near 18 % and the muon
-(~5,1 MeV through 2,56 g/cm²) near 41 %, past the bend. 285 ns spreads the light over five recoveries
-— Y-90 near 2 %, the muon 4,5 %, Rh-106 3,1 %, all linear, so the muon is a ruler on the block too.
+**A fast scintillator would hit the cell count hard, which is why the beta block is `EJ-240`.** A 2
+ns plastic lands all its light before any cell recovers: Y-90 at 2,28 MeV near 18 % and the muon
+(~5,1 MeV through 2,56 g/cm²) near 41 %, past the bend. 285 ns spreads the light over five
+recoveries — Y-90 near 2 %, the muon 4,5 %, Rh-106 3,1 %, all linear, so the muon is a ruler on the
+block too.
 
 **A PTFE-wrapped crystal is an integrating sphere**: the light leaves the window nearly uniformly
 wherever the event happened, the residue inside the 7 % resolution. **The saturation correction is
@@ -211,11 +214,11 @@ decides.**
 
 - **`LTC6268`** (dual **`LTC6269`**) — the charge amplifier on every PIN segment and nothing else;
   already Helion's part. Unity-gain stable, 500 MHz GBW, 4,3 nV/√Hz, **5,5 fA/√Hz and 3 fA bias**.
-- **`THS4551`** — the differential driver on every converter input, and **on a SiPM channel the whole
-  front end**: the anode on its summing node, `Cf` ∥ `Rf` in both arms, the outputs into the RC at the
-  converter pins, `VOCM` from the converter's `VCM`. 135 MHz GBW, 3,3 nV/√Hz, 1,35 mA. The 150 pF at
-  the pins takes the sample-and-hold's kickback, so the driver's bandwidth serves the ≤ 6,5 MHz signal,
-  not the encode rate — `THS4541` stays Marconi's.
+- **`THS4551`** — the differential driver on every converter input, and **on a SiPM channel the
+  whole front end**: the anode on its summing node, `Cf` ∥ `Rf` in both arms, the outputs into the
+  RC at the converter pins, `VOCM` from the converter's `VCM`. 135 MHz GBW, 3,3 nV/√Hz, 1,35 mA. The
+  150 pF at the pins takes the sample-and-hold's kickback, so the driver's bandwidth serves the ≤
+  6,5 MHz signal, not the encode rate — `THS4541` stays Marconi's.
 
 | channel | stage 1 | stage 2 |
 |---|---|---|
@@ -237,16 +240,16 @@ population**, one `LTC6269` to two segments.
   chain sees to 1,5 µs without undershoot. Three passive parts a channel.
 - **The gain is stage 2's.** At ×50 the `THS4551` keeps 2,7 MHz against 1 MHz of pulse content; the
   muon's 29 fC lands at 145 mV ≈ 1 200 LSB over a ~6 LSB floor.
-- **Speed is `GBW × Cf`.** The `THS4551` with 1 nF holds the SiPM node to `I/(2π·GBW·Cf)`, 1,2 Ω: 9 mV at
-  a 662 keV peak (0,4 % of overvoltage), ~20 mV at a real muon, 200 mV = 8 % only under the
+- **Speed is `GBW × Cf`.** The `THS4551` with 1 nF holds the SiPM node to `I/(2π·GBW·Cf)`, 1,2 Ω: 9
+  mV at a 662 keV peak (0,4 % of overvoltage), ~20 mV at a real muon, 200 mV = 8 % only under the
   instantaneous-flash bound — which is the PIN's event by design. **`Cf` is set by the ruler, not by
   the range**: the one-cell step `Q/Cf` must stand several LSB above the converter's 1,29 LSB of
-  noise for the cumulants below to be read, and 1 nF puts it at 3,66 LSB. At 10 nF it was 0,37 LSB and
-  no statistic recovers a step a third of the noise. What 1 nF costs: the noise gain against the die's
-  3,4 nF rises to 4,4 and the channel's floor to 1,41 LSB; the node's residual impedance is 1,2 Ω
-  against 0,12; and full scale on this channel falls to **~3,3 MeV** at the slow light's peak, above
-  the 700 keV where the PIN takes the energy over. The muon rails the amplifier, the charge parks on
-  the node and `Rf` sweeps it in ~5 µs — the dose duty asks for 10 ms.
+  noise for the cumulants below to be read, and 1 nF puts it at 3,66 LSB. At 10 nF it was 0,37 LSB
+  and no statistic recovers a step a third of the noise. What 1 nF costs: the noise gain against the
+  die's 3,4 nF rises to 4,4 and the channel's floor to 1,41 LSB; the node's residual impedance is
+  1,2 Ω against 0,12; and full scale on this channel falls to **~3,3 MeV** at the slow light's peak,
+  above the 700 keV where the PIN takes the energy over. The muon rails the amplifier, the charge
+  parks on the node and `Rf` sweeps it in ~5 µs — the dose duty asks for 10 ms.
 
 ### The noise budget, and what the threshold is
 
@@ -262,9 +265,9 @@ segment, against ~25 pF fully depleted at 70 V:
 | **total** | **~1 550** | **threshold ~260 keV** (3σ against ~18 e⁻/keV on the crystal) |
 
 A single diode lands at ~2 050 e⁻ / ~340 keV; at 70 V the quadrant would be ~990 e⁻ / ~165 keV.
-**Nothing below ~500 keV consumes the threshold** — the SiPM owns the spectrum from ~30 keV, the PIN's
-work starts at the handover — so 260–340 keV keeps 1,5–2× of margin. The first row is the diode's
-capacitance; the ~400 e⁻ under it is the resistor and the leakage, which no op-amp moves.
+**Nothing below ~500 keV consumes the threshold** — the SiPM owns the spectrum from ~30 keV, the
+PIN's work starts at the handover — so 260–340 keV keeps 1,5–2× of margin. The first row is the
+diode's capacitance; the ~400 e⁻ under it is the resistor and the leakage, which no op-amp moves.
 
 **Temperature moves the diode**, its leakage ~1,09× per °C — doubling every 8 °C:
 
@@ -281,11 +284,11 @@ with its PIN**; Excelitas `VTH3020`, a chip-on-board die, is the one to ask abou
 
 ### The PIN's bias
 
-**The PIN rides the SiPM's bias, through 1 MΩ and 100 nF C0G 100 V to the common cathode**, taken off
-the `LT3571`'s output ahead of the SiPM's 2 × 49R9 filter. The bias sets the capacitance and nothing
-else. A 15 mV servo step a minute reaches the node as ~10 pA; the RC divides the switching line by
-~10⁶. **A second `LT3571` at 50–70 V** would buy a 165 keV threshold nobody consumes and put a
-switcher beside the quietest node on the board.
+**The PIN rides the SiPM's bias, through 1 MΩ and 100 nF C0G 100 V to the common cathode**, taken
+off the `LT3571`'s output ahead of the SiPM's 2 × 49R9 filter. The bias sets the capacitance and
+nothing else. A 15 mV servo step a minute reaches the node as ~10 pA; the RC divides the switching
+line by ~10⁶. **A second `LT3571` at 50–70 V** would buy a 165 keV threshold nobody consumes and put
+a switcher beside the quietest node on the board.
 
 **The shaping stays 1,5 µs**: at the 10⁵ counts/s the converter keeps separated it is already ~10 %
 occupancy, and the CsI window still integrates 2–3 µs of area over it.
@@ -298,13 +301,14 @@ baseline subtracts. No isolation buffer on the SiPM channel (`../../WHY.md`).
 
 **The output must sink the SiPM's transient through `Cf`**: `THS4551` ±45 mA at 25 °C, ±30 mA over
 temperature, against 8–31 mA on real CsI events. The 167 mA instantaneous-flash bound exceeds every
-amplifier; past the limit the charge parks on the node for tens of ns and is swept after — conserved,
-at the cost of a transient sag on that one event class. A burst past that is the PIN's by design.
+amplifier; past the limit the charge parks on the node for tens of ns and is swept after —
+conserved, at the cost of a transient sag on that one event class. A burst past that is the PIN's by
+design.
 
 ### Two boards, and the PIN is what separates them
 
-- **`Quark-Photon`** — channel 1 a SiPM into `THS4551`, channel 2 the 1–4-segment `LTC6268` PIN input,
-  **and the guard ring**. The crystal's SiPM and PIN must be simultaneous.
+- **`Quark-Photon`** — channel 1 a SiPM into `THS4551`, channel 2 the 1–4-segment `LTC6268` PIN
+  input, **and the guard ring**. The crystal's SiPM and PIN must be simultaneous.
 - **`Quark-Neutron/Positron`** — channel 1 the photomultiplier's anode, channel 2 the block's SiPM,
   both into `THS4551`. **No `LTC6268` and no guard ring — absent, not unpopulated.** A charge stage
   does not care what delivers the charge; the quantity is a scale factor in firmware.
@@ -324,10 +328,11 @@ PIN segment(s) -> LTC6268 -> CR+pole-zero 1,5 µs -> THS4551 sum+gain --+
 
 **Nothing is stretched; the shaping is digital**, on the H7A3. **The converter's front end is
 Marconi's entire**: the `AD9251` takes **2 V<sub>PP</sub> differential into an unbuffered
-switched-capacitor sample-and-hold about `VCM` = 0,9 V**, so the pins carry **24,9 Ω ×2 in series plus
-150 pF differential**, a corner at 21,2 MHz, and **200 Ω ×2 to `VCM` behind 0,1 µF ×2** as termination
-and bias. **That network is the anti-alias filter**: Nyquist is 22,02 MHz at 21 × 2²¹, the fastest
-feature the ~54 ns single-cell pulse at ~6,5 MHz, and 21,2 MHz passes it whole and folds nothing back.
+switched-capacitor sample-and-hold about `VCM` = 0,9 V**, so the pins carry **24,9 Ω ×2 in series
+plus 150 pF differential**, a corner at 21,2 MHz, and **200 Ω ×2 to `VCM` behind 0,1 µF ×2** as
+termination and bias. **That network is the anti-alias filter**: Nyquist is 22,02 MHz at 21 × 2²¹,
+the fastest feature the ~54 ns single-cell pulse at ~6,5 MHz, and 21,2 MHz passes it whole and folds
+nothing back.
 
 ## The dose duty rides the crystal PIN
 
@@ -336,19 +341,19 @@ particle — no quenching, no photon statistics. On an ordinary day dose is the 
 the channels already measure.
 
 **In a burst the crystal PIN, read in current mode, is a solid-state ion chamber**: no dead time, no
-pile-up, a **dose-rate waveform at microsecond resolution, stamped to ±1 µs against the clock Tesla's
-sferic stands on**. Current mode is a firmware regime of the same channel; the leakage, doubling per
-~8 °C, is subtracted by a running baseline. **A bare diode is not fitted** — 300 µm of silicon stops
-0,54 % of 662 keV photons (`../../WHY.md`).
+pile-up, a **dose-rate waveform at microsecond resolution, stamped to ±1 µs against the clock
+Tesla's sferic stands on**. Current mode is a firmware regime of the same channel; the leakage,
+doubling per ~8 °C, is subtracted by a running baseline. **A bare diode is not fitted** — 300 µm of
+silicon stops 0,54 % of 662 keV photons (`../../WHY.md`).
 
 ### What a TGF is, and what this channel says about one
 
-**Bremsstrahlung**: a thundercloud's field runs electrons away into an avalanche, and they radiate as
-air nuclei deflect them. **A falling continuum with no lines**, ~10 keV to tens of MeV, most of it in
-the hundreds of keV, in a burst of tens to hundreds of µs. The crystal counts it; it cannot give the
-energy of the high tail — containing 10 MeV takes ~6 radiation lengths, ~10 cm of CsI against a 25 mm
-cube. **What the station wants is the time**, stamped against Tesla's sferic; the spectrum is an
-array's or a satellite's.
+**Bremsstrahlung**: a thundercloud's field runs electrons away into an avalanche, and they radiate
+as air nuclei deflect them. **A falling continuum with no lines**, ~10 keV to tens of MeV, most of
+it in the hundreds of keV, in a burst of tens to hundreds of µs. The crystal counts it; it cannot
+give the energy of the high tail — containing 10 MeV takes ~6 radiation lengths, ~10 cm of CsI
+against a 25 mm cube. **What the station wants is the time**, stamped against Tesla's sferic; the
+spectrum is an array's or a satellite's.
 
 A ground-level microsecond TGF is rare; the minutes-scale glows (TGE) are what a ground station
 usually sees, and the counting channels carry those. **The SiPM's own bias current is a flag, not a
@@ -365,19 +370,19 @@ A flash driving `¹⁴N(γ,n)¹³N` leaves a sequence this head reads without a 
 | capture on nitrogen, `¹⁴N(n,γ)¹⁵N` | 10–60 ms | 10 829 / 5269 / 1885 keV | above the ceiling; overflow |
 | **annihilation**, `¹³N` β⁺ | ~1 minute | **511 keV** | **a line, inside the ceiling** |
 
-**Hydrogen is the converter nobody buys** — soil, concrete, timber and plastics are 8–11 % hydrogen —
-and `¹²C(n,γ)` at 3,5 mb against its 332 mb does not appear. **A triple coincidence reads it** — the
-flash as trigger, 10–60 ms behind it, a known line — with nil background. **It gives no fluence**: the
-efficiency depends on the hydrogen around the station, so the reading is *an event of this size*,
-independent of `Neutron`'s screens.
+**Hydrogen is the converter nobody buys** — soil, concrete, timber and plastics are 8–11 % hydrogen
+— and `¹²C(n,γ)` at 3,5 mb against its 332 mb does not appear. **A triple coincidence reads it** —
+the flash as trigger, 10–60 ms behind it, a known line — with nil background. **It gives no
+fluence**: the efficiency depends on the hydrogen around the station, so the reading is *an event of
+this size*, independent of `Neutron`'s screens.
 
 **The head must be counting again within milliseconds of the flash**: the burst saturates it
-sub-millisecond and the capture gammas follow at 10 ms. **511 keV lands inside the handover blend and
-is read there** — the coincidence identifies it, not the resolution.
+sub-millisecond and the capture gammas follow at 10 ms. **511 keV lands inside the handover blend
+and is read there** — the coincidence identifies it, not the resolution.
 
-**A muon crossing the PIN's silicon but not the crystal deposits ~24 000 electrons directly**, ~1,7 MeV
-on the crystal's scale, near the hydrogen line in an untriggered spectrum; it separates by shape —
-nanoseconds against CsI(Tl)'s microsecond decay.
+**A muon crossing the PIN's silicon but not the crystal deposits ~24 000 electrons directly**, ~1,7
+MeV on the crystal's scale, near the hydrogen line in an untriggered spectrum; it separates by shape
+— nanoseconds against CsI(Tl)'s microsecond decay.
 
 ## The calibration chain — no voltage reference
 
@@ -396,9 +401,9 @@ ruler takes the fourth over the third — `N = (4/3)·κ₄/κ₃` for the expon
 converter's and the amplifier's noise are Gaussian and add nothing to either: **no offset, no noise
 floor and no reference enters it**; the mean would carry the amplifier's offset at a DC noise gain
 of 14 and the variance the converter's floor, and both drift with temperature. The stream is read
-between events, in blocks the scan found no threshold crossing in; crosstalk and afterpulsing are the
-part's constants and sit in `k` like the shape. What it delivers, by simulation at 44 MSPS with the
-converter's 1,29 LSB:
+between events, in blocks the scan found no threshold crossing in; crosstalk and afterpulsing are
+the part's constants and sit in `k` like the shape. What it delivers, by simulation at 44 MSPS with
+the converter's 1,29 LSB:
 
 | dark rate | Photon, 1 nF, one second | Positron, 1,5 nF, one second |
 |---|---|---|
@@ -411,10 +416,10 @@ The warm end is the weak one — at `λτ` ≫ 1 the stream goes Gaussian and th
 the 16-second running mean the firmware carries brings every row under 1–2 %.
 
 **The ratio cancels** the converter reference, the amplifier gain and the SiPM gain. **It does not
-cancel** the PDE's dependence on overvoltage (~5 %/V near 2,5 V), removed by holding the overvoltage,
-nor the crystal's light-yield tempco (CsI(Tl) ≈ −0,3 %/°C), which is what the thermometer is for. **The
-bias servo's setpoint is the 1 p.e. position in raw counts**, its DAC inside the loop, so it needs no
-accuracy.
+cancel** the PDE's dependence on overvoltage (~5 %/V near 2,5 V), removed by holding the
+overvoltage, nor the crystal's light-yield tempco (CsI(Tl) ≈ −0,3 %/°C), which is what the
+thermometer is for. **The bias servo's setpoint is the 1 p.e. position in raw counts**, its DAC
+inside the loop, so it needs no accuracy.
 
 | measurement | what it is for |
 |---|---|
@@ -423,12 +428,12 @@ accuracy.
 | dark current | diagnostics: light leak, damage, ageing |
 
 **The thermometer sits at the crystal**, and the SiPM and the PIN each have an NTC position beside
-them, fitted — cents against a redrawn board. **None of those two is a correction**: the ratio carries
-the sensor's temperature, and self-heating through a burst divides out with the ladder measured in
-that frame. They keep the conventional route — bias set from temperature — open in firmware alone.
-The photomultiplier's own single-photoelectron peak carries its temperature, ageing and HV drift
-likewise. **On `Neutron`, which only counts**, temperature can move the peak sort, and there is no correction
-to apply.
+them, fitted — cents against a redrawn board. **None of those two is a correction**: the ratio
+carries the sensor's temperature, and self-heating through a burst divides out with the ladder
+measured in that frame. They keep the conventional route — bias set from temperature — open in
+firmware alone. The photomultiplier's own single-photoelectron peak carries its temperature, ageing
+and HV drift likewise. **On `Neutron`, which only counts**, temperature can move the peak sort, and
+there is no correction to apply.
 
 **Ageing**: the dark current at a fixed `N` fixes the overvoltage, leaving temperature at
 a factor of two per 10 K:
@@ -505,9 +510,10 @@ event nothing else in the station sees.
 | Po-214 | 7,69 | 6,9 cm | 43 µm | 11,6 |
 | **Po-212** | **8,79** | 8,5 cm | 53 µm | **14,2** |
 
-**No alpha reaches the detector**: only Po-212 passes bare 50 µm aluminium (14,2 against 13,5 mg/cm²),
-with nearly no energy left, and the coat stops it. **Alpha is never measured through this window** —
-it wants under ~2 mg/cm² — so **radon is read through its daughters**, Pb-214 and Bi-214 by gamma.
+**No alpha reaches the detector**: only Po-212 passes bare 50 µm aluminium (14,2 against 13,5
+mg/cm²), with nearly no energy left, and the coat stops it. **Alpha is never measured through this
+window** — it wants under ~2 mg/cm² — so **radon is read through its daughters**, Pb-214 and Bi-214
+by gamma.
 
 ### The largest single event
 
@@ -528,10 +534,10 @@ is found at half its energy (internal contamination only; the window stops every
 **Bi-212 and Po-212 pile into one ~7,1 MeV pulse**, Po-212's 299 ns half-life inside the 1 µs
 window, matching no isotope.
 
-**Nothing natural lies above 2615 keV** (Tl-208), so **3–13 MeV is a free anomaly window**: a muon, a
-neutron capture or a TGF. **The CsI is itself a neutron detector** — capture on I and Cs gives a ~7 MeV
-cascade in that window, reported in the top band; a cross-check on `Neutron` and a confounder for the
-head-against-head contamination check, which downstream accounts for.
+**Nothing natural lies above 2615 keV** (Tl-208), so **3–13 MeV is a free anomaly window**: a muon,
+a neutron capture or a TGF. **The CsI is itself a neutron detector** — capture on I and Cs gives a
+~7 MeV cascade in that window, reported in the top band; a cross-check on `Neutron` and a confounder
+for the head-against-head contamination check, which downstream accounts for.
 
 **Range: 30 keV – 5 MeV for isotopes, 30 keV – 15 MeV to keep the muon ruler.**
 
@@ -559,8 +565,8 @@ Chronic dose is not the threat: 10 Gy takes eleven years at 100 µSv/h. A prompt
 **Latch-up and EMP are met outside the chip, on the run's Galvani boards** — a feed that trips and
 restarts breaks the parasitic SCR; **a bit flip takes a watchdog and a state reload.**
 
-**The soft part is the detector**: a SiPM's dark rate climbs from ~10⁹–10¹⁰ n/cm², four orders before
-the MCU, and the dark-current trend at constant gain already watches it.
+**The soft part is the detector**: a SiPM's dark rate climbs from ~10⁹–10¹⁰ n/cm², four orders
+before the MCU, and the dark-current trend at constant gain already watches it.
 
 ## Deployment — the deposition plate
 
@@ -575,10 +581,10 @@ shower rinses the old load and lays fresh daughters, every rainfall a measuremen
 **0,5–1 m above the centre, beta window down** — half the height is 4× the counts; a small overhang
 settles mud splash.
 
-Bi-214's betas carry ~10 m in air and Pb-214's ~3–4 m. After a washout the surface carries hundreds to
-thousands of Bq/m² of daughters — **0,1–1 count/s above background**, readable with the decay curve.
-**The plate is relative by design**: dry deposition moves with wind and particle size, so it gives a
-constant-geometry trend, not a certified Bq/m².
+Bi-214's betas carry ~10 m in air and Pb-214's ~3–4 m. After a washout the surface carries hundreds
+to thousands of Bq/m² of daughters — **0,1–1 count/s above background**, readable with the decay
+curve. **The plate is relative by design**: dry deposition moves with wind and particle size, so it
+gives a constant-geometry trend, not a certified Bq/m².
 
 ## The bill of materials
 
@@ -604,24 +610,25 @@ materials `../../tubes/gadolin/CONSTRUCTION.md` §8.
 diodes, creepage and discharge hazard on its own board.
 
 **The crystal assemblies are bought sealed**: no hygroscopic handling, optical coupling, wrapping or
-light-tightness, and no delamination over −40/+60 °C. **The beta block is the one that needs hands** —
-a sealed window stops beta, so it takes its own PTFE wrap, its own light-tight housing and a window
-specified in mg/cm².
+light-tightness, and no delamination over −40/+60 °C. **The beta block is the one that needs hands**
+— a sealed window stops beta, so it takes its own PTFE wrap, its own light-tight housing and a
+window specified in mg/cm².
 
 **Suppliers**: **Scionix** (custom assemblies, the entrance window specified in mg/cm²) and
 **CapeScint** (the price anchor, SiPM-coupled assemblies too). Hamamatsu `S3590`, ~40 pF at 70 V, is
-the reference for the noise figures and not the part — rated −20…+60 °C only. **Not a gamma detector**:
-an *evaporated* CsI:Tl layer on a photodiode (First Sensor `X100` class) — 200 µm absorbs 16 % at
-60 keV and 0,77 % at 662 keV against the cube's 62 %; the 16-channel `S8559` class is a line sensor.
+the reference for the noise figures and not the part — rated −20…+60 °C only. **Not a gamma
+detector**: an *evaporated* CsI:Tl layer on a photodiode (First Sensor `X100` class) — 200 µm
+absorbs 16 % at 60 keV and 0,77 % at 662 keV against the cube's 62 %; the 16-channel `S8559` class
+is a line sensor.
 
 ### What to send out for quotation
 
 1. **Sealed CsI(Tl) assembly**, ~25 mm cube, coupled to a 6 × 6 mm SiPM window.
-2. **The same assembly with the PIN beside the SiPM on the one window**, **rated −40 °C with its PIN**,
-   the PIN at ~25 V reverse.
-3. **Two `⁶LiF/ZnS(Ag)` screens** (`EJ-426` class): the 0,5 mm `HD` and a **thin one, ~0,15–0,2 mm on
-   the 0,25 mm clear polyester carrier** — coating weights offered and gamma rejection in writing; a
-   `¹⁰B` screen as an enquiry behind them.
+2. **The same assembly with the PIN beside the SiPM on the one window**, **rated −40 °C with its
+   PIN**, the PIN at ~25 V reverse.
+3. **Two `⁶LiF/ZnS(Ag)` screens** (`EJ-426` class): the 0,5 mm `HD` and a **thin one, ~0,15–0,2 mm
+   on the 0,25 mm clear polyester carrier** — coating weights offered and gamma rejection in
+   writing; a `¹⁰B` screen as an enquiry behind them.
 4. **`MICROFC-60035-SMT`**, two.
 5. **Plastic block, 25 × 25 × 25 mm, `EJ-240`** — catalogue stock at this size — with the **entrance
    window in mg/cm², ≤ 30, confirmed in writing.**

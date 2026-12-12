@@ -23,15 +23,14 @@
 ## 1. What the firmware is
 
 **A ModBus master four times over, and a NodBus unit once.** The firmware polls the sensors its
-roster names, on four RTU arms, each at its own interval and on its own second of the schedule; it ships every reply as a
-self-delimiting block in the 32 B payload, in the shape the reply came back in; and it passes the
-head's tunnel packages onto an arm verbatim and their replies back. In mode A, the base, it
-computes nothing on a value — no mean, no gust, no tendency, no unit conversion — and holds no
-policy beyond the roster the head wrote into it; mode B, the WMO tables, is `WMO.md`, and what it
-adds to this firmware — the roles, the statistics, the `UNIX` second, five registers — is written
-there. It is the one unit in the station that carries
-an arm, so it is the one that verifies a roster at boot, sweeps the house MODs, and runs a
-provisioning session when the head asks.
+roster names, on four RTU arms, each at its own interval and on its own second of the schedule; it
+ships every reply as a self-delimiting block in the 32 B payload, in the shape the reply came back
+in; and it passes the head's tunnel packages onto an arm verbatim and their replies back. In mode A,
+the base, it computes nothing on a value — no mean, no gust, no tendency, no unit conversion — and
+holds no policy beyond the roster the head wrote into it; mode B, the WMO tables, is `WMO.md`, and
+what it adds to this firmware — the roles, the statistics, the `UNIX` second, five registers — is
+written there. It is the one unit in the station that carries an arm, so it is the one that verifies
+a roster at boot, sweeps the house MODs, and runs a provisioning session when the head asks.
 
 | the firmware does | on | how often |
 |---|---|---|
@@ -81,15 +80,15 @@ are the exception (`../core/PROTOCOL.md` §7).
                  └── ENDED (END: the parts stop, the buffer is flushed and answered; then the clock and the feed go)
 ```
 
-`RC` — the HSI, the USART at 38 400, transmitting nothing; **the arms poll in every state from
-step 6 of boot on**, so the latest blocks are ready the moment the node may speak. `ENROLLED` —
-NUMBER and slot held, still at 38 400. `LOCKED` — `BUSCFG` taken, HSE on the wire, PLL1 at 2²⁷,
-the USART on the rung; nothing sent. `RUNNING` — `SYNC` loaded the index; the node fires every
-period with the latest blocks. `ENDED` — on `END`: the arms' polling stopped, the last blocks flushed and
-answered, every gated arm's `EN` low, the ungated arms left fed (a sensor that loses its settling
-when cut is not cut here either — the port's own `ENABLE` is what ends it), the USART listening;
-if the node is brought back, polling resumes. **Clock lost** is a fault: the CSS raises an NMI, the node drops to the HSI,
-mutes, and comes back through the rejoin (§4); the arms poll on.
+`RC` — the HSI, the USART at 38 400, transmitting nothing; **the arms poll in every state from step
+6 of boot on**, so the latest blocks are ready the moment the node may speak. `ENROLLED` — NUMBER
+and slot held, still at 38 400. `LOCKED` — `BUSCFG` taken, HSE on the wire, PLL1 at 2²⁷, the USART
+on the rung; nothing sent. `RUNNING` — `SYNC` loaded the index; the node fires every period with the
+latest blocks. `ENDED` — on `END`: the arms' polling stopped, the last blocks flushed and answered,
+every gated arm's `EN` low, the ungated arms left fed (a sensor that loses its settling when cut is
+not cut here either — the port's own `ENABLE` is what ends it), the USART listening; if the node is
+brought back, polling resumes. **Clock lost** is a fault: the CSS raises an NMI, the node drops to
+the HSI, mutes, and comes back through the rejoin (§4); the arms poll on.
 
 ## 4. The bus — the unit's side
 
@@ -200,17 +199,16 @@ read while fed; between windows the arm draws nothing. A gated arm takes no entr
 cutting. A sensor that must never
 be cut is on an ungated arm; the head chooses at commissioning.
 
-**The sweep — house MODs only.** At boot after the verify, and on `SWEEP`, each fitted arm's
-USART reads `0xFF01 IDENT` at the **default address of every house type**, `TYPE«2 | 3` for
-TYPE 4..61 — 58 reads, **~1,5 s an arm** at 19 200, the four arms in parallel. A MOD answering
-at a default is given **the lowest NUMBER of its type not in the roster**, written into its
-house register `0xFF05 NUMBER` (FC06), read back at the new address, and added to the roster
-under its type's profile with the tag it reports; the head is told by `FAULT` and `HEALTH` and reads the
-roster. A Babel presents each fitted position as its own slave on its quantity's type; each
-takes a NUMBER of that type, and the shared `IDENT` is what the head uses to know they are one
-board (`../babel/MODBUS.md`). **A bought sensor is never swept for and never written to by
-this firmware**: its address is written in the learning session, by the head, through the
-tunnel.
+**The sweep — house MODs only.** At boot after the verify, and on `SWEEP`, each fitted arm's USART
+reads `0xFF01 IDENT` at the **default address of every house type**, `TYPE«2 | 3` for TYPE 4..61 —
+58 reads, **~1,5 s an arm** at 19 200, the four arms in parallel. A MOD answering at a default is
+given **the lowest NUMBER of its type not in the roster**, written into its house register `0xFF05
+NUMBER` (FC06), read back at the new address, and added to the roster under its type's profile with
+the tag it reports; the head is told by `FAULT` and `HEALTH` and reads the roster. A Babel presents
+each fitted position as its own slave on its quantity's type; each takes a NUMBER of that type, and
+the shared `IDENT` is what the head uses to know they are one board (`../babel/MODBUS.md`). **A
+bought sensor is never swept for and never written to by this firmware**: its address is written in
+the learning session, by the head, through the tunnel.
 
 **The learning session** (`SET PROV arm · rate`): the arm's polling pauses, its USART takes the
 commanded rate, and the arm becomes tunnel passthrough only; the head tunnels the type's FC06
@@ -220,12 +218,12 @@ a paused poll.
 
 ### The `PWR EXT` body — the switched supply, and the rule that drives it
 
-**`PWR EXT` is one power body, one load, and the rule that drives it is the load's.** The body is read
-at boot like every other: its `ID` says which board is seated (the switched 24 V board reads 0,30) and the
-`INA237` is programmed with the load's thresholds. A slave cannot speak first on ModBus, so **the
-request rides in the answer this node asks for anyway**: the load's unit sets a bit in a register
-the node already polls, and the node acts on it in the same round. One poll period of latency,
-and no traffic added.
+**`PWR EXT` is one power body, one load, and the rule that drives it is the load's.** The body is
+read at boot like every other: its `ID` says which board is seated (the switched 24 V board reads
+0,30) and the `INA237` is programmed with the load's thresholds. A slave cannot speak first on
+ModBus, so **the request rides in the answer this node asks for anyway**: the load's unit sets a bit
+in a register the node already polls, and the node acts on it in the same round. One poll period of
+latency, and no traffic added.
 
 **The first rule is Pluvius's drain**, and it is the one the station builds. **A Pluvius is a
 10 s roster entry** — its `STATUS` is read every ten seconds, so the request and its clearing are
@@ -245,23 +243,23 @@ head at either end are nothing to the measurement, and the rain totals are minut
 ## 7. The payload — blocks, and the tunnel
 
 **The block ring.** Every roster entry owns one slot in a ring of 64 blocks, `address · length ·
-data`, written on every good reply and **emptied on a miss**. The 32 B payload is assembled
-before each slot by walking the ring from a cursor: **whole blocks only, as many as fit**, in
-roster order; the cursor advances past what was shipped; a leading zero address closes the
-payload where the blocks fall short of 32 B. The ring is walked continuously, so **every block
-goes up every N frames**, N the number of frames one pass takes — a roster of 16 entries
-averaging 8 B is four frames a pass, 32 passes a second; the wind read of every second goes up
-within 32 ms of arriving. **A value that missed its round is never shipped**: with no age field there is nothing to say how
+data`, written on every good reply and **emptied on a miss**. The 32 B payload is assembled before
+each slot by walking the ring from a cursor: **whole blocks only, as many as fit**, in roster order;
+the cursor advances past what was shipped; a leading zero address closes the payload where the
+blocks fall short of 32 B. The ring is walked continuously, so **every block goes up every N
+frames**, N the number of frames one pass takes — a roster of 16 entries averaging 8 B is four
+frames a pass, 32 passes a second; the wind read of every second goes up within 32 ms of arriving.
+**A value that missed its round is never shipped**: with no age field there is nothing to say how
 late it is, so it must not go up looking fresh (`../core/PROTOCOL.md` §5). The entry's slot stays
 empty until the next good reply, `status` 2 SENSOR rides the frames while it is, and `HEALTH` says
 which entry and why.
 
 **What a block is.** The ModBus reply with the function code and the CRC taken off — the run of
-registers as they came back, big-endian, the profile for the address — held in the head's mirror, shipped with the archive — knowing what each
-register is (`../core/PROTOCOL.md` §5). A bought sensor's block is its registers as the vendor
-laid them out; a Pluvius block is `RATE · HOUR · STATUS`; a Ceres block is `VWC · TEMP ·
-STATUS · RAW`. The node never looks inside, but for the one bit a `PWR EXT` rule reads — Pluvius's
-`PUMP` (§6).
+registers as they came back, big-endian, the profile for the address — held in the head's mirror,
+shipped with the archive — knowing what each register is (`../core/PROTOCOL.md` §5). A bought
+sensor's block is its registers as the vendor laid them out; a Pluvius block is `RATE · HOUR ·
+STATUS`; a Ceres block is `VWC · TEMP · STATUS · RAW`. The node never looks inside, but for the one
+bit a `PWR EXT` rule reads — Pluvius's `PUMP` (§6).
 
 **The tunnel.** A `kind` 1 TUNNEL frame in the gaps carries a complete RTU package — address,
 function, data, CRC — after its length, the payload's first byte, 1–31; the node streams exactly
@@ -316,7 +314,10 @@ register on the node.
 | `0xFF10 ID` | r | the eleven `ID` codes read at boot |
 | `0xFF13 DELAY` | r/w | the frames the unit holds before it sends — written by its parent at floor-up, 32 on a Bifrost port and 16 behind an Argus, and persisted; never below 8, the image's floor, because `RESEND` is answered from this buffer (`../core/PROTOCOL.md` §7) |
 
-**Up the link unasked:** `ACK` after a critical command and the `PORTS` frame once a minute — and a tunnel reply, nothing else. `ERROR` only answers a command that failed; a fault is the header's `FAULT` flag, and its detail waits in `HEALTH` for the head's `GET HEALTH` (`../core/PROTOCOL.md` §1, §5, §7).
+**Up the link unasked:** `ACK` after a critical command and the `PORTS` frame once a minute — and a
+tunnel reply, nothing else. `ERROR` only answers a command that failed; a fault is the header's
+`FAULT` flag, and its detail waits in `HEALTH` for the head's `GET HEALTH` (`../core/PROTOCOL.md`
+§1, §5, §7).
 
 ## 9. Health and QC
 
@@ -395,10 +396,10 @@ learning session pausing exactly one arm; the sweep against a simulated MOD at a
 against two colliding; the verify against a changed tag; the gated arm's warm-up and cut; the
 QC fault and the cool-off; the register map, every refusal; the cells.
 
-**On the bench, against `HARDWARE.md`:** four arms polling sixteen bought sensors each at
-19 200 for 24 h with a miss rate under 0,1 %; the arms fed 200 ms apart on a scope; a gated
-arm at zero current between polls on its `INA237`; `ALERT` to `EN` low in under 1 ms; a Pluvius
-`DRAIN` tunnelled from the head and its reply back in under 60 ms; `PWR EXT` on within one poll of a
-Pluvius raising `PUMP` and off within one of its clearing, `ALERT` to `EN_X` low in under 1 ms; the link's ranging constant
-reproduced to ±1 tick over a hundred launches; the node's frame in its slot at 128 Hz for 24 h
-with zero fillers on a bench spur.
+**On the bench, against `HARDWARE.md`:** four arms polling sixteen bought sensors each at 19 200 for
+24 h with a miss rate under 0,1 %; the arms fed 200 ms apart on a scope; a gated arm at zero current
+between polls on its `INA237`; `ALERT` to `EN` low in under 1 ms; a Pluvius `DRAIN` tunnelled from
+the head and its reply back in under 60 ms; `PWR EXT` on within one poll of a Pluvius raising `PUMP`
+and off within one of its clearing, `ALERT` to `EN_X` low in under 1 ms; the link's ranging constant
+reproduced to ±1 tick over a hundred launches; the node's frame in its slot at 128 Hz for 24 h with
+zero fillers on a bench spur.

@@ -16,8 +16,9 @@ nothing is deleted from it — the board's and both units' build, Sakura's own e
 
 ## The line-front exception — retired
 
-Sensing draws ~5 mW, the idling transceiver ~17 mW — the case for leaving the barrier off. **A shorter leaf answered it, not a cheaper front**: a Palatine on fibre at the plot puts the
-sensors metres away. The line front is on the arm's Galvani board like everywhere else.
+Sensing draws ~5 mW, the idling transceiver ~17 mW — the case for leaving the barrier off. **A
+shorter leaf answered it, not a cheaper front**: a Palatine on fibre at the plot puts the sensors
+metres away. The line front is on the arm's Galvani board like everywhere else.
 
 ## The read method — what lost to the synchronous detector
 

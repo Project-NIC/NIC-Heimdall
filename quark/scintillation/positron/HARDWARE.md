@@ -51,18 +51,18 @@ its containment limit. This block has no such limit inside the band that matters
 
 **The cosmic muon is the ruler, and 25 mm is what separates it.** A minimum-ionising particle
 crossing 2,56 g/cm² leaves **~5,1 MeV**, cleanly a factor of two above Y-90's 2,28 MeV endpoint, so
-the muon peak stands on its own and serves both as an energy marker and as a clean veto. On a fast plastic
-that deposit sat near 41 % cell occupancy, past the ~30 % where the response begins to bend; on
-`EJ-240` it is near **4,5 %**, and a fully contained **Y-90** beta near **2 %** (`WHY.md`,
+the muon peak stands on its own and serves both as an energy marker and as a clean veto. On a fast
+plastic that deposit sat near 41 % cell occupancy, past the ~30 % where the response begins to bend;
+on `EJ-240` it is near **4,5 %**, and a fully contained **Y-90** beta near **2 %** (`WHY.md`,
 `../photon/SCINTILLATION.md`), so the muon peak is a linearity reference here and not only a
 position marker.
 
 **What the thickness costs, and it is the only cost: gamma.** At 662 keV a 2,56 g/cm² block
-interacts with **19,8 %** of the photons that cross it, and in low-Z plastic almost all of it is Compton, a smeared
-continuum with no lines, lying right across the beta band. **It is subtracted and not vetoed**:
-`Quark-Photon` looks down at the same 1 m × 1 m plate from the same height on the same clock, so
-the gamma rate and its spectrum are measured beside this channel, second by second, and taken off
-statistically. That is a handle a standalone beta counter does not have, and it is why the
+interacts with **19,8 %** of the photons that cross it, and in low-Z plastic almost all of it is
+Compton, a smeared continuum with no lines, lying right across the beta band. **It is subtracted and
+not vetoed**: `Quark-Photon` looks down at the same 1 m × 1 m plate from the same height on the same
+clock, so the gamma rate and its spectrum are measured beside this channel, second by second, and
+taken off statistically. That is a handle a standalone beta counter does not have, and it is why the
 thickness is affordable here and would not be elsewhere.
 
 **The charge stage's tail is this board's own, set by `Rf · Cf` for the block and not inherited
@@ -100,9 +100,10 @@ the stream and resolves no cell. What 1,5 nF costs is the noise gain against the
 285 ns light gives back by halving the peak; the noise on this channel is still the converter's and
 not the amplifier's.
 
-**`THRESH` is set for `EJ-240`'s slow light.** The light arrives over 285 ns, so the same charge makes a pulse whose **peak is 49 % lower** than a
-fast plastic's; the area is untouched, convolution preserves it, but the trigger fires on amplitude
-and a threshold set for a fast plastic would count from twice the energy.
+**`THRESH` is set for `EJ-240`'s slow light.** The light arrives over 285 ns, so the same charge
+makes a pulse whose **peak is 49 % lower** than a fast plastic's; the area is untouched, convolution
+preserves it, but the trigger fires on amplitude and a threshold set for a fast plastic would count
+from twice the energy.
 
 **No pulse shape is read on this channel**: `EJ-240` carries no discriminating slow component and
 the energy is the area of the digitised pulse, so the tail is set for the ballistic deficit alone
@@ -113,19 +114,20 @@ proportion to Z — about 5 % off plastic against 40–50 % off a high-Z scintil
 would throw away half the betas before measuring any of them. Plastic thick is right; a crystal of
 any thickness is not (`WHY.md`).
 
-**It shares its board with the `Neutron` channel, on one topology with its own feedback values.** The
-photomultiplier's anode and the block's SiPM both put a charge into a summing node, and the quantity
-is a scale factor in firmware; both channels are charge stages — the block's read for its area, the screens' for each rise's peak (*`Quark-Neutron/Positron`*, below). **One box carries both and answers as ONE NOD** —
-`Positron`, type 11, with `Neutron`'s two counts, thermal and epithermal, in bytes 8–11
-of the record (`../photon/BUS.md`): the screens and the peak sort give counts and no
+**It shares its board with the `Neutron` channel, on one topology with its own feedback values.**
+The photomultiplier's anode and the block's SiPM both put a charge into a summing node, and the
+quantity is a scale factor in firmware; both channels are charge stages — the block's read for its
+area, the screens' for each rise's peak (*`Quark-Neutron/Positron`*, below). **One box carries both
+and answers as ONE NOD** — `Positron`, type 11, with `Neutron`'s two counts, thermal and epithermal,
+in bytes 8–11 of the record (`../photon/BUS.md`): the screens and the peak sort give counts and no
 energy, so four bytes are the whole channel. **Type 10 is reserved for `Neutron`.**
 
 **No `LTC6268` and no guard ring on this board.** There is no PIN here, and the block's channel is
 the same order as Helion's 1,25 million electrons, which swallows surface leakage whole
 (*`Quark-Neutron/Positron`*, below).
 
-**The head looks down at the 1 m × 1 m plastic deposition plate**, window down, 0,5–1 m above it. The window budget
-(≤ 30 mg/cm²) and the isotope reach are `../photon/SCINTILLATION.md`'s.
+**The head looks down at the 1 m × 1 m plastic deposition plate**, window down, 0,5–1 m above it.
+The window budget (≤ 30 mg/cm²) and the isotope reach are `../photon/SCINTILLATION.md`'s.
 
 ## The entrance window — two builds, and the trade is service life, not physics
 
@@ -206,25 +208,26 @@ the sensor bond carries no load. Its NTC is the 0603 beside the SiPM.
 **The photomultiplier's socket is on the bottom layer too** — `FE2019` for the `XP3462`, the
 `E678-14A` for the `R1307-01` — with **the whole base around it: the divider chain and the dynode
 decoupling** (`../neutron/HARDWARE.md`, *The base*), in an **HV corner of the board**: milled slots
-between the −HV nodes and everything else, the corner conformal-coated, no copper pour under it.
-The tube hangs from the socket photocathode down, the stack against the plate, **inside its
-mu-metal shield, and the shield is clamped to the enclosure** — 200 g of tube and the shield never
-hang on the pins, and the 3 cm lead shell around the head stands on the floor bracket
-(`../neutron/HARDWARE.md`, *The lead shield*); the board's standoffs come off the same bracket so the pins meet the socket.
-**The kV source stays its own board** (`../../tubes/helion/HARDWARE.md` §2): two wires, −HV and its
-return, from its terminal to a terminal at the divider. Nothing else joins the boards, and the one
-cable out of the unit is the Galvani data body's.
+between the −HV nodes and everything else, the corner conformal-coated, no copper pour under it. The
+tube hangs from the socket photocathode down, the stack against the plate, **inside its mu-metal
+shield, and the shield is clamped to the enclosure** — 200 g of tube and the shield never hang on
+the pins, and the 3 cm lead shell around the head stands on the floor bracket
+(`../neutron/HARDWARE.md`, *The lead shield*); the board's standoffs come off the same bracket so
+the pins meet the socket. **The kV source stays its own board** (`../../tubes/helion/HARDWARE.md`
+§2): two wires, −HV and its return, from its terminal to a terminal at the divider. Nothing else
+joins the boards, and the one cable out of the unit is the Galvani data body's.
 
 ## `Quark-Neutron/Positron` — one channel Neutron, one channel Positron
 
-**One front end, drawn once and copied — the topology; the feedback values are the channel's.**
-The photomultiplier's anode and the block's SiPM put the same kind of charge into the same summing
-node, a `THS4551` with `Rf` ∥ `Cf` in both arms, so the quantity is a scale factor in firmware. Both channels are charge stages; what differs is the time constant, the
-scale and the reading — the block's **area**, the screens' **peak**: the neutron channel follows the photomultiplier's train with **`Rf` 10 kΩ ∥ `Cf` 10 pF, τ ≈ 100 ns**,
-every rise an event read by its peak, the tube's gain set by its HV (`../neutron/HARDWARE.md`, *The
-readout*); the beta block's channel is `Cf` 1,5 nF ∥ `Rf` 402 Ω, τ 603 ns. Two channels, one
-topology, one BOM line for the amplifier; a build that later wants them on two boards moves a
-copy and changes nothing else.
+**One front end, drawn once and copied — the topology; the feedback values are the channel's.** The
+photomultiplier's anode and the block's SiPM put the same kind of charge into the same summing node,
+a `THS4551` with `Rf` ∥ `Cf` in both arms, so the quantity is a scale factor in firmware. Both
+channels are charge stages; what differs is the time constant, the scale and the reading — the
+block's **area**, the screens' **peak**: the neutron channel follows the photomultiplier's train
+with **`Rf` 10 kΩ ∥ `Cf` 10 pF, τ ≈ 100 ns**, every rise an event read by its peak, the tube's gain
+set by its HV (`../neutron/HARDWARE.md`, *The readout*); the beta block's channel is `Cf` 1,5 nF ∥
+`Rf` 402 Ω, τ 603 ns. Two channels, one topology, one BOM line for the amplifier; a build that later
+wants them on two boards moves a copy and changes nothing else.
 
 | | |
 |---|---|
@@ -247,9 +250,9 @@ reworks the radiation side later plugs into it and does not redraw the board.
 
 ## The processor — `Quark-Neutron/Positron`: pins, timers, clock tree
 
-*The record to draw the H7A3 from and to set CubeMX by. Package LQFP176, `STM32H7A3IIT6` — the LDO-supply part, no SMPS pins; pin
-numbers and alternate functions from DS13195 Rev 8, the LQFP176 column. Every pin below is either
-assigned or listed free — nothing is left to guess.*
+*The record to draw the H7A3 from and to set CubeMX by. Package LQFP176, `STM32H7A3IIT6` — the
+LDO-supply part, no SMPS pins; pin numbers and alternate functions from DS13195 Rev 8, the LQFP176
+column. Every pin below is either assigned or listed free — nothing is left to guess.*
 
 ### Peripherals
 
@@ -454,7 +457,9 @@ that sleep sleep by their own pins — the converter's `PDWN`, the amplifiers' `
 | 175 | PI6 | `D6` | `PSSI_D6` | in |  |
 | 176 | PI7 | `D7` | `PSSI_D7` | in |  |
 
-**62 GPIO used, 77 free, `PH1` unconnected** (PA2–PA3 · PA7–PA12 · PA15 · PB0–PB2 · PB4–PB5 · PB10 · PB12–PB15 · PC2 · PC5–PC7 · PC11 · PC13–PC15 · PD0–PD1 · PD3–PD15 · PE0–PE1 · PE3 · PE7–PE15 · PF7–PF10 · PF13–PF15 · PG6 · PG9 · PG13–PG15 · PH4–PH8 · PH13 · PI5 · PI8–PI11).
+**62 GPIO used, 77 free, `PH1` unconnected** (PA2–PA3 · PA7–PA12 · PA15 · PB0–PB2 · PB4–PB5 · PB10 ·
+PB12–PB15 · PC2 · PC5–PC7 · PC11 · PC13–PC15 · PD0–PD1 · PD3–PD15 · PE0–PE1 · PE3 · PE7–PE15 ·
+PF7–PF10 · PF13–PF15 · PG6 · PG9 · PG13–PG15 · PH4–PH8 · PH13 · PI5 · PI8–PI11).
 
 ### Timers
 
@@ -471,23 +476,23 @@ that sleep sleep by their own pins — the converter's `PDWN`, the amplifiers' `
 **The station interface stays 3,3 V** — the Galvani body is 3,3 V logic on every board in the
 station and does not change for a board whose processor runs 1,8 V. **Fixed-direction level
 translators** — two `SN74AXC8T245`, one a direction, `DIR` strapped, Marconi's pair (1,2–3,6 V,
-push-pull on both sides, ns-class edges) — carry the connector's lines — **2 out** (`TXD`, `DE`), **5 in** (`RXD`, `RXD_ECHO`, `CLK` into
-`OSC_IN`, `SD`, `ALERT`); **a `PCA9306`** carries `SDA`/`SCL` to the power board's `ISO1642`,
-which does not take 1,8 V, with 4,7 kΩ on each side. `ALERT`, `SD` and `RXD_ECHO` are held low
-by 100 kΩ on the 3,3 V side, so an empty or dead line reads quiet. `ID` needs nothing — it is a
-ratio against the board's own `VREF+`. The rest are resistors and no processor pin: `LINE_EN`
-10 kΩ to 3,3 V, `A_SEL` to ground — one power socket on a unit, so its board is 0x40 — `B_DIR`
-tied to ground, and `ID_RET` and `ENABLE` not connected (*The sockets*). **An auto-direction translator is not used on a clock line**: its
-one-shot accelerators and pass-gate pull-ups round the edges into series resistance and cable
-capacitance.
+push-pull on both sides, ns-class edges) — carry the connector's lines — **2 out** (`TXD`, `DE`),
+**5 in** (`RXD`, `RXD_ECHO`, `CLK` into `OSC_IN`, `SD`, `ALERT`); **a `PCA9306`** carries
+`SDA`/`SCL` to the power board's `ISO1642`, which does not take 1,8 V, with 4,7 kΩ on each side.
+`ALERT`, `SD` and `RXD_ECHO` are held low by 100 kΩ on the 3,3 V side, so an empty or dead line
+reads quiet. `ID` needs nothing — it is a ratio against the board's own `VREF+`. The rest are
+resistors and no processor pin: `LINE_EN` 10 kΩ to 3,3 V, `A_SEL` to ground — one power socket on a
+unit, so its board is 0x40 — `B_DIR` tied to ground, and `ID_RET` and `ENABLE` not connected (*The
+sockets*). **An auto-direction translator is not used on a clock line**: its one-shot accelerators
+and pass-gate pull-ups round the edges into series resistance and cable capacitance.
 
 ### The sockets — the data body and the power body
 
 **Connectors: `NB IN` · `PWR IN` · `HV` · `12V`** (`../../../galvani/README.md`, *Connector names*).
 
-**`Quark-Neutron/Positron` is a measuring unit and stands at the U end of its spur, never in the station's
-enclosure.** Everything on the Galvani boards behind it runs whenever the board does, held by
-resistors: no processor pin switches anything on either body. Every logic line crosses the
+**`Quark-Neutron/Positron` is a measuring unit and stands at the U end of its spur, never in the
+station's enclosure.** Everything on the Galvani boards behind it runs whenever the board does, held
+by resistors: no processor pin switches anything on either body. Every logic line crosses the
 `SN74AXC` translators or the `PCA9306`; the connector side is 3,3 V.
 
 **The data body — 12 pins, 2×6, `BX2.54-2xNA`.**
@@ -544,8 +549,9 @@ multiply and one shift, with no remainder.
 ### The PSRAM — a position on the board
 
 **`APS25608N-OBR-BD`, 32 MB octal PSRAM, 1,8 V, on OCTOSPI1 port 2 in octal DDR memory-mapped mode
-at 2²⁶** — the drawing carries the position whether or not it is loaded. **32 MB is the smallest octal part made at this speed**;
-a smaller one would not be cheaper. The figures are the sheet's (AP Memory rev. 1.2).
+at 2²⁶** — the drawing carries the position whether or not it is loaded. **32 MB is the smallest
+octal part made at this speed**; a smaller one would not be cheaper. The figures are the sheet's (AP
+Memory rev. 1.2).
 
 | | |
 |---|---|
@@ -562,15 +568,22 @@ a smaller one would not be cheaper. The figures are the sheet's (AP Memory rev. 
 
 ### Analogue and reference
 
-**Every filter inductor on this board is a π filter: 10 µF 1206 + 100 nF 0603 before it on the rail and
-the same pair at the pins behind it** — the house rule (`../../../core/POWER.md`, *The filter parts*).
+**Every filter inductor on this board is a π filter: 10 µF 1206 + 100 nF 0603 before it on the rail
+and the same pair at the pins behind it** — the house rule (`../../../core/POWER.md`, *The filter
+parts*).
 
-**The converter's `DRVDD` takes the 1,8 V through the shielded 2,2 µH into 10 µF + 100 nF, then the bead `GZ2012D601TF` into 100 nF at the pin** — the `AD9251`'s words at 88 MHz put a data line's fundamental at 44 MHz at most, above the inductor's self-resonance (32 MHz at the least), and the edges' harmonics further up, where the inductor is a capacitor and the bead absorbs them. `VDDA` and `VREF+` are one node on the **1,8 V** through one shielded 2,2 µH `WPN252012H2R2MT`, 10 µF + 100 nF at the pins — the rail is a buck's own, so the filter is the buck-noise inductor of `../../../core/POWER.md` and not a ferrite; `VSSA` to
-the ground plane at one point — the LQFP176 bonds `VREF−` to `VSSA` inside. The two `ID` inputs are read
-single-ended against `VREF+`, and their 10 kΩ 1 % pull-ups hang on `VREF+` itself, so the reading is a
-ratio and the rail's tolerance drops out; the data body's 3,3 V is not used for the `ID` on this
-board. The arrived 12 V and the input current are the power body's `INA237`, over I2C1. The fitted `LT3571`'s monitor and DAC are inside its
-servo loop, so the reference's value reaches no measurement.
+**The converter's `DRVDD` takes the 1,8 V through the shielded 2,2 µH into 10 µF + 100 nF, then the
+bead `GZ2012D601TF` into 100 nF at the pin** — the `AD9251`'s words at 88 MHz put a data line's
+fundamental at 44 MHz at most, above the inductor's self-resonance (32 MHz at the least), and the
+edges' harmonics further up, where the inductor is a capacitor and the bead absorbs them. `VDDA` and
+`VREF+` are one node on the **1,8 V** through one shielded 2,2 µH `WPN252012H2R2MT`, 10 µF + 100 nF
+at the pins — the rail is a buck's own, so the filter is the buck-noise inductor of
+`../../../core/POWER.md` and not a ferrite; `VSSA` to the ground plane at one point — the LQFP176
+bonds `VREF−` to `VSSA` inside. The two `ID` inputs are read single-ended against `VREF+`, and their
+10 kΩ 1 % pull-ups hang on `VREF+` itself, so the reading is a ratio and the rail's tolerance drops
+out; the data body's 3,3 V is not used for the `ID` on this board. The arrived 12 V and the input
+current are the power body's `INA237`, over I2C1. The fitted `LT3571`'s monitor and DAC are inside
+its servo loop, so the reference's value reaches no measurement.
 
 ## What this board takes from `Quark-Photon`
 

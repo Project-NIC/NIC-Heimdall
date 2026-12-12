@@ -1,6 +1,8 @@
 <div align="center">
 
-# NIC: bring-up (from JLC box to green data)
+# NIC Core: bring-up
+
+**From the box of boards to green data: the order, and the gate each step must pass.**
 
 ↑ [NIC Core](README.md) · [NIC-Heimdall](../README.md)
 
@@ -22,7 +24,8 @@ order the station comes together in and the two gates that belong to no one boar
    earth appears only where somebody powers a board at a live station from a source of its own**,
    and then the path between the two anchors is through the board.
 2. Every board passes its own `HARDWARE.md` bench criteria before it meets another board.
-3. Nothing to set on a fresh unit: it carries its TYPE and answers on the default number until the sweep gives it one (`PROTOCOL.md` §2).
+3. Nothing to set on a fresh unit: it carries its TYPE and answers on the default number until the
+   sweep gives it one (`PROTOCOL.md` §2).
 
 ## 1. The boards, in the build order
 
@@ -38,9 +41,10 @@ data, not waited out by eye.
    flybacks with no loop to hold an unloaded output down, so an empty enabled port climbs to the
    transil and a device plugged in afterwards meets the risen rail
    (`../galvani/README.md`, *Three states*).
-1. The ladder by the end of the cable: the tube at a source end, the transils everywhere (`../galvani/README.md`, *The protection ladder*).
-2. The delay survey (`COMMISSIONING.md`, Phase 3) — the antenna coax, the one delay entered; the spurs
-   range themselves.
+1. The ladder by the end of the cable: the tube at a source end, the transils everywhere
+   (`../galvani/README.md`, *The protection ladder*).
+2. The delay survey (`COMMISSIONING.md`, Phase 3) — the antenna coax, the one delay entered; the
+   spurs range themselves.
 3. 48 h soak: SOH clean, no CRC storm, no unexpected boot-counter increments — then bury it.
 
 ## 3. The cold return — and it is a gate, not a footnote

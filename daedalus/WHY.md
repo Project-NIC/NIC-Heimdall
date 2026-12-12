@@ -22,11 +22,11 @@ axis — `101` Mayak, `201` the Bifrost/Argus card.
 
 It went because the hundreds were meant as a project folder's four document categories and were
 built as signal domains instead; a measuring board (Quark-Tubes, Photon, Positron, Tesla, Marconi)
-fits no domain;
-**the two axes collided** (board `101` against the 100 series, board `401` against sheet `401`,
-`G-48-S`); it gave named boards a second identity; and nothing was drawn, so **no number was load-bearing**. Replaced by named
-files per project, a board found in its owning `HARDWARE.md`; there is no schematic.
-`ELECTRICAL.md` was deleted with it; the station's wiring map is `../core/COMMS.md`.
+fits no domain; **the two axes collided** (board `101` against the 100 series, board `401` against
+sheet `401`, `G-48-S`); it gave named boards a second identity; and nothing was drawn, so **no
+number was load-bearing**. Replaced by named files per project, a board found in its owning
+`HARDWARE.md`; there is no schematic. `ELECTRICAL.md` was deleted with it; the station's wiring map
+is `../core/COMMS.md`.
 
 ## Daedalus as the keeper of a board list — superseded
 
@@ -66,12 +66,12 @@ membrane plug above the lid, the logic and power boxes stay sealed.
 ## The internal system on the earthing point through an isolating spark gap — superseded
 
 The internal system's bond reached the common earthing point through a spark gap of a few hundred
-volts, to stop an earth loop the single-point rule already prevents. **The gap added
-the one potential difference the architecture refuses** — until it strikes, the internal ground
-stands its sparkover away from the point every SPD common lands on, just when the entry tube throws
-its common-mode current there. The internal system is hard-bonded. The gap keeps one place, the
-site's: an isolated air-termination system inside the separation distance. Nor is there a second earth
-to hold off: every board hangs on the pack, and one on its own source at a live station
+volts, to stop an earth loop the single-point rule already prevents. **The gap added the one
+potential difference the architecture refuses** — until it strikes, the internal ground stands its
+sparkover away from the point every SPD common lands on, just when the entry tube throws its
+common-mode current there. The internal system is hard-bonded. The gap keeps one place, the site's:
+an isolated air-termination system inside the separation distance. Nor is there a second earth to
+hold off: every board hangs on the pack, and one on its own source at a live station
 (`../core/BRINGUP.md` §0) is a working practice, not a reason for a part in the bond.
 
 ## Under-clocked processors, a terminator plug, one consumable, the finish by product class — corrected
@@ -88,11 +88,11 @@ nowhere.
 
 ## The thermometer's shield on the sensor mast — superseded by a post of its own
 
-The shield hung on the mast under the wind sensor and antennas. It fails WMO siting twice: classes
-2 and 3 allow no shade with the sun above 7°, and a shield under a pipe is shaded whenever the sun
-passes behind it; and **at 2 m on the strike terminal it is inside side-flash range**. It stands on a 2 m non-conductive post 2–3 m
-poleward of the mast. The wind stays on the mast top as class 4S, which a 2–3 m anemometer is by
-WMO's definition.
+The shield hung on the mast under the wind sensor and antennas. It fails WMO siting twice: classes 2
+and 3 allow no shade with the sun above 7°, and a shield under a pipe is shaded whenever the sun
+passes behind it; and **at 2 m on the strike terminal it is inside side-flash range**. It stands on
+a 2 m non-conductive post 2–3 m poleward of the mast. The wind stays on the mast top as class 4S,
+which a 2–3 m anemometer is by WMO's definition.
 
 ## The battery in a structure of its own — shelved
 

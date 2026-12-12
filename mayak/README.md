@@ -34,9 +34,9 @@ and is the one thing in the station that puts the units down in order before a d
 - **Power: Hermes on the LP I²C**, the converter to the BMS and the MPPT, never gated; the LP core
   alone reads it in survival. A backup cell carries the head through a loss of the 12 V long
   enough to write every buffer and report the cause.
-- **Out: Wi-Fi, the modem position, BLE and USB.** The values frame once an hour and on a marker; the archive
-  over Wi-Fi where the site has it; the phone in a button-gated window; the USB console in every
-  state, and the power for a dead station's head.
+- **Out: Wi-Fi, the modem position, BLE and USB.** The values frame once an hour and on a marker;
+  the archive over Wi-Fi where the site has it; the phone in a button-gated window; the USB console
+  in every state, and the power for a dead station's head.
 
 ```
    KRONOS ──PPS-K + the label──▶ ┌──────────────────────────────┐ ──trunk 1..4, 48 B MasterNOD, point-to-point──▶ the BIFROST / ARGUS cards
@@ -64,4 +64,5 @@ mayak/        Mayak — the head: datalogger and uplink  NodBus 1
 
 ## Licence
 
-Hardware: CERN-OHL-P v2 (`../LICENSE-HW`) · Software: MIT (`../LICENSE`) — Copyright (c) 2026 NIC — Native Intellect Community
+Hardware: CERN-OHL-P v2 (`../LICENSE-HW`) · Software: MIT (`../LICENSE`) — Copyright (c) 2026 NIC —
+Native Intellect Community

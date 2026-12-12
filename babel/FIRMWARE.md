@@ -136,6 +136,7 @@ the engine ~8 kB of flash, a profile a few kB.
 block; a write to a read-only register; a broadcast write; the sweep's renumbering; the rate
 switch; a truncated frame; a profile's driver against recorded sensor exchanges.
 
-**On the bench, against `HARDWARE.md`:** a bare board answering on type 4 with zeros; a four-position board coming up as four slaves with one
-`IDENT`; a position left empty coming up as three; the sweep numbering each on its own type from
-a Palatine; 24 h of polling at 19 200 with zero CRC misses on a bench arm.
+**On the bench, against `HARDWARE.md`:** a bare board answering on type 4 with zeros; a
+four-position board coming up as four slaves with one `IDENT`; a position left empty coming up as
+three; the sweep numbering each on its own type from a Palatine; 24 h of polling at 19 200 with zero
+CRC misses on a bench arm.

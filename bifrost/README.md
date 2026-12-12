@@ -27,9 +27,9 @@ measured**: the card holds each unit's frames 96 frames in a circular buffer, th
 it sends.
 
 **One board, two roles.** The card pressed on Kronos's ribbon reads `ATTN` high and is a
-**Bifrost**: it takes Kronos's 2²² and hands it to its ports undivided. Off the ribbon it reads `ATTN` low and is
-an **Argus** (`argus/README.md`): it takes 2²² from its own up port and hands its four mini
-segments 2¹⁹. One firmware; the level on one pin at boot is the whole difference.
+**Bifrost**: it takes Kronos's 2²² and hands it to its ports undivided. Off the ribbon it reads
+`ATTN` low and is an **Argus** (`argus/README.md`): it takes 2²² from its own up port and hands its
+four mini segments 2¹⁹. One firmware; the level on one pin at boot is the whole difference.
 
 ```
           KRONOS ──the time bus: CLK 2²² · PPS_K · the label──┐
@@ -73,4 +73,5 @@ bifrost/    Bifrost — the card, NodBus master: one link up, four spurs down  N
 
 ## Licence
 
-Hardware: CERN-OHL-P v2 (`../LICENSE-HW`) · Software: MIT (`../LICENSE`) — Copyright (c) 2026 NIC — Native Intellect Community
+Hardware: CERN-OHL-P v2 (`../LICENSE-HW`) · Software: MIT (`../LICENSE`) — Copyright (c) 2026 NIC —
+Native Intellect Community

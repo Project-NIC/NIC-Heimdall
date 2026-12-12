@@ -197,9 +197,10 @@ Built from the chipset, as on Quake: the **`13156` ASIC, two `13104` Sen-XY-f co
 
 - **`REXT` 33 kΩ thin-film 0,1 %** — the LR timing reference: its value and tempco enter the
   reading as a gain term.
-- **6× 120 Ω coil series resistors**, JLCPCB Basic `C22787`, for the 121 Ω thin film of PNI's reference circuit — a gain term that cancels
-  to first order in the ± difference and is absorbed by the gain calibration and the temperature
-  regression; the precision family right, a tighter grade not needed.
+- **6× 120 Ω coil series resistors**, JLCPCB Basic `C22787`, for the 121 Ω thin film of PNI's
+  reference circuit — a gain term that cancels to first order in the ± difference and is absorbed by
+  the gain calibration and the temperature regression; the precision family right, a tighter grade
+  not needed.
 - **33 Ω in series on every SPI line.**
 - **An NTC thermal-epoxied between the coils** — the chip's own temperature, what the drift
   regression needs — and **a `TMP117`/`STS35` on the tube wall**, fitted by site (*The sensor*,
@@ -331,7 +332,8 @@ assigned or listed free — nothing is left to guess.*
 | 99 | VSS | | | | |
 | 100 | VDD | 3,3 V | | | |
 
-**25 GPIO used, 55 free** (PA0–PA3 · PA8–PA12 · PB0–PB2 · PB4 · PB13–PB15 · PC4–PC7 · PC9–PC15 · PD0–PD3 · PD5–PD8 · PD10–PD13 · PD15 · PE0 · PE3 · PE5–PE15 · PH0 · PH1).
+**25 GPIO used, 55 free** (PA0–PA3 · PA8–PA12 · PB0–PB2 · PB4 · PB13–PB15 · PC4–PC7 · PC9–PC15 ·
+PD0–PD3 · PD5–PD8 · PD10–PD13 · PD15 · PE0 · PE3 · PE5–PE15 · PH0 · PH1).
 
 ### Timers
 
@@ -360,8 +362,8 @@ two numbers on one grid: when it was asked for and when it was done.
 
 ### Analogue and reference
 
-**Every filter inductor on this board is a π filter: 10 µF 1206 + 100 nF 0603 before it on the rail and
-the same pair at the pins behind it** — the house rule (`../core/POWER.md`, *The filter parts*).
+**Every filter inductor on this board is a π filter: 10 µF 1206 + 100 nF 0603 before it on the rail
+and the same pair at the pins behind it** — the house rule (`../core/POWER.md`, *The filter parts*).
 
 `VDDA` and `VREF+` on `L2`'s branch, 1 µF + 100 nF at the pins; `VREF−`
 and `VSSA` to the ground plane at one point. The two `ID` inputs are read single-ended against

@@ -1,6 +1,8 @@
 <div align="center">
 
-# Time: the GNSS anchor, Kronos, and the precision contract
+# NIC Core: time
+
+**The GNSS anchor, Kronos and the ±1 µs precision contract.**
 
 ↑ [NIC Core](../README.md) · [NIC-Heimdall](../../README.md)
 
@@ -75,8 +77,8 @@ physics**: sferic propagation smears the waveform to ~µs and the network geomet
 **Global coherence is automatic** — GPS system time is steered to UTC and carried by every
 satellite, so two stations need no common satellite to share time, to tens of ns. Per-event
 coherence is regional anyway, a sferic being heard within VLF range: the worldwide network is a
-mosaic of overlapping regional solutions, each stitched by GPS time. All stamps are GPS time in the Unix epoch — zone-free, leap-blind — and become UTC at export
-(`../archive/MLF.md`).
+mosaic of overlapping regional solutions, each stitched by GPS time. All stamps are GPS time in the
+Unix epoch — zone-free, leap-blind — and become UTC at export (`../archive/MLF.md`).
 
 ## The GNSS receiver — two named types
 
@@ -142,11 +144,11 @@ isolated there like every other line.
 **The capability for a remote receiver stays fitted, and the deployment rule is what leaves it
 unused.** Every NOD link is the same link, so nothing is deleted for being unused in the base build:
 both of Kronos's sockets range, Sputnik keeps its turnaround. A receiver behind a Galvani pair sends
-its UART on channel A and **its PPS on channel B, reversed by the socket** — the sending end's socket
-ties `B_DIR` to 3,3 V and Kronos's ties it to ground, so the board configures itself and no
-processor pin reads it (`../../galvani/README.md`, *The reversed channel*); copper over metres, glass
-over kilometres, the same pin and the same host firmware. On glass it costs a transmitter at each
-end — both module sections, or a BiDi part at 2 Mb/s — and no laser is ever turned round. **Its
+its UART on channel A and **its PPS on channel B, reversed by the socket** — the sending end's
+socket ties `B_DIR` to 3,3 V and Kronos's ties it to ground, so the board configures itself and no
+processor pin reads it (`../../galvani/README.md`, *The reversed channel*); copper over metres,
+glass over kilometres, the same pin and the same host firmware. On glass it costs a transmitter at
+each end — both module sections, or a BiDi part at 2 Mb/s — and no laser is ever turned round. **Its
 delay is then subtracted, and that is not optional**: at ~5 ns/m a kilometre is 5 µs, five times the
 contract. **Kronos ranges the run itself**, as a card ranges a spur: an edge from a compare channel
 of its PPS timer on `TXD`, turned round by capture and compare at the far H523, back on a capture of
@@ -183,17 +185,18 @@ GNSS work — RAW, corrections, satellite filtering — stays on Sputnik.
 
 **The discipline:**
 
-- **The oscillator is a TCXO at a power-of-two frequency** — 2²⁴, ±1 ppm (`../../kronos/HARDWARE.md`).
-  With PPS present its absolute accuracy barely matters: `FRACN` steers out the offset and the PPS
-  re-anchors every second, so a mediocre but measured oscillator ends as accurate as a precise one.
-  **The value is what matters.** `FRACN` moves the VCO and every PLL output with it; what it cannot
-  touch is the ratio between two outputs, which the integer dividers fix, and the timebase and the
-  capture timer leave on two of them. A crystal's own odd factors sit in that ratio permanently —
-  16,384 MHz is 2¹⁷ × 125, and the 125 forces a 25 into the divider chain — so the part is a power
-  of two and every ratio on the board is a shift. **What the TCXO buys is holdover**: when the source
-  is absent or coarse, the oscillator carries the time between corrections, an order and a half
-  better than a plain crystal's ±50 ppm. A headline "1 ppm" is usually one line of the sheet; the
-  real figure — initial, temperature, ageing, load pull, supply — is often two or three times it.
+- **The oscillator is a TCXO at a power-of-two frequency** — 2²⁴, ±1 ppm
+  (`../../kronos/HARDWARE.md`). With PPS present its absolute accuracy barely matters: `FRACN`
+  steers out the offset and the PPS re-anchors every second, so a mediocre but measured oscillator
+  ends as accurate as a precise one. **The value is what matters.** `FRACN` moves the VCO and every
+  PLL output with it; what it cannot touch is the ratio between two outputs, which the integer
+  dividers fix, and the timebase and the capture timer leave on two of them. A crystal's own odd
+  factors sit in that ratio permanently — 16,384 MHz is 2¹⁷ × 125, and the 125 forces a 25 into the
+  divider chain — so the part is a power of two and every ratio on the board is a shift. **What the
+  TCXO buys is holdover**: when the source is absent or coarse, the oscillator carries the time
+  between corrections, an order and a half better than a plain crystal's ±50 ppm. A headline "1 ppm"
+  is usually one line of the sheet; the real figure — initial, temperature, ageing, load pull,
+  supply — is often two or three times it.
 - **One 32-bit timer on the post-PLL clock, PPS-GNSS (or Pip's pulse) on input capture.** Ticks
   between two edges are the frequency error → the loop → `FRACN`. **The gate sets the resolution,
   not the tick**: one edge a second may be averaged as long as the loop likes, and a minute of it
@@ -282,15 +285,16 @@ clock's parent. The answer to a dead Kronos is the spare board in the drawer.
 ## Without a receiver
 
 **Seeded over the bus, never by a pulse.** A station with no GNSS and no Pip but coarse time — NTP
-over the head's Wi-Fi or an LTE-M modem's session, or the network time an LTE-M modem reports — is seeded by **a write on the time bus**: the
-head writes the coarse second, Kronos labels by it, holds its frequency on the TCXO alone and **tags
-the time seeded**, a lower trust tier than either receiver. **The seed comes from something that
-was itself synchronised**, never a free-running counter, or the label is a guess wearing a
-timestamp. Kronos always keeps the frequency; a seed labels and never steers. No pulse crosses from
-the head: an edge the head derived from NTP is not one to discipline a TCXO against. A station with
-nothing at all runs relative-only — the shared clock still gives sub-µs between units, and only the
-absolute anchor is missing. **A dead time bus link and a head reboot leave no label source until one
-returns**, and the station is UNSYNCED and says so.
+over the head's Wi-Fi or an LTE-M modem's session, or the network time an LTE-M modem reports — is
+seeded by **a write on the time bus**: the head writes the coarse second, Kronos labels by it, holds
+its frequency on the TCXO alone and **tags the time seeded**, a lower trust tier than either
+receiver. **The seed comes from something that was itself synchronised**, never a free-running
+counter, or the label is a guess wearing a timestamp. Kronos always keeps the frequency; a seed
+labels and never steers. No pulse crosses from the head: an edge the head derived from NTP is not
+one to discipline a TCXO against. A station with nothing at all runs relative-only — the shared
+clock still gives sub-µs between units, and only the absolute anchor is missing. **A dead time bus
+link and a head reboot leave no label source until one returns**, and the station is UNSYNCED and
+says so.
 
 **A unit's absolute time rides the clock, never a PPS run of its own**: the distributed clock plus
 the second the card completes. Its one distance term is the run's propagation and the barrier — a

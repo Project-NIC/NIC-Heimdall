@@ -160,7 +160,7 @@ def winding_fits(turns, length_mm, span=1/3):
 if __name__ == "__main__":
     print("NIC-Tesla ferrite-rod antenna calculator — decide before building\n")
 
-    # The owner's two eBay/AliExpress candidates (same material assumed, mu_i=800):
+    # Two eBay/AliExpress candidates (same material assumed, mu_i=800):
     report("Candidate A  long/thin", 200, 10, 800, TURNS, rw_for(TURNS, 10), DESIGN)
     report("Candidate B  short/fat", 67, 30, 800, TURNS, rw_for(TURNS, 30), DESIGN)
 

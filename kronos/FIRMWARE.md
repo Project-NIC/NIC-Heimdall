@@ -46,10 +46,11 @@ with the quality byte saying so.
 | answers the head | I2C1, slave | on the head's read or write |
 | ranges the receiver's run | TIM5 CH1/CH2 (GNSS) · TIM3 (Pip) | once at commissioning, on command |
 
-**Two counters, and they are not the same object.** The **capture counter** is TIM5, 32 bits at
-2²⁷; it is only ever read as the difference between two edges a second apart, so its wrap is not
-a limit and nothing is chained. The **station's absolute tick count** is the continuous scale in
-the Unix epoch at the timebase rate, **int64 in software**, assembled from the label plus elapsed ticks; no hardware counter anywhere carries its width.
+**Two counters, and they are not the same object.** The **capture counter** is TIM5, 32 bits at 2²⁷;
+it is only ever read as the difference between two edges a second apart, so its wrap is not a limit
+and nothing is chained. The **station's absolute tick count** is the continuous scale in the Unix
+epoch at the timebase rate, **int64 in software**, assembled from the label plus elapsed ticks; no
+hardware counter anywhere carries its width.
 
 ## 2. Boot
 
@@ -92,16 +93,16 @@ byte carries the truth about the second until a source arrives.
 | `SEEDED` | `FRACN` at the persisted code, no steering | named by the head's write, incremented on PPS-K | `SEEDED` 3 |
 | `COLD` | `DE_CLK` low, `DE_PPS` low, the PLL still running | held | — |
 
-**The transitions, and what each one costs the station.** `CLOCKED → LOCKED` is the one step
-the second ever takes: PPS-K is placed by one stretched TIM2 period (§6) and the first label
-names it; the cards were unlabelled until then and take it. `LOCKED → HOLDOVER` is silent on the
-wire — the edge keeps coming — and the quality byte changes, which is a label write of its own.
-`HOLDOVER → LOCKED` is a slew, never a step: the phase error accumulated in holdover is pulled
-in at the slew ceiling (§5) and the state stays `HOLDOVER` until the error is under ±1 µs.
-`SEEDED → LOCKED` is a step, because a seeded second was never precise: the cards hold a
-seeded label, the new one disagrees by more than one and they take it (`../bifrost/FIRMWARE.md`
-§5). **A step is allowed only while the board has not been `LOCKED` since it booted.** Once it has, only slews — every
-index downstream counts on the edge, and a step would break them all at once (§6).
+**The transitions, and what each one costs the station.** `CLOCKED → LOCKED` is the one step the
+second ever takes: PPS-K is placed by one stretched TIM2 period (§6) and the first label names it;
+the cards were unlabelled until then and take it. `LOCKED → HOLDOVER` is silent on the wire — the
+edge keeps coming — and the quality byte changes, which is a label write of its own. `HOLDOVER →
+LOCKED` is a slew, never a step: the phase error accumulated in holdover is pulled in at the slew
+ceiling (§5) and the state stays `HOLDOVER` until the error is under ±1 µs. `SEEDED → LOCKED` is a
+step, because a seeded second was never precise: the cards hold a seeded label, the new one
+disagrees by more than one and they take it (`../bifrost/FIRMWARE.md` §5). **A step is allowed only
+while the board has not been `LOCKED` since it booted.** Once it has, only slews — every index
+downstream counts on the edge, and a step would break them all at once (§6).
 
 **`COLD` is the station's kill.** The head writes `GATE` = 0 (§8): `DE_PPS` goes low, then
 `DE_CLK`, and every card sees its clock drop and goes to RC (`../core/blocks/nodbus.md`, *How a
@@ -188,11 +189,11 @@ ms after *T*'s pulse; the parser pairs it with the most recent capture whose age
 the pairing tolerates a late sentence up to the next pulse and no further.
 
 **What is parsed, and nothing more** — under any talker, `GP`, `GL`, `GN` or `GB`, and any NMEA
-version, fields past the ones read ignored: `RMC` (time, date, status), `GGA` (fix quality, satellite
-count, latitude, longitude, height) and, where the receiver sends them, `ZDA` (a clean time and
-date, preferred over `RMC`'s when present) and Pip's `$PNIC` sentence, whose fields are Pip's
-(`../tesla/pip/README.md`) — the firmware takes from it the carrier count as the satellite count and
-its agreement flag as the fix quality, and stores the rest in `SRC_INFO` (§8) unparsed. A
+version, fields past the ones read ignored: `RMC` (time, date, status), `GGA` (fix quality,
+satellite count, latitude, longitude, height) and, where the receiver sends them, `ZDA` (a clean
+time and date, preferred over `RMC`'s when present) and Pip's `$PNIC` sentence, whose fields are
+Pip's (`../tesla/pip/README.md`) — the firmware takes from it the carrier count as the satellite
+count and its agreement flag as the fix quality, and stores the rest in `SRC_INFO` (§8) unparsed. A
 checksum failure discards the sentence; three in a row on one socket count in `HEALTH`.
 
 **Pip against GNSS.** Where both are fitted and usable, every second gives one subtraction on
@@ -234,42 +235,40 @@ the steering socket, after the sentence has been paired with its edge; it is not
    phase term is `e` divided by a time constant of **256 s**, so a 1 µs error is pulled in at
    0,004 ppm and never excites the loop. Their sum, in ticks per second, is the wanted fractional
    offset from the nominal ratio: 1 tick per second is 1/134 ppm.
-5. **The slew ceiling.** The wanted offset is clipped to **±4 `FRACN` codes = ±15,3 ppm** about
-   the frequency estimate. A phase error is pulled in at that rate at most: a day of holdover
-   (86 ms at 1 ppm) takes ~2 h — 1,5 h at the ceiling, then the 256 s time constant's tail from
-   3,9 ms, where the phase term leaves the ceiling, down to 1 µs, ~0,6 h — during which the state
-   stays `HOLDOVER` (§3).
-   **The temperature table.** The `TMP117` beside the TCXO is read every 10 s. While `LOCKED`, the
-   64 s frequency estimate of step 2 is filed against the temperature in a table of 0,5 °C bins
-   across −40…+85 °C (250 entries, int16 in 2⁻¹⁰ ppm, filed once every 64 s, a new bin taking
-   the estimate whole and a filled one moving an eighth of the way to it), persisted in the cells once an hour when something changed. **An estimate is filed
-   only if the temperature stayed inside one bin across its 64 s — 0,5 °C, which is 0,5 °C/min —
-   otherwise it is read and interpolated but never written**: the sensor is on the outside of
-   the can and the crystal is inside it, so on a fast ramp what would be filed is the gradient
-   between them and not the oscillator's tempco. The threshold is the bin itself and not a new
-   constant — a sample that does not fit in a bin belongs to none. At the package's time
-   constant of tens of seconds the lag it still admits is ~0,25 °C, ~0,01 ppm at the residual
-   slope, against a table whose own residual is tenths of a ppm. In `HOLDOVER` the
-   frequency term is not frozen at the last code: it is the table's entry for the current
-   temperature, interpolated between filled bins, the last good estimate beyond them —
-   so a night's cooling does not walk the second at the raw tempco. The phase term is off, as
-   before; `HOLDOVER → LOCKED` slews the residual. `0x90 TEMP` reads the temperature and the
-   entry in use.
-6. **The dither.** One `FRACN` code is **3,81 ppm** — F_REF / 2¹³ = 1024 Hz on a 2²⁸ VCO —
-   coarser than the correction. The wanted offset is split into an integer
-   code *c* and a duty *d* ∈ [0, 1): TIM6 raises an interrupt every **2 ms** and the handler
-   writes `FRACN = c + 1` for the first `d × 500` interrupts of each second and `c` for the rest,
-   `PLLFRACEN` cleared and set around the write. **The remainder is carried**: what the split
-   leaves under a slot — up to 1,02 ticks a second — is added to the next second's wanted
-   offset, so the code's average is the wanted offset exactly; without it the 1/500 step is a
-   dead band of ±128 ticks under the 256 s time constant, the whole ±1 µs. The phase moved during one 2 ms hold at one
-   code's 3,81 ppm is 7,6 ns — one tick — so the dither is invisible on the wire. The write
-   itself is three register accesses, 50 ns.
+5. **The slew ceiling.** The wanted offset is clipped to **±4 `FRACN` codes = ±15,3 ppm** about the
+   frequency estimate. A phase error is pulled in at that rate at most: a day of holdover (86 ms at
+   1 ppm) takes ~2 h — 1,5 h at the ceiling, then the 256 s time constant's tail from 3,9 ms, where
+   the phase term leaves the ceiling, down to 1 µs, ~0,6 h — during which the state stays `HOLDOVER`
+   (§3). **The temperature table.** The `TMP117` beside the TCXO is read every 10 s. While `LOCKED`,
+   the 64 s frequency estimate of step 2 is filed against the temperature in a table of 0,5 °C bins
+   across −40…+85 °C (250 entries, int16 in 2⁻¹⁰ ppm, filed once every 64 s, a new bin taking the
+   estimate whole and a filled one moving an eighth of the way to it), persisted in the cells once
+   an hour when something changed. **An estimate is filed only if the temperature stayed inside one
+   bin across its 64 s — 0,5 °C, which is 0,5 °C/min — otherwise it is read and interpolated but
+   never written**: the sensor is on the outside of the can and the crystal is inside it, so on a
+   fast ramp what would be filed is the gradient between them and not the oscillator's tempco. The
+   threshold is the bin itself and not a new constant — a sample that does not fit in a bin belongs
+   to none. At the package's time constant of tens of seconds the lag it still admits is ~0,25 °C,
+   ~0,01 ppm at the residual slope, against a table whose own residual is tenths of a ppm. In
+   `HOLDOVER` the frequency term is not frozen at the last code: it is the table's entry for the
+   current temperature, interpolated between filled bins, the last good estimate beyond them — so a
+   night's cooling does not walk the second at the raw tempco. The phase term is off, as before;
+   `HOLDOVER → LOCKED` slews the residual. `0x90 TEMP` reads the temperature and the entry in use.
+6. **The dither.** One `FRACN` code is **3,81 ppm** — F_REF / 2¹³ = 1024 Hz on a 2²⁸ VCO — coarser
+   than the correction. The wanted offset is split into an integer code *c* and a duty *d* ∈ [0, 1):
+   TIM6 raises an interrupt every **2 ms** and the handler writes `FRACN = c + 1` for the first `d ×
+   500` interrupts of each second and `c` for the rest, `PLLFRACEN` cleared and set around the
+   write. **The remainder is carried**: what the split leaves under a slot — up to 1,02 ticks a
+   second — is added to the next second's wanted offset, so the code's average is the wanted offset
+   exactly; without it the 1/500 step is a dead band of ±128 ticks under the 256 s time constant,
+   the whole ±1 µs. The phase moved during one 2 ms hold at one code's 3,81 ppm is 7,6 ns — one tick
+   — so the dither is invisible on the wire. The write itself is three register accesses, 50 ns.
 7. **Lock.** From `CLOCKED`: the step of §6 on the source's 8th usable second, then `LOCKED`
-   when |`e`| < 134 ticks and the frequency estimate has moved less than 0,05 ppm over the
-   last 8 s — under 20 s from the first usable second. From `HOLDOVER`: `LOCKED` when |`e`| has
-   been slewed under 134 ticks. `HOLDOVER` on the first failed check of §4 while `LOCKED`. In `HOLDOVER` steps 1–4 stop — there is no
-   capture to steer on — and `FRACN` follows the temperature table of step 5 through the dither of step 6.
+   when |`e`| < 134 ticks and the frequency estimate has moved less than 0,05 ppm over the last 8 s
+   — under 20 s from the first usable second. From `HOLDOVER`: `LOCKED` when |`e`| has been slewed
+   under 134 ticks. `HOLDOVER` on the first failed check of §4 while `LOCKED`. In `HOLDOVER` steps
+   1–4 stop — there is no capture to steer on — and `FRACN` follows the temperature table of step 5
+   through the dither of step 6.
 8. **The persisted code.** Once an hour in `LOCKED` the current (`c`, `d`) is written to its
    flash cell, so a boot starts at yesterday's rate and not at the TCXO's raw error.
 
@@ -286,14 +285,14 @@ output goes high at every update and low 2²⁴ ticks later — one rising edge 
 125 ms pulse, so a receiver that missed the edge still sees a level. The `DS91C176` driver on
 the PPS pair takes it as it comes off the pin; no GPIO write is ever made to PA5.
 
-**Placing the edge — once.** On the source's 8th usable second, if the board has not been `LOCKED` since boot, the firmware computes
-`δ = (φ − K) mod 2²⁷`, the corrected source edge's position ahead of the next update, and
-writes `ARR` = 2²⁷ − 1 + δ with preload on, so the period in progress runs δ ticks long and the
-following update lands on the source edge; the next update restores `ARR` and `K` is advanced
-by δ. That is the one step, and it is known to the tick because the counter was never written.
-The label that follows within 100 ms names the second the stretched period's update marks.
-From there the loop of §5 keeps `e` at zero by moving the VCO, and `ARR` is never touched
-again except after a cold-stop (§3) or a `HARD_RESET`.
+**Placing the edge — once.** On the source's 8th usable second, if the board has not been `LOCKED`
+since boot, the firmware computes `δ = (φ − K) mod 2²⁷`, the corrected source edge's position ahead
+of the next update, and writes `ARR` = 2²⁷ − 1 + δ with preload on, so the period in progress runs δ
+ticks long and the following update lands on the source edge; the next update restores `ARR` and `K`
+is advanced by δ. That is the one step, and it is known to the tick because the counter was never
+written. The label that follows within 100 ms names the second the stretched period's update marks.
+From there the loop of §5 keeps `e` at zero by moving the VCO, and `ARR` is never touched again
+except after a cold-stop (§3) or a `HARD_RESET`.
 
 **`CLK` is not the firmware's.** MCO1 carries PLL1_Q at 2²² from the moment the PLL locks;
 the firmware sets `MCO1SEL` and `MCO1PRE` once at boot and `DE_CLK` twice in the board's life
@@ -339,16 +338,16 @@ step. The Handset shows every term the station subtracts, the ranged one read-on
 typed ones.
 
 **The leap offset.** The label is the continuous scale, GPS time in the Unix epoch, leap-blind
-(`../core/PROTOCOL.md` §4): the firmware adds the GPS−UTC offset it holds to the UTC the
-sentence names. The offset is a persisted cell, **18 s** as shipped. **On an `M8N` the firmware keeps it
-itself**: `UBX-NAV-TIMELS`, polled once a minute, writes `currLs` into the cell where
-`srcOfCurrLs` is not 0 — 0 is the firmware's hard-coded value, which can be out of date — and a
-`lsChange` of ±1 with `validTimeToLsEvent` set marks the leap pending, its boundary from
-`timeToLsEvent`. Elsewhere the head's `LEAP` write carries it, from the UM980's own message or Pip's
-`$PNIC`, or typed by the operator; a head write always wins until the receiver next reports a
-different value. The firmware reflects a pending leap in the quality byte's bits [3:2] and, at the announced
-boundary, keeps the label monotonic while the sentence's UTC repeats a second — check 3 of §4
-expects the repeat for that one second and does not fail on it.
+(`../core/PROTOCOL.md` §4): the firmware adds the GPS−UTC offset it holds to the UTC the sentence
+names. The offset is a persisted cell, **18 s** as shipped. **On an `M8N` the firmware keeps it
+itself**: `UBX-NAV-TIMELS`, polled once a minute, writes `currLs` into the cell where `srcOfCurrLs`
+is not 0 — 0 is the firmware's hard-coded value, which can be out of date — and a `lsChange` of ±1
+with `validTimeToLsEvent` set marks the leap pending, its boundary from `timeToLsEvent`. Elsewhere
+the head's `LEAP` write carries it, from the UM980's own message or Pip's `$PNIC`, or typed by the
+operator; a head write always wins until the receiver next reports a different value. The firmware
+reflects a pending leap in the quality byte's bits [3:2] and, at the announced boundary, keeps the
+label monotonic while the sentence's UTC repeats a second — check 3 of §4 expects the repeat for
+that one second and does not fail on it.
 
 **Ranging the receiver's run.** Where the socket's `ID` names a communication board and the
 head sets `RANGE` (§8), the firmware ranges the run once, the way a card ranges a spur
@@ -436,8 +435,8 @@ derives from `QUALITY`.
   persisted code.
 - **It does not correct on a card's behalf.** The spur routes are the cards'; `corr` here is
   the receiving chain only.
-- **It does not keep time across a power cut.** No cell holds a second; a boot is `CLOCKED`, quality `UNSYNCED`,
-  until a source or a seed says otherwise.
+- **It does not keep time across a power cut.** No cell holds a second; a boot is `CLOCKED`, quality
+  `UNSYNCED`, until a source or a seed says otherwise.
 - **It saves nothing in the receiver.** The dialogue of §4 runs at every boot and never sends
   `CFG-CFG`.
 - **It does not reduce its own clock.** The core runs at 2²⁷ because TIM5 does; the saving is

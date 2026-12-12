@@ -2,6 +2,8 @@
 
 # Quark-Tubes: the bus contract
 
+**What Quark-Tubes puts on the bus: the bin and the four channels' payload.**
+
 ↑ [Quark-Tubes](README.md) · [NIC-Heimdall](../../README.md)
 
 </div>

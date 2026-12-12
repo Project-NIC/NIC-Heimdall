@@ -68,8 +68,8 @@ under the 19,8 % gamma. Pulse-shape discrimination would clean it (variant C in
 ## The charge stage's `Rf · Cf` — 1,5 µs inherited, then 3,3 nF at 601 ns — superseded by 1,5 nF ∥ 402 Ω
 
 First the gamma head's 150 Ω × 10 nF = 1,5 µs, so both of Photon's channels hand the converter the
-same pulse. Here, with `Cf` at 10 nF, full scale sat at 14 MeV and the 1 p.e. peak at 0,37 LSB. With no PIN and no crystal on this board nothing wants a long
-tail: `Cf` is the range, `Rf` the tail.
+same pulse. Here, with `Cf` at 10 nF, full scale sat at 14 MeV and the 1 p.e. peak at 0,37 LSB. With
+no PIN and no crystal on this board nothing wants a long tail: `Cf` is the range, `Rf` the tail.
 
 Then 3,3 nF ∥ 182 Ω, τ 601 ns, with `Q/Cf` putting 4,8 MeV at full scale, the 1 p.e. peak at
 1,11 LSB, and two windows, for events and the p.e. ladder, their ratio folded into `k`. It went

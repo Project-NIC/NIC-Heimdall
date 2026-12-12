@@ -2,6 +2,8 @@
 
 # Marconi: the band and the targets
 
+**What Marconi listens to, why the band runs to 16 MHz, and how a weak carrier is read.**
+
 ↑ [Marconi](README.md) · [NIC-Heimdall](../README.md)
 
 </div>

@@ -1,6 +1,8 @@
 <div align="center">
 
-# NodBus: the protocol and its clock
+# NIC Core: NodBus
+
+**The protocol and its clock: the network clock, the link under it, how a bus starts.**
 
 ↑ [NIC Core](../README.md) · [NIC-Heimdall](../../README.md)
 
@@ -160,9 +162,9 @@ socket, never an inline connector outside.
   the master's `RESEND`. The same receiver reads the neighbours' frames — their slot bytes against
   their timing check that the round runs in order, and a returning node takes its phase from them.
   The TX leaves on a channel the master's receiver does not sit on, so the check needs a **second
-  receiver paralleled onto the TX channel** — on copper the TX pair's own `ISO1450`, its `RE#` held low, a
-  receive-only tap into a second UART's RX on glass. On a point-to-point link the card's own CRC
-  check covers the unit anyway, and running the echo there too keeps one code path
+  receiver paralleled onto the TX channel** — on copper the TX pair's own `ISO1450`, its `RE#` held
+  low, a receive-only tap into a second UART's RX on glass. On a point-to-point link the card's own
+  CRC check covers the unit anyway, and running the echo there too keeps one code path
   (`../PROTOCOL.md` §3).
 - **Termination: 10 Ω in series on both legs of every pair on every board, and 80,6 Ω across the
   pair behind them, put in by a jumper at both ends of a run** — on a chain, the board at the
@@ -218,9 +220,9 @@ nothing races: Quake's 30-minute settling dwarfs all of it.
   does the same when it hears `DISCOVER`. Only in a running round, where `DISCOVER` never sounds,
   does it lock the clock on its own. **No `BUSCFG` is ever re-broadcast mid-run.**
 - **The rejoin of one node — by itself, off the wire.** A reset node keeps its set, senses the live
-  clock pair and re-locks by itself; no `SYNC` comes again. What it lost is the round's phase, and it
-  reads that off the first frame it can decode: on a shared segment **a neighbour's DATA frame** —
-  `unix.0 · frame` is the index, the slot byte and the width give the round's start — and on a
+  clock pair and re-locks by itself; no `SYNC` comes again. What it lost is the round's phase, and
+  it reads that off the first frame it can decode: on a shared segment **a neighbour's DATA frame**
+  — `unix.0 · frame` is the index, the slot byte and the width give the round's start — and on a
   point-to-point port **the card's `TICK`**, one a second in the gap after the last slot, whose
   header is the time, valid at its own start-bit edge. One frame, one capture, and it fires in the
   next round. The card sends nothing on demand; it learns of the rejoin because the slot fills. **A
@@ -281,10 +283,10 @@ same work at any rung, and the faster one shuts it up sooner.
 
 **What the rungs carry.** At 128 frames/s both carry what stands on them by construction. At 256
 frames/s a NodBus segment holds **five** units on 2²¹ and a mini segment eight; 4 × 256 and 2 × 512
-fit. Eight NodBus units at 256 frames/s do not, and are not built. **A faster sensor keeps 128 frames
-and puts two samples in the one 32 B payload** — no extra overhead, and the payload is a fixed block
-precisely so this route exists. 128 frames/s is a *sensor* number, the rate the acquisition fronts
-run at; the rung is its consequence.
+fit. Eight NodBus units at 256 frames/s do not, and are not built. **A faster sensor keeps 128
+frames and puts two samples in the one 32 B payload** — no extra overhead, and the payload is a
+fixed block precisely so this route exists. 128 frames/s is a *sensor* number, the rate the
+acquisition fronts run at; the rung is its consequence.
 
 **The segment stops at eight** because the card that forwards these streams and completes their time
 does nothing else, and eight streams at 128 frames/s sit comfortably inside a part that is
@@ -380,16 +382,16 @@ costs — two bytes over 8 × 7,8125 ms is 2⁻²⁰ a step. They are alignment,
 The two layers are 7 bits and 16, so a two-byte field carries one of them, never both.
 
 **The delivered step is the project tick, 2⁻²⁰ s ≈ 0,954 µs, and sub-second time is binary
-station-wide.** A frame is 2¹³ = 8 192 project ticks; an event time is the frame index shifted
-(× 8192) less a backward offset in the same ticks, with a borrow into the second — shifts and one
+station-wide.** A frame is 2¹³ = 8 192 project ticks; an event time is the frame index shifted (×
+8192) less a backward offset in the same ticks, with a borrow into the second — shifts and one
 subtraction, exact on the binary clock, no conversion constant anywhere on the station. **Decimal
-microseconds exist only at the exporters**: an MLF record carries the second and the frame index natively, and
-every exporter multiplies by the one constant 10⁶/2²⁰. **The record's own
-quantisation, ±0,48 µs, is the largest single term of the budget** (`gps-pps.md`, *The precision contract*),
-and it is accepted: a return stroke's channel is kilometres long, and its onset reaches two stations
-smeared by about a microsecond whatever the record does. **A correction computed finer than a tick
-is kept finer and rounded once, at the end** — Tesla's `LAT` and the CFD's sub-sample fraction are
-in quarter-ticks (2⁻²² s) and only the field is whole ticks.
+microseconds exist only at the exporters**: an MLF record carries the second and the frame index
+natively, and every exporter multiplies by the one constant 10⁶/2²⁰. **The record's own
+quantisation, ±0,48 µs, is the largest single term of the budget** (`gps-pps.md`, *The precision
+contract*), and it is accepted: a return stroke's channel is kilometres long, and its onset reaches
+two stations smeared by about a microsecond whatever the record does. **A correction computed finer
+than a tick is kept finer and rounded once, at the end** — Tesla's `LAT` and the CFD's sub-sample
+fraction are in quarter-ticks (2⁻²² s) and only the field is whole ticks.
 
 ## The one second
 
@@ -406,12 +408,12 @@ not there at its instant leaves as a filler. The delays add to 128 on every path
 | a sonde behind an Argus | 16 | 16 | 96 | **128** |
 
 **A unit holds `0xFF13 DELAY` frames**, written by its parent at floor-up and persisted
-(`../PROTOCOL.md` §7), **never fewer than 8** — a floor fixed in the image, because the unit's buffer
-is what `RESEND` is answered from; Tesla's backward offset, 8 frames at most, sits inside its 32.
-**A Bifrost writes 32 to every unit on its ports and holds 96**; an Argus told 32 holds 16 and writes
-16 to its sondes. Memory is nowhere the limit: 8 × 96 × 48 B ≈ 37 kB of the card's 272 KB, 32 × 40 B
-≈ 1,3 kB on a unit. **The head aligns nothing** — its frames arrive one second after the sample and
-it writes them; a second is complete at the head one second after it ends.
+(`../PROTOCOL.md` §7), **never fewer than 8** — a floor fixed in the image, because the unit's
+buffer is what `RESEND` is answered from; Tesla's backward offset, 8 frames at most, sits inside
+its 32. **A Bifrost writes 32 to every unit on its ports and holds 96**; an Argus told 32 holds 16
+and writes 16 to its sondes. Memory is nowhere the limit: 8 × 96 × 48 B ≈ 37 kB of the card's 272
+KB, 32 × 40 B ≈ 1,3 kB on a unit. **The head aligns nothing** — its frames arrive one second after
+the sample and it writes them; a second is complete at the head one second after it ends.
 
 ## The delay tables — every one, and who owns it
 

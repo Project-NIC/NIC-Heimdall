@@ -25,9 +25,9 @@ own build.
 
 ## In the network
 
-- **The count rides Quark-Tubes' mini frame on `K4`** — the same channel Gadolin fills on a build that
-  carries the ring instead (`../BUS.md` owns the layout), co-stamped with the gamma channels and
-  with Tesla's strikes for the TGF correlation.
+- **The count rides Quark-Tubes' mini frame on `K4`** — the same channel Gadolin fills on a build
+  that carries the ring instead (`../BUS.md` owns the layout), co-stamped with the gamma channels
+  and with Tesla's strikes for the TGF correlation.
 - **Siting and leads** as every exposed head: its own post beside the station, never the mast, the
   leads buried.
 
@@ -44,4 +44,5 @@ own build.
 
 ## Licence
 
-Hardware: CERN-OHL-P v2 (`../../../LICENSE-HW`) · Software: MIT (`../../../LICENSE`) — Copyright (c) 2026 NIC — Native Intellect Community
+Hardware: CERN-OHL-P v2 (`../../../LICENSE-HW`) · Software: MIT (`../../../LICENSE`) — Copyright (c)
+2026 NIC — Native Intellect Community

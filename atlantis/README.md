@@ -76,31 +76,31 @@ whole pod is potted, the optical transceiver included, and the fibre is led stra
 fusion-spliced, sealed inside the fill.**
 
 **The enemy at depth is a trapped gas bubble** — it compresses, shifts and stresses the pot — so the
-build is **a PVDF tube, oil or petroleum jelly, vacuum-degassed: no gas anywhere, and no bladder.** At
-800 bar, the build's rating, the fill compresses ~4–5 % of its volume and the PVDF ~2,7 %, and the cold floor adds
-~0,5 %; the wall takes the ~2,5–3 % difference by flexing in — a round Ø 40 wall of 2 mm at ~1 %
-hoop strain, the fill ~20 bar under the sea — and a wall flattened hot (PVDF forms at ~150–160 °C)
-takes it softer still. **Hydrogen is kept out by construction**: no sacrificial anode at the pod,
-the fibre in a hermetic tube, the fill degassed, no high-strength steel. The thermometer then reads
-the true isothermal cavity temperature. **The shallow gauge pod and the deep sonde differ in wall
-thickness and loadout, not in construction.**
+build is **a PVDF tube, oil or petroleum jelly, vacuum-degassed: no gas anywhere, and no bladder.**
+At 800 bar, the build's rating, the fill compresses ~4–5 % of its volume and the PVDF ~2,7 %, and
+the cold floor adds ~0,5 %; the wall takes the ~2,5–3 % difference by flexing in — a round Ø 40 wall
+of 2 mm at ~1 % hoop strain, the fill ~20 bar under the sea — and a wall flattened hot (PVDF forms
+at ~150–160 °C) takes it softer still. **Hydrogen is kept out by construction**: no sacrificial
+anode at the pod, the fibre in a hermetic tube, the fill degassed, no high-strength steel. The
+thermometer then reads the true isothermal cavity temperature. **The shallow gauge pod and the deep
+sonde differ in wall thickness and loadout, not in construction.**
 
 **Only air-cavity parts are excluded, and the pod has none.** The laser driver, the receiver and the
-processor are solid-body ICs and take the pressure like the rest of the potting; the tilt sensor left
-Gauss for this reason, and the crystal is gone too — the pod's HSI is steered by the clock rung
+processor are solid-body ICs and take the pressure like the rest of the potting; the tilt sensor
+left Gauss for this reason, and the crystal is gone too — the pod's HSI is steered by the clock rung
 arriving on the link (`../core/blocks/clocks.md`, *The two sondes carry no crystal at all*).
 
 ## The optical front, oil- and pressure-proof
 
-**A 1×9 module cannot go to depth**: it is an air-cavity package with a receptacle, and a gas
-cavity behind a lid of that area is the one thing the pod forbids; potting it from the outside does
-not fix a cavity inside the package. **What goes in the pod is the pressure-tolerant form of the
-same module, asked of the maker** — a **fibre-pigtailed hermetic laser and photodiode, a coaxial
-Ø 5,6 mm TO-can** with the fibre leaving axially: the die and its lens are sealed behind glass inside
-the metal can, the oil touches only the inert metal and glass exterior (an inert fill, silicone oil),
+**A 1×9 module cannot go to depth**: it is an air-cavity package with a receptacle, and a gas cavity
+behind a lid of that area is the one thing the pod forbids; potting it from the outside does not fix
+a cavity inside the package. **What goes in the pod is the pressure-tolerant form of the same
+module, asked of the maker** — a **fibre-pigtailed hermetic laser and photodiode, a coaxial Ø 5,6 mm
+TO-can** with the fibre leaving axially: the die and its lens are sealed behind glass inside the
+metal can, the oil touches only the inert metal and glass exterior (an inert fill, silicone oil),
 and the hydrostatic pressure is balanced by the oil, so the only stressed cavity is the can's small
-window. **The design envelope is the deep build**: ~470 bar at the deepest placement inside the
-100 km reach, 170–400 bar where most sondes sit (`../gaia/bathy-per-site.csv`). The pigtail is
+window. **The design envelope is the deep build**: ~470 bar at the deepest placement inside the 100
+km reach, 170–400 bar where most sondes sit (`../gaia/bathy-per-site.csv`). The pigtail is
 fusion-spliced to the cable fibre and led out through a potted subsea fibre penetrator; bare glass
 is oil- and pressure-proof.
 
@@ -112,8 +112,8 @@ straight on the laser and a UART idles high, so the wrong polarity burns the las
 ## The cable — bought, for the sea
 
 **The Tier 1 run** is one sea cable with the feed in its jacket (`../galvani/README.md`, *Under
-water*). **The Tier 2 run** is a **hybrid**: single-mode fibre for the NodBus mini segment and copper
-for the 300 V feed in one jacket.
+water*). **The Tier 2 run** is a **hybrid**: single-mode fibre for the NodBus mini segment and
+copper for the 300 V feed in one jacket.
 
 - **The strand count is nearly free.** On an armoured cable the cost is the armour and the laying,
   not the glass, so spare fibres are pulled: two or three in use — BiDi or duplex — the rest cold
@@ -121,14 +121,14 @@ for the 300 V feed in one jacket.
 - **Jacket and armour for the sea**: a water-blocked core (gel or swellable tape, so a nick cannot
   wick water along it), steel-wire armour for abrasion and the anchor and fishing hazard in the
   shallows, a UV-stable outer. The ordinary submarine recipe, bought.
-- **Laying**: along the seabed off chafe points, **buried through the surf and anchor zone**, on hard
-  bottom in the deep, with **slack at each end** and a clamp at the sonde and at the shore, so wave
-  and current never pull the penetrator or a splice.
+- **Laying**: along the seabed off chafe points, **buried through the surf and anchor zone**, on
+  hard bottom in the deep, with **slack at each end** and a clamp at the sonde and at the shore, so
+  wave and current never pull the penetrator or a splice.
 - **Into the pod**: the fibre through a potted subsea fibre penetrator, the copper behind its own
   gland, and on a sea return the cathode on a second one. The penetrators are the only boundaries to
   seal.
-- **Ashore**: the cable lands at a shore station, an ordinary land station, whose gateway carries the
-  one uplink out for the cluster (`../core/UPLINK_TRANSPORT.md`).
+- **Ashore**: the cable lands at a shore station, an ordinary land station, whose gateway carries
+  the one uplink out for the cluster (`../core/UPLINK_TRANSPORT.md`).
 - **No active kit in the sea** — no mid-run repeater, no seafloor power, no hydrophone array.
 
 ## The feed — two variants
@@ -149,8 +149,8 @@ sea, and the station's leak watch reads it at once. Any non-ferrous metal that l
 until the pod is recovered serves — aluminium or titanium; not stainless, which turns weakly
 magnetic where it is worked, beside a Gauss's coils (`../gauss/CONSTRUCTION.md`).
 
-**The line sits at the full V₀ before the pod draws**, so a restart into a discharged bulk is the one
-moment the load is not constant-power: the unit power board limits the inrush, or the line pulls
+**The line sits at the full V₀ before the pod draws**, so a restart into a discharged bulk is the
+one moment the load is not constant-power: the unit power board limits the inrush, or the line pulls
 itself down.
 
 ## What the pod draws
@@ -201,26 +201,26 @@ permits.
 ## The link
 
 **Two transfers, not alike.** The **data** link is one module run **full duplex** — BiDi on one
-strand or a duplex part on two, the builder's choice — so there is no direction to switch and no `DE`
-on the optical side. The **clock** is one-way: a transmitter at the head, the receive section at the
-pod. **Two fibres with the BiDi pair, four with duplex parts.**
+strand or a duplex part on two, the builder's choice — so there is no direction to switch and no
+`DE` on the optical side. The **clock** is one-way: a transmitter at the head, the receive section
+at the pod. **Two fibres with the BiDi pair, four with duplex parts.**
 
 **The pod is a mini-NOD, so its segment runs the mini rung**, and there the market has parts:
 **DC-coupled TTL 1×9 transceivers specified from zero to 2 Mb/s at 100 km**, single-mode 1550 nm,
 industrial grade — **`OPT2-55A03STR`** (3,3 V, SC, 1550 nm, **33 dB budget**), or the **BiDi matched
 pair `OTB2-35A03STR` + `OTB2-53A03STR`**, whose two ends are not interchangeable. **The industrial
-−40 to +85 °C grade**, the shore landing being an outdoor enclosure like any other. The **2¹⁹ clock —
-524,288 kHz, 1,05 Mb/s equivalent** — sits inside them; the data is ~400 B/s and never enters the
-choice. The 40 B bus's 2²² clock is 8,39 Mb/s equivalent, and nothing DC-coupled carries it past about
-40 km — which is why the long link is a mini segment.
+−40 to +85 °C grade**, the shore landing being an outdoor enclosure like any other. The **2¹⁹ clock
+— 524,288 kHz, 1,05 Mb/s equivalent** — sits inside them; the data is ~400 B/s and never enters the
+choice. The 40 B bus's 2²² clock is 8,39 Mb/s equivalent, and nothing DC-coupled carries it past
+about 40 km — which is why the long link is a mini segment.
 
 ## How far out, and how deep — the cable and depth budget
 
 **Concept-grade: these figures pick the cable class, they are not a survey**; a real deployment
-measures its own site. Where the sonde sits is set by the magnetometer — full transport signal at the
-**toe of the island's own slope**, and the plateau beyond buys ~0 % (`../gauss/ARRAY.md`) — so the
-cable length is whatever the local bathymetry says the toe is. Real bathymetry (ETOPO) for 121 of the
-168 coastal sites is `../gaia/bathy-per-site.csv`:
+measures its own site. Where the sonde sits is set by the magnetometer — full transport signal at
+the **toe of the island's own slope**, and the plateau beyond buys ~0 % (`../gauss/ARRAY.md`) — so
+the cable length is whatever the local bathymetry says the toe is. Real bathymetry (ETOPO) for 121
+of the 168 coastal sites is `../gaia/bathy-per-site.csv`:
 
 | | |
 |---|---|
@@ -234,7 +234,8 @@ cable length is whatever the local bathymetry says the toe is. Real bathymetry (
 
 **The reach is 100 km** — the module's (*The link*), with the power worked at 105 km for the route
 slack (*Reach*). **Tier 2 is a selection, built site by site**, so the budget is per site, never a
-whole-network total. Nothing fits 20 km. **The reach levers**, in order, where the toe lies beyond it:
+whole-network total. Nothing fits 20 km. **The reach levers**, in order, where the toe lies beyond
+it:
 
 1. **Islet-first** — the shore station on an islet on the slope (`../gaia/SITING.md`).
 2. **Knee siting** — ~85 % of the signal sits just below the toe, at a fraction of the cable.
@@ -242,8 +243,8 @@ whole-network total. Nothing fits 20 km. **The reach levers**, in order, where t
 
 **In the water the medium is one module: the 2 Mb/s, from a metre to 100 km**, in its
 pressure-tolerant form. The 10 Mb/s module is a 1×9 with an air cavity and stays on land. **Depth is
-paid, not dodged** — the toe sits at 3–4,7 km, 300–470 bar, which is what drives the oil-filled build;
-an islet shortens the cable, never the pressure.
+paid, not dodged** — the toe sits at 3–4,7 km, 300–470 bar, which is what drives the oil-filled
+build; an islet shortens the cable, never the pressure.
 
 ## The minimal island node — one thing, done well
 
@@ -288,4 +289,5 @@ most of it the mooring).
 
 ## Licence
 
-Hardware: CERN-OHL-P v2 (`../LICENSE-HW`) · Software: MIT (`../LICENSE`) — Copyright (c) 2026 NIC — Native Intellect Community
+Hardware: CERN-OHL-P v2 (`../LICENSE-HW`) · Software: MIT (`../LICENSE`) — Copyright (c) 2026 NIC —
+Native Intellect Community

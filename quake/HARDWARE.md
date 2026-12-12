@@ -35,12 +35,12 @@ separation of the layout comes first; the common orientation is kept within it.
 
 ### Two hookup rules
 
-1. **One buck for every chip.** Each sensor's `VDD` sits on `L_ANA` and its `VDDIO` / `DVIO` on `L_IO`,
-   two branches of one node.
-   The "IO must not exceed core", "≤ 100 mV apart" and power-sequencing clauses of the MEMS sheets
-   all trace to ESD diodes between the two domains; two branches off one buck satisfy all of them
-   by construction — they differ only by millivolts across their inductors, and `L_IO` carries no
-   more capacitance than `L_ANA`, so an interface never rises before its supply.
+1. **One buck for every chip.** Each sensor's `VDD` sits on `L_ANA` and its `VDDIO` / `DVIO` on
+   `L_IO`, two branches of one node. The "IO must not exceed core", "≤ 100 mV apart" and
+   power-sequencing clauses of the MEMS sheets all trace to ESD diodes between the two domains; two
+   branches off one buck satisfy all of them by construction — they differ only by millivolts across
+   their inductors, and `L_IO` carries no more capacitance than `L_ANA`, so an interface never rises
+   before its supply.
 2. **33 Ω in series on every SPI line**, as everywhere in the station — it damps ringing.
 
 ### The sensors' own pins
@@ -122,13 +122,12 @@ deliberately tilted install. During a large event it saturates and its values ar
 
 ### Magnetometer — RM3100, SPI3 by population
 
-**Built from the chipset**: the 13156 ASIC, two 13104 Sen-XY-f coils and one 13101 Sen-Z-f,
-**`REXT` 33 kΩ thin-film 0,1 %**
-— the timing reference, the oscillator budget's one precision resistor — and **6× 120 Ω**,
-JLCPCB Basic, in series with the coils for PNI's 121 Ω thin film, a gain term that cancels to first order in the ± polarity
-difference; the rest is gain calibration and temperature regression. On SPI3 with its own `CS`,
-`DRDY` on PD10. Its `AVDD` and `DVDD` are two branches of the board's 3,3 V, their inductors at the
-buck and no magnetic part beside the coils (*The supply*).
+**Built from the chipset**: the 13156 ASIC, two 13104 Sen-XY-f coils and one 13101 Sen-Z-f, **`REXT`
+33 kΩ thin-film 0,1 %** — the timing reference, the oscillator budget's one precision resistor — and
+**6× 120 Ω**, JLCPCB Basic, in series with the coils for PNI's 121 Ω thin film, a gain term that
+cancels to first order in the ± polarity difference; the rest is gain calibration and temperature
+regression. On SPI3 with its own `CS`, `DRDY` on PD10. Its `AVDD` and `DVDD` are two branches of the
+board's 3,3 V, their inductors at the buck and no magnetic part beside the coils (*The supply*).
 
 **An NTC is epoxied between the coils wherever the RM3100 is fitted** — the drift regression's
 thermometer travels with the sensor, on a divider switched from `NTC_EN` to an ADC pin; no 1-Wire
@@ -342,7 +341,8 @@ clocks on three timers, one per frequency.
 | 99 | VSS | | | | |
 | 100 | VDD | 3,3 V | | | |
 
-**39 GPIO used, 40 free, `PH1` unconnected** (PA0–PA3 · PA8–PA12 · PA15 · PB1 · PB5 · PB10 · PC4–PC7 · PC9 · PC13–PC15 · PD2 · PD3 · PD5–PD8 · PD11 · PD15 · PE0 · PE3 · PE6–PE8 · PE10–PE15).
+**39 GPIO used, 40 free, `PH1` unconnected** (PA0–PA3 · PA8–PA12 · PA15 · PB1 · PB5 · PB10 · PC4–PC7
+· PC9 · PC13–PC15 · PD2 · PD3 · PD5–PD8 · PD11 · PD15 · PE0 · PE3 · PE6–PE8 · PE10–PE15).
 
 ### Timers
 
@@ -375,8 +375,8 @@ same tick and a conversion to the 2²³ timebase is a shift of four bits.
 
 ### Analogue and reference
 
-**Every filter inductor on this board is a π filter: 10 µF 1206 + 100 nF 0603 before it on the rail and
-the same pair at the pins behind it** — the house rule (`../core/POWER.md`, *The filter parts*).
+**Every filter inductor on this board is a π filter: 10 µF 1206 + 100 nF 0603 before it on the rail
+and the same pair at the pins behind it** — the house rule (`../core/POWER.md`, *The filter parts*).
 
 `VDDA` and `VREF+` on `L_VDDA`, the house 2,2 µH, 10 µF + 100 nF at the pins; `VREF−`
 and `VSSA` to the ground plane at one point. The two `ID` inputs are read single-ended against
@@ -423,9 +423,9 @@ headers; the pin numbering is the family's (`../galvani/README.md`, *The connect
 | 7 | `ALERT` | PC8 — GPIO, EXTI, 100 kΩ to ground; high = alarm |
 | 8 | `3,3 V` | the buck's 3,3 V node — the power board's supply |
 
-**The 12 V — two two-pole `DGPS2.5R-5.0` spring blocks**, an input and a tap, the same node: the unit
-power board's island output lands on the input, and nothing on this board carries it further. No
-12 V rides either body.
+**The 12 V — two two-pole `DGPS2.5R-5.0` spring blocks**, an input and a tap, the same node: the
+unit power board's island output lands on the input, and nothing on this board carries it further.
+No 12 V rides either body.
 
 ## Parts
 

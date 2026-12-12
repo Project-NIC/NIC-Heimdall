@@ -10,8 +10,9 @@
 
 ---
 
-**One board: a dual-core ESP32-S31 module, its connectors, its 3,3 V, a backup cell and the modem.** The S31
-and no other — the S3 has too few UARTs. The clock is Kronos's, a board of its own beside it.
+**One board: a dual-core ESP32-S31 module, its connectors, its 3,3 V, a backup cell and the modem.**
+The S31 and no other — the S3 has too few UARTs. The clock is Kronos's, a board of its own beside
+it.
 
 ## What is on the board
 
@@ -100,11 +101,11 @@ satellite module or an LTE-M modem — so the last report leaves when the 12 V g
 wants another voltage takes it through its own converter from that rail, and a radio fed from
 anywhere else is not the modem.
 
-**The modem position — one module, on `SPI2` or on a UART, one of five.** `NSS` · `MOSI` · `SCK` · `MISO` on
-the IOMUX pins and `NRESET` · `BUSY` · `DIO1` beside them, the pins of the table below; its own
-antenna connector. **The local link is Wi-Fi** — the S31 carries it, and a directional antenna of a
-few hundred crowns reaches an access point kilometres off — so the modem position is for what
-Wi-Fi cannot reach:
+**The modem position — one module, on `SPI2` or on a UART, one of five.** `NSS` · `MOSI` · `SCK` ·
+`MISO` on the IOMUX pins and `NRESET` · `BUSY` · `DIO1` beside them, the pins of the table below;
+its own antenna connector. **The local link is Wi-Fi** — the S31 carries it, and a directional
+antenna of a few hundred crowns reaches an access point kilometres off — so the modem position is
+for what Wi-Fi cannot reach:
 
 | module | bus | what it buys | where |
 |---|---|---|---|
@@ -127,16 +128,16 @@ none falls back to 2G:
 3,1 V and its full RF figures from 3,3 V — and any module that keeps a 2G fallback, whose GSM
 burst is 2 A.
 
-**The UART modules need a UART this board does not have free**: the four HP UARTs are the
-trunks, and the LP UART's `TXD`/`RXD` sit on `GPIO6`/`GPIO7` (module sheet, the pin table), which
-are the LP I²C to Hermes. They go on a trunk UART freed by joining cards (*The trunk is a spur*,
-above), **or, where all four trunks are used, on the modem position's SPI through an SPI-to-UART
-converter on the modem's cable** — the converter belongs to the modem's hookup, not to the board,
-and the firmware carries its driver. **Not taken, and the reasons are the budget**: **Starlink**, whose dish draws 15–100 W for
-as long as it is on — more than the whole station; **an LTE modem for the archive**, because an
-ordinary unlimited mobile tariff costs roughly **600 Kč a month per SIM** — a few hundred stations
-make that over a hundred thousand crowns a month — and an IoT tariff is sized in hundreds of
-megabytes a month where the archive is gigabytes a day.
+**The UART modules need a UART this board does not have free**: the four HP UARTs are the trunks,
+and the LP UART's `TXD`/`RXD` sit on `GPIO6`/`GPIO7` (module sheet, the pin table), which are the LP
+I²C to Hermes. They go on a trunk UART freed by joining cards (*The trunk is a spur*, above), **or,
+where all four trunks are used, on the modem position's SPI through an SPI-to-UART converter on the
+modem's cable** — the converter belongs to the modem's hookup, not to the board, and the firmware
+carries its driver. **Not taken, and the reasons are the budget**: **Starlink**, whose dish draws
+15–100 W for as long as it is on — more than the whole station; **an LTE modem for the archive**,
+because an ordinary unlimited mobile tariff costs roughly **600 Kč a month per SIM** — a few hundred
+stations make that over a hundred thousand crowns a month — and an IoT tariff is sized in hundreds
+of megabytes a month where the archive is gigabytes a day.
 
 **What the satellite positions cost, roughly:** Iridium short-burst data ~**400 Kč a month per
 module** for the line, plus ~**4 Kč per message** of up to 50 B — ~80 000 Kč per megabyte; Kinéis
@@ -181,8 +182,9 @@ on this board.
 
 **Isolation is spent where the cable begins — on the two Galvani boards of a port:** the feed
 barrier on the power board, the data barrier on the communication board; a run floats from the
-station's battery ground (`../galvani/README.md`). **Everything local stays non-isolated** — the ESP, the clock board and their
-3,3 V come off plain house bucks on the 12 V. Don't isolate what doesn't leave the box.
+station's battery ground (`../galvani/README.md`). **Everything local stays non-isolated** — the
+ESP, the clock board and their 3,3 V come off plain house bucks on the 12 V. Don't isolate what
+doesn't leave the box.
 
 ## The head — ESP32-S31
 
@@ -192,18 +194,22 @@ station's battery ground (`../galvani/README.md`). **Everything local stays non-
   board does not bring out and Proteus and Mimir do, over RMII on the pins the table reserves
   (*Ethernet*, below) — and **4 HP UARTs
   + 1 LP UART**: every serial job gets a native port (budget below) — the S3's three could not,
-  which is why no S3 stands anywhere on this board (`WHY.md`). **`ESP32-S31-WROOM-3U-N16R16V`: 16 MB quad flash, 16 MB octal PSRAM** (1,8 V, 200 MHz), the one
-  external-antenna variant in the v0.7 ordering table; −40 to 85 °C with the octal PSRAM, no derating.
-  The archive's ring buffer + Wi-Fi stack want the 8 MB class, so it clears it. **The chip and the WROOM-3 ship since July 2026; the `-3U` entered the module sheet at v0.6
-  (August 2026), and the sheet is still preliminary at v0.7 (2026-09-03)** — every figure here is
-  read from that v0.7 and **taken as sufficient**: the design leans only on the sheet's own limits —
-  the 3,0–3,6 V window, the 0,6 A source, the pin table — with margin, and a builder re-reads them
-  against the first release sheet before ordering. The board is drawn on the
-  WROOM-3 footprint, castellated and soldered down, and takes the `-3U`. **Supply 3,0–3,6 V and the
-  source must deliver 0,6 A** (sheet §6.2); Wi-Fi TX peaks 295 mA at 17 dBm; external-antenna variant for a sealed enclosure.
-- **Two microSD cards** on the SD/MMC host, **both in 1-bit** — slot 0 on the `SD_*` pins, slot 1 a mirror (the store-and-forward buffer) — the card IS the uplink
-  buffer; a brownout flush needs the backup cell below.
-- **The modem** — an SPI module on `SPI2` (LoRa, `LR1121`) or a UART module on a freed trunk — the 32 B values frame out, and the last report on a lost 12 V.
+    which is why no S3 stands anywhere on this board (`WHY.md`). **`ESP32-S31-WROOM-3U-N16R16V`: 16
+    MB quad flash, 16 MB octal PSRAM** (1,8 V, 200 MHz), the one external-antenna variant in the
+    v0.7 ordering table; −40 to 85 °C with the octal PSRAM, no derating. The archive's ring buffer +
+    Wi-Fi stack want the 8 MB class, so it clears it. **The chip and the WROOM-3 ship since July
+    2026; the `-3U` entered the module sheet at v0.6 (August 2026), and the sheet is still
+    preliminary at v0.7 (2026-09-03)** — every figure here is read from that v0.7 and **taken as
+    sufficient**: the design leans only on the sheet's own limits — the 3,0–3,6 V window, the 0,6 A
+    source, the pin table — with margin, and a builder re-reads them against the first release sheet
+    before ordering. The board is drawn on the WROOM-3 footprint, castellated and soldered down, and
+    takes the `-3U`. **Supply 3,0–3,6 V and the source must deliver 0,6 A** (sheet §6.2); Wi-Fi TX
+    peaks 295 mA at 17 dBm; external-antenna variant for a sealed enclosure.
+- **Two microSD cards** on the SD/MMC host, **both in 1-bit** — slot 0 on the `SD_*` pins, slot 1 a
+  mirror (the store-and-forward buffer) — the card IS the uplink buffer; a brownout flush needs the
+  backup cell below.
+- **The modem** — an SPI module on `SPI2` (LoRa, `LR1121`) or a UART module on a freed trunk — the
+  32 B values frame out, and the last report on a lost 12 V.
 - **No RS-485 transceiver on the head** — and none on any other board in the box either: the
   trunk UARTs are plain-level MasterNOD links to the Bifrost cards, and 485 starts on a Galvani
   board at a Bifrost port, never before it (`../galvani/README.md`).
@@ -246,15 +252,16 @@ K0/K1 station-key scheme in hardware.
 
 ## The connectors and the pin budget
 
-**Connectors: `MNB OUT 1`…`4` · `PWR HERMES` · `TIME BUS` · `12V`** (`../galvani/README.md`, *Connector names*).
+**Connectors: `MNB OUT 1`…`4` · `PWR HERMES` · `TIME BUS` · `12V`** (`../galvani/README.md`,
+*Connector names*).
 
-**Seven connectors and two terminals.** Four **12-pin data bodies**, one per card, wired to what
-the crossed in-box cable carries and nothing more — **a Bifrost sits beside the Mayak in the same
-enclosure, and that is a rule of the build**: no Galvani board and no remote card ever hangs on
-a head port, so the port carries no line-side pins. A tap on Kronos's **time bus ribbon** — the
-same line block as a card: 2× 10 Ω per pair and a jumpered 80,6 Ω for the case the Mayak is the
-last node. One **8-pin power body** for Hermes on the LP I²C, its 3,3 V behind a 0,15 A polyfuse. The two 12 V terminals; the USB header, the two SD seats,
-the modem and its antenna connector on the board.
+**Seven connectors and two terminals.** Four **12-pin data bodies**, one per card, wired to what the
+crossed in-box cable carries and nothing more — **a Bifrost sits beside the Mayak in the same
+enclosure, and that is a rule of the build**: no Galvani board and no remote card ever hangs on a
+head port, so the port carries no line-side pins. A tap on Kronos's **time bus ribbon** — the same
+line block as a card: 2× 10 Ω per pair and a jumpered 80,6 Ω for the case the Mayak is the last
+node. One **8-pin power body** for Hermes on the LP I²C, its 3,3 V behind a 0,15 A polyfuse. The two
+12 V terminals; the USB header, the two SD seats, the modem and its antenna connector on the board.
 
 | connector | pins wired to the S31 | pins on the socket that land on nothing at the head |
 |---|---|---|
@@ -307,19 +314,21 @@ One 8-pin power body, Hermes and nothing else on it.
 
 **What the module has:** 48 IO pins brought out on the `-3U` (`IO0`–`IO19`, `IO33`–`IO40`,
 `IO42`–`IO57`, `IO60`, `IO61`, `TX0`, `RX0` — sheet §3), four of them strapping pins (`GPIO36`,
-`GPIO37`, `GPIO60`, `GPIO61` — §4) that take only a line whose reset level is harmless, and
-six `SD_*` pins beside them. **38 of 48 here, and the first SD on three of its own six.** Ethernet is not brought out on this board — the uplink is Wi-Fi and the modem, and
-setting up is the handheld (a phone, a tablet, a laptop) over BLE or Wi-Fi; the RMII pins are reserved for the boards that do. A card's off, and any power
-state of a port, is a command over the link, not a pin. **Several cards on one port** — the case
-the hardware allows and the firmware does not implement — would put their `ID_RET` resistors in
-parallel and make the `ID` read meaningless; a firmware that ever does it treats an off-scale
-`ID` as "sweep the port and see who answers", not as a fault. **The pins, one by one** — sheet §3 of the module datasheet (v0.7) for the functions, §4 for
-the straps. The four UARTs, the HP I²C and the capture go through the GPIO matrix, which is
-what every S3-class UART does anyway and costs nothing at 2 Mb/s (the UARTs run to 5 MBaud);
-the modem's SPI sits on `SPI2`'s IOMUX pins and the SD on the `SD_*` pins. **The rule of the
-assignment: the LP domain first** — the survival loop needs Hermes, `ALERT` and the button, and
-those three take the LP pins first — `GPIO0`, `1`, `6` and `7`; then the non-ADC pins for everything digital,
-the ADC block for the five `ID` reads, and the straps left alone.
+`GPIO37`, `GPIO60`, `GPIO61` — §4) that take only a line whose reset level is harmless, and six
+`SD_*` pins beside them. **38 of 48 here, and the first SD on three of its own six.** Ethernet is
+not brought out on this board — the uplink is Wi-Fi and the modem, and setting up is the handheld (a
+phone, a tablet, a laptop) over BLE or Wi-Fi; the RMII pins are reserved for the boards that do. A
+card's off, and any power state of a port, is a command over the link, not a pin. **Several cards on
+one port** — the case the hardware allows and the firmware does not implement — would put their
+`ID_RET` resistors in parallel and make the `ID` read meaningless; a firmware that ever does it
+treats an off-scale `ID` as "sweep the port and see who answers", not as a fault. **The pins, one by
+one** — sheet §3 of the module datasheet (v0.7) for the functions, §4 for the straps. The four
+UARTs, the HP I²C and the capture go through the GPIO matrix, which is what every S3-class UART does
+anyway and costs nothing at 2 Mb/s (the UARTs run to 5 MBaud); the modem's SPI sits on `SPI2`'s
+IOMUX pins and the SD on the `SD_*` pins. **The rule of the assignment: the LP domain first** — the
+survival loop needs Hermes, `ALERT` and the button, and those three take the LP pins first —
+`GPIO0`, `1`, `6` and `7`; then the non-ADC pins for everything digital, the ADC block for the five
+`ID` reads, and the straps left alone.
 
 | GPIO | job | why this pin |
 |---|---|---|
@@ -373,16 +382,16 @@ Mimir, so the head's firmware has one map.
 2. **NMEA (GPS) → the CLOCK BOARD (final).** The master's ONE parser lives
    on the H523 — validation where the holdover decision lives. The ESP carries no GPS code;
    it reads labels + quality from the I²C register map (below). Never a time path.
-3. **The network clock (Kronos's MCO, 2²²) → the Bifrosts, and received at the head without
-   being used.** The Bifrosts stamp the records and count the wire; the head's whole need is **the
-   date and the second**, and that is PPS-K + the lazy label. The clock pair has its receiver and
-   lands on `GPIO38` so that a build which wants the network clock at the head takes it in
-   software and changes no board (all clock numbers: [`nodbus.md`](../core/blocks/nodbus.md), *The network clock*). "The GPS dies —
-   where does the head get its seconds?" is answered by PPS-K itself: **it never stops** —
-   in holdover Kronos keeps deriving it from the **station TCXO (±1 ppm)**, so the head's
-   second keeps arriving on the same wire and the clock-quality SOH flag (locked/holdover)
-   marks the data honestly. Between edges the ESP's own crystal drifts µs-class per second —
-   orders inside what its housekeeping stamps need; the 1 µs contract lives on the cards.
+3. **The network clock (Kronos's MCO, 2²²) → the Bifrosts, and received at the head without being
+   used.** The Bifrosts stamp the records and count the wire; the head's whole need is **the date
+   and the second**, and that is PPS-K + the lazy label. The clock pair has its receiver and lands
+   on `GPIO38` so that a build which wants the network clock at the head takes it in software and
+   changes no board (all clock numbers: [`nodbus.md`](../core/blocks/nodbus.md), *The network
+   clock*). "The GPS dies — where does the head get its seconds?" is answered by PPS-K itself: **it
+   never stops** — in holdover Kronos keeps deriving it from the **station TCXO (±1 ppm)**, so the
+   head's second keeps arriving on the same wire and the clock-quality SOH flag (locked/holdover)
+   marks the data honestly. Between edges the ESP's own crystal drifts µs-class per second — orders
+   inside what its housekeeping stamps need; the 1 µs contract lives on the cards.
 
 **The head ↔ Kronos link is the time bus's I²C, multi-master, the wire the label rides**: the head
 reads the label, the quality and the position, and writes a coarse seed where Kronos has no source
@@ -391,16 +400,15 @@ nothing.**
 
 ## Power — 12 V in, 3,3 V out, and nothing else on this board
 
-- **This board makes no feed voltage and hands none out.** 48 V and 300 V exist only on a
-  Galvani power board, and a station feed cell plugs into **a card's port** and taps its 12 V off the
-  wire on its own terminals — never off the head (`../galvani/README.md`,
-  *The rails*). The cell itself, its winding and its declared budget are
-  the Galvani boards' (`../galvani/HARDWARE.md`); this board's
-  concern with it ends at sharing a battery input.
-- **Master logic, non-isolated, off the 12 V: one house buck** — the **LMR43610** (the ESP's
-  Wi-Fi TX peaks 295 mA, the sheet asks the source for 0,6 A); no 5 V intermediate, no rail, no LDO (the one-converter rule —
-  `../galvani/README.md`, *The rails*). Every other host in the box makes
-  its own the same way and takes nothing from here.
+- **This board makes no feed voltage and hands none out.** 48 V and 300 V exist only on a Galvani
+  power board, and a station feed cell plugs into **a card's port** and taps its 12 V off the wire
+  on its own terminals — never off the head (`../galvani/README.md`, *The rails*). The cell itself,
+  its winding and its declared budget are the Galvani boards' (`../galvani/HARDWARE.md`); this
+  board's concern with it ends at sharing a battery input.
+- **Master logic, non-isolated, off the 12 V: one house buck** — the **LMR43610** (the ESP's Wi-Fi
+  TX peaks 295 mA, the sheet asks the source for 0,6 A); no 5 V intermediate, no rail, no LDO (the
+  one-converter rule — `../galvani/README.md`, *The rails*). Every other host in the box makes its
+  own the same way and takes nothing from here.
 - **Backup cell — the unannounced loss.** A planned stop is Hermes's: it reads the BMS and the
   head shuts the station down in order before the pack is cut. What is left is the fault the BMS
   takes by itself — a short, an overcurrent trip, a cut wire — and the backup cell covers that:
@@ -430,8 +438,9 @@ nothing.**
     | **the report** — the cause read, the modem sends | the head and Hermes ~0,1 A, **the modem**: LoRa ~0,12 A at 22 dBm · **LTE-M ~0,5 A in its bursts**, ~0,1–0,2 A between them while it attaches — **≤ ~0,6 A at a burst** | LoRa a second; LTE-M up to two or three minutes to attach and send |
 
     - **The capacity is not the limit.** The worst event — LTE-M attaching for three minutes, five
-      minutes in all at ~0,25 A on average — takes **~20 mAh against ~3 Ah: under 1 % at 25 °C,
-      ~1–2 % at −40 °C**, and a sodium-ion cell's usable part above 3,0 V still holds it many times. It ages on the calendar, not on cycles.
+      minutes in all at ~0,25 A on average — takes **~20 mAh against ~3 Ah: under 1 % at 25 °C, ~1–2
+      % at −40 °C**, and a sodium-ion cell's usable part above 3,0 V still holds it many times. It
+      ages on the calendar, not on cycles.
     - **The cell's current is not the limit.** A 3 Ah cell gives amps; the event asks 0,6 A.
     - **The breaker is a limit, and the order keeps under it.** The cards and an LTE-M burst
       together would be ~0,8 A, at the eFuse's 0,85 A floor; **the modem keys up only once both
@@ -450,15 +459,15 @@ nothing.**
   - **The path out: cell → `TPS259474LRPW` → the 3,3 V rail — one eFuse is the hold, the
     takeover and the breaker.** `IN` on the cell, `OUT` on the rail. Its two FETs stand back to
     back, so no current flows from the rail into the cell in any state, on or off.
-  - **The hold, and the undervoltage cut — `EN/UVLO` from `GPIO50` through 91 kΩ, 56 kΩ to
-    ground.** The head raises `GPIO50` after boot; while the head is in reset the 56 kΩ holds
-    `EN` low and the part is off, drawing **4,4 µA** from the cell (28,7 max). The divider is also
-    the cut that needs no processor: `GPIO50` sits at the rail, so `EN` follows the rail at 0,381
-    of it, and the part turns off when the rail falls to **2,82–2,93 V** (its 1,076–1,116 V
-    falling threshold) and on from **3,11–3,21 V** (1,183–1,223 V rising) — below the 3,44 V the
-    rail stands at when the head raises the hold. A LiFePO4 cell is nearly empty at the cut, and
-    every chemistry here is far above its damage floor. A head that browns out first lets `GPIO50` go high-impedance and the
-    56 kΩ turns the part off just the same, so a hung or dying head cannot drain the cell.
+  - **The hold, and the undervoltage cut — `EN/UVLO` from `GPIO50` through 91 kΩ, 56 kΩ to ground.**
+    The head raises `GPIO50` after boot; while the head is in reset the 56 kΩ holds `EN` low and the
+    part is off, drawing **4,4 µA** from the cell (28,7 max). The divider is also the cut that needs
+    no processor: `GPIO50` sits at the rail, so `EN` follows the rail at 0,381 of it, and the part
+    turns off when the rail falls to **2,82–2,93 V** (its 1,076–1,116 V falling threshold) and on
+    from **3,11–3,21 V** (1,183–1,223 V rising) — below the 3,44 V the rail stands at when the head
+    raises the hold. A LiFePO4 cell is nearly empty at the cut, and every chemistry here is far
+    above its damage floor. A head that browns out first lets `GPIO50` go high-impedance and the 56
+    kΩ turns the part off just the same, so a hung or dying head cannot drain the cell.
   - **The takeover — the part's own ideal diode.** While the buck runs the rail stands above the
     cell and the part blocks: it enters reverse blocking when the rail rises **22–36 mV** above
     the cell, within 1 µs, and leaves it only when the cell stands **83–125 mV** above the rail,
@@ -487,24 +496,25 @@ nothing.**
     the pin** — its load stays under 50 pF.
   - **The part's own draw from the cell:** 0,43 mA carrying the rail (0,61 max) · 0,19 mA while
     it blocks, which the charge path covers · 4,4 µA off.
-  - **The rail stays inside the module's window.** The `ESP32-S31` asks **3,0–3,6 V**, and 3,6 V
-    is also its absolute maximum; everything else on the rail goes lower — the SD cards to 2,7 V,
-    the `SX1262` to 1,8 V, an LTE-M modem to its sheet's 2,2–2,7 V, the H523 to 1,71 V, the `SHT45` to 1,08 V. The rail is set to
-    **3,44 V** — 3,50 V at the top of its tolerance — so the cell floats at ~3,4 V. **The worst
-    takeover dip:** 125 mV to the threshold, then 50 µs at 0,6 A out of **3× 47 µF hybrid
-    polymer + the buck's 3× 10 µF**, ~170 µF, is 0,18 V more — the rail stays above **3,1 V**.
-  - **The path in: the rail → `TPS22917` → 10 Ω → the cell**, `EN` on `GPIO51`. The cell floats
-    at the rail's 3,44 V — the LiFePO4 float, and under a sodium-ion cell's ceiling; the resistor
-    limits a recharge to ≤ 0,1 A (~0,03 C on 3 Ah) and an event's ~20 mAh comes back in well under an
-    hour. The eFuse blocks every current from the
-    rail into the cell, so a recharge goes through the resistor and nowhere else; when the 12 V
-    returns before the hold is released, the buck's soft start ramps the rail past the cell and
-    the part is blocking within 1 µs of the rail passing it by 36 mV. **Charging stops below
-    −20 °C**, the low-temperature LiFePO4's charge limit, or at the chosen cell's own: the `SHT45` on the board is the thermometer and
-    has no output of its own, so the head drops `GPIO51` on its reading. It drops it too while
-    it runs on the cell. The charge current the cell accepts below 0 °C is not on the maker's
-    page and is asked of the maker with the full sheet; the float asks ≤ 0,03 C. Off, the
-    `TPS22917` blocks the reverse current, so the cell never leaks into a dead rail.
+  - **The rail stays inside the module's window.** The `ESP32-S31` asks **3,0–3,6 V**, and 3,6 V is
+    also its absolute maximum; everything else on the rail goes lower — the SD cards to 2,7 V, the
+    `SX1262` to 1,8 V, an LTE-M modem to its sheet's 2,2–2,7 V, the H523 to 1,71 V, the `SHT45` to
+    1,08 V. The rail is set to **3,44 V** — 3,50 V at the top of its tolerance — so the cell floats
+    at ~3,4 V. **The worst takeover dip:** 125 mV to the threshold, then 50 µs at 0,6 A out of **3×
+    47 µF hybrid polymer + the buck's 3× 10 µF**, ~170 µF, is 0,18 V more — the rail stays above
+    **3,1 V**.
+  - **The path in: the rail → `TPS22917` → 10 Ω → the cell**, `EN` on `GPIO51`. The cell floats at
+    the rail's 3,44 V — the LiFePO4 float, and under a sodium-ion cell's ceiling; the resistor
+    limits a recharge to ≤ 0,1 A (~0,03 C on 3 Ah) and an event's ~20 mAh comes back in well under
+    an hour. The eFuse blocks every current from the rail into the cell, so a recharge goes through
+    the resistor and nowhere else; when the 12 V returns before the hold is released, the buck's
+    soft start ramps the rail past the cell and the part is blocking within 1 µs of the rail passing
+    it by 36 mV. **Charging stops below −20 °C**, the low-temperature LiFePO4's charge limit, or at
+    the chosen cell's own: the `SHT45` on the board is the thermometer and has no output of its own,
+    so the head drops `GPIO51` on its reading. It drops it too while it runs on the cell. The charge
+    current the cell accepts below 0 °C is not on the maker's page and is asked of the maker with
+    the full sheet; the float asks ≤ 0,03 C. Off, the `TPS22917` blocks the reverse current, so the
+    cell never leaks into a dead rail.
   - **The off is real.** When the head releases `GPIO50`, `EN` falls, the part turns off, the rail
     goes, and the 56 kΩ keeps it off; the board stays dark until the 12 V returns and boots it.
     A discharged buck input takes nothing from the cell — the `PMEG10020ELR` stops the 12 V wire

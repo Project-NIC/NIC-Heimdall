@@ -135,10 +135,11 @@ network works, because time-of-arrival needs four stations and never the nearest
 inside 5 km is seen cleanly by every other station in the country, and nothing man-made at these
 frequencies comes near 690 nT — DCF77 at one kilometre is 5 nT, over forty decibels under the clip.
 
-**The blind circle is a model output, not a specification.** The clip field is the hard number —
-**≈ 690 nT** — and it falls out of the built chain: `Rf1` 4,42 kΩ, `L` 2,5 mH, the rod's effective
-area and the converter's 4,096 V full scale through S2's ×2,02 — S2's own 4,60 V rail is the headroom over it, not the clip. What *range* that corresponds to needs a
-return-stroke model the chain does not contain:
+**The blind circle is a model output, not a specification.** The clip field is the hard number — **≈
+690 nT** — and it falls out of the built chain: `Rf1` 4,42 kΩ, `L` 2,5 mH, the rod's effective area
+and the converter's 4,096 V full scale through S2's ×2,02 — S2's own 4,60 V rail is the headroom
+over it, not the clip. What *range* that corresponds to needs a return-stroke model the chain does
+not contain:
 
 ```
 B = µ0 · I · v / (2π · c · d)        transmission-line radiation field
@@ -226,7 +227,8 @@ differently.
 
 - **the antenna**, to §0.1
 - **`Rf1` = 4,42 kΩ**, the transimpedance — it sets the clip, ≈ 690 nT on the prototype rod (§0.4)
-- **the band, ≈5 kHz to 2¹⁹, the strips to 512 kHz**, and above 238 kHz it is the decimator that shapes it, not the RC chain of §0.2 (§2)
+- **the band, ≈5 kHz to 2¹⁹, the strips to 512 kHz**, and above 238 kHz it is the decimator that
+  shapes it, not the RC chain of §0.2 (§2)
 
 **Where adjustment lives.** Every operating point is reachable by an integer divide and a register
 write — the clock tree is binary from the TCXO to the sample — so a mode that turns out badly is a
@@ -326,12 +328,13 @@ and the FIR):
 | 728,6 kHz | −5,7 |
 | 1 MHz | −9,5 |
 
-**The four poles sit an octave above the band, not at its edge.** With the strips reaching 512
-kHz an alias filter is not available at any pole placement: at `f_DATA` = 2²⁰ the first folding
+**The four poles sit an octave above the band, not at its edge.** With the strips reaching 512 kHz
+an alias filter is not available at any pole placement: at `f_DATA` = 2²⁰ the first folding
 frequency is `2²⁰ − 512 kHz` = **536,6 kHz**, **4,8 % above the band top**, and no analog filter
-passes 512 and stops by 536,6. So the chain gives up the job entirely — it is flat across the
-band, down 3,3 dB where folding starts, and **what carries the folds is the decimator and the
-notches** (*Aliasing*, §5). Group delay runs from 1,6 µs at 32 kHz down to 0,44 µs at 512 kHz; below 10 kHz it rises on the high-pass poles, which is the same measured curve.
+passes 512 and stops by 536,6. So the chain gives up the job entirely — it is flat across the band,
+down 3,3 dB where folding starts, and **what carries the folds is the decimator and the notches**
+(*Aliasing*, §5). Group delay runs from 1,6 µs at 32 kHz down to 0,44 µs at 512 kHz; below 10 kHz it
+rises on the high-pass poles, which is the same measured curve.
 
 The values are written as **computed (ideal) targets**; the parts land where E12/E24 lands, the
 response floats ±1 dB with tolerance and layout, and none of it matters — **the node measures the
@@ -459,14 +462,14 @@ and 2²¹ = 2097 kSPS is off the part entirely. Buying the guard back means a di
 which is a bigger question than this band; **inside this design the strip table is the answer,
 not a stopgap.**
 
-**Moving a strip is a protocol act, not a rebuild.** Placement rides the front's registers —
-`SET register value`, *"what a register means past the common map is the front glue's"*
+**Moving a strip is a protocol act, not a rebuild.** Placement rides the front's registers — `SET
+register value`, *"what a register means past the common map is the front glue's"*
 (`../core/PROTOCOL.md` §5, §9) — one register per strip carrying its centre. Two consequences follow
-from the protocol and are not this board's to choose: a runtime setting change **is a config in
-the archive** (the head writes the new settings into the unit's file from that second, and a
-reader applies them from there), and the node keeps no history of its own. That is exactly right here, because every
-classifier feature is computed *in* the strips: a record is only interpretable against the
-placement that produced it.
+from the protocol and are not this board's to choose: a runtime setting change **is a config in the
+archive** (the head writes the new settings into the unit's file from that second, and a reader
+applies them from there), and the node keeps no history of its own. That is exactly right here,
+because every classifier feature is computed *in* the strips: a record is only interpretable against
+the placement that produced it.
 
 **The low end does not move.** 5 kHz is where sferic energy peaks and where the long paths live.
 
@@ -510,9 +513,9 @@ The self-capacitance really is all coil.
 | 1 kΩ | 13,0 MHz |
 
 **So the virtual short is not the limit — the winding is.** At the built `Rf1` the amplifier holds
-zero more than eleven times past the band top, and what actually bounds S1 is `Rf1 · Cf1` = 1,16 MHz,
-a corner put an octave above the band on purpose. Cutting the self-capacitance still helps the coil; it buys the
-amplifier nothing it needs.
+zero more than eleven times past the band top, and what actually bounds S1 is `Rf1 · Cf1` = 1,16
+MHz, a corner put an octave above the band on purpose. Cutting the self-capacitance still helps the
+coil; it buys the amplifier nothing it needs.
 
 ### The gain belongs in the first stage, and the clip spec is what sizes it
 
@@ -520,10 +523,10 @@ amplifier nothing it needs.
 is the whole band — the ratio is `ω·N·A·B/e_n` in either mode. What current mode changes is the
 *shape* (flat instead of rising) and the *capacitance* (bypassed instead of shunting).
 
-**A second stage cannot improve what the first sets**, so `Rf1` decides the whole board — and it
-is sized by one number that is the same at every site: **the clip field.** `Rf1` **4,42 kΩ** puts it
-at ≈ 690 nT on the prototype rod and the noise floor at ~9 pT, still under outdoor QRN. What range a 30 kA stroke
-reaches that field at is a model output and is in §0.4, not a requirement.
+**A second stage cannot improve what the first sets**, so `Rf1` decides the whole board — and it is
+sized by one number that is the same at every site: **the clip field.** `Rf1` **4,42 kΩ** puts it at
+≈ 690 nT on the prototype rod and the noise floor at ~9 pT, still under outdoor QRN. What range a 30
+kA stroke reaches that field at is a model output and is in §0.4, not a requirement.
 
 ### S2 is ×2, and the converter is why
 
@@ -563,10 +566,10 @@ i_n  <  e_n / (2π · L · 2¹⁹)  =  e_n / 8235
 | 3,3 nV/√Hz | 0,40 pA/√Hz |
 | 2,2 nV/√Hz | 0,27 pA/√Hz |
 
-The `THS4551` is 3,3 nV / 0,5 pA — at the widened band top it sits at its own bar rather than
-under it, which is parity at the one frequency; `e_n` still carries the integral. **The trap is that almost every
-FDA below 2 nV is bipolar with 2–11 pA**, and `i_n` × `Rf1` is expensive here — that is exactly
-what disqualified the `THS4541`. Low `e_n` *and* low `i_n` together means a FET input, and
+The `THS4551` is 3,3 nV / 0,5 pA — at the widened band top it sits at its own bar rather than under
+it, which is parity at the one frequency; `e_n` still carries the integral. **The trap is that
+almost every FDA below 2 nV is bipolar with 2–11 pA**, and `i_n` × `Rf1` is expensive here — that is
+exactly what disqualified the `THS4541`. Low `e_n` *and* low `i_n` together means a FET input, and
 those are few.
 
 ### Sensitivity is bounded on purpose
@@ -601,11 +604,11 @@ trackers (Goertzel per carrier, ≤ 8, `pip/FIRMWARE.md`), and the board and the
 contract are the same under either image. Tesla's image tracks no carriers — during the storms
 and arcing it exists for, they are the quietest thing in the band.
 
-**Tolerances / dielectrics:** Rf/Rg **1 %** (a *ratio* sets the gain, so even 5 % is fine); `Rs1` and `Rs2` 1 % thick film, JLCPCB Basic or Preferred, as §0.2 has them.
-Small caps **C0G/NP0** (Cf1, Cf2 — they hold the corner over temperature and are low-loss).
-**Cin: X7R is fine** (it only sets the 4,8 kHz mains-killer HP); make it **C0G only if you want that
-corner pinned** — X7R drifts ±15 % over temperature. All 0402/0603 **JLC Basic** jellybeans; only the
-two ICs are Extended.
+**Tolerances / dielectrics:** Rf/Rg **1 %** (a *ratio* sets the gain, so even 5 % is fine); `Rs1`
+and `Rs2` 1 % thick film, JLCPCB Basic or Preferred, as §0.2 has them. Small caps **C0G/NP0** (Cf1,
+Cf2 — they hold the corner over temperature and are low-loss). **Cin: X7R is fine** (it only sets
+the 4,8 kHz mains-killer HP); make it **C0G only if you want that corner pinned** — X7R drifts ±15 %
+over temperature. All 0402/0603 **JLC Basic** jellybeans; only the two ICs are Extended.
 
 **FDA supply = single +5 V, VOCM = 2,5 V**: the ADS127L14 runs
 0–5 V with its common-mode at ≈2,5 V, so a single +5 V rail with VOCM tied to the ADC's VCM is the
@@ -623,13 +626,14 @@ because the CFD needs one clean edge and combining channels as RSS destroys the 
 per-rod detection three rods at 120° dip to **−1,25 dB** in the worst direction (three axes 60°
 apart, `sin 60°`) and four on the frustum at 90° dip to **−3,0 dB** (`sin 45°`), because for a
 horizontally-arriving wave the four axes at 90° azimuth give only **two** distinct responses: the
-coupling is `cos θ · |sin(α − φ)|`, and α and α + 180° give the same number. Four rods at 45°
-would be four distinct axes and −0,69 dB — 0,6 dB over three, not worth a channel. **The fourth rod is four distinct sensors only for an elevated arrival**, and elevated
-arrivals come from inside the blind circle, which is given away anyway.
+coupling is `cos θ · |sin(α − φ)|`, and α and α + 180° give the same number. Four rods at 45° would
+be four distinct axes and −0,69 dB — 0,6 dB over three, not worth a channel. **The fourth rod is
+four distinct sensors only for an elevated arrival**, and elevated arrivals come from inside the
+blind circle, which is given away anyway.
 
-**And the dip does not cost what it looks like.** −1,25 dB is 1,15× of range in one azimuth, and this
-station is not range-limited — it joins an existing network rather than extending one. A dip only
-matters when the far edge of coverage is the constraint, and here it is not.
+**And the dip does not cost what it looks like.** −1,25 dB is 1,15× of range in one azimuth, and
+this station is not range-limited — it joins an existing network rather than extending one. A dip
+only matters when the far edge of coverage is the constraint, and here it is not.
 
 Fixed inter-rod crosstalk is a constant linear mixing → measured once at commissioning and inverted
 in software on the node, so the three front-ends need only be **stable and identical to each
@@ -640,9 +644,9 @@ lots).
 
 ## 4. ADS127L14 — the ADC
 
-Quad, simultaneous-sampling, 24-bit ΔΣ, differential inputs, dynamic range **101,2 dB at the
-board's operating point** (sinc4, OSR 16, max speed — the part reaches 130 dB at OSR 4096 and 4 kSPS),
-THD −115 dB. Package **RSH (QFN, 56-pin, 7 × 7 mm)**, part **ADS127L14IRSHT**. The 8-channel
+Quad, simultaneous-sampling, 24-bit ΔΣ, differential inputs, dynamic range **101,2 dB at the board's
+operating point** (sinc4, OSR 16, max speed — the part reaches 130 dB at OSR 4096 and 4 kSPS), THD
+−115 dB. Package **RSH (QFN, 56-pin, 7 × 7 mm)**, part **ADS127L14IRSHT**. The 8-channel
 **ADS127L18** is the same package and the same pinout.
 
 **Two digital filters, and the data-rate ceiling is the filter's, not the part's:**
@@ -666,18 +670,19 @@ long symmetric impulse response smears a µs-class event across its whole length
 stays flat. Its passband droop is corrected by the node's FIR, which is where the shaping lives
 anyway.
 
-- **Supplies:** `AVDD1 = +5,0 V`, **`AVDD2 = +1,8 V` off the processor's rail
-  through the shielded 2,2 µH, 2× 10 µF + 100 nF and the bead into 100 nF** — 20 µF puts the corner at
-  ~24 kHz with a Q of ~3, ~65 dB at the buck's 1 MHz (the sheet allows 1,74–5,5 V: the rail's
-  1,782 V at −1 % less ~8 mV across the two parts leaves 1,774 V), `AVSS = 0 V = AGND`, **`IOVDD = +1,8 V`** — the digital interface is
-  **1,8 V CMOS only**, and IOVDD also feeds the converter's digital core through an internal
-  regulator, so the rail carries more than pin drive. Every H7A3 pin facing the ADC therefore lives
-  in a 1,8 V domain (§8). Draw: **`AVDD1` ≤ 32 mA** including the part's own buffers, the `REF6041` 1,1 mA beside it on the same LDO (§6), **IOVDD ≤ 5 mA** — 0,8 mA a channel
-  at max speed on the sinc4 (SBASAM0B §5.5, the row at OSR 32), 3,2 mA for four, and ~1,2 mA of
-  line drive into the SAI pins (`DCLK` at 2²⁵ and four `DOUT` lanes on ~10 pF each); `IOVDD`'s
-  window is 1,65–1,95 V (SBASAM0B). **`AVDD2`'s rejection is ≥ 105 dB from dc to 100 kHz and
-  ≥ 85 dB to 1 MHz** (SBASAM0B Figure 5-65), so the processor's load steps on the shared 1,8 V
-  reach the conversion 100 dB down — 10 mV of ripple is 0,1 µV against the converter's 25,1 µV.
+- **Supplies:** `AVDD1 = +5,0 V`, **`AVDD2 = +1,8 V` off the processor's rail through the shielded
+  2,2 µH, 2× 10 µF + 100 nF and the bead into 100 nF** — 20 µF puts the corner at ~24 kHz with a Q
+  of ~3, ~65 dB at the buck's 1 MHz (the sheet allows 1,74–5,5 V: the rail's 1,782 V at −1 % less ~8
+  mV across the two parts leaves 1,774 V), `AVSS = 0 V = AGND`, **`IOVDD = +1,8 V`** — the digital
+  interface is **1,8 V CMOS only**, and IOVDD also feeds the converter's digital core through an
+  internal regulator, so the rail carries more than pin drive. Every H7A3 pin facing the ADC
+  therefore lives in a 1,8 V domain (§8). Draw: **`AVDD1` ≤ 32 mA** including the part's own
+  buffers, the `REF6041` 1,1 mA beside it on the same LDO (§6), **IOVDD ≤ 5 mA** — 0,8 mA a channel
+  at max speed on the sinc4 (SBASAM0B §5.5, the row at OSR 32), 3,2 mA for four, and ~1,2 mA of line
+  drive into the SAI pins (`DCLK` at 2²⁵ and four `DOUT` lanes on ~10 pF each); `IOVDD`'s window is
+  1,65–1,95 V (SBASAM0B). **`AVDD2`'s rejection is ≥ 105 dB from dc to 100 kHz and ≥ 85 dB to 1
+  MHz** (SBASAM0B Figure 5-65), so the processor's load steps on the shared 1,8 V reach the
+  conversion 100 dB down — 10 mV of ripple is 0,1 µV against the converter's 25,1 µV.
 - **Reference: `REF6041`, external, and the part needs one** — the `ADS127L14` carries no reference
   of its own; `REFP`/`REFN` are inputs (SBASAM0B §7.3.2). The `REF6041` is TI's own pairing for the
   part (SBASAM0B Figure 9-1): 4,096 V ±0,05 %, 5 ppm/°C, 5 µV RMS integrated noise, and an output
@@ -698,13 +703,13 @@ anyway.
   rejects is an LDO's output, not a buck's. A disturbance on the reference scales the signal, not
   the floor: 5 µV on 4,096 V is 1,2 ppm of the reading.
 
-  **4,096 V and not 2,5 V, for the swing**: ±4,096 V about `VCM` 2,5 V asks 0,45–4,55 V of each
-  leg, and the `THS4551`'s 0,20–4,80 V on a single +5 V covers it with 0,25 V to spare (§0.2); a 2,5 V reference clips 4,3 dB earlier for the
-  same `Rf1`, and `AVDD1` as the reference leaves the top 0,7 dB out of the amplifier's reach and
-  puts the converter's own switching load on it. **Accuracy is not what picks it**: amplitude is
-  calibrated per rod against a ferrite whose µ(T) moves by percent, ENOB is front-end-limited
-  (~13–14 b) and the classification is relative; a precision reference without an output stage
-  would want an op-amp beside it and buy nothing measurable.
+  **4,096 V and not 2,5 V, for the swing**: ±4,096 V about `VCM` 2,5 V asks 0,45–4,55 V of each leg,
+  and the `THS4551`'s 0,20–4,80 V on a single +5 V covers it with 0,25 V to spare (§0.2); a 2,5 V
+  reference clips 4,3 dB earlier for the same `Rf1`, and `AVDD1` as the reference leaves the top 0,7
+  dB out of the amplifier's reach and puts the converter's own switching load on it. **Accuracy is
+  not what picks it**: amplitude is calibrated per rod against a ferrite whose µ(T) moves by
+  percent, ENOB is front-end-limited (~13–14 b) and the classification is relative; a precision
+  reference without an output stage would want an op-amp beside it and buy nothing measurable.
 - **VCM:** the converter's own **`VCM` output pin** drives both stages' `VOCM` — 2,5 V, the
   reference's midpoint, 0,1 mA in the §6 draw table; no buffer and no divider on the board.
 - **Inputs:** `AIN0±`..`AIN2±` from the three S2 outputs through `Rs2` (§0.2); `AIN3±` unpopulated.
@@ -716,9 +721,9 @@ anyway.
   | buffers **off** | 95 µA/V, drift 3 nA/V/°C | **10,5 kΩ** — a signal-dependent load that would also change with the speed mode |
   | buffers **on** | **±1,5 µA**, drift 5 nA/°C | fixed current, no voltage dependence |
 
-  Through the **54 Ω** source the pins actually see (`2·Rs2`), the fixed ±1,5 µA leaves **81 µV**
-  of DC offset and sub-µV/°C of drift, both out of band. The `2×` input range is offered only with the buffers off, which
-  is one more reason not to use it.
+  Through the **54 Ω** source the pins actually see (`2·Rs2`), the fixed ±1,5 µA leaves **81 µV** of
+  DC offset and sub-µV/°C of drift, both out of band. The `2×` input range is offered only with the
+  buffers off, which is one more reason not to use it.
 - **Digital: the frame-sync data port on the H7A3's SAI**, the config SPI beside it, no `DRDY`
   (§8). Mode/OSR set by the node over the config SPI at boot.
 - **`DEV_ID` (00h) reads 04h**, and the 8-channel `ADS127L18` reads 06h. Since the two parts share
@@ -783,10 +788,10 @@ reported once, not in a loop.
 | 1 | `ADDR_ERR` | an invalid register address was used (valid range 00h–50h), enabled by `SPI_ADDR_EN` |
 | 0 | `SCLK_ERR` | the config port was clocked a number of cycles that was not a multiple of eight, enabled by `SCLK_CNT_EN` |
 
-**`REG_CRC_EN` is the one to turn on and the reason is the deployment.** The configuration is written
-once at boot and the part then runs for months unattended. A flipped bit in the OSR, filter or gain
-registers would not stop anything — it would produce plausible, wrong data indefinitely, and nothing
-else in the chain can see that. The register-map CRC is the only thing that can.
+**`REG_CRC_EN` is the one to turn on and the reason is the deployment.** The configuration is
+written once at boot and the part then runs for months unattended. A flipped bit in the OSR, filter
+or gain registers would not stop anything — it would produce plausible, wrong data indefinitely, and
+nothing else in the chain can see that. The register-map CRC is the only thing that can.
 
 **Two traps in the boot sequence, and both are silent if missed.**
 
@@ -800,20 +805,20 @@ else in the chain can see that. The register-map CRC is the only thing that can.
 
 **The data port's header byte** (`DP_STAT_EN`), one per sample per lane: `PWR_FLAG` (`ALV_FLAG` or
 `POR_FLAG`) · `ERR_FLAG` (the `ERROR` pin inverted) · **`MOD_FLAG`, modulator saturation in that
-conversion** · `RPT_DATA`, a repeated sample · `PWDN` · `CH_ID[2:0]`. There is no "settled" bit; what
-proves a lane's alignment is `CH_ID` matching the lane and `RPT_DATA` clear, and **`MOD_FLAG` is
-the hardware word for a clipped sample** (`FIRMWARE.md` §6, §9).
+conversion** · `RPT_DATA`, a repeated sample · `PWDN` · `CH_ID[2:0]`. There is no "settled" bit;
+what proves a lane's alignment is `CH_ID` matching the lane and `RPT_DATA` clear, and **`MOD_FLAG`
+is the hardware word for a clipped sample** (`FIRMWARE.md` §6, §9).
 
 **`CLK_CNT` (03h) is a free check that the ADC is getting the clock the MCU thinks it is sending.**
-It counts at `f_CLK / 32`, rolling over, and is enabled by `CLK_CNT_EN`. Here that is 2²⁵/32 = 2²⁰ Hz,
-so **in one second it advances 1 048 576 counts — exactly 4096 × 256, so an 8-bit counter read one
-second apart returns the identical value.** Two PPS-aligned reads that differ mean the clock is not
-what it should be. That exactness is a property of the binary tree: an arbitrary clock would not
-come back to itself. **The sheet reads the counter only while the part is converting and with
-`SCLK` at `f_CLK / 32` or faster** — SPI1 runs at 2 MHz or more for the read, against 1,05 MHz.
+It counts at `f_CLK / 32`, rolling over, and is enabled by `CLK_CNT_EN`. Here that is 2²⁵/32 = 2²⁰
+Hz, so **in one second it advances 1 048 576 counts — exactly 4096 × 256, so an 8-bit counter read
+one second apart returns the identical value.** Two PPS-aligned reads that differ mean the clock is
+not what it should be. That exactness is a property of the binary tree: an arbitrary clock would not
+come back to itself. **The sheet reads the counter only while the part is converting and with `SCLK`
+at `f_CLK / 32` or faster** — SPI1 runs at 2 MHz or more for the read, against 1,05 MHz.
 
-**Three more facts of the sheet that the boot stands on.** The part is reset by `RESET` held low
-for **4 `CLKIN` cycles** at least and is ready **104 cycles after the rise** — the interval is counted
+**Three more facts of the sheet that the boot stands on.** The part is reset by `RESET` held low for
+**4 `CLKIN` cycles** at least and is ready **104 cycles after the rise** — the interval is counted
 in `CLKIN`, so the reset is released and the registers written with `CLKIN` running, never before it
 (`FIRMWARE.md` §2). **A write to any register from 08h to 50h restarts every channel and loses the
 alignment to `START`**, so configuration happens before `START` and a reconfiguration in service is
@@ -827,8 +832,9 @@ a restart, `START` low and high again at the phase edge. **The configuration por
 **The whole tree is binary, from the TCXO to the sample, and `CLKIN` falls out as a divider.** The
 H7A3's core runs at **2²⁸ = 268,435456 MHz** — an integer multiple of the 2²³ network timebase
 (×32), and the same 2²⁸ Kronos already runs its own VCO at (`../core/blocks/nodbus.md`). **What
-arrives on the pin is the wire's 2²², so the board's own multiplier is ×64** — no 2²³ leaves
-Kronos at all (`../kronos/HARDWARE.md`). `CLKIN` is **an eighth of** that core clock, taken off the same PLL's second output:
+arrives on the pin is the wire's 2²², so the board's own multiplier is ×64** — no 2²³ leaves Kronos
+at all (`../kronos/HARDWARE.md`). `CLKIN` is **an eighth of** that core clock, taken off the same
+PLL's second output:
 
 ```
 the wire 2²² ──► HSE ──► PLL1 ×128 ──► VCO 2²⁹ ──┬── P ÷2 ──► core 2²⁸
@@ -984,13 +990,14 @@ its noise is white; the front end's does not.
 **And none of this wants a faster converter**, for two separate reasons:
 
 - **On timing, a higher rate adds nothing.** The signal is band-limited by the RC chain, so sampling
-  above twice the band top carries no further information about it — sinc interpolation reconstructs the
-  waveform exactly, and the CFD already interpolates. The timing floor is the rise time (~0,7 µs
+  above twice the band top carries no further information about it — sinc interpolation reconstructs
+  the waveform exactly, and the CFD already interpolates. The timing floor is the rise time (~0,7 µs
   at the 512 kHz band top) and the in-band SNR, not the sample spacing.
 - **On amplitude, a higher rate is worth under 3 dB.** Raising `f_DATA` reduces the *converter's*
-  noise folded into the band, and at the built gain the converter costs the system **4,1 dB**
-  over the full band and **1,4 dB** in the amplitude product (§5's product table) — removing all of it could save at most that, and the floor it lowers is
-  under outdoor QRN, which is the bound that matters.
+  noise folded into the band, and at the built gain the converter costs the system **4,1 dB** over
+  the full band and **1,4 dB** in the amplitude product (§5's product table) — removing all of it
+  could save at most that, and the floor it lowers is under outdoor QRN, which is the bound that
+  matters.
 
 **So the multi-rate architecture is free at the present 2²⁰ and should be built there.** What
 follows is a separate argument, and it is about the filter's *shape* rather than about noise.
@@ -1026,17 +1033,18 @@ by the same factor, trading bit-times for noise one for one:
 **24** bit-times and the status header does not fit (§5). The three rows below it are the OSR 12
 route and are here for the trade they illustrate, not as settings this board offers.
 
-`DCLK_DIV` only divides, so it can only shorten the frame. **A 32-bit frame at 2²⁰ needs `f_CLK` = 32 × 2²⁰ = 2²⁵ = 33,554432 MHz — which is
-where the board runs (§0.3): 0,31 % under the max-speed ceiling.**
+`DCLK_DIV` only divides, so it can only shorten the frame. **A 32-bit frame at 2²⁰ needs `f_CLK` =
+32 × 2²⁰ = 2²⁵ = 33,554432 MHz — which is where the board runs (§0.3): 0,31 % under the max-speed
+ceiling.**
 
 *(TI's "effective resolution" figure is `log₂(FSR_pp / e_n)` and the dynamic range is
 `20·log₁₀(FSR_pp/2√2 / e_n)`, so the two differ by a fixed 9,03 dB — 1,5 bits. It is not ENOB from
 SINAD and the two must not be compared across a table.)*
 
-**2²⁰ is the built rate, and what it bought is the band.** OSR 16 at `f_CLK` = 2²⁵ reaches 2²⁰
-with the full 101,2 dB and the 32-bit frame (status header included), Nyquist lands at 2¹⁹, and
-the band runs to **512 kHz** under it — rise ~0,68 µs, the winding resonance passivated by the virtual short (§2).
-The sinc4 droop across the band is a calibration constant in the node's FIR; the MW folds are
+**2²⁰ is the built rate, and what it bought is the band.** OSR 16 at `f_CLK` = 2²⁵ reaches 2²⁰ with
+the full 101,2 dB and the 32-bit frame (status header included), Nyquist lands at 2¹⁹, and the band
+runs to **512 kHz** under it — rise ~0,68 µs, the winding resonance passivated by the virtual short
+(§2). The sinc4 droop across the band is a calibration constant in the node's FIR; the MW folds are
 carried by the decimator's sinc4 and the notches (§0.4).
 
 ---
@@ -1062,15 +1070,17 @@ regulators feed the channel split's inductors, the third its own π before `AVDD
 
 **Three `TPS629206` straight off the 12 V, no cascade**: one makes **5,4 V** at 2,5 MHz, one the
 processor's **1,8 V** at 1 MHz — 12 → 1,8 V is 150 ns of on-time there, 122 ns at the 14,7 V the
-transil lets through, against the part's 40 ns minimum — 49 ns at 2,5 MHz, too close — and one the **3,3 V** interface rail at 2,5 MHz; all three in
-forced PWM (`../galvani/HARDWARE.md`, *The buck cell*). The three `LP2985-5.0` stand on the same 5,4 V — 0,4 V of
-headroom against a dropout of at most 225 mV at 50 mA over temperature (SNVS018AB) — each into the house π filter (*The 5,0 V analogue rails*, below). **The 3,3 V is the interface rail only** — the translators' 3,3 V side,
-the `PCA9306`, the communication boards on `NB IN` and `TIME OUT`, the power board's `ISO1642` on `PWR IN` — and it is its own `TPS629206` in
-forced PWM, because at 5 mA on a copper end a power-save buck's burst rate would land in the
-band. **No rail is switched from a pin**: every regulator runs whenever the 12 V is there, and a
-sleeping board puts its parts down by their own means — the converter's `START` and standby
-register (`../galvani/README.md`, *Three states*). **The 4,0 V does not exist on this board** —
-nothing on it wants feedstock.
+transil lets through, against the part's 40 ns minimum — 49 ns at 2,5 MHz, too close — and one the
+**3,3 V** interface rail at 2,5 MHz; all three in forced PWM (`../galvani/HARDWARE.md`, *The buck
+cell*). The three `LP2985-5.0` stand on the same 5,4 V — 0,4 V of headroom against a dropout of at
+most 225 mV at 50 mA over temperature (SNVS018AB) — each into the house π filter (*The 5,0 V
+analogue rails*, below). **The 3,3 V is the interface rail only** — the translators' 3,3 V side, the
+`PCA9306`, the communication boards on `NB IN` and `TIME OUT`, the power board's `ISO1642` on `PWR
+IN` — and it is its own `TPS629206` in forced PWM, because at 5 mA on a copper end a power-save
+buck's burst rate would land in the band. **No rail is switched from a pin**: every regulator runs
+whenever the 12 V is there, and a sleeping board puts its parts down by their own means — the
+converter's `START` and standby register (`../galvani/README.md`, *Three states*). **The 4,0 V does
+not exist on this board** — nothing on it wants feedstock.
 
 | rail on board | made by | from | feeds | switched |
 |---|---|---|---|---|
@@ -1106,10 +1116,10 @@ nothing on it wants feedstock.
     runtime call**. The pad ceilings against `DCLK` 2²⁵ are in the I/O AC table, read below.
   - **The BOR option byte stays DISABLED** — its thresholds run 2,1–2,7 V, all above the 1,8 V
     rail; enabled, the part would never leave reset. POR/PDR supervise; PVD optional.
-  - **`VCORE` comes from the internal LDO, not the internal SMPS** — the SMPS's 1,8 V output
-    demands `VDDSMPS` ≥ 2,3 V, which a 1,8 V `VDD` (= `VDDSMPS`) cannot give. The LDO runs from
-    1,62 V up; do not let a CubeMX default select the SMPS. **`VCAP`: 2,2 µF ±20 % on each of the two pins, ESR < 100 mΩ**
-    (Table 25) — 2× 1 µF 50 V 0805 a pin.
+  - **`VCORE` comes from the internal LDO, not the internal SMPS** — the SMPS's 1,8 V output demands
+    `VDDSMPS` ≥ 2,3 V, which a 1,8 V `VDD` (= `VDDSMPS`) cannot give. The LDO runs from 1,62 V up;
+    do not let a CubeMX default select the SMPS. **`VCAP`: 2,2 µF ±20 % on each of the two pins,
+    ESR < 100 mΩ** (Table 25) — 2× 1 µF 50 V 0805 a pin.
   - **The core scale is VOS0, and it is the only one that reaches 2²⁸** — VOS1 stops at
     225 MHz. VOS0's conditions: **`VDD` ≥ 1,71 V** and **`TJ` ≤ 105 °C** (Table 24). Both hold,
     the first one tightly: the 1,8 V rail stands **5 % above the floor**, and the POR release
@@ -1173,12 +1183,12 @@ nothing on it wants feedstock.
 Timing is CFD (amplitude-independent), so μ(T) drift never moves the edge; only amplitude is
 corrected; one NTC per rod because the frustum's faces see different sun (`CONSTRUCTION.md`).
 
-**The sensor is passive because the receiver is a wideband magnetic front.** A 1-Wire part signals in
-60–120 µs slots — a fundamental of 8–16 kHz with GPIO-fast edges, i.e. an **impulsive** emitter
+**The sensor is passive because the receiver is a wideband magnetic front.** A 1-Wire part signals
+in 60–120 µs slots — a fundamental of 8–16 kHz with GPIO-fast edges, i.e. an **impulsive** emitter
 inside the band, which is the one class the interference discriminator cannot reject (it screens
-narrowband/periodic). At ~0,7 mA a single un-twisted wire is ~14 nT at 1 cm and still ~0,9 nT at
-15 cm — the amplitude of a real sferic. **An NTC is a resistor**: no clock, no edges, no active
-device at the rod at all, so nothing has to be blanked and there is no dead time.
+narrowband/periodic). At ~0,7 mA a single un-twisted wire is ~14 nT at 1 cm and still ~0,9 nT at 15
+cm — the amplitude of a real sferic. **An NTC is a resistor**: no clock, no edges, no active device
+at the rod at all, so nothing has to be blanked and there is no dead time.
 
 | | |
 |---|---|
@@ -1197,29 +1207,30 @@ and a firmware correction: an analog sensor outputs volts and is only as good as
 resistive divider outputs a *fraction*, and the converter measures fractions. An NTC has no supply
 pin, so two wires run to each rod.
 
-**Mounting.** The bead is the thermal path entire — glue it to the rod and run both leads along
-the rod before they leave, or the reading drags toward air. The bead and its leads are
-conformal-coated — class SR to IPC-CC-830 / IEC 61086, neutral cure, flexible at −40 °C — because
-condensation over −40/+60 °C shunts a 10 kΩ leg and reads as heat. **The wiring must never form a turn around a
-rod** — that is a shorted secondary; it damps the rod, moves L and Q, and its own drift lands in
-the calibration. Twisted pair, along the axis, out at the end.
+**Mounting.** The bead is the thermal path entire — glue it to the rod and run both leads along the
+rod before they leave, or the reading drags toward air. The bead and its leads are conformal-coated
+— class SR to IPC-CC-830 / IEC 61086, neutral cure, flexible at −40 °C — because condensation over
+−40/+60 °C shunts a 10 kΩ leg and reads as heat. **The wiring must never form a turn around a rod**
+— that is a shorted secondary; it damps the rod, moves L and Q, and its own drift lands in the
+calibration. Twisted pair, along the axis, out at the end.
 
 **Absolute accuracy is not a requirement**, which is what makes an NTC's curve tolerance a
-non-issue: no temperature rides an event — the record is 4 B with no temperature field, and
-the board's NTC leaves only in the minute's `REPORT` frame; a rod's reading only ever enters as a correction curve measured per unit at characterisation, which
-absorbs both offset and curve. What is needed is repeatability, and a resistor bonded to a rod
-has that. The fixed leg is the one part whose tolerance does *not* wash out in characterisation
-if it drifts, so it is the one to buy at grade.
+non-issue: no temperature rides an event — the record is 4 B with no temperature field, and the
+board's NTC leaves only in the minute's `REPORT` frame; a rod's reading only ever enters as a
+correction curve measured per unit at characterisation, which absorbs both offset and curve. What is
+needed is repeatability, and a resistor bonded to a rod has that. The fixed leg is the one part
+whose tolerance does *not* wash out in characterisation if it drifts, so it is the one to buy at
+grade.
 
-**The package constrains nothing here** — `VREF+` is `VDDA`, so the small packages that tie the
-two internally would do as well; the LQFP176 brings the pin out and it is strapped. The 10 µF + 100 nF on
-the `VDDA`/`VREF+` node stay: they serve the conversion transients locally.
+**The package constrains nothing here** — `VREF+` is `VDDA`, so the small packages that tie the two
+internally would do as well; the LQFP176 brings the pin out and it is strapped. The 10 µF + 100 nF
+on the `VDDA`/`VREF+` node stay: they serve the conversion transients locally.
 
 ### Behaviour of the electronics over −40 / +60 °C
 
 Worked from the datasheet **worst-case (Tmax) columns, not the 25 °C "typ"** — the standing rule for
-this project: leakage / FET input bias roughly **doubles every ~10 °C**, so a headline typical number
-is meaningless at the extreme.
+this project: leakage / FET input bias roughly **doubles every ~10 °C**, so a headline typical
+number is meaningless at the extreme.
 
 - **Gain (Rf2/Rg):** a resistor *ratio* — the tempcos cancel → drift in ppm → effectively **zero**.
 - **Band-pass corners (RC):** C0G ±30 ppm/°C + resistors ~100–150 ppm/°C → the RC product drifts
@@ -1227,11 +1238,11 @@ is meaningless at the extreme.
   with the corner an octave above the band.
 - **Cin (HP 4,8 kHz):** X7R drifts ±15 % → the corner wanders 4,3–5,8 kHz. Harmless (it only kills
   mains); use C0G if you want it pinned.
-- **Op-amp Vos / I_B:** sub-mV over 100 °C and the band-pass strips DC anyway → **irrelevant** to the
-  AC signal (and the loop is low-Z, so bias current never bites).
-- **The one live variable is the ferrite, μ(T)** — it moves *amplitude*, corrected digitally
-  (the rod sensors + μ(T) on the H7A3); CFD timing is amplitude-independent, so the *edge* (⇒ position) never
-  moves.
+- **Op-amp Vos / I_B:** sub-mV over 100 °C and the band-pass strips DC anyway → **irrelevant** to
+  the AC signal (and the loop is low-Z, so bias current never bites).
+- **The one live variable is the ferrite, μ(T)** — it moves *amplitude*, corrected digitally (the
+  rod sensors + μ(T) on the H7A3); CFD timing is amplitude-independent, so the *edge* (⇒ position)
+  never moves.
 
 **Net:** the electronics are temperature-robust across −40/+60 °C; the only temperature-sensitive
 element is the antenna core, handled in software.
@@ -1279,13 +1290,13 @@ The figures are AP Memory's rev. 1.2 sheet.
 
 **The counts come from `stm32h7a3xx.h`, so they are the part's, not an estimate.** The H7A3 carries
 **16 `DMA1`/`DMA2` streams**, 16 BDMA channels (`BDMA` + `BDMA2`), 16 MDMA channels and both
-`DMAMUX1` and `DMAMUX2` — and the mux is why no stream is reserved to a peripheral by wiring. **The BOARD
-spends eight to nine of the sixteen and Tesla's own image spends six** — three SAI blocks, two for
-the spur UART (transmit and the echo receiver) and one for the internal ADC that reads the four
-temperature sensors; **`TIME OUT`'s two are Pip's image and the config SPI's one is spent only if it is not
-polled**, which is where eight to nine comes from. **The NOD count adds none of them**: three NODs
-are three frames out of the one USART on the one transmit stream. The budget closes with most of a
-controller spare.
+`DMAMUX1` and `DMAMUX2` — and the mux is why no stream is reserved to a peripheral by wiring. **The
+BOARD spends eight to nine of the sixteen and Tesla's own image spends six** — three SAI blocks, two
+for the spur UART (transmit and the echo receiver) and one for the internal ADC that reads the four
+temperature sensors; **`TIME OUT`'s two are Pip's image and the config SPI's one is spent only if it
+is not polled**, which is where eight to nine comes from. **The NOD count adds none of them**: three
+NODs are three frames out of the one USART on the one transmit stream. The budget closes with most
+of a controller spare.
 
 **The buffers cannot sit in DTCM, and that is a bus-matrix fact rather than a preference.**
 `DMA1`/`DMA2` are D2-domain masters and reach neither ITCM nor DTCM; only MDMA reaches them. So the
@@ -1295,12 +1306,13 @@ silicon allows.
 
 **That places one item no estimate above has counted: the AXI SRAM is cached, and DMA writes into it
 are not visible to the core until the line is invalidated.** Two ways out, and the cost of each is
-arithmetic rather than a measurement. **The ring is a non-cacheable MPU region** (`FIRMWARE.md` §2, step 1):
-it costs nothing per transfer and gives up cached reads of the buffer, which the detector's
-running state in DTCM does not need. The alternative, **invalidation per half-transfer**, would keep the cache
-and cost one pass over the ring's lines — the Cortex-M7 line is 32 B and the real half is **three
-rods × 5120 samples × 4 B = 60 kiB, so 1920 lines**: a few thousand cycles, about **15 µs against the
-4,9 ms the half lasts**, or 0,3 % of the core. Small, but not free, and it buys nothing here.
+arithmetic rather than a measurement. **The ring is a non-cacheable MPU region** (`FIRMWARE.md` §2,
+step 1): it costs nothing per transfer and gives up cached reads of the buffer, which the detector's
+running state in DTCM does not need. The alternative, **invalidation per half-transfer**, would keep
+the cache and cost one pass over the ring's lines — the Cortex-M7 line is 32 B and the real half is
+**three rods × 5120 samples × 4 B = 60 kiB, so 1920 lines**: a few thousand cycles, about **15 µs
+against the 4,9 ms the half lasts**, or 0,3 % of the core. Small, but not free, and it buys nothing
+here.
 
 **Interrupt latency is a deadline here, not a precision term, and the margin is two and a half
 orders.** The event time is the **sample index**, not the moment the handler ran — the converter is
@@ -1320,7 +1332,8 @@ configuration port and five spare.
 **The instances, from the vendor's device header** (`stm32h7a3xx.h`, ST's CMSIS): the part carries
 **`SAI1` and `SAI2`, each with a block A and a block B — four audio blocks**, so the three rods take
 three and one is spare. The slave bit-clock ceiling is **50 MHz** against `DCLK` = 33,554432 MHz, a
-third of margin. The three are **`SAI2` block A and `SAI1` blocks A and B** (*Pins*, below); `SYNCIN` ties the two peripherals together in configuration.
+third of margin. The three are **`SAI2` block A and `SAI1` blocks A and B** (*Pins*, below);
+`SYNCIN` ties the two peripherals together in configuration.
 
 **Four lanes is `DP_TDM[1:0]` = 11b, and three things follow from it that the board needs.**
 It is also the configuration with the most room per channel: at two lanes each lane carries two
@@ -1347,16 +1360,17 @@ separate on its own four wires (§4) — it drives nothing that the data port se
 sees block callbacks, never a sample. The traffic is 3 × 2²⁰ × 4 B = **12,6 MB/s** into AXI SRAM,
 which that bus does not notice.
 
-**And no sample is re-packed on the way out.** The frame is stored as it arrives, 32 bits —
-**`[8 b STATUS_DP][24 b data]`, the header leading** (SBASAM0B §7.4.10.3), two's complement, MSB
-first — and the 24 data bits are taken at the point of use by one `SBFX` (bits 23..0,
-sign-extended), folded into the load the filter loop already performs. **There is no repack pass and no second buffer.** Packing to three
-bytes would save a quarter of the buffer (120 → 90 kiB for the 3-rod ring) and cost a touch of every
-sample to do it, which is the trade the wrong way round. **Store 32, read 24, move nothing.**
+**And no sample is re-packed on the way out.** The frame is stored as it arrives, 32 bits — **`[8 b
+STATUS_DP][24 b data]`, the header leading** (SBASAM0B §7.4.10.3), two's complement, MSB first — and
+the 24 data bits are taken at the point of use by one `SBFX` (bits 23..0, sign-extended), folded
+into the load the filter loop already performs. **There is no repack pass and no second buffer.**
+Packing to three bytes would save a quarter of the buffer (120 → 90 kiB for the 3-rod ring) and cost
+a touch of every sample to do it, which is the trade the wrong way round. **Store 32, read 24, move
+nothing.**
 
-*(The split also quarters the per-line rate — 2²⁵ ≈ 33,5 Mb/s a lane instead of ≈134 on one, which no SAI takes — but that is a
-by-product, not a reason: on one board those edges live on an inner layer between ground
-planes. The two software reasons carry the decision on their own.)*
+*(The split also quarters the per-line rate — 2²⁵ ≈ 33,5 Mb/s a lane instead of ≈134 on one, which
+no SAI takes — but that is a by-product, not a reason: on one board those edges live on an inner
+layer between ground planes. The two software reasons carry the decision on their own.)*
 
 | Signal | Dir (ADC→MCU) | Note |
 |---|---|---|
@@ -1379,8 +1393,8 @@ here are `DCLK` = 2²⁵ and the data lanes. **Closed in §6 against DS13195**: 
 takes 66 MHz into 30 pF with HSLV off and the SAI slave receiver 50 MHz, so 2²⁵ = 33,554432 MHz
 passes on both counts and `DCLK_DIV` stays at 1.
 
-The 3,3 V station interface crosses the direction-set translators (*The Galvani sockets*, below); `CLKIN` is the MCO pin at 1,8 V
-directly.
+The 3,3 V station interface crosses the direction-set translators (*The Galvani sockets*, below);
+`CLKIN` is the MCO pin at 1,8 V directly.
 
 **33 Ω series at every driver on the fast lines** — house practice, not a special case here.
 Route them on an inner layer between ground planes; the whole point of one board is that these
@@ -1389,8 +1403,9 @@ edges never reach a connector.
 ### Placement — the digital corner and the Galvani socket
 
 One board carries a 5–512 kHz magnetic receiver and a 33,6 MHz digital bus, so the separation
-between them is bought with **layout** rather than metalwork: the H7A3, the ADC's digital side
-and the fast lanes sit in their own corner, behind a ground moat, as far from the three front-ends as the outline allows.
+between them is bought with **layout** rather than metalwork: the H7A3, the ADC's digital side and
+the fast lanes sit in their own corner, behind a ground moat, as far from the three front-ends as
+the outline allows.
 
 **The Galvani port — the two data bodies, the power body and the two 12 V terminals** — belongs
 at the far edge. The unit power board behind it is a wide-input
@@ -1402,15 +1417,16 @@ than being built in, it can be moved without touching this board.
 
 ### The Galvani sockets — `NB IN`, `PWR IN`, `TIME OUT` and the 12 V terminals
 
-**Connectors: `NB IN` · `PWR IN` · `TIME OUT` · `ROD X` · `ROD Y` · `ROD Z` · `12V`** (`../galvani/README.md`, *Connector names*).
+**Connectors: `NB IN` · `PWR IN` · `TIME OUT` · `ROD X` · `ROD Y` · `ROD Z` · `12V`**
+(`../galvani/README.md`, *Connector names*).
 
-**Tesla is a measuring unit and stands outside the enclosure, always behind a unit power board,
-so every socket on this board is a unit-end socket**: what sits on the Galvani board runs from the
+**Tesla is a measuring unit and stands outside the enclosure, always behind a unit power board, so
+every socket on this board is a unit-end socket**: what sits on the Galvani board runs from the
 moment the feed arrives, held there by resistors, and no processor pin switches anything on it.
-**`NB IN`** is the NodBus data body, **`PWR IN`** the power body, **`TIME OUT`** the second data body — Pip's time
-port toward Kronos, populated on every board, served by Pip's image and left idle by Tesla's —
-and **`12V`** the 12 V terminals. The bodies are `BX2.54-2xNA` shrouded headers, 2×6 for `NB IN` and
-`TIME OUT`, 2×4 for `PWR IN`.
+**`NB IN`** is the NodBus data body, **`PWR IN`** the power body, **`TIME OUT`** the second data
+body — Pip's time port toward Kronos, populated on every board, served by Pip's image and left idle
+by Tesla's — and **`12V`** the 12 V terminals. The bodies are `BX2.54-2xNA` shrouded headers, 2×6
+for `NB IN` and `TIME OUT`, 2×4 for `PWR IN`.
 
 **Every one-way line crosses a direction-set translator; the I²C crosses a `PCA9306`.** The
 processor is 1,8 V and the bodies are 3,3 V logic. Two `SN74AXC8T245` — 1,8 V on `VCCA` from the
@@ -1426,10 +1442,10 @@ outputs high-impedance and nothing is sequenced.
 | **`U27`** `PCA9306` | — | `PWR IN`: `SDA`, `SCL` — `VREF1` on the 1,8 V, `VREF2` and `EN` joined and 200 kΩ to the 3,3 V; **4,7 kΩ to 1,8 V on the processor side and 4,7 kΩ to 3,3 V on the socket side**, on each line | — |
 
 **No translator input floats.** Every inbound line carries **100 kΩ to ground on the 3,3 V side**,
-so an empty socket — `TIME OUT` on every Tesla, and any socket on the bench — reads a defined low: `SD`
-quiet, `ALERT` quiet, `RXD` and `CLK` dead. Every outbound line carries 100 kΩ on the 1,8 V side
-for the processor's reset, when its pins are high-impedance: **`DE` and the PPS to ground** — the
-driver off and no edge — **`TXD` to the 1,8 V**, a UART's idle.
+so an empty socket — `TIME OUT` on every Tesla, and any socket on the bench — reads a defined low:
+`SD` quiet, `ALERT` quiet, `RXD` and `CLK` dead. Every outbound line carries 100 kΩ on the 1,8 V
+side for the processor's reset, when its pins are high-impedance: **`DE` and the PPS to ground** —
+the driver off and no edge — **`TXD` to the 1,8 V**, a UART's idle.
 
 **`NB IN` — the NodBus data body.**
 
@@ -1461,8 +1477,8 @@ driver off and no edge — **`TXD` to the 1,8 V**, a UART's idle.
 | 7 | `ALERT` | through `U25` onto PC8, GPIO on EXTI; **100 kΩ to ground on the 3,3 V side, high = alarm** |
 | 8 | `3,3 V` | the 3,3 V interface rail, `U24` — the power board's supply |
 
-**`TIME OUT` — the second data body, Pip's time port.** Pip stands outside like Tesla, so `TIME OUT` always
-carries a Galvani board and never a crossed cable — any communication board with a channel B.
+**`TIME OUT` — the second data body, Pip's time port.** Pip stands outside like Tesla, so `TIME OUT`
+always carries a Galvani board and never a crossed cable — any communication board with a channel B.
 `TIME OUT` drives channel B: the PPS goes out.
 
 | pin | signal | on this board |
@@ -1493,9 +1509,9 @@ board's 3,3 V, and nothing else on the bodies is a supply.
 
 ## The processor — pins, timers, clock tree
 
-*The record to draw the H7A3 from and to set CubeMX by. Package LQFP176, `STM32H7A3IIT6` — the LDO-supply part, no SMPS pins; pin
-numbers and alternate functions from DS13195 Rev 8, the LQFP176 column. Every pin below is either
-assigned or listed free — nothing is left to guess.*
+*The record to draw the H7A3 from and to set CubeMX by. Package LQFP176, `STM32H7A3IIT6` — the
+LDO-supply part, no SMPS pins; pin numbers and alternate functions from DS13195 Rev 8, the LQFP176
+column. Every pin below is either assigned or listed free — nothing is left to guess.*
 
 ### Why the H7A3
 
@@ -1543,12 +1559,13 @@ board goes back to the H523.**
 | clock in | **HSE bypass** | PH0 | the data body's `CLK`, 2²², through the translator | PH1 unconnected |
 | debug | **SWD** | PA13 · PA14 | | no JTAG, no trace |
 
-The whole part runs at 1,8 V, `VDDIO_HSLV` set, so every line to the converter is 1,8 V direct
-and every line to the station crosses a translator (§8). The configuration port is a real SPI —
-the H7A3 has six and the rods take none. **No regulator is enabled from a pin**: every rail runs whenever the 12 V is there, and
-what the board switches off it switches at the parts — the converter's `START`, its standby
-register. **Three SAI blocks, not four**: SAI1 block B is synchronous to block A and needs no
-clock pins, so `DCLK` and `FSYNC` are two nets on four pins, and the fourth block stays free.
+The whole part runs at 1,8 V, `VDDIO_HSLV` set, so every line to the converter is 1,8 V direct and
+every line to the station crosses a translator (§8). The configuration port is a real SPI — the H7A3
+has six and the rods take none. **No regulator is enabled from a pin**: every rail runs whenever the
+12 V is there, and what the board switches off it switches at the parts — the converter's `START`,
+its standby register. **Three SAI blocks, not four**: SAI1 block B is synchronous to block A and
+needs no clock pins, so `DCLK` and `FSYNC` are two nets on four pins, and the fourth block stays
+free.
 
 ### Pins
 
@@ -1731,7 +1748,9 @@ clock pins, so `DCLK` and `FSYNC` are two nets on four pins, and the fourth bloc
 | 175 | PI6 | — | | | free |
 | 176 | PI7 | — | | | free |
 
-**53 GPIO used, 86 free, `PH1` unconnected** (PA0 · PA1 · PA9–PA12 · PB1 · PB2 · PB4 · PB5 · PB10–PB15 · PC6 · PC7 · PC9–PC15 · PD3 · PD5–PD8 · PD15 · PE0 · PE1 · PE7–PE11 · PE14 · PE15 · PF6–PF11 · PF13–PF15 · PG2–PG9 · PG13–PG15 · PH2–PH15 · PI0–PI11).
+**53 GPIO used, 86 free, `PH1` unconnected** (PA0 · PA1 · PA9–PA12 · PB1 · PB2 · PB4 · PB5 ·
+PB10–PB15 · PC6 · PC7 · PC9–PC15 · PD3 · PD5–PD8 · PD15 · PE0 · PE1 · PE7–PE11 · PE14 · PE15 ·
+PF6–PF11 · PF13–PF15 · PG2–PG9 · PG13–PG15 · PH2–PH15 · PI0–PI11).
 
 ### Timers
 
@@ -1764,15 +1783,17 @@ converter's own dividers and nothing on this board divides by anything but a pow
 
 ### Analogue and reference
 
-**Every filter inductor on this board is a π filter: 10 µF 1206 + 100 nF 0603 before it on the rail and
-the same pair at the pins behind it** — the house rule (`../core/POWER.md`, *The filter parts*).
+**Every filter inductor on this board is a π filter: 10 µF 1206 + 100 nF 0603 before it on the rail
+and the same pair at the pins behind it** — the house rule (`../core/POWER.md`, *The filter parts*).
 
-`VDDA` and `VREF+` are one node on the **1,8 V** through one shielded 2,2 µH `WPN252012H2R2MT`, 10 µF + 100 nF at the pins — the rail is a buck's own, so the filter is the buck-noise inductor of `../core/POWER.md` and not a ferrite; `VSSA` to
-the ground plane at one point — the LQFP176 bonds `VREF−` to `VSSA` inside. The three `ID` inputs are read
-single-ended against `VREF+`, and their 10 kΩ 1 % pull-ups hang on the same 1,8 V, so the reading is a
-ratio and the rail's tolerance drops out; the bodies' 3,3 V is not used for the `ID` on this
-board. The arrived 12 V and the input current are the power body's `INA237`, over I2C1. The four NTC dividers hang on the same `VREF+`, so the thermometers
-read whenever the processor runs.
+`VDDA` and `VREF+` are one node on the **1,8 V** through one shielded 2,2 µH `WPN252012H2R2MT`, 10
+µF + 100 nF at the pins — the rail is a buck's own, so the filter is the buck-noise inductor of
+`../core/POWER.md` and not a ferrite; `VSSA` to the ground plane at one point — the LQFP176 bonds
+`VREF−` to `VSSA` inside. The three `ID` inputs are read single-ended against `VREF+`, and their 10
+kΩ 1 % pull-ups hang on the same 1,8 V, so the reading is a ratio and the rail's tolerance drops
+out; the bodies' 3,3 V is not used for the `ID` on this board. The arrived 12 V and the input
+current are the power body's `INA237`, over I2C1. The four NTC dividers hang on the same `VREF+`, so
+the thermometers read whenever the processor runs.
 
 ## 9. Reference BOM (JLCPCB-assemblable)
 
@@ -1803,5 +1824,6 @@ read whenever the processor runs.
 | `TIME OUT` | Galvani data body, `BX2.54-2xNA` 2×6 — **the second data body, populated on every board**: Pip's time port toward Kronos, PPS out on channel B and NMEA on channel A, through a communication board; `B_DIR` tied to 3,3 V. Tesla's image leaves it idle, Pip's serves it when Kronos's heartbeat answers (§8, `pip/README.md`) | — | 1 |
 
 Off-board / not JLC-assembled: **3× ferrite rod** (Mn-Zn μ≈800, datasheet grade — Amidon 33
-`R33-050-750` or Stormwise VLF) + **hand-wound shielded loops**, and **3× `NXFT15XH103FA2B`** on the rods
-(§7; the fourth, an `NCP18XH103F03RB`, sits on the board, and every fixed 10 kΩ leg is on the board).
+`R33-050-750` or Stormwise VLF) + **hand-wound shielded loops**, and **3× `NXFT15XH103FA2B`** on the
+rods (§7; the fourth, an `NCP18XH103F03RB`, sits on the board, and every fixed 10 kΩ leg is on the
+board).

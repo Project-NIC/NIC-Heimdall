@@ -86,9 +86,10 @@ THE NODE, WIRED — one drawing, because the node itself never changes
 
 ## NodBus — RS-485 data + clock, and where it starts
 
-The backbone every node hangs on: outdoor UTP Cat 6, four pairs, into the board through a
-**gland onto the Galvani board's field terminals** — there is no inline connector outside the
-enclosure (`../galvani/README.md`, *The cable, the ground and the termination*). **All of it lives on the Galvani board.**
+The backbone every node hangs on: outdoor UTP Cat 6, four pairs, into the board through a **gland
+onto the Galvani board's field terminals** — there is no inline connector outside the enclosure
+(`../galvani/README.md`, *The cable, the ground and the termination*). **All of it lives on the
+Galvani board.**
 
 - **Inside the enclosure no link carries 485** — a host-to-host link (the Mayak, a card, Palatine,
   Sputnik) is a crossed in-box cable of plain logic, UART and I²C, the clock and PPS as wires
@@ -97,21 +98,22 @@ enclosure (`../galvani/README.md`, *The cable, the ground and the termination*).
   boards. 485 begins where a Galvani board begins.
 - **Data** — an **ISO1450** on the block, always, one to a pair: on the TX pair it drives with its
   receiver on, which is the echo; on the RX pair it only receives; on the clock channel it turns
-  with `B_DIR`; one on every ModBus leaf; 1×9 modules on glass.
-  **The feed travels in a 2-core cable of its own** (2× 1,5 mm² or 2,5 mm²) and on land never on the data
-  cable, so the four pairs are data TX · clock · ground · data RX and copper and both glass boards
-  run **full duplex**; there is no half-duplex NodBus build. Self-timed TDMA slots: **`DE` is the
-  driver enable**, up around the unit's own slot and down after its last stop bit, because the
-  units' TX pair carries up to eight `DE`-gated drivers. The power gate is a different pin —
-  `ENABLE` on the power body, driven by the source end's host and never by a unit.
+  with `B_DIR`; one on every ModBus leaf; 1×9 modules on glass. **The feed travels in a 2-core cable
+  of its own** (2× 1,5 mm² or 2,5 mm²) and on land never on the data cable, so the four pairs are
+  data TX · clock · ground · data RX and copper and both glass boards run **full duplex**; there is
+  no half-duplex NodBus build. Self-timed TDMA slots: **`DE` is the driver enable**, up around the
+  unit's own slot and down after its last stop bit, because the units' TX pair carries up to eight
+  `DE`-gated drivers. The power gate is a different pin — `ENABLE` on the power body, driven by the
+  source end's host and never by a unit.
 - **Clock pair** — the same part, carrying the station's network clock (born on **Kronos**,
   GPSDO-disciplined, fanned out through the Bifrosts — the clock's single source of truth is
-  `blocks/nodbus.md`, *The network clock*); the node takes `CLK` off the connector, wired straight to
-  **OSC_IN**.
+  `blocks/nodbus.md`, *The network clock*); the node takes `CLK` off the connector, wired straight
+  to **OSC_IN**.
 - **Termination** — 10 Ω series on both legs at every copper board, and **80,6 Ω** across the pair
-  behind them, put across by a jumper on a 2-pin header on the first and the last board of a
-  segment and on no board between; the legs complete the ~100 Ω the UTP wants — 80 + 10 and not 90 + 5, because the larger leg halves the `SM712`'s current before the tube fires. The
-  bigger series R buys surge coordination at negligible signal cost on Cat 6.
+  behind them, put across by a jumper on a 2-pin header on the first and the last board of a segment
+  and on no board between; the legs complete the ~100 Ω the UTP wants — 80 + 10 and not 90 + 5,
+  because the larger leg halves the `SM712`'s current before the tube fires. The bigger series R
+  buys surge coordination at negligible signal cost on Cat 6.
 
 Full detail: `blocks/nodbus.md`. Bought Modbus sensors ride Palatine's ModBus arms
 (`blocks/modbus.md`) — same physics, a polled bus with no clock, and they leave through a Galvani
@@ -141,9 +143,9 @@ vaporises any node-level SPD — a cheap, sacrificial board is the accepted trad
 
 ## Enclosure
 
-A plastic IP68 box (`../daedalus/CONSTRUCTION.md`, *Enclosure*); all connectors on one wall; the PCB on a **thin rigid
-double-sided** board (a stiff bond for a seismograph — no foam); the top potted with a
-re-enterable **cable gel** (the box seals, the gel protects and stays repairable;
+A plastic IP68 box (`../daedalus/CONSTRUCTION.md`, *Enclosure*); all connectors on one wall; the PCB
+on a **thin rigid double-sided** board (a stiff bond for a seismograph — no foam); the top potted
+with a re-enterable **cable gel** (the box seals, the gel protects and stays repairable;
 neutral-cure, −40 °C, bubble-free).
 
 ## One package — every H523 board is the 100-pin body
@@ -199,19 +201,18 @@ board's own choice** where a builder wants red for the fault; the base is one gr
 
 **No footprint is left DNP for the bench.** A footprint left for later is one nobody ever fits or
 ever removes, so a part is either on the board for good or not on it — and the LED count is one,
-because a board that allows LEDs collects thirty. The one thing the bench still decides is a
-value, not a presence: a flyback's RC snubber (`BRINGUP.md`), fitted from the bench on. A service indicator during a button-gated
-service window (the Mayak's) is that board's one LED doing more; diagnostics otherwise travel
-the bus and the Handset.
+because a board that allows LEDs collects thirty. The one thing the bench still decides is a value,
+not a presence: a flyback's RC snubber (`BRINGUP.md`), fitted from the bench on. A service indicator
+during a button-gated service window (the Mayak's) is that board's one LED doing more; diagnostics
+otherwise travel the bus and the Handset.
 
 ## Data station (the head)
 
-The head of a station is **three named units in one box** — **Mayak** (ESP32-S31: capture /
-store / uplink, the roster table), **Kronos** (the clock) and the **Bifrost(s)** (the bridges
-the NodBus proper starts behind — the head has no direct multidrop). It is **not**
-specific to any front: the same head serves a Quake, a Palatine or a Sputnik station, learning each unit's
-type at discovery. The board records:
-`../mayak/HARDWARE.md` · `../kronos/HARDWARE.md` · `../bifrost/HARDWARE.md`.
+The head of a station is **three named units in one box** — **Mayak** (ESP32-S31: capture / store /
+uplink, the roster table), **Kronos** (the clock) and the **Bifrost(s)** (the bridges the NodBus
+proper starts behind — the head has no direct multidrop). It is **not** specific to any front: the
+same head serves a Quake, a Palatine or a Sputnik station, learning each unit's type at discovery.
+The board records: `../mayak/HARDWARE.md` · `../kronos/HARDWARE.md` · `../bifrost/HARDWARE.md`.
 
 ```
 THE HEAD — three boards in one box, and every wire between them

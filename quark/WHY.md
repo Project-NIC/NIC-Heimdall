@@ -286,8 +286,9 @@ mutes it anyway.
 The `AD9251`'s encode, 21 × 2²¹, as `TIM3_CH2` on PA7 off PLL2 (M 1 · N 42 · P 4, VCO 176 MHz), the
 `FO` width in PWM-input mode on CH1. **A timer divides by an integer**, and 2²⁸ / (21 × 2²¹) is
 128/21: the encode leaves on `MCO2` (PC9) from PLL2's `P`, N 84 · P 8 at 352 MHz (a 4,19 MHz input
-drives only the wide VCO, 128–560 MHz on this part). PWM-input puts one input on both capture channels, so it shares
-`TIM3` with no output and serves one tap; the `FO` widths are plain both-edge captures.
+drives only the wide VCO, 128–560 MHz on this part). PWM-input puts one input on both capture
+channels, so it shares `TIM3` with no output and serves one tap; the `FO` widths are plain both-edge
+captures.
 
 ## The scintillation Helion — the `⁶LiF/ZnS(Ag)` screen read by a SiPM
 
@@ -321,8 +322,8 @@ the peak spacing; the charge stage was `Cf` 10 nF ∥ `Rf` 150 Ω, set by 14 MeV
 Two numbers killed it. A 6 × 6 mm SiPM at 25 °C fires ~3·10⁶ cells a second, so on a 1,5 µs tail
 four or five always decay under any one (a lone cell: e⁻⁹): **there are no clean singles**. And at
 10 nF a cell is 0,37 LSB against 1,29 LSB of converter noise, beyond any filter. Replaced by
-Campbell's theorem: a random train of identical pulses has cumulants `λ·Nⁿ·∫hⁿ`, so
-`N = (4/3)·κ₄/κ₃` of the raw stream between events, Gaussian noise adding to neither. Variance over mean
+Campbell's theorem: a random train of identical pulses has cumulants `λ·Nⁿ·∫hⁿ`, so `N =
+(4/3)·κ₄/κ₃` of the raw stream between events, Gaussian noise adding to neither. Variance over mean
 lost: they carry the amplifier offset (DC noise gain 14) and the converter floor, both drifting with
 temperature, and a bias-off reference waits ten seconds for the reservoir to discharge. The ratio
 needs cell variance above the converter's, so `Cf` became 1 nF ∥ 1,5 kΩ (step 3,66 LSB), on Positron

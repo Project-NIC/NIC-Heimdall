@@ -96,9 +96,9 @@ nothing this board owns.
 
 ## What is fitted, and what is not
 
-- **Fitted**: the brick with its input terminals and fuse; the four data-pair terminals; the Bifrost's
-  `PWR OUT 1`; the Mayak's two SD seats, Wi-Fi/BLE antenna, USB-C receptacle and Ethernet port;
-  Hermes's 485 and CAN terminals and its TTL and I²C pin headers; Kronos's `TIME IN 1` for
+- **Fitted**: the brick with its input terminals and fuse; the four data-pair terminals; the
+  Bifrost's `PWR OUT 1`; the Mayak's two SD seats, Wi-Fi/BLE antenna, USB-C receptacle and Ethernet
+  port; Hermes's 485 and CAN terminals and its TTL and I²C pin headers; Kronos's `TIME IN 1` for
   Polaris; the modem and its antenna connector; the Mayak's backup cell; the `INA237`.
 - **Not laid out**: the LoRa module — the modem is LTE-M; the `PWR HERMES` body, every data body,
   the Mayak's `MNB OUT 2`–`4`, the Bifrost's `MNB/NB IN`, `PWR IN` and ports 2–4, Kronos's

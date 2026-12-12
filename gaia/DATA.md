@@ -1,6 +1,8 @@
 <div align="center">
 
-# GAIA: the public data shelf
+# Gaia: the public data shelf
+
+**The public datasets the maps stand on, and what each one is for.**
 
 ↑ [Gaia](README.md) · [NIC-Heimdall](../README.md)
 

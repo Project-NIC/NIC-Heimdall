@@ -26,9 +26,9 @@ that its arm draws nothing.
 
 - **Listening:** the radio receives, retuned in each unit's slot to that unit's band and spreading
   factor; between slots the H523 sleeps in Stop, woken by the radio's `DIO1` or a ModBus frame.
-- **A packet:** the tag checked under the unit's key, the counter against the last (a replay refused,
-  a duplicate dropped), the record copied into the unit's window, the acknowledgement sent with the
-  milliseconds to the unit's next wake and any setting waiting in the window.
+- **A packet:** the tag checked under the unit's key, the counter against the last (a replay
+  refused, a duplicate dropped), the record copied into the unit's window, the acknowledgement sent
+  with the milliseconds to the unit's next wake and any setting waiting in the window.
 - **Palatine's read:** a window's age register is computed at the read — the time since arrival plus
   the unit's own age — so the record's time is Palatine's stamp less it.
 
@@ -68,20 +68,21 @@ The house map and the house block (`../../core/blocks/modbus.md`), and Iris's ow
 **An Arke block's window:** 0 Arke's number and flags · 1 the counter · 2 the age · 3–14 the block's
 registers, at most twelve; a longer run of a sensor is read in two.
 
-**Palatine reads a window as one run**, at most fifteen registers, a block of 30 B in its payload; which
-unit it is comes from register 0, since every window has the same length.
-**Each window is one entry of Palatine's roster** — address `0x20`, the window's start, fifteen
-registers, every 600 s, on an ungated arm, the radio listening between polls — and the roster holds 64 entries for all four arms (`../../palatine/FIRMWARE.md`
-§6): **on a full weather base an Iris carries some fifty units**, not the 255 its numbers allow; more
-is a second Palatine. A window read again before its unit's next packet gives the same counter, and
-**the head keeps a field record once per counter**.
+**Palatine reads a window as one run**, at most fifteen registers, a block of 30 B in its payload;
+which unit it is comes from register 0, since every window has the same length. **Each window is one
+entry of Palatine's roster** — address `0x20`, the window's start, fifteen registers, every 600 s,
+on an ungated arm, the radio listening between polls — and the roster holds 64 entries for all four
+arms (`../../palatine/FIRMWARE.md` §6): **on a full weather base an Iris carries some fifty units**,
+not the 255 its numbers allow; more is a second Palatine. A window read again before its unit's next
+packet gives the same counter, and **the head keeps a field record once per counter**.
 
 ## 4 Keys and settings
 
 A unit's key comes from the handset at the station wrapped under the station's K0; the head unwraps
 it and writes it through the tunnel into Iris's key register — never in clear on any air. A setting
-written by the head into a window's registers through the tunnel rides the next acknowledgement; the unit's next
-packet says it applied it, and Iris clears the registers. A link setting is on trial (`LINK.md` §6).
+written by the head into a window's registers through the tunnel rides the next acknowledgement; the
+unit's next packet says it applied it, and Iris clears the registers. A link setting is on trial
+(`LINK.md` §6).
 
 ## 5 The start and the boot log
 

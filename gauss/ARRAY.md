@@ -1,6 +1,8 @@
 <div align="center">
 
-# Gauss: the array: tsunami and ocean flow
+# Gauss: the array
+
+**Tsunami and ocean flow: why an array of sondes, its ring and its place on the slope.**
 
 ↑ [Gauss](README.md) · [NIC-Heimdall](../README.md)
 
@@ -11,8 +13,8 @@
 ![Trench roster](coverage.svg)
 
 > **The trench roster** — the megathrust sources and the shore and islet sites whose sector fans
-> face them, from the siting rules in [`../gaia/SITING.md`](../gaia/SITING.md); the interactive layer
-> is [`../gaia/priority-tsunami.geojson`](../gaia/priority-tsunami.geojson).
+> face them, from the siting rules in [`../gaia/SITING.md`](../gaia/SITING.md); the interactive
+> layer is [`../gaia/priority-tsunami.geojson`](../gaia/priority-tsunami.geojson).
 
 **On solid ground one quiet magnetometer is enough; moving seawater is the one case where many pay
 off.** A crustal or magma change is so large a mass that its field barely differs over 100 m, so
@@ -74,8 +76,8 @@ gives, normalised to deep water on the wave-facing side:
   buys nothing; the knee (~85 %) sits just below the toe.
 - **Do not creep onto the shelf to save cable** — it holds ~30 % of the signal.
 - **The shape is universal, the distance is not.** On real ETOPO profiles across the network's 168
-  sites the full-signal toe is at a **median ~120 km**; the 10–30 km of a steep volcanic flank fits a
-  handful of islets. The honest deployment trades depth for cable: **the 100 km reach of the
+  sites the full-signal toe is at a **median ~120 km**; the 10–30 km of a steep volcanic flank fits
+  a handful of islets. The honest deployment trades depth for cable: **the 100 km reach of the
   module reaches the full toe at 40 of the 121 measured sites and puts the median site at ~2,9 km of
   water, ≈ 80 % of the transport signal**; the shortfall is recovered by the array's rejection and
   long integration (`../gaia/bathy-per-site.csv`).
@@ -90,12 +92,13 @@ the local run-up at a sharp break.
 **The common-mode rejection needs all sondes together, so the fusion runs at the cluster gateway,
 not in the pods**, and only the reduced product goes up — a detection with bearing, speed and
 amplitude, trivial for the uplink (`../core/UPLINK_TRANSPORT.md`). **The gateway is Tesla's H7A3
-board**: offshore there is no lightning to watch, and a ring's twelve slow magnetometer streams at most are a fraction
-of the sferic DSP the same part already carries. **A co-located Quake** gives the P-wave minutes
-ahead of the magnetic signal: the seismograph warns, the magnetometers confirm and bear the wave.
+board**: offshore there is no lightning to watch, and a ring's twelve slow magnetometer streams at
+most are a fraction of the sferic DSP the same part already carries. **A co-located Quake** gives
+the P-wave minutes ahead of the magnetic signal: the seismograph warns, the magnetometers confirm
+and bear the wave.
 
-**Transport per site**: the module that suits each run (`../galvani/README.md`). Per-arc cable lengths and sonde depths are in `../atlantis/README.md` (*the
-cable & depth budget*).
+**Transport per site**: the module that suits each run (`../galvani/README.md`). Per-arc cable
+lengths and sonde depths are in `../atlantis/README.md` (*the cable & depth budget*).
 
 **Scope.** Research-grade, detection not metrology, strongest at the toe of the slope. It is
 **tsunami, ocean flow and geomagnetics — not earthquake prediction**: piezomagnetic precursors are

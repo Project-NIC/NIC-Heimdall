@@ -212,8 +212,8 @@ both sockets, so channel B carries the far end's PPS in; no processor pin reads 
 cannot be plugged into a clock port and work the wrong way round, and the state where both ends
 drive the channel does not exist.
 
-**Both sockets present `GNSS`, 0,35: 5,6 kΩ from `ID_RET` to ground** — the interface, on both
-ends of the link. Polaris, a Sputnik's clock run and a Pip's `TIME OUT` put the same code on their own
+**Both sockets present `GNSS`, 0,35: 5,6 kΩ from `ID_RET` to ground** — the interface, on both ends
+of the link. Polaris, a Sputnik's clock run and a Pip's `TIME OUT` put the same code on their own
 `ID`. Which receiver is out there is typed into `0x5C SRC_TYPE` and confirmed by the NMEA that
 arrives.
 
@@ -234,8 +234,8 @@ arrives.
 | 11 | `SD` | GPIO in, the optical module's no-light alarm, high on loss; 100 kΩ to ground |
 | 12 | `3,3 V` | the board's 3,3 V |
 
-**No power body.** Nothing on a `TIME IN` is fed from here: Polaris takes its 3,3 V off the data body,
-and a Pip, or a Sputnik on a run, is fed by its own NodBus run.
+**No power body.** Nothing on a `TIME IN` is fed from here: Polaris takes its 3,3 V off the data
+body, and a Pip, or a Sputnik on a run, is fed by its own NodBus run.
 
 **Ranging.** Where the receiver is remoted on a Galvani link, Kronos ranges the run the way a
 card ranges a spur: the socket's pins switch from UART to timer for the measuring instant, the
@@ -246,10 +246,11 @@ distance limit.
 ## The supply
 
 **12 V in on two two-pole `DGPS2.5R-5.0` terminals, an input and a tap, the same node** — the
-battery wire through Kronos's own fast fuse in the enclosure's fuse field, sized by the construction (`../daedalus/CONSTRUCTION.md`), and one
-**`5.0SMDJ14A`** across the terminals: a reversed pack drives it forward and the fuse clears, an
-overvoltage it holds for long enough clears the fuse the same way (`../galvani/README.md`, *The
-rails*). **One rail, 3,3 V, off the house buck cell**; no rail comes from the Mayak or a card.
+battery wire through Kronos's own fast fuse in the enclosure's fuse field, sized by the construction
+(`../daedalus/CONSTRUCTION.md`), and one **`5.0SMDJ14A`** across the terminals: a reversed pack
+drives it forward and the fuse clears, an overvoltage it holds for long enough clears the fuse the
+same way (`../galvani/README.md`, *The rails*). **One rail, 3,3 V, off the house buck cell**; no
+rail comes from the Mayak or a card.
 
 **`LMR43610R3RPER`**: `RT` 7,50 kΩ → 2,08 MHz, auto mode by the `R3` order code; 4,7 µH
 shielded, `I_SAT` ≥ 3,5 A; `R_FBT` 30 kΩ / `R_FBB` 13 kΩ → 3,31 V, `C_FF` 22 pF C0G across
@@ -387,8 +388,8 @@ label is I²C, so none of them spends a serial port.
 | 99 | VSS | | | | |
 | 100 | VDD | 3,3 V | | | |
 
-**27 GPIO used, 52 free, `PH1` unconnected** (PA4 · PA6 · PA7 · PA9–PA12 · PA15 · PB0–PB7 · PB10 · PB12–PB15 · PC1 ·
-PC3–PC5 · PC8–PC15 · PD0–PD3 · PD5 · PD8–PD13 · PD15 · PE0 · PE9 · PE11–PE15).
+**27 GPIO used, 52 free, `PH1` unconnected** (PA4 · PA6 · PA7 · PA9–PA12 · PA15 · PB0–PB7 · PB10 ·
+PB12–PB15 · PC1 · PC3–PC5 · PC8–PC15 · PD0–PD3 · PD5 · PD8–PD13 · PD15 · PE0 · PE9 · PE11–PE15).
 
 ### Timers
 
@@ -416,13 +417,13 @@ comes up and nothing is chained.
 
 ### Analogue and reference
 
-**Every filter inductor on this board is a π filter: 10 µF 1206 + 100 nF 0603 before it on the rail and
-the same pair at the pins behind it** — the house rule (`../core/POWER.md`, *The filter parts*).
+**Every filter inductor on this board is a π filter: 10 µF 1206 + 100 nF 0603 before it on the rail
+and the same pair at the pins behind it** — the house rule (`../core/POWER.md`, *The filter parts*).
 
-`VDDA` and `VREF+` off the 3,3 V through the shielded 2,2 µH `WPN252012H2R2MT` each, 10 µF + 100 nF at the pins; `VREF−`
-and `VSSA` to the ground plane at one point. The two `ID` inputs are read single-ended against
-`VREF+`, and each 10 kΩ pull-up hangs on the same 3,3 V, so the reading is a ratio and the rail's
-tolerance drops out.
+`VDDA` and `VREF+` off the 3,3 V through the shielded 2,2 µH `WPN252012H2R2MT` each, 10 µF + 100 nF
+at the pins; `VREF−` and `VSSA` to the ground plane at one point. The two `ID` inputs are read
+single-ended against `VREF+`, and each 10 kΩ pull-up hangs on the same 3,3 V, so the reading is a
+ratio and the rail's tolerance drops out.
 
 ## The parts
 

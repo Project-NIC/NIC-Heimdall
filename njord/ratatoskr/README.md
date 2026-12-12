@@ -11,11 +11,11 @@
 ---
 
 **Ratatoskr measures what differs across a field or an orchard — the air's temperature and humidity
-at 2 m and at 5 cm, the pressure, the rain where Imber is fitted — on one cell and a small glass panel,
-and sends it to Iris or Huginn.** On a calm night the air layers: the grass cools to the dew point
-while 2 m stays drier, and 150 m across a road, tall trees against low ones, differ again — so a few
-units, one in the middle and one in each corner, catch the frost pockets, the dew and the leaf's wet
-hours that the fungal models want.
+at 2 m and at 5 cm, the pressure, the rain where Imber is fitted — on one cell and a small glass
+panel, and sends it to Iris or Huginn.** On a calm night the air layers: the grass cools to the dew
+point while 2 m stays drier, and 150 m across a road, tall trees against low ones, differ again — so
+a few units, one in the middle and one in each corner, catch the frost pockets, the dew and the
+leaf's wet hours that the fungal models want.
 
 | | |
 |---|---|

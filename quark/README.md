@@ -34,16 +34,18 @@
 | **Helion · Neutron** | neutron | Helion, the He³ / BF₃ proportional tube on K4 ([`tubes/helion/`](tubes/helion/)) | the two-screen stack (`⁶LiF/ZnS(Ag)` · PMMA · a thin second `⁶LiF/ZnS(Ag)`) read by a photomultiplier, channel 1 of the same board, two counts in Positron's record — `Neutron` ([`scintillation/neutron/`](scintillation/neutron/)) |
 | **Gadolin / Rhodion** | neutron | thirteen SI-22G tubes around a Gd or Rh converter, merged on K4 ([`tubes/gadolin/`](tubes/gadolin/)) | — |
 
-The neutron physics every neutron head stands on is [`NEUTRONS.md`](NEUTRONS.md). Together the units are a *citizen-science* relative
-monitor — not calibrated dosimetry — whose value is a **dense, cheap, clock-synced grid** that
-correlates radiation bursts with specific lightning strikes (TGF) across the network.
+The neutron physics every neutron head stands on is [`NEUTRONS.md`](NEUTRONS.md). Together the units
+are a *citizen-science* relative monitor — not calibrated dosimetry — whose value is a **dense,
+cheap, clock-synced grid** that correlates radiation bursts with specific lightning strikes (TGF)
+across the network.
 
 ## Two builds, and the units they serve
 
-**The radiation units are named by quantity — Photon (γ), Neutron and Helion (n), Positron (β) — and the
-technology is a build.** The tube side is **Quark-Tubes**: one assembly, one mini-NOD, counting
-every tube. The scintillation side, **Quark-Scintillation**, is **two classic NODs on the NodBus — Photon type 9 and Positron
-type 11, the two neutron counts four bytes of Positron's record; type 10 reserved for `Neutron`** — standing on **two** boards whose physics and front end are
+**The radiation units are named by quantity — Photon (γ), Neutron and Helion (n), Positron (β) — and
+the technology is a build.** The tube side is **Quark-Tubes**: one assembly, one mini-NOD, counting
+every tube. The scintillation side, **Quark-Scintillation**, is **two classic NODs on the NodBus —
+Photon type 9 and Positron type 11, the two neutron counts four bytes of Positron's record; type 10
+reserved for `Neutron`** — standing on **two** boards whose physics and front end are
 [`scintillation/photon/SCINTILLATION.md`](scintillation/photon/SCINTILLATION.md).
 
 | | **Quark-Tubes — mini-NOD type 2** | **Quark-Scintillation — Photon and Positron, NodBus 9 and 11** |
@@ -59,11 +61,12 @@ type 11, the two neutron counts four bytes of Positron's record; type 10 reserve
 
 **The spectrum stays local either way** — the scintillation units compute their histograms on the
 board and ship the record (count · energy sum · largest event · the bands, every frame — the mean,
-the median and the dose follow from the sum downstream), or, switched by a register, the list of particle energies for
-calibration and research; the histogram leaves rarely or on request (`scintillation/photon/BUS.md`).
+the median and the dose follow from the sum downstream), or, switched by a register, the list of
+particle energies for calibration and research; the histogram leaves rarely or on request
+(`scintillation/photon/BUS.md`).
 
-**The clock arrives with the bus either way.** Quark-Tubes, a mini-NOD, captures its segment's rung on
-a **timer, not on HSE** (`../core/blocks/nodbus.md`). The scintillation NODs stand behind a
+**The clock arrives with the bus either way.** Quark-Tubes, a mini-NOD, captures its segment's rung
+on a **timer, not on HSE** (`../core/blocks/nodbus.md`). The scintillation NODs stand behind a
 Bifrost and take the wire clock like any node; the encode is **21 × 2²¹**, an integer PLL off that
 same wire clock, so the converter runs on the station's own clock tree and there is no oscillator
 and no fractional divider on the board.
@@ -94,8 +97,8 @@ emit. Calibration against Am-Be or Cf-252 is optional and is an institution's, n
   safe.
 - **Activation foils** — weakly and briefly active after exposure (seconds to minutes, manganese
   hours); the metals themselves are inert.
-- **Gases** — He³ is inert; **BF₃ is highly toxic**, which is why a solid B-10 layer is preferred to a
-  BF₃ fill.
+- **Gases** — He³ is inert; **BF₃ is highly toxic**, which is why a solid B-10 layer is preferred to
+  a BF₃ fill.
 
 ## The block
 
@@ -142,4 +145,5 @@ quark/                Quark — the radiation part
 
 ## Licence
 
-Hardware: CERN-OHL-P v2 (`../LICENSE-HW`) · Software: MIT (`../LICENSE`) — Copyright (c) 2026 NIC — Native Intellect Community
+Hardware: CERN-OHL-P v2 (`../LICENSE-HW`) · Software: MIT (`../LICENSE`) — Copyright (c) 2026 NIC —
+Native Intellect Community

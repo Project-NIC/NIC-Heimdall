@@ -20,8 +20,8 @@ whose BMS and MPPT are the common LiFePO4 ones.
 
 ## A fifth sodium cell
 
-5S to use more of the cell: to 3,8 V a cell it is 19 V, over the `TPS629206`'s 18 V absolute maximum on
-the station's 12 V node, and held to 17 V it gains less than 4S's wider window.
+5S to use more of the cell: to 3,8 V a cell it is 19 V, over the `TPS629206`'s 18 V absolute maximum
+on the station's 12 V node, and held to 17 V it gains less than 4S's wider window.
 
 ## The U535 on Arke
 

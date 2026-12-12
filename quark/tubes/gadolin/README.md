@@ -12,22 +12,22 @@
 
 ---
 
-**Gadolin** is the **cheap** way to catch **neutrons**. It is named after **Johan Gadolin**, the Finnish
-chemist behind gadolinium — the element it leans on. It's the budget counterpart to **Helion** (the
-premium He³ tube): both are neutron heads on **Quark-Tubes** ([`../`](../)) and neither carries an
-MCU — the tubes' pulses are counted on Quark-Tubes' H523. Both count the same particle, just with
-different tricks.
+**Gadolin** is the **cheap** way to catch **neutrons**. It is named after **Johan Gadolin**, the
+Finnish chemist behind gadolinium — the element it leans on. It's the budget counterpart to
+**Helion** (the premium He³ tube): both are neutron heads on **Quark-Tubes** ([`../`](../)) and
+neither carries an MCU — the tubes' pulses are counted on Quark-Tubes' H523. Both count the same
+particle, just with different tricks.
 
 ## How it detects
 
 Gadolinium is a **neutron magnet** — `¹⁵⁷Gd(n,γ)` has one of the largest capture appetites known
-(~254 000 barns). A neutron ionises nothing by itself, so Gadolin lets the Gd swallow it; the capture
-then spits out a **burst of gamma (~7,9 MeV)**, and *that* is what the **Geiger–Müller tubes** see
-(family **(b)**, a capture gamma — `../../NEUTRONS.md`).
+(~254 000 barns). A neutron ionises nothing by itself, so Gadolin lets the Gd swallow it; the
+capture then spits out a **burst of gamma (~7,9 MeV)**, and *that* is what the **Geiger–Müller
+tubes** see (family **(b)**, a capture gamma — `../../NEUTRONS.md`).
 
 **Construction — a layered moderator + reflector, not a flat "Gd/plastic core".** The full detector
-build (why the neutron's neutrality forces this, the tube choice, converter placement, the star core,
-and the Rh variant) is in **[`CONSTRUCTION.md`](CONSTRUCTION.md)**. In short, outside → in:
+build (why the neutron's neutrality forces this, the tube choice, converter placement, the star
+core, and the Rh variant) is in **[`CONSTRUCTION.md`](CONSTRUCTION.md)**. In short, outside → in:
 
 ```
 graphite reflector           (encapsulated — conductive dust vs. the 400 V)
@@ -36,12 +36,12 @@ graphite reflector           (encapsulated — conductive dust vs. the 400 V)
  → central moderator core     (~1 % Gd₂O₃ dispersed, multi-point star)
 ```
 
-Moderation is a **forward-drifted** random walk (n–p scattering keeps neutrons heading inward as they
-slow), so the **central 13th tube** catches what drifts to the middle; the star core spreads the
-neutron-**energy** response and the Gd↔tube coupling. The **same skeleton** also runs the **rhodium
-variant — "Rhodion"** (`¹⁰³Rh(n,γ)¹⁰⁴Rh` → hard 2,44 MeV beta) — see CONSTRUCTION.md §6: its 42 s activation delay is
-a **non-issue** because the strike time comes from Tesla, so you separate **time** (Tesla) from
-**count** (Rh) and integrate from T0.
+Moderation is a **forward-drifted** random walk (n–p scattering keeps neutrons heading inward as
+they slow), so the **central 13th tube** catches what drifts to the middle; the star core spreads
+the neutron-**energy** response and the Gd↔tube coupling. The **same skeleton** also runs the
+**rhodium variant — "Rhodion"** (`¹⁰³Rh(n,γ)¹⁰⁴Rh` → hard 2,44 MeV beta) — see CONSTRUCTION.md §6:
+its 42 s activation delay is a **non-issue** because the strike time comes from Tesla, so you
+separate **time** (Tesla) from **count** (Rh) and integrate from T0.
 
 - **Efficiency ~1 %** (the gamma is only weakly caught) — but the parts are **cheap, tough and
   gamma-tolerant**: no He³, no toxic BF₃, no photomultiplier. As always, the **network** is the
@@ -87,4 +87,5 @@ capacitor on the pulse line ([`HARDWARE.md`](HARDWARE.md) §3).
 
 ## Licence
 
-Hardware: CERN-OHL-P v2 (`../../../LICENSE-HW`) · Software: MIT (`../../../LICENSE`) — Copyright (c) 2026 NIC — Native Intellect Community
+Hardware: CERN-OHL-P v2 (`../../../LICENSE-HW`) · Software: MIT (`../../../LICENSE`) — Copyright (c)
+2026 NIC — Native Intellect Community

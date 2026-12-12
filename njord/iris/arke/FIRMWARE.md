@@ -19,8 +19,8 @@ given through the link (`../../LINK.md` §6). What it does as Arke:
 1. The eFuse feeds the arm.
 2. **A ModBus broadcast** — address 0, a write no slave answers, standard RTU — tells the house MODs
    to start their measurement; the bought sensors measure from power-up.
-3. After the longest warm-up on the arm, from each sensor's sheet, Arke reads every slave as Palatine
-   would, block by block.
+3. After the longest warm-up on the arm, from each sensor's sheet, Arke reads every slave as
+   Palatine would, block by block.
 4. The feed is cut — every sensor asleep without a second broadcast.
 5. The BMS and the MPPT read on the input pair.
 6. The blocks packed into packets of at most 51 B, sent in Arke's slot, acknowledged per part.
@@ -30,8 +30,8 @@ A pulse sensor — cups, Imber's tips — stays fed and is counted between the w
 ## 2 The clock
 
 **Heimdall's own discipline loop, `core/proto/nic_kronos.c`, on the GNSS's PPS** — a fix a day, the
-32,768 kHz crystal between. Arke's records carry their own time, with Iris or without it; its position
-is taken by itself at installation and written into its description.
+32,768 kHz crystal between. Arke's records carry their own time, with Iris or without it; its
+position is taken by itself at installation and written into its description.
 
 ## 3 The description
 

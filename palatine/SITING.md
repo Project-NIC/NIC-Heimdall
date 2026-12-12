@@ -2,6 +2,8 @@
 
 # Palatine: siting and the radiation shield
 
+**How Palatine's instruments are placed: the radiation shield and the exposure of each.**
+
 ↑ [Palatine](README.md) · [NIC-Heimdall](../README.md)
 
 </div>
@@ -76,8 +78,9 @@ away. The gauge itself is unshielded for its catch — a catch wind shield is th
   WMO's siting classification that is class 4S whatever the terrain** — the classes assume 10 m —
   and the 10 m value is derived by the logarithmic profile with the **roughness length z₀ of the
   terrain 2 km upwind, recorded at commissioning per wind-direction sector** (WMO Vol. I, chapter 5,
-  formula 5.3, the height term); the result is a corrected local wind, not a potential wind. Clear of
-  obstructions — none on the plot is over 4 m — which bias wind more than anything at this height.
+  formula 5.3, the height term); the result is a corrected local wind, not a potential wind. Clear
+  of obstructions — none on the plot is over 4 m — which bias wind more than anything at this
+  height.
 - **Rain and snow** — clear of overhang and splash; the snow radar's mast vertical with a clean
   look down (`CONSTRUCTION.md`, *The snow radar's shroud*).
 - **Pyranometer and UV** — levelled, on the mast top's equatorward arm with nothing above them;

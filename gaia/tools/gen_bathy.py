@@ -16,7 +16,7 @@ Needs outbound HTTPS to coastwatch.pfeg.noaa.gov (ERDDAP) — allow the
 domain in the environment's network policy. On 403/timeouts the script
 says so and stops; partial progress is kept in the cache.
 
-The doctrine this implements: GAIA.md "The cable & depth budget" — this
+The doctrine this implements: atlantis/README.md "the cable and depth budget" — this
 script replaces the geography-grade per-arc ranges with measured
 per-site numbers. Coordinates are still schematic (the siting guide),
 so treat results as planning-grade, not survey.

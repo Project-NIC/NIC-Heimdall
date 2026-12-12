@@ -1,6 +1,8 @@
 <div align="center">
 
-# EXPORTERS: what the world takes, written from the archive
+# NIC Core: the exporters
+
+**What the world takes, written from the archive by readers of MLF.**
 
 ↑ [NIC Core](../README.md) · [NIC-Heimdall](../../README.md)
 
@@ -41,8 +43,8 @@ written.
 - **A flagged frame never leaves as a clean number** (`../README.md`, the second principle):
   `status` 6 CLIPPED and 7 DISTURBED are carried as the format's flag where it has one, and as its
   missing value where it has none. The flagged frame itself stays in the archive.
-- **A Njord field unit is a site of its own**: its position and its sensors' heights from its `FIELD`
-  section (`MLF.md`), never the station's (`../INTEROP.md`).
+- **A Njord field unit is a site of its own**: its position and its sensors' heights from its
+  `FIELD` section (`MLF.md`), never the station's (`../INTEROP.md`).
 - **The metadata comes from the header**: the station's name and position from `STATION`, the
   unit from `UNIT`, the names, units and scales from `LAYOUT` and `PROFILE`, a response from
   `RESPONSE`. **A registered code** — an FDSN network, an IAGA code, a CWOP ID — is the server's
@@ -217,10 +219,9 @@ a flagged one drawn as flagged. It writes nothing.
 
 ## Owed
 
-**Written:** miniSEED + StationXML and IAGA-2002 in **NIC-SDK** (`tools/mlf2mseed.*`, `tools/mlf2iaga.*`,
-C and Python), for any profile, read through Heimdall's glue (`export/glue.py`); CSV and SQL here
-(`export/tables.py`, on the reference library) — checked as their entries say, on synthetic files
-and on open recordings. **Owed**:
-RINEX, BUFR, CWOP, IOC sea level, air quality and Blitzortung, each on its unit's own decoding —
-Sputnik's records, Palatine's profiles — and the viewer. None is registered anywhere before the
-hardware is validated (`../INTEROP.md`, the gate).
+**Written:** miniSEED + StationXML and IAGA-2002 in **NIC-SDK** (`tools/mlf2mseed.*`,
+`tools/mlf2iaga.*`, C and Python), for any profile, read through Heimdall's glue (`export/glue.py`);
+CSV and SQL here (`export/tables.py`, on the reference library) — checked as their entries say, on
+synthetic files and on open recordings. **Owed**: RINEX, BUFR, CWOP, IOC sea level, air quality and
+Blitzortung, each on its unit's own decoding — Sputnik's records, Palatine's profiles — and the
+viewer. None is registered anywhere before the hardware is validated (`../INTEROP.md`, the gate).

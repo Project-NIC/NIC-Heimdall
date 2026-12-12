@@ -19,13 +19,13 @@ differs.
 
 ## What it measures, and how
 
-The comb under the glass against the medium is a capacitor with a loss — an admittance
-`Y = G + j·2πf·C`. **`C` is the water** (permittivity ~80 against ~4 for dry soil or a dry leaf)
-and **`G` is the ions** in it. A read that sees only the magnitude of the two mixes them, and a
-sensor that mixes them reads salinity as moisture. The board therefore reads **both parts of the
-admittance, at three frequencies**: `C` barely moves with frequency where `G` and the electrode's
-interface do, so 2²⁰, 2²² and 2²⁴ Hz — 1,05, 4,19 and 16,8 MHz — separate the water from the ions and from the coating's own
-polarisation.
+The comb under the glass against the medium is a capacitor with a loss — an admittance `Y = G +
+j·2πf·C`. **`C` is the water** (permittivity ~80 against ~4 for dry soil or a dry leaf) and **`G` is
+the ions** in it. A read that sees only the magnitude of the two mixes them, and a sensor that mixes
+them reads salinity as moisture. The board therefore reads **both parts of the admittance, at three
+frequencies**: `C` barely moves with frequency where `G` and the electrode's interface do, so 2²⁰,
+2²² and 2²⁴ Hz — 1,05, 4,19 and 16,8 MHz — separate the water from the ions and from the coating's
+own polarisation.
 
 **The read is a synchronous detector.** A square wave of known phase drives the electrode through
 a series resistor `R`; the voltage on the electrode node is the divider `R` against `Z_x`. A
@@ -149,7 +149,8 @@ input take it inside their rails.
 **The `THS4541` at 3,3 V**: 2,7–5,4 V single supply, 9,7 mA, PSRR 85 dB minimum. Its input
 common-mode range is `VS−` − 0,1 to `VS+` − 1,3 = 2,0 V; with `RG` 2 kΩ, `RF` 1,6 kΩ and a
 single-ended source the input pins sit at `VOCM`·0,56 + `V_node`/2·0,44 = 1,61 V at the top of the
-node's swing. Its outputs run 0,25–3,05 V; `VOCM` is 1,65 V off a 2× 10 kΩ divider with 100 nF on L3's branch.
+node's swing. Its outputs run 0,25–3,05 V; `VOCM` is 1,65 V off a 2× 10 kΩ divider with 100 nF on
+L3's branch.
 
 **The gain is 0,8 so the outputs stay inside that range.** Each output moves from `VOCM` by half
 the node voltage times the gain. At the node's 3,10 V and gain 1 the outputs would stand at 3,20 and
@@ -343,7 +344,8 @@ ADC pins.
 | 99 | VSS | | | | |
 | 100 | VDD | 3,3 V | | | |
 
-**20 GPIO used, 60 free** (PA0–PA12 · PA15 · PB0–PB5 · PB10 · PB12–PB15 · PC4–PC15 · PD0–PD3 · PD5–PD13 · PD15 · PE0 · PE3 · PE4 · PE7 · PE8 · PE10 · PE12 · PE14 · PE15).
+**20 GPIO used, 60 free** (PA0–PA12 · PA15 · PB0–PB5 · PB10 · PB12–PB15 · PC4–PC15 · PD0–PD3 ·
+PD5–PD13 · PD15 · PE0 · PE3 · PE4 · PE7 · PE8 · PE10 · PE12 · PE14 · PE15).
 
 ### Timers
 
@@ -370,8 +372,8 @@ and the read's ω is what the crystal's grade is bought for.
 
 ### Analogue and reference
 
-**Every filter inductor on this board is a π filter: 10 µF 1206 + 100 nF 0603 before it on the rail and
-the same pair at the pins behind it** — the house rule (`../core/POWER.md`, *The filter parts*).
+**Every filter inductor on this board is a π filter: 10 µF 1206 + 100 nF 0603 before it on the rail
+and the same pair at the pins behind it** — the house rule (`../core/POWER.md`, *The filter parts*).
 
 `VDDA` and `VREF+` on the buck's 3,3 V through L2, the house 2,2 µH, 10 µF + 100 nF at the pins;
 `VREF−` and `VSSA` to the ground plane at the island. **No precision reference**: the read is a
@@ -400,9 +402,9 @@ read is a zero code.
 - **The buck is not in the band, and it is the only switching node:** the `LMR43610` switches at
   2,08 MHz, 7,50 kΩ on `RT` (`../galvani/HARDWARE.md`), and a read's ~145 mA holds it in CCM with
   the 10 µH — auto mode by its order code, PFM only in sleep — so the read at 1,05 MHz sits 1,0 MHz
-  below it; the detector's RC and the
-  oversampling reject the difference frequency. If a bench read at 1,05 MHz drifts with the buck's load, move that read to 2²⁷/112 = 1,20 MHz
-  (`ARR` 111, quarter 28).
+  below it; the detector's RC and the oversampling reject the difference frequency. If a bench read
+  at 1,05 MHz drifts with the buck's load, move that read to 2²⁷/112 = 1,20 MHz (`ARR` 111, quarter
+  28).
 
 ## Parts
 
@@ -444,10 +446,10 @@ the board Ø 84 · the spacer ring, PP or PVC tube, wall 2 mm · the borosilicat
 
 ## Layout
 
-A round board, Ø 84, 1,6 mm, potted comb-down into the bowl (*The bowl*). **The comb takes three quarters
-of the bottom copper; the top face over it carries only the thermometer and its two traces**, so
-the comb sees a constant stray and nothing switching. The parts sit in the remaining quarter: the
-comb's feed, the `C_ref` node, the selector and the follower's input one small island at the
-comb's edge; the buck and the transceiver at the rim, where the flat cable lands. The two detector RCs and
-the two ADC inputs routed as pairs with `VOCM`. A ring of ground on the bottom copper around the
-comb is the comb's return and the guard against the rim.
+A round board, Ø 84, 1,6 mm, potted comb-down into the bowl (*The bowl*). **The comb takes three
+quarters of the bottom copper; the top face over it carries only the thermometer and its two
+traces**, so the comb sees a constant stray and nothing switching. The parts sit in the remaining
+quarter: the comb's feed, the `C_ref` node, the selector and the follower's input one small island
+at the comb's edge; the buck and the transceiver at the rim, where the flat cable lands. The two
+detector RCs and the two ADC inputs routed as pairs with `VOCM`. A ring of ground on the bottom
+copper around the comb is the comb's return and the guard against the rim.

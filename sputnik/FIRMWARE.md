@@ -101,13 +101,13 @@ the five slots. `SYNC`, on a second's boundary, is captured on TIM2 CH2 (PB3) an
 `unix.0 · frame` at that edge less `ROUTE`, the written route in ticks of 2²⁷, so the grid is
 the card's (`../core/PROTOCOL.md` §7).
 
-**The slots.** Five TIM2 compares a round, one per slot, each starting USART1's DMA transmit
-of the next 40 B frame from the chunk queue (§7); `DE` up for the frame, down after the last
-stop bit by the USART's own `DEAT`/`DEDT`; the echo on USART3 checked when it ends; a miss
-counted in `HEALTH` and the frame held in the circular buffer it is sent from — **one buffer of `DELAY` rounds of
-five**, 160 frames at a Bifrost's 32. A `RESEND frame · unix.0` is answered from it in the node's own slot and
-displaces that slot's chunk, which is re-queued at the head of the queue; nothing is lost, the
-epoch arrives one chunk later.
+**The slots.** Five TIM2 compares a round, one per slot, each starting USART1's DMA transmit of the
+next 40 B frame from the chunk queue (§7); `DE` up for the frame, down after the last stop bit by
+the USART's own `DEAT`/`DEDT`; the echo on USART3 checked when it ends; a miss counted in `HEALTH`
+and the frame held in the circular buffer it is sent from — **one buffer of `DELAY` rounds of
+five**, 160 frames at a Bifrost's 32. A `RESEND frame · unix.0` is answered from it in the node's
+own slot and displaces that slot's chunk, which is re-queued at the head of the queue; nothing is
+lost, the epoch arrives one chunk later.
 
 **The gaps:** `GET`, `SET`, `RESEND` and `HARD_RESET` in the node's block, as §8; a CONTROL
 frame addressed to any of the five NUMBERs is the node's. `TICK` ignored while running; the
@@ -305,7 +305,9 @@ lock and health bits.
 | `0xFF10 ID` | r | the three `ID` codes read at boot |
 | `0xFF13 DELAY` | r/w | the frames the unit holds before it sends — written by its parent at floor-up, 32 on a Bifrost port and 16 behind an Argus, and persisted; never below 8, the image's floor, because `RESEND` is answered from this buffer (`../core/PROTOCOL.md` §7) |
 
-**Up the link unasked:** `ACK` after a critical command and the `REPORT` frame once a minute — nothing else. `ERROR` only answers a command that failed; a fault is the header's `FAULT` flag, and its detail waits in `HEALTH` for the head's `GET HEALTH` (`../core/PROTOCOL.md` §1, §5, §7).
+**Up the link unasked:** `ACK` after a critical command and the `REPORT` frame once a minute —
+nothing else. `ERROR` only answers a command that failed; a fault is the header's `FAULT` flag, and
+its detail waits in `HEALTH` for the head's `GET HEALTH` (`../core/PROTOCOL.md` §1, §5, §7).
 
 ## 9. Health and self-test
 
@@ -316,9 +318,9 @@ whose COM1 stream shows CRC failures above one a minute. There is no self-test t
 receiver's own health bits ride in every Tier B flags byte and the station reads them.
 
 **The relay is watched, both ways.** If the clock-run socket is served and no `RMC` has passed
-through it for 5 s, the relay's UART4 is restarted and `HEALTH` counts it; Kronos sees the gap
-as a failed check on its side and says so itself. **30 s without Kronos's heartbeat drops the
-socket** — `DE_T` low, the queue emptied, `HEALTH`, `FAULT` up; the next heartbeat serves it again. The
+through it for 5 s, the relay's UART4 is restarted and `HEALTH` counts it; Kronos sees the gap as a
+failed check on its side and says so itself. **30 s without Kronos's heartbeat drops the socket** —
+`DE_T` low, the queue emptied, `HEALTH`, `FAULT` up; the next heartbeat serves it again. The
 receiver and its PPS run on regardless.
 
 ## 10. Faults
@@ -368,10 +370,11 @@ tag, and a late handler moves the lag field, not the epoch.
 ## 13. What is tested, and where
 
 **On a PC, with the pins replaced by callbacks:** the Unicore framing and the CRC-32 against
-recorded COM1 captures — a 61-satellite epoch, a message cut by an overrun, a cycle slip
-starting a new arc; the arc base and the differences round-tripped through a reader; the
-round-robin re-send of the arc and geometry records; the `SATSINFO` parser against recorded captures; the chunking and the reassembly by slot order with one chunk displaced by a
-`RESEND`; the queue at 5 and at 8 Hz with the worst sky, and `SET RATE 10` refused; the register map; the cells.
+recorded COM1 captures — a 61-satellite epoch, a message cut by an overrun, a cycle slip starting a
+new arc; the arc base and the differences round-tripped through a reader; the round-robin re-send of
+the arc and geometry records; the `SATSINFO` parser against recorded captures; the chunking and the
+reassembly by slot order with one chunk displaced by a `RESEND`; the queue at 5 and at 8 Hz with the
+worst sky, and `SET RATE 10` refused; the register map; the cells.
 
 **On the bench, against `HARDWARE.md`:** the receiver configured from cold in under 5 s and
 `OBSVMCMP` arriving at 5,00 Hz; the relay passing `RMC`/`GGA` with no byte lost for 24 h while

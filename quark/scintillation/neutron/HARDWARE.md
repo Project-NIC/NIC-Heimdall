@@ -36,8 +36,8 @@ Two screens, two counts: the thermal and the epithermal, told apart by the heigh
 
 **Why a tube and not a SiPM.** A 6 × 6 mm die must see a screen of tens of cm², which forces an
 acrylic body between them and makes the screen's own self-absorption the number the whole light
-budget stands on (`WHY.md`, *The acrylic body between the screen and a SiPM*). A photocathode is the size of the
-screen, so the screen bonds straight to the window and that number stops mattering.
+budget stands on (`WHY.md`, *The acrylic body between the screen and a SiPM*). A photocathode is the
+size of the screen, so the screen bonds straight to the window and that number stops mattering.
 
 ### The stack — two screens and the moderator between them
 
@@ -50,12 +50,12 @@ From the flux inward:
 | **the second screen** — `EJ-426HD-PE`, the same matrix on its **0,25 mm clear polyester carrier**, the layer **0,15–0,20 mm** — a custom coating weight: Eljen's catalogue stops at 0,32 and 0,50 mm and quotes custom variations, Scintacor makes any thickness to order (its ND, 2:1, free-standing — its polyester carrier is white and opaque); **no gadolinium** | the epithermal screen, against the window | captures what the PMMA slowed — **12,5 % at 0,15 mm, 16,3 % at 0,20 mm**, 25 % at the catalogue 0,32 — by the sheet's own rule, `1 − e^(−nσt)` with σ the 941 b at 0,025 eV averaged over a Maxwellian, 834 b, which reproduces every figure on the sheet; thin so the outer screen's light passes through it and a gamma leaves next to nothing |
 | the window | | |
 
-**Both screens are catalogue parts in one order.** Eljen cuts to 400 × 500 mm and Scintacor to
-500 × 500, both heat-formable; the outer screen is ordered on the 50 µm aluminium foil or the
-0,4 mm reflective aluminium plate, the inner on the clear polyester, and the two together capture
-**~46 %** of a thermal flux before the PMMA is counted. The prompt scintillation decays in 200 ns and
-**the ZnS tail reaches 10 % at 80 µs** (Scintacor's figure), which is what the readout's peak sort
-is built for.
+**Both screens are catalogue parts in one order.** Eljen cuts to 400 × 500 mm and Scintacor to 500 ×
+500, both heat-formable; the outer screen is ordered on the 50 µm aluminium foil or the 0,4 mm
+reflective aluminium plate, the inner on the clear polyester, and the two together capture **~46 %**
+of a thermal flux before the PMMA is counted. The prompt scintillation decays in 200 ns and **the
+ZnS tail reaches 10 % at 80 µs** (Scintacor's figure), which is what the readout's peak sort is
+built for.
 
 **Why two.** One screen on a 1/v cross-section captures the thermal population and nothing above
 it; the second, behind the moderator, adds the epithermal decade and lifts the head's capture
@@ -145,22 +145,22 @@ causes do not start.
 ~0,8 km of range at roughly double the shield, the mass and the volume. Past 5″ the faceplate is
 curved too deeply for the stack to be formed to it, so a 9″ is out.
 
-**Between the two 3″ tubes the choice turns on one question.** `XP3462` leads on
-everything that is *written down*: it quotes the pulsed linearity where Hamamatsu does not, takes
-2 kV so the ladder's third and fourth stages stay available, doubles the continuous anode rating, is linear-focused
+**Between the two 3″ tubes the choice turns on one question.** `XP3462` leads on everything that is
+*written down*: it quotes the pulsed linearity where Hamamatsu does not, takes 2 kV so the ladder's
+third and fourth stages stay available, doubles the continuous anode rating, is linear-focused
 rather than box-and-grid, and its mu-metal shield (`MS153`) and socket (`FE2019`) are catalogue
 accessories. `R1307-01` leads on temperature — **−80 °C against −30** — and on the window. **The
 window does not decide it.** Lime glass carries more potassium and thorium than borosilicate, but
 what that buys is a few alphas an hour into the second screen — a baseline, not a cut (*Alpha*,
 below) — and `K-40`'s betas, which are single-photoelectron dark counts under every window. Lime
-glass is on the Photonis sheet, n 1,54. **What decides is the site's winter against what is written down**: a head that must
-run below −30 °C takes the `R1307-01` and its unquoted pulsed linearity is a bench measurement;
-one that does not takes the `XP3462`.
+glass is on the Photonis sheet, n 1,54. **What decides is the site's winter against what is written
+down**: a head that must run below −30 °C takes the `R1307-01` and its unquoted pulsed linearity is
+a bench measurement; one that does not takes the `XP3462`.
 
 **`XP3462` already carries two things this section otherwise has to build.** Its envelope has a
-**conductive coating at photocathode potential** under a **black paint** — the first is the answer to
-the field a grounded shield puts across the glass, the second is worth more than a factor of two in
-dark rate at low temperature, because the glass's own radioactivity makes light that otherwise
+**conductive coating at photocathode potential** under a **black paint** — the first is the answer
+to the field a grounded shield puts across the glass, the second is worth more than a factor of two
+in dark rate at low temperature, because the glass's own radioactivity makes light that otherwise
 returns to the cathode. **It also means the outside of the envelope sits at −HV**, so the shield's
 air gap is a shock requirement and not only an electrical one.
 
@@ -188,13 +188,13 @@ source is its own board, two wires to the divider.
 **The tube's datasheet gives a RATIO and never a resistance.** The ratio is the tube's requirement;
 the current is the designer's trade between stiffness and the power the HV supply has to make.
 
-**100 µA is enough and it halves that power.** A capture is **~28 pC** at the anode on average —
-53 pC in the brighter screen at the trimmed gain (*The divider is soft*, below), less in the other,
-and `ZnS(Ag)`'s light spread of two to three about both. A stroke at 1 km is 1 610/s on the
-38,5 cm² cathode, **45 nA** of anode current — **0,045 % of a 100 µA divider**, twenty times inside
-the 1 % rule that sets linearity. A near strike's 103 kcps is 2,9 µA and sags the gain ~3 %, and the height windows, being ladder
-ratios, move with it (`../photon/FIRMWARE.md` B6). A 194 µA divider costs 232 mW against 122 mW
-and buys headroom against nothing.
+**100 µA is enough and it halves that power.** A capture is **~28 pC** at the anode on average — 53
+pC in the brighter screen at the trimmed gain (*The divider is soft*, below), less in the other, and
+`ZnS(Ag)`'s light spread of two to three about both. A stroke at 1 km is 1 610/s on the 38,5 cm²
+cathode, **45 nA** of anode current — **0,045 % of a 100 µA divider**, twenty times inside the 1 %
+rule that sets linearity. A near strike's 103 kcps is 2,9 µA and sags the gain ~3 %, and the height
+windows, being ladder ratios, move with it (`../photon/FIRMWARE.md` B6). A 194 µA divider costs 232
+mW against 122 mW and buys headroom against nothing.
 
 **`XP3462`, divider A, at 1200 V** — eleven gaps, ratio `0,12 · 0,7 · 2,3 · 1,5 · 1×7`, and note the
 **two** focusing electrodes:
@@ -209,8 +209,8 @@ and buys headroom against nothing.
 
 **11,77 MΩ → 102 µA, 122 mW**, every gap inside its limit, every value E24.
 
-*(`R1307-01` is simpler — its datasheet specifies **ten equal gaps**, `K·G·Dy1…Dy8·A` at ratio 1 each,
-so 10 × 1M2 at 1200 V gives 120 V a stage and the same ~100 µA.)*
+*(`R1307-01` is simpler — its datasheet specifies **ten equal gaps**, `K·G·Dy1…Dy8·A` at ratio 1
+each, so 10 × 1M2 at 1200 V gives 120 V a stage and the same ~100 µA.)*
 
 **The last five dynodes are decoupled to the anode's return**, biggest at the end where the pulse
 current is:
@@ -219,16 +219,16 @@ current is:
 Dy8 100 nF · Dy7 47 nF · Dy6 22 nF · Dy5 10 nF · Dy4 4,7 nF      1 kV parts, 183,7 nF, 18,4 µC
 ```
 
-**To ground, not across the resistors** — the pulse current loop is `Dy8 → anode → amplifier → ground
-→ capacitor → Dy8`, and to ground is the short way round; through the resistors the loop's own
-inductance smears the envelope this channel measures. **X7R, and its loss under DC bias is accepted**: the BOM states the value *at the gap's bias*, not
-the marked one, and the last dynode needs 53 pF against 100 nF fitted — 1900× over, so half the
-marked value lost changes nothing.
+**To ground, not across the resistors** — the pulse current loop is `Dy8 → anode → amplifier →
+ground → capacitor → Dy8`, and to ground is the short way round; through the resistors the loop's
+own inductance smears the envelope this channel measures. **X7R, and its loss under DC bias is
+accepted**: the BOM states the value *at the gap's bias*, not the marked one, and the last dynode
+needs 53 pF against 100 nF fitted — 1900× over, so half the marked value lost changes nothing.
 
 **Where the ready-made base is bought instead of drawn**, `9390B`'s are `C647G` (hardpin), `C636K`
-(capped) and `C655G` (flying lead) — the **`H` and `J` suffixes taper the last four gaps `2R·3R·4R·3R`
-and triple the pulsed linearity to 100 mA**, which this head does not need, and the `I`/`J` pair want
-a regulated 450 V on `k–d1` where `G` gets there with `6R` alone.
+(capped) and `C655G` (flying lead) — the **`H` and `J` suffixes taper the last four gaps
+`2R·3R·4R·3R` and triple the pulsed linearity to 100 mA**, which this head does not need, and the
+`I`/`J` pair want a regulated 450 V on `k–d1` where `G` gets there with `6R` alone.
 
 ### The readout
 
@@ -255,9 +255,10 @@ virtual ground.
 **`Rf` 10 kΩ ∥ `Cf` 10 pF — τ ≈ 100 ns**, which is the bandwidth this channel wants: the time
 constant smooths the anode's **train of single-photoelectron spikes** into an envelope the converter
 can digitise, and stays short enough that each capture's ~200 ns prompt is a rise of its own on the
-output (`../photon/SCINTILLATION.md`, *The chain into the converter*). The series resistor is **kilohms and not megohms** — a
-megohm against a few pF would smear the microsecond structure the discrimination stands on, which is
-the opposite of the He³ front end's problem, where the signal is slow and the input is femtoamps.
+output (`../photon/SCINTILLATION.md`, *The chain into the converter*). The series resistor is
+**kilohms and not megohms** — a megohm against a few pF would smear the microsecond structure the
+discrimination stands on, which is the opposite of the He³ front end's problem, where the signal is
+slow and the input is femtoamps.
 
 ### The gain slope is a tube property and it sets how hard the tube self-limits
 
@@ -268,44 +269,44 @@ the opposite of the He³ front end's problem, where the signal is slow and the i
 | `XP3462` | **5,5** | 11,8 % |
 
 **The droop loop's gain is that exponent**, so a steep tube chokes itself off a cliff and a shallow
-one leans into it. The equilibrium is the same either way — **whatever the flood, the tube settles at
-an anode current of order the divider's** — but the sag it takes to get there is 28 % on a tube of
-slope 14 and 57 % on one of slope 5,5. **A shallow tube therefore wants its decoupling more**, which
-is the second reason the ladder above is fitted.
+one leans into it. The equilibrium is the same either way — **whatever the flood, the tube settles
+at an anode current of order the divider's** — but the sag it takes to get there is 28 % on a tube
+of slope 14 and 57 % on one of slope 5,5. **A shallow tube therefore wants its decoupling more**,
+which is the second reason the ladder above is fitted.
 
 ### The shield — two layers, and a gap
 
-**Mu-metal inside, thick steel outside, neither alone.** They answer different fields: the mu-metal's
-permeability shunts the Earth's static field, and the steel's **conductivity** stops the transient —
-5 mm of steel is ~54 skin depths at 10 kHz, and a stroke at 100 m puts **0,6 gauss** across the tube,
-more than half the 1 gauss at which a `9390B` loses half its gain.
+**Mu-metal inside, thick steel outside, neither alone.** They answer different fields: the
+mu-metal's permeability shunts the Earth's static field, and the steel's **conductivity** stops the
+transient — 5 mm of steel is ~54 skin depths at 10 kHz, and a stroke at 100 m puts **0,6 gauss**
+across the tube, more than half the 1 gauss at which a `9390B` loses half its gain.
 
 **The Earth's field is not the reason.** A bolted-down station does not rotate, so a constant offset
 is a gain setting. **The stroke's own transient is the reason**, and it arrives microseconds before
 the neutrons being measured.
 
-- **The gap costs little**: at ⌀195 mm instead of ⌀140 the shielding factor falls 18,9 → 13,8, ~27 %,
-  and 0,6 gauss still lands at 0,043 — a couple of percent of gain.
+- **The gap costs little**: at ⌀195 mm instead of ⌀140 the shielding factor falls 18,9 → 13,8, ~27
+  %, and 0,6 gauss still lands at 0,043 — a couple of percent of gain.
 - **The shield ends flush with the photocathode plane and never overhangs it.** 5 mm of steel takes
-  10–30 % of the thermal neutrons (iron: 2,56 b capture, 11 b scatter), so a chimney above the screen
-  is a well that eats solid angle, and in an isotropic field solid angle is counts.
+  10–30 % of the thermal neutrons (iron: 2,56 b capture, 11 b scatter), so a chimney above the
+  screen is a well that eats solid angle, and in an isotropic field solid angle is counts.
 - **Reflective finish, not black** — the station's own, and it keeps the head off the screen's
   temperature ceiling.
 
 ### The lead shield — 3 cm, all round
 
 **The head stands in 3 cm of lead, every side and the screen's face included, with 1 mm of copper
-inside it.** What it is for is the TGF: the flash's photons at the ground are mostly hundreds of
-keV with a tail to tens of MeV, and the tube takes them as a flood it can only ride in gain collapse.
-3 cm of lead takes 300 keV down by ~10⁶, 662 keV by ~40, 1 MeV by ~11 and 5 MeV by ~4 — the bulk of
+inside it.** What it is for is the TGF: the flash's photons at the ground are mostly hundreds of keV
+with a tail to tens of MeV, and the tube takes them as a flood it can only ride in gain collapse. 3
+cm of lead takes 300 keV down by ~10⁶, 662 keV by ~40, 1 MeV by ~11 and 5 MeV by ~4 — the bulk of
 the flash does not arrive, the collapse is shallower and the head is counting sooner. Ordinary
 background gamma needs no shield: it is under the threshold already.
 
 - **It costs the neutrons little.** Lead captures a thermal neutron at 0,17 b — ~1,7 % in 3 cm — and
-  scatters it at 11 b without slowing it; in an isotropic field a scatter is redistribution, not loss.
-  The rule that keeps steel off the screen's face does not apply: steel captures at 2,56 b.
-- **The copper is for lead's own K X-rays**, 75–88 keV, which the shield otherwise throws back at the
-  stack.
+  scatters it at 11 b without slowing it; in an isotropic field a scatter is redistribution, not
+  loss. The rule that keeps steel off the screen's face does not apply: steel captures at 2,56 b.
+- **The copper is for lead's own K X-rays**, 75–88 keV, which the shield otherwise throws back at
+  the stack.
 - **Lead under cosmic muons makes neutrons** — the neutron monitor's principle — and the PMMA behind
   it moderates some of them into the screens, so the cosmic background rises. The event stands
   orders above it.
@@ -317,9 +318,10 @@ background gamma needs no shield: it is under the threshold already.
 
 ### The divider is soft, and the decoupling stops at nanofarads
 
-**The last dynodes are decoupled and the ceiling is ~100 nF.** What the capacitors buy is gain inside
-the pulse: 53 pC — a capture in the brighter screen at the trimmed gain — against ~20 pF of stray at the last dynode is **2,65 V of sag** out of ~100 V per
-stage, about 3 % within one event, and a capacitor removes it.
+**The last dynodes are decoupled and the ceiling is ~100 nF.** What the capacitors buy is gain
+inside the pulse: 53 pC — a capture in the brighter screen at the trimmed gain — against ~20 pF of
+stray at the last dynode is **2,65 V of sag** out of ~100 V per stage, about 3 % within one event,
+and a capacitor removes it.
 
 **What matters is that they stay in nanofarads.** A `9390B` is rated 100 µA of average anode current
 and a TGF's gamma flood asks for far more; what stops the tube destroying its last dynode is the
@@ -332,8 +334,8 @@ big enough to ride through the flood removes it.
  10 µF at 100 V holds   1 mC — ten seconds of it
 ```
 
-**Nanofarads are therefore free and microfarads are not.** At 100 nF the reservoir empties in under a
-millisecond at any current that could damage anything — the protection is delayed by that
+**Nanofarads are therefore free and microfarads are not.** At 100 nF the reservoir empties in under
+a millisecond at any current that could damage anything — the protection is delayed by that
 millisecond and not removed — while a microfarad rides the whole flood through at full gain.
 
 **The tube is saturated and useless through the prompt flash, and that is acceptable** — the capture
@@ -348,8 +350,8 @@ sealed box is the *cause*, because its breathing pumps moisture in past any impe
 
 - **An ePTFE pressure-equalising vent** into an M12 hole — any membrane vent of the class: an
   expanded-PTFE membrane, oleophobic, IP68 to IEC 60529 with the vent fitted; it passes air and
-  vapour and blocks liquid. It also keeps radon at outdoor concentration instead of letting it accumulate onto
-  the screen (`../photon/SCINTILLATION.md`, *Alpha*).
+  vapour and blocks liquid. It also keeps radon at outdoor concentration instead of letting it
+  accumulate onto the screen (`../photon/SCINTILLATION.md`, *Alpha*).
 - **An IP68 gland** for the cable. **Two holes, not one.**
 - **Padding inside.** The envelope is glass and it is the only mechanically fragile part in the
   station — hail, transport, and the mast's own movement.
@@ -387,8 +389,8 @@ the brightest scintillators there is and is specifically efficient for heavy cha
 | electronics | a photomultiplier on Helion's kV | **the same** |
 
 **Order of enquiry: `⁶LiF/ZnS(Ag)` (`EJ-426` class) → `¹⁰B/ZnS(Ag)` → a boron-lined tube.** The
-first two run on the same photomultiplier electronics; the third is Helion's board with a different fill, an
-already-drawn fallback. **The boron screen also exists as a bought counter**: Bridgeport's
+first two run on the same photomultiplier electronics; the third is Helion's board with a different
+fill, an already-drawn fallback. **The boron screen also exists as a bought counter**: Bridgeport's
 `PMT-N2000`, `ZnS(Ag)` + ¹⁰B on PMMA light guides, its own photomultiplier, supply and gain
 stabilisation, 5 V at 50 mA, a 3 µs dead time and a **TTL pulse out** — a count, which would hang on
 `Quark-Tubes` beside the GM tubes and not on this board. It gives one count where this head gives
@@ -487,21 +489,21 @@ population the first screen let through, slowed to where the cross-section is la
 is read as its own count (*The stack*). Fast neutrons above that stay out of reach and are
 not chased.
 
-`EJ-254` (boron in plastic) and `EJ-276` (PSD plastic) are not the second screen. `EJ-254`'s capture yields **76 keVee** — quenched by Birks on short-range heavy ions, sitting
-on a Compton continuum from 2 mm of plastic that is ~1000× higher — and its discrimination is a
-**delayed coincidence** with the prompt recoil proton, which a thermal neutron never makes. Its
-60 °C ceiling and 75 °C softening point are the second objection.
+`EJ-254` (boron in plastic) and `EJ-276` (PSD plastic) are not the second screen. `EJ-254`'s capture
+yields **76 keVee** — quenched by Birks on short-range heavy ions, sitting on a Compton continuum
+from 2 mm of plastic that is ~1000× higher — and its discrimination is a **delayed coincidence**
+with the prompt recoil proton, which a thermal neutron never makes. Its 60 °C ceiling and 75 °C
+softening point are the second objection.
 
 #### The readout — a charge stage, and the peak says which screen
 
 The anode signal is a **train of single-photoelectron spikes** — 8 ns FWHM on a `9390B` — several
-hundred of them, dense through the ~200 ns prompt and sparse down the `ZnS` tail, which is at 10 % at
-80 µs.
-**The channel follows its envelope**: a `THS4551` charge stage, the anode on its summing node,
-**`Rf` 10 kΩ ∥ `Cf` 10 pF, τ ≈ 100 ns**, so a capture's prompt is a rise of its own and the tail
-decays behind it. **One `Cf` on every head; the tube's gain is set by its high voltage**, the `FBX`
-tap trimmed so a capture in the brighter screen peaks at ~70 % of the `AD9251`'s range — the tubes'
-own spread, 1048–1451 V for one gain, is what the trim absorbs.
+hundred of them, dense through the ~200 ns prompt and sparse down the `ZnS` tail, which is at 10 %
+at 80 µs. **The channel follows its envelope**: a `THS4551` charge stage, the anode on its summing
+node, **`Rf` 10 kΩ ∥ `Cf` 10 pF, τ ≈ 100 ns**, so a capture's prompt is a rise of its own and the
+tail decays behind it. **One `Cf` on every head; the tube's gain is set by its high voltage**, the
+`FBX` tap trimmed so a capture in the brighter screen peaks at ~70 % of the `AD9251`'s range — the
+tubes' own spread, 1048–1451 V for one gain, is what the trim absorbs.
 
 **Every rise is an event, and its peak is the measure.** The firmware takes the prompt's peak above
 the level the stage stood at just before the rise — on a quiet baseline that is the baseline, on a
@@ -542,19 +544,20 @@ cannot be told from pile-up.
 Two sources: **radon progeny** plated on the surface (`²¹⁸Po` 6,00 MeV, `²¹⁴Po` 7,69 MeV) and the
 **`U`/`Th` in the tube's own glass** — the `9390B` datasheet volunteers `K` 300 ppm, `Th` 250 ppb,
 `U` 100 ppb for exactly this reason. **The glass contamination never decays**: at 4,5 and 14 billion
-years it is a constant for the instrument's whole life, and only the radon-borne part comes and goes.
+years it is a constant for the instrument's whole life, and only the radon-borne part comes and
+goes.
 
 **Neither is cut, by height or by shape.** Only an alpha born at the surface arrives with its full
 6–7,7 MeV; one born deeper in the glass leaves with whatever is left of it, from zero up, so the
 glass alphas are a continuum under the capture's 4,78 MeV and the height windows do not separate
-them. Shape does not help either: alpha and the capture products are both heavily ionising and
-give the same slow `ZnS` pulse. **What settles it is the rate.** At 100 ppb `U` and 250 ppb `Th`
-the window's surface emits ~0,1 alpha per cm² an hour — **a few counts an hour from a 38 cm²
-photocathode, into the second screen**, against ~120 thermal captures an hour of cosmic
-background and hundreds in 100 ms from a stroke. It is a constant of the tube for the
-instrument's life, a flat baseline of a few percent of the background, and the baseline is
-removed downstream where every baseline is. The tube head's two thresholds (`../../tubes/helion/HARDWARE.md` §4) are a
-different mechanism and cut nothing above the capture.
+them. Shape does not help either: alpha and the capture products are both heavily ionising and give
+the same slow `ZnS` pulse. **What settles it is the rate.** At 100 ppb `U` and 250 ppb `Th` the
+window's surface emits ~0,1 alpha per cm² an hour — **a few counts an hour from a 38 cm²
+photocathode, into the second screen**, against ~120 thermal captures an hour of cosmic background
+and hundreds in 100 ms from a stroke. It is a constant of the tube for the instrument's life, a flat
+baseline of a few percent of the background, and the baseline is removed downstream where every
+baseline is. The tube head's two thresholds (`../../tubes/helion/HARDWARE.md` §4) are a different
+mechanism and cut nothing above the capture.
 
 **External alpha is settled by a film.** A 6 MeV alpha ranges ~50 µm in plastic, so the glass disc
 the screen is bonded to, and any cover over it, stop everything arriving from outside. What remains
@@ -563,8 +566,8 @@ is what is generated inside the screen and in the 50 µm beneath it.
 **The boron screen is an enquiry, not a part.** Eljen's neutron line is `EJ-410` / `EJ-420` /
 `EJ-426` and carries no boron screen; the addresses are **Scintacor** and **RC Tritec**. Boron
 screens have a poor historical record on light yield, which is why the enquiry order puts them
-second. On the lithium side **RC Tritec's `⁶LiF/Zn(Cd)S:Ag`** claims ~50 % more light than the common
-formulation and is the upgrade to ask about first.
+second. On the lithium side **RC Tritec's `⁶LiF/Zn(Cd)S:Ag`** claims ~50 % more light than the
+common formulation and is the upgrade to ask about first.
 
 #### Supply is this channel's real risk, on every route
 

@@ -2,6 +2,8 @@
 
 # Palatine: mode B, the WMO tables
 
+**Mode B: the rows, the tables and the statistics Palatine makes for the WMO.**
+
 ↑ [Palatine](README.md) · [NIC-Heimdall](../README.md)
 
 </div>
@@ -36,17 +38,17 @@ register is a signed 16-bit value and `0x8000` is absent** — a quantity the st
 for, or a statistic with too few samples behind it; nothing else marks a gap.
 
 **A row goes up once**, in the first slot after its interval closes — rows that close together, a
-minute, its ten minutes and its hour, in consecutive slots, the shortest table first — and belongs to **the last
-closed interval of its table** at the frame's second; a reader needs no time inside the row.
-**The blocks of the sensors the tables consume are not shipped in mode B**; every other roster
-entry — Ceres, Sakura, Babel's positions, Chinook's air units — ships its block as in mode A.
+minute, its ten minutes and its hour, in consecutive slots, the shortest table first — and belongs
+to **the last closed interval of its table** at the frame's second; a reader needs no time inside
+the row. **The blocks of the sensors the tables consume are not shipped in mode B**; every other
+roster entry — Ceres, Sakura, Babel's positions, Chinook's air units — ships its block as in mode A.
 
 ## The tables
 
 Units: temperature 0,1 °C · humidity 0,1 % · pressure 0,1 hPa, at the station · wind 0,1 m/s ·
 direction 1°, **1–360 with 360 north and 0 calm** — WMO's convention: a speed at or under 0,2 m/s is
-calm and its direction is 0 · precipitation 0,1 mm · irradiance 1 W/m² · radiant exposure 1 kJ/m² an hour,
-10 kJ/m² a day · UV index 0,1 · snow depth 1 mm.
+calm and its direction is 0 · precipitation 0,1 mm · irradiance 1 W/m² · radiant exposure 1 kJ/m² an
+hour, 10 kJ/m² a day · UV index 0,1 · snow depth 1 mm.
 
 **`MIN` — the minute**
 
@@ -180,9 +182,10 @@ not the sampler's (`SITING.md`).
 ## What mode B adds to the board
 
 **The time.** Palatine counts frames from `SYNC` and holds `unix.0`; a UTC interval needs the whole
-second. In mode B the head writes **`UNIX`** — the UTC second of a named frame: the station's second, which is
-GPS time and leap-blind, less the GPS − UTC offset Kronos holds (`../core/PROTOCOL.md` §4) — after
-`SYNC`, once a day and after a leap second, and Palatine counts on from it.
+second. In mode B the head writes **`UNIX`** — the UTC second of a named frame: the station's
+second, which is GPS time and leap-blind, less the GPS − UTC offset Kronos holds
+(`../core/PROTOCOL.md` §4) — after `SYNC`, once a day and after a leap second, and Palatine counts
+on from it.
 
 **The roles.** Each roster entry that feeds a table carries a **role** — which quantity it is, which
 register of its block, its sign, and the scale that turns the sensor's raw register into the
@@ -203,7 +206,8 @@ board computes.
 
 **The memory**: per quantity the minute's running sums and extremes, the ten-minute and hour sums
 built from the minute values, the day's, the wind's last twelve samples for the 3 s running mean and
-its ten-minute sums of squares for the standard deviations — a few kilobytes of the 272 KB. The CPU adds a few hundred additions a second.
+its ten-minute sums of squares for the standard deviations — a few kilobytes of the 272 KB. The CPU
+adds a few hundred additions a second.
 
 ## In the archive and on the link
 

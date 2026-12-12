@@ -1,6 +1,8 @@
 <div align="center">
 
-# MLF: the station's archive, Heimdall's profile
+# NIC Core: MLF, the station's archive
+
+**Heimdall's profile of MLF: the files, the header and the data the head writes.**
 
 ↑ [NIC Core](../README.md) · [NIC-Heimdall](../../README.md)
 
@@ -9,17 +11,18 @@
 ---
 
 The station's archive is written as **MLF, the Matroshka Log File** — its core in NIC-SDK's
-[`MLF.md`](https://github.com/Project-NIC/NIC-SDK/blob/main/MLF.md): the file taken whole, the data growing up and the description down,
-segments and configs, COBS, the codecs, the checks. **This page is Heimdall's profile**: what the
-core leaves to the project (MLF §10). **Every segment carries its records' times** (MLF §4, the time
-byte 0): a unit's frame its second and its frame number, as the records below lay them out; the
-even run is not used, because a rule keeps frames unevenly and a late repair lands between them. The segments are coded by **NRC**, the NIC Rice Codec, its
-core in NIC-SDK's [`NRC.md`](https://github.com/Project-NIC/NIC-SDK/blob/main/NRC.md) and Heimdall's reading of the records in
-[`NRC.md`](NRC.md) here.
+[`MLF.md`](https://github.com/Project-NIC/NIC-SDK/blob/main/MLF.md): the file taken whole, the data
+growing up and the description down, segments and configs, COBS, the codecs, the checks. **This page
+is Heimdall's profile**: what the core leaves to the project (MLF §10). **Every segment carries its
+records' times** (MLF §4, the time byte 0): a unit's frame its second and its frame number, as the
+records below lay them out; the even run is not used, because a rule keeps frames unevenly and a
+late repair lands between them. The segments are coded by **NRC**, the NIC Rice Codec, its core in
+NIC-SDK's [`NRC.md`](https://github.com/Project-NIC/NIC-SDK/blob/main/NRC.md) and Heimdall's reading
+of the records in [`NRC.md`](NRC.md) here.
 
 The archive is what the Mayak writes to its two cards, what the uplink carries and what the server
-stores. **Every unit has its own series of files** — a Quake its own, a Palatine its own, a Tesla its
-own — because the units differ in everything an archive cares about: a Quake pours 128 frames a
+stores. **Every unit has its own series of files** — a Quake its own, a Palatine its own, a Tesla
+its own — because the units differ in everything an archive cares about: a Quake pours 128 frames a
 second, a Palatine changes a few values an hour, a Tesla sends zeros most of the time. **What a
 unit's file holds is chosen by its recording rule; what leaves the station is chosen by its send
 rule**, and the two are independent: a station in a field with no Wi-Fi sends a small packet of
@@ -104,8 +107,8 @@ entries alike. UTC is derived at export, from the `TIME` section in force.
 
 A section is framed as the core frames it (MLF §3); a reader skips an id it does not know.
 
-**Heimdall's letter is `H`**, the mark's fourth byte: `MLFH`. **Heimdall's sections**, ids 1–10 of the
-profile's 1–254 (MLF §3); id 8 is not used — a codec's table rides in the core's `CODEC`, 255:
+**Heimdall's letter is `H`**, the mark's fourth byte: `MLFH`. **Heimdall's sections**, ids 1–10 of
+the profile's 1–254 (MLF §3); id 8 is not used — a codec's table rides in the core's `CODEC`, 255:
 
 | id | section | |
 |---|---|---|
@@ -139,23 +142,24 @@ profile's 1–254 (MLF §3); id 8 is not used — a codec's table rides in the c
 Fields sharing a **channel** are one series in time — two samples of one quantity in one payload
 give both fields one channel. **`ref` names a reference channel**, plus one, 0 none: a channel
 measuring the same motion or field as this one — Quake's two accelerometers on one axis — against
-which NRC may code this one as the difference; the reference is always a lower channel. **The class says what the fields do not**: Quake, Gauss, Pascal and
-the `Quark` boards are fields and class 0; **Palatine** is class 1 with no fields, its payload
-read with the `PROFILE` sections; **a record front** — Pip, Marconi, Sputnik, and Tesla behind its
-fixed offsets — is class 2, its records read by the TYPE's decoder as its own `BUS.md` defines it
-at the layout's revision. **An Argus NUMBER's payload is four 8 B positions**, each read by the
-mini layout of the sonde `UNIT` seats there. A TYPE the head holds no layout for is archived with
-none: a reader gets its bytes and an unknown TYPE, never a failure.
+which NRC may code this one as the difference; the reference is always a lower channel. **The class
+says what the fields do not**: Quake, Gauss, Pascal and the `Quark` boards are fields and class 0;
+**Palatine** is class 1 with no fields, its payload read with the `PROFILE` sections; **a record
+front** — Pip, Marconi, Sputnik, and Tesla behind its fixed offsets — is class 2, its records read
+by the TYPE's decoder as its own `BUS.md` defines it at the layout's revision. **An Argus NUMBER's
+payload is four 8 B positions**, each read by the mini layout of the sonde `UNIT` seats there. A
+TYPE the head holds no layout for is archived with none: a reader gets its bytes and an unknown
+TYPE, never a failure.
 
 **`PROFILE`** — `type 1 B` (ModBus 4..61) · `runs 1 B`, then per run `start register 2 B ·
 registers 1 B` and per register `flags 1 B` (bit 0 signed · bit 1 low half of a 32-bit value · bit
 2 high half) `· exp10 1 B · mantissa 2 B · add 4 B · name 8 B · unit 8 B`.
 
-**`FIELD`** — a Njord field unit (`../../njord/`): `iris 1 B` (the Iris's ModBus address) · `unit 1 B` (its number
-under that Iris) · `kind 1 B` (1 Arke · 2 Ratatoskr) · `latitude 4 B · longitude 4 B` (int32, 10⁻⁷ degree) ·
-`elevation 2 B` (int16, metres, the ground) · `heights 1 B`, then per sensor `height 2 B` (int16, cm above the
-ground) · `name 8 B` · then its runs as `PROFILE`'s body — `runs 1 B` and on. A window at Iris is read by
-the `FIELD` whose `unit` its first register names.
+**`FIELD`** — a Njord field unit (`../../njord/`): `iris 1 B` (the Iris's ModBus address) · `unit 1
+B` (its number under that Iris) · `kind 1 B` (1 Arke · 2 Ratatoskr) · `latitude 4 B · longitude 4 B`
+(int32, 10⁻⁷ degree) · `elevation 2 B` (int16, metres, the ground) · `heights 1 B`, then per sensor
+`height 2 B` (int16, cm above the ground) · `name 8 B` · then its runs as `PROFILE`'s body — `runs 1
+B` and on. A window at Iris is read by the `FIELD` whose `unit` its first register names.
 
 **`SETTINGS`** — per unit or sonde: `SUB 1 B` (0 the unit itself) `· count 1 B`, then `register
 2 B · length 1 B · value`, as the unit holds it.
@@ -173,10 +177,10 @@ one address's kept records.**
 record with an older second; the reader places every record by its second and frame, and of two
 records for one frame the later written is the one.
 
-**A config** (MLF §4) is written when a section of the header changes — a setting, a rule, a
-layout, a seat on an Argus. **A setting change does not close the file**: the unit's `CHANGED` state code marks the frame, the
-head writes a config from that second, and a reader applies the last config at or before each
-record's second over the header.
+**A config** (MLF §4) is written when a section of the header changes — a setting, a rule, a layout,
+a seat on an Argus. **A setting change does not close the file**: the unit's `CHANGED` state code
+marks the frame, the head writes a config from that second, and a reader applies the last config at
+or before each record's second over the header.
 
 ## Carrying its own description
 
@@ -239,10 +243,10 @@ ordinary series, under the same `CHANGE` rule, which keeps every row once.
 
 ## Reading it
 
-**One reference library, C and Python, writes and reads MLF and NRC with this profile**; the head writes with the C,
-and the server, the exporters and the viewer read with either. A query is an address and a
-time: the path gives the files, the description's binary search the segments (MLF §6), the configs the
-header in force, NRC the records.
+**One reference library, C and Python, writes and reads MLF and NRC with this profile**; the head
+writes with the C, and the server, the exporters and the viewer read with either. A query is an
+address and a time: the path gives the files, the description's binary search the segments (MLF §6),
+the configs the header in force, NRC the records.
 
 **The archive stays raw.** Physical units, ModBus registers and record fields are derived on read
 from the layouts and profiles, so a corrected layout re-derives everything from the same bytes.

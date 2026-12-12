@@ -21,14 +21,14 @@ twice and an eFuse.
 
 ## Five terminals, and a sixth wire for the role
 
-A board with five terminals — 12 V, 0 V, A, B and a switched 12 V — and a sixth wire to say which role
-it was: superseded by a male input and a female output, the genders keying the cables, and the role
-read from the output's current.
+A board with five terminals — 12 V, 0 V, A, B and a switched 12 V — and a sixth wire to say which
+role it was: superseded by a male input and a female output, the genders keying the cables, and the
+role read from the output's current.
 
 ## A role found at every start
 
-Found anew at each start, an Arke whose arm a strike had killed would come up as Iris and fall silent.
-The role is kept from the first start until a magnet resets it.
+Found anew at each start, an Arke whose arm a strike had killed would come up as Iris and fall
+silent. The role is kept from the first start until a magnet resets it.
 
 ## A NOD for Iris
 
@@ -52,8 +52,8 @@ its own.
 
 ## LoRaWAN's 4 B MIC
 
-The professionals' AES-CMAC MIC of 4 B was proposed; the station's own 8 B HMAC-SHA-256 tag was kept —
-one construction and one library with the station, 4 B more on the air.
+The professionals' AES-CMAC MIC of 4 B was proposed; the station's own 8 B HMAC-SHA-256 tag was kept
+— one construction and one library with the station, 4 B more on the air.
 
 ## The downlink refused whole
 
@@ -67,7 +67,7 @@ Palatine polling each field sensor through the radio: ten sensors every minute a
 
 ## Links without LoRa
 
-Meteor-burst (as the US snow network SNOTEL reported its mountain stations on ~40–50 MHz) and HF data
-modems carry a few dozen bytes an hour over hundreds of km without a satellite — on licensed
+Meteor-burst (as the US snow network SNOTEL reported its mountain stations on ~40–50 MHz) and HF
+data modems carry a few dozen bytes an hour over hundreds of km without a satellite — on licensed
 frequencies with a master station's antennas; the licence-free bands near give ~10 mW. Islands keep
 the Mayak's satellite IoT (`LR1121`, Kinéis).

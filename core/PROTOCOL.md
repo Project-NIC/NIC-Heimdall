@@ -1,6 +1,8 @@
 <div align="center">
 
-# NIC Core: Protocol & Data Architecture
+# NIC Core: the protocol and the data
+
+**The frames, the addresses, the schedule, the time, the data tiers and the node's contract.**
 
 ↑ [NIC Core](README.md) · [NIC-Heimdall](../README.md)
 
@@ -62,7 +64,8 @@ own start-bit edge, so any frame the card sends in the gap phases a returning un
 says (§3), and an `ERROR` or `EVENT` from a unit carries its instant without an age field.
 
 - **`unix.0`** — the second, mod 256, the node's own count from `SYNC` (§4); the card supplies
-  `unix.1..3` — those of the second nearest its own whose low byte is the frame's. **`frame`** — the sample within the second, 0..255, which covers 256 samples/s.
+  `unix.1..3` — those of the second nearest its own whose low byte is the frame's. **`frame`** — the
+  sample within the second, 0..255, which covers 256 samples/s.
 - **`TYPE|NUM`** — `TYPE«4 | NUMBER`, the identity, and it never changes meaning (§2). The card
   checks it against the slot the frame arrived in; the head keys the roster and the archive by
   it. In a frame going down it is the addressee, 0xFF the broadcast.
@@ -87,28 +90,28 @@ says (§3), and an `ERROR` or `EVENT` from a unit carries its instant without an
   the open question, 3 marks the absence, 4 rebuilds the roster, 6–8 to the report tables.
   **A frame of kind 5–8 never stands where the DATA frame stands**: it rides a later frame-time
   of the sender's own block, behind the data (`blocks/nodbus.md`), and a reply owed goes first.
-- **`status`** — the unit's state at the instant of the frame: **the low nibble one state code,
-  the high nibble four flags**, independent of it and of each other. The code: **0 OK** ·
-  **1 REJOINED** the first frame after a rejoin · **2 SENSOR** a sensor is faulty — the zeros in the
-  payload say which, `HEALTH` says how · **3 RC** the frame was captured on RC and is delivered from the buffer ·
-  **4 WARMUP** a sensor was soft-reset and is settling · **5 CHANGED** a setting took effect with
-  this frame, the head writes the unit's new configuration into its archive from this second (§5) · **6 CLIPPED** a value
-  hit its range · **7 DISTURBED** the value did not clip, but the input was not the signal — the
-  unit's own running background says so and the unit never names the source (`README.md`, *The
-  second load-bearing principle*); 8..15 free. The flags: **bit 4
-  ALARM** — the measurement's own trigger, a departure from the unit's running normal by more
-  than its threshold (a shake, a pressure step, a field step; the threshold is the unit's
-  register), set while the condition lasts — the unit holds no window and sends no event, the
-  head decides what it is worth (§9, `EVENT`) · **bit 5 SUPPLY** — the arrived supply is outside
-  the unit's window, under-voltage or over-current where the board measures it, held while it
-  lasts; the value rides the unit's `REPORT` frame once a minute and one `GET REPORT` away at
-  once, and the head logs the edge · **bit 6 FAULT** — the board
-  holds something in its `HEALTH` other than OK: a sensor's verdict, a latched `ALERT`, a rail's
-  `PGOOD` low, a lost discipline; held while it lasts, and the head pulls `GET HEALTH` once per
-  edge, as it pulls `GET REPORT` on SUPPLY. **Nothing about a fault is sent unasked beyond this
-  bit** · bit 7 reserve. **No unit carries an alarm or a supply byte in its DATA payload** — the header says it,
-  every frame, at the slot's own edge, and the value rides the `REPORT` frame (§5). The head writes the byte into the record and dispatches on
-  the flags; the card passes it through.
+- **`status`** — the unit's state at the instant of the frame: **the low nibble one state code, the
+  high nibble four flags**, independent of it and of each other. The code: **0 OK** · **1 REJOINED**
+  the first frame after a rejoin · **2 SENSOR** a sensor is faulty — the zeros in the payload say
+  which, `HEALTH` says how · **3 RC** the frame was captured on RC and is delivered from the buffer
+  · **4 WARMUP** a sensor was soft-reset and is settling · **5 CHANGED** a setting took effect with
+  this frame, the head writes the unit's new configuration into its archive from this second (§5) ·
+  **6 CLIPPED** a value hit its range · **7 DISTURBED** the value did not clip, but the input was
+  not the signal — the unit's own running background says so and the unit never names the source
+  (`README.md`, *The second load-bearing principle*); 8..15 free. The flags: **bit 4 ALARM** — the
+  measurement's own trigger, a departure from the unit's running normal by more than its threshold
+  (a shake, a pressure step, a field step; the threshold is the unit's register), set while the
+  condition lasts — the unit holds no window and sends no event, the head decides what it is worth
+  (§9, `EVENT`) · **bit 5 SUPPLY** — the arrived supply is outside the unit's window, under-voltage
+  or over-current where the board measures it, held while it lasts; the value rides the unit's
+  `REPORT` frame once a minute and one `GET REPORT` away at once, and the head logs the edge · **bit
+  6 FAULT** — the board holds something in its `HEALTH` other than OK: a sensor's verdict, a latched
+  `ALERT`, a rail's `PGOOD` low, a lost discipline; held while it lasts, and the head pulls `GET
+  HEALTH` once per edge, as it pulls `GET REPORT` on SUPPLY. **Nothing about a fault is sent unasked
+  beyond this bit** · bit 7 reserve. **No unit carries an alarm or a supply byte in its DATA
+  payload** — the header says it, every frame, at the slot's own edge, and the value rides the
+  `REPORT` frame (§5). The head writes the byte into the record and dispatches on the flags; the
+  card passes it through.
 - **`SUB`** — the one hop the wire does not name. A CONTROL frame travels on a trunk that IS a
   card and a port that IS a segment, so the path needs no byte — except the last hop, where four
   sondes share one slot under one address. **`SUB` 0: the frame is for `TYPE|NUM` itself** — a
@@ -158,11 +161,11 @@ budget.
 ### Three buses, three type spaces
 
 **A module's code never appears on another bus's frame.** A host reads its own bus and packs the
-values into its own payload as self-describing blocks, and **a record is read in the context of the host
-that carried it** — the frame's own address says which. So the spaces are independent, and each
+values into its own payload as self-describing blocks, and **a record is read in the context of the
+host that carried it** — the frame's own address says which. So the spaces are independent, and each
 is free to spend the byte the way its own bus needs. **The same holds for a record type inside a
-payload**: Tesla's event types 0..3 and Marconi's carrier type 0 are two tables, one per unit
-type, and a number means nothing without the address that carried it.
+payload**: Tesla's event types 0..3 and Marconi's carrier type 0 are two tables, one per unit type,
+and a number means nothing without the address that carried it.
 
 **The buses do not split the byte the same way, because they do not carry the same thing.** A
 Bifrost serves eight units and its type list is short and closed; a ModBus arm serves about
@@ -271,12 +274,13 @@ sondes are one slot, eight are two (`../bifrost/argus/README.md`).
 **On NodBus and mini the type is the board's name** — one vocabulary, nothing to learn twice.
 
 **Babel has no type of its own, and that is the point.** A Babel presents outward as **one ModBus
-slave per fitted sensor position** — and a board with nothing fitted answers once on **type 4, bare**, so it is on the bus with its identity and zeros — registering after start by what is populated, and each takes
-**the type of the quantity it measures** — a thermometer is a thermometer whether it sits on a
-Babel or arrived as a bought box. What tells the master that several of those slaves are one
-board is `0xFF01 IDENT` in the house block, which every house MOD already carries: the addresses
-say what each sensor is, IDENT says what it is plugged into. **`babel/` stays a project; it
-stopped being a type.**
+slave per fitted sensor position** — and a board with nothing fitted answers once on **type 4,
+bare**, so it is on the bus with its identity and zeros — registering after start by what is
+populated, and each takes **the type of the quantity it measures** — a thermometer is a thermometer
+whether it sits on a Babel or arrived as a bought box. What tells the master that several of those
+slaves are one board is `0xFF01 IDENT` in the house block, which every house MOD already carries:
+the addresses say what each sensor is, IDENT says what it is plugged into. **`babel/` stays a
+project; it stopped being a type.**
 
 **Our own units carry one quantity, and a paired second one on `0x0001` where a bought unit of
 that class carries the pair — never more.** A T/RH pod is one slave with two values and the
@@ -321,9 +325,9 @@ table because it has to.
   though it needs the MOD rows only to route a tunnelled query. It is the spine of the
   configuration mirror (`../mayak/FIRMWARE.md` §7), and **the Mayak can emit the tree on demand** to
   the handset or the uplink, which is where seeing the topology belongs.
-- **Enrollment guard (optional): the 2-byte house code** — the `IDENT` register, read with
-  `GET` right after the `DISCOVER` reply (§9); a master with a code configured refuses a
-  mismatch, one with none accepts all. A neighbour filter, not cryptography (real auth is the command MAC, §6).
+- **Enrollment guard (optional): the 2-byte house code** — the `IDENT` register, read with `GET`
+  right after the `DISCOVER` reply (§9); a master with a code configured refuses a mismatch, one
+  with none accepts all. A neighbour filter, not cryptography (real auth is the command MAC, §6).
 
 ### How a unit gets its number — the sweep
 
@@ -346,18 +350,18 @@ its segments, Palatine for its arms — runs the sweep at bring-up (`FLOOR`), in
   CRC-16 over the UID turned left by six bytes, in the two reserve bytes, so two units whose tags
   meet are still two. Nothing else rides it — the width is the segment's and the type says the rest.
 - **Several units answer one broadcast the way Ethernet did it**, and the echo receiver is what
-  makes it work: **listen before talking** — a unit that sees an edge on its RX while it waits
-  holds off until the bus is quiet and starts its wait again; **wait `tag × 10 µs`** before the
-  first attempt; **a collision is a bad CRC on its own echo**, after which the unit waits a new
-  delay, **CRC-16 over the UID turned left by 1 + (attempt − 1) mod 11 bytes**, so two near tags do
-  not meet twice. A turn and not the attempt number appended: a CRC is linear, so two UIDs of one
-  tag would give one CRC with any byte behind them and collide for ever, where a turn parts them. The
-  collision window is the one-way propagation plus the transceivers plus the detection, about
-  3 µs on 500 m of copper against a 26 µs bit; a unit alone on a point-to-point port never has
-  the case. RC's ±1 % does not matter — this is not a schedule. **The base of 10 µs is what makes
-  the spread the right size**: the tag is a full 16 bits, so the delay runs 0 to **655 ms** and
-  averages 327 ms, which is the second the dialogue can afford; and 10 µs is still wider than the
-  3 µs detection window, so even two tags one apart hear each other in time.
+  makes it work: **listen before talking** — a unit that sees an edge on its RX while it waits holds
+  off until the bus is quiet and starts its wait again; **wait `tag × 10 µs`** before the first
+  attempt; **a collision is a bad CRC on its own echo**, after which the unit waits a new delay,
+  **CRC-16 over the UID turned left by 1 + (attempt − 1) mod 11 bytes**, so two near tags do not
+  meet twice. A turn and not the attempt number appended: a CRC is linear, so two UIDs of one tag
+  would give one CRC with any byte behind them and collide for ever, where a turn parts them. The
+  collision window is the one-way propagation plus the transceivers plus the detection, about 3 µs
+  on 500 m of copper against a 26 µs bit; a unit alone on a point-to-point port never has the case.
+  RC's ±1 % does not matter — this is not a schedule. **The base of 10 µs is what makes the spread
+  the right size**: the tag is a full 16 bits, so the delay runs 0 to **655 ms** and averages 327
+  ms, which is the second the dialogue can afford; and 10 µs is still wider than the 3 µs detection
+  window, so even two tags one apart hear each other in time.
 - **A round is closed by SILENCE, not by a count, and the silence is 700 ms.** The host holds the
   window open and ends the round when nothing has been on the wire for **700 ms** — one whole
   delay span (655 ms) plus a reply plus margin. It then **broadcasts `DISCOVER` once more and
@@ -368,24 +372,25 @@ its segments, Palatine for its arms — runs the sweep at bring-up (`FLOOR`), in
   12 B is 3,1 ms, and a unit that hears another starts its whole wait again, so eight units take
   **about 4 s with the two silent windows, 5 s at worst** — forty rounds simulated on a shared
   segment (`proto/test/test_sweep.c`) — once, at bring-up.
-- **`ASSIGN_ADDR` is addressed by tag**: `tag.0 · tag.1 · TYPE|NUM · 0 · op · address · slot · 0 · tag2.0 · tag2.1 · CRC`, and
-  only the unit whose two tags match takes it, rewrites itself and keeps both. **In the RC dialogue the
-  tag IS the address, because `TYPE|NUM` is not one yet**: a segment of fresh units all stand on the
-  same default byte — eight thermometers all arriving as the same type and the same number — and
-  nothing in that byte tells them apart. The tag does, and only because it is the whole UID hashed.
-  `TYPE|NUM` becomes an address the moment `ASSIGN_ADDR` has been taken and not before. The host
-  asks what needs asking **after** that, addressed and unambiguous: a Sputnik takes five slots by
-  its type; where the type does not say — Tesla one to three where it splits, Steinmetz three, Argus
-  ⌈minis/4⌉ — the host reads the `slots` register with `GET` and hands the following numbers and
-  slots to the same tag with further `ASSIGN_ADDR`s. A unit is one box on the wire whatever it
-  counts as in the round, so **the physical count of a segment is the count of `DISCOVER` replies**,
-  which is what the card's table holds; the rung follows the slots.
-- **The Mayak owns the numbers, the card only carries them.** A NUMBER is unique across the
-  station, and only the head sees the station: the card sends what it found up as its table —
-  TYPE|NUM as each unit said it, and the tag — the head keeps what is valid, renumbers what
-  collides or came from elsewhere with `ASSIGN_ADDR` through the card, the card confirms, and
-  only then the mirror is written (`../mayak/FIRMWARE.md` §7). Two Teslas that both arrive as #5 leave
-  as #1 and #2 with nobody at the site.
+- **`ASSIGN_ADDR` is addressed by tag**: `tag.0 · tag.1 · TYPE|NUM · 0 · op · address · slot · 0 ·
+  tag2.0 · tag2.1 · CRC`, and only the unit whose two tags match takes it, rewrites itself and keeps
+  both. **In the RC dialogue the tag IS the address, because `TYPE|NUM` is not one yet**: a segment
+  of fresh units all stand on the same default byte — eight thermometers all arriving as the same
+  type and the same number — and nothing in that byte tells them apart. The tag does, and only
+  because it is the whole UID hashed. `TYPE|NUM` becomes an address the moment `ASSIGN_ADDR` has
+  been taken and not before. The host asks what needs asking **after** that, addressed and
+  unambiguous: a Sputnik takes five slots by its type; where the type does not say — Tesla one to
+  three where it splits, Steinmetz three, Argus ⌈minis/4⌉ — the host reads the `slots` register with
+  `GET` and hands the following numbers and slots to the same tag with further `ASSIGN_ADDR`s. A
+  unit is one box on the wire whatever it counts as in the round, so **the physical count of a
+  segment is the count of `DISCOVER` replies**, which is what the card's table holds; the rung
+  follows the slots.
+- **The Mayak owns the numbers, the card only carries them.** A NUMBER is unique across the station,
+  and only the head sees the station: the card sends what it found up as its table — TYPE|NUM as
+  each unit said it, and the tag — the head keeps what is valid, renumbers what collides or came
+  from elsewhere with `ASSIGN_ADDR` through the card, the card confirms, and only then the mirror is
+  written (`../mayak/FIRMWARE.md` §7). Two Teslas that both arrive as #5 leave as #1 and #2 with
+  nobody at the site.
 
 **Two sweeps, and the mirror is the difference.** The **initial** sweep runs on an empty mirror:
 everything found is new, numbers are handed out from the bottom, and where a bought sensor needs
@@ -406,15 +411,14 @@ board's and stays, and a factory calibration the unit cannot reach stays untouch
 
 ## 3. The schedule — self-running TDMA
 
-The clock is delivered (born on Kronos, fanned through the Bifrosts); each per-bus master
-assigns slots at init (`ASSIGN_ADDR`, `arg1`), says go, then **listens and asks on demand**. Each node fires at its own
-clock-anchored deadline — round start + (slot−1)×width — computed once at init, driven by the
-shared clock; a running unit never waits for a predecessor. Only a unit coming back reads the
-round's phase off the wire — a neighbour's frame, or the card's `TICK` (*The rejoin*, below).
-Slots are disjoint → collision-free without
-arbitration; a missing node leaves silence and nobody shifts. A node **silent in its own slot
-is, by definition, a fault** — no polling, no discovery search; the master escalates
-(retry → reset → the card's rogue-unit ladder, `../bifrost/FIRMWARE.md` §11).
+The clock is delivered (born on Kronos, fanned through the Bifrosts); each per-bus master assigns
+slots at init (`ASSIGN_ADDR`, `arg1`), says go, then **listens and asks on demand**. Each node fires
+at its own clock-anchored deadline — round start + (slot−1)×width — computed once at init, driven by
+the shared clock; a running unit never waits for a predecessor. Only a unit coming back reads the
+round's phase off the wire — a neighbour's frame, or the card's `TICK` (*The rejoin*, below). Slots
+are disjoint → collision-free without arbitration; a missing node leaves silence and nobody shifts.
+A node **silent in its own slot is, by definition, a fault** — no polling, no discovery search; the
+master escalates (retry → reset → the card's rogue-unit ladder, `../bifrost/FIRMWARE.md` §11).
 
 **The bus has exactly two modes, and the clock is the switch between them.**
 
@@ -456,13 +460,13 @@ The card does nothing for any of this. Its part is the silent slot: filler with 
 code every round, and the power cut after the unit has had its rounds to come back (§10).
 
 **Three checks, one per hop, and every unit runs its own.** The head checks the CRC of what the
-trunk brings; the card checks the CRC of what a spur brings and answers a miss with `RESEND`; a
-unit hears its own frame on the echo receiver, checks its CRC, and on a miss holds the frame
-ready for the `RESEND` it knows is coming (`blocks/nodbus.md`, *The link under the protocol*). **It does that
-alone on a point-to-point link exactly as on a shared segment** — the condition would save
-nothing and cost a second code path, so there is one. A unit never asks for a repeat of what it
-received badly — the master times out and asks again, and a second channel for that was
-weighed and declined (`WHY.md`).
+trunk brings; the card checks the CRC of what a spur brings and answers a miss with `RESEND`; a unit
+hears its own frame on the echo receiver, checks its CRC, and on a miss holds the frame ready for
+the `RESEND` it knows is coming (`blocks/nodbus.md`, *The link under the protocol*). **It does that
+alone on a point-to-point link exactly as on a shared segment** — the condition would save nothing
+and cost a second code path, so there is one. A unit never asks for a repeat of what it received
+badly — the master times out and asks again, and a second channel for that was weighed and declined
+(`WHY.md`).
 
 **Whose rule it is.** The rejoin and the slot byte belong to the two TDMA buses — **NodBus**
 behind a Bifrost and **NodBus mini** behind an Argus, the same header on both. The **trunk** is
@@ -495,26 +499,28 @@ notices. The round is never rewritten while it runs (§10).
 ## 4. Time
 
 The full time architecture lives with its hardware — the binary timescale and index split in
-[`blocks/nodbus.md`](blocks/nodbus.md), *The network clock*, the discipline loop and
-distribution in `../kronos/FIRMWARE.md` and `../kronos/HARDWARE.md`, the stamping in `../bifrost/FIRMWARE.md` and the ranging in `../bifrost/HARDWARE.md`, the
-sources in [`blocks/gps-pps.md`](blocks/gps-pps.md). What belongs to the protocol layer:
+[`blocks/nodbus.md`](blocks/nodbus.md), *The network clock*, the discipline loop and distribution in
+`../kronos/FIRMWARE.md` and `../kronos/HARDWARE.md`, the stamping in `../bifrost/FIRMWARE.md` and
+the ranging in `../bifrost/HARDWARE.md`, the sources in [`blocks/gps-pps.md`](blocks/gps-pps.md).
+What belongs to the protocol layer:
 
 - **Anchor + index, never a timestamp per sample.** Samples are exactly evenly spaced by
-  construction, so a record stores the second once and every sample's time is computed —
-  miniSEED practice. A spur carries only the index — the second's low byte and the frame, loaded
-  from `SYNC`'s header and counted from there (`blocks/nodbus.md`, *How a bus starts and heals*); the card
-  prepends the rest of the second from Kronos and checks the low byte against it; the trunk
+  construction, so a record stores the second once and every sample's time is computed — miniSEED
+  practice. A spur carries only the index — the second's low byte and the frame, loaded from
+  `SYNC`'s header and counted from there (`blocks/nodbus.md`, *How a bus starts and heals*); the
+  card prepends the rest of the second from Kronos and checks the low byte against it; the trunk
   carries the 4 B second.
 - **Leap seconds: acquire on a continuous scale, derive UTC only at the edge.** The anchor
   timescale is GPS-time-in-Unix-epoch — monotonic, leap-blind; the live GPS-UTC offset and a
   latched announcement are held beside it, carried into the archive's `TIME` section and applied
   only at export (`archive/MLF.md`). An inserted
   second yields the repeated UTC second by construction; no data path sees a discontinuity.
-- **Clock SOH is a low-rate channel, never a bit in every record.** Clock quality is
-  master-known and slow-changing, so one status byte is a field of the head's **SOH — a state held in RAM, refreshed once a minute,
-  shown to the phone and carried in the radio heartbeat's flags, never a record** — and a change
-  of it is a line in the event log: bits [1:0] UNSYNCED 0 / HOLDOVER 1 / LOCKED 2 / SEEDED 3 (`blocks/gps-pps.md`, *Without a receiver*) ·
-  [3:2] leap-pending · [7:4] sat count. Cold start writes UNSYNCED until the first fix.
+- **Clock SOH is a low-rate channel, never a bit in every record.** Clock quality is master-known
+  and slow-changing, so one status byte is a field of the head's **SOH — a state held in RAM,
+  refreshed once a minute, shown to the phone and carried in the radio heartbeat's flags, never a
+  record** — and a change of it is a line in the event log: bits [1:0] UNSYNCED 0 / HOLDOVER 1 /
+  LOCKED 2 / SEEDED 3 (`blocks/gps-pps.md`, *Without a receiver*) · [3:2] leap-pending · [7:4] sat
+  count. Cold start writes UNSYNCED until the first fix.
 - **Settling is flagged, never dropped:** 30 min for any station with Quake, 5 min for a weather
   station. Settling and clock-unsynced (the SOH) are two independent "not ready" signals.
 - **The pipeline runs exactly one second behind; the stamps do not.** Every record reaches the
@@ -628,15 +634,15 @@ nothing: it read a contiguous run, it ships that run. The parser is
 one before it — and **a leading zero address ends the
 payload** — no count field, because the payload is a fixed 32 B and a module address is never 0.
 
-**The register numbers are NOT on the wire.** Which register a block starts at is a constant of
-the type, so it lives in that type's **profile** — in the head's mirror and at the decoder — never
-in a frame 128 times a second — the same rule that keeps the path out of the header. What the frame carries is the run
-itself; **which run of that module it is, the profile tells from the block's length.** **A profile
-row is the whole of what is known about a type**: the start register and the length of
-each run it reads, and for every register in it the quantity, the scale, the sign and whether it
-is the low or high half of a 32-bit value; a house type's row is written once with the type, a
-bought sensor's is picked or typed on the handset at the initial sweep, and the host that polls
-the sensor carries only the start and the length.
+**The register numbers are NOT on the wire.** Which register a block starts at is a constant of the
+type, so it lives in that type's **profile** — in the head's mirror and at the decoder — never in a
+frame 128 times a second — the same rule that keeps the path out of the header. What the frame
+carries is the run itself; **which run of that module it is, the profile tells from the block's
+length.** **A profile row is the whole of what is known about a type**: the start register and the
+length of each run it reads, and for every register in it the quantity, the scale, the sign and
+whether it is the low or high half of a 32-bit value; a house type's row is written once with the
+type, a bought sensor's is picked or typed on the handset at the initial sweep, and the host that
+polls the sensor carries only the start and the length.
 
 **The block is decoded by the reader of the archive, never by the head.** Palatine checks the
 RTU CRC and strips the address, the function code and the CRC; it does not know what a register
@@ -700,27 +706,28 @@ across its payload.**
 
 **Palatine has no fast sensor of its own, so its payload is blocks and nothing else, in one slot** —
 in mode B some of them are its own WMO table rows, a block each from an address ModBus never assigns
-(`../palatine/WMO.md`).
-The **radiation does not pass through Palatine** — Quark-Tubes is a mini-NOD on Argus and owns its own
-frames (`../quark/tubes/BUS.md`). The whole payload is the meteo set — about sixteen units an
-arm, Chinook's air units among them — which asks for a couple of values a minute.
+(`../palatine/WMO.md`). The **radiation does not pass through Palatine** — Quark-Tubes is a mini-NOD
+on Argus and owns its own frames (`../quark/tubes/BUS.md`). The whole payload is the meteo set —
+about sixteen units an arm, Chinook's air units among them — which asks for a couple of values a
+minute.
 
-**And Palatine carries no supply in its DATA payload, like every unit.** Its `PORTS` frame reads the up port's `INA237` as socket 0
-where it stands behind a Galvani barrier — a second mast, a sensor plot out on 48 V or 300 V —
-and 0 in the head's enclosure, where the battery is hard-wired half a metre from a head that
-reads it off the BMS; its arms' and `EXT`'s feeds are sockets 1–5 of the same frame (§5). The SUPPLY flag says when the reading leaves its window. The same goes for Argus.
-- **The head records what each unit's recording rule keeps, and interprets no DATA payload.**
-  Every unit has its own series of MLF files. The rule — `ALL`, `CHANGE`, `DECIMATE`,
-  `INTERVAL`, `NONZERO`, `NONE` — keeps or drops a frame, on Palatine a ModBus block, **by
-  comparing bytes; it never converts a value**, so what reaches the card is raw. Every state edge
-  and every report frame is kept whatever the rule. The defaults are per TYPE — `CHANGE` on
-  Palatine, `NONZERO` on Tesla, `ALL` on the rest — and the head's mirror holds the rule per
-  address, changed from the handset or by the server. What is kept is coded by the shorter of NRC and raw — NRC column by
-  column along the TYPE's layout — cut by width, never read, lossless whatever the layout says
-  (`archive/MLF.md`, `archive/NRC.md`, `../mayak/FIRMWARE.md` §6). Beside it runs **the event
-  log, the series of the head's own address 0** — the head's second, the source address, a code,
-  a detail, a value — written when something changes and never otherwise. **No SOH stream anywhere**: the SOH
-  is a state the head holds and shows, not a record.
+**And Palatine carries no supply in its DATA payload, like every unit.** Its `PORTS` frame reads the
+up port's `INA237` as socket 0 where it stands behind a Galvani barrier — a second mast, a sensor
+plot out on 48 V or 300 V — and 0 in the head's enclosure, where the battery is hard-wired half a
+metre from a head that reads it off the BMS; its arms' and `EXT`'s feeds are sockets 1–5 of the same
+frame (§5). The SUPPLY flag says when the reading leaves its window. The same goes for Argus.
+- **The head records what each unit's recording rule keeps, and interprets no DATA payload.** Every
+  unit has its own series of MLF files. The rule — `ALL`, `CHANGE`, `DECIMATE`, `INTERVAL`,
+  `NONZERO`, `NONE` — keeps or drops a frame, on Palatine a ModBus block, **by comparing bytes; it
+  never converts a value**, so what reaches the card is raw. Every state edge and every report frame
+  is kept whatever the rule. The defaults are per TYPE — `CHANGE` on Palatine, `NONZERO` on Tesla,
+  `ALL` on the rest — and the head's mirror holds the rule per address, changed from the handset or
+  by the server. What is kept is coded by the shorter of NRC and raw — NRC column by column along
+  the TYPE's layout — cut by width, never read, lossless whatever the layout says (`archive/MLF.md`,
+  `archive/NRC.md`, `../mayak/FIRMWARE.md` §6). Beside it runs **the event log, the series of the
+  head's own address 0** — the head's second, the source address, a code, a detail, a value —
+  written when something changes and never otherwise. **No SOH stream anywhere**: the SOH is a state
+  the head holds and shows, not a record.
 - **Config rides registers** — the protocol knows only `SET register value` (§9); what a
   register means past the common map is the front glue's. A new front adds registers, never
   opcodes. They carry sensor sensitivity/range and the like — not a backdoor to a smart node.
@@ -819,19 +826,19 @@ reads it off the BMS; its arms' and `EXT`'s feeds are sockets 1–5 of the same 
     the counter and the command.
   - **The archive session is authenticated, the data is not.** `HELLO` is MAC'd with K0‖K1 and
     carries the counter, and **every archive packet carries an 8 B truncated HMAC chained to its
-    session**, so nobody writes segments into a station's files but the station — 8 B on a packet
-    of ~16 kB segments. The live packet and the markers on the modem carry no MAC: a false marker
-    fails to correlate, and a reading is open by doctrine. **Nothing is encrypted but a key on its way
-    down — a new K1, a Njord unit's key — and nothing needs a key to be read**; a key is needed only to write — to the
-    station, or into its archive.
-  The S31's TRNG, SHA engine and Key Manager carry this in hardware (`../mayak/HARDWARE.md`).
+    session**, so nobody writes segments into a station's files but the station — 8 B on a packet of
+    ~16 kB segments. The live packet and the markers on the modem carry no MAC: a false marker fails
+    to correlate, and a reading is open by doctrine. **Nothing is encrypted but a key on its way
+    down — a new K1, a Njord unit's key — and nothing needs a key to be read**; a key is needed only
+    to write — to the station, or into its archive. The S31's TRNG, SHA engine and Key Manager carry
+    this in hardware (`../mayak/HARDWARE.md`).
 - **The server coordinates, the station stays dumb.** The server is the operator's, not the
   station's. Markers and the live packet go up; **nothing of another station comes back down** — a
   station has no use for another's readings, which are on the server and on that station's own
-  cards. The server correlates across stations and vehicles and sends back only what it needs — group commands (a regional pre-drain before a
-  storm, a config push) and the bounded window requests — all over the authenticated command
-  channel. The server's own brains (correlation, spatial QC, maps,
-  targeting) are a separate project, never the station's.
+  cards. The server correlates across stations and vehicles and sends back only what it needs —
+  group commands (a regional pre-drain before a storm, a config push) and the bounded window
+  requests — all over the authenticated command channel. The server's own brains (correlation,
+  spatial QC, maps, targeting) are a separate project, never the station's.
 
 ### The session's messages
 
@@ -853,20 +860,20 @@ signs and covers every byte before it, the type included.
 | 8 | `COMMAND` | down | `counter 4 B` · the command — the handset's JSON command, UTF-8, no newline, at most 1 kB · `tag` |
 | 9 | `SET_K1` | down | `counter 4 B · K1 8 B`, wrapped · `tag` under K0 alone |
 
-**`ARCHIVE`'s tag is chained**: the tag of packet *i* covers the session's `nonce`, then packet
-*i* − 1's tag — `HELLO`'s for the first — then the packet, so a packet forged, dropped, reordered or
-replayed into another session fails. The server writes the header and its mirror at the file's end (MLF §2),
-each object at its entry's offset and the entry in its place, and holds the file the card holds. **`WINDOW` is a command**: its `counter`
-above the stored one and its tag over the `station`, the counter and the message, as every command;
-the head answers with `ARCHIVE` packets carrying the file's header, its configs before the last
-segment sent, and the segments whose first to last second touches the window — **before anything
-else it has to send**, address by address and file by file; eight windows wait their turn and a
-ninth is refused. An entry's second is its segment's last and never goes back, so a file is
-searched from the first entry at or after the window's start, and the search stops a minute past
-its end: a segment spans 8 s and a repair comes within seconds of its own record, so nothing later
-holds the window. `CURSOR`, `ACK`,
-and `LIVE` carry no tag: a forged `CURSOR` or `ACK` costs a resend at most, since the head
-forgets nothing, and a reading is open by doctrine.
+**`ARCHIVE`'s tag is chained**: the tag of packet *i* covers the session's `nonce`, then packet *i*
+− 1's tag — `HELLO`'s for the first — then the packet, so a packet forged, dropped, reordered or
+replayed into another session fails. The server writes the header and its mirror at the file's end
+(MLF §2), each object at its entry's offset and the entry in its place, and holds the file the card
+holds. **`WINDOW` is a command**: its `counter` above the stored one and its tag over the `station`,
+the counter and the message, as every command; the head answers with `ARCHIVE` packets carrying the
+file's header, its configs before the last segment sent, and the segments whose first to last second
+touches the window — **before anything else it has to send**, address by address and file by file;
+eight windows wait their turn and a ninth is refused. An entry's second is its segment's last and
+never goes back, so a file is searched from the first entry at or after the window's start, and the
+search stops a minute past its end: a segment spans 8 s and a repair comes within seconds of its own
+record, so nothing later holds the window. `CURSOR`, `ACK`, and `LIVE` carry no tag: a forged
+`CURSOR` or `ACK` costs a resend at most, since the head forgets nothing, and a reading is open by
+doctrine.
 
 **`COMMAND` carries every command from outside but the window and the re-key**, the server's and
 the handset's alike: the handset writes the same bytes, framed the same way, to its command
@@ -881,15 +888,16 @@ reading. Every command's counter is checked before its tag.
 
 ### Njord's records — the field units behind Iris
 
-**Njord's units reach the station through Iris, ModBus type 8, on a Palatine arm** (`../njord/`). Their
-own link — the packet, the acknowledgement, the slots — is `../njord/LINK.md`'s; what arrives here is
-ordinary: Palatine reads each unit's window at Iris as a run and ships it as a block, and the head
-archives it verbatim. **The block's first register is the unit's number, and the unit's profile in the
-mirror — its `FIELD` section (`archive/MLF.md`) — is keyed by Iris's address and that number**; its third register is the record's age at the read,
-so the time measured is the frame's second less it. **A record is archived once per counter**: Palatine reads a window on its
-roster's interval whether a packet came or not, and a window read twice carries the same counter. Each field unit's description in the mirror
-carries its own place — latitude, longitude, the ground's height — and its sensors' heights, so the
-exporters give it its own position, never the station's.
+**Njord's units reach the station through Iris, ModBus type 8, on a Palatine arm** (`../njord/`).
+Their own link — the packet, the acknowledgement, the slots — is `../njord/LINK.md`'s; what arrives
+here is ordinary: Palatine reads each unit's window at Iris as a run and ships it as a block, and
+the head archives it verbatim. **The block's first register is the unit's number, and the unit's
+profile in the mirror — its `FIELD` section (`archive/MLF.md`) — is keyed by Iris's address and that
+number**; its third register is the record's age at the read, so the time measured is the frame's
+second less it. **A record is archived once per counter**: Palatine reads a window on its roster's
+interval whether a packet came or not, and a window read twice carries the same counter. Each field
+unit's description in the mirror carries its own place — latitude, longitude, the ground's height —
+and its sensors' heights, so the exporters give it its own position, never the station's.
 
 **A unit's key** — the 16 B HMAC-SHA-256 key its 8 B tags are made under — is made by the operator's
 server and written into the unit at the bench; **into Iris it goes from the handset at the station,
@@ -913,14 +921,14 @@ into its window at Iris, carried by the unit's next acknowledgement.
     own CRC-16 and nothing added. **The first frame is the image header** — `TYPE 1 B` it is for ·
     `slot 1 B` · reserved 2 B · `length 4 B` of the body · `CRC-32 4 B` of the body (IEEE, as the
     archive's) · `version 2 B`, what `VERSION` will read · reserved 18 B, zeros — and the body
-    follows, **the last frame padded with zeros to 32 B**. The `frame` field counts the stream; a CRC miss or
-    a gap aborts it, the unit answers ERROR and the master starts the stream again from `LOAD` — no
-    per-frame resend, because a restart costs seconds: at 2²¹ the line carries ~160 kB/s of payload,
-    a 512 kB image in under four seconds. **Through an Argus the card cuts each 32 B into four 8 B
-    mini payloads**, its own `LOAD` to the sonde announcing four times the frames, at its segment's
-    data rung, 2²⁰ alone or 2²¹ chained — 2²⁰ ÷ 10 bits × 8 B / 16
-    B ≈ 52 kB/s, ~105 kB/s at 2²¹ — a mini-NOD's image in under a minute. At the end the unit checks
-    the CRC-32 against the whole body and answers ACK, or ERROR with the reason.
+    follows, **the last frame padded with zeros to 32 B**. The `frame` field counts the stream; a
+    CRC miss or a gap aborts it, the unit answers ERROR and the master starts the stream again from
+    `LOAD` — no per-frame resend, because a restart costs seconds: at 2²¹ the line carries ~160 kB/s
+    of payload, a 512 kB image in under four seconds. **Through an Argus the card cuts each 32 B
+    into four 8 B mini payloads**, its own `LOAD` to the sonde announcing four times the frames, at
+    its segment's data rung, 2²⁰ alone or 2²¹ chained — 2²⁰ ÷ 10 bits × 8 B / 16 B ≈ 52 kB/s, ~105
+    kB/s at 2²¹ — a mini-NOD's image in under a minute. At the end the unit checks the CRC-32
+    against the whole body and answers ACK, or ERROR with the reason.
   - **`APPLY`** (op 19, M→N or M→C): boot the loaded slot **as a trial**. The bootloader marks the
     new image untried and starts it; the image confirms itself the first time it answers the
     master's `GET VERSION` — it is on the bus and talking — and an untried image that resets
@@ -990,17 +998,18 @@ into its window at Iris, carried by the unit's next acknowledgement.
   start bit, Kronos on an address match on the time bus I²C, a unit behind a port on its supply
   returning. **No wake wire, no wake pin, nothing added to any connector** — and `WAKE` has no
   opcode for the same reason.
-- **Which fixes how DEEP an in-box board may sleep: Stop, and never Standby.** The link that has
-  to raise it is an ordinary full-rate port — **no bus in this station runs on an LPUART**
+- **Which fixes how DEEP an in-box board may sleep: Stop, and never Standby.** The link that has to
+  raise it is an ordinary full-rate port — **no bus in this station runs on an LPUART**
   (`blocks/nodbus.md`), so the trunk is a plain USART and the time bus a plain I²C. A board
   therefore sleeps in a state that **keeps that one peripheral clocked from a source Stop does not
-  take away**, with its wake-on-start-bit or wake-on-address-match armed, and everything else
-  down. **The part does it on exactly the two peripherals in question**: `UART4` carries wake-up
-  from Stop and `I2C1` carries it too (DS14540 Rev 3, Tables 9 and 7). **Standby would be deeper and would also be the end of it**: there is nothing left to hear
-  the Mayak and no wire to shout on, so a board in Standby is a board somebody drives out to.
-  A unit behind a port has no such constraint — its supply comes back and that is a boot.
-  The clock IS the kill switch, surgical at every level (`blocks/nodbus.md`); the
-  station-level survival loop is the power doctrine's (`POWER.md`, `../mayak/FIRMWARE.md` §11).
+  take away**, with its wake-on-start-bit or wake-on-address-match armed, and everything else down.
+  **The part does it on exactly the two peripherals in question**: `UART4` carries wake-up from Stop
+  and `I2C1` carries it too (DS14540 Rev 3, Tables 9 and 7). **Standby would be deeper and would
+  also be the end of it**: there is nothing left to hear the Mayak and no wire to shout on, so a
+  board in Standby is a board somebody drives out to. A unit behind a port has no such constraint —
+  its supply comes back and that is a boot. The clock IS the kill switch, surgical at every level
+  (`blocks/nodbus.md`); the station-level survival loop is the power doctrine's (`POWER.md`,
+  `../mayak/FIRMWARE.md` §11).
 - **The off sequence is ordered, and the order is `END` first**, then the clock, then the feed:
   `END` → `PORT_CLK` 0 (the unit falls to RC and mutes) → `PORT_PWR` 0 (§10, which owns both).
   **`END` is courtesy and can be skipped; the clock and the feed are what actually do it.** A few
@@ -1009,9 +1018,9 @@ into its window at Iris, carried by the unit's next acknowledgement.
   units itself, ahead of the BMS (`POWER.md`). **The unordered case still
   exists and is accepted**: the BMS dropping the pack is a hard reset of everything at once, and
   every unit's configuration survives it in its own store.
-- **Self-test runs on the node, in quiet windows** — every seismic sensor's hardware self-test
-  (a known internal force → a datasheet-bounded delta), folded into the health report. The worst failure for a buried instrument is silently recording
-  garbage while looking fine.
+- **Self-test runs on the node, in quiet windows** — every seismic sensor's hardware self-test (a
+  known internal force → a datasheet-bounded delta), folded into the health report. The worst
+  failure for a buried instrument is silently recording garbage while looking fine.
 - **Per-sensor diagnostics are mandatory on every TYPE.** One node-local sensor-# space (Modbus
   address or fixed SPI index), one vocabulary (OK / SELFTEST_FAIL / NO_RESPONSE / DEGRADED),
   **one transport: the `HEALTH` frame, `kind` 8, on `GET HEALTH`** (§5) — and one signal that
@@ -1048,20 +1057,21 @@ into its window at Iris, carried by the unit's next acknowledgement.
 - **Indicator LEDs:** the station-wide rule is `core/HARDWARE.md`'s (none standing anywhere;
   the head's one service LED lives only in the button-gated window).
 - **Station position is acquired, never typed**: Kronos's `POSITION` register carries what the
-  steering receiver last parsed, and the head reads it, persists it and writes it into the
-  archive header's `STATION` section. A written position is for a site with no receiver, and Kronos refuses it while a
-  source is usable. Coarse ±5 m is plenty — stations sit > 100 m apart; the UM980 build is exact.
+  steering receiver last parsed, and the head reads it, persists it and writes it into the archive
+  header's `STATION` section. A written position is for a site with no receiver, and Kronos refuses
+  it while a source is usable. Coarse ±5 m is plenty — stations sit > 100 m apart; the UM980 build
+  is exact.
 
 ## 8. The station model
 
-A NIC **Station** = one head + the trunks + whatever fronts are plugged in; a "product" is a
-node configuration. Removing a node frees a TDMA slot, and a freed slot is an **open extension
-point** — anyone can build a node for it, and an unknown TYPE is logged raw and flagged, never
-a crash. The platform is to be small portable-C libraries reaching hardware only through callbacks,
-glued by the one MCU-specific layer, every library compiling and unit-testing on a host — the first
-are written: **the protocol's core** (`proto/`, the frames, the addresses, the
-CONTROL plane and the roster) and the archive's reference library (`archive/ref/`, Python and C). Fronts
-share the base platform and differ by their front delta — base-identical, never bit-for-bit.
+A NIC **Station** = one head + the trunks + whatever fronts are plugged in; a "product" is a node
+configuration. Removing a node frees a TDMA slot, and a freed slot is an **open extension point** —
+anyone can build a node for it, and an unknown TYPE is logged raw and flagged, never a crash. The
+platform is to be small portable-C libraries reaching hardware only through callbacks, glued by the
+one MCU-specific layer, every library compiling and unit-testing on a host — the first are written:
+**the protocol's core** (`proto/`, the frames, the addresses, the CONTROL plane and the roster) and
+the archive's reference library (`archive/ref/`, Python and C). Fronts share the base platform and
+differ by their front delta — base-identical, never bit-for-bit.
 
 ## 9. The opcode index
 
@@ -1107,34 +1117,33 @@ frames `LOAD` announced disagree, or the body is past the slot · 19 the body's 
 header's · 20 the slot could not be erased or written · 21 `APPLY` with no whole image loaded.
 
 **What is a register and not a verb.** A unit's state answers `DISCOVER`. `VERSION`, `HEALTH`,
-`IDENT`, `CALIBRATE`, **`TAG`** (the CRC-16 of the UID, then the second tag, 4 B, §2) and **`slots`** are registers behind
-`GET`/`SET`. `BUSCFG` is one op with the item in `arg0`. No slot is ever granted: the round is
-clock-anchored.
+`IDENT`, `CALIBRATE`, **`TAG`** (the CRC-16 of the UID, then the second tag, 4 B, §2) and
+**`slots`** are registers behind `GET`/`SET`. `BUSCFG` is one op with the item in `arg0`. No slot is
+ever granted: the round is clock-anchored.
 
-Two notes that keep the table honest. **The ModBus tunnel — the one ModBus path, and the
-bridge node is a byte pipe.** The Mayak composes the complete RTU package (module address,
-function, data, its RTU CRC) and sends it down as a **DATA frame, `kind` 1 TUNNEL**, in the gaps
-(§1). The bridge node — Palatine; no other unit carries an arm — unwraps the payload and streams
-it onto the arm verbatim; the sensor's whole reply comes up verbatim as **`kind` 2 TUNNEL_REPLY**
-in the gaps. **One question, one answer**: the Mayak holds one package open per bridge and pairs
-the reply by that alone. **The node composes nothing, parses nothing and retries nothing** — a
-timeout is an `ERROR` from the node, and end-to-end retry is the Mayak's, which also validates
-the RTU CRC itself. **A package is told by its length**, the payload's first byte, both ways:
-RTU frames end in silence, not in a mark, and a CRC may end in a zero,
-so the node streams exactly that many bytes onto the arm and sends up exactly what the arm gave.
-A package is capped at 31 B — no fragmentation: a write of at most 11 registers (FC16), a read of
-at most 13 (FC03), a longer read cut into several by the Mayak; **the mini bus
-has no ModBus tunnel** (no arm, no ModBus registers) — a sonde's own dialogue is the plain
-CONTROL frame addressed through its Argus by `SUB` (§1). `GET`/`SET` stay for the node's own registers only.
-**The fault ladder:** one CRC miss → RESEND; persistent misbehaviour → HARD_RESET; still dead →
-declared dead and reported over the uplink (the card-level rogue-unit ladder is §10 and
+Two notes that keep the table honest. **The ModBus tunnel — the one ModBus path, and the bridge node
+is a byte pipe.** The Mayak composes the complete RTU package (module address, function, data, its
+RTU CRC) and sends it down as a **DATA frame, `kind` 1 TUNNEL**, in the gaps (§1). The bridge node —
+Palatine; no other unit carries an arm — unwraps the payload and streams it onto the arm verbatim;
+the sensor's whole reply comes up verbatim as **`kind` 2 TUNNEL_REPLY** in the gaps. **One question,
+one answer**: the Mayak holds one package open per bridge and pairs the reply by that alone. **The
+node composes nothing, parses nothing and retries nothing** — a timeout is an `ERROR` from the node,
+and end-to-end retry is the Mayak's, which also validates the RTU CRC itself. **A package is told by
+its length**, the payload's first byte, both ways: RTU frames end in silence, not in a mark, and a
+CRC may end in a zero, so the node streams exactly that many bytes onto the arm and sends up exactly
+what the arm gave. A package is capped at 31 B — no fragmentation: a write of at most 11 registers
+(FC16), a read of at most 13 (FC03), a longer read cut into several by the Mayak; **the mini bus has
+no ModBus tunnel** (no arm, no ModBus registers) — a sonde's own dialogue is the plain CONTROL frame
+addressed through its Argus by `SUB` (§1). `GET`/`SET` stay for the node's own registers only. **The
+fault ladder:** one CRC miss → RESEND; persistent misbehaviour → HARD_RESET; still dead → declared
+dead and reported over the uplink (the card-level rogue-unit ladder is §10 and
 `../bifrost/FIRMWARE.md` §11).
 
 ## 10. The card's control surface — Mayak ↔ Bifrost
 
 **`M→C` is the master talking to a card, not to a node.** A card is addressed like anything else
-(TYPE 2 + NUMBER), and the CONTROL frame is the same 12 B, `SUB` 0. **The card holds no policy for any of
-it** — it drives a pin or runs a sequence and reports; every decision is the master's.
+(TYPE 2 + NUMBER), and the CONTROL frame is the same 12 B, `SUB` 0. **The card holds no policy for
+any of it** — it drives a pin or runs a sequence and reports; every decision is the master's.
 
 **The card has three verbs and the reporting that comes back, and that is the ceiling**: *bring
 your floor up*, *power a port*, *clock a port*. Anything more and the card stops being a bridge.

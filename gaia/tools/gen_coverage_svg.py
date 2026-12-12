@@ -179,7 +179,7 @@ def gen_quake():
            legend([('line', '#dd6b20', 'priority belt — dense, weakly covered, a cheap grid pays off', 0),
                    ('dot', '#f0883e', 'priority city (EEW-class density)', 0)],
                   'SCHEMATIC, equirectangular. Priority by global blindness, not exclusivity — the rules are '
-                  'GAIA.md&#8217;s; interactive layer: gaia/priority-earthquake.geojson.')
+                  'SITING.md&#8217;s; interactive layer: gaia/priority-earthquake.geojson.')
            + '</svg>')
     open(f'{REPO}/quake/coverage.svg', 'w').write(svg)
 
@@ -214,7 +214,7 @@ def gen_gauss():
            legend([('line', '#c53030', 'megathrust trench — the tsunami source', 0),
                    ('dot', '#fca5a5', 'shore / islet sonde site — the sector fan faces the trench', 0)],
                   'SCHEMATIC, equirectangular. Sites are the computed first wave, not a survey — the rules are '
-                  'GAIA.md&#8217;s; interactive layer: gaia/priority-tsunami.geojson.')
+                  'SITING.md&#8217;s; interactive layer: gaia/priority-tsunami.geojson.')
            + '</svg>')
     open(f'{REPO}/gauss/coverage.svg', 'w').write(svg)
 

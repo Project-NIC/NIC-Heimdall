@@ -11,10 +11,10 @@
 ---
 
 **Arke is Iris's board in its second role: the master of a ModBus arm of its own, beyond a cable's
-reach**, on its own 12 V pack and panel, reporting to Iris or Huginn — a small Heimdall that knows only
-slow things. On its arm hang the bought RS-485 sensors of Palatine's list and the house MODs —
-**Ceres** for the soil, **Sakura** for the leaf — fed only while they are read. A cheap GNSS keeps its
-time and gives its place.
+reach**, on its own 12 V pack and panel, reporting to Iris or Huginn — a small Heimdall that knows
+only slow things. On its arm hang the bought RS-485 sensors of Palatine's list and the house MODs —
+**Ceres** for the soil, **Sakura** for the leaf — fed only while they are read. A cheap GNSS keeps
+its time and gives its place.
 
 **What it adds to Ratatoskr's set** (`../../README.md`): the wind's speed and direction at 2 m, the
 global radiation, the soil's moisture and temperature, the leaf's wetness measured — with them the

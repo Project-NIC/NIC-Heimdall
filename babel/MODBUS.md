@@ -2,6 +2,8 @@
 
 # Babel: the ModBus contract
 
+**Babel on the ModBus: its role, its identity and the registers on every slave.**
+
 ↑ [Babel](README.md) · [NIC-Heimdall](../README.md)
 
 </div>
@@ -27,9 +29,9 @@ module (`../core/PROTOCOL.md` §2).
 | one board | **`0xFF01 IDENT`** — every slave a Babel presents reports the same house code, and the host knows the four are one box behind one connector and one feed position |
 
 **The board declares itself at boot by what is populated.** A two-sensor board comes up as two
-slaves, a four-sensor board as four; an absent position is not an address and never answers. A
-board with nothing fitted is one slave on type 4, so it is on the bus with its identity before it
-has a sensor. Nothing is written by hand and nothing is translated. The one-address-per-board map this
+slaves, a four-sensor board as four; an absent position is not an address and never answers. A board
+with nothing fitted is one slave on type 4, so it is on the bus with its identity before it has a
+sensor. Nothing is written by hand and nothing is translated. The one-address-per-board map this
 replaced is in `WHY.md`.
 
 ## 3. Registers — the house map on every slave

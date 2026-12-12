@@ -85,44 +85,43 @@ boundaries. `DRAINED` free-runs and never resets (`MODBUS.md`).
 
 ## 5. The drain
 
-1. **Start**: `WEIGHT` above `THRESH` for 3 s, or `DRAIN` written 1. **`STATUS` bit 1 `PUMP`
-   set** — the request; `PUMP_REV` zeroed. Palatine reads the bit in its next poll, raises
-   `ENABLE` on the `PWR EXT` body and writes `HEAD` (`0x0014`) 1 (`HARDWARE.md`, *The switch*). Until
-   `HEAD` is 1 the unit weighs and waits — nothing times out, the vessel is a buffer and the
-   host may be busy or the body taken; a wait past 60 s is counted in `HEALTH`.
-2. **Running**, from `HEAD` = 1: **`RUN` driven high — on a head with control wires that is what turns it**
-   (`HARDWARE.md`, *The head's tail*); every second — `PUMP_REV` from TIM3's captures; **the
-   dead-drain window: if the 3 s median has fallen by less than `DEAD_G` over the last 5 s with
-   `HEAD` at 1 and `RUN` driven, the drain is dead** — `PUMP` cleared, `DRAIN_TIMEOUT` set, `FAULT`,
-   and `HEALTH` logs what the other signals said: `PUMP_REV` zero over the window is a head that
-   did not turn, `PUMP_REV` climbing is a tube or air (`HARDWARE.md`, *Detecting a dead drain*).
-   **The head runs a minute at a time**: after 60 s `RUN` is released and the median read — at or
-   below `EMPTY` is step 3, above it and fallen is another minute, not fallen is the fault — so no
-   run is a duration the head was told. A cycle is also ended by a **ceiling of 10
-   minutes**, a backstop against a stuck bit and not a duration: the ceiling clears
-   `PUMP` without `DRAIN_TIMEOUT`, and if `WEIGHT` is still above `THRESH` the next cycle starts
-   three seconds later, so a full vessel after a dead head is emptied in instalments — and by
-   `DRAIN` written 0. `HEAD`
-   written 0 by the host mid-cycle — its `INA237` saw a stall or a dry run, or its own ceiling —
-   ends the cycle the same way, `DRAIN_TIMEOUT` set.
+1. **Start**: `WEIGHT` above `THRESH` for 3 s, or `DRAIN` written 1. **`STATUS` bit 1 `PUMP` set** —
+   the request; `PUMP_REV` zeroed. Palatine reads the bit in its next poll, raises `ENABLE` on the
+   `PWR EXT` body and writes `HEAD` (`0x0014`) 1 (`HARDWARE.md`, *The switch*). Until `HEAD` is 1
+   the unit weighs and waits — nothing times out, the vessel is a buffer and the host may be busy or
+   the body taken; a wait past 60 s is counted in `HEALTH`.
+2. **Running**, from `HEAD` = 1: **`RUN` driven high — on a head with control wires that is what
+   turns it** (`HARDWARE.md`, *The head's tail*); every second — `PUMP_REV` from TIM3's captures;
+   **the dead-drain window: if the 3 s median has fallen by less than `DEAD_G` over the last 5 s
+   with `HEAD` at 1 and `RUN` driven, the drain is dead** — `PUMP` cleared, `DRAIN_TIMEOUT` set,
+   `FAULT`, and `HEALTH` logs what the other signals said: `PUMP_REV` zero over the window is a head
+   that did not turn, `PUMP_REV` climbing is a tube or air (`HARDWARE.md`, *Detecting a dead
+   drain*). **The head runs a minute at a time**: after 60 s `RUN` is released and the median read —
+   at or below `EMPTY` is step 3, above it and fallen is another minute, not fallen is the fault —
+   so no run is a duration the head was told. A cycle is also ended by a **ceiling of 10 minutes**,
+   a backstop against a stuck bit and not a duration: the ceiling clears `PUMP` without
+   `DRAIN_TIMEOUT`, and if `WEIGHT` is still above `THRESH` the next cycle starts three seconds
+   later, so a full vessel after a dead head is emptied in instalments — and by `DRAIN` written 0.
+   `HEAD` written 0 by the host mid-cycle — its `INA237` saw a stall or a dry run, or its own
+   ceiling — ends the cycle the same way, `DRAIN_TIMEOUT` set.
 3. **Stop**: the median at or below `EMPTY`: `RUN` released. **`EMPTY` is the base the vessel is
    never pumped under**: ~100 ml of water over the intake in the base build, and where oil is
    floated on the vessel, the oil's volume plus 10 mm of water over the intake, so the intake stays
-   in water and the oil stays on top (`HARDWARE.md`, *The vessel, the shell and the tubes*). **Where `FLUSH_REV` is set, `DIR`
-   high and `RUN` high again for `FLUSH_REV` revolutions on TIM3, subtracted from `DRAINED`, then
-   both low** — the hose empty. Then `PUMP` cleared; Palatine drops the body and writes `HEAD` 0. The weight that left, divided by the
-   revolutions that turned, is the cycle's **ml per revolution** — taken into the running
-   coefficient only if no rain fell during the cycle (the accumulation's inflow term under
-   2 g over the cycle), a step from the last value logged in `HEALTH` as a slipped tube, a
-   collapse toward zero as air. Its first value is written to `CAL` at commissioning — the tube's
-   figure, or a measured one: a set number of revolutions into a measuring cylinder, or a known
-   volume poured in and counted out (`HARDWARE.md`, *The pickup*). Where
-   no pickup is fitted `DRAINED` and `PUMP_REV` stay at zero and the accumulation is weight
-   alone.
-4. **The tare**: 2 s after the head stops, the median's value is the new `tare` for the
-   calibration — the zero's thermal drift removed, and nothing else (`HARDWARE.md`, *The vessel, the shell
-   and the tubes*); `DRAINED_at_last_tare` recorded; the creep clock restarted.
-   `TARE` written by the host does the same at any instant without a drain.
+   in water and the oil stays on top (`HARDWARE.md`, *The vessel, the shell and the tubes*). **Where
+   `FLUSH_REV` is set, `DIR` high and `RUN` high again for `FLUSH_REV` revolutions on TIM3,
+   subtracted from `DRAINED`, then both low** — the hose empty. Then `PUMP` cleared; Palatine drops
+   the body and writes `HEAD` 0. The weight that left, divided by the revolutions that turned, is
+   the cycle's **ml per revolution** — taken into the running coefficient only if no rain fell
+   during the cycle (the accumulation's inflow term under 2 g over the cycle), a step from the last
+   value logged in `HEALTH` as a slipped tube, a collapse toward zero as air. Its first value is
+   written to `CAL` at commissioning — the tube's figure, or a measured one: a set number of
+   revolutions into a measuring cylinder, or a known volume poured in and counted out
+   (`HARDWARE.md`, *The pickup*). Where no pickup is fitted `DRAINED` and `PUMP_REV` stay at zero
+   and the accumulation is weight alone.
+4. **The tare**: 2 s after the head stops, the median's value is the new `tare` for the calibration
+   — the zero's thermal drift removed, and nothing else (`HARDWARE.md`, *The vessel, the shell and
+   the tubes*); `DRAINED_at_last_tare` recorded; the creep clock restarted. `TARE` written by the
+   host does the same at any instant without a drain.
 
 **The head is never told a duration and never a speed.** The volume is what the pickup counted
 and the weight confirmed; the supply's wander with the battery changes only how long a cycle
@@ -143,9 +142,9 @@ settled bit says so until the host rewrites it.
 | `DAY` · `DAY_PREV` | at the day boundary, the same |
 | `WEIGHT` · `COUNT` · `DRAINED` · `PUMP_REV` · `TEMP1` · `TEMP2` · `STATUS` | state, rewritten as it changes |
 
-**Palatine polls `RATE · HOUR · STATUS` and ships the run as one 8 B block** — `STATUS` in it for the
-`PUMP` request; the rest is read on demand through
-the tunnel, and the archive keeps the periods (`MODBUS.md`, `../palatine/SENSORS.md`).
+**Palatine polls `RATE · HOUR · STATUS` and ships the run as one 8 B block** — `STATUS` in it for
+the `PUMP` request; the rest is read on demand through the tunnel, and the archive keeps the periods
+(`MODBUS.md`, `../palatine/SENSORS.md`).
 
 ## 7. The registers
 
@@ -184,22 +183,22 @@ A write to a read-only register returns the Modbus exception 02.
 
 ## 9. Persistence
 
-The H523's cells (`../core/PROTOCOL.md` §7): the NUMBER on the sweep's write · the calibration
-— tare, span, buoyancy, creep, `DEAD_G` — on `TARE` and on `CAL` writes · `THRESH`, `EMPTY`, `FLUSH_REV`, the
-boundaries on write · the ml-per-revolution coefficient after every dry cycle · `DRAINED`
-**once an hour and at every drain's end**, so a boot loses at most an hour of counted volume ·
-the pickup flag. `HARD_RESET` through the tunnel: the NUMBER to 3, the thresholds and
-boundaries to their defaults; **the span, the buoyancy and the creep constant are kept** —
-they are the vessel's.
+The H523's cells (`../core/PROTOCOL.md` §7): the NUMBER on the sweep's write · the calibration —
+tare, span, buoyancy, creep, `DEAD_G` — on `TARE` and on `CAL` writes · `THRESH`, `EMPTY`,
+`FLUSH_REV`, the boundaries on write · the ml-per-revolution coefficient after every dry cycle ·
+`DRAINED` **once an hour and at every drain's end**, so a boot loses at most an hour of counted
+volume · the pickup flag. `HARD_RESET` through the tunnel: the NUMBER to 3, the thresholds and
+boundaries to their defaults; **the span, the buoyancy and the creep constant are kept** — they are
+the vessel's.
 
 ## 10. Budget and tests
 
-USART1; SPI1; I2C1; ADC1 for the NTC; TIM3 the pickup; TIM6 the second and the RTU gap; eleven GPIO — under 1 % of the
-core at 2²⁷. **On a PC, with the pins as callbacks:** the conversion and the median against a
-recorded count stream; a drain cycle with a synthetic falling weight and pulses, ml/rev
-computed; the dead-drain window on a weight that does not fall; a boundary landing mid-drain and
-its settled bit; the accumulation across three cycles; the tare; the registers and the
-exceptions. **On the bench, against `HARDWARE.md`:** the chain's noise under a gram at 20 SPS
-with chop; a litre drained and counted within 2 % of the weight that left; a slipped tube
-detected inside 5 s; a stone in the vessel: one fault and no second run; the head stopping on a cut command wire; 24 h of polling with the
-totals adding up to a metered inflow within 1 %.
+USART1; SPI1; I2C1; ADC1 for the NTC; TIM3 the pickup; TIM6 the second and the RTU gap; eleven GPIO
+— under 1 % of the core at 2²⁷. **On a PC, with the pins as callbacks:** the conversion and the
+median against a recorded count stream; a drain cycle with a synthetic falling weight and pulses,
+ml/rev computed; the dead-drain window on a weight that does not fall; a boundary landing mid-drain
+and its settled bit; the accumulation across three cycles; the tare; the registers and the
+exceptions. **On the bench, against `HARDWARE.md`:** the chain's noise under a gram at 20 SPS with
+chop; a litre drained and counted within 2 % of the weight that left; a slipped tube detected inside
+5 s; a stone in the vessel: one fault and no second run; the head stopping on a cut command wire; 24
+h of polling with the totals adding up to a metered inflow within 1 %.

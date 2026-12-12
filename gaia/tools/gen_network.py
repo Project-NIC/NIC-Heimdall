@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Generates ../proposed-network.geojson — data-driven placement, kept deliberately simple.
 
-Three rules (owner, 2026-07-16):
+Three rules:
   1. don't pile on where networks already exist  -> covered countries: only >1M cities
   2. don't put stations where they make no sense -> every station snaps to a real town
      (someone has to build and maintain it); no lattice points in the wilderness
   3. don't solve everything -> one algorithm: cities x hazard proximity; backbone fills gaps
 
-The directional rule (owner, 2026-07-18): the 50-year tsunami source map is
+The directional rule: the 50-year tsunami source map is
 closed (the known trenches), so a coastal array is a 4-5-sonde fan on the
 source-facing sector only — never a ring; the lee shore is wave shadow.
 Cabled seas (S-net/DONET, NEPTUNE, GeoNet) keep only interop hubs.
@@ -67,7 +67,7 @@ for c in sorted(cities,key=lambda c:-c["p"]):
 seis=list(cand.values())
 
 # ---- 2. coastal / tsunami array sites along the arcs ----------------------
-# The directional rule (owner, 2026-07-18): the 50-year tsunami source map is
+# The directional rule: the 50-year tsunami source map is
 # CLOSED — the sources are the known subduction arcs (the historical record);
 # no new source geography will appear on that horizon. Consequences:
 #   a) every site's threat bearing is computable NOW from trench geometry:
@@ -126,7 +126,7 @@ def threat_bearing(trench,y,az):
     n1,n2=(az+90)%360,(az-90)%360
     return n1 if angsep(n1,ob)<=angsep(n2,ob) else n2
 
-# Two honest exceptions (owner, 2026-07-18):
+# Two honest exceptions:
 #   - MULTI-THREAT: an island within reach of a SECOND arc whose threat
 #     bearing differs by > 90 deg can be hit from both sides — no debate,
 #     it keeps the ring (8 sondes: two fans back-to-back sharing the
@@ -149,7 +149,7 @@ def second_threat(x,y,trench,tb,r=8.0):
 def town_near(x,y,r=1.0):
     return any(math.hypot(x-c["lon"],y-c["lat"])<=r for c in cities)
 
-# Per-arc cable & depth budget (GAIA.md: the cable & depth budget —
+# Per-arc cable & depth budget (atlantis/README.md: the cable and depth budget —
 # geography-grade reference, not survey data). cable = shore -> slope toe.
 def cable_depth(trench, lon, lat):
     if trench.startswith("Philippine"):
@@ -167,7 +167,7 @@ def cable_depth(trench, lon, lat):
             "Cascadia Subduction Zone":("70–110","2.5–2.9"),
             "Hikurangi Trench (New Zealand)":("60–100","2.5–3.5")}[trench]
 
-# The islet-first lever (GAIA.md, owner 2026-07-18): where a real islet sits
+# The islet-first lever (SITING.md): where a real islet sits
 # seaward on the slope, the shore station goes ON the islet — the mainland
 # haul collapses to ~10–30 km. Named real islets on the expensive tail; the
 # nearest computed site snaps to each. Lobos de Afuera (PE) was here and failed
@@ -260,17 +260,17 @@ for i,(x,y,trench,tb,sondes,net,multi,radar) in enumerate(sites):
     if multi:
         why=(f"island/coast array — {sondes} sondes as a RING: reachable from two arcs "
              f"({trench} + {multi}, bearings > 90° apart), waves can arrive from both sides "
-             f"(GAIA.md: the directional rule, multi-threat exception)")
+             f"(SITING.md: the directional rule, multi-threat exception)")
     else:
         why=(f"island/coast array — {sondes} sondes in a {sector} sector fan facing {trench}; "
-             f"the lee shore is wave shadow, no sondes (GAIA.md: the directional rule; "
+             f"the lee shore is wave shadow, no sondes (SITING.md: the directional rule; "
              f"gauss/README.md: The array)")
         if sondes==4: why+=" — DART watches the deep-water leg upstream, 4 suffice"
     if net: why+=f" — interop hub only, {net} already cables this sea"
     if not radar: why+=(" — no radar sea-gauge: bare exposed shore drowns/de-masts a surface "
                         "gauge; the slope-toe magnetometer IS the gauge here")
     if islet: why+=(" — islet-first: the shore station sits on this named islet, deep water "
-                    "next door, the mainland haul collapses (GAIA.md: the islet-first lever)")
+                    "next door, the mainland haul collapses (SITING.md: the islet-first lever)")
     why+=f" — cable ~{cab} km to the toe at {dep} km depth"
     pt(x,y,"#c53030","coastal array",name,loadout_coastal(radar),sondes,why,
        props={"threat-sector":sector,"trench":trench,
@@ -311,7 +311,7 @@ obj={"type":"FeatureCollection","properties":{
    f"radar at {n_radar}) + {n_back:,} backbone = "
    f"{sites_total:,} sites, ~{units_total:,} deployed units. "
    f"Orange=seismic (belt towns) · red=coastal array · grey=backbone (geomag/TEC)."),
- "sources":"GeoNames via all-the-cities (pop>=20k) · priority-tsunami/earthquake.geojson · existing-systems.geojson (DART) · GAIA.md"},
+ "sources":"GeoNames via all-the-cities (pop>=20k) · priority-tsunami/earthquake.geojson · existing-systems.geojson (DART) · SITING.md"},
  "features":feats}
 json.dump(obj,open(f"{GAIA}/proposed-network.geojson","w"),ensure_ascii=False)
 print(f"sites: seismic {n_seis:,} · coastal {n_coast:,} ({n_hub} hubs, {n_dart} DART-trimmed, "

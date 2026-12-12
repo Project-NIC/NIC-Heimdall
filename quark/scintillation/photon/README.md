@@ -12,12 +12,14 @@
 
 ---
 
-> The board and the H7A3 layer both scintillation boards share: [`HARDWARE.md`](HARDWARE.md); the rails' parts are the family's (`../../../galvani/HARDWARE.md`). **The GM-tube build of Photon is the HV variant**, counted on `Quark-Tubes`: [`../../tubes/HEADS.md`](../../tubes/HEADS.md).
+> The board and the H7A3 layer both scintillation boards share: [`HARDWARE.md`](HARDWARE.md); the
+> rails' parts are the family's (`../../../galvani/HARDWARE.md`). **The GM-tube build of Photon is
+> the HV variant**, counted on `Quark-Tubes`: [`../../tubes/HEADS.md`](../../tubes/HEADS.md).
 
-**Photon** watches the **gamma rays and X-rays** — the energetic light thrown off by radioactive decay,
-by cosmic rays, and by the gamma flashes that ride on big lightning storms (TGFs). Gamma and X-rays are
-**photons** — one quantity, separated by origin and not by energy — and Photon is the unit that
-measures it, **in two builds**:
+**Photon** watches the **gamma rays and X-rays** — the energetic light thrown off by radioactive
+decay, by cosmic rays, and by the gamma flashes that ride on big lightning storms (TGFs). Gamma and
+X-rays are **photons** — one quantity, separated by origin and not by energy — and Photon is the
+unit that measures it, **in two builds**:
 
 - **Scintillation — NOD, NodBus type 9 `Photon`, one NUMBER**: CsI(Tl) cube + SiPM + PIN on the
   shared H7A3/`AD9251` board, counts *and* energy per event. The design is
@@ -40,10 +42,10 @@ measures it, **in two builds**:
   out is `HEALTH` DEGRADED, so a channel going into saturation reports itself without costing an
   address.
 
-- **Tubes — the HV variant**: GM tubes behind graded Pb, K1 · K2 · K3, counting on `Quark-Tubes`
-  and riding its mini frame ([`../../tubes/HEADS.md`](../../tubes/HEADS.md)). Beside the scintillation
-  build stand the neutron side (**`Neutron`**, a channel in Positron's record, type 10 reserved for it)
-  and the beta unit (**Positron**).
+- **Tubes — the HV variant**: GM tubes behind graded Pb, K1 · K2 · K3, counting on `Quark-Tubes` and
+  riding its mini frame ([`../../tubes/HEADS.md`](../../tubes/HEADS.md)). Beside the scintillation
+  build stand the neutron side (**`Neutron`**, a channel in Positron's record, type 10 reserved for
+  it) and the beta unit (**Positron**).
 
 ## The converter, and the rail
 
@@ -79,8 +81,8 @@ ruler, the one-cell step, is a cumulant statistic of the dark stream between eve
 (`SCINTILLATION.md`, *The calibration chain*) and asks nothing of the sample count; the next rung
 up would leave less than 8 % of margin on the PSSI pin and nothing wants it.
 
-**No high voltage is tracked on the scintillation side.** Nothing on the two boards exceeds ~30 V; the
-one kilovolt on this side is the photomultiplier's, on Helion's kV source.
+**No high voltage is tracked on the scintillation side.** Nothing on the two boards exceeds ~30 V;
+the one kilovolt on this side is the photomultiplier's, on Helion's kV source.
 
 ## Files
 
@@ -93,4 +95,5 @@ one kilovolt on this side is the photomultiplier's, on Helion's kV source.
 
 ## Licence
 
-Hardware: CERN-OHL-P v2 (`../../../LICENSE-HW`) · Software: MIT (`../../../LICENSE`) — Copyright (c) 2026 NIC — Native Intellect Community
+Hardware: CERN-OHL-P v2 (`../../../LICENSE-HW`) · Software: MIT (`../../../LICENSE`) — Copyright (c)
+2026 NIC — Native Intellect Community

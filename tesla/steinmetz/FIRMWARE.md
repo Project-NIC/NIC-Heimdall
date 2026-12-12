@@ -61,11 +61,11 @@ have stayed at zero for 10 s while the head reports motion is the vehicle's**: i
 the table, its events ship as UFO, and the slot is free. At a static site the rule is off, because
 nothing moves.
 
-**The phase histogram.** For each of the eight slots the node keeps a histogram of its pulses
-over the mains cycle — **36 bins of 10°, a count and a summed amplitude per bin**, decaying with
-a time constant of 10 s — and decides the class from it. The histogram is not emitted; it answers
-`GET PHASE_HIST n` with `kind` 5 register frames, one slot per read — its 72 B paged over three, so the server can see
-the pattern behind a class it doubts. It costs ~1 % of the core.
+**The phase histogram.** For each of the eight slots the node keeps a histogram of its pulses over
+the mains cycle — **36 bins of 10°, a count and a summed amplitude per bin**, decaying with a time
+constant of 10 s — and decides the class from it. The histogram is not emitted; it answers `GET
+PHASE_HIST n` with `kind` 5 register frames, one slot per read — its 72 B paged over three, so the
+server can see the pattern behind a class it doubts. It costs ~1 % of the core.
 
 ## The registers the image fixes
 

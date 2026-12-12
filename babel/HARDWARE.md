@@ -10,8 +10,8 @@
 
 ---
 
-Parts, values and pins are the house's (`../galvani/HARDWARE.md`, *The buck cell*; `../core/blocks/modbus.md`, the basic
-set; `../core/POWER.md`, the capacitor and filter rules).
+Parts, values and pins are the house's (`../galvani/HARDWARE.md`, *The buck cell*;
+`../core/blocks/modbus.md`, the basic set; `../core/POWER.md`, the capacitor and filter rules).
 
 ## 1. What is on it
 
@@ -39,20 +39,22 @@ The arm hands the board its isolated 12 V, and the board makes one rail from it.
 `C_IN` 4,7 µF + 100 nF at `VIN`; `C_OUT` 3× 10 µF 1206 + 100 nF; `VCC` 1 µF; `BOOT` 100 nF to `SW`;
 `PGOOD` to PD14 through its pull-up.
 
-**The sensor rail** is the 3,3 V behind the 2,2 µH, 10 µF + 100 nF before it and at the header, so the
-transceiver's and the processor's steps do not land on the sensor. It is 3,3 V, not switched, and
-it is the whole of what the header supplies: a sensor that wants 5 V, an enable, a clean analogue
-rail or a second bus gets it from the builder who adapts the board, on the free pins. This
+**The sensor rail** is the 3,3 V behind the 2,2 µH, 10 µF + 100 nF before it and at the header, so
+the transceiver's and the processor's steps do not land on the sensor. It is 3,3 V, not switched,
+and it is the whole of what the header supplies: a sensor that wants 5 V, an enable, a clean
+analogue rail or a second bus gets it from the builder who adapts the board, on the free pins. This
 document is the base.
 
-**Decoupling** — the three rules of every MOD: ① the 12 V side is 50 V and its bulk is a hybrid polymer — 47 µF 50 V + 2× 10 µF 50 V
-1206 + 100 nF behind the transils; ② below the buck every capacitor is a 50 V X7R — 100 nF at
-every `VDD` of the H523 with 10 µF of bulk, 100 nF + 10 µF at the `THVD1450`, `VCAP` 2× 1 µF 50 V
-0805 + 2× 100 nF 50 V 0603 on each of pins 48 and 98, 2,2 µF; ③ every timing position is C0G — the crystal's 12 pF pair, `C_FF`.
+**Decoupling** — the three rules of every MOD: ① the 12 V side is 50 V and its bulk is a hybrid
+polymer — 47 µF 50 V + 2× 10 µF 50 V 1206 + 100 nF behind the transils; ② below the buck every
+capacitor is a 50 V X7R — 100 nF at every `VDD` of the H523 with 10 µF of bulk, 100 nF + 10 µF at
+the `THVD1450`, `VCAP` 2× 1 µF 50 V 0805 + 2× 100 nF 50 V 0603 on each of pins 48 and 98, 2,2 µF; ③
+every timing position is C0G — the crystal's 12 pF pair, `C_FF`.
 
 ## 3. The terminal
 
-**Connectors: `MB IN` — the arm's four wires; the sensor positions by their sensor** (`../galvani/README.md`, *Connector names*).
+**Connectors: `MB IN` — the arm's four wires; the sensor positions by their sensor**
+(`../galvani/README.md`, *Connector names*).
 
 **Four poles on two `DGPS2.5R-5.0`** — 5 mm, 0,75–2,5 mm² — in the order **`A` · `B` ·
 `GND` · 12 V**, the family's order on every MOD: ground stands between the pair and the supply
@@ -78,11 +80,12 @@ has its own peripheral and its own pins, so a sensor may use any of them at once
 | clock | `CLK_S` PA8 — MCO1 | a power of two off the PLL, 2²⁰…2²⁴, for a sensor that needs one supplied; 33 Ω at the processor |
 | supply | 3,3 V · GND | the filtered rail, §2 |
 
-**Every signal line that leaves this board to a sensor carries two things, the house rule for a
-bus line on a connector (`../core/HARDWARE.md`, *Every bus that meets a cable or a connector*): in this order from the header inward, one channel of a low-capacitance ESD array, `TPD4E05U06` — 0,5 pF a
-line, 5,5 V working, IEC 61000-4-2 level 4 — at the header, then 33 Ω in series, then the processor pin. The count of arrays follows the lines fitted. That
-is ESD only: the surge path stops on the arm's Galvani boards, and what reaches this board is what
-the basic set takes.
+**Every signal line that leaves this board to a sensor carries two things, the house rule for a bus
+line on a connector (`../core/HARDWARE.md`, *Every bus that meets a cable or a connector*): in this
+order from the header inward, one channel of a low-capacitance ESD array, `TPD4E05U06` — 0,5 pF a
+line, 5,5 V working, IEC 61000-4-2 level 4 — at the header, then 33 Ω in series, then the processor
+pin. The count of arrays follows the lines fitted. That is ESD only: the surge path stops on the
+arm's Galvani boards, and what reaches this board is what the basic set takes.
 
 ## 5. The processor — pins, timers, clock tree
 
@@ -210,7 +213,8 @@ the basic set takes.
 | 99 | VSS | | | | |
 | 100 | VDD | 3,3 V | | | |
 
-**21 GPIO used, 59 free** (PA0 · PA1 · PA9–PA12 · PA15 · PB0–PB5 · PB8–PB10 · PB12–PB15 · PC0–PC15 · PD0–PD2 · PD5 · PD8–PD13 · PD15 · PE0 · PE3 · PE4 · PE7–PE15).
+**21 GPIO used, 59 free** (PA0 · PA1 · PA9–PA12 · PA15 · PB0–PB5 · PB8–PB10 · PB12–PB15 · PC0–PC15 ·
+PD0–PD2 · PD5 · PD8–PD13 · PD15 · PE0 · PE3 · PE4 · PE7–PE15).
 
 ### Timers
 

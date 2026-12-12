@@ -35,9 +35,9 @@ and none keeps its own time.
 ```
 
 **What it hands out.** `CLK` at 2²², the spur's own rate, and `PPS_K`, the derived second, both
-divided from the one steered VCO, so a second is exactly 2²² clock periods and never steps. The **label** — the full
-Unix second and the quality — goes on the time bus's I²C once a minute and on every change of
-quality. The received pulse steers the loop and never leaves the board.
+divided from the one steered VCO, so a second is exactly 2²² clock periods and never steps. The
+**label** — the full Unix second and the quality — goes on the time bus's I²C once a minute and on
+every change of quality. The received pulse steers the loop and never leaves the board.
 
 **What it takes.** A GNSS receiver of one of two named types, typed and never detected — `M8N` on
 Polaris, which Kronos checks and configures at every boot, or `UM980` on a Sputnik — on the first
@@ -71,4 +71,5 @@ kronos/         Kronos — the station's clock
 
 ## Licence
 
-Hardware: CERN-OHL-P v2 (`../LICENSE-HW`) · Software: MIT (`../LICENSE`) — Copyright (c) 2026 NIC — Native Intellect Community
+Hardware: CERN-OHL-P v2 (`../LICENSE-HW`) · Software: MIT (`../LICENSE`) — Copyright (c) 2026 NIC —
+Native Intellect Community
