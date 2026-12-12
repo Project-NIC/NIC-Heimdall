@@ -1,8 +1,8 @@
 <div align="center">
 
-# Steinmetz: the graveyard
+# Steinmetz: why not
 
-**The graveyard: what was tried, rejected or superseded, and why.**
+**The graveyard: what was weighed and set aside, and why.**
 
 ↑ [Steinmetz](README.md) · [NIC-Heimdall](../../README.md)
 

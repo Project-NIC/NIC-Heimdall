@@ -1,8 +1,8 @@
 <div align="center">
 
-# Tesla: the graveyard
+# Tesla: why not
 
-**The graveyard: what was tried, rejected or superseded, and why.**
+**The graveyard: what was weighed and set aside, and why.**
 
 ↑ [Tesla](README.md) · [NIC-Heimdall](../README.md)
 

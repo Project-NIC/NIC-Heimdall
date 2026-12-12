@@ -1,8 +1,8 @@
 <div align="center">
 
-# Mimir: the graveyard
+# Mimir: why not
 
-**The graveyard: what was tried, rejected or superseded, and why.**
+**The graveyard: what was weighed and set aside, and why.**
 
 ↑ [Mimir (mini-Heimdall)](README.md) · [NIC-Heimdall](../README.md)
 

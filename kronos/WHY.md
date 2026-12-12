@@ -1,8 +1,8 @@
 <div align="center">
 
-# Kronos: the graveyard
+# Kronos: why not
 
-**The graveyard: what was tried, rejected or superseded, and why.**
+**The graveyard: what was weighed and set aside, and why.**
 
 ↑ [Kronos](README.md) · [NIC-Heimdall](../README.md)
 

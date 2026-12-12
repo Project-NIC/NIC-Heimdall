@@ -1,8 +1,8 @@
 <div align="center">
 
-# Mayak: the graveyard
+# Mayak: why not
 
-**The graveyard: what was tried, rejected or superseded, and why.**
+**The graveyard: what was weighed and set aside, and why.**
 
 ↑ [Mayak](README.md) · [NIC-Heimdall](../README.md)
 

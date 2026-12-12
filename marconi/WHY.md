@@ -1,8 +1,8 @@
 <div align="center">
 
-# Marconi: the graveyard
+# Marconi: why not
 
-**The graveyard: what was tried, rejected or superseded, and why.**
+**The graveyard: what was weighed and set aside, and why.**
 
 ↑ [Marconi](README.md) · [NIC-Heimdall](../README.md)
 

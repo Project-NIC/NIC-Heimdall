@@ -1,8 +1,8 @@
 <div align="center">
 
-# Sakura: the graveyard
+# Sakura: why not
 
-**The graveyard: what was tried, rejected or superseded, and why.**
+**The graveyard: what was weighed and set aside, and why.**
 
 ↑ [Sakura](README.md) · [NIC-Heimdall](../../README.md)
 

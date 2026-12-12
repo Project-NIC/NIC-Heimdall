@@ -1,8 +1,8 @@
 <div align="center">
 
-# Polaris: the graveyard
+# Polaris: why not
 
-**The graveyard: what was tried, rejected or superseded, and why.**
+**The graveyard: what was weighed and set aside, and why.**
 
 ↑ [Polaris](README.md) · [NIC-Heimdall](../../README.md)
 

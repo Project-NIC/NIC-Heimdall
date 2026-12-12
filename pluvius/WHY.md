@@ -1,8 +1,8 @@
 <div align="center">
 
-# Pluvius: the graveyard
+# Pluvius: why not
 
-**The graveyard: what was tried, rejected or superseded, and why.**
+**The graveyard: what was weighed and set aside, and why.**
 
 ↑ [Pluvius](README.md) · [NIC-Heimdall](../README.md)
 

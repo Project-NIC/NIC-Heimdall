@@ -1,8 +1,8 @@
 <div align="center">
 
-# Ratatoskr: why
+# Ratatoskr: why not
 
-**The graveyard: what was tried, rejected or superseded, and why.**
+**The graveyard: what was weighed and set aside, and why.**
 
 ↑ [Ratatoskr](README.md) · [NIC-Heimdall](../../README.md)
 

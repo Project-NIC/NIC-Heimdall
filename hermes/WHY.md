@@ -1,8 +1,8 @@
 <div align="center">
 
-# Hermes: the graveyard
+# Hermes: why not
 
-**The graveyard: what was tried, rejected or superseded, and why.**
+**The graveyard: what was weighed and set aside, and why.**
 
 ↑ [Hermes](README.md) · [NIC-Heimdall](../README.md)
 

@@ -1,8 +1,8 @@
 <div align="center">
 
-# Gauss: the graveyard
+# Gauss: why not
 
-**The graveyard: what was tried, rejected or superseded, and why.**
+**The graveyard: what was weighed and set aside, and why.**
 
 ↑ [Gauss](README.md) · [NIC-Heimdall](../README.md)
 

@@ -2,7 +2,7 @@
 
 # Why not
 
-**What was considered and set aside, part by part.**
+**The graveyard: what was weighed and set aside, and why.**
 
 ↑ [NIC-Heimdall](README.md)
 

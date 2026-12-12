@@ -1,8 +1,8 @@
 <div align="center">
 
-# Core: the graveyard
+# Core: why not
 
-**The graveyard: what was tried, rejected or superseded, and why.**
+**The graveyard: what was weighed and set aside, and why.**
 
 ↑ [NIC Core](README.md) · [NIC-Heimdall](../README.md)
 

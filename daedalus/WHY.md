@@ -1,8 +1,8 @@
 <div align="center">
 
-# Daedalus: the graveyard
+# Daedalus: why not
 
-**The graveyard: what was tried, rejected or superseded, and why.**
+**The graveyard: what was weighed and set aside, and why.**
 
 ↑ [Daedalus](README.md) · [NIC-Heimdall](../README.md)
 
