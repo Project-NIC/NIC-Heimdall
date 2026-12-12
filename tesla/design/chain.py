@@ -12,7 +12,7 @@ frequency, the way the document reasons about them:
   between  Cin in series with the 990 Ω per leg, the two-section ladder (R1·C1, R2·C2, C across the
            pair), Rg into S2's summing node — solved as the circuit, not as poles
   S2       ×Rf2 ∥ Cf2 on that current, and its own 17 nV/√Hz at the output
-  ADC      51 nV/√Hz — 25,1 µV over the sinc4's 240 kHz noise bandwidth; the sinc4 shapes signal and
+  ADC      51 nV/√Hz — 25.1 µV over the sinc4's 240 kHz noise bandwidth; the sinc4 shapes signal and
            this noise alike and the node's FIR flattens the whole response, so the floor is
            integrated 5–512 kHz after that flattening
 
@@ -34,13 +34,13 @@ KB, T = 1.380649e-23, 300.0
 PARTS = dict(               # HARDWARE.md §0.2, differential where the document says so
     Rf1=4420.0, Cf1=31e-12,                    # S1, differential
     Rs1=15.0,                                  # per leg, in series with the coil
-    C_in=126.2e-12,                            # the winding's 125 pF and S1's 1,2 pF
+    C_in=126.2e-12,                            # the winding's 125 pF and S1's 1.2 pF
     e_n=3.3e-9, i_n=0.5e-12,                   # THS4551
     Cin=33e-9, R1=270.0, C1=330e-12, R2=390.0, C2=330e-12, Rg=330.0,   # per leg; C1, C2 across the pair
     Rf2=2000.0, Cf2=68e-12,                    # S2, per leg
     e_s2=17e-9,                                # S2's own noise at its output
     e_adc=25.1e-6 / math.sqrt(240e3),          # the converter, input-referred density
-    V_fs=4.096,                                # ±4,096 V differential
+    V_fs=4.096,                                # ±4.096 V differential
     f_lo=5e3, f_hi=512e3,
 )
 
@@ -143,7 +143,7 @@ def report(name, length_mm, dia_mm, mu_i, L_mH=None):
 
 if __name__ == "__main__":
     print("NIC-Tesla — the chain from the parts of HARDWARE.md §0.2\n")
-    report("prototype 200 × 10 mm, L the design value (2,5 mH) — HARDWARE.md §0.4", 200, 10, 800, 2.5)
+    report("prototype 200 × 10 mm, L the design value (2.5 mH) — HARDWARE.md §0.4", 200, 10, 800, 2.5)
     report("prototype 200 × 10 mm, L from rod_calc.py", 200, 10, 800)
-    report("Amidon R33 190 × 12,7 mm, L from rod_calc.py", 190, 12.7, 800)
+    report("Amidon R33 190 × 12.7 mm, L from rod_calc.py", 190, 12.7, 800)
     report("H7 pair 328 × 10 mm, L from rod_calc.py", 328, 10, 700)

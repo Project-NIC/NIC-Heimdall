@@ -1,11 +1,11 @@
 """Njord — Iris, Arke and Ratatoskr: the power budgets. A rough calculation, run as it
 stands; every figure from a sheet is named, every guess is bracketed and marked GUESS.
 
-Sources: Semtech SX1261/2 rev 1.2 (Table 3-5 receive 4,6 mA, sleep 0,6 uA; Table 3-6 +14 dBm 45 mA,
-+22 dBm 118 mA); Seeed Wio-SX1262 V1.0 (sleep 1,62 uA, 22 dBm 125 mA); Nordic nPM1300 PS v1.1 (IQBAT
-0,8 uA); ST DS14217 rev 5 (U535 Stop 3 with full SRAM 2,2 uA; run ~19 + 2,5 uA/MHz on its LDO and
-MSI); Sensirion SHT4x V7.3 (SHT45 0,4 uA at 1 Hz, idle 80 nA); Bosch BMP585 DS003 (1,3 uA at 1 Hz);
-TI TMP117 (3,5 uA at 1 Hz, as NIC-Heimdall cites it). LoRa time on air by Semtech's formula."""
+Sources: Semtech SX1261/2 rev 1.2 (Table 3-5 receive 4.6 mA, sleep 0.6 uA; Table 3-6 +14 dBm 45 mA,
++22 dBm 118 mA); Seeed Wio-SX1262 V1.0 (sleep 1.62 uA, 22 dBm 125 mA); Nordic nPM1300 PS v1.1 (IQBAT
+0.8 uA); ST DS14217 rev 5 (U535 Stop 3 with full SRAM 2.2 uA; run ~19 + 2.5 uA/MHz on its LDO and
+MSI); Sensirion SHT4x V7.3 (SHT45 0.4 uA at 1 Hz, idle 80 nA); Bosch BMP585 DS003 (1.3 uA at 1 Hz);
+TI TMP117 (3.5 uA at 1 Hz, as NIC-Heimdall cites it). LoRa time on air by Semtech's formula."""
 import math
 
 def airtime(pl, sf, bw=125e3, cr=1, preamble=8, crc=1):
@@ -25,8 +25,8 @@ def radio_mAs(sf, tx_mA):
 # ---------------- Ratatoskr: one sodium-ion cell, the nPM1300, the U535 asleep between wakes -------
 SLEEP_uA = 2.2 + 0.8 + 1.62 + 0.55            # U535 Stop 3 · nPM1300 · Wio-SX1262 · BMP585 deep standby — the SHT45s' branches switched off
 SENSE_uAs = 2 * 0.4 + 1.3                     # two SHT45 · BMP585 — a reading each, from the 1 Hz figures
-MCU_mA, MCU_S = 16 * 21.5e-3 + 0.2, 0.3       # U535 at 16 MHz plus peripherals (GUESS 0,2 mA), awake 0,3 s a wake
-CELL_mAh = 1300 * 0.7                         # the cell is open (../ratatoskr/HARDWARE.md §1): an 18650's 1 300 mAh, the lower bound, ~70 % of it between 2,5 and 3,6 V
+MCU_mA, MCU_S = 16 * 21.5e-3 + 0.2, 0.3       # U535 at 16 MHz plus peripherals (GUESS 0.2 mA), awake 0.3 s a wake
+CELL_mAh = 1300 * 0.7                         # the cell is open (../ratatoskr/HARDWARE.md §1): an 18650's 1 300 mAh, the lower bound, ~70 % of it between 2.5 and 3.6 V
 
 print("RATATOSKR — a day")
 for label, sf, tx in (("near, 5 mW (14 dBm's current as the ceiling)", 7, 45),
@@ -55,14 +55,14 @@ for label, sf, tx in (("LoRaWAN, 14 dBm SF7, hourly", 7, 45), ("LoRaWAN, 14 dBm 
           f" ({day*3.2:5.1f} mWh); {LW} B {airtime(LW, sf)*1e3:.0f} ms, {24*airtime(LW, sf):.1f} s a day")
 # the panel: December near Prague ~1 peak-sun hour on a steep panel; the 5 V stage and the charger ~60 % together (GUESS)
 need = 2.6 * 3.2 / 1000 * 1.5                 # Wh a day with half again for margin (the far band's worst day)
-print(f"  panel for the worst line with 50 % margin: {need/0.6:.2f} W — any small glass panel of 0,5–1 W carries it")
+print(f"  panel for the worst line with 50 % margin: {need/0.6:.2f} W — any small glass panel of 0.5–1 W carries it")
 
 # ---------------- Iris: at the station, on the arm's 12 V, the radio always listening ------------------
 print("\nIRIS — on the Palatine arm's 12 V, through the LMR43610 at ~80 % (GUESS at this load)")
 for label, mcu in (("H523 asleep between Palatine's polls", 0.27), ("H523 awake at a low clock", 8.0)):
     ma33 = 4.6 + mcu + 1.0          # receiving · the H523 · the THVD1450 listening (GUESS 1 mA)
     w = ma33 * 3.3 / 0.8 / 1000
-    print(f"  {label:40} {ma33:4.1f} mA at 3,3 V = {w:4.2f} W, {w*24:4.1f} Wh a day")
+    print(f"  {label:40} {ma33:4.1f} mA at 3.3 V = {w:4.2f} W, {w*24:4.1f} Wh a day")
 
 # ---------------- Arke: 4S sodium-ion as LiFePO4, ~13 V, a 20–50 W panel ------------------------------
 print("\nARKE — a day at ~13 V")
@@ -70,8 +70,8 @@ node_W = (0.27 * 3.3 / 0.8 + 24 * 0) / 1000            # the H523 asleep through
 radio_W = WAKES * radio_mAs(9, 125) * 3.3 / 0.8 / 3600 / 1000 * 24 / 24   # as an average power
 for label, probes_W, mppt_W, bms_W in (("probes switched, a quiet MPPT and BMS", 0.05, 0.10, 0.013),
                                         ("probes switched, a smart BMS at 20 mA", 0.05, 0.10, 0.26),
-                                        ("probes always on (0,3–0,9 W), quiet", 0.6, 0.10, 0.013),
-                                        ("probes always on, MPPT 0,3 W, BMS 20 mA", 0.9, 0.30, 0.26)):
+                                        ("probes always on (0.3–0.9 W), quiet", 0.6, 0.10, 0.013),
+                                        ("probes always on, MPPT 0.3 W, BMS 20 mA", 0.9, 0.30, 0.26)):
     w = node_W + radio_W + probes_W + mppt_W + bms_W
     print(f"  {label:42} {w:4.2f} W = {w*24:5.1f} Wh; from 20 W {20*0.75:4.1f} Wh, 50 W {50*0.75:4.1f} Wh"
           f" in December; seven dark days {w*24*7/13:4.1f} Ah at 13 V")

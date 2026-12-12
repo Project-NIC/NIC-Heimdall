@@ -43,7 +43,7 @@ select instead. An analogue switch passes the edge and adds ~17 pF; a buffer red
 ## Ranging — what lost to the timed turnaround
 
 - **Overclocking the core.** No kernel multiplexer on the timers, so every unit's timebase moves;
-  the median of three launches already holds ±1 tick, 7,45 ns, a line of the time budget
+  the median of three launches already holds ±1 tick, 7.45 ns, a line of the time budget
   (`../core/blocks/gps-pps.md`).
 - **Copying the pulse.** It copies the shortening; a pulse of its own, with the received width
   reported, separates the two directions.
@@ -79,10 +79,10 @@ It would stop being a bridge and grow a profile per sensor. ModBus hangs off Pal
 
 ## The time bus tap on `DS91C176` — superseded
 
-14 mA receiving, 6 mA disabled; the `THVD1450` fits the footprint at 0,70 mA, `RE#` low, its
+14 mA receiving, 6 mA disabled; the `THVD1450` fits the footprint at 0.70 mA, `RE#` low, its
 failsafe-high never read.
 
-## The up port's `LINE_EN` on a GPIO, `FAULT` on the bodies, the up port's power-body `ID` unread — superseded
+## The up port's `LINE_EN` on a GPIO, `FAULT` on the bodies, its power-body `ID` unread — superseded
 
 No processor pin switches a Galvani board at a unit end: `LINE_EN` is held in the socket, freeing
 PD0. No board drove `FAULT`. A power board is known by its resistor, `INA238` or not, so its `ID`

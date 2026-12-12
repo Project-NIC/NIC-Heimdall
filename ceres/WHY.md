@@ -29,7 +29,7 @@ Every alternative read one number where the medium has two, conductance and capa
 - **an oscillator** (`555`, LC) — magnitude only, `G` shifts it like `C`, plus its own drift;
 - **a diode peak detector** — magnitude only, drifts with temperature;
 - **a phase detector** — phase only;
-- **sampling voltage and current directly** — the H523's 2,5 MSPS ADC cannot reach 25 MHz and has
+- **sampling voltage and current directly** — the H523's 2.5 MSPS ADC cannot reach 25 MHz and has
   no sample-and-hold to undersample;
 - **an `AD835`-class multiplier** — the switch's job, for dollars and tens of mA.
 
@@ -41,7 +41,7 @@ Ceres and Sakura differ only in the enclosure. The H503: one ADC, no differentia
 
 `ARR` 199 · 39 · 7 off a 200 MHz PLL gave way to 2²⁷ Hz and 2²⁰ / 2²² / 2²⁴ off the house 2²⁴
 crystal: **every clock in the station is a power of two**, a 16× spread separates water, ions and
-coating as well as 25×, and the gate drives 100 pF more easily at 16,8 MHz.
+coating as well as 25×, and the gate drives 100 pF more easily at 16.8 MHz.
 
 ## The second slave on the soil-temperature type — superseded
 
@@ -87,16 +87,16 @@ drive through its input protection, so it is switched at `PD`.
 ## The supply — a `TPS629203`, an LDO behind the buck, the filters around it — superseded
 
 The buck was a `TPS629203`, 17 V in, which the input transils' ~29 V clamp kills; then an
-`LMR43610` at 3,7 then 4,0 V into a `TPS7A2033` at 3,3 V, an LC filter per consumer and a
-one-height rule. Replaced by one `LMR43610` at 3,3 V, no LDO: **what costs accuracy is a switching
+`LMR43610` at 3.7 then 4.0 V into a `TPS7A2033` at 3.3 V, an LC filter per consumer and a
+one-height rule. Replaced by one `LMR43610` at 3.3 V, no LDO: **what costs accuracy is a switching
 node beside the front end, not a percent of ripple**, and one rail leaves no mixed-voltage
 interface. The 100 V input ceramic gave way to a 47 µF hybrid polymer with the house 50 V
 ceramics; the ring follows the tallest part.
 
 ## Values of this board alone — superseded
 
-2,2 kΩ on the thermometer's I²C (house: 4,7 kΩ); `VDDA` at 1 µH into 1 µF, then 2,2 µH into 4,7 µF
-(house: 2,2 µH into 10 µF + 100 nF, like every buck-fed `VDDA`/`VREF+` in the station).
+2.2 kΩ on the thermometer's I²C (house: 4.7 kΩ); `VDDA` at 1 µH into 1 µF, then 2.2 µH into 4.7 µF
+(house: 2.2 µH into 10 µF + 100 nF, like every buck-fed `VDDA`/`VREF+` in the station).
 
 ## Epoxy as the one fill — superseded by the condition
 
@@ -105,7 +105,7 @@ epoxy is the reference, and any compound meeting both serves.
 
 ## The 47 µF hybrid polymer on the 12 V input — superseded by ceramics
 
-The family's land-board bulk was copied onto this board. It is an 8 × 10,2 mm can, and the bowl
+The family's land-board bulk was copied onto this board. It is an 8 × 10.2 mm can, and the bowl
 leaves ~4 mm above the board under the back — the can does not fit, and Sakura's thin block even
 less. Four 10 µF 50 V 1206 leave ~16–20 µF at 12 V after the bias derating, which a board drawing
 ~50 mA through a read does not miss.
@@ -117,5 +117,5 @@ arrives in Stop, on the HSI, so the baud never rested on the crystal; the crysta
 
 ## `CURVE` at `0x0011`, `C` in fF — superseded
 
-The 32-register table ran over `KAPPA`, `OFFSET` and `YQ`, and a uint16 in fF topped at 65,5 pF
+The 32-register table ran over `KAPPA`, `OFFSET` and `YQ`, and a uint16 in fF topped at 65.5 pF
 against a node of the 100 pF class. Now `CURVE` at `0x0020–0x003F` and `C` in 10 fF.

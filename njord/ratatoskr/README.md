@@ -21,10 +21,10 @@ leaf's wet hours that the fungal models want.
 |---|---|
 | where | the box at 1 m on a tree or a 3 m pole in an auger's hole; the panel at ~3 m; the antenna at the top |
 | sensors | `SHT45` at 2 m in a small louvered shield and at 5 cm, bare, as Palatine's; `BMP585` in the box |
-| power | one sodium-ion cell, 2,5–3,6 V; the nPM1300; a small glass panel |
-| MCU | STM32U535, LQFP48 — the one MCU outside the station's list (`../../NAMES.md`) |
+| power | one sodium-ion cell, 2.5–3.6 V; the nPM1300; a small glass panel |
+| MCU | STM32U535, LQFP48 — the one MCU outside the station's list (`../../PARTS.md`) |
 | link | [`../LINK.md`](../LINK.md) — 27 B every ten minutes, acknowledged |
-| its day | **~0,2–2,3 mAh** (`../calc/power.py`); the cell's own self-discharge the larger draw |
+| its day | **~0.2–2.3 mAh** (`../calc/power.py`); the cell's own self-discharge the larger draw |
 
 ```
            panel ~3 m ── M12 ──┐

@@ -39,11 +39,11 @@ podmínek definovaného období*, Rostlinná výroba 48 (2002) 4: 190–192.
 | class | exceedance probability | recurrence |
 |---|---|---|
 | extraordinary above normal | **< 2 %** | < 50 years |
-| very above normal | 2,0–9,9 % | < 10 years |
-| above normal | 10,0–24,9 % | < 4 years |
-| **normal** | **25,0–75,0 %** | > 2 years |
-| below normal | 75,1–90,0 % | < 4 years |
-| very below normal | 90,1–98,0 % | < 10 years |
+| very above normal | 2.0–9.9 % | < 10 years |
+| above normal | 10.0–24.9 % | < 4 years |
+| **normal** | **25.0–75.0 %** | > 2 years |
+| below normal | 75.1–90.0 % | < 4 years |
+| very below normal | 90.1–98.0 % | < 10 years |
 | extraordinary below normal | **> 98 %** | < 50 years |
 
 For temperature the same classes are named *extraordinary warm … extraordinary cold*; for
@@ -79,27 +79,27 @@ numbers as constants.
 
 | period | **temperature**, K from the normal | **precipitation**, % of the normal |
 |---|---|---|
-| **IV–IX** | < −2,5 · −2,5…−1,6 · −1,5…−1,1 · **−1,0…1,0** · 1,1…1,5 · 1,6…2,5 · > 2,5 | < 30 · 30…59 · 60…69 · **70…120** · 121…150 · 151…180 · > 180 |
-| **X–III** | < −1,5 · −1,5…−1,1 · −1,0…−0,6 · **−0,5…0,5** · 0,6…1,0 · 1,1…1,5 · > 1,5 | < 35 · 35…59 · 60…79 · **80…120** · 121…130 · 131…160 · > 160 |
-| **I–XII** | < −1,2 · −1,2…−0,8 · −0,7…−0,6 · **−0,5…0,5** · 0,6…1,2 · 1,3…1,5 · > 1,5 | < 60 · 60…79 · 80…89 · **90…110** · 111…130 · 131…140 · > 140 |
+| **IV–IX** | < −2.5 · −2.5…−1.6 · −1.5…−1.1 · **−1.0…1.0** · 1.1…1.5 · 1.6…2.5 · > 2.5 | < 30 · 30…59 · 60…69 · **70…120** · 121…150 · 151…180 · > 180 |
+| **X–III** | < −1.5 · −1.5…−1.1 · −1.0…−0.6 · **−0.5…0.5** · 0.6…1.0 · 1.1…1.5 · > 1.5 | < 35 · 35…59 · 60…79 · **80…120** · 121…130 · 131…160 · > 160 |
+| **I–XII** | < −1.2 · −1.2…−0.8 · −0.7…−0.6 · **−0.5…0.5** · 0.6…1.2 · 1.3…1.5 · > 1.5 | < 60 · 60…79 · 80…89 · **90…110** · 111…130 · 131…140 · > 140 |
 
 **The monthly temperature rows are carried — they are contiguous as printed**, the one slip in
-January (two classes meeting at 3,5) read as 3,6:
+January (two classes meeting at 3.5) read as 3.6:
 
 | month | K from the normal: extraordinary cold · very cold · cold · **normal** · warm · very warm · extraordinary warm |
 |---|---|
-| I | < −8,5 · −8,5…−4,6 · −4,5…−2,1 · **−2,0…2,0** · 2,1…3,5 · 3,6…5,0 · > 5,0 |
-| II | < −9,5 · −9,5…−5,6 · −5,5…−1,1 · **−1,0…2,5** · 2,6…3,0 · 3,1…4,0 · > 4,0 |
-| III | < −4,0 · −4,0…−3,6 · −3,5…−2,1 · **−2,0…2,0** · 2,1…3,0 · 3,1…4,0 · > 4,0 |
-| IV | < −3,5 · −3,5…−3,1 · −3,0…−1,6 · **−1,5…1,5** · 1,6…2,5 · 2,6…3,5 · > 3,5 |
-| V | < −3,5 · −3,5…−2,6 · −2,5…−1,6 · **−1,5…1,5** · 1,6…2,5 · 2,6…3,5 · > 3,5 |
-| VI | < −2,5 · −2,5…−2,1 · −2,0…−1,1 · **−1,0…1,0** · 1,1…2,0 · 2,1…2,5 · > 2,5 |
-| VII | < −2,5 · −2,5…−1,6 · −1,5…−0,6 · **−0,5…1,0** · 1,1…1,5 · 1,6…2,5 · > 2,5 |
-| VIII | < −3,0 · −3,0…−1,6 · −1,5…−0,6 · **−0,5…1,0** · 1,1…1,5 · 1,6…2,5 · > 2,5 |
-| IX | < −4,0 · −4,0…−2,6 · −2,5…−1,1 · **−1,0…1,0** · 1,1…2,0 · 2,1…3,5 · > 3,5 |
-| X | < −3,0 · −3,0…−2,6 · −2,5…−1,1 · **−1,0…1,0** · 1,1…2,0 · 2,1…2,5 · > 2,5 |
-| XI | < −3,5 · −3,5…−2,1 · −2,0…−1,1 · **−1,0…1,0** · 1,1…1,5 · 1,6…3,0 · > 3,0 |
-| XII | < −5,0 · −5,0…−4,1 · −4,0…−1,6 · **−1,5…1,5** · 1,6…2,5 · 2,6…5,0 · > 5,0 |
+| I | < −8.5 · −8.5…−4.6 · −4.5…−2.1 · **−2.0…2.0** · 2.1…3.5 · 3.6…5.0 · > 5.0 |
+| II | < −9.5 · −9.5…−5.6 · −5.5…−1.1 · **−1.0…2.5** · 2.6…3.0 · 3.1…4.0 · > 4.0 |
+| III | < −4.0 · −4.0…−3.6 · −3.5…−2.1 · **−2.0…2.0** · 2.1…3.0 · 3.1…4.0 · > 4.0 |
+| IV | < −3.5 · −3.5…−3.1 · −3.0…−1.6 · **−1.5…1.5** · 1.6…2.5 · 2.6…3.5 · > 3.5 |
+| V | < −3.5 · −3.5…−2.6 · −2.5…−1.6 · **−1.5…1.5** · 1.6…2.5 · 2.6…3.5 · > 3.5 |
+| VI | < −2.5 · −2.5…−2.1 · −2.0…−1.1 · **−1.0…1.0** · 1.1…2.0 · 2.1…2.5 · > 2.5 |
+| VII | < −2.5 · −2.5…−1.6 · −1.5…−0.6 · **−0.5…1.0** · 1.1…1.5 · 1.6…2.5 · > 2.5 |
+| VIII | < −3.0 · −3.0…−1.6 · −1.5…−0.6 · **−0.5…1.0** · 1.1…1.5 · 1.6…2.5 · > 2.5 |
+| IX | < −4.0 · −4.0…−2.6 · −2.5…−1.1 · **−1.0…1.0** · 1.1…2.0 · 2.1…3.5 · > 3.5 |
+| X | < −3.0 · −3.0…−2.6 · −2.5…−1.1 · **−1.0…1.0** · 1.1…2.0 · 2.1…2.5 · > 2.5 |
+| XI | < −3.5 · −3.5…−2.1 · −2.0…−1.1 · **−1.0…1.0** · 1.1…1.5 · 1.6…3.0 · > 3.0 |
+| XII | < −5.0 · −5.0…−4.1 · −4.0…−1.6 · **−1.5…1.5** · 1.6…2.5 · 2.6…5.0 · > 5.0 |
 
 **The Czech daily mean is a term mean, and the tables stand on it.** ČHMÚ computes the daily mean
 air temperature for climatology from the dry-bulb readings at the three climatological terms as
@@ -110,7 +110,7 @@ summer time (ČHMÚ Metodický předpis č. 13, *Návod pro pozorovatele meteoro
 mean, and a month's deviation is only comparable to them when it is formed the same way: the
 server takes the three minute values at the station's own term instants from the archived `MIN`
 rows and forms the term mean, not the day's 24-hour mean of the `DAY` row — the two differ
-systematically, and the X–III classes are 0,5 K wide.
+systematically, and the X–III classes are 0.5 K wide.
 
 **The monthly precipitation rows are carried, read for contiguity.** As printed (Kožnarová and
 Klabzuba 2002, Tab. 3) six months overlap or leave a gap, each by one misprinted cell; the cell
@@ -160,25 +160,25 @@ to the three Czech aggregate rows above, a gamma reproduces them to within their
 
 | period | ČHMÚ's row | gamma, fitted | CV | rms |
 |---|---|---|---|---|
-| IV–IX | 30 · 60 · 70 · 120 · 150 · 180 | 41 · 58 · 74 · 121 · 147 · 186 | 0,36 | 6 % |
-| X–III | 35 · 60 · 80 · 120 · 130 · 160 | 50 · 66 · 80 · 117 · 138 · 167 | 0,29 | 8 % |
-| I–XII | 60 · 80 · 90 · 110 · 130 · 140 | 65 · 77 · 87 · 112 · 125 · 143 | 0,19 | 4 % |
+| IV–IX | 30 · 60 · 70 · 120 · 150 · 180 | 41 · 58 · 74 · 121 · 147 · 186 | 0.36 | 6 % |
+| X–III | 35 · 60 · 80 · 120 · 130 · 160 | 50 · 66 · 80 · 117 · 138 · 167 | 0.29 | 8 % |
+| I–XII | 60 · 80 · 90 · 110 · 130 · 140 | 65 · 77 · 87 · 112 · 125 · 143 | 0.19 | 4 % |
 
 A month's boundaries are a function of its coefficient of variation alone, and a month scatters
-far more than a half-year — in central Europe a station's month runs at CV 0,4–0,7 — which is
+far more than a half-year — in central Europe a station's month runs at CV 0.4–0.7 — which is
 why the monthly rows are wider than the aggregate rows and cannot be read off them:
 
 | CV | 2 % | 10 % | 25 % | 75 % | 90 % | 98 % |
 |---|---|---|---|---|---|---|
-| 0,15 | 72 | 81 | 90 | 110 | 120 | 133 |
-| 0,20 | 63 | 75 | 86 | 113 | 126 | 145 |
-| 0,30 | 48 | 64 | 78 | 118 | 140 | 171 |
-| 0,40 | 36 | 53 | 71 | 123 | 153 | 198 |
-| 0,50 | 25 | 44 | 63 | 128 | 167 | 227 |
-| 0,60 | 17 | 35 | 56 | 131 | 180 | 258 |
-| 0,70 | 11 | 27 | 49 | 134 | 194 | 289 |
+| 0.15 | 72 | 81 | 90 | 110 | 120 | 133 |
+| 0.20 | 63 | 75 | 86 | 113 | 126 | 145 |
+| 0.30 | 48 | 64 | 78 | 118 | 140 | 171 |
+| 0.40 | 36 | 53 | 71 | 123 | 153 | 198 |
+| 0.50 | 25 | 44 | 63 | 128 | 167 | 227 |
+| 0.60 | 17 | 35 | 56 | 131 | 180 | 258 |
+| 0.70 | 11 | 27 | 49 | 134 | 194 | 289 |
 
-ČHMÚ's monthly rows above sit where the gamma puts CV 0,45–0,7 — the normal band 70…130 in
-August at ~0,5, 40…140 in October at ~0,7 — so a computed month lands where a national one does.
+ČHMÚ's monthly rows above sit where the gamma puts CV 0.45–0.7 — the normal band 70…130 in
+August at ~0.5, 40…140 in October at ~0.7 — so a computed month lands where a national one does.
 **Where a national monthly table exists it wins**, being the country's published word, and a
 class is reported with the table that made it.

@@ -27,17 +27,17 @@ only the bearings modulo 180° matter and the search is over half a turn. The nu
 `models/pointing.py` from the station's coordinates and the transmitters' published positions, and
 the ring is bolted at that angle; nothing rotates in service.
 
-**The residual is the price of one loop.** Worked for a site at 50,08° N 14,43° E, the best
+**The residual is the price of one loop.** Worked for a site at 50.08° N 14.43° E, the best
 orientation is **plane 3°/183°, nulls at 93°/273°**:
 
 | | bearing | off the plane | response |
 |---|---|---|---|
-| WWVH Kauai | 354,3° | 8,5° | −0,1 dB |
-| Buzzer 4625 | 35,2° | 32,4° | −1,5 dB |
-| WWV Fort Collins | 316,9° | 45,9° | −3,2 dB |
-| RWM Taldom | 55,3° | 52,5° | −4,3 dB |
-| CHU Ottawa | 303,1° | 59,7° | −6,0 dB |
-| **BPM Pucheng** | 62,6° | 59,8° | **−6,0 dB** |
+| WWVH Kauai | 354.3° | 8.5° | −0.1 dB |
+| Buzzer 4625 | 35.2° | 32.4° | −1.5 dB |
+| WWV Fort Collins | 316.9° | 45.9° | −3.2 dB |
+| RWM Taldom | 55.3° | 52.5° | −4.3 dB |
+| CHU Ottawa | 303.1° | 59.7° | −6.0 dB |
+| **BPM Pucheng** | 62.6° | 59.8° | **−6.0 dB** |
 
 Six bearings over 120° do not fit one figure of eight, so **the worst target keeps −6 dB and no
 rotation improves it** — and it is 6 dB of signal-to-noise, because atmospheric noise arrives from
@@ -61,15 +61,15 @@ flat in elevation from the horizon to the zenith.
 | **the plane's bearing fixed at build** | computed from the coordinates (above) |
 | if corrugated, **annular, not helical** | a helical corrugation makes the surface current follow a helix and adds a solenoidal component |
 
-**The material is free.** At 5 MHz, against the loop's 92,5 Ω of reactance:
+**The material is free.** At 5 MHz, against the loop's 92.5 Ω of reactance:
 
 | | `R` | share of \|Z\| |
 |---|---|---|
-| **thin-wall copper** | 58 mΩ | 0,06 % |
-| stainless, smooth | 377 mΩ | 0,41 % |
-| stainless, corrugated | 566 mΩ | 0,61 % |
+| **thin-wall copper** | 58 mΩ | 0.06 % |
+| stainless, smooth | 377 mΩ | 0.41 % |
+| stainless, corrugated | 566 mΩ | 0.61 % |
 
-The spread between the best and the worst is **0,0002 dB**, and the noise each adds (0,03–0,12
+The spread between the best and the worst is **0.0002 dB**, and the noise each adds (0.03–0.12
 nV/√Hz) is invisible against the amplifier's. Wall thickness does not enter: at 2–12 MHz the
 current lives in the top 19–47 µm. Taking the short-circuit current is what makes the metal
 irrelevant.
@@ -79,7 +79,7 @@ irrelevant.
 **A thick-walled PPR pipe bent into the ring, the conductor inside it.** The pipe is the structure,
 the weatherproofing and the appearance at once:
 
-- **it holds itself** — PPR 32 × 5,4 as a 1 m ring is 1,75 kg with the conductor, `EI` 35,3 N·m²,
+- **it holds itself** — PPR 32 × 5.4 as a 1 m ring is 1.75 kg with the conductor, `EI` 35.3 N·m²,
   and deflects of order 10 mm at 20 °C. **It is supported at two or three points**, which also
   removes creep;
 - **the feed exits through a welded tee** — a standard fitting, fusion-welded, so there is no
@@ -100,7 +100,7 @@ the weatherproofing and the appearance at once:
   (`../daedalus/CONSTRUCTION.md`, *Finish*), and a white ring runs cooler in the sun than a black
   one, which is creep not suffered.
 - **Creep costs almost nothing electrically** — polypropylene at 60 °C in the sun loses half its
-  modulus, but 10 % ovalisation is −0,14 dB and 20 % is −0,60, and a slow drift cancels in the
+  modulus, but 10 % ovalisation is −0.14 dB and 20 % is −0.60, and a slow drift cancels in the
   day/night ratio because both frequencies of a pair pass the same antenna at the same instant.
 
 **The plastic is not lightning protection** — a leader at megavolts a metre goes through PPR. What

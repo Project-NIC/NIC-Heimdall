@@ -70,8 +70,8 @@ arm is cut at its power board and comes back as a boot.
 
 ## 4. The bus — the slave's side
 
-**Plain RTU, every slave on the one USART.** A frame ends when the line has been idle for 3,5
-characters — **1,82 ms at 19 200, 3,65 ms at 9 600**, on TIM6; the CRC-16 is checked; a frame
+**Plain RTU, every slave on the one USART.** A frame ends when the line has been idle for 3.5
+characters — **1.82 ms at 19 200, 3.65 ms at 9 600**, on TIM6; the CRC-16 is checked; a frame
 addressed to one of this board's slaves is answered, any other is ignored; a broadcast (address
 0) write is executed by every slave and not answered. Functions served: **03** read holding,
 **04** read input (the same registers), **06** write one, **16** write many. A read across a

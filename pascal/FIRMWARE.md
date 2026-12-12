@@ -36,7 +36,7 @@ computes no depth and no tide: a change is the measurement, the offset is the ar
 | 2 | RC | **there is no crystal on this board** — the HSI runs the core and the UART, free-running for now and disciplined by the rung from step 6 on (§4a); the flash cells read (§9): the set, the averaging window, the alarm threshold, the oversampling; the tag | a set that fails its check is no set |
 | 3 | the rail | `PGOOD` (PD14) read | low: `HEALTH` *rail*, `FAULT` up |
 | 4 | IDs | ADC1 reads `ID_D`, `ID_P` once, ratiometric | a ratio in no window is *unknown board* |
-| 5 | the gauge | I2C3 at 400 kHz: the MS5837's reset command, then its six calibration coefficients read from PROM and their CRC-4 checked; one conversion pair run and the compensated pressure checked to lie within 0,5–35 bar | no answer or a bad CRC: `HEALTH` NO_RESPONSE *gauge*; the node enrols and ships zeros |
+| 5 | the gauge | I2C3 at 400 kHz: the MS5837's reset command, then its six calibration coefficients read from PROM and their CRC-4 checked; one conversion pair run and the compensated pressure checked to lie within 0.5–35 bar | no answer or a bad CRC: `HEALTH` NO_RESPONSE *gauge*; the node enrols and ships zeros |
 | 5a | the thermometer | I2C3: the `TMP117` read once | silent: `HEALTH` NO_RESPONSE *thermometer*; the gauge's temperature carries on |
 | 6 | the rung | the segment's rung on `ETR` (PA15) counted against the core for 10 ms; the rung's value learned, and **the ratio sets `HSITRIM` coarsely**, landing the HSI inside `FRACN`'s pull range, and steps again whenever `FRACN` nears the edge of its window; the `FRACN` loop then takes over and runs for the board's life (§4a) | no edges: the core holds at its last code, silent, waiting |
 | 7 | enrol | the mini contract, `../quark/tubes/FIRMWARE.md` §A4, type **3**, `GET slots` 1 | — |
@@ -60,7 +60,7 @@ until the window is full.
 **TIM2 counts the rung** (external clock mode 2 on `ETR`); a compare every 2ⁿ ticks is the grid —
 every frame, 4096 ticks at 2¹⁹, its origin the `SYNC` edge less the written `ROUTE`, scaled to the
 rung by a shift (`../core/PROTOCOL.md` §7) — and every 8th compare starts a pressure conversion. A
-conversion's instant is its start on the grid plus half its typical conversion time, **8,2 ms at OSR
+conversion's instant is its start on the grid plus half its typical conversion time, **8.2 ms at OSR
 8192**, a constant of the setting. The mean of §5 is placed at the middle of its window, a fixed lag
 of half the window — **8 s** at the default — which the archive subtracts; nothing on the wire
 carries an age.
@@ -73,9 +73,9 @@ firmware does with it is this.
 
 **The gate.** `TIM5` counts SYSCLK and is latched by `TIM2`'s frame compare over the internal
 trigger — hardware to hardware, nothing in the interrupt path can lengthen the interval being
-measured. The difference between two latches must read **1 048 576**; one count is 0,95 ppm.
+measured. The difference between two latches must read **1 048 576**; one count is 0.95 ppm.
 **Two gate lengths and the loop picks by its own residual:** one frame while it is still moving,
-one second (every 128th latch, 0,0075 ppm) once it has settled.
+one second (every 128th latch, 0.0075 ppm) once it has settled.
 
 **The correction.** A simple integrator on the error, written to `FRACN[12:0]` with the PLL
 running — `PLLFRACEN` cleared, the code written, `PLLFRACEN` set. Where the residual is finer
@@ -87,10 +87,10 @@ HSI inside `FRACN`'s pull range. It is set at bring-up from the first gate, and 
 whenever `FRACN` passes a guard band a quarter of its window from either edge**: one code toward the
 centre, and `FRACN` runs back. The HSI drifts −2 / +1 % over the junction range, more than `FRACN`
 can pull, so a land board of the mini tier would otherwise run `FRACN` onto its rail between spring
-and winter — on the sea floor the step may never fire; the UART sees a 0,24 % step for a few frames,
+and winter — on the sea floor the step may never fire; the UART sees a 0.24 % step for a few frames,
 a tenth of its tolerance, and the grid sees nothing. **It is searched by measurement, never by
-assuming the curve rises** — the step is 0,24 % typical but goes *negative* at multiples of 32, and
-as far as −5,2 % at 128, 256 and 384 (`HARDWARE.md`). A candidate code is written, one gate is
+assuming the curve rises** — the step is 0.24 % typical but goes *negative* at multiples of 32, and
+as far as −5.2 % at 128, 256 and 384 (`HARDWARE.md`). A candidate code is written, one gate is
 taken, and a code landing on one of those boundaries is stepped off it.
 
 **Holdover — two tables, both built, one chosen at the bench.** While the rung is present the
@@ -99,7 +99,7 @@ never against a temperature, so neither part's slope, offset or linearity ever e
 (`HARDWARE.md`). Both are coarse tables, written slowly, kept in RAM and checkpointed to flash.
 
 - **the analogue sensor** — `VSENSE` and `VREFINT` converted in one sequence and the ratio stored.
-  **The normalisation is not optional**: un-normalised, one percent of rail reads as 3,1 °C and
+  **The normalisation is not optional**: un-normalised, one percent of rail reads as 3.1 °C and
   the holdover chases the buck with `PGOOD` still high. Entries are averaged; how many samples is
   the bench's answer.
 - **the DTS** — `DTS_DR` read straight. No timer, no conversion, nothing to normalise. While the
@@ -119,27 +119,27 @@ exact from the first edge.
 ## 5. Acquisition — one conversion, one mean
 
 1. The compare fires: the D1 (pressure) conversion command at the configured OSR — **8192** by
-   default, 16,44 ms typical and 18,08 ms at most (REV C2, unverified: read from a search, the PDF
+   default, 16.44 ms typical and 18.08 ms at most (REV C2, unverified: read from a search, the PDF
    not at hand) — over I2C3, 2 bytes, 50 µs.
 2. A TIM6 compare 20 ms later: the 24-bit result read, 4 bytes, 100 µs; the core in `WFI`
    between. Once a second the D2 (temperature) conversion is started right after that read, in
-   the same 62,5 ms slot, and read at 40 ms; its result is held for the compensation, and the
+   the same 62.5 ms slot, and read at 40 ms; its result is held for the compensation, and the
    pressure train stays at 16 a second.
 3. The datasheet's second-order compensation from the six PROM coefficients: pressure in
-   0,01 mbar, temperature in 0,01 °C — the gauge's own arithmetic, in the node.
+   0.01 mbar, temperature in 0.01 °C — the gauge's own arithmetic, in the node.
 4. The pressure into a ring of **256 samples** — 16 s at 16 Hz, the wave period a 15 s swell demands
    (`HARDWARE.md`, *What it measures*); the running sum kept, the mean `Σ/256` read every frame.
 5. **The ALARM flag**: the 16 s mean against a **1 h** running mean of the same; a departure by
    more than the threshold (`ALARM`, default 10 mbar — half the 20 mbar a tsunami is at 200 m)
    sets the ALARM flag in the header and holds it while it persists.
 
-**No dead time, no overlap.** A conversion pair fits with margin inside the 62,5 ms train
+**No dead time, no overlap.** A conversion pair fits with margin inside the 62.5 ms train
 interval, and nothing else touches I2C3.
 
 ## 6. The payload
 
 ```
-  0-3  pressure   uint32, 0,01 mbar — the 16 s running mean         little-endian
+  0-3  pressure   uint32, 0.01 mbar — the 16 s running mean         little-endian
   4-7  reserve    0 — the trigger and the supply are the header's flags;
                   the temperatures ride the REPORT frame
 ```
@@ -147,7 +147,7 @@ interval, and nothing else touches I2C3.
 **The report frame, `kind` 6, once a `REPORT_INTERVAL` (60 s), in the fourth frame-time of the
 sonde's own block, behind the data:** `VBUS` · `CURRENT` as the `INA237`'s raw registers — the
 sonde stands on the sea floor behind a barrier, so the arrived feed is worth the two words · the
-wall `TMP117`, the bottom-water record · the gauge's own temperature, int16 in 0,01 °C; a reply
+wall `TMP117`, the bottom-water record · the gauge's own temperature, int16 in 0.01 °C; a reply
 owed goes first and the report waits a round. `GET REPORT` brings it now, and the
 **SUPPLY flag** in the header says when the supply left `VIN_WINDOW` (`../core/PROTOCOL.md` §1,
 §5). The gauge's temperature is still converted once a second — the pressure compensation needs
@@ -160,9 +160,9 @@ it — it just no longer rides every frame.
 | `0x0002 STATUS` | r | the node state, the rung state, the gauge state, the ranging width |
 | `0x0010 OSR` | r/w | the oversampling: 256 · 512 · 1024 · 2048 · 4096 · **8192** |
 | `0x0011 WINDOW` | r/w | the averaging window in samples, 16–256, default **256** |
-| `0x0012 ALARM` | r/w | the threshold in 0,01 mbar, default 1000 |
+| `0x0012 ALARM` | r/w | the threshold in 0.01 mbar, default 1000 |
 | `0x0014 RAW` | r | the last D1 and D2, the six coefficients, `kind` 5 |
-| `0x0015 HOUR` | r | the 1 h mean, uint32 in 0,01 mbar |
+| `0x0015 HOUR` | r | the 1 h mean, uint32 in 0.01 mbar |
 | `0x0021 RANGE` | w | the ranging turnaround, the value the width in ticks |
 | `0x0038 REPORT` | r | answers with the `REPORT` frame itself, `kind` 6 |
 | `0x003A HEALTH` | r | answers with the `HEALTH` frame, `kind` 8: the MCU die temperature, the discipline loop's `FRACN` and `HSITRIM` and its two raw sensor readings, the last D1 and D2, the error counters |
@@ -186,7 +186,7 @@ unit on a spur (`../core/PROTOCOL.md` §1, §5, §7).
 | trigger | action | reported |
 |---|---|---|
 | a conversion not answered, or a result of 0 or full scale | the sample skipped, the mean carried on the remaining ring; three in a row and the gauge is reset and re-read from PROM | `HEALTH`; `HEALTH` DEGRADED after ten in a minute, `NO_RESPONSE` after a minute of nothing |
-| the compensated pressure outside 0,5–35 bar | the sample dropped | `HEALTH` |
+| the compensated pressure outside 0.5–35 bar | the sample dropped | `HEALTH` |
 | the rung lost | mute; the rejoin | `status` 1 REJOINED |
 | `ALERT` high on PC8 | latched into `HEALTH` | `FAULT` up |
 | the IWDG expires | reset | `HEALTH` |
@@ -199,7 +199,7 @@ The H523's cells (`../core/PROTOCOL.md` §7): the set at enrolment · `OSR`, `WI
 ## 10. Budget and tests
 
 USART1 · USART3; TIM2 on the rung; TIM4 ranging; TIM6 the conversion timing; I2C3; I2C1;
-ADC1 — under 0,1 % of the core; `WFI` otherwise; the board at ~60–185 mA by the communication module
+ADC1 — under 0.1 % of the core; `WFI` otherwise; the board at ~60–185 mA by the communication module
 (`HARDWARE.md`, *Rails*). **On a PC:** the compensation against the datasheet's worked example;
 the ring and the mean with a skipped sample; the alarm against a synthetic 20 mbar step over
 five minutes under a 15 s swell of 10 mbar; the register map; the cells. **On the bench,

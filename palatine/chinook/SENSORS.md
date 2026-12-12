@@ -32,15 +32,15 @@ approximate, for a finished unit in its housing:
 
 ```
 OPTICAL — nothing consumed; a counter's fan and chamber want cleaning
-  PM2.5 / PM10                laser scattering                       ~75–150 USD
-  CO₂                         NDIR, 400–5000 ppm                     ~50–200 USD
-  CH₄                         NDIR, from ~50 ppm                     ~30–100 USD
+  PM2.5 / PM10                laser scattering                       ~$75–150
+  CO₂                         NDIR, 400–5000 ppm                     ~$50–200
+  CH₄                         NDIR, from ~50 ppm                     ~$30–100
   CO, at fire level           NDIR, ppm resolution                   smoke, not the ambient background
-  VOC, measured               PID, 10,6 eV lamp                      ~200–500 USD
+  VOC, measured               PID, 10.6 eV lamp                      ~$200–500
 
 ELECTROCHEMICAL — the cell is a consumable, ½–2 years
-  CO, ambient                 the standard method                    ~100 USD
-  NO₂ · O₃ · SO₂ · H₂S · NH₃  one cell per gas                       ~100 USD each
+  CO, ambient                 the standard method                    ~$100
+  NO₂ · O₃ · SO₂ · H₂S · NH₃  one cell per gas                       ~$100 each
 
 BY SETTING — what a setting tends to want, not a loadout
   forest, wildland            CO — the fire signal, co-timed with a Tesla strike      not PM (the dust is the forest), not CO₂
@@ -66,10 +66,10 @@ own sheet before it is bought.
 
 | principle | what it measures and how | what it gives | range · resolution | response | what wears | operating window |
 |---|---|---|---|---|---|---|
-| **electrochemical cell** | an amperometric cell: the gas diffuses through a membrane to a working electrode and is oxidised or reduced; the current is proportional to concentration. **One cell, one gas** | **an absolute concentration of that gas**, ppb to ppm | CO 0–100 or 0–1000 ppm at 0,1–0,5 ppm · NO₂, O₃, SO₂ 0–20 ppm at ~20 ppb · H₂S 0–100 ppm at 0,1–1 ppm · NH₃ 0–100 ppm at 0,5–1 ppm | t₉₀ 15–60 s; NH₃ to 150 s | **the cell** — its electrolyte dries and its electrode consumes the target; > 2 years in air on the sheet, ½–2 outdoors | −20 … +50 °C (the better cells −30 … +55); 15–95 % RH, non-condensing |
+| **electrochemical cell** | an amperometric cell: the gas diffuses through a membrane to a working electrode and is oxidised or reduced; the current is proportional to concentration. **One cell, one gas** | **an absolute concentration of that gas**, ppb to ppm | CO 0–100 or 0–1000 ppm at 0.1–0.5 ppm · NO₂, O₃, SO₂ 0–20 ppm at ~20 ppb · H₂S 0–100 ppm at 0.1–1 ppm · NH₃ 0–100 ppm at 0.5–1 ppm | t₉₀ 15–60 s; NH₃ to 150 s | **the cell** — its electrolyte dries and its electrode consumes the target; > 2 years in air on the sheet, ½–2 outdoors | −20 … +50 °C (the better cells −30 … +55); 15–95 % RH, non-condensing |
 | **NDIR** | infrared absorption on the gas's own band across a sealed optical path, against a reference channel | **CO₂ in ppm, measured**; CH₄ from tens of ppm | CO₂ 400–5000 ppm at ±(30–50 ppm + 3 %) · CH₄ from ~50 ppm, or 0–100 % LEL | ~30 s | **nothing** — a lamp rated for years, no moving part, no consumable | −10 … +50 °C on most; some sheets to −40 |
-| **laser scattering** | particles cross a laser beam in a fan-drawn chamber; a photodiode counts the scattered pulses and sizes them by intensity | PM1 · PM2.5 · PM4 · PM10 in µg/m³ from 0,3 µm, and on some units number concentrations in bins from 0,5 to 10 µm | ±(5–15 µg/m³ + 5–15 %) at 25 °C and 50 % RH on the fine fraction; the coarse fraction ±25 % | 1 s, averaged by the unit | **the fan**, and the open chamber, which fouls with the dust it counts, condenses in fog and takes insects; the sheet's 8–10 years are a bench figure, outdoors a season between cleanings | −10 … +60 °C; 0–95 % RH, non-condensing — and over-reads above ~60 % RH (below) |
-| **PID** | a 10,6 eV ultraviolet lamp ionises the organic molecules in the gas; the ion current is the total | **a measured VOC total**, calibrated in isobutylene equivalents; a response factor per compound, never one compound out of a mix | 1 ppb – 40 ppm on the ppb cell, 0,5 – 10 000 ppm on the ppm cell | seconds | **the lamp window**, 10 000–15 000 h, cleaned and then replaced; the electrode stack with it | −20 … +50 °C; 0–99 % RH, non-condensing, on the humidity-resistant cells |
+| **laser scattering** | particles cross a laser beam in a fan-drawn chamber; a photodiode counts the scattered pulses and sizes them by intensity | PM1 · PM2.5 · PM4 · PM10 in µg/m³ from 0.3 µm, and on some units number concentrations in bins from 0.5 to 10 µm | ±(5–15 µg/m³ + 5–15 %) at 25 °C and 50 % RH on the fine fraction; the coarse fraction ±25 % | 1 s, averaged by the unit | **the fan**, and the open chamber, which fouls with the dust it counts, condenses in fog and takes insects; the sheet's 8–10 years are a bench figure, outdoors a season between cleanings | −10 … +60 °C; 0–95 % RH, non-condensing — and over-reads above ~60 % RH (below) |
+| **PID** | a 10.6 eV ultraviolet lamp ionises the organic molecules in the gas; the ion current is the total | **a measured VOC total**, calibrated in isobutylene equivalents; a response factor per compound, never one compound out of a mix | 1 ppb – 40 ppm on the ppb cell, 0.5 – 10 000 ppm on the ppm cell | seconds | **the lamp window**, 10 000–15 000 h, cleaned and then replaced; the electrode stack with it | −20 … +50 °C; 0–99 % RH, non-condensing, on the humidity-resistant cells |
 | **MOX** | a heated metal-oxide element whose resistance moves with reducing gases | a **relative** VOC and NOx index, re-baselined by the unit against its own running background | an index, not a concentration | seconds | the element drifts; 1–2 years of usable index | −10 … +50 °C |
 
 **What the classes do not do, and a buyer must know:**

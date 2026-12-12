@@ -48,5 +48,5 @@ disc's outer face: the glass carries the seal, the holder only the load.
 ## PETG or ASA named for the printed back — superseded by the condition
 
 The printed back must let no moisture through to the fill, so its plastic is specified by
-glass-class water uptake and vapour permeability, not by name; **PETG and ASA take 0,1–0,3 %** and
+glass-class water uptake and vapour permeability, not by name; **PETG and ASA take 0.1–0.3 %** and
 were named before the condition.

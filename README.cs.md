@@ -224,9 +224,9 @@ Stránky jsou anglicky.
 | **Začni tady** | |
 | [`STATUS.md`](STATUS.md) | co je uzavřené, co otevřené, co řekne až postavená deska |
 | [`REQUIREMENTS.md`](REQUIREMENTS.md) | co musí stanice umět, v rozsazích |
-| [`PRINCIPLE.md`](PRINCIPLE.md) | jak stanice funguje: čas, sběrnice, adresy, napájení |
-| [`PARTS.md`](PARTS.md) | co stanice staví, co kupuje a co musí každá věc splnit; procesory |
-| [`NAMES.md`](NAMES.md) | jména, typy a adresy; kdo je NOD a kdo MOD |
+| [`PRINCIPLE.md`](PRINCIPLE.md) | jak stanice funguje: čas, sběrnice, adresy, kdo je NOD a kdo MOD, napájení |
+| [`PARTS.md`](PARTS.md) | co stanice staví, co kupuje a co musí každá věc splnit; procesory a teploměry |
+| [`NAMES.md`](NAMES.md) | jména a odkud pocházejí |
 | **Stanice** | |
 | [`core/`](core/README.md) | jádro uzlu: sběrnice, rámec, hodiny |
 | [`core/COMMS.md`](core/COMMS.md) | co mluví s čím a po čem: každý spoj v jedné tabulce |

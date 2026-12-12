@@ -58,13 +58,13 @@ idles high at no current.
 
 ## 220 Ω on the multipoint pull-ups — dropped
 
-330 Ω against ~40 pF is 13,2 ns of a 238 ns bit at the 2²² rung, 5,5 %, enough. **220 Ω puts
+330 Ω against ~40 pF is 13.2 ns of a 238 ns bit at the 2²² rung, 5.5 %, enough. **220 Ω puts
 15 mA on the line against the H523's `V_OL` guaranteed at 8 mA**, spending low-level margin on an
 edge already short.
 
-## The supercap bank and the brownout detector on the 3,3 V — superseded
+## The supercap bank and the brownout detector on the 3.3 V — superseded
 
-A supercap bank or small LiFePO4 for one SD flush and clock hold, triggered by the 3,3 V brownout
+A supercap bank or small LiFePO4 for one SD flush and clock hold, triggered by the 3.3 V brownout
 detector. **It fires when the buck has already lost its input and the capacitor is spent**, and the
 head has no RTC to hold. After a 30 mF bank triggered from the 12 V wire, a LiFePO4 18650 took the
 job: the flush, and the head and Hermes alive to report the cause on LoRa, for two load switches
@@ -73,7 +73,7 @@ pack, and one LiFePO4 cell needs no charger IC.
 
 ## The takeover on the 12 V wire, and the standard 18650 — superseded
 
-The backup `LM66100` took `CE` from the 12 V wire through 47 kΩ, a 4,7 V zener and 100 kΩ. **A zener
+The backup `LM66100` took `CE` from the 12 V wire through 47 kΩ, a 4.7 V zener and 100 kΩ. **A zener
 specified at 5 mA got ~66 µA**, so the path could stay on with the 12 V healthy; `CE` went to
 `VOUT`, following the rail's sag. The standard LiFePO4 18650 stops at −20 °C discharge and 0 °C
 charge (the −35 °C was a prismatic cell's), so it became a low-temperature 18650: discharge to
@@ -117,17 +117,17 @@ is whatever sends the last report** — LoRa, a satellite module or an LTE-M mod
 from the rail the backup cell carries. **On the cell the silence of every other unit is expected**:
 one line, the flush, the report, and the head lets go (`FIRMWARE.md` §6).
 
-## The 1,5 Ah LiFePO4 18650 as the backup cell — superseded by ~3 Ah of any wide-temperature cell
+## The 1.5 Ah LiFePO4 18650 as the backup cell — superseded by ~3 Ah of any wide-temperature cell
 
 One reference cell, one size. With a modem on the cell the event still takes a few percent of it,
 but the cold and the sodium-ion option ask for room: **~3 Ah, low-temperature LiFePO4 or
-sodium-ion, an 18650, a 21700 or a thin prismatic cell**, held to one condition — above 3,0 V at
-−40 °C and 0,6 A.
+sodium-ion, an 18650, a 21700 or a thin prismatic cell**, held to one condition — above 3.0 V at
+−40 °C and 0.6 A.
 
 ## A wide-temperature Li-ion NCM cell as the backup — not taken
 
 UltraXel's `HL18650V` — 2900 mAh, −40…+85 °C, charge from −20 °C — was weighed. **It is NCM, not
-LiFePO4**: full at 4,2 V it is over the module's 3,6 V maximum, and floated at the rail's 3,44 V it
+LiFePO4**: full at 4.2 V it is over the module's 3.6 V maximum, and floated at the rail's 3.44 V it
 holds a few percent of its charge. It would need its own charger and a regulator to the rail; the
 backup cell is on the rail through the eFuse alone, so only a chemistry whose voltage sits in the
 module's window is taken — LiFePO4 or sodium-ion.
@@ -135,5 +135,5 @@ module's window is taken — LiFePO4 or sodium-ion.
 ## The 16 B values frame — superseded
 
 It was the frame of a station a fraction the size. **At 32 B the frame is still one LoRa packet
-at every spreading factor**, 1,8 s at SF12 against 1,3 s for 16 B, so one format serves the
+at every spreading factor**, 1.8 s at SF12 against 1.3 s for 16 B, so one format serves the
 heartbeat and the marker (`FIRMWARE.md` §9).

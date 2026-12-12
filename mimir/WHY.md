@@ -33,7 +33,7 @@ sections unfitted by use would be drawn wrong for both.**
 ## Hermes on a power body — superseded by a section
 
 A card on the Mayak's power body was the station's form; **on one PCB the card is a section** — its
-I²C, `ALERT`, `ID` and 3,3 V traces — and the body is not fitted.
+I²C, `ALERT`, `ID` and 3.3 V traces — and the body is not fitted.
 
 ## Counted against five boards — corrected
 

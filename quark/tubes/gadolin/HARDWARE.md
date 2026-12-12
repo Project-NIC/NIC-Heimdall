@@ -42,9 +42,9 @@ is in [`CONSTRUCTION.md`](CONSTRUCTION.md); the shared neutron physics is in
 SI-22G runs on its GM plateau at **~400 V** — the same tube and the same plateau as Photon's three,
 so **the ring takes the one 400 V module on `Quark-Tubes`** over a bus, and this board carries no
 converter, no rectifier, no filter bank and no feedback divider (`../HARDWARE.md`, *The one 400 V
-source*). The load is nothing — thirteen tubes at their ~5 000 CPS ceiling are 3,3 µA — and the sag
-is the module's ~20 µF reservoir's: the ring's one-particle salvo of thirteen pulses, 0,65 nC, moves
-the bus under 0,1 mV.
+source*). The load is nothing — thirteen tubes at their ~5 000 CPS ceiling are 3.3 µA — and the sag
+is the module's ~20 µF reservoir's: the ring's one-particle salvo of thirteen pulses, 0.65 nC, moves
+the bus under 0.1 mV.
 
 | Part | Sets | Value | Note |
 |---|---|---|---|
@@ -74,8 +74,8 @@ Cathode readout straight into a GPIO — the pin's own protection diode clips th
 
 | Part | Sets | Start value | Note |
 |---|---|---|---|
-| **Ra** (anode) | current limit + self-quench | **the tube's sheet** — `SI-22G` 10 MΩ, as **3 × 3,3 MΩ 0805 in series** | stands at the 400 V: one 0805 is rated 150 V, three in series self-balance to 450 V |
-| **Rk** (cathode) | the pulse develops across it | **100 kΩ** | the discharge current is bounded by `Ra` — 40 µA at 400 V / 10 MΩ — so the edge is ~4 V, clipped by the pin's clamp to the rail; 47 kΩ would give ~2 V, under the H523's `V_IH` of 0,7 × 3,3 V |
+| **Ra** (anode) | current limit + self-quench | **the tube's sheet** — `SI-22G` 10 MΩ, as **3 × 3.3 MΩ 0805 in series** | stands at the 400 V: one 0805 is rated 150 V, three in series self-balance to 450 V |
+| **Rk** (cathode) | the pulse develops across it | **100 kΩ** | the discharge current is bounded by `Ra` — 40 µA at 400 V / 10 MΩ — so the edge is ~4 V, clipped by the pin's clamp to the rail; 47 kΩ would give ~2 V, under the H523's `V_IH` of 0.7 × 3.3 V |
 | **Rs** (series to the pin) | the clamp's current | **100 kΩ** | a few microamps in service; a full 400 V arc onto the line is 4 mA, inside the H523's 5 mA of injection |
 | (the pin's diodes) | the overshoot clip | `Quark-Tubes`' H523, at the receiving end | — |
 
@@ -94,7 +94,7 @@ the 400 V is three 0805 parts in series** — `R_iso` as 3 × 330 kΩ, `Ra` as a
 **This board carries no MCU.** The 13 cathode lines leave the board on 13 wires and land on
 **Quark-Tubes' EXTI**, where the merge and the count run (`README.md`). The board's
 whole electrical content is 13× `R_iso`/`C_iso`/`Ra`/`Rk`/`Rs` and the wiring; the clamp that
-catches the overshoot is the receiving pin's, at Quark-Tubes. **Nothing here wants 3,3 V**, so the
+catches the overshoot is the receiving pin's, at Quark-Tubes. **Nothing here wants 3.3 V**, so the
 board carries no LDO and no logic rail.
 
 ## 5. Output — 13 wires, and the length is the constraint
@@ -118,8 +118,8 @@ and its return away from the 13 pulse traces.
 
 ## 7. No thermometer
 
-**None — by the station-wide temperature policy** (`../../../NAMES.md`, *Temperature-sensor
-policy*): Geiger-plateau counting is temperature-stable and the threshold-vs-background is
+**None — by the station-wide temperature policy** (`../../../PARTS.md`, *Temperature
+sensors*): Geiger-plateau counting is temperature-stable and the threshold-vs-background is
 drift-tolerant; classic dosimeters omit it, correctly. The ring's channel on `Quark-Tubes` reads
 that board's own NTC — the block's ambient (`../HARDWARE.md`, *The thermometers sit on the head
 boards*).
@@ -136,7 +136,7 @@ service — on a scope, per tube type.
 | Ref | Part | Note |
 |---|---|---|
 | R_iso/C_iso | per-tube bus RC ×13 | `R_iso` 3 × 330 kΩ 0805, `C_iso` 100 nF 630 V film |
-| Ra/Rk/Rs | per-tube front end ×13 | `Ra` 3 × 3,3 MΩ 0805, `Rk` 100 kΩ, `Rs` 100 kΩ |
+| Ra/Rk/Rs | per-tube front end ×13 | `Ra` 3 × 3.3 MΩ 0805, `Rk` 100 kΩ, `Rs` 100 kΩ |
 | J* | 13× tube terminals, the 13 lines to Quark-Tubes, the 400 V bus in | — |
 
 Off-board: the **detector assembly** (13× SI-22G + Gd/Rh converter + moderator + graphite —

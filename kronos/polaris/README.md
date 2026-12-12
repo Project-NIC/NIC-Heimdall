@@ -26,7 +26,7 @@ source.
    │ POLARIS — the carrier              │
    │   the bought module: NEO-M8N,      │      one Galvani data connector, 12 pins
    │   its bias tee, SMA                │─────────────────────────────────────────▶ KRONOS
-   │   ID = GNSS, 33 Ω on the PPS       │      CLK/PPS · GND · TXD · RXD · ID · 3,3 V
+   │   ID = GNSS, 33 Ω on the PPS       │      CLK/PPS · GND · TXD · RXD · ID · 3.3 V
    └────────────────────────────────────┘
 ```
 

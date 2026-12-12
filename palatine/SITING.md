@@ -18,8 +18,8 @@ brackets and bolts are the builder's.
 **An air thermometer in direct sun reads high** — a dark element in full sun has been measured
 25–35 °C over the air. The 2 m probe therefore lives in a radiation shield, and the shield is a
 **passive triple-cylinder**, not a louvred screen: WMO (Vol. I, chapter 2, §2.5) gives a naturally
-ventilated screen and a naturally ventilated shield the same fault, up to +2,5 K in sun and calm
-and −0,5 K on a clear calm night, and the cure for both is ventilation. A screen buys that with
+ventilated screen and a naturally ventilated shield the same fault, up to +2.5 K in sun and calm
+and −0.5 K on a clear calm night, and the cure for both is ventilation. A screen buys that with
 volume, a stand, a double floor in snow and a coat every two years; concentric cylinders buy it with
 a chimney — the gaps between the shells warm in the sun and draw air past the sensor exactly when
 the wind does not — and the inner shell is washed on both faces, so its temperature stays the
@@ -32,7 +32,7 @@ air's. That is the shield WMO describes as the alternative to the screen (§2.5.
           │ ┌──────────────────────────┐ │
    ═══════╧═╧══════════════════════════╧═╧═══════   three threaded rods at 120°, polyamide
     ║  ║  ║         ●  the probe         ║  ║  ║    (never steel — a metal rod carries the outer
-    ║  ║  ║     on the axis, 2,0 m       ║  ║  ║    shell's heat to the inner), plastic spacer
+    ║  ║  ║     on the axis, 2.0 m       ║  ║  ║    shell's heat to the inner), plastic spacer
     ║  ║  ║    touching nothing          ║  ║  ║    rollers cut from tube between the shells
     ║  ║  ║                              ║  ║  ║
     ║  ║  ╚═════ inner  Ø 50 ════════════╝  ║  ║    all three shells open top and bottom,
@@ -44,12 +44,12 @@ air's. That is the shield WMO describes as the alternative to the screen (§2.5.
 | | |
 |---|---|
 | **shells** | three lengths of plastic pipe with low thermal conductivity — PP or HDPE, grey PVC only painted — **Ø 50 · 75 · 110 mm**, the house sewer-pipe sizes, gaps of ~12 and ~17 mm; **~300 mm long**, the probe's element at mid-height, every shell open at both ends |
-| **the outer shell and the cap** | **the station's solar-reflective white** (`../daedalus/CONSTRUCTION.md`, *Finish*): solar reflectance ≥ 0,80, near-IR included, emittance ≥ 0,85 — the one surface the sun strikes. **A PP or HDPE shell takes the coat only over a polyolefin adhesion promoter**, because nothing holds on a bare polyolefin; the other way is a pipe bought white in a UV-stabilised compound, its reflectance measured |
-| **the inner two shells** | **white, any exterior white** over the same primer, or bought white — not black. The sun does not reach them, but the element exchanges long-wave radiation with the inner wall across the whole gap, and a black wall (ε ~0,95) hands the element every tenth of a degree the wall sits off the air, warm by day, cold by night under the open top. A white wall keeps that exchange small and costs nothing |
+| **the outer shell and the cap** | **the station's solar-reflective white** (`../daedalus/CONSTRUCTION.md`, *Finish*): solar reflectance ≥ 0.80, near-IR included, emittance ≥ 0.85 — the one surface the sun strikes. **A PP or HDPE shell takes the coat only over a polyolefin adhesion promoter**, because nothing holds on a bare polyolefin; the other way is a pipe bought white in a UV-stabilised compound, its reflectance measured |
+| **the inner two shells** | **white, any exterior white** over the same primer, or bought white — not black. The sun does not reach them, but the element exchanges long-wave radiation with the inner wall across the whole gap, and a black wall (ε ~0.95) hands the element every tenth of a degree the wall sits off the air, warm by day, cold by night under the open top. A white wall keeps that exchange small and costs nothing |
 | **spacers** | three **polyamide threaded rods M6** at 120°, through drilled holes in all three shells, with **rollers of plastic tube** cut to the gap lengths between them; nuts above and below the outer shell. One rod set at the top third, one at the bottom third |
 | **the cap** | two discs of the outer shell's material, **Ø 150 mm**, 10 mm apart on the same rods, the lower one 15 mm above the outer shell's rim — the air between them is the roof's second layer, and the overhang shades the gaps at any sun above ~30° |
 | **the probe** | screwed to a cross-bar on the inner shell's axis, cable down through the bottom; **no part of it touches a shell** |
-| **mounting** | a clamp to the **sensor post**, the shield's axis vertical, the element at **2,0 m** above the ground |
+| **mounting** | a clamp to the **sensor post**, the shield's axis vertical, the element at **2.0 m** above the ground |
 | **maintenance** | the outer shell wiped and the coat renewed when it greys — grime is reflectance lost; the mesh cleared with it |
 
 **A fan is not fitted.** The chimney carries the calm-sun case the fan exists for; where a site

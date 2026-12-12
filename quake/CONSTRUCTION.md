@@ -44,7 +44,7 @@ cable enters through a gland; there is no connector on the node.
 
 ```
 [gland] → [power and communication boards] → [H523 and its buck] → [ADXL355 · ICM · SCL3300 · RM3100 — the quiet end]
- the noisy end, ~0,2 W of heat                                        rigidly mounted, far from the switcher
+ the noisy end, ~0.2 W of heat                                        rigidly mounted, far from the switcher
 ```
 
 **The magnetometer picks the length.** Near field falls as 1/r³, and length is the only lever on
@@ -71,18 +71,18 @@ own loop.
   wave at 20 Hz is over 10 m long even in soft soil and hundreds of metres in rock; a metre of
   tube is a point on it. The plastic's own damping only calms the tube's resonances.
 - **What length does to the tube is its bending modes, and the ground removes them.** DN40 PVC,
-  40 × 3 mm, E ≈ 3 GPa, filled with gel and carrying its boards, ~1,6 kg/m, first mode:
+  40 × 3 mm, E ≈ 3 GPa, filled with gel and carrying its boards, ~1.6 kg/m, first mode:
 
   | length | free at both ends | held at one end, hanging | in contact along its length |
   |---|---|---|---|
   | 25 cm | 605 Hz | 95 Hz | ≥ ~400 Hz |
   | 50 cm | 151 Hz | 24 Hz | ≥ ~400 Hz |
-  | 75 cm | 67 Hz | 10,5 Hz | ≥ ~400 Hz |
+  | 75 cm | 67 Hz | 10.5 Hz | ≥ ~400 Hz |
   | 100 cm | 38 Hz | 6 Hz | ≥ ~400 Hz |
 
   In contact, the tube is a beam on an elastic foundation and the ground's stiffness sets the
   mode, not the length: ~10 MPa of loose sand puts it at ~400 Hz, ~100 MPa of grout or compacted
-  backfill at ~1,3 kHz. **So every body is in contact with the ground along its whole length** —
+  backfill at ~1.3 kHz. **So every body is in contact with the ground along its whole length** —
   grouted, driven, or in compacted backfill — **and only a Barrel may hang free**, its 95 Hz above
   the 64 Hz of the band carried; from 50 cm up a hanging tube rings inside the seismic band.
 - **The seismic sensors sit at the deep end**, where the coupling is best and the cable with the
@@ -118,6 +118,6 @@ ground at depth is a channel no other unit has there.
 
 **UTP Cat 6, outdoor, UV-stable jacket, and the feed's own two-core cable, each on its own
 gland** — or the hybrid of both in one jacket. Both land on the power and communication boards
-inside the tube, and the node's board sees logic only. The spur is point-to-point; the 80,6 Ω
+inside the tube, and the node's board sees logic only. The spur is point-to-point; the 80.6 Ω
 termination is a jumper on the communication board at each end, set at commissioning. There is no
 inline connector outside the enclosure: outdoors, a hanging junction is the part that fails.

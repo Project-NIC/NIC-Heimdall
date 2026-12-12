@@ -36,11 +36,11 @@ Kronos had five 6-pin time sockets, one per card and one for the Mayak, driving 
 as CMOS from two LVC buffers — a star of five cables. One 10-pin ribbon along the card row with an
 IDC tap per card replaced it: **one cable instead of five matched ones**, a differential clock
 that radiates a fraction as much, and no length matching — a card's place on the
-ribbon is nanoseconds, under the 7,45 ns capture grid. The cost is two receivers per card and
-~0,25 W across the station.
+ribbon is nanoseconds, under the 7.45 ns capture grid. The cost is two receivers per card and
+~0.25 W across the station.
 
-**The parts.** `SN65MLVD200A`: ~7 $ a piece and not stocked. `DS91C176` at every end left the taps
-at 14 mA receiving and 6 mA disabled, against the pin-compatible `THVD1450`'s 0,70 mA and 0,1 µA;
+**The parts.** `SN65MLVD200A`: ~$7 a piece and not stocked. `DS91C176` at every end left the taps
+at 14 mA receiving and 6 mA disabled, against the pin-compatible `THVD1450`'s 0.70 mA and 0.1 µA;
 the `THVD1450` takes every tap, `DS91C176` stays the driver. Plain LVDS: a one-volt common-mode
 window and no multipoint standard.
 
@@ -52,7 +52,7 @@ is a layout job: the digital part sits as close to the can as the outlines allow
 under the same cover (`HARDWARE.md`), and the can-to-crystal gradient neither sensor sees — the loop
 learns a bin only while the temperature is quiet. The NTC would have cost an ADC channel, a switched
 divider, a dependence on `VREF+`, a drifting bead and a second thermometer class, for thousandths of
-a ppm at a residual slope of ~0,05 ppm/°C.
+a ppm at a residual slope of ~0.05 ppm/°C.
 
 ## The clock as a corner of the Mayak or of a Bifrost — rejected
 
@@ -61,16 +61,16 @@ loop; **a board whose firmware is the loop, the capture and the label stays smal
 verify**, and one part number across the station makes an H523 cheap. It is also the one place the
 delay table is summed, so it is subtracted exactly once.
 
-## A clean 3,3 V on a `TPS7A2033` off the Mayak's buck — superseded
+## A clean 3.3 V on a `TPS7A2033` off the Mayak's buck — superseded
 
-A dependency the clock should not have — the head supplies neither the cards nor the clock — and 3,3
-V into a 3,3 V LDO has no headroom. The board makes its 3,3 V from the 12 V wire on the house buck.
+A dependency the clock should not have — the head supplies neither the cards nor the clock — and 3.3
+V into a 3.3 V LDO has no headroom. The board makes its 3.3 V from the 12 V wire on the house buck.
 **Supply jitter on a ±1 ppm TCXO is picoseconds against ±1 µs**; a ferrite and local capacitors at
 the TCXO do the filtering.
 
-## A ±0,5 ppm TCXO, a clipped-sine part, a plain crystal — not taken
+## A ±0.5 ppm TCXO, a clipped-sine part, a plain crystal — not taken
 
-The ±0,5 ppm grade halves a holdover already comfortable — 86 ms a day at ±1 ppm — and improves
+The ±0.5 ppm grade halves a holdover already comfortable — 86 ms a day at ±1 ppm — and improves
 nothing else. A clipped-sine output needs a shaper before `OSC_IN`; a CMOS part drives it directly
 (`NT0503D` was the other such candidate). A plain crystal under the same discipline is cheaper and
 has no holdover worth the name.
@@ -86,5 +86,5 @@ measured at commissioning, not a class**.
 
 Each RX/TX + PPS socket carried a power body, an `INA238` on I2C2 and `TRIP`/`PWR` registers, for a
 receiver at the end of a fed run. **None stands there**: Polaris is in the box on the data body's
-3,3 V, and a remote Sputnik or Pip is fed by its own NodBus run, so the clock run is data only. The
+3.3 V, and a remote Sputnik or Pip is fed by its own NodBus run, so the clock run is data only. The
 two bodies, I2C2, the `ALERT` pins and two `ID` inputs went.

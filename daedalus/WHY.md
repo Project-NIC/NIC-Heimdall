@@ -74,10 +74,10 @@ an isolated air-termination system inside the separation distance. Nor is there 
 hold off: every board hangs on the pack, and one on its own source at a live station
 (`../core/BRINGUP.md` §0) is a working practice, not a reason for a part in the bond.
 
-## Under-clocked processors, a terminator plug, one consumable, the finish by product class — corrected
+## Under-clocked processors, a terminator plug, one consumable, finish by product class — corrected
 
 Three lines were wrong: nothing is underclocked, the processor rate is one number per tier
-(`../core/POWER.md` §1); there is no terminator plug, the 80,6 Ω is a jumper on the boards at a
+(`../core/POWER.md` §1); there is no terminator plug, the 80.6 Ω is a jumper on the boards at a
 run's two ends; and the pack is a consumable beside Pluvius's pump tube. The finish named a trade
 class and a price — a cool-roof coating (SRI ~102–107) or a 2K polyurethane white, ~1–2 k Kč — with
 road-marking paint as the cheap option. **A station built

@@ -57,7 +57,7 @@ Pip's, unchanged. What differs:
 | # | step | what happens | if it fails |
 |---|---|---|---|
 | 2 | RC | the cells (§11): the set, the carrier list, the transmitter table's site subset, the learned path offsets, the position, the crosstalk matrix, the µ(T) curves | a set that fails its check is no set: the node boots as fresh, the learning empty |
-| 7 | IDs and the power body | ADC1 reads `ID_D`, `ID_P` **and `ID_PIP`** once, ratiometric; the power body as Tesla's step 7. `ID_PIP` at 1,00 is **no `TIME OUT`**: the unit is SID-only and step 7a is skipped. **0,40, 0,50 or 0,55 — a communication board with a channel B — arms `TIME OUT`**; any other window is a board `TIME OUT` does not take | 0,00 is a shorted pin, reported; a ratio in no window, or a board `TIME OUT` does not take, is *unknown board*; `TIME OUT` is not armed either way |
+| 7 | IDs and the power body | ADC1 reads `ID_D`, `ID_P` **and `ID_PIP`** once, ratiometric; the power body as Tesla's step 7. `ID_PIP` at 1.00 is **no `TIME OUT`**: the unit is SID-only and step 7a is skipped. **0.40, 0.50 or 0.55 — a communication board with a channel B — arms `TIME OUT`**; any other window is a board `TIME OUT` does not take | 0.00 is a shorted pin, reported; a ratio in no window, or a board `TIME OUT` does not take, is *unknown board*; `TIME OUT` is not armed either way |
 | 7a | `TIME OUT` | USART2 at 115 200 8N1 listening, `DE_PIP` (PE12) low, the PPS compare off; the unit waits for Kronos's heartbeat `$PNIC,HELLO*hh` (§8). Heard within **30 s**: `TIME OUT` is **served** — `DE_PIP` high, the PPS compare armed, NMEA from the next second. Not heard: `TIME OUT` is **timed out** — everything on it stays off, `HEALTH` *`TIME OUT` unanswered*, `FAULT` up, and the unit runs SID-only; a heartbeat arriving later serves it | — |
 | 9 | enrol | §4, type 12, `GET slots` 1 | — |
 
@@ -76,7 +76,7 @@ the trackers running, nothing sent) → `RUNNING` · `ENDED` · the clock-loss f
 state beside it for the socket:
 
 ```
-   TIME OUT:  ABSENT (ID_PIP 1,00) · ARMED (a board, no heartbeat yet) · SERVED (heartbeat within 30 s) · TIMED OUT (30 s without one)
+   TIME OUT:  ABSENT (ID_PIP 1.00) · ARMED (a board, no heartbeat yet) · SERVED (heartbeat within 30 s) · TIMED OUT (30 s without one)
 ```
 
 `SERVED` → `TIMED OUT` on 30 s without a heartbeat: `DE_PIP` low, the PPS compare off, NMEA stopped,
@@ -108,7 +108,7 @@ its position computed by §7 — never a GPIO write.
 
 ## 6. The carriers — the SID channel
 
-**The band scan**, once a minute, on the 2¹⁸ stage: a 4096-point FFT over 15,6 ms, the bins
+**The band scan**, once a minute, on the 2¹⁸ stage: a 4096-point FFT over 15.6 ms, the bins
 64 Hz wide, tones above the floor by 20 dB collected; a tone seen in every scan for **1 h** at a
 frequency stable to ±1 bin is promoted to the carrier list, up to **eight**; the known
 transmitters of the site's table (§7) are promoted on the first scan that shows them. A
@@ -145,7 +145,7 @@ protects is the level.
 window** carries **`status` 6 CLIPPED** on that frame where the chain railed, and **`status` 7
 DISTURBED** where it did not (`../../core/PROTOCOL.md` §1) — the unit reports that its input was not
 the signal and never reports what the source was (`../../core/README.md`, *The second load-bearing
-principle*). The threshold is where the level error reaches **0,09 dB** — 5,6
+principle*). The threshold is where the level error reaches **0.09 dB** — 5.6
 steps of the record's 2⁻⁶ dB scale — and it exists because **blanking and a SID both pull the
 carrier down**: without the flag a thunderstorm overhead is indistinguishable from a solar flare,
 which is the whole quantity.
@@ -155,7 +155,7 @@ which is the whole quantity.
 host type), word B the level, type 2 — and the floor record at frequency 0, the detector's
 rolling background, once a second. **And one phase record per carrier per second** — word A the
 frequency as in its level record, word B the tracker's phase against the grid at the second's edge
-in 2⁻¹⁴ of a turn (0,022°; 3 ns at 20 kHz), type 3, read in Pip's context, where no impulsive
+in 2⁻¹⁴ of a turn (0.022°; 3 ns at 20 kHz), type 3, read in Pip's context, where no impulsive
 record is emitted. An atomic carrier read against the GNSS-held grid moves only with its path, so
 the phase is the reflection height and its waves where the level is the absorption; the server
 unwraps it. Up to eight records fill a frame; eight carriers, their phases and the floor are
@@ -181,9 +181,9 @@ second is counted from the minute mark. eLoran gives no date (`CARRIERS.md`): a 
 eLoran alone recovers the second's phase and holds the date it last had.
 
 **The path.** For each transmitter the great-circle distance from `POSITION` — written by the head,
-from the station's own GNSS or typed once — divided by the groundwave velocity, **3,33 µs per km**,
+from the station's own GNSS or typed once — divided by the groundwave velocity, **3.33 µs per km**,
 is the nominal delay; it is subtracted from the received second mark, and so is the chain's own
-latency **`LAT`** — the converter's 2,95 µs at sinc4, OSR 16 (the sinc4's group delay plus the
+latency **`LAT`** — the converter's 2.95 µs at sinc4, OSR 16 (the sinc4's group delay plus the
 datapath pipeline, from its datasheet, `../FIRMWARE.md` §5), plus the front end's group delay at the
 carrier's frequency from the computed chain in `../HARDWARE.md` §2, a constant per carrier held in
 the image, no bench (`../../core/PROTOCOL.md` §7). What the nominal misses — ground conductivity,
@@ -212,7 +212,7 @@ tens of µs of wander are the truth of the path. `$PNIC` carries the spread.
 
 **Served only under the heartbeat.** Kronos sends `$PNIC,HELLO*hh` on both its sockets every
 **second** (`../../kronos/FIRMWARE.md` §4); **30 s** without one drops the socket as §3 says. A
-socket at `ID_PIP` 1,00 is never armed and never waited for.
+socket at `ID_PIP` 1.00 is never armed and never waited for.
 
 **Out, every second, while served:**
 
@@ -226,9 +226,9 @@ socket at `ID_PIP` 1,00 is never armed and never waited for.
 **In:** `$PNIC,HELLO`, `$PNIC,RANGE` (§4). Nothing else on the UART is parsed.
 
 The socket always carries a communication board — Pip is never in the box. Each end's own socket
-sets channel B: **`TIME OUT`'s `B_DIR` is tied to 3,3 V on Pip's side**, so the board there drives
+sets channel B: **`TIME OUT`'s `B_DIR` is tied to 3.3 V on Pip's side**, so the board there drives
 the PPS outward, and Kronos's socket ties its `B_DIR` to ground and receives it
-(`../../galvani/README.md`, *The reversed channel*). `LINE_EN` is 10 kΩ to 3,3 V on `TIME OUT` and
+(`../../galvani/README.md`, *The reversed channel*). `LINE_EN` is 10 kΩ to 3.3 V on `TIME OUT` and
 follows no pin: the line side is up before the first heartbeat, which is what lets the heartbeat
 arrive. **Pip never takes a clock off `TIME OUT`** — its clock is `NB IN`'s, off the spur, on
 `OSC_IN`.

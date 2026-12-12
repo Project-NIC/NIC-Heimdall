@@ -38,7 +38,7 @@ The physical build, in the order the ground dictates:
 1. **The vault** — dig, drop the shaft (ring / thick pipe), set the drainage per the **water table**
    (low → open bottom / French drain, boxes raised; high → sealed plug + IP68), lid + polystyrene
    slab (`../daedalus/CONSTRUCTION.md`, `POWER.md` §4).
-2. **The mast** — pipe ~1,5 m down / ~2 m up; run the cabling **inside** it, insulated from the
+2. **The mast** — pipe ~1.5 m down / ~2 m up; run the cabling **inside** it, insulated from the
    metal (`../daedalus/CONSTRUCTION.md`, *The mast*), and land every SPD common and the internal
    system's bonding conductor on the **one common earthing point** (`../daedalus/CONSTRUCTION.md`).
 3. **Mount the heads** — met sensors in the shield, the GNSS + lightning antennas, the radiation

@@ -50,7 +50,7 @@ decided:
   saturating channel reports itself without a second address.
 - **On `Quark-Neutron/Positron` there is nothing to switch and no handover**: the board carries two
   charge-stage channels — the block's SiPM and the photomultiplier's anode — and no PIN at all. Its
-  **25 mm plastic block** contains every beta in the band — Y-90's 2,28 MeV ranges 10,7 mm — and a
+  **25 mm plastic block** contains every beta in the band — Y-90's 2.28 MeV ranges 10.7 mm — and a
   contained Y-90 beta sits at **~2 % cell occupancy** against the ~30 % where the response bends, so
   there is nothing to hand over to (`../positron/HARDWARE.md`).
 - **`Quark-Neutron/Positron` is ONE unit and one NUMBER**, `Positron`. The neutron channel has no

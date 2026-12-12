@@ -40,13 +40,13 @@ most two units, eight minis.
 
 ## The per-module ceiling on a remote Argus — gone
 
-~102 mA on 48 V, ~135 mA on 300 V, from the withdrawn 8,0 W figure (`../../galvani/WHY.md`). **No
+~102 mA on 48 V, ~135 mA on 300 V, from the withdrawn 8.0 W figure (`../../galvani/WHY.md`). **No
 derivation survives**; every optical part fitted reads 100 mA, and the sizing stands on that and
 the 300 V table.
 
 ## The terminator plug, the down ports' switched buck, the duplex strap and the segment echo
 
-- **A plug in the last board's free `OUT`** — gone with IN/OUT chaining; an 80,6 Ω jumper per pair
+- **A plug in the last board's free `OUT`** — gone with IN/OUT chaining; an 80.6 Ω jumper per pair
   at each end of a run.
 - **The `LMR43620` with its `EN` on a GPIO, the down ports cold in sleep** — no rail has `EN` on a
   pin; sleeping ports go dark by `ENABLE`/`LINE_EN` and clock gate.

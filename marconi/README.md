@@ -4,7 +4,7 @@
 
 # Marconi
 
-**The HF ionosphere monitor, 0,5 to 16 MHz.**
+**The HF ionosphere monitor, 0.5 to 16 MHz.**
 
 ↑ [NIC-Heimdall](../README.md)
 
@@ -13,7 +13,7 @@
 ---
 
 **Marconi reads the F-region: NodBus type 4, a NOD.** A one-metre air-core loop, a transimpedance
-front end and a 16-bit converter sampling the whole 0,5–16 MHz band at once, read by the
+front end and a 16-bit converter sampling the whole 0.5–16 MHz band at once, read by the
 STM32H7A3 that transforms it on the board.
 
 **What it measures:**
@@ -31,7 +31,7 @@ STM32H7A3 that transforms it on the board.
 | unit | layer | how |
 |---|---|---|
 | **Pip** | **D-region** | VLF/LF carrier levels — sudden ionospheric disturbances |
-| **Marconi** | **F-region** | HF carrier levels, 0,5–16 MHz — MUF / `foF2`, the passive ionogram, the time stations' Doppler |
+| **Marconi** | **F-region** | HF carrier levels, 0.5–16 MHz — MUF / `foF2`, the passive ionogram, the time stations' Doppler |
 | **Sputnik** | the integrated column | GNSS dual-frequency TEC |
 
 ## How it hangs on the station
@@ -59,7 +59,7 @@ strike, and the one sacrificed first.
 
 | file | contents |
 |---|---|
-| [`BAND.md`](BAND.md) | why 0,5–16 MHz, the targets, the revisit, why one channel carries the range, the product test |
+| [`BAND.md`](BAND.md) | why 0.5–16 MHz, the targets, the revisit, why one channel carries the range, the product test |
 | [`HARDWARE.md`](HARDWARE.md) | the board — the loop as a source, surge, direct sampling and the RC chain, the front end with its values, the clock chain, the PSSI, parts and rails, the burst, the processor's pins, the station interface |
 | [`CONSTRUCTION.md`](CONSTRUCTION.md) | the loop's orientation and build, the enclosed ring, the mount that keeps the island floating |
 | [`BUS.md`](BUS.md) | the carrier and ionogram records |

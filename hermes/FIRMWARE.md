@@ -91,7 +91,7 @@ which units a station takes is its builder's; the card is the same for all of th
 | bus | the face | what rides on it |
 |---|---|---|
 | **485 Modbus RTU** — the MPPT world's standard, and many BMS | USART1, the `THVD1450` | holding and input registers (functions 03 and 04), 9 600–115 200 8N1, a slave address per unit; two units may share the pair |
-| **a TTL UART with the vendor's frame** — the BMS world's standard | USART2, 3,3 V | a sync byte, an address, a command, a payload, a checksum; 9 600 the common rate |
+| **a TTL UART with the vendor's frame** — the BMS world's standard | USART2, 3.3 V | a sync byte, an address, a command, a payload, a checksum; 9 600 the common rate |
 | **CAN**, 250 or 500 kb/s | FDCAN1, the `TCAN334` | the battery-to-inverter protocols, vendor identifiers carrying the pack's figures without a request |
 | **I²C** | I2C3 through the `PCA9306` | a part that offers one |
 
@@ -148,7 +148,7 @@ needs is in the first sixteen; the rest is detail.
 |---|---|---|
 | 0x00 | `BAT_V` | mV, uint16 — the BMS's pack voltage |
 | 0x02 | `BAT_I` | mA, int16, positive charging |
-| 0x04 | `BAT_SOC` | 0,1 %, uint16, as the BMS reports it |
+| 0x04 | `BAT_SOC` | 0.1 %, uint16, as the BMS reports it |
 | 0x06 | `BAT_T_MIN` · `BAT_T_MAX` | °C, int8 each |
 | 0x08 | `BMS_FAULT` | uint16 — the vendor's fault bits packed by the map: over-voltage, under-voltage, over-current, over-temperature, under-temperature (the charge cut-off), imbalance, MOS fault |
 | 0x0A | `BMS_STATE` | bit 0 charge MOS · 1 discharge MOS · 2 charger present · 3 load present · 4 balancing |
@@ -189,7 +189,7 @@ a crossing on a fresh poll sets its bit in `ALERT_CAUSE` and drives `ALERT` high
 |---|---|---|
 | `0x20 V_LOW` | `BAT_V` below, mV | 12 000 |
 | `0x22 V_HIGH` | `BAT_V` above, mV | 15 000 |
-| `0x24 SOC_LOW` | `BAT_SOC` below, 0,1 % | 200 — the station's 20 % lockdown |
+| `0x24 SOC_LOW` | `BAT_SOC` below, 0.1 % | 200 — the station's 20 % lockdown |
 | `0x26 T_LOW` | `BAT_T_MIN` below, °C | 0 |
 | `0x27 T_HIGH` | `BAT_T_MAX` above, °C | 50 |
 | `0x28 PV_LOST` | `PV_V` below, mV, for longer than `0x2A` minutes | 5 000 · 60 |
@@ -232,7 +232,7 @@ No value and no time is stored.
 | interrupts | 0 I2C1 (the head) · 1 the USARTs' idle lines · 2 the FDCAN FIFO · 3 TIM6 | |
 | SRAM | two block copies · a 64 B buffer per face · ~1 kB of state | 272 KB |
 | CPU | under 1 % at 4 MHz; `WFI` between polls | 4 or 8 MHz |
-| draw | **≤ 100 mA** on the 3,3 V pin, every face fitted and polling (`HARDWARE.md`, *Bench criteria*) | |
+| draw | **≤ 100 mA** on the 3.3 V pin, every face fitted and polling (`HARDWARE.md`, *Bench criteria*) | |
 
 ## 11. What is tested, and where
 
@@ -245,4 +245,4 @@ cells.
 
 **On the bench, against `HARDWARE.md`:** the build's MPPT and BMS polled for 24 h with zero missed
 polls; the head's 32 B read at 100 kHz under 10 ms; `ALERT` within one poll of a written
-threshold; the draw **≤ 100 mA** on the 3,3 V pin; the `ID` at 0,90 ± 0,025.
+threshold; the draw **≤ 100 mA** on the 3.3 V pin; the `ID` at 0.90 ± 0.025.

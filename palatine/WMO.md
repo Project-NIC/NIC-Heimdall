@@ -45,10 +45,10 @@ roster entry — Ceres, Sakura, Babel's positions, Chinook's air units — ships
 
 ## The tables
 
-Units: temperature 0,1 °C · humidity 0,1 % · pressure 0,1 hPa, at the station · wind 0,1 m/s ·
-direction 1°, **1–360 with 360 north and 0 calm** — WMO's convention: a speed at or under 0,2 m/s is
-calm and its direction is 0 · precipitation 0,1 mm · irradiance 1 W/m² · radiant exposure 1 kJ/m² an
-hour, 10 kJ/m² a day · UV index 0,1 · snow depth 1 mm.
+Units: temperature 0.1 °C · humidity 0.1 % · pressure 0.1 hPa, at the station · wind 0.1 m/s ·
+direction 1°, **1–360 with 360 north and 0 calm** — WMO's convention: a speed at or under 0.2 m/s is
+calm and its direction is 0 · precipitation 0.1 mm · irradiance 1 W/m² · radiant exposure 1 kJ/m² an
+hour, 10 kJ/m² a day · UV index 0.1 · snow depth 1 mm.
 
 **`MIN` — the minute**
 
@@ -152,11 +152,11 @@ computed over the raw wind samples.
 |---|---|
 | air temperature and humidity, pressure, ground temperature | 5 s |
 | global irradiance, UV | 5 s |
-| wind speed and direction | **0,25 s** — four a second, what a 3 s running mean needs; a unit that holds its own 3 s gust in a register is read every 5 s and its gust register taken instead |
+| wind speed and direction | **0.25 s** — four a second, what a 3 s running mean needs; a unit that holds its own 3 s gust in a register is read every 5 s and its gust register taken instead |
 | precipitation — Pluvius's `RATE` | 10 s, as in mode A |
 | snow depth | every 600 s **six reads over a minute, the median** — WMO asks a 1 cm result averaged over a minute, and one radar echo is not that |
 
-**The wind's 0,25 s is the one interval below a second**, and only a wind entry takes it: four
+**The wind's 0.25 s is the one interval below a second**, and only a wind entry takes it: four
 reads a second on its arm, ~100 ms of the arm's second at 19 200, inside the schedule's 800 ms cell.
 
 **Why these intervals** (Vol. V §2.4.2): samples for an average are taken no further apart than the
@@ -164,7 +164,7 @@ sensor's time constant, and samples for an extreme four times as often. Annex 1.
 constants — temperature 20 s, humidity 40 s, radiation 20 s, snow depth under 10 s — so 5 s holds
 for all of them. **Pressure is the one exception**: its constant is 2 s and the read is 5 s, held
 under the annex's third criterion — twelve samples a minute on a quantity whose minute-to-minute
-change is far under the 0,1 hPa reported — and the wind pumping WMO warns of is the shield's job,
+change is far under the 0.1 hPa reported — and the wind pumping WMO warns of is the shield's job,
 not the sampler's (`SITING.md`).
 
 **The rules of a statistic:**

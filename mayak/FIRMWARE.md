@@ -61,7 +61,7 @@ and nothing on the head hands out a token per sample.
 | 1 | reset | the four trunk UARTs idle at 38 400, the modem held in reset, the LED off, the BLE radio off; `VBUS` (`GPIO49`) read — **USB power with no 12 V is service mode** (§3) | — |
 | 2 | flash | the configuration read from the module's flash: the mirror, the climatology tables, K0 and K1, the uplink settings, the corrections table; each block CRC-checked | a block that fails is replaced by its default and `HEALTH`, `FAULT` up says so; a station with no mirror is fresh |
 | 3 | the cards | the SD host brought up on both slots at 1-bit; each unit's last file on each card found, its description binary-searched for the last good entry (`../core/archive/MLF.md`); the archive's last timestamp read — the floor for a seed | a card that fails to mount is reported and the other carries on; both failing is `NO_STORE` — the head still runs and uplinks, the PSRAM buffers the only store |
-| 4 | IDs | the four port `ID`s and Hermes's read on ADC1 once, 16× oversampled: 0,15 is a card, 1,00 an empty port, 0,90 Hermes; a port at 0,00 or off-scale is not spoken to | — |
+| 4 | IDs | the four port `ID`s and Hermes's read on ADC1 once, 16× oversampled: 0.15 is a card, 1.00 an empty port, 0.90 Hermes; a port at 0.00 or off-scale is not spoken to | — |
 | 5 | Kronos | the time bus's HP I²C 0 up as a multi-master; `ATTN` (`GPIO5`) read once and mirrored; the MCPWM capture armed on `GPIO47`; Kronos's `STATE` and `QUALITY` read (`../kronos/FIRMWARE.md` §8); the corrections table offered — Kronos's copy read, the head's copy written where they differ, the head's being the authority | no Kronos on the bus: `NO_CLOCK`, reported; the head runs, archives nothing stamped, and uplinks the fault |
 | 6 | Hermes | the LP I²C up; Hermes's block read once; the thresholds of §11 written; the `SHT45` read | no Hermes: `NO_BMS`, reported; the survival loop is disabled and the head says so in every SOH |
 | 7 | the trunks | on each port whose `ID` names a card: `DISCOVER` at 38 400; the card's tag taken; `ASSIGN_ADDR` by tag with **NUMBER = the port number** — port 2 is Bifrost 2 by construction; `BUSCFG` (count 8, rate code 7, rung 2²¹); the trunk UART to 2²¹ | a port whose round closes on no reply — 700 ms of silence, `DISCOVER` once more, 700 ms again — is polled again once a minute and reported `PORT_EMPTY` |
@@ -112,7 +112,7 @@ ring or with a filler. **The head never asks twice for one frame**: a second mis
 logged as one, and the archive carries the filler.
 
 **The gaps.** A CONTROL frame from the head goes out between the card's frames — the card's
-round has a gap after its last slot every period, 7,8 ms of which the head uses a fraction. One
+round has a gap after its last slot every period, 7.8 ms of which the head uses a fraction. One
 command is open per port at a time; a reply (`ACK`, a `GET` answer, a `TUNNEL_REPLY`, `ERROR`)
 closes it; **200 ms** with no reply is a timeout, the command is retried once, and a second
 timeout is a line in the head's event log and the roster row's health.
@@ -236,18 +236,18 @@ the tail that survives a reboot and what the console shows. A line whose code is
 set** — a strong ALARM, a `FAULT` whose `HEALTH` is in the set, a SUPPLY edge, `NO_CLOCK`,
 `NO_STORE`, `NO_BMS`, a shed, a wake — also goes out on the modem at once (§9).
 
-**Loss of the 12 V.** The backup cell takes the rail, the rail staying above 3,1 V, and `PG` on
+**Loss of the 12 V.** The backup cell takes the rail, the rail staying above 3.1 V, and `PG` on
 `GPIO52` raises the highest interrupt on core A: the Wi-Fi off, the charge path (`GPIO51`) off,
 every buffer written to both cards. **Only then is the modem keyed** — the cards' writes and the
 modem's bursts never draw on the cell together, which keeps it under the eFuse's breaker
 (`HARDWARE.md`, *Backup cell*), and a head that browns out at a burst in the cold has lost the
 report, never the data. Core B reads Hermes for the cause, the head sends it on the modem with the
-charge the cell has given so far — `ILM` on `GPIO53`, 0,601 V/A, sampled from the interrupt on and
+charge the cell has given so far — `ILM` on `GPIO53`, 0.601 V/A, sampled from the interrupt on and
 summed — and releases the hold on `GPIO50` — the board goes dark and boots again when the 12 V
 returns (§11). If the 12 V comes back before the release, `PG` falls and the head carries on. A
 short on the rail while on the cell trips the eFuse, which stays off until the hold is released; the
-cut in its `EN` divider turns it off at a rail of 2,82–2,93 V if the head never releases it. The
-brownout detector on the 3,3 V stays as the last guard.
+cut in its `EN` divider turns it off at a rail of 2.82–2.93 V if the head never releases it. The
+brownout detector on the 3.3 V stays as the last guard.
 
 **On the cell, the silence of everything else is expected.** The cell carries the head, Hermes and
 the modem and nothing more, so Kronos, the cards and every unit go dark with the 12 V. **From
@@ -387,8 +387,8 @@ board's, °C, signed) `· events 2 B` (the weak events since the last frame, hel
 ([1:0] the clock's state from the SOH byte · [2] a marker · [5:3] its reason — 0 the heartbeat, 1 a
 strong event, 2 a `FAULT`, 3 a SUPPLY edge, 4 `NO_CLOCK`, 5 `NO_STORE`, 6 `NO_BMS`, 7 a shed or a
 wake · [7:6] power — normal, shed, survival, on the backup cell) `· peak 1 B` (dB over the window's
-median, in 0,5 dB, §12) `· CRC-16 2 B`, the station's. One frame serves both uses: 32 B is still one
-LoRa packet at every spreading factor — 1,8 s at SF12 against 1,3 s for 16 B — and a second format
+median, in 0.5 dB, §12) `· CRC-16 2 B`, the station's. One frame serves both uses: 32 B is still one
+LoRa packet at every spreading factor — 1.8 s at SF12 against 1.3 s for 16 B — and a second format
 would buy nothing. **Once an hour as the heartbeat**, and **immediately on a marker** — a line of
 the event log whose code is in the marker set (§6): a `strong` event from a unit's ALARM flag with
 the peak of §12, a card's `FAULT` of the set, a SUPPLY edge, `NO_CLOCK`, `NO_STORE`, `NO_BMS`, a
@@ -591,7 +591,7 @@ archive itself is the two cards.
 | core A | the four idle-line handlers, the reassembly, the transcode, the spool — ~15 % at full traffic | one RISC-V core |
 | core B | the Wi-Fi and BLE stacks, the modem, Hermes, the mirror, the control plane, the assessment | one RISC-V core |
 | the LP core | the survival loop, 40 MHz, under 100 µs a minute | |
-| PSRAM | two buckets 2 × 160 kB · the ring 8 s of traffic, 1,6 MB · the assessment window 1 MB · the Wi-Fi stack | 16 MB |
+| PSRAM | two buckets 2 × 160 kB · the ring 8 s of traffic, 1.6 MB · the assessment window 1 MB · the Wi-Fi stack | 16 MB |
 | flash | the two app partitions · the blocks of §14 | 16 MB |
 
 **No interrupt sits in a timing path.** The PPS-K edge is a hardware capture; a record's
@@ -617,7 +617,7 @@ coulomb count, the shed, the ordered shutdown and the survival loop's wake
 
 **On a PC, with the pins replaced by callbacks:** the trunk parser against recorded traffic — a 48 B
 record cut by a stall, a 12 B `ERROR` between two records, a CRC miss and its `RESEND`; the
-reassembly with frames arriving 0,9 s and 1,1 s late; every recording rule against recorded traffic,
+reassembly with frames arriving 0.9 s and 1.1 s late; every recording rule against recorded traffic,
 its edges kept; the spool's segments, entries and file change against the MLF reader, and every NRC
 stream round-tripped; the boot's binary search on a file cut mid-segment; the tree composed from
 three cards' tables and an Argus's; the renumbering cases of §7 one by one; the mirror's three

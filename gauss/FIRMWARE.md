@@ -62,19 +62,19 @@ interpolated from the first two polls after it, with `status` 4 WARMUP on the fr
 rung by a shift (`../core/PROTOCOL.md` §7) — and every 4th of them fires a `POLL`. **`DRDY` is
 captured on TIM3 CH2**, whose counter runs on the trimmed 2²⁷: the capture is converted to the grid
 by the offset between the two counters, read once per poll as the pair (TIM2, TIM3) latched by the
-`POLL` compare itself — a fixed few ticks of core time between the two reads, ±1 tick of 2²⁷, 7,5
+`POLL` compare itself — a fixed few ticks of core time between the two reads, ±1 tick of 2²⁷, 7.5
 ns, against a conversion of milliseconds. So every sample carries two numbers on one grid: when it
 was asked for and when it was done (`HARDWARE.md`, *Timers*), and the sample's instant is the middle
-of its conversion. **At cycle count 100 an axis takes 1,18 ms** — the manual's maximum single-axis
+of its conversion. **At cycle count 100 an axis takes 1.18 ms** — the manual's maximum single-axis
 rate of 850 Hz (Table 3-1; 1600 Hz at 50, 440 at 200) — and the three axes are measured in sequence,
-**3,5 ms in all**; the instant is `DRDY` minus 1,76 ms, the middle axis's middle, the three axes
-taken as one instant — the ±1,2 ms between them is 2° at 5 Hz.
+**3.5 ms in all**; the instant is `DRDY` minus 1.76 ms, the middle axis's middle, the three axes
+taken as one instant — the ±1.2 ms between them is 2° at 5 Hz.
 
 **The interpolation.** The frame at grid instant `g` carries the field at **`g − 4 frames`**, a
-fixed lag of one poll interval (31,25 ms), interpolated linearly between the two samples whose
+fixed lag of one poll interval (31.25 ms), interpolated linearly between the two samples whose
 instants bracket it. The lag is a constant of the type and the archive subtracts it; nothing on the
 wire carries an age. With a 4 ms placement error at 5 Hz being 7° of phase, the interpolation holds
-it under 0,2° — which the Pc1 band at 0,2–5 Hz sees, and nearest-sample picking does not.
+it under 0.2° — which the Pc1 band at 0.2–5 Hz sees, and nearest-sample picking does not.
 
 ## 4a. The core's clock — the discipline loop
 
@@ -84,9 +84,9 @@ firmware does with it is this.
 
 **The gate.** `TIM5` counts SYSCLK and is latched by `TIM2`'s frame compare over the internal
 trigger — hardware to hardware, nothing in the interrupt path can lengthen the interval being
-measured. The difference between two latches must read **1 048 576**; one count is 0,95 ppm.
+measured. The difference between two latches must read **1 048 576**; one count is 0.95 ppm.
 **Two gate lengths and the loop picks by its own residual:** one frame while it is still moving,
-one second (every 128th latch, 0,0075 ppm) once it has settled.
+one second (every 128th latch, 0.0075 ppm) once it has settled.
 
 **The correction.** A simple integrator on the error, written to `FRACN[12:0]` with the PLL
 running — `PLLFRACEN` cleared, the code written, `PLLFRACEN` set. Where the residual is finer
@@ -98,9 +98,9 @@ HSI inside `FRACN`'s pull range. It is set at bring-up from the first gate, and 
 whenever `FRACN` passes a guard band a quarter of its window from either edge**: one code toward
 the centre, and `FRACN` runs back. The HSI drifts −2 / +1 % over the junction range, more than
 `FRACN` can pull, so a pod on a stake in air would otherwise run `FRACN` onto its rail between
-spring and winter; the UART sees a 0,24 % step for a few frames, a tenth of its tolerance, and the
+spring and winter; the UART sees a 0.24 % step for a few frames, a tenth of its tolerance, and the
 grid sees nothing. **It is searched by measurement, never by assuming the curve rises** — the step
-is 0,24 % typical but goes *negative* at multiples of 32, and as far as −5,2 % at 128, 256 and 384
+is 0.24 % typical but goes *negative* at multiples of 32, and as far as −5.2 % at 128, 256 and 384
 (`HARDWARE.md`). A candidate code is written, one gate is taken, and a code landing on one of those
 boundaries is stepped off it.
 
@@ -110,7 +110,7 @@ never against a temperature, so neither part's slope, offset or linearity ever e
 (`HARDWARE.md`). Both are coarse tables, written slowly, kept in RAM and checkpointed to flash.
 
 - **the analogue sensor** — `VSENSE` and `VREFINT` converted in one sequence and the ratio stored.
-  **The normalisation is not optional**: un-normalised, one percent of rail reads as 3,1 °C and
+  **The normalisation is not optional**: un-normalised, one percent of rail reads as 3.1 °C and
   the holdover chases the buck with `PGOOD` still high. Entries are averaged; how many samples is
   the bench's answer.
 - **the DTS** — `DTS_DR` read straight. No timer, no conversion, nothing to normalise. While the
@@ -154,7 +154,7 @@ that already carry `status` 4 WARMUP.
 threshold (`ALARM`, default 200 nT) between two consecutive frames' values, and holds for a second.
 **Bytes 6–7** are reserve, 0. The supply and the temperatures ride the **`REPORT` frame**, `kind` 6,
 once a `REPORT_INTERVAL` (60 s), in the slot's fourth frame-time behind the data: `VBUS` · `CURRENT`
-as the `INA237`'s raw registers · the wall `TMP117` · the NTC between the coils, int16 in 0,01 °C; a
+as the `INA237`'s raw registers · the wall `TMP117` · the NTC between the coils, int16 in 0.01 °C; a
 reply owed goes first and the report waits a round. `GET REPORT` brings it now, and the **SUPPLY
 flag** in the header says when the supply left `VIN_WINDOW` (`../core/PROTOCOL.md` §1, §5).
 
@@ -215,10 +215,10 @@ at the tumble, kept by `HARD_RESET`**.
 ## 10. Budget and tests
 
 USART1 · USART3; TIM2 on the rung; TIM3 the `DRDY` capture; TIM4 ranging; SPI1; I2C1 the power body;
-I2C2 the wall thermometer; the ADC1 for the NTC and the IDs — the interpolation under 0,1 % of the
+I2C2 the wall thermometer; the ADC1 for the NTC and the IDs — the interpolation under 0.1 % of the
 core at 2²⁷; `WFI` between polls; the pod at tens of milliamperes. **On a PC:** the calibration and
 the interpolation against a synthetic field on recorded `DRDY` instants; the lag constant; the
 alarm; the clip; the register map; the cells. **On the bench, against `HARDWARE.md`:** the tumble
-before potting and the sphere fit's residual under 0,5 %; the poll train at 32 Hz on a scope with
+before potting and the sphere fit's residual under 0.5 %; the poll train at 32 Hz on a scope with
 `DRDY` inside 20 ms; the pod in its slot at 128 Hz for 24 h with zero fillers on a bench segment;
 the noise floor at rest under the RM3100's datasheet figure at the cycle count.

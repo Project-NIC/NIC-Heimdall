@@ -46,7 +46,7 @@ Fast neutrons are slowed in the moderator; the **graphite reflector** (closed, i
 them back so more pass through the tube → **higher capture efficiency**. At capture the reaction
 splits (He³ → p + t; Gd(n,γ) → prompt γ) → **one pulse; one neutron = one count**. Frame count
 **saturates at 65535** (`uint16`, [`BUS.md`](BUS.md)); keep the reflector thin enough that neutron
-**die-away ≪ 7,8 ms** (counts must not smear across frames).
+**die-away ≪ 7.8 ms** (counts must not smear across frames).
 
 ## NIC integration
 
@@ -99,7 +99,7 @@ is set by *signal integrity*, not convenience:
   charge front to protect, so the whole detector head stays put and **only the HV source peels
   off** ([`gadolin/HARDWARE.md`](gadolin/HARDWARE.md) §2).
 - **A charge front (the He³ tube) must be converted at the tube.** The transimpedance stage sits
-  millimetres from the cathode; the cable carries the kV up, the 3,3 V up and the comparators'
+  millimetres from the cathode; the cable carries the kV up, the 3.3 V up and the comparators'
   pulse down ([`helion/HARDWARE.md`](helion/HARDWARE.md) §1). The kV source stays on its own board.
 
 The switcher's ringing stays off the sensitive front either way.

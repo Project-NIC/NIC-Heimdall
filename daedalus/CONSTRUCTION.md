@@ -20,7 +20,7 @@ rule throughout: **classic, cheap, off the shelf, adapted by the builder.**
 ## The structures — a low mast for the sensors, and the rest on whatever the site has
 
 **The number of structures is not fixed; the distances are.** The reference build is **one low
-mast for the sensors** — a scaffold tube concreted ~1,5 m into the ground and standing 2–3 m
+mast for the sensors** — a scaffold tube concreted ~1.5 m into the ground and standing 2–3 m
 above it — and everything else on whatever the site offers: the panel on a low frame, the
 antennas on the mast or on a post beside the vault, the rain gauge on the ground, the radiation
 heads on their own post. A site that wants wind at the WMO 10 m builds a 10 m mast; that is a
@@ -83,7 +83,7 @@ class: temperature, precipitation, wind and radiation each take their own, 1 (a 
    never a potential wind. Obstacles ≤ 4 m are ignored at class 1–2 and ≤ 6 m at class 4, so nothing
    on the plot counts as one; a site that wants the reference height builds a 10 m mast (`WHY.md`).
 5. **Global radiation and UV at the mast top on the equatorward arm, nothing above them**: class
-   1 is no shade with the sun above 5° and no reflecting obstacle (albedo > 0,5) above 5° elevation
+   1 is no shade with the sun above 5° and no reflecting obstacle (albedo > 0.5) above 5° elevation
    and wider than 10°; the anemometer goes on the poleward arm, higher, where the sun above 5° never
    stands, and the white mast at 60 mm subtends ~2°, under the width threshold.
 6. **Ground cover stays natural and low, and kept under 25 cm around the shield and the gauge** —
@@ -122,7 +122,7 @@ reader comparing stations needs them as much as the values.
 **The radiation heads get a post of their own, not the mast.** The dose-rate norm asks for
 ~1 m above ground — **a height, not a structure** — and the mast is the strike terminal: at
 1 m up the pipe sits at ~200 kV during the stroke, and against ~500 kV/m of impulse air
-strength a head bolted to it is inside side-flash range (~0,4 m). Instead: a **~1 m
+strength a head bolted to it is inside side-flash range (~0.4 m). Instead: a **~1 m
 non-conductive post** (GRP tube — the same material as the hail shell — or any plastic/wood
 stake; the head weighs nothing), **1–2 m clear of the mast**, with the **leads buried** to the
 enclosure. The norm gets its metre, the pulse lines become ordinary short outside runs owing
@@ -139,7 +139,7 @@ THE STATION IN SECTION — the mast takes the strike, the plastic keeps it out o
                        ║▓║  ▓ = one    └──┬───┘ PV string, buried,     │ the arm's cable +
                        ║▓║  conduit      │     at string voltage       │ the 24 V 2-core
  ══grade═══════════════╬▓╬═══════════════╪═════════════════════════════╪═══════════════
-   ~1,5 m in the soil  ║▓║               ▓  ≥ 5 kV conduit, one trench ▓
+   ~1.5 m in the soil  ║▓║               ▓  ≥ 5 kV conduit, one trench ▓
    = an electrode      ╚▓╝               ▓  with the bond conductor    ▓
    by construction      ▓                ▓                             ▓
    bonded below grade ──▓────────────────▓─────────────────────────────▓── every steel
@@ -172,7 +172,7 @@ that will be replaced, and the document says so rather than implying protection 
 
 Eight rules:
 
-1. **Every structure set in concrete IS earthed, always** — a pipe sunk 1,5 m into the soil is an
+1. **Every structure set in concrete IS earthed, always** — a pipe sunk 1.5 m into the soil is an
    earth electrode by construction, and so is the panel's frame and any post. Treat each as the
    strike terminal it is, **bond them all below grade into one system**, and where a solid
    low-impedance earth matters, help it (several rods in an array, target ≤ 1 Ω — never one
@@ -220,13 +220,13 @@ Eight rules:
 
    | strap | R | drop at 10 kA |
    |---|---|---|
-   | 2,5 mm² | ~7,1 mΩ/m | ~71 V/m |
-   | 25 mm² | ~0,71 mΩ/m | ~7 V/m |
-   | 50 mm² | ~0,36 mΩ/m | ~3,6 V/m |
+   | 2.5 mm² | ~7.1 mΩ/m | ~71 V/m |
+   | 25 mm² | ~0.71 mΩ/m | ~7 V/m |
+   | 50 mm² | ~0.36 mΩ/m | ~3.6 V/m |
 
    **That table is the SMALLER term and must not be read as the answer.** Cross-section fixes
    the resistive drop; **the voltage is set by `L·di/dt`, and inductance barely moves with
-   thickness.** A metre of any of those straps is ~1 µH: at the mild 1,25 × 10⁹ A/s it is
+   thickness.** A metre of any of those straps is ~1 µH: at the mild 1.25 × 10⁹ A/s it is
    **1250 V**, and at a subsequent stroke's **200 kA/µs = 2 × 10¹¹ A/s it is 200 kV** — against
    7 V of resistive drop on the 25 mm² row. **So the cross-section is chosen for the coulombs —
    fusing and mechanical survival — and never for the voltage.**
@@ -235,10 +235,10 @@ Eight rules:
 
    | term | order | at a realistic front |
    |---|---|---|
-   | the mast, ~4 m at ~1 µH/m | ~4 µH | 5 kV at 1,25 × 10⁹ A/s · **0,8 MV** at 2 × 10¹¹ |
-   | the bond conductor and the strap | ~1 µH a metre | 1,25 kV to 200 kV a metre |
+   | the mast, ~4 m at ~1 µH/m | ~4 µH | 5 kV at 1.25 × 10⁹ A/s · **0.8 MV** at 2 × 10¹¹ |
+   | the bond conductor and the strap | ~1 µH a metre | 1.25 kV to 200 kV a metre |
    | the lug-to-point lead | ~1 nH a millimetre | tens of volts to kilovolts |
-   | **the electrode itself** | 1 Ω well made, **50–200 Ω for one lonely 2 m rod** | **30 kV at 30 kA** · **1,5–6 MV for the lonely rod** |
+   | **the electrode itself** | 1 Ω well made, **50–200 Ω for one lonely 2 m rod** | **30 kV at 30 kA** · **1.5–6 MV for the lonely rod** |
 
    **The sum is tens to hundreds of kilovolts and nothing on the bill of materials changes it.**
    That is not a defect in the design — **the design never tried to hold the site at zero.** It
@@ -277,14 +277,14 @@ Eight rules:
    | parameter | value |
    |---|---|
    | `Iimp` | 50 kA |
-   | `U_imp`, rated impulse sparkover | 0,90 kV |
+   | `U_imp`, rated impulse sparkover | 0.90 kV |
    | withstand, `U_WDC` / `U_WAC` | 50 V DC · 35 V AC |
    | insulation resistance | 100 MΩ |
    | enclosure, temperature | IP 67, −40…+80 °C |
 
    **The sparkover is a few hundred volts, never tens** — a 50 V gap strikes on the converters' own
    transients and on ordinary operating noise, and a gap that strikes in service is a short across
-   the separation. **`U_imp` is the rated value at the standard 1,2/50 µs front**: the static
+   the separation. **`U_imp` is the rated value at the standard 1.2/50 µs front**: the static
    sparkover is lower and a faster front overshoots it, so 900 V is the number to design against
    and not what the part does. It sits below the weakest insulation standing behind it —
    `750310349`'s 1000 V AC in `G-300-S`, ~1414 V of peak (`../galvani/HARDWARE.md`) — so it fires
@@ -345,7 +345,7 @@ Eight rules:
 6. **A remote site is not earthed on purpose, and the cable's own impedance is what does the work.**
    This is a positive choice and not a shortfall. **A proper earth is expensive and a bad one is
    worse than none**: rods in an array, a mm²-class strap, the ground work and the check, at every
-   site — and every millimetre of that strap is ~1 nH, so at 1,25 × 10⁹ A/s **a metre of it is
+   site — and every millimetre of that strap is ~1 nH, so at 1.25 × 10⁹ A/s **a metre of it is
    1250 V that would not otherwise exist**.
 
    **What replaces it is already in the run.** A twisted pair's surge impedance is
@@ -354,10 +354,10 @@ Eight rules:
 
    | run | loop resistance | series inductance | current in 8 µs at a 10 kV drive |
    |---|---|---|---|
-   | 100 m | 2,4 Ω | 60 µH | — |
-   | 500 m | 12,1 Ω | 300 µH | — |
-   | **1000 m** | **24,2 Ω** | **600 µH** | **~133 A** |
-   | 2000 m | 48,4 Ω | 1200 µH | — |
+   | 100 m | 2.4 Ω | 60 µH | — |
+   | 500 m | 12.1 Ω | 300 µH | — |
+   | **1000 m** | **24.2 Ω** | **600 µH** | **~133 A** |
+   | 2000 m | 48.4 Ω | 1200 µH | — |
 
    **A kilometre of cable is 600 µH and 24 Ω in the path**, which is a better surge limiter than
    most earths ever achieve.
@@ -435,13 +435,13 @@ inside the enclosure.
 
 | the cable | ends | topology |
 |---|---|---|
-| **the port cables** — host → its Galvani boards | **two ribbons** of 1,27 mm flat cable: a **12-pin data** cable to the communication board, an **8-pin power** cable to the power board. **`FC-12P` / `FC-8P` IDC sockets** onto **`BX2.54-2xNA`** headers, the socket's strain-relief cover folded and a tie behind it — nothing latches (`../galvani/README.md`) | straight through, one cable per board |
-| **the 12 V wire** — the battery rail, from the fuse field to every board that makes its own rails: Mayak, Kronos, each card, Palatine, Sputnik, each `G-48-S` / `G-300-S` / `G-12-S` / `G-24-S` | 2,5 mm², two two-pole terminals per board — an input and a tap (`DGPS2.5R-5.0`, two two-pole blocks); between the vault's boxes one 2,5 mm² pair through a gland | a star from the fuse field, one fuse a board; no board carries it across itself |
+| **the port cables** — host → its Galvani boards | **two ribbons** of 1.27 mm flat cable: a **12-pin data** cable to the communication board, an **8-pin power** cable to the power board. **`FC-12P` / `FC-8P` IDC sockets** onto **`BX2.54-2xNA`** headers, the socket's strain-relief cover folded and a tie behind it — nothing latches (`../galvani/README.md`) | straight through, one cable per board |
+| **the 12 V wire** — the battery rail, from the fuse field to every board that makes its own rails: Mayak, Kronos, each card, Palatine, Sputnik, each `G-48-S` / `G-300-S` / `G-12-S` / `G-24-S` | 2.5 mm², two two-pole terminals per board — an input and a tap (`DGPS2.5R-5.0`, two two-pole blocks); between the vault's boxes one 2.5 mm² pair through a gland | a star from the fuse field, one fuse a board; no board carries it across itself |
 | **the in-box link** — host ↔ host: a card to Palatine or Sputnik where either shares the enclosure, Kronos to Sputnik's time port, **and the MasterNOD trunk, Mayak ↔ card, ×4, which is the same cable** | the **12-pin data** body at both ends, **crossed**: `TXD`↔`RXD`, `ID`↔`ID_RET`; `CLK/PPS` and `GND` straight — **6 wires** — the 12 V off the wire on each host's own terminals (`../galvani/README.md`, *The connectors*). **A ribbon of another colour, an `X` label at both ends**: the cable from a host to a Galvani board is straight, and the two must be told apart on sight | point to point, crossed |
 | **the 12 V wire at a remote Argus** — a `G-300-U-40`'s terminals → the Argus → its four `G-300-S` | the same terminals, tap after tap | a chain of taps |
-| **the time bus**, Kronos → the cards and the Mayak | **one 10-pin ribbon** (`FC-10P` onto `BX2.54-2xNA`) off Kronos's connector, an IDC tap per card and for the Mayak, **30–40 cm in all**; every node carries 2× 10 Ω per pair and a jumpered 80,6 Ω, fitted on Kronos and on the last node only; `CLK` and `PPS_K` as M-LVDS pairs, `DS91C176` drivers and `THVD1450` receivers, `SDA · SCL · ATTN` beside them | one bus along the card row, no terminator plug |
+| **the time bus**, Kronos → the cards and the Mayak | **one 10-pin ribbon** (`FC-10P` onto `BX2.54-2xNA`) off Kronos's connector, an IDC tap per card and for the Mayak, **30–40 cm in all**; every node carries 2× 10 Ω per pair and a jumpered 80.6 Ω, fitted on Kronos and on the last node only; `CLK` and `PPS_K` as M-LVDS pairs, `DS91C176` drivers and `THVD1450` receivers, `SDA · SCL · ATTN` beside them | one bus along the card row, no terminator plug |
 
-**The in-box link is a cable and not a board.** It carries plain 3,3 V logic — `TXD/RXD` crossed,
+**The in-box link is a cable and not a board.** It carries plain 3.3 V logic — `TXD/RXD` crossed,
 `CLK` or `PPS` on the one clock wire, the two `ID` legs crossed so each host reads the other's
 number — **six wires**, and the 12 V off the wire on each host's own terminals — with **no
 transceiver, no barrier, no ladder and no terminator**, because none of that exists for a run that
@@ -454,7 +454,7 @@ one pinout. The `CLK` series resistor sits at its **source**, on the host board,
 *The in-box link*).
 
 **The fuses belong to the cabling and not to a board**: PV → MPPT (a fuse or a hydraulic-magnetic
-breaker at ~1,1×), MPPT → pack, pack → BMS, and behind the BMS the enclosure's fuse field, **one
+breaker at ~1.1×), MPPT → pack, pack → BMS, and behind the BMS the enclosure's fuse field, **one
 fast-acting cartridge to a board**, rated to open only on a real fault (`../galvani/README.md`,
 *The rails*). No board carries a fuse of its own; each supply's current limit is its own. **No
 rating is written here, on purpose**: a fuse's rated current is not its breaking current, the fault
@@ -481,7 +481,7 @@ the trunk — but service does.
 - **A classic IP68 box**, plastic by default, **metal variant when more ruggedness is wanted** —
   and **three of them side by side: battery · power (MPPT, BMS, the fuses) · logic**
   (Mayak, Kronos, the cards, Palatine, Sputnik, gel-topped). Three boxes are one box
-  electrically — the 12 V crosses on a metre of 2,5 mm² — and separate for what is not
+  electrically — the 12 V crosses on a metre of 2.5 mm² — and separate for what is not
   electrical: a battery fault stays in its own box.
 - **The battery box vents.** A LiFePO₄ cell that fails off-gases, and a sealed IP68 box holds the
   pressure; a membrane vent (a Gore-type plug) above the lid lets gas and the summer's
@@ -492,8 +492,8 @@ the trunk — but service does.
 
   | | 1 Hz | 20 kHz | 140 kHz | 694 kHz |
   |---|---|---|---|---|
-  | δ (aluminium) | 82 mm | 0,58 mm | 0,22 mm | 0,10 mm |
-  | 2 mm wall | ~0 | 3,5 δ | 9 δ | 20 δ |
+  | δ (aluminium) | 82 mm | 0.58 mm | 0.22 mm | 0.10 mm |
+  | 2 mm wall | ~0 | 3.5 δ | 9 δ | 20 δ |
 
   So the box and a switcher's frequency **multiply**: at 20 kHz the wall is the limit, above ~140
   kHz the seams and the cable are. Two conditions come with it — **a metal box is never the answer
@@ -600,8 +600,8 @@ polyurethane topcoats**; that is where to look, not a requirement.
 
 | property | requirement | standard / how it is checked |
 |---|---|---|
-| **total solar reflectance**, 300–2500 nm, **near-IR included** | **≥ 0,80 new, ≥ 0,70 after three years of exposure** | ASTM C1549 (reflectometer) or ASTM E903 / ISO 9050 (spectrophotometer); the aged figure to ASTM D7897 or a three-year weathered rating. **A sheet that quotes only visible reflectance, whiteness or L\* says nothing about the near-IR** — half the sun's energy, invisible, and the reason many white paints reflect the visible and still cook — **and is not accepted** |
-| **thermal emittance** | **≥ 0,85** | ASTM C1371 or ASTM E408 — why matt white beats bare shiny metal, which reflects but barely emits |
+| **total solar reflectance**, 300–2500 nm, **near-IR included** | **≥ 0.80 new, ≥ 0.70 after three years of exposure** | ASTM C1549 (reflectometer) or ASTM E903 / ISO 9050 (spectrophotometer); the aged figure to ASTM D7897 or a three-year weathered rating. **A sheet that quotes only visible reflectance, whiteness or L\* says nothing about the near-IR** — half the sun's energy, invisible, and the reason many white paints reflect the visible and still cook — **and is not accepted** |
+| **thermal emittance** | **≥ 0.85** | ASTM C1371 or ASTM E408 — why matt white beats bare shiny metal, which reflects but barely emits |
 | **solar reflectance index** | **≥ 100**, which follows from the two above | ASTM E1980 |
 | **colour** | **pure white, untinted** — rutile TiO₂ as the white | the tin: a base white with nothing added. An off-white or "warm white" is tinted with carbon black, which absorbs the near-IR the white reflects |
 
@@ -660,7 +660,7 @@ conductivity, HV and galvanic problems.
   ZA class** (`../galvani/HARDWARE.md`), and none at all on a pressure board. Nothing runs hot, so
   there is no obvious wear-out mechanism; barring a strike, years with nothing to touch.
 - **The one genuinely stressed part** is the **RS-485 termination** — the 10 Ω in series on both
-  legs, and the 80,6 Ω put across by its jumper at the two ends of a run — and even that only cooks
+  legs, and the 80.6 Ω put across by its jumper at the two ends of a run — and even that only cooks
   **after a surge**, which the isolation and the sacrificial front contain.
 - **The consumables are the pack and Pluvius's pump tube** — a peristaltic tube rated ~1000 h
   (`../pluvius/HARDWARE.md`); nothing else on the station is replaced on a schedule.

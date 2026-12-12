@@ -136,7 +136,7 @@ int main(void)
     /* the ladder: four seconds, then the feed off a second and four to come back, three times, dead */
     nic_ladder ld = {0};
     nic_ladder_fault(&ld, 1000);
-    CHECK(nic_ladder_tick(&ld, 3100) == NIC_LA_NONE);    /* a lone unit: a wrong rung and a TICK, 2,1 s */
+    CHECK(nic_ladder_tick(&ld, 3100) == NIC_LA_NONE);    /* a lone unit: a wrong rung and a TICK, 2.1 s */
     nic_ladder_alive(&ld);                                                         /* it rejoined */
     CHECK(ld.step == NIC_L_OK && nic_ladder_tick(&ld, 9000) == NIC_LA_NONE);
     nic_ladder_fault(&ld, 10000);

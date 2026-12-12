@@ -68,7 +68,7 @@ same for every unit, whatever it measures:
 
 | | raw under `ALL`, before NRC |
 |---|---|
-| one NUMBER | 128 × 34 B = **4,35 kB/s · ~376 MB a day** |
+| one NUMBER | 128 × 34 B = **4.35 kB/s · ~376 MB a day** |
 | a station of eight NUMBERs — one card full | ~35 kB/s · **~3 GB a day** |
 | the full station, 32 NUMBERs on four cards | ~139 kB/s · **~12 GB a day** |
 
@@ -82,7 +82,7 @@ card is sized against; the retention a station actually gets is its own rules' m
 one full card; a station of slow quantities under their default rules holds decades. **The uplink:**
 the modem carries the values frame and, where a site sets it, the live packet — nothing of the
 archive. The archive leaves in archive packets over Wi-Fi or on a pulled card, and even the full
-station's raw ceiling, ~1,1 Mb/s, is a small load on a Wi-Fi link that is up for a window. **The
+station's raw ceiling, ~1.1 Mb/s, is a small load on a Wi-Fi link that is up for a window. **The
 live packet** — what each unit's send rule selects, at a cadence per link — rides whatever link the
 site has: a station with no Wi-Fi sends a mode-B Palatine's hourly row over the modem, 32 B, and its
 cards are read when somebody comes (`archive/MLF.md`, *The uplink*).
@@ -97,16 +97,16 @@ window, and turns it off** again. Wi-Fi is on the Mayak's **ESP32-S31 for free**
 adds are the directional antenna and a **reachable AP** (a cooperating/known/guest network —
 arranged, not leeched). Duty-cycling it (on only for the dump) keeps the power draw down.
 
-**What the antenna buys.** The S31 is 2,4 GHz only, 20 dBm out, −99 dBm at 1 Mb/s and −94 dBm at
-MCS0 (module datasheet v0.7, tables 7-2 and 7-4). **The Czech limit on 2400–2483,5 MHz is 100 mW
+**What the antenna buys.** The S31 is 2.4 GHz only, 20 dBm out, −99 dBm at 1 Mb/s and −94 dBm at
+MCS0 (module datasheet v0.7, tables 7-2 and 7-4). **The Czech limit on 2400–2483.5 MHz is 100 mW
 e.i.r.p. — 20 dBm including the antenna's gain** (ČTÚ VO-R/12), so a high-gain antenna is paid for
 by turning the transmitter down: the gain counts in full on receive and not at all on transmit, and
 a long link wants the same antenna at BOTH ends. The table takes 20 dBm e.i.r.p., the same antenna
-at each end, 1,5 dB of cable and connectors and a 10 dB fade margin:
+at each end, 1.5 dB of cable and connectors and a 10 dB fade margin:
 
-| antenna | gain | beam (−3 dB) | 1 Mb/s | MCS0, 6,5 Mb/s | MCS2, 19,5 Mb/s |
+| antenna | gain | beam (−3 dB) | 1 Mb/s | MCS0, 6.5 Mb/s | MCS2, 19.5 Mb/s |
 |---|---|---|---|---|---|
-| log-periodic | ~10 dBi | ~50–60° | ~7 km | ~4 km | ~2,3 km |
+| log-periodic | ~10 dBi | ~50–60° | ~7 km | ~4 km | ~2.3 km |
 | helix, 1 m, circular | ~17–18 dBi | ~18–20° | ~18 km | ~10 km | ~6 km |
 | Yagi or log-Yagi, 1 m | ~17–18 dBi | ~20–25° | ~18 km | ~10 km | ~6 km |
 | four Yagis, 2×2 | ~23 dBi | ~10–12° | ~33 km | ~18 km | ~10 km |
@@ -114,7 +114,7 @@ at each end, 1,5 dB of cable and connectors and a 10 dB fade margin:
 | grid dish, 2 m | ~31 dBi | ~4–5° | — | — | ~26 km |
 | grid dish, 3 m | ~34 dBi | ~3° | — | — | ~37 km |
 
-- **The beam is set by the aperture in wavelengths**, θ ≈ 70 λ/D degrees; at 12,3 cm a 1 m dish is
+- **The beam is set by the aperture in wavelengths**, θ ≈ 70 λ/D degrees; at 12.3 cm a 1 m dish is
   eight wavelengths across. An end-fire antenna — Yagi, helix, log-periodic — gains only with its
   length, so its beam narrows with the square root of the length; a dish narrows with its diameter.
   Polarization does not narrow a beam. A log-periodic cut to the one band does not gain either: as
@@ -122,17 +122,17 @@ at each end, 1,5 dB of cable and connectors and a 10 dB fade margin:
   narrow-band end-fire antenna is the Yagi. **A circular antenna needs a circular one at the far
   end** — against a linear one it loses 3 dB — and rejects a reflection, which comes back with the
   opposite hand.
-- **The archive needs MCS0 to MCS2** — the full station's raw ceiling is ~1,1 Mb/s and NRC takes it
+- **The archive needs MCS0 to MCS2** — the full station's raw ceiling is ~1.1 Mb/s and NRC takes it
   lower. **The base is a 1 m grid dish, ~15–20 km; a 1 m Yagi, ~6–10 km, where the path is
   shorter.** Past ~20 km the path, not the antenna, decides: a larger dish adds receive gain the
   transmit limit cannot use, and a 3° beam holds only on a mast that twists less than ±1° in a gale
   where the 1 m dish's 9° tolerates ±3–4°.
 - **The path must clear 60 % of the first Fresnel zone** plus the earth's bulge at k = 4/3: ~12 m
-  plus 2,5 m at mid-path on 13 km, ~15 m plus 6 m on 20 km — both antennas stand that high above
+  plus 2.5 m at mid-path on 13 km, ~15 m plus 6 m on 20 km — both antennas stand that high above
   whatever lies between them. **At these distances the link's acknowledgement timeout is longer than
   Wi-Fi's default**, and the firmware sets it for the distance.
-- **Rain does not limit this band.** Specific attenuation at 50 mm/h (ITU-R P.838): ~0,01 dB/km at
-  2,4 GHz, ~0,16 at 5 GHz, ~1,7 at 10 GHz, ~8 at 24 GHz — on 20 km that is 0,2 dB, 3 dB, 33 dB and
+- **Rain does not limit this band.** Specific attenuation at 50 mm/h (ITU-R P.838): ~0.01 dB/km at
+  2.4 GHz, ~0.16 at 5 GHz, ~1.7 at 10 GHz, ~8 at 24 GHz — on 20 km that is 0.2 dB, 3 dB, 33 dB and
   150 dB. Below ~6 GHz the weather on the path costs nothing; **wet snow and ice on the feed cost
   more, and the feed is covered.** A grid dish lets snow through and can hang feed-down.
 
@@ -141,11 +141,11 @@ at each end, 1,5 dB of cable and connectors and a 10 dB fade margin:
 Where neither a LoRa gateway nor a reachable AP exists:
 
 - **Cellular carries the live tier, never the archive.** An archive of gigabytes a day wants an
-  unlimited tariff at roughly **600 Kč a month per SIM**, which a few hundred stations turn into
+  unlimited tariff at roughly **600 CZK a month per SIM**, which a few hundred stations turn into
   over a hundred thousand crowns a month; the live tier — the live packet, the markers, the command
   channel — is tens of megabytes a month at most, and that is what an **IoT tariff
-  on LTE-M or NB-IoT** is sold for: O2's *Machine 100 MB* at **110 Kč a month**, Vodafone's *IoT
-  Easy Connect* at **449 Kč once for 1 GB and ten years**, Miotiq's roaming tariff at **2,59 € a
+  on LTE-M or NB-IoT** is sold for: O2's *Machine 100 MB* at **110 CZK a month**, Vodafone's *IoT
+  Easy Connect* at **449 CZK once for 1 GB and ten years**, Miotiq's roaming tariff at **€2.59 a
   year for 1 GB** in 45 countries. **The cellular path is an LTE-M / NB-IoT modem in the Mayak's
   modem position**, on a freed trunk UART as the satellite module is, and **fed from the rail the
   backup cell carries**, so the last report leaves when the 12 V goes — Proteus carries one. A
@@ -155,12 +155,12 @@ Where neither a LoRa gateway nor a reachable AP exists:
   directional antenna and an agreement with a nearby access point cost less than one month of one
   unlimited SIM.
 - **Satellite, small-burst** — **Iridium SBD** is the safe global default (works to the poles, small
-  reliable bursts) at roughly **400 Kč a month per module** for the line plus **~4 Kč per message**
-  of up to 50 B — ~80 000 Kč per megabyte; **smallsat IoT** (Astrocast / Kinéis / Myriota) is
-  cheaper — Kinéis ~**25–125 Kč a month per device** for up to 96 messages of 19 B a day — but
-  store-and-forward (latency — a satellite passes overhead), fine for markers. Satellite carries
-  **the values frame only** — the markers, and the heartbeat as its message budget allows; full
-  windows wait for a fatter link or a card pull.
+  reliable bursts) at roughly **400 CZK a month per module** for the line plus **~4 CZK per
+  message** of up to 50 B — ~80 000 CZK per megabyte; **smallsat IoT** (Astrocast / Kinéis /
+  Myriota) is cheaper — Kinéis ~**25–125 CZK a month per device** for up to 96 messages of 19 B a
+  day — but store-and-forward (latency — a satellite passes overhead), fine for markers. Satellite
+  carries **the values frame only** — the markers, and the heartbeat as its message budget allows;
+  full windows wait for a fatter link or a card pull.
 - **LoRaWAN straight to a satellite — the `LR1121` as the modem, the same radio, no second
   transmitter.** Operators exist whose spacecraft receive a LoRa-family uplink directly from an
   ordinary node (Lacuna's *LoneWhisper*, on **LR-FHSS** — Semtech's satellite adaptation of LoRa,
@@ -170,7 +170,7 @@ Where neither a LoRa gateway nor a reachable AP exists:
   EXISTENCE channel, not a data channel.** The published service is on the order of **six 50-byte
   messages per day across three passes = ~300 bytes/day**: three hundred bytes, not three hundred
   kilobytes. That buys *alive / in trouble / here is the alarm code* from anywhere on the planet,
-  and nothing more, at roughly **250 Kč a year per device** where the service is priced.
+  and nothing more, at roughly **250 CZK a year per device** where the service is priced.
   **On it the heartbeat stretches to ~4 h and the hourly live packet does not fit.** The archive
   stays on the card and waits for a real link, exactly as everywhere else in this document.
 - *(Avoid Swarm — being wound down. **Avoid Starlink — doubly wrong here** (measured figures, not
@@ -202,7 +202,7 @@ gateway:**
   on that, and the archive stays on each leaf's card until a fatter link or a visit takes it. Push
   the ratio high: the gateway's uplink is the dominant cost and power, so **minimise gateways**, and
   let the mesh **re-route** if one dies (don't over-concentrate).
-- **Over open water the limit is the horizon, not interference** (`d ≈ 4,12(√h1 + √h2)` km) —
+- **Over open water the limit is the horizon, not interference** (`d ≈ 4.12(√h1 + √h2)` km) —
   antenna height sets the hop, so hilly/volcanic islands reach far and flat atolls stay short.
 - **Starlink is the one place it fits:** the per-station "avoid Starlink" rule stands (the satellite
   note above), but a **shared cluster gateway** is a bigger, better-powered site where a broadband
@@ -218,13 +218,13 @@ modem is one module in the modem position, chosen per site** — LoRa, a satelli
 leaves the rest off — the same "one board, populate for the job" rule as the sensors. No transport
 is wired-in-forever.
 
-**Radios and antennas on the Mayak (ESP32-S31).** The `-3U` module brings the 2,4 GHz radio out to
+**Radios and antennas on the Mayak (ESP32-S31).** The `-3U` module brings the 2.4 GHz radio out to
 one **external antenna connector**, and the modem has its own, so **the modem and Wi-Fi run to their
 own real antennas** (the Wi-Fi one directional, per above; the modem its own — sub-GHz for LoRa).
 **Bluetooth (BLE) stays purely local** — it is only the commissioning / control link for the Handset
 (`../mayak/handset/`); on the S31 it is the same radio as Wi-Fi and shares the module's one external
 antenna connector, which is enough for a phone at the open enclosure. So the master exposes: **the
-modem → its antenna, Wi-Fi + BLE → the one 2,4 GHz (directional) antenna**.
+modem → its antenna, Wi-Fi + BLE → the one 2.4 GHz (directional) antenna**.
 
 ## Couples back to power
 

@@ -73,7 +73,7 @@ typedef struct {
 void nic_segment_table(const nic_seg_row rows[8], uint8_t out[NIC_PAYLOAD]);
 
 /* kind 7, the card's map: five sockets' VBUS and CURRENT raw (up first), the leak watch of down
- * ports 1–4, the card's temperature in 0,01 °C, two reserve. */
+ * ports 1–4, the card's temperature in 0.01 °C, two reserve. */
 void nic_ports_payload(const uint16_t vbus[5], const uint16_t current[5], const uint16_t leak[4],
                        int16_t temp, uint8_t out[NIC_PAYLOAD]);
 

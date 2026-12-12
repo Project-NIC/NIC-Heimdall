@@ -18,9 +18,9 @@ detection share one board in one sealed plastic box, the rods inside it.
 
 **What it measures** — every impulse in 5 kHz – 512 kHz, and for each one:
 
-- **the time**, by constant-fraction discrimination on the rising edge, to ±0,48 µs on the
+- **the time**, by constant-fraction discrimination on the rising edge, to ±0.48 µs on the
   network's clock — what lets the network locate a stroke by time of arrival;
-- **the signed amplitude**, logarithmic, in a field of 128 dB at 0,016 dB a step — room for the
+- **the signed amplitude**, logarithmic, in a field of 128 dB at 0.016 dB a step — room for the
   receiver's 98 dB, from a ~9 pT floor to a ~690 nT clip;
 - **the class** — lightning, power-line arcing, or unknown — decided on the node, because only the
   node has the raw stream and the mains phase under it;
@@ -53,7 +53,7 @@ a site, the front 20 dB down on the attenuation terminals (`steinmetz/`).
 
 ```
    3 ferrite rods ──▶ 3× S1/S2 THS4551 ──▶ ADS127L14, 2²⁰ SPS ──SAI──▶ ┌─────────────────────────┐ ── NodBus spur, type 7 ──▶ BIFROST
-   REF6041 4,096 V ────────────────────────▶ REFP                      │ TESLA — STM32H7A3       │    (Pip's image: type 12,
+   REF6041 4.096 V ────────────────────────▶ REFP                      │ TESLA — STM32H7A3       │    (Pip's image: type 12,
    4 NTCs on the H7A3's ADC                                            │ filterbank · detector · │     and TIME OUT to Kronos)
    one IP68 plastic box; the Galvani sockets and the 12 V at its edge  │ CFD · classifier        │
                                                                        └─────────────────────────┘

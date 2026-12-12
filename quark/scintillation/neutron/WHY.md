@@ -20,7 +20,7 @@ routes were weighed when `Quark-Neutron/Positron` had two SiPM channels and no P
 `Quark-Photon`, whose SiPM + PIN pair answers a TGF.
 
 **Why energy is hard.** `⁶Li`, `¹⁰B` and He³ capture thermal neutrons, eight orders below a fission
-neutron, so behind a moderator every neutron reads 0,025 eV. The moderator also smears the time by
+neutron, so behind a moderator every neutron reads 0.025 eV. The moderator also smears the time by
 tens to hundreds of µs of wandering, the die-away the frame rate constrains
 (`../../tubes/README.md`) — worse, for a neutron pinned to a stroke on ±1 µs, than the lost energy.
 
@@ -32,14 +32,14 @@ tens to hundreds of µs of wandering, the die-away the frame rate constrains
 | **D** | B plus a third moderated head | everything | a third channel, a redrawn board |
 | **E** | A or B, no hardware | energy by time of flight | located strokes only |
 
-**B.** ~1,5 mm steel or 4 mm aluminium stops every beta in the band (Y-90's 2,28 MeV ranges
-1,1 g/cm²) and nearly passes fast neutrons: bare minus covered is beta, covered is fast neutrons
+**B.** ~1.5 mm steel or 4 mm aluminium stops every beta in the band (Y-90's 2.28 MeV ranges
+1.1 g/cm²) and nearly passes fast neutrons: bare minus covered is beta, covered is fast neutrons
 with their recoil spectrum, the tube head's `K1 − K2` trick (`../photon/HARDWARE.md`). The cover
 also takes ~8 % of 662 keV gammas and far more below 100 keV, so the subtraction needs a calibrated
 correction, and gamma noise in both blocks does not subtract.
 
 **C.** A recoil proton excites a stronger slow component than an electron, read as late-window over
-total charge. It fails below ~1 MeV, where quenched proton light is ~0,1 MeV electron-equivalent;
+total charge. It fails below ~1 MeV, where quenched proton light is ~0.1 MeV electron-equivalent;
 `EJ-276` gives ~14 % less light than `EJ-200`. The bench question: the `AD9251` samples every 30 ns,
 the slow component lasts 100–300 ns — comfortable on a liquid, marginal on a plastic, beyond
 calculation. Flammability does not bar liquid: `EJ-301`/`NE-213` flashes near 26 °C but `EJ-309`
@@ -47,8 +47,8 @@ near 144 °C with nearly as good PSD, in sealed cells with the sensor potted in.
 
 **D.** Loses nothing; needs a third SiPM channel on a two-channel board — the whole objection.
 
-**E.** Over a kilometre a photon takes 3,3 µs, a 1 MeV neutron 72 µs, a 10 MeV one 23 µs: the band
-spreads over ~50 µs against a ≤ 1,5 µs pulse pair, and the spread is the spectrum, started at
+**E.** Over a kilometre a photon takes 3.3 µs, a 1 MeV neutron 72 µs, a 10 MeV one 23 µs: the band
+spreads over ~50 µs against a ≤ 1.5 µs pulse pair, and the spread is the spectrum, started at
 Tesla's stroke time over the stroke's distance. Located strokes only, never the cosmic background;
 the distance error enters the energy twice; `¹⁴N(γ,n)` along the gamma path smears the source. A
 spectrum over many events, not one particle's energy.
@@ -67,7 +67,7 @@ the stabilised bias the station already gives its SiPMs. A stone left unturned, 
 
 A SiPM on the screen needed a light-collecting body: `ZnS(Ag)` is opaque to its own light, so the
 screen is thin and wide and the sensor small against it. Total internal reflection traps the light
-in bonded PMMA (critical angle 42,1°, 48,4 % guided), and after a few reflections the body is an
+in bonded PMMA (critical angle 42.1°, 48.4 % guided), and after a few reflections the body is an
 integrating box:
 
 ```
@@ -100,8 +100,8 @@ the three**.
 
 Wanted: thin, flexible, `⁶Li`-loaded without gadolinium, clear at the outer screen's 450 nm.
 Transparent `⁶Li` plastics (lithium methacrylate and salicylate loadings, the LLNL films) are
-laboratory materials at 0,4–3 % `⁶Li` by weight — a 0,5 mm film captures ~2 % thermal, nothing
-epithermal. `EJ-270` is 0,5 % `⁶Li` in rigid PVT cylinders and cubes. The flexible siloxane `⁶LiF`
+laboratory materials at 0.4–3 % `⁶Li` by weight — a 0.5 mm film captures ~2 % thermal, nothing
+epithermal. `EJ-270` is 0.5 % `⁶Li` in rigid PVT cylinders and cubes. The flexible siloxane `⁶LiF`
 composites (Padova) are `ZnS` again, not for sale. Clear and lithium-rich is glass — `GS20`,
 `Eu:LiCAF` — and rigid. The second screen is a thin `⁶LiF/ZnS(Ag)` on clear polyester, the glass
 disc the flat-window alternative (`HARDWARE.md`).
@@ -110,7 +110,7 @@ disc the flat-window alternative (`HARDWARE.md`).
 
 **τ 2–3 µs**, longer than the `ZnS(Ag)` tail so a capture was one step, its height the charge. The
 area is `Q · Rf` at any τ; a long τ only kept the stage off baseline and raised pile-up at a near
-stroke. Then **τ 0,5–1 µs with a ~3 µs integration window**, sorting by area into gamma, epithermal
+stroke. Then **τ 0.5–1 µs with a ~3 µs integration window**, sorting by area into gamma, epithermal
 and thermal, pile-up divided by its rises — but at a near stroke a capture every few µs lands in the
 previous window and one area becomes several. Now τ ≈ 100 ns, each rise's peak above the prior
 level (`HARDWARE.md`, *The readout*).
@@ -124,7 +124,7 @@ The 3″ class was written as the build, the 5″ dropped for mass. The class is
 
 Bridgeport's `PMT-N2000` family — `ZnS(Ag)` + ¹⁰B screens on PMMA guides, photomultiplier, supply,
 LED gain stabilisation, HDPE moderator, a TTL pulse per neutron, 3 µs dead time; `PMT-N2K-9x2`
-5 400 € ex works, 3 850–4 200 € at a hundred. The head is ~1 000–1 500 € in parts on existing
+€5 400 ex works, €3 850–4 200 at a hundred. The head is ~€1 000–1 500 in parts on existing
 boards, its design time spent. **The bought part costs four times that and measures less** — one
 count, not thermal and epithermal; moderated, not bare; about half ⁶Li's capture per area — and
 saves no design. The boron screen stays a count on `Quark-Tubes`, where a TTL output belongs.

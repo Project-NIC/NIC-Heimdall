@@ -115,7 +115,7 @@ on every edge of the segment's sync rung, so a tick is the wire's and the core i
 path. A bin boundary is a compare on that counter, 2ⁿ ticks apart; `frame` increments at each;
 `unix.0` every 128th. The core clocks the USART and the ranging timer, and it is the rung's own:
 **the discipline loop** — `TIM5` counting SYSCLK, latched by TIM2's frame compare, must read 1 048
-576 a frame (0,95 ppm a count, 0,0075 ppm on the one-second gate); the error is integrated into
+576 a frame (0.95 ppm a count, 0.0075 ppm on the one-second gate); the error is integrated into
 `FRACN` with the PLL running and dithered between two codes where it is finer than one; `HSITRIM` is
 set at bring-up by measurement, never by assuming the curve rises, stepped off the multiples of 32,
 and stepped one code toward the centre whenever `FRACN` nears the edge of its window — a land board
@@ -123,7 +123,7 @@ drifts more over a year than `FRACN` alone can pull (`HARDWARE.md`, *The rung di
 core*). **No holdover table**: a lost rung mutes the node, the loop freezes on its last code, and on
 the rejoin it closes on the one-frame gate before the first frame goes out.
 
-**The thirteen-tube merge** reads TIM2 at every EXTI edge — a 1,9 µs grain at 2¹⁹ — and
+**The thirteen-tube merge** reads TIM2 at every EXTI edge — a 1.9 µs grain at 2¹⁹ — and
 counts one neutron when one or more tubes fire within a **window of 16 µs** of the
 first: the arrival times are compared, not the pulses. A window opens on any edge, closes at
 16 µs, and every edge inside it is the same particle. The handler is 30 cycles.
@@ -178,7 +178,7 @@ the archive applies it from `TUBE`; the node ships what it counted.
 | `0x0021 RANGE` | w | arms the ranging turnaround, the value the width in ticks |
 | `0x0031 HV_MON` | r | the module's monitor, raw ADC counts |
 | `0x0032 HE3` | r/w | with a tube on `K4`: the last second's `K4A` and `K4`, the hour's ratio, and the bench ratio it is held against — the bench writes that one; `kind` 5 |
-| `0x0038 REPORT` | r | answers with the `REPORT` frame itself, `kind` 6: `VBUS` · `CURRENT` raw · `NTC_B`, the board's NTC, int16 in 0,01 °C · 0 |
+| `0x0038 REPORT` | r | answers with the `REPORT` frame itself, `kind` 6: `VBUS` · `CURRENT` raw · `NTC_B`, the board's NTC, int16 in 0.01 °C · 0 |
 | `0x003A HEALTH` | r | answers with the `HEALTH` frame, `kind` 8: the MCU die temperature, the thermometer in use per channel — a channel on the board's sensor reading it — the HV monitor, the error counters |
 | `0xFF00`–`0xFF10` | r | `VERSION` · `IDENT` · `TAG` · `slots` 1 · `HEALTH` (echo/CRC misses, resends, rung losses, IWDG resets, HV excursions, merge windows opened) · `SENSORS` (bit 0–3 the four inputs' presence as configured, bit 4 a thermometer answered, bit 5 HV in window, **bit 8–11 which channel has a thermometer of its own**) · `ID` |
 | `0xFF0A VIN_WINDOW` | r/w | the supply window, the SUPPLY flag outside it — the house register (`../../quake/FIRMWARE.md`) |

@@ -19,7 +19,7 @@ circular island (shelf → slope → deep plain, plane tsunami incoming), tracki
   staggered C-grid, forward–backward, sponge edges). Run it: `python3 slope_toe_sweep.py`.
 - [`slope_toe_sweep.png`](slope_toe_sweep.png) — the committed output. Left: the 2-D peak
   transport field (note the flank refraction brightening and the dead lee). Right: the
-  radial curve — signal ~0,30× on the shelf, climbing the slope, **~1,00× at the toe,
+  radial curve — signal ~0.30× on the shelf, climbing the slope, **~1.00× at the toe,
   flat plateau beyond** (extra cable toward the trench buys ~0 %).
 
 **Honest scope:** linear, frictionless, schematic bathymetry — it fixes the *shape*

@@ -83,7 +83,7 @@ a returning unit restarting first-boot-style to wait for BUSCFG and SYNC, **neve
 mid-run**. Replaced by the rejoin of `PROTOCOL.md` §3: the unit reads its phase off a neighbour's
 frame (why the sixth header byte carries the slot) or, point-to-point, the card's once-a-second
 `TICK`; the recovery ladder lost re-synchronise, start-alone and release. A slot-trim opcode stays
-unwritten: the late fire, ≤ 2,5 µs on 500 m of copper, sits inside the guard bytes and busy-hold.
+unwritten: the late fire, ≤ 2.5 µs on 500 m of copper, sits inside the guard bytes and busy-hold.
 
 ## The magic byte, `tid|kind` and the opcode-per-slot family — superseded by the final header
 
@@ -100,14 +100,14 @@ collapsed into registers behind `GET`/`SET`, `BUSCFG` taking its item in `arg0`.
 `DISCOVER`'s reply. `TOKEN`, a slot grant for repair, went: slots are clock-anchored and a lost
 unit rejoins.
 
-## PPS-SEED, the ATTN interrupt, two I²C buses, and the role by firmware and socket — superseded by the time socket
+## PPS-SEED, ATTN, two I²C buses, the role by firmware and socket — superseded by the time socket
 
 Kronos reached the cards over "three wires on the upstream connector" the 24-pin body had no pins
 for, took a seed pulse from the head (PPS-SEED), ran two I²C buses (labels; an ESP-mastered register
 link with an ATTN interrupt), and a card's role came from firmware and socket. Replaced by one
 time-socket pinout for cards and head, with `ATTN` tied to 3V3 on Kronos against a card pull-down:
 **the presence level makes the role, so one firmware serves both** and no Argus jumper is needed.
-The seed went: a head with only Wi-Fi NTP or a LoRa beacon has no edge worth disciplining a 0,3 ppm
+The seed went: a head with only Wi-Fi NTP or a LoRa beacon has no edge worth disciplining a 0.3 ppm
 oscillator against, so it writes the coarse second and Kronos tags the time seeded.
 
 ## A unit asking for a repeat of what it received badly — declined
@@ -155,7 +155,7 @@ temperature table or PTP on top, and the one live measurement is the card's own,
 ## The delay table's six typed terms — superseded by three
 
 Six typed terms — antenna group delay, coax, LNA, receiver delay, pigtail, in-box buffer hop —
-plus the ranged route. **Five of the six sum to under 0,1 µs against ±1 µs**; only the antenna
+plus the ranged route. **Five of the six sum to under 0.1 µs against ±1 µs**; only the antenna
 cable matters. Now CGGTTS's `CAB`, `INT` (antenna and receiver as one), `ROUTE` (ranged, remote
 receiver). `PIP_OFFSET` and the leap offset were never delays; they stay states of a source.
 
@@ -171,18 +171,18 @@ only the ranging round trip must fit its gap.
 
 ## The project tick 2⁻²² s — withdrawn, the tick is 2⁻²⁰
 
-Two bits moved from the impulsive record's amplitude to its offset — 18 bits at 2⁻²² s, a 0,24 µs
-tick — as ±0,48 µs quantisation was half the budget against ~0,15 µs below Kronos. Withdrawn to 16
-bits of offset, 14 of amplitude, 2 of type (2¹⁶ steps over 8 × 7,8125 ms is 2⁻²⁰). **The finer
+Two bits moved from the impulsive record's amplitude to its offset — 18 bits at 2⁻²² s, a 0.24 µs
+tick — as ±0.48 µs quantisation was half the budget against ~0.15 µs below Kronos. Withdrawn to 16
+bits of offset, 14 of amplitude, 2 of type (2¹⁶ steps over 8 × 7.8125 ms is 2⁻²⁰). **The finer
 tick bought precision the measurement lacks**: a return stroke's onset is smeared by about a
-microsecond; root-summed, not added, the rows give 0,63 µs; and an 18-bit offset spanning into
+microsecond; root-summed, not added, the rows give 0.63 µs; and an 18-bit offset spanning into
 word B costs a 32-bit load and three shifts. The exporters' constant is 10⁶/2²⁰.
 
 ## Underclocking a node to save power — dropped
 
 Dynamic power scales with frequency, static draw and analogue fronts do not, so the saving is
 small; and **the time arithmetic is binary from the timebase up** — a non-binary rate leaves a
-remainder in every divider and moves the ranging tick off 7,45 ns. H523s run at 2²⁷, H7A3s at 2²⁸;
+remainder in every divider and moves the ranging tick off 7.45 ns. H523s run at 2²⁷, H7A3s at 2²⁸;
 power is saved at the parts (`POWER.md` §1).
 
 ## A third `RUNG` value for the link with no clock wire — dropped
@@ -204,13 +204,13 @@ reflections, capacitance and inductance cap the count, and 38 400 took that marg
 
 Tier A sent the input voltage every frame behind a Galvani barrier — Quake's byte 31, Gauss's and
 Pascal's mini byte 7 with a `MUX` register alternating voltage and current — so a fast supply
-transient would not wait for a 1/min poll. **The byte repeated itself 99,99 % of the time**; the
+transient would not wait for a 1/min poll. **The byte repeated itself 99.99 % of the time**; the
 `status` byte gives the change free: a unit whose `INA238` leaves `0xFF0A VIN_WINDOW` sets SUPPLY
 in its own header — no byte, no gap, no collision, which an unsolicited `ERROR` on a chained
 segment could cause. One rule for every unit closed PROTOCOL's Palatine-and-Argus exception. The
 flag-plus-`GET` form fell in turn to `REPORT` (next entry).
 
-## Temperature as a `GET`-only query, and the supply as an edge plus `GET` — superseded by the report frames
+## Temperature as a `GET`-only query, the supply as an edge plus `GET` — superseded by report frames
 
 Temperature was pulled by `GET 0x0030 + class` about once a minute, the supply was SUPPLY plus
 `GET VIN`, and Pascal alone streamed its temperature every frame. **The 48 V leak watch is the
@@ -237,7 +237,7 @@ port. **All of it was already said or belongs to a question**: a dead sensor is 
 header's `FAULT` bit; `ERROR` is only a negative answer (a card's unasked one duplicated its
 segment table). Opcode 13 is not reused.
 
-## CONTROL at 8 B, and the sonde addressed by its byte alone — superseded by the 12 B CONTROL with `SUB`
+## CONTROL at 8 B, the sonde addressed by its byte alone — superseded by the 12 B CONTROL with `SUB`
 
 CONTROL was `unix.0 · frame · TYPE|NUM · op · arg0 · arg1 · CRC16`, a sonde behind an Argus reached
 by address hop by hop. **The mini and NodBus type spaces share the byte**, mini types landing on
@@ -274,7 +274,7 @@ and a narrower register only leaves its upper bytes 0, its width written in the 
 
 ## The recovery ladder's eight rounds — superseded by 4 s
 
-Step 2 waited 8 rounds, 62,5 ms, for a unit to reset and rejoin by itself. A rejoin takes up to a
+Step 2 waited 8 rounds, 62.5 ms, for a unit to reset and rejoin by itself. A rejoin takes up to a
 second on a wrong rung and a second more for the `TICK` on a port where no neighbour speaks, so
 every reset ran on into a power cut, which on a shared segment takes the neighbours down too.
 Step 2 now waits the 4 s step 4 gives a rejoin after the cut (`PROTOCOL.md` §10,
@@ -297,10 +297,10 @@ tells alive from dead. The SOH is a RAM state. 16 B stayed — one LoRa packet u
 ## The DS18B20 — withdrawn; an NTC on the ADC takes every lead and every coil
 
 The 1-Wire part sat between Gauss's and Quake's magnetometer coils and at the Ceres, Sakura and
-Babel electrodes. Its conversion draws ~1,5 mA for 750 ms — **a dipole of tens of nT at 5 mm,
+Babel electrodes. Its conversion draws ~1.5 mA for 750 ms — **a dipole of tens of nT at 5 mm,
 units at 10 mm**, every 10 s, in a sensor built for tenths of a nT, fitting no gap with the RM3100
 converting 25 of every 31 ms. An NTC on a switched divider draws ~90 µA for microseconds, its
-ratio cancels the reference, and 0,3–0,5 °C uncalibrated (0,1 °C after one point) serves every
+ratio cancels the reference, and 0.3–0.5 °C uncalibrated (0.1 °C after one point) serves every
 correction. TMP117 or STS35 stay where a board or wall wants a product-grade number.
 
 ## "Our own units never multiplex" — softened to one quantity and a pair
@@ -322,8 +322,8 @@ better use of the rung, not a part.
 
 A 2²² rung would clear the H523's external-clock input (from 4 MHz, DS14540 Rev 3, Table 38) and
 feed `OSC_IN` as HSE bypass, `M` 1 · `N` 64 to 2²⁸, without `FRACN` or `HSITRIM`. **The glass
-refuses it**: off copper a mini segment runs `G-O-2-100`, a 2 Mb/s module; 2¹⁹ is 1,05 Mb/s of
-transitions, 2²² is 8,4 Mb/s. Hence `G-O-2-100`'s 2¹⁹ on the `ID` scale and on all four Argus
+refuses it**: off copper a mini segment runs `G-O-2-100`, a 2 Mb/s module; 2¹⁹ is 1.05 Mb/s of
+transitions, 2²² is 8.4 Mb/s. Hence `G-O-2-100`'s 2¹⁹ on the `ID` scale and on all four Argus
 segments; Gauss's deep form is 8 km of cable, so neither sonde could raise it.
 
 ## `SLEEP` — the two-mode sleep opcode, and sleep as an operating mode
@@ -341,12 +341,12 @@ wire or pin.
 
 `blocks/protection-power.md` set a shielded 33 µH 5×5 mm inductor behind 10× 100 nF + 10 µF, written
 for 100 kHz-class module converters; no board carried it. Boards then used the 0603 bead
-`GZ1608D601TF` against clock edges, 2,2 µH against bucks, and 33 Ω + 10 µF + 100 nF on magnetometer
-rails. **The bead is 600 Ω at 100 MHz but a few ohms at the 1–2,7 MHz every rail carries first**,
-and the 1×9 module sheets ask ~1 µH, so every position became 2,2 µH into 10 µF + 100 nF. That
+`GZ1608D601TF` against clock edges, 2.2 µH against bucks, and 33 Ω + 10 µF + 100 nF on magnetometer
+rails. **The bead is 600 Ω at 100 MHz but a few ohms at the 1–2.7 MHz every rail carries first**,
+and the 1×9 module sheets ask ~1 µH, so every position became 2.2 µH into 10 µF + 100 nF. That
 lasted a day on fast converter interfaces, whose 17–44 MHz fundamentals and harmonics sit **above
 the inductor's 69 MHz self-resonance, where it is a capacitor**: they add a bead after the 10 µF,
-the 0805 `GZ2012D301TF` (300 Ω, 0,20 Ω, 500 mA; the 0603 has 0,45 Ω, 200 mA).
+the 0805 `GZ2012D301TF` (300 Ω, 0.20 Ω, 500 mA; the 0603 has 0.45 Ω, 200 mA).
 
 ## Three equally good crystal values — superseded
 
@@ -362,13 +362,13 @@ in-box cable, "its own LDOs, and no buck", a unit moved "from inside the box to 
 spur", `DE` as power gate, a terminator plug in the last board's free `OUT` socket, a ladder by
 board. **A measuring unit is never in the enclosure**, so a node always meets a power and a
 communication board: 12 V on its own terminals into `LMR43610` bucks, `ENABLE` the gate, `DE` the
-driver enable, 80,6 Ω on a jumper, the ladder by the cable's end (`../galvani/WHY.md`).
+driver enable, 80.6 Ω on a jumper, the ladder by the cable's end (`../galvani/WHY.md`).
 
 ## The 14-day pack — superseded
 
 Sized for ≥ 14 days of full load: 14 kWh usable at 70 % DoD, 4S5P of Winston's 300 Ah LiFeYPO₄,
-**~194 kg — a vehicle battery by weight and price**; earlier, "a ~6000 Kč solar and battery for
-weeks". Now 2P4S of 314 Ah LiFePO₄, 8,0 kWh used 20–80 %, about five days, the lockdown carrying
+**~194 kg — a vehicle battery by weight and price**; earlier, "a ~6000 CZK solar and battery for
+weeks". Now 2P4S of 314 Ah LiFePO₄, 8.0 kWh used 20–80 %, about five days, the lockdown carrying
 the rest; LiFeYPO₄ stays for a vault that may see frost (`POWER.md` §3).
 
 ## The assembly ring and the reassembly horizon — superseded
@@ -408,7 +408,7 @@ Argus's (`../bifrost/argus/WHY.md`).
 It loses twice. On parts: eight to sixteen expensive oscillators against one disciplined source,
 buying frequency only — phase still needs hardware-timestamped PTP — while the cable had a spare
 pair for the clock. **On arithmetic**: corrected every TDMA frame, a 50 ppm crystal drifts
-7,8 ms × 50 ppm ≈ 390 ns, and a software UART timestamp carries ~µs of granularity and jitter, so
+7.8 ms × 50 ppm ≈ 390 ns, and a software UART timestamp carries ~µs of granularity and jitter, so
 averaging fixes the rate, never the phase. Hardware PTP and White Rabbit are a disciplined carrier
 plus phase measurement in silicon at every hop — the wire clock by construction, its one term the
 cable's delay, ranged.
@@ -439,7 +439,7 @@ plus guard bytes.
 The fed copper spur's half duplex, NodBus's last, flipped when long copper went to glass and the
 feed to its own 2-core cable (`../galvani/WHY.md`).
 
-## The shared RX, the carrier board, the pigtail and the remoted receiver — removed from `blocks/gps-pps.md`
+## The shared RX, the carrier board, the pigtail, the remoted receiver — removed from `gps-pps.md`
 
 The receiver's TX fanned to head and clock processor **coupled two firmwares**: a field the head
 wanted changed the clock processor. Each got its own link; later the head lost its GNSS link — its
@@ -460,7 +460,7 @@ the temperature table from the last good code (`../kronos/FIRMWARE.md`).
 
 ## The Cat 6 feed arithmetic, the loose distribution and the floating node — removed from `POWER.md`
 
-"Why 48: `P_max = V²/(4·R_line)`, Cat 6 loop ≈ 135 Ω/km, ~1 km at ~4,3 W" — a feed on the data
+"Why 48: `P_max = V²/(4·R_line)`, Cat 6 loop ≈ 135 Ω/km, ~1 km at ~4.3 W" — a feed on the data
 pairs; it has its own 2-core cable, reach in `../galvani/README.md`. "BMS output → terminals on a
 small DIN rail → each board by wire": the 12 V goes through the fuse field, one fuse a board. "The
 remote node floats mechanically, no per-node isolated DC-DC": each unit end has an isolated
@@ -491,8 +491,8 @@ ways:
 - **MLA's index per record**, where the station queries by second and address.
 - **DMD's delta chain**: a keyframe every seventh packet, so a record cost up to six reads and a
   damaged one took six with it; NRC codes each second alone.
-- **DMD's row deltas** break multi-byte carries and ignore the series down the second: Quake 16,8 B
-  a sample quiet, 22,9 B in an event, against ~7,6 / ~14,9 for Steim on columns, as NRC codes.
+- **DMD's row deltas** break multi-byte carries and ignore the series down the second: Quake 16.8 B
+  a sample quiet, 22.9 B in an event, against ~7.6 / ~14.9 for Steim on columns, as NRC codes.
 
 Kept: the pre-allocated 1 MB file with descriptions from the back, the FAT touched only at open, a
 CRC per block; not the in-file header mirror — the second card is the mirror.
@@ -552,16 +552,16 @@ out-only, a resend request their one downlink.
 ## The 300 Ω bead `GZ2012D301TF` — superseded by the Basic 600 Ω `GZ2012D601TF`
 
 The same Sunlord 0805 line, 500 mA, JLCPCB Basic (`C1017`) where the 300 Ω was Extended. Its
-0,30 Ω instead of 0,20 Ω drops at most 39 mV, at Marconi's 131 mA, inside every converter's supply
+0.30 Ω instead of 0.20 Ω drops at most 39 mV, at Marconi's 131 mA, inside every converter's supply
 window, and it doubles the impedance past the inductor's 69 MHz.
 
 ## The filter inductor `SWPA252012S2R2MT` — superseded by Sunlord's `WPN252012H2R2MT`
 
-One 2,2 µH for the whole station. The `TPS629206` wants `I_SAT` over
-its 1,7 A limit and the ~2,2 A it overshoots to, which the `SWPA`'s 1,85 A is not, so every board
+One 2.2 µH for the whole station. The `TPS629206` wants `I_SAT` over
+its 1.7 A limit and the ~2.2 A it overshoots to, which the `SWPA`'s 1.85 A is not, so every board
 with that buck carried two inductor kinds, each an Extended fee; no power inductor is Basic at
-JLCPCB. The `WPN` part has the same size and price, $0,04 (`C98350`), and `I_SAT` 2,6 A. In the
-π its lower `DCR`, 0,12 Ω against 0,20, lifts the corner's Q from ~3 to ~4–5, where nothing
+JLCPCB. The `WPN` part has the same size and price, $0.04 (`C98350`), and `I_SAT` 2.6 A. In the
+π its lower `DCR`, 0.12 Ω against 0.20, lifts the corner's Q from ~3 to ~4–5, where nothing
 switches; its self-resonance, 32 MHz against 69, falls under the fast converters' 34–44 MHz
 lines, which the bead behind it takes with their harmonics.
 
@@ -593,7 +593,7 @@ holds a write of 11 registers and a read of 13 (`PROTOCOL.md` §1, §9).
 Sixteen bytes were the frame of a station a fifth or a tenth of today's, and they held an alive
 mask of a few bits. With 16 cards and 128 units behind them the mask alone is 16 B; at 32 B it is a
 bit a unit, the pack in millivolts and the event count past 255, and the frame is still one LoRa
-packet, 1,8 s at SF12 against 1,3 s (`../mayak/FIRMWARE.md` §9).
+packet, 1.8 s at SF12 against 1.3 s (`../mayak/FIRMWARE.md` §9).
 
 ## The live board — removed
 

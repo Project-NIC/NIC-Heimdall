@@ -41,8 +41,8 @@ document differs, this section wins.**
     transceiver does not bind (the `ISO145x` runs to 50 Mb/s); 500 m of cable behind it does.
   - **Glass**, the harder wall: the optical family is **DC-coupled with idle mapped to
     laser-dark** (`../../galvani/HARDWARE.md`), and the fastest DC-coupled catalogue part is the
-    **10 Mb/s** module. A 2²² square wave is 8,39 M transitions a second and fits it; 2²³ would
-    want ~16,8 Mb/s, where no DC-coupled part exists. **That module is on the station for the
+    **10 Mb/s** module. A 2²² square wave is 8.39 M transitions a second and fits it; 2²³ would
+    want ~16.8 Mb/s, where no DC-coupled part exists. **That module is on the station for the
     clock channel and no other.**
 - **Reception on a node:** 2²² on HSE **straight into the PLL, `M` 1** → VCO 2²⁸ → SYSCLK 2²⁷ on
   an H523, VCO 2²⁹ → 2²⁸ on an H7A3 (`clocks.md`). An integer PLL's loop filter smooths the
@@ -65,7 +65,7 @@ document differs, this section wins.**
 - **At the mini-NOD the clock lands on a timer's external clock input**, not on HSE: the sample
   grid is an integer division of the sync — at 2¹⁹, ÷8192 = 64 Hz, ÷4096 = 128 Hz, ÷2048 = 256 Hz,
   all powers of two. **The unit's core is out of the time path**: between two sync edges lie
-  1,907 µs, in which a ±1 % source moves 19 ns. The error is the edge, not the interval — capture,
+  1.907 µs, in which a ±1 % source moves 19 ns. The error is the edge, not the interval — capture,
   divider propagation and the two optical modules, all ns-class and fixed, so the card's ranging
   takes it out. **No mini unit carries a crystal: the rung disciplines the HSI through the PLL** —
   `TIM5` gates the core against the rung and the error goes into `FRACN`, one clock tree on Gauss,
@@ -126,8 +126,8 @@ buffer, and Kronos's time bus received on `THVD1450`s used only as receivers of 
 leaves the box. The cable is outdoor UTP Cat 6, glanded into the enclosure onto a board-mounted
 socket, never an inline connector outside.
 
-- **Every NodBus run is full duplex.** The feed travels in a 2-core cable of its own (2× 1,5 mm²
-  or 2,5 mm², 300/500 V class), so the four pairs of every copper run are **data TX · clock ·
+- **Every NodBus run is full duplex.** The feed travels in a 2-core cable of its own (2× 1.5 mm²
+  or 2.5 mm², 300/500 V class), so the four pairs of every copper run are **data TX · clock ·
   signal ground · data RX**; glass never carries power. There is no half-duplex NodBus build. The
   split that matters downstream is **shared segment against point-to-point**, which is copper
   against glass. On glass the always-open return channel keeps the line delay measurable in
@@ -147,7 +147,7 @@ socket, never an inline connector outside.
 - **`DE` is populated everywhere, and it is the driver's power gate.** An enabled 485 driver
   burns ~48 mA into its termination whether it says anything or not; gated to the slot, the line
   side drops by the idle fraction — four fifths of it at a full segment's ~20 % occupancy,
-  nearly all of it on a one-unit spur. Across sixteen spurs that is the difference between ~0,77 A
+  nearly all of it on a one-unit spur. Across sixteen spurs that is the difference between ~0.77 A
   of line-side drive held on and a small fraction of it. On the shared TX pair the UART's hardware
   `DE` (`DEAT`/`DEDT`, in bit times) turns the direction **inside the slot's guard bytes** —
   assert early, drop late, no firmware on the data path — and keeps the one-talker rule; the
@@ -166,10 +166,10 @@ socket, never an inline connector outside.
   low, a receive-only tap into a second UART's RX on glass. On a point-to-point link the card's own
   CRC check covers the unit anyway, and running the echo there too keeps one code path
   (`../PROTOCOL.md` §3).
-- **Termination: 10 Ω in series on both legs of every pair on every board, and 80,6 Ω across the
+- **Termination: 10 Ω in series on both legs of every pair on every board, and 80.6 Ω across the
   pair behind them, put in by a jumper at both ends of a run** — on a chain, the board at the
   source end and the last unit's. The cable is UTP, so the target is ~100 Ω differential, and the
-  two 10 Ω legs complete it: **the fitted part is 80,6 Ω, not 100 Ω.** The 10 Ω is a surge
+  two 10 Ω legs complete it: **the fitted part is 80.6 Ω, not 100 Ω.** The 10 Ω is a surge
   resistor first — it sits on every board, terminated or not, and halves the `SM712`'s current
   before the tube fires; that it completes the end board's ~100 Ω follows from it. 120 Ω belongs to
   dedicated 485 cable, which the station does not use.
@@ -232,7 +232,7 @@ nothing races: Quake's 30-minute settling dwarfs all of it.
   carries.
 - **`TICK` is a phase source, not a verification.** A running unit has no oscillator to drift — its
   time is the wire — and a unit that slipped anyway misses its slot, which the card sees the same
-  frame from the position, the slot byte and the CRC. The slot structure checks in 7,8 ms what a
+  frame from the position, the slot byte and the CRC. The slot structure checks in 7.8 ms what a
   broadcast would check in a second, so a running unit ignores `TICK`.
 - **The mute rule:** a DATA frame exists only when the unit is synced. A node on RC never transmits;
   it buffers with the RC flag and listens.
@@ -255,7 +255,7 @@ The units' TX pair has one talker at a time, so nothing is solved by allocating 
 solved by allocating *time*. The measurement stream is the only traffic with a fixed cadence, and a
 full segment of eight at 128 frames/s needs
 
-> **baud = 10 × units × 4 × 40 B × frames/s = 1,64 Mb/s**
+> **baud = 10 × units × 4 × 40 B × frames/s = 1.64 Mb/s**
 
 Ten bits carry a byte (start, 8, stop), 40 B is the frame, and **×4 is a count, not a margin**:
 every unit owns **four frame-times in every period** — its DATA frame, one complete reply or
@@ -298,13 +298,13 @@ deliberately underclocked, with software simple enough to read in one sitting.
 one; the hardware `DE` turns inside the guard bytes; and the nodes cannot drift against each other
 at all — one wire clock — so nothing pads for loose oscillators. A full segment of eight occupies
 **~20 % of the line including guards**. A builder who wants a byte of idle between frames budgets
-41 B instead of 40 — 2,5 %, never enough to move the rung.
+41 B instead of 40 — 2.5 %, never enough to move the rung.
 
 ```
 ONE PERIOD AT MAXIMUM POPULATION — eight units at 128 frames/s, on the 2²¹ rung
 
 
-  |◀──────────────── one period = 2¹⁶ ticks = 7,8125 ms ────────────────▶|
+  |◀──────────────── one period = 2¹⁶ ticks = 7.8125 ms ────────────────▶|
 
   ┌───────┬───────┬───────┬───────┬───────┬───────┬───────┬───────┬──────┐
   │  u1   │  u2   │  u3   │  u4   │  u5   │  u6   │  u7   │  u8   │ slack│
@@ -372,22 +372,22 @@ which second it belongs to even when it is sent late, which is what lets a buffe
 
 | layer | divisions | bits | step |
 |---|---|---|---|
-| frames in the second | 128 | **7** — a byte | 7,8125 ms |
+| frames in the second | 128 | **7** — a byte | 7.8125 ms |
 | ticks in the frame | 65 536 | **16** — two bytes | ~119 ns |
 | **full position** | **2²³** | **23** | one tick |
 | what is delivered | 2²⁰ | 20 | ~954 ns |
 
 The three bits between 2²³ and 2²⁰ are what a **two-byte record field reaching across eight frames**
-costs — two bytes over 8 × 7,8125 ms is 2⁻²⁰ a step. They are alignment, not a reserve of precision.
+costs — two bytes over 8 × 7.8125 ms is 2⁻²⁰ a step. They are alignment, not a reserve of precision.
 The two layers are 7 bits and 16, so a two-byte field carries one of them, never both.
 
-**The delivered step is the project tick, 2⁻²⁰ s ≈ 0,954 µs, and sub-second time is binary
+**The delivered step is the project tick, 2⁻²⁰ s ≈ 0.954 µs, and sub-second time is binary
 station-wide.** A frame is 2¹³ = 8 192 project ticks; an event time is the frame index shifted (×
 8192) less a backward offset in the same ticks, with a borrow into the second — shifts and one
 subtraction, exact on the binary clock, no conversion constant anywhere on the station. **Decimal
 microseconds exist only at the exporters**: an MLF record carries the second and the frame index
 natively, and every exporter multiplies by the one constant 10⁶/2²⁰. **The record's own
-quantisation, ±0,48 µs, is the largest single term of the budget** (`gps-pps.md`, *The precision
+quantisation, ±0.48 µs, is the largest single term of the budget** (`gps-pps.md`, *The precision
 contract*), and it is accepted: a return stroke's channel is kilometres long, and its onset reaches
 two stations smeared by about a microsecond whatever the record does. **A correction computed finer
 than a tick is kept finer and rounded once, at the end** — Tesla's `LAT` and the CFD's sub-sample
@@ -412,7 +412,7 @@ not there at its instant leaves as a filler. The delays add to 128 on every path
 buffer is what `RESEND` is answered from; Tesla's backward offset, 8 frames at most, sits inside
 its 32. **A Bifrost writes 32 to every unit on its ports and holds 96**; an Argus told 32 holds 16
 and writes 16 to its sondes. Memory is nowhere the limit: 8 × 96 × 48 B ≈ 37 kB of the card's 272
-KB, 32 × 40 B ≈ 1,3 kB on a unit. **The head aligns nothing** — its frames arrive one second after
+KB, 32 × 40 B ≈ 1.3 kB on a unit. **The head aligns nothing** — its frames arrive one second after
 the sample and it writes them; a second is complete at the head one second after it ends.
 
 ## The delay tables — every one, and who owns it
@@ -430,7 +430,7 @@ Kronos's `CAB` and `INT` — and everything else is measured or fixed by design.
 | a mini segment's delay | the Argus's `FLOOR`, the same pulse | the sonde, the same way; the Argus applies its own route on its up port | at floor-up; then every `RANGE_INTERVAL` per segment |
 | the unit's own `SKEW` — its capture synchroniser and its communication board's channel difference | the datasheets: a house table by `ID`, zeros where both channels are one part family | the unit, `0xFF12`, applied with `ROUTE` | never — a constant of the image |
 | the ranging turnaround | fixed by design — the unit's own timer, capture and compare | the card | never — a constant |
-| the time bus's fixed delay, Kronos → cards — a `DS91C176` and a `THVD1450` in series, 3,4 + 25 ns typical from the datasheets, plus ≤ 2 ns of ribbon: **four ticks of 2²⁷** | the datasheets | the card — its second is placed four ticks before the captured PPS-K edge | never — a constant |
+| the time bus's fixed delay, Kronos → cards — a `DS91C176` and a `THVD1450` in series, 3.4 + 25 ns typical from the datasheets, plus ≤ 2 ns of ribbon: **four ticks of 2²⁷** | the datasheets | the card — its second is placed four ticks before the captured PPS-K edge | never — a constant |
 | the wiring — who is on which port and segment | the sweep | the card and the master's roster; reported up as the segment table (`../PROTOCOL.md` §10) | on any population change |
 | the ModBus rosters | provisioning, verified at bring-up (`../PROTOCOL.md` §7) | Palatine | on provisioning |
 | the one second — each unit's `DELAY` (32, a sonde 16) and the card's own (96 on a Bifrost, 16 on an Argus) | the design, written by the parent at floor-up | the unit's `0xFF13`, the card's `0xFF40 + port` | at floor-up |

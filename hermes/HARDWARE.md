@@ -19,16 +19,16 @@ no crystal, no I²C pull-up toward the head.
 
 | rail | source | load |
 |---|---|---|
-| **3,3 V** | the Mayak's, over the power body, behind the Mayak's 0,15 A polyfuse | the H523, the three transceivers, the pull-ups — **≤ 100 mA in all**, the budget on the pin |
+| **3.3 V** | the Mayak's, over the power body, behind the Mayak's 0.15 A polyfuse | the H523, the three transceivers, the pull-ups — **≤ 100 mA in all**, the budget on the pin |
 
 No 12 V terminal and no regulator on the board. The `PCA9306`'s high side takes the bought
 part's own rail on the I²C-out terminal, which is what the part exists for.
 
 **Draw, by part:** the H523 at 8 MHz from flash ~1–2 mA · `THVD1450` receiving ~1 mA, in
 shutdown (`RE#` high, `DE` low) microamps · `TCAN334` in standby (`STB` high) 15 µA below
-85 °C, 20 µA above, 3,5 mA recessive and up to **55 mA on dominant bits** into 60 Ω — the one
+85 °C, 20 µA above, 3.5 mA recessive and up to **55 mA on dominant bits** into 60 Ω — the one
 figure that sets the budget. **The budget on the pin is 100 mA**, which leaves the parts' own
-numbers room to move without moving the polyfuse, and the polyfuse's 0,15 A hold is one and a
+numbers room to move without moving the polyfuse, and the polyfuse's 0.15 A hold is one and a
 half times it.
 
 ## Clock
@@ -48,16 +48,16 @@ assigned or listed free — nothing is left to guess.*
 
 | peripheral | instance | pins | job | mode |
 |---|---|---|---|---|
-| toward the head | **I2C1**, slave | PB8 `SCL` · PB9 `SDA` | the power body, the Mayak's LP I²C — the pull-ups are the Mayak's 4,7 kΩ; `ALERT` on PC8, push-pull, high = alarm | 100–400 kHz, the head's choice |
+| toward the head | **I2C1**, slave | PB8 `SCL` · PB9 `SDA` | the power body, the Mayak's LP I²C — the pull-ups are the Mayak's 4.7 kΩ; `ALERT` on PC8, push-pull, high = alarm | 100–400 kHz, the head's choice |
 | 485 Modbus RTU | **USART1** | PB6 `TX` · PB7 `RX` · PE2 `DE` · PE3 `RE#` | the `THVD1450` — the MPPT, or a BMS with a 485 port, at the map's rate up to 115 200 | the standard face |
-| UART TTL | **USART2** | PA2 `TX` · PA3 `RX` | a BMS's own UART, direct on the terminal | 3,3 V levels, 5 V-tolerant inputs |
+| UART TTL | **USART2** | PA2 `TX` · PA3 `RX` | a BMS's own UART, direct on the terminal | 3.3 V levels, 5 V-tolerant inputs |
 | I²C out | **I2C3**, master | PD6 `SCL` · PD7 `SDA` | the `PCA9306`'s low side | 100 kHz |
 | CAN | **FDCAN1** | PD1 `TX` · PD0 `RX` · PE5 `STB` | the `TCAN334`, asleep until a part wants it | classic CAN, 250 kb/s |
 | clock | **CSI** or **HSI ÷ 8** | none | 4 or 8 MHz, no crystal, no PLL | |
 | debug | **SWD** | PA13 · PA14 | | no JTAG, no trace |
 
 The `ID` resistor, **91 kΩ to ground**, sits on the body's `ID` pin and no processor pin reads it;
-the Mayak does, against its 10 kΩ, as 0,90.
+the Mayak does, against its 10 kΩ, as 0.90.
 
 ### Pins
 
@@ -73,7 +73,7 @@ the Mayak does, against its 10 kΩ, as 0,90.
 | 8 | PC14 | — | | | free — no 32 kHz crystal |
 | 9 | PC15 | — | | | free |
 | 10 | VSS | | | | |
-| 11 | VDD | 3,3 V | | | |
+| 11 | VDD | 3.3 V | | | |
 | 12 | PH0 | — | |  | free — no crystal, the CSI or the HSI |
 | 13 | PH1 | — | |  | free |
 | 14 | NRST | reset | |  | 100 nF, no pull beyond the internal |
@@ -83,14 +83,14 @@ the Mayak does, against its 10 kΩ, as 0,90.
 | 18 | PC3 | — | | | free (ADC) |
 | 19 | VSSA | | | | |
 | 20 | VREF− | | | | |
-| 21 | VREF+ | 3,3 V through the shielded 2,2 µH, 10 µF + 100 nF at the pins — the ADC reference | | | |
-| 22 | VDDA | 3,3 V through the shielded 2,2 µH, 10 µF + 100 nF at the pins | | | |
+| 21 | VREF+ | 3.3 V through the shielded 2.2 µH, 10 µF + 100 nF at the pins — the ADC reference | | | |
+| 22 | VDDA | 3.3 V through the shielded 2.2 µH, 10 µF + 100 nF at the pins | | | |
 | 23 | PA0 | — | | | free (ADC) |
 | 24 | PA1 | — | | | free (ADC) |
 | 25 | PA2 | `TX_TTL` | `USART2_TX` | out | the UART terminal, direct |
 | 26 | PA3 | `RX_TTL` | `USART2_RX` | in | 5 V-tolerant |
 | 27 | VSS | | | | |
-| 28 | VDD | 3,3 V | | | |
+| 28 | VDD | 3.3 V | | | |
 | 29 | PA4 | — | | | free (ADC) |
 | 30 | PA5 | — | | | free (ADC) |
 | 31 | PA6 | — | | | free (ADC) |
@@ -110,9 +110,9 @@ the Mayak does, against its 10 kΩ, as 0,90.
 | 45 | PE14 | — | | | free |
 | 46 | PE15 | — | | | free |
 | 47 | PB10 | — | | | free |
-| 48 | VCAP | 2× 1 µF 50 V 0805 + 2× 100 nF 50 V 0603 — 2,2 µF, the sheet's 2,2 µF ±20 % | | | |
+| 48 | VCAP | 2× 1 µF 50 V 0805 + 2× 100 nF 50 V 0603 — 2.2 µF, the sheet's 2.2 µF ±20 % | | | |
 | 49 | VSS | | | | |
-| 50 | VDD | 3,3 V | | | |
+| 50 | VDD | 3.3 V | | | |
 | 51 | PB12 | — | | | free |
 | 52 | PB13 | — | | | free |
 | 53 | PB14 | — | | | free |
@@ -135,9 +135,9 @@ the Mayak does, against its 10 kΩ, as 0,90.
 | 70 | PA11 | — | | | free (USB, unused) |
 | 71 | PA12 | — | | | free (USB, unused) |
 | 72 | PA13 | `SWDIO` | SWD | i/o | |
-| 73 | VDDUSB | 3,3 V | | | tied, USB unused |
+| 73 | VDDUSB | 3.3 V | | | tied, USB unused |
 | 74 | VSS | | | | |
-| 75 | VDD | 3,3 V | | | |
+| 75 | VDD | 3.3 V | | | |
 | 76 | PA14 | `SWCLK` | SWD | in | |
 | 77 | PA15 | — | | | free |
 | 78 | PC10 | — | | | free |
@@ -147,7 +147,7 @@ the Mayak does, against its 10 kΩ, as 0,90.
 | 82 | PD1 | `CAN_TX` | `FDCAN1_TX` | out | the `TCAN334`'s `TXD`, pin 1 |
 | 83 | PD2 | — | | | free |
 | 84 | PD3 | — | | | free |
-| 85 | PD4 | `LED` | GPIO | out | the status LED, fitted — 1 kΩ from the 3,3 V, one 50 ms blink a minute while healthy, two on a fault (`../core/HARDWARE.md`) |
+| 85 | PD4 | `LED` | GPIO | out | the status LED, fitted — 1 kΩ from the 3.3 V, one 50 ms blink a minute while healthy, two on a fault (`../core/HARDWARE.md`) |
 | 86 | PD5 | — | | | free |
 | 87 | PD6 | `SCL_OUT` | `I2C3_SCL`, master | i/o | the `PCA9306`'s low side |
 | 88 | PD7 | `SDA_OUT` | `I2C3_SDA`, master | i/o | |
@@ -160,9 +160,9 @@ the Mayak does, against its 10 kΩ, as 0,90.
 | 95 | PB8 | `SCL` | `I2C1_SCL`, slave | i/o | the power body — the Mayak's LP I²C |
 | 96 | PB9 | `SDA` | `I2C1_SDA`, slave | i/o | |
 | 97 | PE0 | — | | | free |
-| 98 | VCAP | 2× 1 µF 50 V 0805 + 2× 100 nF 50 V 0603 — 2,2 µF, the sheet's 2,2 µF ±20 % | | | |
+| 98 | VCAP | 2× 1 µF 50 V 0805 + 2× 100 nF 50 V 0603 — 2.2 µF, the sheet's 2.2 µF ±20 % | | | |
 | 99 | VSS | | | | |
-| 100 | VDD | 3,3 V | | | |
+| 100 | VDD | 3.3 V | | | |
 
 **17 GPIO used, 63 free** (PA0 · PA1 · PA4–PA12 · PA15 · PB0–PB5 · PB10 · PB12–PB15 · PC0–PC7 ·
 PC9–PC15 · PD2 · PD3 · PD5 · PD8–PD15 · PE0 · PE4 · PE6–PE15 · PH0 · PH1).
@@ -171,7 +171,7 @@ PC9–PC15 · PD2 · PD3 · PD5 · PD8–PD15 · PE0 · PE4 · PE6–PE15 · PH0
 
 | timer | width | clock | channels used | role |
 |---|---|---|---|---|
-| **TIM6** | 16 | the core clock | none | the Modbus RTU frame gap (3,5 characters) and the poll cadence |
+| **TIM6** | 16 | the core clock | none | the Modbus RTU frame gap (3.5 characters) and the poll cadence |
 | all others | | | | free — nothing on this board is timed to a grid |
 
 ### Clock tree
@@ -191,16 +191,16 @@ all sit under the CSI's tolerance, and the board has no time role.
 **Every filter inductor on this board is a π filter: 10 µF 1206 + 100 nF 0603 before it on the rail
 and the same pair at the pins behind it** — the house rule (`../core/POWER.md`, *The filter parts*).
 
-`VDDA` and `VREF+` on the 3,3 V through the shielded 2,2 µH `WPN252012H2R2MT`, 10 µF + 100 nF;
+`VDDA` and `VREF+` on the 3.3 V through the shielded 2.2 µH `WPN252012H2R2MT`, 10 µF + 100 nF;
 nothing is measured on this board and no ADC channel is used.
 
 ## Transceivers
 
 | face | part | supply | control | fault tolerance on the bus pins |
 |---|---|---|---|---|
-| 485 | `THVD1450` (TI, SOIC-8), behind 2× 10 Ω and an `SM712` at the terminal | 3,3 V | `RE#` high + `DE` low = shutdown | ±18 V on `A`/`B` |
-| CAN | `TCAN334` (TI, SOIC-8), behind 2× 10 Ω and a `PESD2CAN` at the terminal | 3,3 V | `STB` high = standby, 15 µA, a bus wake-up pattern driving `RXD` low; `STB` low = normal; `SHDN` (pin 5) tied to ground | ±14 V on `CANH`/`CANL`, ±12 V common mode, ±12 kV IEC 61000-4-2 on the bus pins, dominant time-outs on `TXD` and `RXD` |
-| I²C out | `PCA9306` (TI) | 3,3 V low side, the bought part's rail high side | — | — |
+| 485 | `THVD1450` (TI, SOIC-8), behind 2× 10 Ω and an `SM712` at the terminal | 3.3 V | `RE#` high + `DE` low = shutdown | ±18 V on `A`/`B` |
+| CAN | `TCAN334` (TI, SOIC-8), behind 2× 10 Ω and a `PESD2CAN` at the terminal | 3.3 V | `STB` high = standby, 15 µA, a bus wake-up pattern driving `RXD` low; `STB` low = normal; `SHDN` (pin 5) tied to ground | ±14 V on `CANH`/`CANL`, ±12 V common mode, ±12 kV IEC 61000-4-2 on the bus pins, dominant time-outs on `TXD` and `RXD` |
+| I²C out | `PCA9306` (TI) | 3.3 V low side, the bought part's rail high side | — | — |
 
 **Every bus that meets a cable carries the house three parts, in the house order** — from the
 terminal inward the transil, the series resistors, the transceiver (`../core/HARDWARE.md`): on the
@@ -210,9 +210,9 @@ sees its 120 Ω**; fitted when Hermes is one end of the bus, which on an in-box 
 is. **485:** no termination and no bias on the board; the cable is in-box and short, and the
 bought unit carries its own.
 
-**3,3 V is enough on every face and no face carries a supply.** 485 is differential — a 3,3 V
-transceiver drives ≥ 1,5 V into a receiver that thresholds at ±200 mV, whatever the far end runs on.
-CAN is the same: recessive 2,5 V, dominant 3,5 V / 1,5 V, and the `TCAN334` is interoperable with 5
+**3.3 V is enough on every face and no face carries a supply.** 485 is differential — a 3.3 V
+transceiver drives ≥ 1.5 V into a receiver that thresholds at ±200 mV, whatever the far end runs on.
+CAN is the same: recessive 2.5 V, dominant 3.5 V / 1.5 V, and the `TCAN334` is interoperable with 5
 V transceivers. A CAN bus is `CANH · CANL · GND` and nothing else; the BMS and the MPPT power
 themselves from the pack. A supply pin a unit puts on its connector — many an MPPT carries +5 V on
 its RJ45 — is left unconnected.
@@ -229,8 +229,8 @@ regulator — is not a part for this card.
 |---|---|---|---|
 | 485 | 2× **`DGPS2.5R-5.0`**, three of four poles | `A · B · GND` | the MPPT's or the BMS's 485 — a unit's RJ45 cut to bare wires, any supply pin on it left unconnected |
 | CAN | 2× **`DGPS2.5R-5.0`**, three of four poles | `CANH · CANL · GND` | a part with no other bus |
-| UART | 2,54 mm pin header, 1×3 | `TX · RX · GND` | a BMS's UART port |
-| I²C out | 2,54 mm pin header, 1×4 | `SDA · SCL · V_ref · GND` — `V_ref` is the bought part's rail into the `PCA9306`'s high side | a part that offers I²C |
+| UART | 2.54 mm pin header, 1×3 | `TX · RX · GND` | a BMS's UART port |
+| I²C out | 2.54 mm pin header, 1×4 | `SDA · SCL · V_ref · GND` — `V_ref` is the bought part's rail into the `PCA9306`'s high side | a part that offers I²C |
 
 The field terminals are the family's one block, `DGPS2.5R-5.0`, two poles each, at the card's right
 edge; the power body, the card's input, at the left (`../galvani/README.md`, *The connectors*).
@@ -246,17 +246,17 @@ not a power board: `ENABLE` and `A_SEL` land on nothing, and its I²C address is
 |---|---|---|
 | 1 | `ENABLE` | not connected — the link is never gated |
 | 2 | `GND` | ground |
-| 3 | `ID` | **91 kΩ to ground** — 0,90 against the Mayak's 10 kΩ 1 % |
-| 4 | `SDA` | PB9, `I2C1_SDA` slave — no pull-up on this board, the Mayak's 4,7 kΩ holds the bus |
+| 3 | `ID` | **91 kΩ to ground** — 0.90 against the Mayak's 10 kΩ 1 % |
+| 4 | `SDA` | PB9, `I2C1_SDA` slave — no pull-up on this board, the Mayak's 4.7 kΩ holds the bus |
 | 5 | `A_SEL` | not connected — the Mayak straps it to ground; nothing here reads it |
 | 6 | `SCL` | PB8, `I2C1_SCL` slave |
 | 7 | `ALERT` | PC8, **push-pull, high = alarm** — into the Mayak's `GPIO1`, 100 kΩ to ground there |
-| 8 | `3,3 V` | the board's whole supply, from the Mayak's rail behind its 0,15 A polyfuse |
+| 8 | `3.3 V` | the board's whole supply, from the Mayak's rail behind its 0.15 A polyfuse |
 
 ## Bench criteria
 
-- Draw on the 3,3 V pin, every face fitted and the 485 polling at 115 200: **≤ 100 mA**.
-- The `ID` pin reads **0,90 ± 0,025** of the Mayak's full scale.
+- Draw on the 3.3 V pin, every face fitted and the 485 polling at 115 200: **≤ 100 mA**.
+- The `ID` pin reads **0.90 ± 0.025** of the Mayak's full scale.
 - One block read a minute from the head completes at 100 kHz in under 10 ms.
 - `ALERT` rises within one poll cycle of a written threshold being crossed.
 
@@ -269,13 +269,13 @@ not a power board: `ENABLE` and `A_SEL` land on nothing, and its I²C address is
 | 100 nF 50 V | one a supply pin | every `VDD`, the three transceivers |
 | 10 µF 50 V | 1 | the processor's bulk |
 | 100 nF · 10 kΩ | 1 each | `NRST` · `BOOT0` to ground |
-| 2,2 µH `WPN252012H2R2MT` + 2× (10 µF + 100 nF) | 1 set | `VDDA` / `VREF+`, π |
+| 2.2 µH `WPN252012H2R2MT` + 2× (10 µF + 100 nF) | 1 set | `VDDA` / `VREF+`, π |
 | `THVD1450` · 2× 10 Ω · `SM712` | 1 set | the 485 face |
 | `TCAN334` · 2× 10 Ω · `PESD2CAN` · 100 Ω + a 2-pin jumper | 1 set | the CAN face and its termination |
-| `PCA9306` + 2× 4,7 kΩ | 1 | the I²C out, the pull-ups on the low side |
-| 91 kΩ | 1 | `ID`, 0,90 |
+| `PCA9306` + 2× 4.7 kΩ | 1 | the I²C out, the pull-ups on the low side |
+| 91 kΩ | 1 | `ID`, 0.90 |
 | 1 kΩ + LED | 1 | the status LED on PD4 |
 | `DGPS2.5R-5.0`, two-pole | 4 | the 485 and the CAN terminals |
-| 2,54 mm pin headers, 1×3 · 1×4 | 1 each | the UART · the I²C out |
+| 2.54 mm pin headers, 1×3 · 1×4 | 1 each | the UART · the I²C out |
 | `BX2.54-2x4NA` | 1 | the power body |
 | 6-pin header | 1 | SWD |

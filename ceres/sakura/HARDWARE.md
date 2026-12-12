@@ -20,7 +20,7 @@ the unit, where it hangs, and what the thermometer reports.
 
 | | Ceres | Sakura |
 |---|---|---|
-| the spacer ring | to the bowl's rim less the disc's thickness — the whole bowl one block, because the sand's load goes through it | **a few tenths above the tallest part** — the buck's inductor at 4,0 mm, a ring at 4,2 — a thin block, because nothing presses on the back |
+| the spacer ring | to the bowl's rim less the disc's thickness — the whole bowl one block, because the sand's load goes through it | **a few tenths above the tallest part** — the buck's inductor at 4.0 mm, a ring at 4.2 — a thin block, because nothing presses on the back |
 | the back | the borosilicate disc, flush with the rim | **the same borosilicate disc with a holder glued onto it, or a printed back of a plastic with glass-class moisture properties** (below) |
 | where it is | horizontal in the patrona's packed sand, glass down | on a thin arm in the canopy, **glass to the sky at 45°**, no radiation shield, a coarse stainless mesh above it |
 | the thermometer reports | the soil temperature at the depth | **the temperature at the plate** — a leaf temperature, not the air's; the air is Palatine's bought pod in its shield |

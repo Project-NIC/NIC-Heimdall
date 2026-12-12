@@ -52,7 +52,7 @@ frame is sent to close a second** — the second is already there. A GM tube's ~
 it near 5 000 CPS, so `uint16` never fills.
 
 **Four detectors, four channels, and two ways to fill them — both kept in the concept.** The
-assembly carries three GM tubes of one type at one height, 0,5–1 m over the plastic deposition plate
+assembly carries three GM tubes of one type at one height, 0.5–1 m over the plastic deposition plate
 — **K1 bare, K2 behind a beta-stop, K3 behind Pb** — and **K4, the neutron detector**:
 Gadolin/Rhodion's thirteen merged on EXTI, or a He³/BF₃ proportional tube. **Raw** sends each
 detector's count per second and leaves the arithmetic to whoever reads it. **Derived** does it on

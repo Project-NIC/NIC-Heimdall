@@ -43,7 +43,7 @@ quantity; a bought float is converted.
 Babel was to cover every case: both Galvani bodies for its own isolated run, a 5 V rail, a
 GPIO-switched sensor rail, switches for anything else. No MOD carries a data body: an arm ends at a
 bought sensor or a MOD with its own 485, and beyond an arm stands a remote Palatine on a fed run
-(`../galvani/WHY.md`). **Most sensors run on 3,3 V over SPI or I²C**; the rest served cases nobody
+(`../galvani/WHY.md`). **Most sensors run on 3.3 V over SPI or I²C**; the rest served cases nobody
 had, and a board for every case never gets finished. Replaced by the bare base, adapted by the
 builder on the free pins.
 

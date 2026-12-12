@@ -38,7 +38,7 @@ CONTROL  unix.0 · frame · TYPE|NUM · SUB · op · arg0 · arg1 · arg2 · rsv
 |---|---|---|---|
 | 0–5 | ADXL355 X/Y/Z | the precise seismic channel | ±2 g (±4 g by `CFG` 0) |
 | 6–11 | ICM accelerometer X/Y/Z | the clip-free seismic channel | ±8 g (±16 g by `CFG` 1) |
-| 12–17 | ICM gyro X/Y/Z | rotation | ±15,625 dps |
+| 12–17 | ICM gyro X/Y/Z | rotation | ±15.625 dps |
 | 18–23 | SCL3300 X/Y/Z | tilt and drift, slow | Mode 1 or Mode 4, read-latest |
 | 24–29 | RM3100 X/Y/Z | the magnetic field | 32 Hz poll, interpolated onto the grid at a fixed 4-frame lag |
 | 30–31 | reserve | 0 | |
@@ -65,17 +65,17 @@ below one LSB. **The constant is three LSB of surviving noise, not four bits**:
 
 | bits dropped | LSB at ±2 g | noise in LSB | |
 |---|---|---|---|
-| 0 | 3,81 µg | 53 | |
-| **4** | **61 µg** | **3,3** | **the setting** |
-| 5 | 122 µg | 1,6 | marginal |
-| 6 | 244 µg | 0,8 | the dither gone |
+| 0 | 3.81 µg | 53 | |
+| **4** | **61 µg** | **3.3** | **the setting** |
+| 5 | 122 µg | 1.6 | marginal |
+| 6 | 244 µg | 0.8 | the dither gone |
 
 The sensor's noise is 25 µg/√Hz × √64 Hz ≈ 200 µg RMS at this rate; the cut adds `LSB/√12` =
-17,6 µg in quadrature, **0,4 % more noise**. A part ten times quieter would put 61 µg at 0,33 LSB,
+17.6 µg in quadrature, **0.4 % more noise**. A part ten times quieter would put 61 µg at 0.33 LSB,
 and the row is re-derived with any change of accelerometer.
 
 **The band carried is wider than the signal's, and it stays so.** 64 Hz carried for content below
-20 Hz is √(64/20) = 1,8× the necessary noise, 0,84 bit — two orders more than the four dropped
+20 Hz is √(64/20) = 1.8× the necessary noise, 0.84 bit — two orders more than the four dropped
 bits. It is filtered downstream and never on the node, because 20–64 Hz holds the sharp part of
 an onset.
 
@@ -85,11 +85,11 @@ The ICM-42688-P is natively 16 bits and drops nothing.
 
 **`REPORT`, `kind` 6**, once a `REPORT_INTERVAL` (60 s), unasked, in the fourth frame-time of the
 node's own block: `VBUS` · `CURRENT` raw off the power board's `INA237` · the TMP117 · the coil
-NTC — four int16 words, the temperatures in 0,01 °C, positions 1–3 zeros. Leaving `VIN_WINDOW`
+NTC — four int16 words, the temperatures in 0.01 °C, positions 1–3 zeros. Leaving `VIN_WINDOW`
 raises the SUPPLY flag in the header, and the head logs the edge (`../core/PROTOCOL.md` §5).
 
 **`HEALTH`, `kind` 8**, on `GET HEALTH` only: the ADXL355, ICM, SCL3300 and MCU die temperatures
-as int16 in 0,01 °C at bytes 0–7, then the error counters. The sensors compensate their own dies,
+as int16 in 0.01 °C at bytes 0–7, then the error counters. The sensors compensate their own dies,
 so these are a technician's covariate and not a channel; the node corrects nothing for
 temperature.
 

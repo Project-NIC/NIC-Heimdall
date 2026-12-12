@@ -101,7 +101,7 @@ int main(void)
     int filled = 0;
     for (unsigned b = 0; b < NIC_K_BINS; b++)
         filled += k.filled[b];
-    CHECK(filled >= 18);                                   /* 20–30 °C in 0,5 °C bins */
+    CHECK(filled >= 18);                                   /* 20–30 °C in 0.5 °C bins */
     /* a day of holdover on the table: the phase walks by much less than 86 ms */
     long K0 = k.K;
     double e0 = true_e();

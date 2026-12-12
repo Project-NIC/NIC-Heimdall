@@ -17,14 +17,14 @@ box with two round connectors. What only Arke fits — its GNSS — is on this b
 
 | block | parts | why |
 |---|---|---|
-| the 12 V in | 2× `5.0SMDJ18A` across the input, the MOD's basic set | Arke's pack charges to ~14,4 V and the arm's 12 V reaches 16,2 V; the 18 V transils stand both |
-| 3,3 V | `LMR43610R3RPER` | the house buck, 36 V in |
+| the 12 V in | 2× `5.0SMDJ18A` across the input, the MOD's basic set | Arke's pack charges to ~14.4 V and the arm's 12 V reaches 16.2 V; the 18 V transils stand both |
+| 3.3 V | `LMR43610R3RPER` | the house buck, 36 V in |
 | the input's 485 | `THVD1450`, 2× 10 Ω in series, `SM712` across the pair | Iris: a slave on Palatine's arm; Arke: the master of its BMS and MPPT |
 | the output's 485 | `THVD1450`, 2× 10 Ω, `SM712` | Arke: the master of its arm; Iris: off |
 | the switched 12 V out | `TPS259474LRPW` eFuse, its `ILM` read | Arke's sensors' feed, on only for a read; its current tells the role |
-| the radio | Seeed Wio-SX1262, 11,6 × 11 mm, its IPEX to an N bulkhead | 22 dBm at 125 mA, 1,62 µA asleep, −40 to +85 °C (its sheet V1.0) |
+| the radio | Seeed Wio-SX1262, 11.6 × 11 mm, its IPEX to an N bulkhead | 22 dBm at 125 mA, 1.62 µA asleep, −40 to +85 °C (its sheet V1.0) |
 | the board's own sensors | `SHT45` (on a tongue, slotted off the board) and `BMP585` on `I2C1` | every Njord unit carries them: the box's own climate, the pressure |
-| the beat | 32,768 kHz crystal on `LSE` | Iris's slots; Arke's clock between its GNSS fixes |
+| the beat | 32.768 kHz crystal on `LSE` | Iris's slots; Arke's clock between its GNSS fixes |
 | Arke's GNSS | a multi-constellation module of the cheapest class (ZKW `ATGM336H`, Quectel `L76K`), its PPS on a timer capture | unfitted on Iris |
 | the reeds | two reed switches under the lid | the role's reset; "send now" |
 
@@ -72,5 +72,5 @@ over their input's 485 pair with a USB adapter.
 
 | | |
 |---|---|
-| Iris | the receiver's 4,6 mA and the H523 — **0,6–1,3 Wh a day** off the arm's 12 V (`../calc/power.py`) |
+| Iris | the receiver's 4.6 mA and the H523 — **0.6–1.3 Wh a day** off the arm's 12 V (`../calc/power.py`) |
 | Arke | its own pack — `arke/HARDWARE.md` |

@@ -33,11 +33,11 @@ The atmosphere pre-filters the soft end for you.
 
 **So steel-wall tubes are exactly right.** `SI-22G` / `SBM-20` / `SBM-19` all have a **steel wall**
 — ~40 mg/cm² on the SBM-20, ~200 mg/cm² on the SI-22G (`gadolin/CONSTRUCTION.md` §3) — that blocks
-soft beta (< ~0,3 MeV on the thin wall, < ~0,6 MeV on the SI-22G) and soft X-ray (< ~30–40 keV) —
+soft beta (< ~0.3 MeV on the thin wall, < ~0.6 MeV on the SI-22G) and soft X-ray (< ~30–40 keV) —
 which is fine, because that soft stuff isn't in the arriving lightning spectrum anyway. The "K2 /
 RTG" channel means **hard X-ray ~30–100 keV (lightning leaders)**, not < 10 keV soft-X. The **bare
 K1 tube** catches the ground's **β + γ + X-ray total** (deposition / "how hot is it here") as well:
-at 0,5–1 m over the plastic deposition plate the beta still reaches it through the thin steel wall,
+at 0.5–1 m over the plastic deposition plate the beta still reaches it through the thin steel wall,
 and the beta channel is K1 minus the β-stopped K2 (`BUS.md`).
 
 Three tubes of **one type per build** — any of the three, never mixed — so a band is a difference
@@ -94,7 +94,7 @@ the board is SMD and goes on in one reflow; the tube's leads and the cable are t
 
 | band | filter | tube | why |
 |---|---|---|---|
-| **K1** β + X + γ, everything | **none, bare** — the steel wall alone | **one of `SI-22G` · `SBM-20` · `SBM-19`** | the beta reaches it through the thin stainless wall at 0,5–1 m over the plate |
+| **K1** β + X + γ, everything | **none, bare** — the steel wall alone | **one of `SI-22G` · `SBM-20` · `SBM-19`** | the beta reaches it through the thin stainless wall at 0.5–1 m over the plate |
 | **K2** γ + hard X-ray | **none** — the GRP shell is the beta-stop | the same | GRP passes the X-ray that Pb would kill |
 | **K3** hard γ + cosmic | **Pb** — stops the beta and the soft γ; thickness climate-driven (*Shielding*, above) | the same | catch the little that gets through |
 
@@ -103,7 +103,7 @@ stainless-wall tubes, never mixed within a build. One plateau, one anode string,
 difference between two tubes is then a difference between two filters and nothing else, and **the
 calibration is per type** — the fitted type is a register on `Quark-Tubes` (`BUS.md`).
 
-**Three tubes and no more, all at the same height — 0,5 m to at most 1 m over the 1 m × 1 m plastic
+**Three tubes and no more, all at the same height — 0.5 m to at most 1 m over the 1 m × 1 m plastic
 deposition plate**, which every build carries. `Quark-Tubes` publishes the three tubes and the
 neutron detector **either raw — each tube's pulses per second, K1 · K2 · K3 · K4 — or derived on the
 unit: beta = K1 − K2, soft γ = K2 − K3, hard γ = K3, neutron = K4** (`BUS.md`, both modes). **`K4`

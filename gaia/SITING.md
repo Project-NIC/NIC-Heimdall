@@ -106,7 +106,7 @@ not hand-drawn:
 The seismic top ten falls out of the data: **India 271, Turkey 244, Indonesia 123, Iran 112,
 Philippines 107, Algeria 100, Pakistan 97…** — the under-instrumented populated hazard belt.
 
-**The scale.** ~2,4 k sites is the first wave — every real town on a hazard, once. **~10 k units**
+**The scale.** ~2.4 k sites is the first wave — every real town on a hazard, once. **~10 k units**
 is the whole-planet, all-layers build: about double the world's live seismic network, ~8×
 INTERMAGNET, ~4× IGS for TEC, ~10× DART, for ~$40–90 M of hardware (the root README's model, $4–9 k
 a station). Japan-grade ~20 km early-warning spacing everywhere worth having runs to ~100 k — the

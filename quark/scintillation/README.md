@@ -27,7 +27,7 @@ except `Neutron`'s photomultiplier.
 **Two boards, one design.** Both are `STM32H7A3IIT6` boards with the `AD9251-80` on the PSSI —
 the same digital half, one firmware image. `Quark-Photon` carries the SiPM and the
 PIN, sampled simultaneously, with the guard ring; `Quark-Neutron/Positron` one SiPM channel and the
-photomultiplier's, no `LTC6268` and no guard ring. **The photomultiplier's ~1,2 kV comes from
+photomultiplier's, no `LTC6268` and no guard ring. **The photomultiplier's ~1.2 kV comes from
 Helion's kV source** (`../tubes/helion/HARDWARE.md`), built for this head.
 
 **One record for both units**: 32 B every frame, every field an accumulator reset on the second —

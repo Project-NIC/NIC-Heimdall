@@ -86,7 +86,7 @@ tutorial.
 | **[Tesla](tesla/)** | VLF sferics — lightning, the fast B-field, TGF timing; the same board is Pip and Steinmetz under their own images | **three ferrite rods** at 120° on a frustum, a differential transimpedance front end, a quad 24-bit ΔΣ converter (`ADS127L14`) at 2²⁰ SPS, its own DSP | STM32H7A3 |
 | **[Pip](tesla/pip/)** | the D-region — VLF/LF carrier levels (SID), and longwave time for a station without GNSS | **Tesla's board under its own image**; NodBus type 12. Held back by transmitter coverage, finished as a description | STM32H7A3 |
 | **[Steinmetz](tesla/steinmetz/)** | line faults on power lines — arc, corona, partial discharge — from a vehicle at 80–100 km/h or a site | **Tesla's board under its own image**; NodBus type 13. In a vehicle it hangs on a Proteus in the cabin over one hybrid cable | STM32H7A3 |
-| **[Marconi](marconi/)** | the F-region — HF carrier levels 0,5–16 MHz, MUF / foF2, a passive ionogram | one vertical air-core loop into direct sampling, `AD9265` at 2²⁶ | STM32H7A3 |
+| **[Marconi](marconi/)** | the F-region — HF carrier levels 0.5–16 MHz, MUF / foF2, a passive ionogram | one vertical air-core loop into direct sampling, `AD9265` at 2²⁶ | STM32H7A3 |
 | **[Sputnik](sputnik/)** | the integrated ionosphere — Total Electron Content; and the station's time when fitted | `UM980` multi-band GNSS receiver; five node slots on one board | STM32H523 |
 | **[Palatine](palatine/)** | the meteo base — air T/RH at 2 m and 5 cm above the grass, pressure, wind, solar radiation, UV, snow depth, rain, soil moisture and temperature, leaf wetness; and **[Chinook](palatine/chinook/)**, what the air is made of — bought air units on the same arms | **no sensor of its own** — four isolated ModBus arms, bought RS-485 probes specified by what they must meet, and the house MODs below | STM32H523 |
 | **[Photon](quark/scintillation/photon/)** | γ / X-ray — count, energy sum, largest event, twelve energy bands, every frame, accumulated over the second | `Quark-Photon` board: CsI(Tl) cube + SiPM and a PIN diode as one measurement switched by energy | STM32H7A3 |
@@ -195,21 +195,21 @@ joining an existing aggregator is a trivial insertion on their side, not a new p
 | what | about |
 |---|---|
 | the base — Mayak, Kronos, a card, Palatine, Hermes; the 8 kWh pack and the 570 W panel; the enclosure, the vault, the mast and the earthing; a bought weather set | **~$3–4 k**, half of it the pack, the panel and the structure |
-| a DSP-tier unit — Tesla, Marconi, a Quark-Scintillation board — with its Galvani pair and its cable | **~$0,5–0,8 k** each |
-| an H523 unit — Quake, Gauss, Pascal, Pluvius — with its Galvani pair and its cable | **~$0,2–0,5 k** each |
+| a DSP-tier unit — Tesla, Marconi, a Quark-Scintillation board — with its Galvani pair and its cable | **~$0.5–0.8 k** each |
+| an H523 unit — Quake, Gauss, Pascal, Pluvius — with its Galvani pair and its cable | **~$0.2–0.5 k** each |
 | **a full station**, the base and five or six units | **~$7–9 k** |
 
 | scope | stations | spacing | @ ~$4 k (base) … ~$8 k (full) | = of global military spend |
 |---|---|---|---|---|
-| one country (ČR) | 100 | ~28 km | ~$0,4–0,8 M | **~5–10 seconds** |
-| Baltic–Adriatic corridor | 1 000 | ~28 km | ~$4–8 M | ~1–1,5 minutes |
-| **all of Eurasia** | 65 535 | ~29 km | **~$0,26–0,52 B** | **~0,8–1,7 hours** |
-| whole planet, mesoscale | ~178 000 | ~29 km | ~$0,7–1,4 B all-in | ~2,3–4,6 hours |
+| one country (ČR) | 100 | ~28 km | ~$0.4–0.8 M | **~5–10 seconds** |
+| Baltic–Adriatic corridor | 1 000 | ~28 km | ~$4–8 M | ~1–1.5 minutes |
+| **all of Eurasia** | 65 535 | ~29 km | **~$0.26–0.52 B** | **~0.8–1.7 hours** |
+| whole planet, mesoscale | ~178 000 | ~29 km | ~$0.7–1.4 B all-in | ~2.3–4.6 hours |
 
 That Eurasia row is not a typo: a 2-byte station domain at mesoscale spacing blankets essentially
-the whole landmass, putting **~2,7 million simultaneous rays** through the atmosphere at once. A
+the whole landmass, putting **~2.7 million simultaneous rays** through the atmosphere at once. A
 planet-wide civil geophysical instrument is **one large infrastructure project** — a metro line, a
-long bridge — not a moonshot. *(Global military spending ≈ $2,7 T/year, SIPRI public figures.
+long bridge — not a moonshot. *(Global military spending ≈ $2.7 T/year, SIPRI public figures.
 A yardstick, not a political position.)*
 
 **Not money, and not physics.** At continental scale the binding constraint is **cross-border
@@ -226,9 +226,9 @@ The pages are in English.
 | **Start here** | |
 | [`STATUS.md`](STATUS.md) | what is closed, what is open, what only a built board can tell |
 | [`REQUIREMENTS.md`](REQUIREMENTS.md) | what a station must do, in ranges |
-| [`PRINCIPLE.md`](PRINCIPLE.md) | how a station works: the time, the buses, the addresses, the power |
-| [`PARTS.md`](PARTS.md) | what the station builds, what it buys, and what each must meet; the processors |
-| [`NAMES.md`](NAMES.md) | the names, the types and the addresses; who is a NOD and who a MOD |
+| [`PRINCIPLE.md`](PRINCIPLE.md) | how a station works: the time, the buses, the addresses, who is a NOD and who a MOD, the power |
+| [`PARTS.md`](PARTS.md) | what the station builds, what it buys, and what each must meet; the processors and the thermometers |
+| [`NAMES.md`](NAMES.md) | the names and where they come from |
 | **The station** | |
 | [`core/`](core/README.md) | the node core: the bus, the frame, the clock |
 | [`core/COMMS.md`](core/COMMS.md) | what talks to what, over what: every link in one table |

@@ -29,8 +29,8 @@ service part in the sea — it is what ages, and the housing unscrews for it.
 
 **The pod is anchored, not laid.** A pod that rises 10 cm reports 10 mbar that never happened, and
 the wave it waits for is about 20 mbar. A plain unreinforced concrete footing is enough: submerged
-weight is ~57 % of dry, so a 50 kg block holds ~29 kg down, and the drag on it at 0,5 m/s is about
-1,3 kg-force — it does not slide. **No reinforcement in the concrete where a Gauss stands beside
+weight is ~57 % of dry, so a 50 kg block holds ~29 kg down, and the drag on it at 0.5 m/s is about
+1.3 kg-force — it does not slide. **No reinforcement in the concrete where a Gauss stands beside
 it**: rebar ends a magnetometer.
 
 ## The cable

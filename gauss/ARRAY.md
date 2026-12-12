@@ -30,7 +30,7 @@ Tohoku 2011). Currents and storm surge do the same, weaker.
 ## Why one sonde cannot and an array can
 
 One sonde sees ~1 nT against ~15–30 nT of its own noise and a geomagnetic background swinging tens
-to hundreds of nT. But the background is **coherent over hundreds of km**, so on sondes 0,5–2 km
+to hundreds of nT. But the background is **coherent over hundreds of km**, so on sondes 0.5–2 km
 apart it is nearly identical: **common-mode rejection across the array** removes it and leaves the
 local flow signal. √N takes the uncorrelated noise down, the tsunami's tens of minutes allow long
 integration, and **the arrival moveout across the sondes gives the bearing and the speed**, which
@@ -38,7 +38,7 @@ also confirms a real propagating front.
 
 **The enemy is the in-band geomagnetic variation**, not the white noise — Sq and the Pc
 pulsations, tens of nT in the same mHz band — and only common-mode rejection removes it. One sonde
-low-passed to the tsunami band is already down to ~1–1,5 nT; the array's rejection and √N do the
+low-passed to the tsunami band is already down to ~1–1.5 nT; the array's rejection and √N do the
 rest.
 
 ## Geometry — the ring
@@ -56,7 +56,7 @@ island at the toe of its slope:
 of the slope, and the cable and its laying cost many times the sonde; past twelve a site buys
 cable, not information.
 
-The ring's common mode is what removes the background: the sondes are 0,5–2 km apart and see the
+The ring's common mode is what removes the background: the sondes are 0.5–2 km apart and see the
 same geomagnetic variation, and the lee side sees none of the front.
 
 ## Where along the slope — the depth siting rule
@@ -67,10 +67,10 @@ gives, normalised to deep water on the wave-facing side:
 
 | where the sonde sits | transport signal |
 |---|---|
-| on the shelf, near shore | ~0,30× — most of the signal thrown away |
-| up the slope | 0,4 → 0,97× |
-| **the toe of the slope** | **~1,00×** |
-| further out, the deep plain to the trench | 1,00× — no gain |
+| on the shelf, near shore | ~0.30× — most of the signal thrown away |
+| up the slope | 0.4 → 0.97× |
+| **the toe of the slope** | **~1.00×** |
+| further out, the deep plain to the trench | 1.00× — no gain |
 
 - **The optimum is the toe of the island's own slope, the nearest deep water.** Cable beyond it
   buys nothing; the knee (~85 %) sits just below the toe.
@@ -78,7 +78,7 @@ gives, normalised to deep water on the wave-facing side:
 - **The shape is universal, the distance is not.** On real ETOPO profiles across the network's 168
   sites the full-signal toe is at a **median ~120 km**; the 10–30 km of a steep volcanic flank fits
   a handful of islets. The honest deployment trades depth for cable: **the 100 km reach of the
-  module reaches the full toe at 40 of the 121 measured sites and puts the median site at ~2,9 km of
+  module reaches the full toe at 40 of the 121 measured sites and puts the median site at ~2.9 km of
   water, ≈ 80 % of the transport signal**; the shortfall is recovered by the array's rejection and
   long integration (`../gaia/bathy-per-site.csv`).
 - **The flanks do slightly better** than the head-on sweep — the wave wraps round the island; the

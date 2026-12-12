@@ -369,7 +369,7 @@ its segments, Palatine for its arms — runs the sweep at bring-up (`FLOOR`), in
   that was holding off through the first one is caught by the second. **Nothing is written until
   the round is over** — the count of a segment is the count of replies and the numbers are the
   Mayak's, so a reply arriving mid-round is collected and not acted on. At 38 400 a reply of
-  12 B is 3,1 ms, and a unit that hears another starts its whole wait again, so eight units take
+  12 B is 3.1 ms, and a unit that hears another starts its whole wait again, so eight units take
   **about 4 s with the two silent windows, 5 s at worst** — forty rounds simulated on a shared
   segment (`proto/test/test_sweep.c`) — once, at bring-up.
 - **`ASSIGN_ADDR` is addressed by tag**: `tag.0 · tag.1 · TYPE|NUM · 0 · op · address · slot · 0 ·
@@ -450,7 +450,7 @@ there*, *do I hold a persisted set* (number, slot, BUSCFG), *have I heard the ph
   The phase comes from the first frame it can read: **a neighbour's DATA frame** — the index
   from `unix.0 · frame`, the round's start from the neighbour's slot byte and the width — or,
   on a port where no neighbour speaks, **the card's `TICK`** (§9). It fires in the next round.
-  The neighbour's edge arrives late by one propagation, ≤ 2,5 µs on 500 m of copper, about five
+  The neighbour's edge arrives late by one propagation, ≤ 2.5 µs on 500 m of copper, about five
   bit times at 2²¹, which the guard bytes and the busy-hold absorb; no correction is exchanged.
 - **Clock and no set** — fresh, or after `HARD_RESET`, or a set that fails its check (§7): it
   stays on 38 400, silent, and waits for a sweep. It is the same unit the service sweep shows
@@ -544,7 +544,7 @@ two rules and nothing else is invented.
   `REPORT_INTERVAL` (default 60 s, the house register `0xFF0B`): **8 B a unit, four little-endian
   16-bit words** — `VBUS` and `CURRENT` as the `INA237`'s raw registers (the head knows the board
   from its `ID` and converts; nothing is rounded on the way; 0 in the box, where no power body is
-  fitted), the board's temperature from its one main thermometer as int16 in 0,01 °C, and a
+  fitted), the board's temperature from its one main thermometer as int16 in 0.01 °C, and a
   fourth word the TYPE defines or leaves 0. **Sensor die temperatures do not ride it** — the
   sensors compensate themselves, and what a technician wants to see is one `GET HEALTH` away.
   **The 8 B tile four to a 32 B payload by position at every level**: a lone 40 B unit fills
@@ -762,7 +762,7 @@ frame (§5). The SUPPLY flag says when the reading leaves its window. The same g
   next. A station with no Wi-Fi that sends Palatine's hourly row over the modem and keeps
   everything else on its card is the same mechanism with other rules. MLF and NRC live only from the
   head on (variable length would wreck the TDMA). Under `ALL` everywhere the full station's raw
-  ceiling is ~1,1 Mb/s, less after NRC; the SD buffers bursts.
+  ceiling is ~1.1 Mb/s, less after NRC; the SD buffers bursts.
 - **Session protocol: HELLO / CURSOR / cumulative ACK.** HELLO carries station identity;
   CURSOR is the server's durable high-water mark **per address** — the file's sequence and the
   last description entry it holds; ACK is cumulative durability, so a lost ACK is harmless.

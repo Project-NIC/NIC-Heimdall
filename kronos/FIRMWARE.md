@@ -60,7 +60,7 @@ hardware counter anywhere carries its width.
 | 2 | RC | HSI; the flash cells read (§11): the delay table, the source rank, the leap offset, the last `FRACN`, Pip's phase offset; the tag computed — CRC-16-CCITT over the 96-bit UID | a set that fails its check is no set: the board boots with the defaults of §11 |
 | 3 | the TCXO | the CSS armed on HSE; N clean periods of the TCXO on `OSC_IN` counted against the HSI — 2²⁴ ± 1 %, N small; then PLL1 locks (M 2 · N 32 · P 2 · Q 64, `FRACN` at the persisted value or 0) and SYSCLK is 2²⁷ | no TCXO: the board stays on the HSI, `DE_CLK` stays low, the quality register reads `NO_OSC`, and the station has no clock — the head reads it and says so |
 | 4 | the rail | `PGOOD` (PD14) read | low: `HEALTH` *rail*, `FAULT` up, the board runs |
-| 5 | IDs | ADC1 reads the two `ID` inputs (PC0 · PC2) once, single-ended against `VREF+`, 16× oversampled; each ratio placed in its ±0,025 window: which communication board is on each socket's data body — or Polaris — or 1,00 empty, or 0,00 shorted | a ratio in no window is *unknown board* |
+| 5 | IDs | ADC1 reads the two `ID` inputs (PC0 · PC2) once, single-ended against `VREF+`, 16× oversampled; each ratio placed in its ±0.025 window: which communication board is on each socket's data body — or Polaris — or 1.00 empty, or 0.00 shorted | a ratio in no window is *unknown board* |
 | 6 | the outputs | TIM2 started by TIM5's trigger, free-running at 2²⁷ with period 2²⁷, CH1 in PWM mode 1 with `CCR1` = 2²⁴; `DE_CLK` high — **`CLK` is on the ribbon from here and never goes off again except for a cold-stop**; `DE_PPS` high; PPS-K runs at whatever phase the counter has | — |
 | 7 | the sockets | UART4 and USART6 at 115 200 8N1, RX by DMA into a line buffer each, idle-line interrupt; TIM5 CH3/CH4 capture on the rising edge, input filter 4 samples; `DE_1`/`DE_2` high; `LINE_EN_1`/`LINE_EN_2` raised for each socket whose `PORT` cell (§11) says on; on a socket typed `M8N` the receiver dialogue of §4 runs first | a receiver that fails the dialogue is reported and still listened to (§4) |
 | 8 | the label bus | I2C1 at 100 kHz, multi-master, own address **0x3C**; the label goes out as a master write to the general-call address 0x00, which every card and the head accept; the register map (§8) live. The quality register reads `UNSYNCED` | — |
@@ -218,10 +218,10 @@ the steering socket, after the sentence has been paired with its edge; it is not
 
 1. **The raw interval.** `Δ = capture[n] − capture[n−1]`, 32-bit unsigned subtraction, wrap
    ignored. Nominal 2²⁷ = 134 217 728 ticks. `Δ − 2²⁷` in ticks is the frequency error in units
-   of 7,45 × 10⁻⁹ — 134 ticks is one part per million.
+   of 7.45 × 10⁻⁹ — 134 ticks is one part per million.
 2. **The gate.** The error is averaged over the last **64 seconds** by a moving sum, or over
-   what it has since the source became usable — 8 edges already resolve 0,001 ppm, 64 resolve
-   **0,0001 ppm**, far past what a ±1 ppm TCXO does. A
+   what it has since the source became usable — 8 edges already resolve 0.001 ppm, 64 resolve
+   **0.0001 ppm**, far past what a ±1 ppm TCXO does. A
    sample outside ±4 × the running RMS is dropped as a glitch and counted; the sum is not reset.
    The RMS is never taken under 8 ticks, so a few edges that happen to agree cannot close the
    gate; a dropped edge leaves the last good one in place, and the next interval spans two
@@ -233,38 +233,38 @@ the steering socket, after the sentence has been paired with its edge; it is not
    the phase error is `e = φ − K`, signed, in ticks. ±134 ticks is ±1 µs.
 4. **The controller.** A PI in ticks: the frequency term is the 64 s average of step 2; the
    phase term is `e` divided by a time constant of **256 s**, so a 1 µs error is pulled in at
-   0,004 ppm and never excites the loop. Their sum, in ticks per second, is the wanted fractional
+   0.004 ppm and never excites the loop. Their sum, in ticks per second, is the wanted fractional
    offset from the nominal ratio: 1 tick per second is 1/134 ppm.
-5. **The slew ceiling.** The wanted offset is clipped to **±4 `FRACN` codes = ±15,3 ppm** about the
+5. **The slew ceiling.** The wanted offset is clipped to **±4 `FRACN` codes = ±15.3 ppm** about the
    frequency estimate. A phase error is pulled in at that rate at most: a day of holdover (86 ms at
-   1 ppm) takes ~2 h — 1,5 h at the ceiling, then the 256 s time constant's tail from 3,9 ms, where
-   the phase term leaves the ceiling, down to 1 µs, ~0,6 h — during which the state stays `HOLDOVER`
+   1 ppm) takes ~2 h — 1.5 h at the ceiling, then the 256 s time constant's tail from 3.9 ms, where
+   the phase term leaves the ceiling, down to 1 µs, ~0.6 h — during which the state stays `HOLDOVER`
    (§3). **The temperature table.** The `TMP117` beside the TCXO is read every 10 s. While `LOCKED`,
-   the 64 s frequency estimate of step 2 is filed against the temperature in a table of 0,5 °C bins
+   the 64 s frequency estimate of step 2 is filed against the temperature in a table of 0.5 °C bins
    across −40…+85 °C (250 entries, int16 in 2⁻¹⁰ ppm, filed once every 64 s, a new bin taking the
    estimate whole and a filled one moving an eighth of the way to it), persisted in the cells once
    an hour when something changed. **An estimate is filed only if the temperature stayed inside one
-   bin across its 64 s — 0,5 °C, which is 0,5 °C/min — otherwise it is read and interpolated but
+   bin across its 64 s — 0.5 °C, which is 0.5 °C/min — otherwise it is read and interpolated but
    never written**: the sensor is on the outside of the can and the crystal is inside it, so on a
    fast ramp what would be filed is the gradient between them and not the oscillator's tempco. The
    threshold is the bin itself and not a new constant — a sample that does not fit in a bin belongs
-   to none. At the package's time constant of tens of seconds the lag it still admits is ~0,25 °C,
-   ~0,01 ppm at the residual slope, against a table whose own residual is tenths of a ppm. In
+   to none. At the package's time constant of tens of seconds the lag it still admits is ~0.25 °C,
+   ~0.01 ppm at the residual slope, against a table whose own residual is tenths of a ppm. In
    `HOLDOVER` the frequency term is not frozen at the last code: it is the table's entry for the
    current temperature, interpolated between filled bins, the last good estimate beyond them — so a
    night's cooling does not walk the second at the raw tempco. The phase term is off, as before;
    `HOLDOVER → LOCKED` slews the residual. `0x90 TEMP` reads the temperature and the entry in use.
-6. **The dither.** One `FRACN` code is **3,81 ppm** — F_REF / 2¹³ = 1024 Hz on a 2²⁸ VCO — coarser
+6. **The dither.** One `FRACN` code is **3.81 ppm** — F_REF / 2¹³ = 1024 Hz on a 2²⁸ VCO — coarser
    than the correction. The wanted offset is split into an integer code *c* and a duty *d* ∈ [0, 1):
    TIM6 raises an interrupt every **2 ms** and the handler writes `FRACN = c + 1` for the first `d ×
    500` interrupts of each second and `c` for the rest, `PLLFRACEN` cleared and set around the
-   write. **The remainder is carried**: what the split leaves under a slot — up to 1,02 ticks a
+   write. **The remainder is carried**: what the split leaves under a slot — up to 1.02 ticks a
    second — is added to the next second's wanted offset, so the code's average is the wanted offset
    exactly; without it the 1/500 step is a dead band of ±128 ticks under the 256 s time constant,
-   the whole ±1 µs. The phase moved during one 2 ms hold at one code's 3,81 ppm is 7,6 ns — one tick
+   the whole ±1 µs. The phase moved during one 2 ms hold at one code's 3.81 ppm is 7.6 ns — one tick
    — so the dither is invisible on the wire. The write itself is three register accesses, 50 ns.
 7. **Lock.** From `CLOCKED`: the step of §6 on the source's 8th usable second, then `LOCKED`
-   when |`e`| < 134 ticks and the frequency estimate has moved less than 0,05 ppm over the last 8 s
+   when |`e`| < 134 ticks and the frequency estimate has moved less than 0.05 ppm over the last 8 s
    — under 20 s from the first usable second. From `HOLDOVER`: `LOCKED` when |`e`| has been slewed
    under 134 ticks. `HOLDOVER` on the first failed check of §4 while `LOCKED`. In `HOLDOVER` steps
    1–4 stop — there is no capture to steer on — and `FRACN` follows the temperature table of step 5
@@ -316,7 +316,7 @@ shape of the CGGTTS convention — two typed, one measured:**
 | **`INT`** | the antenna and the receiver as one number — the antenna's group delay and LNA, the module from antenna port to PPS pin, the pigtail, the in-box hop | **a constant of the receiver's type**: its datasheet figure, or measured once on the bench against a second receiver on a common antenna | tens of ns |
 | **`ROUTE`** | the run of a remoted source | **ranged by this board**, never typed (below) | ~5 ns/m of glass, 1 km ≈ 5 µs; an in-box receiver's run is centimetres and lands in `INT` |
 
-**The sum is rounded to whole ticks of 7,45 ns and held as `corr`, per socket, and subtracted
+**The sum is rounded to whole ticks of 7.45 ns and held as `corr`, per socket, and subtracted
 here once.** It enters the loop at step 3 of §5 and nowhere else, before anything downstream sees
 the second; nothing below re-corrects. An in-box receiver's terms reach a fifth of the microsecond
 the station delivers; a remoted source's fibre alone is microseconds, and there the subtraction is
@@ -359,9 +359,9 @@ head sets `RANGE` (§8), the firmware ranges the run once, the way a card ranges
 2. CH1 fires one rising edge at a compare value; the far end's one-pulse timer returns it
    after the house constant; CH2 latches the return.
 3. `return − fire − T` is twice the route, in ticks, `T` = the far end's `CCR`, **256 ticks** — the
-   house turnaround, 1,91 µs on every board that turns an edge (`../bifrost/HARDWARE.md`, *Ranging*)
+   house turnaround, 1.91 µs on every board that turns an edge (`../bifrost/HARDWARE.md`, *Ranging*)
    — plus 3 of the far end's timer clocks for its synchroniser and compare, as a card subtracts them
-   (`../bifrost/FIRMWARE.md` §4): **259 ticks** for a Sputnik at 2²⁷, **257,5** for a Pip at 2²⁸;
+   (`../bifrost/FIRMWARE.md` §4): **259 ticks** for a Sputnik at 2²⁷, **257.5** for a Pip at 2²⁸;
    **32 launches**, 10 ms apart, the median taken, ±1 tick.
 4. UART4 is restored; the route is written to `corr` as `route_ticks / 2` and to its cell, and
    reported read-only as the `route` term.
@@ -410,7 +410,7 @@ absence is what `UNLABELLED` on the cards means.
 | `0x61 SEED` | w | 4 B: the coarse Unix second the head believes; taken only in `CLOCKED` or `SEEDED`, refused otherwise |
 | `0x65 LEAP` | r/w | the GPS−UTC offset, int8 seconds; the pending flag and its boundary (a Unix second, 4 B) |
 | `0x70 CORR` | r/w | the delay table per socket: `CAB` and `INT` as int32 ns, then `ROUTE` as int32 ticks read-only, then the summed `corr` in ticks read-only |
-| `0x90 TEMP` | r | the TCXO's temperature, int16 in 0,1 °C; the table's entry in use, int16 in 2⁻¹⁰ ppm; the count of filled bins |
+| `0x90 TEMP` | r | the TCXO's temperature, int16 in 0.1 °C; the table's entry in use, int16 in 2⁻¹⁰ ppm; the count of filled bins |
 | `0xA0 RANGE` | w | 1 B: 1 range the GNSS run · 2 range Pip's run |
 | `0xA1 GATE` | w | 1 B: 0 cold-stop, drivers off (§3) · 1 drivers on |
 | `0xA2 HARD_RESET` | w | the tag's low 16 bits, as the node contract's confirmation: the cells erased, the board reboots as fresh |
@@ -455,7 +455,7 @@ derives from `QUALITY`.
 | `PGOOD` low | nothing to switch; noted | `RAIL` in `STATE` |
 | I2C1 stuck low for 25 ms | the bus is recovered by nine SCL pulses and a STOP; the label is re-sent on the next second | `HEALTH` lost-arbitration |
 | a label's own CRC read back on the bus disagrees (the board monitors its own write as a slave does) | re-sent once on the next second | `HEALTH` |
-| the IWDG expires | reset; the persisted code puts the rate back within 0,01 ppm on the first lock; the cards see a clock gap of the boot time and go to RC — the price of a hung clock board, which is why the image is small | `HEALTH` boots |
+| the IWDG expires | reset; the persisted code puts the rate back within 0.01 ppm on the first lock; the cards see a clock gap of the boot time and go to RC — the price of a hung clock board, which is why the image is small | `HEALTH` boots |
 
 ## 11. Persistence
 
@@ -501,8 +501,8 @@ one tick if it lands late.
 **Written so far** — the loop of §5 and the step of §6 (`../core/proto/nic_kronos.c`,
 `test/test_kronos.c`). Against a simulated TCXO, ±1 ppm with the temperature and 20 ns of pulse
 jitter, it locks 9 s after the first usable second with one step, holds |`e`| under 35 ticks for
-24 h, drops a 3 µs glitch, walks 2,4 ms in a day of holdover on the table it filed, and slews a
-TCXO that jumped by 1 ppm — 84 ms after the day — back in 2,05 h at 15,3 ppm with no step.
+24 h, drops a 3 µs glitch, walks 2.4 ms in a day of holdover on the table it filed, and slews a
+TCXO that jumped by 1 ppm — 84 ms after the day — back in 2.05 h at 15.3 ppm with no step.
 
 **On a PC, with the pins replaced by callbacks:** the parser and the three checks against recorded
 NMEA — a receiver losing its fix, a date frozen for a minute, a sentence 950 ms late, a leap second

@@ -76,7 +76,7 @@ plot wider than four arms is a second Palatine on a fed run**, and the separated
 at a site nobody had. The real need, a switched supply for Pluvius's head, is a power body alone —
 `EXT`, two pins against six. No LPUART on a TDMA bus stands.
 
-## The cold-protection chapter — the component table, the burial tables, the data-quality shutdown, the bimetallic latch — withdrawn
+## Cold protection — the tables, the data-quality shutdown, the bimetallic latch — withdrawn
 
 `THEORY.md` carried an operating-temperature chapter: a −40 °C component table, soil-at-1-m tables
 for burying a remote enclosure, an "effective range" from self-heating, a firmware shutdown on CRC
@@ -100,7 +100,7 @@ tunnels the same FC06 writes (`FIRMWARE.md` §6), so a sensor is written in plac
 sensor per arm at a time. `HARDWARE.md`'s GPIO budget (≈ 44 pins, against a pin table using 53)
 also counted a buck `EN` pin the doctrine forbids; the pin table is the one count.
 
-## The up port's `LINE_EN` on a GPIO, the arms on an in-box cable, the `INA238`s on I2C1 — superseded
+## The up port's `LINE_EN` on a GPIO, arms on an in-box cable, the `INA238`s on I2C1 — superseded
 
 `LINE_EN` sat on PE3, pulled to run and set high at boot; a unit end holds its Galvani boards
 running with resistors, not a processor pin, so it is a 10 kΩ pull-up in the socket and PE3 is
@@ -142,11 +142,11 @@ means, extremes, sums, vector means and the gust.
 ## A louvred screen — dropped for the passive triple-cylinder shield
 
 WMO (Vol. I, chapter 2, §2.5) gives naturally ventilated screens and shields the same fault — up
-to +2,5 K in sun and calm, −0,5 K on a clear calm night — and the same cure, ventilation. A screen
+to +2.5 K in sun and calm, −0.5 K on a clear calm night — and the same cure, ventilation. A screen
 pays in volume (double louvres, roof and snow floor, a stand, repainting every two years, a door
 nobody at an automatic station opens); **three concentric plastic pipes on polyamide rods pay with
 a chimney**, for a fraction of the material, and are WMO's own named alternative (§2.5.2). A black
-inner shell went: at ε ~0,95 the wall passes the element, by long-wave exchange, every tenth of a
+inner shell went: at ε ~0.95 the wall passes the element, by long-wave exchange, every tenth of a
 degree it sits off the air. The mast mount went: shaded whenever the sun passed behind the pipe,
 and within side-flash range of the strike terminal; the shield has its own post, poleward of the
 mast (`../daedalus/CONSTRUCTION.md`).
@@ -164,10 +164,10 @@ Kožnarová and Klabzuba (2002), Tab. 3, misprints one cell in each of six month
 once replaced the monthly rows with a computed table. The rows are carried, each misprint resolved
 by the table's rule — adjacent classes meet — or, where two cells could be wrong, by the gamma
 shape of the row's own 2 % and 98 % bounds: **IV** 60…130 then 141…160 — 2 % and 98 % at 20 and
-260 give CV ~0,6, 75 % quantile 131: *wet* 131…160 · **XII** 60…130 then 141…180 — likewise,
-131…180 · **VIII** 20…39, 30…49, 70…130 — CV ~0,5 puts the 10 % and 25 % quantiles at 44 and 63:
-*dry* 40…69 · **IX** 10…29, 20…39, 50…140 — CV ~0,65 puts them at 31 and 52: *dry* 30…49 ·
+260 give CV ~0.6, 75 % quantile 131: *wet* 131…160 · **XII** 60…130 then 141…180 — likewise,
+131…180 · **VIII** 20…39, 30…49, 70…130 — CV ~0.5 puts the 10 % and 25 % quantiles at 44 and 63:
+*dry* 40…69 · **IX** 10…29, 20…39, 50…140 — CV ~0.65 puts them at 31 and 52: *dry* 30…49 ·
 **X** 10…19, 40…59, 40…140 — the one-cell reading is *dry* 20…39 · **XI** < 10 then 20…39 —
-CV ~0,58 puts the 2 % at ~20: *extraordinary dry* < 20. The 1987 methodical instruction, the
+CV ~0.58 puts the 2 % at ~20: *extraordinary dry* < 20. The 1987 methodical instruction, the
 article's source, would settle them and is not expected to surface. The computed table stays for a
 country that publishes none.

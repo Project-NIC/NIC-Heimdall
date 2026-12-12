@@ -47,7 +47,7 @@ When the source goes, the TCXO carries the station — 1 ppm is 86 ms a day — 
 holdover.
 
 **What it contributes to the error: nanoseconds.** The station delivers ±1 µs; the capture grid
-here is 7,45 ns and the delay table is subtracted on that grid.
+here is 7.45 ns and the delay table is subtracted on that grid.
 
 **Where it stands.** In the enclosure, on the 12 V wire like every host, beside the Mayak and the
 card row. It has no `ENABLE` above it; off is a Stop the Mayak commands, and the wake is an

@@ -26,4 +26,4 @@ prints the plane and the nulls, the worst target, and a table of bearing, angle 
 and response per transmitter. The built-in table holds the permanent time stations and markers
 of [`../BAND.md`](../BAND.md) whose positions are published; a site passes its own list as a CSV
 (`name,kHz,lat,lon`) as the third argument. The worked table in `../CONSTRUCTION.md` is this
-program's output for 50,08° N 14,43° E.
+program's output for 50.08° N 14.43° E.

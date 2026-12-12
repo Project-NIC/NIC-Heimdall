@@ -30,7 +30,7 @@ A pulse sensor — cups, Imber's tips — stays fed and is counted between the w
 ## 2 The clock
 
 **Heimdall's own discipline loop, `core/proto/nic_kronos.c`, on the GNSS's PPS** — a fix a day, the
-32,768 kHz crystal between. Arke's records carry their own time, with Iris or without it; its
+32.768 kHz crystal between. Arke's records carry their own time, with Iris or without it; its
 position is taken by itself at installation and written into its description.
 
 ## 3 The description

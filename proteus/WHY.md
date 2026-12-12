@@ -63,8 +63,8 @@ the socket, not the receiver.
 ## One buck under the backup cell — corrected
 
 The one `LMR43620` fed the whole board, and the Mayak's cell sat on that rail: on a lost 12 V it
-would have tried to carry ~1,3 A against its eFuse's 1 A and dropped at once, the flush lost — and
-the rail stood at 3,3 V, not the cell's 3,44 V float. **The Mayak keeps its own rail and its cell as
+would have tried to carry ~1.3 A against its eFuse's 1 A and dropped at once, the flush lost — and
+the rail stood at 3.3 V, not the cell's 3.44 V float. **The Mayak keeps its own rail and its cell as
 in every Heimdall**, the modem on it; the rest goes dark with the 12 V.
 
 ## The vehicle's LTE router as the uplink — superseded by a modem on the cell

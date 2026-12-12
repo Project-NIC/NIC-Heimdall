@@ -22,12 +22,12 @@ this page is how they assemble into a working node and station.
 
 | Item | Part | Why |
 |---|---|---|
-| MCU | **STM32H523** | The house NODE MCU (the full assignment map — H523 nodes, cards and slave MODs, H7A3 DSP boards, ESP32-S31 head — is `../NAMES.md`'s): Cortex-M33 at 2²⁷ Hz, 134 MHz off the timebase, + FPU (the on-node levelling matrix multiply, CRC unit), plenty of SPI/UART/timers, 272 KB SRAM for every front that is not DSP-tier — Tesla, Pip, Marconi and the scintillation boards are the H7A3's; one part / one firmware family across the node boards (no MCU zoo); ~€1 over a value-line H5 at no power penalty; its image updated over the bus by `LOAD` and `APPLY` (`PROTOCOL.md` §7) |
+| MCU | **STM32H523** | The house NODE MCU (the full assignment map — H523 nodes, cards and slave MODs, H7A3 DSP boards, ESP32-S31 head — is `../PARTS.md`'s): Cortex-M33 at 2²⁷ Hz, 134 MHz off the timebase, + FPU (the on-node levelling matrix multiply, CRC unit), plenty of SPI/UART/timers, 272 KB SRAM for every front that is not DSP-tier — Tesla, Pip, Marconi and the scintillation boards are the H7A3's; one part / one firmware family across the node boards (no MCU zoo); ~€1 over a value-line H5 at no power penalty; its image updated over the bus by `LOAD` and `APPLY` (`PROTOCOL.md` §7) |
 | Bus port | **none on this board — the two Galvani bodies** | **no transceiver sits on a node.** A node is a measuring unit and stands at the unit end of a run: behind it are a **power board and a communication board**, and 485 or glass starts there. The line front, the barrier, the ladder and the feed are those boards'; the node carries the data body and the power body, and the 12 V reaches it on its own terminals and on neither ribbon (`../galvani/README.md`) |
-| LDO input | **2 V over the highest input** | every LDO's operating input stands at least 2 V above the highest voltage it sees, surges and plug-in peaks included: the `TPS7A2033` on its 4,0 V, the `TPS7A2018` on 3,3 V, the `LP2985` on 5,4–5,7 V, the `TPS7A4101` under a ~45 V clamp |
-| Quiet-rail LDO | **TPS7A2033** | a clean 3,3 V off a 4,0 V branch, only where a part without a regulator of its own feeds an analogue path (`../galvani/HARDWARE.md`, *The low rails*) |
-| 5 V analogue LDO | **LP2985-5.0** | every 5 V analogue rail — Pluvius's ratiometric bridge and converter, Tesla's converter, reference and front end — behind a buck at 5,4–5,7 V and into the house π filter (`../pluvius/HARDWARE.md`, `../tesla/HARDWARE.md`) |
-| Rails | **12 V on two terminals; the node makes its own** | the unit power board's island output on the node's own two two-pole Degson `DGPS2.5R-5.0` terminals, an input and a tap — 12 V and nothing lower. The node carries **`LMR43610` → 3,3 V**, and where its LDOs want feedstock a second **`LMR43610` → 4,0 V**, side by side on the 12 V; a 5 V analogue board adds a second `LMR43610` to 5,5 V and its 5 V LDO; an H7A3 board makes its 1,8 V and its analogue feed on two `TPS629206` straight off the 12 V (`../galvani/HARDWARE.md`, *The low rails*, *The buck cell*). The ranging return is the node's timer: `RXD` and `TXD` on channels of one timer, `RXD` on CH1/CH2 (`../bifrost/HARDWARE.md`, *Ranging*) |
+| LDO input | **2 V over the highest input** | every LDO's operating input stands at least 2 V above the highest voltage it sees, surges and plug-in peaks included: the `TPS7A2033` on its 4.0 V, the `TPS7A2018` on 3.3 V, the `LP2985` on 5.4–5.7 V, the `TPS7A4101` under a ~45 V clamp |
+| Quiet-rail LDO | **TPS7A2033** | a clean 3.3 V off a 4.0 V branch, only where a part without a regulator of its own feeds an analogue path (`../galvani/HARDWARE.md`, *The low rails*) |
+| 5 V analogue LDO | **LP2985-5.0** | every 5 V analogue rail — Pluvius's ratiometric bridge and converter, Tesla's converter, reference and front end — behind a buck at 5.4–5.7 V and into the house π filter (`../pluvius/HARDWARE.md`, `../tesla/HARDWARE.md`) |
+| Rails | **12 V on two terminals; the node makes its own** | the unit power board's island output on the node's own two two-pole Degson `DGPS2.5R-5.0` terminals, an input and a tap — 12 V and nothing lower. The node carries **`LMR43610` → 3.3 V**, and where its LDOs want feedstock a second **`LMR43610` → 4.0 V**, side by side on the 12 V; a 5 V analogue board adds a second `LMR43610` to 5.5 V and its 5 V LDO; an H7A3 board makes its 1.8 V and its analogue feed on two `TPS629206` straight off the 12 V (`../galvani/HARDWARE.md`, *The low rails*, *The buck cell*). The ranging return is the node's timer: `RXD` and `TXD` on channels of one timer, `RXD` on CH1/CH2 (`../bifrost/HARDWARE.md`, *Ranging*) |
 
 The node reaches its sensors only through SPI/UART/GPIO **callbacks** supplied by the
 board HAL (the front's glue), so the portable `nic-*` core never touches a register.
@@ -54,13 +54,13 @@ THE NODE, WIRED — one drawing, because the node itself never changes
           1 CLK/PPS (33 Ω at the source) · 2 GND          │
           3 TXD · 4 RXD · 5 ID · 6 ID_RET                 │
           7 RXD_ECHO · 8 DE · 9 B_DIR · 10 LINE_EN        │
-          11 SD · 12 3,3 V                                │
+          11 SD · 12 3.3 V                                │
         THE POWER BODY, 8 pins:                           │
           1 ENABLE · 2 GND · 3 ID · 4 SDA                 │
-          5 A_SEL · 6 SCL · 7 ALERT · 8 3,3 V             │
+          5 A_SEL · 6 SCL · 7 ALERT · 8 3.3 V             │
         THE 12 V on two DGPS2.5R-5.0 terminals, never     │
           on a ribbon — the node makes its own rails:     │
-          LMR43610 → 3,3 V · LMR43610 → 4,0 V feedstock   │
+          LMR43610 → 3.3 V · LMR43610 → 4.0 V feedstock   │
                                                           ▼
                                              ┌──────────────────────────────────┐
                                              │      STM32H523, LQFP100          │
@@ -99,7 +99,7 @@ Galvani board.**
 - **Data** — an **ISO1450** on the block, always, one to a pair: on the TX pair it drives with its
   receiver on, which is the echo; on the RX pair it only receives; on the clock channel it turns
   with `B_DIR`; one on every ModBus leaf; 1×9 modules on glass. **The feed travels in a 2-core cable
-  of its own** (2× 1,5 mm² or 2,5 mm²) and on land never on the data cable, so the four pairs are
+  of its own** (2× 1.5 mm² or 2.5 mm²) and on land never on the data cable, so the four pairs are
   data TX · clock · ground · data RX and copper and both glass boards run **full duplex**; there is
   no half-duplex NodBus build. Self-timed TDMA slots: **`DE` is the driver enable**, up around the
   unit's own slot and down after its last stop bit, because the units' TX pair carries up to eight
@@ -109,7 +109,7 @@ Galvani board.**
   GPSDO-disciplined, fanned out through the Bifrosts — the clock's single source of truth is
   `blocks/nodbus.md`, *The network clock*); the node takes `CLK` off the connector, wired straight
   to **OSC_IN**.
-- **Termination** — 10 Ω series on both legs at every copper board, and **80,6 Ω** across the pair
+- **Termination** — 10 Ω series on both legs at every copper board, and **80.6 Ω** across the pair
   behind them, put across by a jumper on a 2-pin header on the first and the last board of a segment
   and on no board between; the legs complete the ~100 Ω the UTP wants — 80 + 10 and not 90 + 5,
   because the larger leg halves the `SM712`'s current before the tube fires. The bigger series R
@@ -138,7 +138,7 @@ vaporises any node-level SPD — a cheap, sacrificial board is the accepted trad
 > the island converter (`LT3748` off 48 V, `LT8316` off 300 V, one secondary onto the 12 V)
 > behind a fed spur, on the node's own two `DGPS2.5R-5.0` terminals — and the node takes **12 V and
 > nothing lower** (`../galvani/README.md`, *The boards*). What is on the
-> node is its own bucks — 3,3 V, and 4,0 V where its LDOs want it — the LDOs its quiet loads
+> node is its own bucks — 3.3 V, and 4.0 V where its LDOs want it — the LDOs its quiet loads
 > want, and the decoupling around them, in the node's own `HARDWARE.md`.
 
 ## Enclosure
@@ -156,7 +156,7 @@ ports, I²C, the capture inputs, MCO, SWD and the service resets — fits **LQFP
 board**: Kronos, Bifrost, nodes, Palatine, Quark-Tubes alike. One footprint, one layout block, no
 144/64 juggling. **The DSP tier is the same rule one size up: `STM32H7A3IIT6`, LQFP176, on
 Tesla, Marconi and both scintillation boards alike** — one footprint for the four boards.
-**Njord's boards are the one exception** (`../NAMES.md`): Iris and Arke carry the H523 in LQFP48 —
+**Njord's boards are the one exception** (`../PARTS.md`): Iris and Arke carry the H523 in LQFP48 —
 one arm, a radio, a GNSS — and Ratatoskr the STM32U535 in the same body, a unit on one cell.
 
 ## No FPGA and no CPLD — anywhere
@@ -174,14 +174,14 @@ rule for every bus on every board, so nothing is chosen per position:
 
 | the bus | the transil, at the terminal | the series resistors | the termination, where the bus needs one |
 |---|---|---|---|
-| **485**, every pair | `SM712` — clamps at the pair's −7 / +12 V | 2× 10 Ω, one a line | **80,6 Ω behind a jumper** on the transceiver side of the resistors, so the pair sees its 100 Ω |
+| **485**, every pair | `SM712` — clamps at the pair's −7 / +12 V | 2× 10 Ω, one a line | **80.6 Ω behind a jumper** on the transceiver side of the resistors, so the pair sees its 100 Ω |
 | **CAN** | `PESD2CAN` — bidirectional, 24 V stand-off, a few pF | 2× 10 Ω, one a line | **100 Ω behind a jumper** on the transceiver side of the resistors, so the bus sees its 120 Ω |
-| **a logic line to a part the builder connects** — SPI, I²C, UART, 1-Wire, GPIO, a clock on a header | one channel of `TPD4E05U06` — 0,5 pF a line, 5,5 V working, IEC 61000-4-2 level 4 | 33 Ω, one a line | — |
+| **a logic line to a part the builder connects** — SPI, I²C, UART, 1-Wire, GPIO, a clock on a header | one channel of `TPD4E05U06` — 0.5 pF a line, 5.5 V working, IEC 61000-4-2 level 4 | 33 Ω, one a line | — |
 
 **The series resistor on a logic line is 33 Ω and it is on every bus line between a processor and
 a part, fixed or plugged** — it slows the edge to what the trace needs, damps the ring, and limits
 what a fault on the far end can push into the pin's protection. **The transil is matched to the
-line**: the `SM712` is right on a 485 pair and wrong on a 3,3 V logic line, which it would not
+line**: the `SM712` is right on a 485 pair and wrong on a 3.3 V logic line, which it would not
 clamp before +12 V and would load with tens of pF; the ESD array is right on a logic line and
 would not survive a pair. **The order is what makes it work**: the transil takes the hit at the
 terminal, the resistor limits what the clamp lets through, and the pin or the transceiver sees
@@ -192,7 +192,7 @@ never a number in a document.
 ## One LED a board, fitted, and it blinks — never a standing light, never a DNP footprint
 
 **Every board carries exactly one status LED, fitted, on the pin its table names (`LED`, PD4 on
-an H523, the named pin on an H7A3), through 1 kΩ from the 3,3 V rail: ~1,2 mA while lit.** The
+an H523, the named pin on an H7A3), through 1 kΩ from the 3.3 V rail: ~1.2 mA while lit.** The
 firmware owns it and the code is the same everywhere: **one 50 ms blink a minute says alive and
 healthy** — 1 µA on average, nothing against a sleeping board's milliwatts; **two blinks say a
 fault is flagged in `HEALTH`**; dark is dead or unfed. A standing light is never written: at

@@ -46,12 +46,12 @@ shovel. Move the precise work indoors and the field job collapses to bore, drive
 
 Depths are picked from how far each thermal cycle actually reaches. Amplitude falls as e^(−z/d):
 
-| cycle | damping depth d | amplitude at 2,5 m |
+| cycle | damping depth d | amplitude at 2.5 m |
 |---|---|---|
-| daily | ~0,12 m | nil — gone by ~0,4 m |
-| annual | ~2,24 m | ~⅓ of the surface swing |
+| daily | ~0.12 m | nil — gone by ~0.4 m |
+| annual | ~2.24 m | ~⅓ of the surface swing |
 
-Moist soil, α ≈ 0,5×10⁻⁶ m²/s; dry sand damps shallower, saturated clay deeper. That is the
+Moist soil, α ≈ 0.5×10⁻⁶ m²/s; dry sand damps shallower, saturated clay deeper. That is the
 background; **the depths themselves are from the standard series 5 · 10 · 20 · 50 · 100 cm — −10 and
 −50 cm, and a farm's profile −10 · −20 · −50 · −100 cm — and the tube runs about 30 cm below its
 deepest sensor for its footing.** A sensor wanted deeper (three metres, say) is a longer tube in an
@@ -62,11 +62,11 @@ concept, not a parts list.
 
 ## The snow radar's shroud
 
-**The radar sits recessed at the top of a short smooth-bore plastic tube**, ~0,3 m long, Ø 110 or
+**The radar sits recessed at the top of a short smooth-bore plastic tube**, ~0.3 m long, Ø 110 or
 125 mm, aimed straight down and truly vertical, **its mouth flared with a concentric PVC increaser
 to Ø 160 mm**. Snow and rime build on the rim and never on the lens, and the bore keeps the near
-field clear. It works because the beam is 3°: at the 0,3 m mouth it is ~1,6 cm wide
-(`r = 0,3 · tan 1,5°`), so it clears the bore many times over — a 26 GHz radar's 8–10° beam would
+field clear. It works because the beam is 3°: at the 0.3 m mouth it is ~1.6 cm wide
+(`r = 0.3 · tan 1.5°`), so it clears the bore many times over — a 26 GHz radar's 8–10° beam would
 scrape it.
 
 - **The flare is a small horn**: it eases the launch into free space with less reflection than a
@@ -76,7 +76,7 @@ scrape it.
   shoulder in the beam path**, which is a reflector at 80 GHz.
 - **Plastic, not metal**: it runs warmer, frosts less, sheds water, and reflects the antenna's side
   lobes far less than a cold metal bore.
-- **What it costs**: ~0,3 m of top range, the antenna being recessed — the mast stands high enough
+- **What it costs**: ~0.3 m of top range, the antenna being recessed — the mast stands high enough
   that the deepest snow never climbs into the bore. With a heated lens in severe rime, neither bore
   nor mouth ices shut.
 

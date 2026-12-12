@@ -37,8 +37,11 @@ read, taken into the work, and comes out with the next step, credited in its com
   [`STATUS.md`](STATUS.md), *What is open*.
 - **Every fact cites its source:** the datasheet with its revision, the standard, the paper, a
   measurement, or a calculation shown in the text; and gives the figure as the source gives it.
-- **The form:** English; lines of 100 characters at most outside tables and links; names as
-  [`NAMES.md`](NAMES.md) has them. No prices and no stock: they change faster than the pages.
+- **The form:** English; the decimal point and a space before the unit (3.2 V, 720 mAh); lines of
+  100 characters at most outside tables and links; names as [`NAMES.md`](NAMES.md) has them.
+- **Prices are rough,** only an idea of what a thing costs: a part's price beside the part, with
+  where it comes from, and what a whole unit costs in the README once it is known; a price that
+  decides a choice stays in the `WHY.md` that tells it. No stock: it changes faster than the pages.
 - **The three READMEs go together:** a change to `README.md` is made in `README.cs.md` and
   `README.ru.md` too, in the same place.
 - **Links hold:** relative links and `#anchors` keep working; a moved section takes its links with

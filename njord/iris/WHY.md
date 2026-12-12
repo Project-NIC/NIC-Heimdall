@@ -63,7 +63,7 @@ two, signed, and nothing more — never the registers, never the firmware over a
 ## Slowing the packets by polling through the air
 
 Palatine polling each field sensor through the radio: ten sensors every minute at SF9 would pass the
-1 %; packed and pushed, the same in ~48 B is 0,5 %.
+1 %; packed and pushed, the same in ~48 B is 0.5 %.
 
 ## Links without LoRa
 

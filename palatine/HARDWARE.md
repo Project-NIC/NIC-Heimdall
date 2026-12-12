@@ -15,7 +15,7 @@
 | part | job |
 |---|---|
 | **`STM32H523VE`**, LQFP100 | the ModBus master of four arms and the NodBus unit toward its card. No analogue front, no sensor of its own, no SPI or ADC measurement — every value arrives over an arm |
-| **`LMR43610`**, 3,3 V | the one buck: the MCU, the NodBus communication board and the four ModBus communication boards hang on it (*The rails*) |
+| **`LMR43610`**, 3.3 V | the one buck: the MCU, the NodBus communication board and the four ModBus communication boards hang on it (*The rails*) |
 | **four Galvani port positions** | one per arm, each a 12-pin data body and an 8-pin power body; the arm's communication board and power board plug in, and the line side, the barrier and the sensors' isolated 12 V are theirs |
 | **`PWR EXT`** | a fifth power body on its own — the switched source board for Pluvius's pump, `EN_X` its switch, its `INA237` the load's ammeter |
 | **the up port** | the unit's own two bodies toward its card, or the crossed in-box cable |
@@ -66,7 +66,7 @@ serves an arm: ModBus carries no clock and is never ranged, and TIM6 times the R
 | 8 | PC14 | — | | | free — no 32 kHz crystal |
 | 9 | PC15 | — | | | free |
 | 10 | VSS | | | | |
-| 11 | VDD | 3,3 V | | | |
+| 11 | VDD | 3.3 V | | | |
 | 12 | PH0 | `CLK_IN` | `OSC_IN`, bypass | in | the data body's `CLK`, 2²² |
 | 13 | PH1 | — | |  | unconnected in bypass mode |
 | 14 | NRST | reset | |  | 100 nF, no pull beyond the internal |
@@ -76,14 +76,14 @@ serves an arm: ModBus carries no clock and is never ranged, and TIM6 times the R
 | 18 | PC3 | `ID_A1P` | `ADC12_INP13` | in | arm 1, power body |
 | 19 | VSSA | | | | |
 | 20 | VREF− | | | | |
-| 21 | VREF+ | 3,3 V through the shielded 2,2 µH, 10 µF + 100 nF — the ADC reference | | | |
+| 21 | VREF+ | 3.3 V through the shielded 2.2 µH, 10 µF + 100 nF — the ADC reference | | | |
 | 22 | VDDA | the same node as `VREF+` | | | |
 | 23 | PA0 | `ID_X` | `ADC12_INP0` | in | the `PWR EXT` body's `ID` — the switched supply board |
 | 24 | PA1 | — | | | free (ADC) |
 | 25 | PA2 | `TXD_A1` | `USART2_TX` / `TIM15_CH1` | out | ModBus arm 1 |
 | 26 | PA3 | `RXD_A1` | `USART2_RX` / `TIM15_CH2` | in | RTU, 19 200 8N1 |
 | 27 | VSS | | | | |
-| 28 | VDD | 3,3 V | | | |
+| 28 | VDD | 3.3 V | | | |
 | 29 | PA4 | `ID_A3D` | `ADC12_INP18` | in | |
 | 30 | PA5 | `ID_A3P` | `ADC12_INP19` | in | |
 | 31 | PA6 | `ID_A4D` | `ADC12_INP3` | in | |
@@ -103,9 +103,9 @@ serves an arm: ModBus carries no clock and is never ranged, and TIM6 times the R
 | 45 | PE14 | `EN_A4` | GPIO | out | |
 | 46 | PE15 | — | | | free |
 | 47 | PB10 | — | | | free |
-| 48 | VCAP | 2× 1 µF 50 V 0805 + 2× 100 nF 50 V 0603 — 2,2 µF, the sheet's 2,2 µF ±20 % | | | |
+| 48 | VCAP | 2× 1 µF 50 V 0805 + 2× 100 nF 50 V 0603 — 2.2 µF, the sheet's 2.2 µF ±20 % | | | |
 | 49 | VSS | | | | |
-| 50 | VDD | 3,3 V | | | |
+| 50 | VDD | 3.3 V | | | |
 | 51 | PB12 | `TXD_A4` | `UART5_TX` (swapped) / `TIM8_CH3` | out | ModBus arm 4 — `SWAP` makes this pin the transmitter |
 | 52 | PB13 | `RXD_A4` | `UART5_RX` (swapped) / `TIM8_CH2` | in | |
 | 53 | PB14 | — | | | free |
@@ -116,7 +116,7 @@ serves an arm: ModBus carries no clock and is never ranged, and TIM6 times the R
 | 58 | PD11 | `ALERT_3` | GPIO, EXTI11 | in | arm 3's power board |
 | 59 | PD12 | `SCL_3` | `I3C1_SCL`, I²C legacy | i/o | arms 3 and 4 — their power boards' `INA237`s |
 | 60 | PD13 | `SDA_3` | `I3C1_SDA`, I²C legacy | i/o | |
-| 61 | PD14 | `PGOOD` | GPIO | in | the 3,3 V buck's window |
+| 61 | PD14 | `PGOOD` | GPIO | in | the 3.3 V buck's window |
 | 62 | PD15 | — | | | free |
 | 63 | PC6 | `TXD_A2` | `USART6_TX` / `TIM3_CH1` | out | ModBus arm 2 |
 | 64 | PC7 | `RXD_A2` | `USART6_RX` / `TIM3_CH2` | in | |
@@ -128,9 +128,9 @@ serves an arm: ModBus carries no clock and is never ranged, and TIM6 times the R
 | 70 | PA11 | — | | | free (USB, unused) |
 | 71 | PA12 | — | | | free (USB, unused) |
 | 72 | PA13 | `SWDIO` | SWD | i/o | |
-| 73 | VDDUSB | 3,3 V | | | tied, USB unused |
+| 73 | VDDUSB | 3.3 V | | | tied, USB unused |
 | 74 | VSS | | | | |
-| 75 | VDD | 3,3 V | | | |
+| 75 | VDD | 3.3 V | | | |
 | 76 | PA14 | `SWCLK` | SWD | in | |
 | 77 | PA15 | — | | | free |
 | 78 | PC10 | `TXD_A3` | `UART4_TX` | out | ModBus arm 3 |
@@ -140,7 +140,7 @@ serves an arm: ModBus carries no clock and is never ranged, and TIM6 times the R
 | 82 | PD1 | `EN_X` | GPIO | out | the `PWR EXT` body's `ENABLE` — the switched supply's switch; 100 kΩ pull-down, so a reset leaves the load off |
 | 83 | PD2 | `ALERT_X` | GPIO, EXTI2 | in | the `PWR EXT` body's board — beside `EN_X` on PD1 |
 | 84 | PD3 | — | | | free |
-| 85 | PD4 | `LED` | GPIO | out | the status LED, fitted — 1 kΩ from the 3,3 V, one 50 ms blink a minute while healthy, two on a fault (`../core/HARDWARE.md`) |
+| 85 | PD4 | `LED` | GPIO | out | the status LED, fitted — 1 kΩ from the 3.3 V, one 50 ms blink a minute while healthy, two on a fault (`../core/HARDWARE.md`) |
 | 86 | PD5 | `BUTTON` | GPIO, EXTI | in | the commissioning button (`FIRMWARE.md`) |
 | 87 | PD6 | `SCL_2` | `I2C3_SCL` | i/o | arms 1 and 2 — their power boards' `INA237`s. |
 | 88 | PD7 | `SDA_2` | `I2C3_SDA` | i/o | |
@@ -153,9 +153,9 @@ serves an arm: ModBus carries no clock and is never ranged, and TIM6 times the R
 | 95 | PB8 | `SCL` | `I2C1_SCL` | i/o | the up port's and `PWR EXT`'s power bodies — their boards' `INA237`s, 0x40 and 0x41 |
 | 96 | PB9 | `SDA` | `I2C1_SDA` | i/o | |
 | 97 | PE0 | — | | | free |
-| 98 | VCAP | 2× 1 µF 50 V 0805 + 2× 100 nF 50 V 0603 — 2,2 µF, the sheet's 2,2 µF ±20 % | | | |
+| 98 | VCAP | 2× 1 µF 50 V 0805 + 2× 100 nF 50 V 0603 — 2.2 µF, the sheet's 2.2 µF ±20 % | | | |
 | 99 | VSS | | | | |
-| 100 | VDD | 3,3 V | | | |
+| 100 | VDD | 3.3 V | | | |
 
 **52 GPIO used, 27 free, `PH1` unconnected** (PA1 · PA8–PA12 · PA15 · PB0 · PB2 · PB4 · PB5 · PB10 ·
 PB14 · PB15 · PC1 · PC13–PC15 · PD0 · PD3 · PD8 · PD15 · PE0 · PE3 · PE9 · PE11 · PE15). The `PWR
@@ -180,13 +180,13 @@ to its card instead of a communication board.
 | 3 | `TXD` | PB6, `USART1_TX` / `TIM4_CH1` |
 | 4 | `RXD` | PB7, `USART1_RX` / `TIM4_CH2`, and PB3, `TIM2_CH2` capture, on the same net |
 | 5 | `ID` | PC0 `ID_D`, ADC, **10 kΩ 1 % to `VREF+`** |
-| 6 | `ID_RET` | **2,4 kΩ to ground** — Palatine, 0,20, landing on the card's `ID` across a crossed cable |
+| 6 | `ID_RET` | **2.4 kΩ to ground** — Palatine, 0.20, landing on the card's `ID` across a crossed cable |
 | 7 | `RXD_ECHO` | PD9, `USART3_RX` — the echo check |
 | 8 | `DE` | PE2, GPIO |
 | 9 | `B_DIR` | **tied to ground** — this end listens on channel B |
-| 10 | `LINE_EN` | **10 kΩ to 3,3 V**, no processor pin — the line side runs whenever the unit does |
+| 10 | `LINE_EN` | **10 kΩ to 3.3 V**, no processor pin — the line side runs whenever the unit does |
 | 11 | `SD` | PE4, GPIO in, **100 kΩ to ground** — unpopulated on copper, read quiet |
-| 12 | `3,3 V` | the `LMR43610`'s 3,3 V — the communication board's whole supply |
+| 12 | `3.3 V` | the `LMR43610`'s 3.3 V — the communication board's whole supply |
 
 *The up port's power body* — the feed board on a fed run, empty in the enclosure:
 
@@ -195,11 +195,11 @@ to its card instead of a communication board.
 | 1 | `ENABLE` | not connected — the unit power board pulls it to its input |
 | 2 | `GND` | ground |
 | 3 | `ID` | PB1 `ID_P`, ADC, **10 kΩ 1 % to `VREF+`** |
-| 4 | `SDA` | PB9, `I2C1_SDA`, **4,7 kΩ to 3,3 V** |
+| 4 | `SDA` | PB9, `I2C1_SDA`, **4.7 kΩ to 3.3 V** |
 | 5 | `A_SEL` | **to ground** — 0x40, the first socket on I2C1 |
-| 6 | `SCL` | PB8, `I2C1_SCL`, **4,7 kΩ to 3,3 V** |
+| 6 | `SCL` | PB8, `I2C1_SCL`, **4.7 kΩ to 3.3 V** |
 | 7 | `ALERT` | PC8 `ALERT_P`, EXTI8, **100 kΩ to ground, high = alarm** |
-| 8 | `3,3 V` | the `LMR43610`'s 3,3 V — the power board's supply |
+| 8 | `3.3 V` | the `LMR43610`'s 3.3 V — the power board's supply |
 
 **An arm** is a source end: a ModBus communication board on the data body and an arm power board on
 the power body, both switched by the arm's one `EN` GPIO, which boots low — the boards pull down, so
@@ -208,9 +208,9 @@ every arm is dark until the firmware feeds it. Four identical positions; per arm
 | arm | `TXD` · `RXD` | `DE` | `EN` | data `ID` | power `ID` | I²C | `A_SEL` | `ALERT` |
 |---|---|---|---|---|---|---|---|---|
 | 1 | PA2 · PA3 (USART2) | PE5 | PE6 | PC2 | PC3 | I2C3, PD6 · PD7 | ground, 0x40 | PC9 `ALERT_1` |
-| 2 | PC6 · PC7 (USART6) | PE7 | PE8 | PC4 | PC5 | I2C3 | 3,3 V, 0x41 | PD10 `ALERT_2` |
+| 2 | PC6 · PC7 (USART6) | PE7 | PE8 | PC4 | PC5 | I2C3 | 3.3 V, 0x41 | PD10 `ALERT_2` |
 | 3 | PC10 · PC11 (UART4) | PE10 | PE12 | PA4 | PA5 | I3C1, PD12 · PD13 | ground, 0x40 | PD11 `ALERT_3` |
-| 4 | PB12 · PB13 (UART5, `SWAP`) | PE13 | PE14 | PA6 | PA7 | I3C1 | 3,3 V, 0x41 | PC12 `ALERT_4` |
+| 4 | PB12 · PB13 (UART5, `SWAP`) | PE13 | PE14 | PA6 | PA7 | I3C1 | 3.3 V, 0x41 | PC12 `ALERT_4` |
 
 *An arm's data body — the ModBus communication board:*
 
@@ -227,7 +227,7 @@ every arm is dark until the firmware feeds it. Four identical positions; per arm
 | 9 | `B_DIR` | not connected — no channel B |
 | 10 | `LINE_EN` | the arm's `EN` GPIO, **the same net as the power body's `ENABLE`** |
 | 11 | `SD` | not connected — a ModBus communication board is copper and carries no module |
-| 12 | `3,3 V` | the `LMR43610`'s 3,3 V — the board's whole supply |
+| 12 | `3.3 V` | the `LMR43610`'s 3.3 V — the board's whole supply |
 
 *An arm's power body — the arm power board:*
 
@@ -236,11 +236,11 @@ every arm is dark until the firmware feeds it. Four identical positions; per arm
 | 1 | `ENABLE` | the arm's `EN` GPIO, the same net as `LINE_EN` |
 | 2 | `GND` | ground |
 | 3 | `ID` | the arm's power `ID` pin, ADC, **10 kΩ 1 % to `VREF+`** |
-| 4 | `SDA` | the arm's controller `SDA`, **4,7 kΩ to 3,3 V** — one pair per controller |
+| 4 | `SDA` | the arm's controller `SDA`, **4.7 kΩ to 3.3 V** — one pair per controller |
 | 5 | `A_SEL` | strapped per the table above |
-| 6 | `SCL` | the arm's controller `SCL`, **4,7 kΩ to 3,3 V** |
+| 6 | `SCL` | the arm's controller `SCL`, **4.7 kΩ to 3.3 V** |
 | 7 | `ALERT` | the arm's `ALERT` pin, **100 kΩ to ground, high = alarm** |
-| 8 | `3,3 V` | the `LMR43610`'s 3,3 V — the power board's supply |
+| 8 | `3.3 V` | the `LMR43610`'s 3.3 V — the power board's supply |
 
 **`PWR EXT` is a power body alone**, a source end: no data body.
 
@@ -250,10 +250,10 @@ every arm is dark until the firmware feeds it. Four identical positions; per arm
 | 2 | `GND` | ground |
 | 3 | `ID` | PA0 `ID_X`, ADC, **10 kΩ 1 % to `VREF+`** |
 | 4 | `SDA` | PB9, `I2C1_SDA` — the up port's pull-ups |
-| 5 | `A_SEL` | **to 3,3 V** — 0x41, the second socket on I2C1 |
+| 5 | `A_SEL` | **to 3.3 V** — 0x41, the second socket on I2C1 |
 | 6 | `SCL` | PB8, `I2C1_SCL` |
 | 7 | `ALERT` | PD2 `ALERT_X`, EXTI2, **100 kΩ to ground, high = alarm** |
-| 8 | `3,3 V` | the `LMR43610`'s 3,3 V |
+| 8 | `3.3 V` | the `LMR43610`'s 3.3 V |
 
 ### Timers
 
@@ -269,10 +269,10 @@ every arm is dark until the firmware feeds it. Four identical positions; per arm
 
 | | |
 |---|---|
-| `OSC_IN` | 2²² = 4,194304 MHz, the data body's `CLK` straight onto the pin — a NOD carries no crystal |
+| `OSC_IN` | 2²² = 4.194304 MHz, the data body's `CLK` straight onto the pin — a NOD carries no crystal |
 | HSE | bypass |
-| PLL1 | M 1 · N 64 · P 2 → VCO 2²⁸ = 268,435456 MHz, `P` 2²⁷ |
-| SYSCLK, AHB, APB1/2, timer kernel | **2²⁷ = 134,217728 MHz**, no further division |
+| PLL1 | M 1 · N 64 · P 2 → VCO 2²⁸ = 268.435456 MHz, `P` 2²⁷ |
+| SYSCLK, AHB, APB1/2, timer kernel | **2²⁷ = 134.217728 MHz**, no further division |
 | the clock gone | HSI fallback and the degraded flag (`../core/blocks/clocks.md`); the off sequence drops the clock the same way and the returning feed is the wake (`../core/PROTOCOL.md` §7) |
 
 Every timer counts 2²⁷, the grid a card measures on, so a tick here and a tick on the card are the
@@ -283,7 +283,7 @@ same tick and a conversion to the 2²³ timebase is a shift of four bits.
 **Every filter inductor on this board is a π filter: 10 µF 1206 + 100 nF 0603 before it on the rail
 and the same pair at the pins behind it** — the house rule (`../core/POWER.md`, *The filter parts*).
 
-`VDDA` and `VREF+` are one node off the 3,3 V through the shielded 2,2 µH (`WPN252012H2R2MT`) into
+`VDDA` and `VREF+` are one node off the 3.3 V through the shielded 2.2 µH (`WPN252012H2R2MT`) into
 10 µF + 100 nF at the pins, the house filter for an ADC reference on a buck's output
 (`../core/POWER.md`, *The filter parts*); `VREF−` and `VSSA` to the ground plane at one point. The
 eleven `ID` inputs are read single-ended against `VREF+`, and the 10 kΩ 1 % pull-up of each `ID`
@@ -445,12 +445,12 @@ off the battery wire through its own fuse in the enclosure's fuse field, sized b
 off a unit power board's terminals on a fed run — behind one **`5.0SMDJ14A`** across the input
 (`../galvani/README.md`, *The rails*). In the box every arm power board takes its own fuse in the
 field; on a fed run, where the unit power board limits its own current, the 12 V leaves on the tap
-for them, ~2,2 A on the wire with four, none of it across this board. An **`LMR43610` at 3,3 V**
+for them, ~2.2 A on the wire with four, none of it across this board. An **`LMR43610` at 3.3 V**
 feeds everything on the board: the MCU, the NodBus communication board and the four ModBus
 communication boards on the arms. This node carries no analogue front, so there is nothing to split
 onto an LDO.
 
-| on the 3,3 V | |
+| on the 3.3 V | |
 |---|---|
 | `STM32H523`, LQFP100 | ~100 mA |
 | the NodBus communication board — Palatine is its far end | ~18 mA on copper, ~55 mA on glass, 125 mA at most |
@@ -458,7 +458,7 @@ onto an LDO.
 | **total** | **~465 mA of the part's 1 A** at the worst corner — glass at its ceiling and four arms asking at once |
 
 **A ModBus communication board draws far less than its port implies.** An arm at 19 200 is not
-terminated (*Termination and protection*); the board takes **~9 mA on the host's 3,3 V listening
+terminated (*Termination and protection*); the board takes **~9 mA on the host's 3.3 V listening
 and ~60 mA asking**, ~200 mW at the most, as `../galvani/HARDWARE.md` counts it, and only for the
 milliseconds of a request.
 
@@ -477,9 +477,9 @@ are independent*). There is no class to declare; the ceiling is the iron:
 
 | | |
 |---|---|
-| an arm power board, one arm | 0,4 A at ~12 V, **~5 W**; the `SN6507`'s `R_LIM` sits at ~0,7 A, the 0,4 A ceiling is the `INA237`'s |
-| four arms at 0,4 A | **~19 W** |
-| the node itself, through its buck | ~1,5 W |
+| an arm power board, one arm | 0.4 A at ~12 V, **~5 W**; the `SN6507`'s `R_LIM` sits at ~0.7 A, the 0.4 A ceiling is the `INA237`'s |
+| four arms at 0.4 A | **~19 W** |
+| the node itself, through its buck | ~1.5 W |
 | **four arms on their limit and the node** | **~21 W**, inside the 48 V unit power board's ~25 W on a fed run |
 
 An arm asked for more than its cell gives **droops**: the `SN6507` shortens its pulses, the arm's
@@ -497,11 +497,11 @@ An arm asked for more than its cell gives **droops**: the `SN6507` shortens its 
 | barometer | 20 mA |
 | 2× Ceres | 40 mA |
 | Pluvius | ~50 mA |
-| snow radar, 1,5 W | 125 mA |
+| snow radar, 1.5 W | 125 mA |
 | **the sensors** | **~400 mA, 5 W** |
-| the node itself, through its buck | ~125 mA, **1,5 W** |
-| the sensors through four arm power boards at ~85 % | **+0,9 W** |
-| **the node and its four arms** | **~7,4 W** |
+| the node itself, through its buck | ~125 mA, **1.5 W** |
+| the sensors through four arm power boards at ~85 % | **+0.9 W** |
+| **the node and its four arms** | **~7.4 W** |
 
 **What hangs on `PWR EXT` is not in this table.** Its board taps the 12 V wire and its watts are the
 load's own — Pluvius's head is ~12 W for minutes a year, switched on by `EN_X` and off again — and

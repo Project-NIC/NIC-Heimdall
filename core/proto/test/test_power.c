@@ -54,7 +54,7 @@ int main(void)
     nic_pwr_reading lv = {t, 11900, 0, 0};
     CHECK(nic_pwr_running(&p, &lv) == NIC_PV_SHED_LOW_VOLTAGE);
 
-    /* survival: charged past 50 %, waking only after five unbroken minutes over 13,2 V */
+    /* survival: charged past 50 %, waking only after five unbroken minutes over 13.2 V */
     nic_pwr_init(&p, &cfg, 40);
     nic_pwr_reading s = {t, 13000, 30000, 0};
     nic_pwr_survival(&p, &s);
@@ -64,7 +64,7 @@ int main(void)
         s.pack_mv = (k == 124) ? 13150 : 13300;          /* one dip under, at the 124th minute */
         if (nic_pwr_survival(&p, &s) == NIC_PV_WAKE) woke = k;
     }
-    /* 30 A gives the 62,8 Ah to 50 % in 126 minutes; the dip at 124 restarts the five minutes */
+    /* 30 A gives the 62.8 Ah to 50 % in 126 minutes; the dip at 124 restarts the five minutes */
     CHECK(woke == 130);
     CHECK(nic_pwr_pct(&p) >= 50);
 

@@ -22,13 +22,13 @@ instead of on a plug-in, and what is left off. The processors do not know the bo
 
 | link | in a full Heimdall | on Proteus |
 |---|---|---|
-| **Kronos → the Mayak and the Bifrost: `CLK±`, `PPS±`** | the M-LVDS ribbon, a tap on each | **differential traces from Kronos's `DS91C176` outputs past the Mayak's `THVD1450` receivers to the Bifrost's.** Kronos's 2× 10 Ω legs and its 80,6 Ω fitted as the first node, the Bifrost's as the last; no `TIME BUS` connector, nothing else ever taps the bus |
-| **`SDA` · `SCL` · `ATTN`** | the ribbon | traces; Kronos's 4,7 kΩ pair the only pull-ups; `ATTN` a trace to Kronos's 3,3 V with the Bifrost's pull-down fitted — a Bifrost by construction, never an Argus |
-| **Mayak trunk 1 → the Bifrost's `MNB/NB IN`** | the crossed in-box cable | **four traces**: Mayak `TXD` (`GPIO54`) → Bifrost `RXD_UP` PA1 and its capture · Bifrost `TXD_UP` PA0 → Mayak `RXD` (`GPIO55`) · the Mayak's 1,1 kΩ `ID_RET` → the Bifrost's `ID` pin (0,10, a Mayak) · the Bifrost's 1,8 kΩ `ID_RET` → the Mayak's port-1 `ID` pin (0,15, a card) · one ground. No pad for a pull-up |
-| **the Mayak's LP I²C → Hermes** | the 8-pin power body, a card on it | **Hermes as a section**: `SDA` · `SCL` (`GPIO6`/`7`), `ALERT` (`GPIO1`), its 3,3 V behind the Mayak's 0,15 A polyfuse, its 0,90 `ID` resistor onto `GPIO46`. Never switched: with no unit on its faces it probes once at boot and sleeps them, milliwatts |
-| **Kronos's `TIME IN 1` → Polaris** | the carrier on a data body | **the same: `TIME IN 1` fitted on the board edge, Polaris bought and plugged in**, its `GNSS` 0,35 `ID` read on the socket's pin as in every station; `TIME IN 2` not fitted |
+| **Kronos → the Mayak and the Bifrost: `CLK±`, `PPS±`** | the M-LVDS ribbon, a tap on each | **differential traces from Kronos's `DS91C176` outputs past the Mayak's `THVD1450` receivers to the Bifrost's.** Kronos's 2× 10 Ω legs and its 80.6 Ω fitted as the first node, the Bifrost's as the last; no `TIME BUS` connector, nothing else ever taps the bus |
+| **`SDA` · `SCL` · `ATTN`** | the ribbon | traces; Kronos's 4.7 kΩ pair the only pull-ups; `ATTN` a trace to Kronos's 3.3 V with the Bifrost's pull-down fitted — a Bifrost by construction, never an Argus |
+| **Mayak trunk 1 → the Bifrost's `MNB/NB IN`** | the crossed in-box cable | **four traces**: Mayak `TXD` (`GPIO54`) → Bifrost `RXD_UP` PA1 and its capture · Bifrost `TXD_UP` PA0 → Mayak `RXD` (`GPIO55`) · the Mayak's 1.1 kΩ `ID_RET` → the Bifrost's `ID` pin (0.10, a Mayak) · the Bifrost's 1.8 kΩ `ID_RET` → the Mayak's port-1 `ID` pin (0.15, a card) · one ground. No pad for a pull-up |
+| **the Mayak's LP I²C → Hermes** | the 8-pin power body, a card on it | **Hermes as a section**: `SDA` · `SCL` (`GPIO6`/`7`), `ALERT` (`GPIO1`), its 3.3 V behind the Mayak's 0.15 A polyfuse, its 0.90 `ID` resistor onto `GPIO46`. Never switched: with no unit on its faces it probes once at boot and sleeps them, milliwatts |
+| **Kronos's `TIME IN 1` → Polaris** | the carrier on a data body | **the same: `TIME IN 1` fitted on the board edge, Polaris bought and plugged in**, its `GNSS` 0.35 `ID` read on the socket's pin as in every station; `TIME IN 2` not fitted |
 | **the modem** | the Mayak's modem position | **an LTE-M / NB-IoT modem on the UART of the Mayak's trunk 2**, free because the board has one trunk; fed from the Mayak's rail, which the backup cell carries (*The rails*, below); its antenna on the board edge |
-| **the Bifrost's port 1 → the run** | a data body and a communication board in it | **the copper island on the board** (*The run*, below): the Bifrost's port-1 `TXD` · `RXD` · `RXD_ECHO` · `DE` · `CLK` · `LINE_EN` as traces into the isolators, the port's 3,3 V into the island's `SN6505B` |
+| **the Bifrost's port 1 → the run** | a data body and a communication board in it | **the copper island on the board** (*The run*, below): the Bifrost's port-1 `TXD` · `RXD` · `RXD_ECHO` · `DE` · `CLK` · `LINE_EN` as traces into the isolators, the port's 3.3 V into the island's `SN6505B` |
 | **the Bifrost's `PWR OUT 1`** | a power body | **kept, the one body on the board**: the isolated 12 V cell plugs in and feeds the run; a surge on the feed burns a module and not the board |
 | **the 12 V** | pairs of terminals and fuses per board | **one 12 V node behind the brick** (*The feed*, below), one `5.0SMDJ14A`, every section's draw on it; the plug-in cell takes the node on its own terminals as always |
 
@@ -38,13 +38,13 @@ The Bifrost's port 1 is the one run, and the communication board's parts sit on 
 
 | ref | part / value | note |
 |---|---|---|
-| block S | `SN6505B` · `750313734` · 2× `PMEG10020ELR` · the capacitors | the isolated 3,3 V island, ~100 mA, `EN` on the port's `LINE_EN` |
+| block S | `SN6505B` · `750313734` · 2× `PMEG10020ELR` · the capacitors | the isolated 3.3 V island, ~100 mA, `EN` on the port's `LINE_EN` |
 | U2, U3 | `ISO1450` ×2 | U2 on the TX pair, `RE#` to ground — it drives and reads the echo; U3 on the other pair, receive only, its driver tied off |
-| U4 | `ISO1450` | channel B, the clock out — `B_DIR` tied to 3,3 V on the board: the source end drives |
+| U4 | `ISO1450` | channel B, the clock out — `B_DIR` tied to 3.3 V on the board: the source end drives |
 | C_D | 100 nF 50 V X7R 0603 ×4 | at each isolator's `VCC1` and `VCC2` |
 | R_S1 … R_S6 | 6× 10 Ω, pulse-withstanding, 2512 anti-surge or MELF | two per pair |
 | TVS_P1 … TVS_P3 | `SM712` ×3 | across each pair |
-| R_T1 … R_T3 | 3× 80,6 Ω 1 % 1206, **fitted** | this is the first board of the segment, the unit the last |
+| R_T1 … R_T3 | 3× 80.6 Ω 1 % 1206, **fitted** | this is the first board of the segment, the unit the last |
 | GDT1 | `2036-07-SM`, **fitted**, its centre strapped to the enclosure's ground point | the source end |
 | `LINE CU` | `DGPS2.5R-5.0` ×4, 8 poles | the four pairs: data TX · clock · ground · data RX |
 
@@ -54,20 +54,20 @@ clock pair, 500 m on ~100 Ω UTP Cat 6, 3–5 m of hybrid in a vehicle.
 ## The feed, the brick and the one measurement
 
 - **The board is fed through an isolated DC/DC brick on the PCB, always**: **`REC10K-2412SAW/H2`**
-  (RECOM, 10 W, 9–36 V in, 12 V 833 mA out, 86 %, 1,6 kV for a minute, −40…+100 °C with full power
-  to 70 °C, 25,4 × 25,4 × 10,2 mm, 15 g), its input on a two-pole `DGPS2.5R-5.0` behind a
+  (RECOM, 10 W, 9–36 V in, 12 V 833 mA out, 86 %, 1.6 kV for a minute, −40…+100 °C with full power
+  to 70 °C, 25.4 × 25.4 × 10.2 mm, 15 g), its input on a two-pole `DGPS2.5R-5.0` behind a
   **slow-blow fuse** — the type the sheet asks, its rating sized by the construction
   (`../daedalus/CONSTRUCTION.md`) — and one **`5.0SMDJ33A`**: a 12 V vehicle's network or a site's
   pack, the same path, ~1 W of loss and nothing to switch.
   - **10 W is the board's load with room**: the sections and the modem ~3 W running, ~7 W at their
-    coincident peaks; the run's feed — Steinmetz's ~3,3 W through the 12 V cell — ~4 W. **~7 W
+    coincident peaks; the run's feed — Steinmetz's ~3.3 W through the 12 V cell — ~4 W. **~7 W
     running, ~11 W at the worst instant**, which the brick's current limit, 150 % of its rating in
     hiccup, passes. A run heavier than the cell's declared 5 W takes the 20 W
     `TEN 20-2412WIR` (Traco, EN 50155) on its own footprint.
-  - **Its `UVLO` turns it off at 7,0–7,5 V and on again at 8–9 V**: a cranking dip deeper than that
+  - **Its `UVLO` turns it off at 7.0–7.5 V and on again at 8–9 V**: a cranking dip deeper than that
     drops the board, and the Mayak's backup cell writes, reports and lets go.
   - **`CTRL` open** — on; the one control the board does not need. **EMC to EN 55032 class B with
-    the sheet's filter**: 3× 10 µF, 33 µH, a 5 µH common-mode choke at the input, 2× 4,7 nF across
+    the sheet's filter**: 3× 10 µF, 33 µH, a 5 µH common-mode choke at the input, 2× 4.7 nF across
     the barrier. The output carries at most 470 µF.
 - **The 12 V node behind the brick carries one `INA237`** on the Mayak's LP I²C beside Hermes,
   `A0` high for 0x41, a 20 mΩ shunt: the whole board's voltage and current into `HEALTH`. **Nothing
@@ -79,16 +79,16 @@ clock pair, 500 m on ~100 Ω UTP Cat 6, 3–5 m of hybrid in a vehicle.
 ## The rails — the Mayak's own, and one for the rest
 
 **The Mayak keeps its own rail and its backup cell exactly as `../mayak/HARDWARE.md` draws them** —
-the buck at 3,44 V, the cell behind its `TPS259474LRPW` — and on that rail sit the Mayak, Hermes,
+the buck at 3.44 V, the cell behind its `TPS259474LRPW` — and on that rail sit the Mayak, Hermes,
 the PHY and the modem: **the same backup core as every Heimdall**. When the 12 V goes the cell
 carries those and nothing else; Wi-Fi and the PHY go off, the head writes, the modem sends, the head
 lets go (`../mayak/FIRMWARE.md` §6). **The rail's buck is the `LMR43620`**, as the Mayak draws it
-where the modem is LTE-M: the modem's ~0,5 A bursts beside the head's 0,6 A pass the `LMR43610`'s
+where the modem is LTE-M: the modem's ~0.5 A bursts beside the head's 0.6 A pass the `LMR43610`'s
 1 A. On the cell, with Wi-Fi off and the modem keyed only after the flush, the draw stays under the
-eFuse's 0,85 A floor.
+eFuse's 0.85 A floor.
 
-**One `LMR43620`, 3,3 V, 2 A, for the rest**: Kronos, the Bifrost, Polaris through its socket and
-the island's `SN6505B`. Kronos's TCXO, PLL and drivers take their 3,3 V through a 2,2 µH shielded
+**One `LMR43620`, 3.3 V, 2 A, for the rest**: Kronos, the Bifrost, Polaris through its socket and
+the island's `SN6505B`. Kronos's TCXO, PLL and drivers take their 3.3 V through a 2.2 µH shielded
 inductor into 10 µF + 100 nF, as its own buck fed them. They go dark with the 12 V, as in a full
 Heimdall; nothing holds them up. The further per-section bucks are not laid out: the one port is
 isolated on the board and the one plug-in has its own `INA237`, so a short reaches the buck through
@@ -110,7 +110,7 @@ nothing this board owns.
 **Ethernet as `../mayak/HARDWARE.md`, *Ethernet*, draws it**: `DP83826E` on RMII, the
 `HR911105A` jack, `TPD4E02B04`, on the pins the Mayak's table reserves. **USB-C as
 `../mayak/HARDWARE.md`, *USB-C*, draws it**: the receptacle on the board edge beside the jack,
-5,1 kΩ on `CC1`/`CC2`, `TPD4E05U06`, the `PMEG10020ELR` from `VBUS`.
+5.1 kΩ on `CC1`/`CC2`, `TPD4E05U06`, the `PMEG10020ELR` from `VBUS`.
 
 ## The form
 

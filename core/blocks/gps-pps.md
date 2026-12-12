@@ -30,7 +30,7 @@ not stack** — short, direct, one capture per hop, worst-case sums under the mi
 own resolution is µs-class — 1 µs ≈ 300 m of path. Every other channel is **frame-synchronous**: its
 sample instant is the frame index, and where a sensor converts on its own schedule the unit stamps
 that instant and interpolates onto the grid (Gauss: 4 ms of placement error is 7° of phase at 5 Hz,
-0,18° interpolated). No unit but Tesla needs sub-frame engineering, and none is bought for one.
+0.18° interpolated). No unit but Tesla needs sub-frame engineering, and none is bought for one.
 
 **The budget — every term, worst case, summed**, never root-summed:
 
@@ -38,20 +38,20 @@ that instant and interpolates onto the grid (Gauss: 4 ms of placement error is 7
 |---|---|---|
 | the receiver's PPS against UTC | Polaris's `NEO-M8N`, its sawtooth averaged by Kronos's loop, not corrected (`../../kronos/polaris/HARDWARE.md`) | 60 ns at 99 %, 30 ns RMS |
 | `CAB` + `INT` — the typed numbers' error | 1 m of cable is 5 ns; `INT` from the datasheet ±20 ns | 30 ns |
-| Kronos's loop — the residual phase of PPS-K against the corrected edge | one 7,45 ns tick plus the servo's residual, estimated (`../../kronos/FIRMWARE.md` §13) | 50 ns |
-| the time bus, Kronos → card | M-LVDS onto a 30–40 cm ribbon: the `DS91C176`'s 3,4 ns and the `THVD1450`'s 25 ns (typical, datasheets) are the four ticks the card subtracts; what remains is the receiver's spread to its 40 ns maximum (15 ns), the driver's part-to-part spread (1,3 ns), the pulse skew (0,4 ns driver, 3,5 ns receiver), the tap's place on the ribbon (≤ 2 ns) and a capture of ±1 tick | 30 ns |
+| Kronos's loop — the residual phase of PPS-K against the corrected edge | one 7.45 ns tick plus the servo's residual, estimated (`../../kronos/FIRMWARE.md` §13) | 50 ns |
+| the time bus, Kronos → card | M-LVDS onto a 30–40 cm ribbon: the `DS91C176`'s 3.4 ns and the `THVD1450`'s 25 ns (typical, datasheets) are the four ticks the card subtracts; what remains is the receiver's spread to its 40 ns maximum (15 ns), the driver's part-to-part spread (1.3 ns), the pulse skew (0.4 ns driver, 3.5 ns receiver), the tap's place on the ribbon (≤ 2 ns) and a capture of ±1 tick | 30 ns |
 | ranging — half the round trip's error | ±1 tick from the median of three launches (`../../bifrost/FIRMWARE.md` §4); the two pairs of one cable within ~1 % (25 ns at 500 m, 13 halved); the `ISO145x` driver 19 ns typical and 41 maximum, the receiver 36 and 60, over temperature and supply — each leg carries one of each, so the typicals cancel in the halving and what survives is the two ends' difference, 23 ns halved with one end at the corner; **on glass the 1×9 modules' spread, which their sheets do not give, estimated** | 45 ns copper · 60 ns glass |
 | the unit — `SYNC` captured, the PLL off the wire, `ROUTE` and `SKEW` applied in whole ticks | one tick; the synchroniser and the board's channel difference are in `SKEW` | 10 ns |
 | the record's quantisation — the project tick 2⁻²⁰ s | half a tick | **477 ns** |
 | Tesla's CFD at 20 dB SNR — the measurement's own resolution, Tesla only | `../../tesla/FIRMWARE.md` §13 | 300 ns |
 | Tesla's chain latency `LAT` — what remains is the group-delay curve's slope across the band the edge sits in | `../../tesla/FIRMWARE.md` §5 | 250 ns |
-| **sum** | | **~1,27 µs on glass with Tesla · ~0,72 µs without** |
+| **sum** | | **~1.27 µs on glass with Tesla · ~0.72 µs without** |
 
 - **The station's own part — Kronos to the unit's `SYNC` — is ~150 ns even on glass**; what the
   contract spends is the record and, on Tesla, the physics of the edge and its own chain.
 - **The record is the largest single term, and on Tesla the worst-case sum is past ±1 µs.** That is
   the consequence of a two-byte offset field reaching eight frames (`nodbus.md`, *Time in the
-  frame*), and it is accepted: root-summed the same rows give 0,63 µs, and a return stroke's onset
+  frame*), and it is accepted: root-summed the same rows give 0.63 µs, and a return stroke's onset
   reaches two stations smeared by about a microsecond whatever the field does, so the last two rows
   and the record are not the independent terms this convention treats them as. **Every unit but
   Tesla stays inside the contract.**
@@ -129,7 +129,7 @@ mast cannot see the sky is sited wrong**, and the answer is to move the station,
 - **No Sputnik:** Polaris on Kronos's `TIME IN 1`, centimetres of ribbon.
 - **With Sputnik:** the node stands in the enclosure too; its COM2 and its PPS reach `TIME IN 1` on
   an in-box cable — the same data body Polaris plugs into (`TXD` · `RXD` · `CLK/PPS` · `ID` ·
-  3,3 V · `GND`). **Kronos tells the two apart by the typed setting, not by the wire.** At ~20 cm
+  3.3 V · `GND`). **Kronos tells the two apart by the typed setting, not by the wire.** At ~20 cm
   only basic protection is needed; it is the board's.
 - **Pip is the one exception**: its antennas are ferrite and cannot be in the box, so it stands
   where the band is quiet, on `TIME IN 2`, and **its run is ranged**.
@@ -145,7 +145,7 @@ isolated there like every other line.
 unused.** Every NOD link is the same link, so nothing is deleted for being unused in the base build:
 both of Kronos's sockets range, Sputnik keeps its turnaround. A receiver behind a Galvani pair sends
 its UART on channel A and **its PPS on channel B, reversed by the socket** — the sending end's
-socket ties `B_DIR` to 3,3 V and Kronos's ties it to ground, so the board configures itself and no
+socket ties `B_DIR` to 3.3 V and Kronos's ties it to ground, so the board configures itself and no
 processor pin reads it (`../../galvani/README.md`, *The reversed channel*); copper over metres,
 glass over kilometres, the same pin and the same host firmware. On glass it costs a transmitter at
 each end — both module sections, or a BiDi part at 2 Mb/s — and no laser is ever turned round. **Its
@@ -191,7 +191,7 @@ GNSS work — RAW, corrections, satellite filtering — stays on Sputnik.
   ends as accurate as a precise one. **The value is what matters.** `FRACN` moves the VCO and every
   PLL output with it; what it cannot touch is the ratio between two outputs, which the integer
   dividers fix, and the timebase and the capture timer leave on two of them. A crystal's own odd
-  factors sit in that ratio permanently — 16,384 MHz is 2¹⁷ × 125, and the 125 forces a 25 into the
+  factors sit in that ratio permanently — 16.384 MHz is 2¹⁷ × 125, and the 125 forces a 25 into the
   divider chain — so the part is a power of two and every ratio on the board is a shift. **What the
   TCXO buys is holdover**: when the source is absent or coarse, the oscillator carries the time
   between corrections, an order and a half better than a plain crystal's ±50 ppm. A headline "1 ppm"
@@ -204,7 +204,7 @@ GNSS work — RAW, corrections, satellite filtering — stays on Sputnik.
   measured — the edge is never forced onto the PPS. **Measuring after the PLL steers what is
   actually distributed**, and needs no second timer.
 - **The receiver's checks run on Kronos**, where the stream lands and the holdover decision lives —
-  the station's one NMEA parser: ① the **interval**, PPS to PPS ≈ 1,000 s within the oscillator's
+  the station's one NMEA parser: ① the **interval**, PPS to PPS ≈ 1.000 s within the oscillator's
   ppm (a missing, extra or jumped pulse); ② **fix valid**, `GGA` quality > 0 or `RMC` status `A` (a
   no-fix, free-running PPS); ③ **the second increments by one** (rollover, spoofing, a sentence
   against the wrong pulse). A wrong or frozen date drops Kronos to holdover. The sentence for second
@@ -233,8 +233,8 @@ jumper:
   and reads quality (locked · holdover · seeded) as a register. The cards only listen. Nothing
   time-critical rides it.
 
-**`ATTN`**, tied to 3,3 V on Kronos and pulled down on a card, makes a card on the ribbon a Bifrost
-and one off it an Argus. The in-box distances are ≤ ~0,5 m, so their delays are constants from the
+**`ATTN`**, tied to 3.3 V on Kronos and pulled down on a card, makes a card on the ribbon a Bifrost
+and one off it an Argus. The in-box distances are ≤ ~0.5 m, so their delays are constants from the
 datasheets — **four ticks of 2²⁷** for the time bus — and only the runs that leave the box are
 ranged.
 
@@ -301,7 +301,7 @@ the second the card completes. Its one distance term is the run's propagation an
 fixed per-unit offset the card ranges and writes as `0xFF11 ROUTE`, and **the unit applies it
 once**, taking its `SYNC` edge `ROUTE` early, so its frames arrive in their nominal slots and
 neither the card nor the head does delay arithmetic (`../PROTOCOL.md` §7). An uncorrected 100 m
-spur would sit ~0,5 µs off.
+spur would sit ~0.5 µs off.
 
 ## No RTC — a drifted clock is worse than an honest gap
 
@@ -312,7 +312,7 @@ so**.
 
 A stopped clock is obvious; a drifted one is not. The station stands dead for some days, restarts
 in winter on weak charging, and reports data stamped with a time that has quietly wandered, in
-records that look completely normal. A commodity 32,768 kHz crystal runs about ±20 ppm; a
+records that look completely normal. A commodity 32.768 kHz crystal runs about ±20 ppm; a
 TCXO-backed part only slows that down. **Store only what is certain**: an honest gap can be filled
 from the archive later, a wrong timestamp poisons the record permanently and silently.
 

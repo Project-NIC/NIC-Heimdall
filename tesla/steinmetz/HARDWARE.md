@@ -18,17 +18,17 @@ the antenna.
 
 **Tesla's attenuation terminals are populated: 221 Ω metal film, 1 %, across each `Rf2` leg —
 pressed into the clamp at a static site, soldered into the clamp position on a vehicle.** `Rf2` 2 kΩ
-∥ 221 Ω = 199 Ω, so S2's gain falls from ×2,02 to ×0,20 — 20 dB — and no filter corner moves; the
+∥ 221 Ω = 199 Ω, so S2's gain falls from ×2.02 to ×0.20 — 20 dB — and no filter corner moves; the
 board is Tesla's to the last part and the two resistors are the field trim Tesla provides for. What
 it buys and costs, from `../HARDWARE.md` §0.4 with the one factor:
 
 | | Tesla | Steinmetz |
 |---|---|---|
-| clipping field | ≈ 690 nT | **≈ 6,9 µT** |
-| floor, field-referred | 9,1 pT — 5,7 the chain, 7,1 the converter | **≈ 71 pT** — the converter's 7,1 pT ×10, the chain's 5,7 unchanged |
+| clipping field | ≈ 690 nT | **≈ 6.9 µT** |
+| floor, field-referred | 9.1 pT — 5.7 the chain, 7.1 the converter | **≈ 71 pT** — the converter's 7.1 pT ×10, the chain's 5.7 unchanged |
 | a 400 kV flashover's restrike, 820 A, clips at | 225 m | **23 m** |
-| a 110 kV restrike, 225 A, clips at | 62 m | **6,2 m** |
-| a 30 kA return stroke clips at | 2,9–4,3 km | **290–430 m** |
+| a 110 kV restrike, 225 A, clips at | 62 m | **6.2 m** |
+| a 30 kA return stroke clips at | 2.9–4.3 km | **290–430 m** |
 
 A line's arcing — tens to a few hundred amperes re-striking under the vehicle at 20 m — now sits
 inside the range instead of on the rail; a full flashover at 400 kV still clips at the roadside,
@@ -39,7 +39,7 @@ still tens of dB above 71 pT at 1000 km, an ordinary 5–10 kA stroke reaches th
 ## The link to the roof
 
 **Copper, two-pair 485 at both ends — the communication board in the unit's `NB IN`, the same parts
-on the Proteus's own board — on one hybrid cable: four 100 Ω pairs and two 0,75 mm² cores in a PUR
+on the Proteus's own board — on one hybrid cable: four 100 Ω pairs and two 0.75 mm² cores in a PUR
 jacket, shielded, drag-chain rated, −40…+80 °C, through one gland on each enclosure.** The pairs
 carry data TX, the clock at 2²², ground and data RX, full duplex at the rung `BUSCFG` hands down —
 2²⁰, the one unit on its port — as on every NodBus run; the cores carry the 12 V. The shield lands
@@ -58,10 +58,10 @@ where a vehicle flexes.
 ## The feed to the roof
 
 **The isolated 12 V board in the Proteus's one power socket**: the board's 12 V across a barrier,
-0,4 A, ~5 W, its `INA237` reading the whole run. **The unit takes it on its own `12V`
-terminals** and makes its 5,4 V, 1,8 V and 3,3 V from it as it does behind any feed; no power
+0.4 A, ~5 W, its `INA237` reading the whole run. **The unit takes it on its own `12V`
+terminals** and makes its 5.4 V, 1.8 V and 3.3 V from it as it does behind any feed; no power
 board stands on the roof and no converter switches beside the rods. The load is the measuring
-unit's ~3 W and the communication board's ~0,3 W, against the cell's 5 W.
+unit's ~3 W and the communication board's ~0.3 W, against the cell's 5 W.
 
 ## The vehicle supply
 

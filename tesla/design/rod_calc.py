@@ -144,9 +144,9 @@ DESIGN = dict(
 # the wound rod.
 TURNS = 150
 
-# the wire: 0,315 mm enamelled copper, grade 1, <= 0,352 mm over the enamel — 150 turns
+# the wire: 0.315 mm enamelled copper, grade 1, <= 0.352 mm over the enamel — 150 turns
 # are 53 mm of single layer, inside the centre third of a 190 mm rod with room for the
-# gaps between sections (HARDWARE.md §0.1). 0,221 ohm/m at 20 C; one turn per rod
+# gaps between sections (HARDWARE.md §0.1). 0.221 ohm/m at 20 C; one turn per rod
 # circumference — computed, not measured.
 WIRE_MM, WIRE_OVER_MM, WIRE_OHM_M = 0.315, 0.352, 0.221
 
@@ -174,4 +174,4 @@ if __name__ == "__main__":
     print("The short/fat candidate wastes its ferrite (mu_rod collapses).")
     print("All slender builds sit far below outdoor atmospheric QRN — one rod hears every storm.")
     print("SRF: the winding's self-resonance (~285 kHz) sits inside the band and S1's")
-    print("virtual short passivates it (HARDWARE.md §2: ~150 turns, ~2,5 mH) — measure the wound rod.")
+    print("virtual short passivates it (HARDWARE.md §2: ~150 turns, ~2.5 mH) — measure the wound rod.")

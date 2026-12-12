@@ -4,7 +4,7 @@
  * the phase error over 256 s, clipped to ±4 FRACN codes about the estimate — the one step on the
  * 8th usable second of a board never locked, the lock, the holdover on the temperature table,
  * and the code split for the 2 ms dither. All in fixed point: a frequency in 2⁻¹⁶ tick a second
- * (q); one FRACN code, 3,81 ppm, is 512 ticks a second, 2²⁵ q. The firmware gives it the
+ * (q); one FRACN code, 3.81 ppm, is 512 ticks a second, 2²⁵ q. The firmware gives it the
  * captures, the source's checks and the temperature, and writes the code and ARR. */
 #ifndef NIC_KRONOS_H
 #define NIC_KRONOS_H
@@ -15,7 +15,7 @@
 #define NIC_K_CODE_Q   ((int64_t)1 << 25)
 #define NIC_K_WINDOW   64u
 #define NIC_K_TAU      256              /* the phase term's time constant, s */
-#define NIC_K_BINS     250u             /* 0,5 °C from −40 to +85 */
+#define NIC_K_BINS     250u             /* 0.5 °C from −40 to +85 */
 
 enum nic_k_state { NIC_K_CLOCKED = 0, NIC_K_LOCKED, NIC_K_HOLDOVER, NIC_K_SEEDED };
 
@@ -37,7 +37,7 @@ typedef struct {
     /* the temperature table */
     int16_t table[NIC_K_BINS];           /* 2⁻¹⁰ ppm */
     uint8_t filled[NIC_K_BINS];
-    int16_t temp;                        /* 0,01 °C */
+    int16_t temp;                        /* 0.01 °C */
     uint8_t have_temp, tmin, tmax;       /* the bins seen since the last filing */
     uint32_t since_file, since_persist;
     uint32_t glitches, steps, filings;

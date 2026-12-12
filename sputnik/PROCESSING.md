@@ -61,7 +61,7 @@ P1 − P2 = (ionosphere ∝ TEC) + DCB + noise          TEC_absolute = TEC_geome
 So precise orbits and clocks are not needed for TEC at all; **the one central product that makes it
 absolute is the network's differential code bias**, one per satellite and one per receiver, and it
 is subtracted afterwards wherever the geometry-free value was formed. **The condition is a lossless
-record** — the value to ~0,01 TECU with its PRN, its geometry and its exact time; the station keeps
+record** — the value to ~0.01 TECU with its PRN, its geometry and its exact time; the station keeps
 all three. A real-time reduction on the station is marginally rougher than a post-process over the
 whole satellite arc, where levelling and slip detection see the complete pass — and because the card
 holds the raw, anyone can close that gap later.
@@ -92,9 +92,9 @@ method.**
 
    | field | bytes | |
    |---|--:|---|
-   | surface pressure | 2 | 0,1 hPa / LSB — drives the hydrostatic delay |
-   | surface temperature | 2 | 0,01 K / LSB — drives the mean temperature |
-   | relative humidity | 1 | 0,5 % / LSB — quality control; PWV comes from ZTD |
+   | surface pressure | 2 | 0.1 hPa / LSB — drives the hydrostatic delay |
+   | surface temperature | 2 | 0.01 K / LSB — drives the mean temperature |
+   | relative humidity | 1 | 0.5 % / LSB — quality control; PWV comes from ZTD |
 
    The station's latitude and height are static, sent once at enrolment; ~5 B a minute beside the
    GNSS stream. On the station nothing extra rides the NodBus — the Mayak already has the met.

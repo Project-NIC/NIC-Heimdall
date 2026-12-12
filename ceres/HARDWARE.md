@@ -24,7 +24,7 @@ j·2πf·C`. **`C` is the water** (permittivity ~80 against ~4 for dry soil or a
 the ions** in it. A read that sees only the magnitude of the two mixes them, and a sensor that mixes
 them reads salinity as moisture. The board therefore reads **both parts of the admittance, at three
 frequencies**: `C` barely moves with frequency where `G` and the electrode's interface do, so 2²⁰,
-2²² and 2²⁴ Hz — 1,05, 4,19 and 16,8 MHz — separate the water from the ions and from the coating's
+2²² and 2²⁴ Hz — 1.05, 4.19 and 16.8 MHz — separate the water from the ions and from the coating's
 own polarisation.
 
 **The read is a synchronous detector.** A square wave of known phase drives the electrode through
@@ -54,7 +54,7 @@ phase delay drop out of it.
                                            │
    CH2 0°  ──────────────────────┐    SEL──┤── 74LVC1G3157 ──R── C_ref
    CH3 90° ───────────────┐      │         │
-                          │      │      THS4541 (follower, VOCM 1,65 V)
+                          │      │      THS4541 (follower, VOCM 1.65 V)
                           │      │        + │ │ −
                           │      └──▶ 74LVC1G3157 ──RC──▶ ADC1 diff ── I
                           └─────────▶ 74LVC1G3157 ──RC──▶ ADC2 diff ── Q
@@ -62,23 +62,23 @@ phase delay drop out of it.
 
 | stage | part | notes |
 |---|---|---|
-| **timebase** | `TIM1` on the H523, clocked at **2²⁷ Hz = 134,217728 MHz** from the PLL off the house 2²⁴ crystal — a power of two like every clock in the station | three outputs of one timer: `CH1` the drive, `CH2` the I reference, `CH3` the Q reference. Same `ARR`, and 90° is a `CCR` offset of a quarter of it |
-| **frequencies** | **2²⁰ / 2²² / 2²⁴ Hz — 1,05 / 4,19 / 16,8 MHz** | `ARR` 127 · 31 · 7; the quarter period 32 · 8 · 2 ticks. One frequency at a time — the firmware reprograms `ARR`/`CCR` between reads |
-| **driver** | `74LVC1G17` | a Schmitt buffer on the 3,3 V; 24 mA class, enough to swing 100 pF through `R` at 16,8 MHz — the edge slopes and the detector reads the fundamental anyway |
-| **series R** | **220 Ω** | picked so the divider sits mid-range at 4,19 MHz for the dry electrode; a 16× frequency spread moves the divider from ~0,06 to ~0,94 of the drive and the ratio read tolerates it. One `R` for all three |
-| **follower** | `THS4541` | 850 MHz GBW fully differential amplifier, **gain 0,8**, single-ended in from the electrode node, differential out; `VOCM` on a 1,65 V divider, 2× 10 kΩ + 100 nF. **Its input is the `RG`/`RF` network, not a high-impedance pin**: with `RG` **2 kΩ** and `RF` **1,6 kΩ** (not the sheet's 402 Ω) it presents ~2,6 kΩ to the node — a constant of the board, the same on the electrode and the `C_ref` read, de-embedded by the firmware from the `C_ref` and open-pad reads. Its input capacitance (~1 pF) sits on the node the same way. `PD` is active-low, pulled down: the follower is off until the firmware raises `AMP_EN` |
-| **detectors** | `74LVC1G3157` ×2 | SPDT; on at `VCC` 3,3 V, the sheet's 3 V row: **7 Ω typ / 9 Ω max at 0 V in, 9 / 20 Ω at 3 V in, 25 Ω max over the signal range** in SOT-23 (`DBV`), flatness 9 Ω — the same in both reads, so it is in the ratio; `t_pd` 0,8 ns max, `t_en`/`t_dis` 2,5/1,5 ns min, 7,6/6 ns max (SCES424O); the follower's `+` on `B1`, `−` on `B2`, the reference on `S`, `A` is the product. **The switch's 17,3 pF `C_on` (5,2 pF off) sits on the follower's output**, which is a low impedance, so it costs nothing on the measurement |
+| **timebase** | `TIM1` on the H523, clocked at **2²⁷ Hz = 134.217728 MHz** from the PLL off the house 2²⁴ crystal — a power of two like every clock in the station | three outputs of one timer: `CH1` the drive, `CH2` the I reference, `CH3` the Q reference. Same `ARR`, and 90° is a `CCR` offset of a quarter of it |
+| **frequencies** | **2²⁰ / 2²² / 2²⁴ Hz — 1.05 / 4.19 / 16.8 MHz** | `ARR` 127 · 31 · 7; the quarter period 32 · 8 · 2 ticks. One frequency at a time — the firmware reprograms `ARR`/`CCR` between reads |
+| **driver** | `74LVC1G17` | a Schmitt buffer on the 3.3 V; 24 mA class, enough to swing 100 pF through `R` at 16.8 MHz — the edge slopes and the detector reads the fundamental anyway |
+| **series R** | **220 Ω** | picked so the divider sits mid-range at 4.19 MHz for the dry electrode; a 16× frequency spread moves the divider from ~0.06 to ~0.94 of the drive and the ratio read tolerates it. One `R` for all three |
+| **follower** | `THS4541` | 850 MHz GBW fully differential amplifier, **gain 0.8**, single-ended in from the electrode node, differential out; `VOCM` on a 1.65 V divider, 2× 10 kΩ + 100 nF. **Its input is the `RG`/`RF` network, not a high-impedance pin**: with `RG` **2 kΩ** and `RF` **1.6 kΩ** (not the sheet's 402 Ω) it presents ~2.6 kΩ to the node — a constant of the board, the same on the electrode and the `C_ref` read, de-embedded by the firmware from the `C_ref` and open-pad reads. Its input capacitance (~1 pF) sits on the node the same way. `PD` is active-low, pulled down: the follower is off until the firmware raises `AMP_EN` |
+| **detectors** | `74LVC1G3157` ×2 | SPDT; on at `VCC` 3.3 V, the sheet's 3 V row: **7 Ω typ / 9 Ω max at 0 V in, 9 / 20 Ω at 3 V in, 25 Ω max over the signal range** in SOT-23 (`DBV`), flatness 9 Ω — the same in both reads, so it is in the ratio; `t_pd` 0.8 ns max, `t_en`/`t_dis` 2.5/1.5 ns min, 7.6/6 ns max (SCES424O); the follower's `+` on `B1`, `−` on `B2`, the reference on `S`, `A` is the product. **The switch's 17.3 pF `C_on` (5.2 pF off) sits on the follower's output**, which is a low impedance, so it costs nothing on the measurement |
 | **selector** | `74LVC1G3157` ×1 | `A` to the follower's input, `B1` the electrode node, `B2` the `C_ref` node, `S` a GPIO. Its capacitance sits on both nodes alike and is in the ratio |
 | **C_ref** | **100 pF** NP0, 1 % | driven through its own `R` of the same value; read every cycle |
-| **RC** | 1 kΩ · 100 nF | 1,6 kHz corner — the detector output is DC plus 2f ripple, and the ADC's oversampling averages what the RC leaves |
+| **RC** | 1 kΩ · 100 nF | 1.6 kHz corner — the detector output is DC plus 2f ripple, and the ADC's oversampling averages what the RC leaves |
 | **ADC** | `ADC1` (I) and `ADC2` (Q), **differential mode**, `IN+` the RC node, `IN−` `VOCM` | both sampled at once on one trigger; **hardware oversampling 256×** to a 16-bit-class result. The differential read is why zero phase reads zero and the sign survives |
-| **MCU** | `STM32H523`, LQFP100 | the timer, the two ADCs, the arithmetic, Modbus; a 2²⁴ crystal, 16,777216 MHz, the house part, and the PLL makes 2²⁷ from it — the leaf bus carries no clock. **The crystal is for the read**: `C` is computed from ω, and an internal RC would put 1–2 % into it. **A request arrives on the HSI**: the USART that wakes the core from Stop runs on it, ±1 % at −20…105 °C and −2…+1 % to −40 °C (DS14540 Rev 3, Table 43), inside what an 8N1 frame tolerates; awake, 19 200 out of 2²⁷ is a divisor of 6990,5 with the fractional baud register, 0,007 % of error |
+| **MCU** | `STM32H523`, LQFP100 | the timer, the two ADCs, the arithmetic, Modbus; a 2²⁴ crystal, 16.777216 MHz, the house part, and the PLL makes 2²⁷ from it — the leaf bus carries no clock. **The crystal is for the read**: `C` is computed from ω, and an internal RC would put 1–2 % into it. **A request arrives on the HSI**: the USART that wakes the core from Stop runs on it, ±1 % at −20…105 °C and −2…+1 % to −40 °C (DS14540 Rev 3, Table 43), inside what an 8N1 frame tolerates; awake, 19 200 out of 2²⁷ is a divisor of 6990.5 with the fractional baud register, 0.007 % of error |
 | **line front, the basic set** | `THVD1450` + 2× 10 Ω + `SM712` on the pair; **2× `5.0SMDJ18A` on the 12 V input** | the arm's transceiver and every MOD's protection, on this board (`../core/blocks/modbus.md`) |
-| **supply** | **one switching node, no LDO** | **`LMR43610`** at **3,3 V** off the arm's isolated 12 V on four wires — the MOD's buck, **36 V in, so it outlives the transils' ~29 V clamp** — the one rail, an inductor per branch — *The rails*, below |
-| **thermometer** | `TMP117` or `STS35` on I²C — two makers, one fitted — **on the board's top face at the comb region's centroid**, under the lid's glass, 4,7 kΩ pull-ups, 100 kHz; read between cycles, the front end off | the compensation, and the plate's temperature reported on `0x0001` — the soil temperature at the depth (Ceres), the temperature at the plate (Sakura) (`README.md`) |
+| **supply** | **one switching node, no LDO** | **`LMR43610`** at **3.3 V** off the arm's isolated 12 V on four wires — the MOD's buck, **36 V in, so it outlives the transils' ~29 V clamp** — the one rail, an inductor per branch — *The rails*, below |
+| **thermometer** | `TMP117` or `STS35` on I²C — two makers, one fitted — **on the board's top face at the comb region's centroid**, under the lid's glass, 4.7 kΩ pull-ups, 100 kHz; read between cycles, the front end off | the compensation, and the plate's temperature reported on `0x0001` — the soil temperature at the depth (Ceres), the temperature at the plate (Sakura) (`README.md`) |
 
 **A read cycle.** Select `C_ref`, run the three frequencies, then select the electrode and run
-them again — six `(I, Q)` pairs, each a burst of 2048 oversampled conversions, 7,8 ms; ~53 ms
+them again — six `(I, Q)` pairs, each a burst of 2048 oversampled conversions, 7.8 ms; ~53 ms
 in all, once per configured interval, the driver and the follower off between cycles. The
 firmware computes `Y_x` per frequency and reports the finished value and the raw counts
 (`README.md`, the registers).
@@ -94,11 +94,11 @@ closes the back, and where the bowl hangs; Sakura's are `sakura/HARDWARE.md`.
 
 | | |
 |---|---|
-| **the bowl** | a borosilicate 3.3 bowl of Ø ~90 mm — the **lid** of a Simax Petri dish, or any dish of the size bought alone — inner Ø ~92, wall ~8 mm, bottom 0,8–1,2 mm as delivered: the measuring glass. Borosilicate: zero water uptake, UV-stable, inert; a clean surface wets like a leaf (contact angle 20–30°). Not soda-lime, which leaches and grows a conductive gel layer in wet soil |
-| **the board** | **Ø 84, 1,6 mm FR4, two layers**, smaller than the bowl so the spacer ring stands inside it. Bottom copper: the **comb**, two interleaved sets, pitch **3 mm** to the 1 mm glass, over three quarters of the disc. Top: every part in the remaining quarter, and the `TMP117`/`STS35` at the centroid of the comb region, ~15–20 mm in from the rim, away from the channel. **1,6 mm and not thinner, because the comb's field goes both ways**: a coplanar comb splits its field between cover and substrate by permittivity and penetrates ~pitch/π ≈ 1 mm each way; in 1,6 mm of FR4 (0,1 % water uptake) the substrate half is a constant, where over a thin board it would sit in the fill and drift as that hydrates |
-| **the field** | leaves through the bowl's glass into the medium. The cover stack is 50 µm of adhesive and 1 mm of glass, ~4 pF/cm² (borosilicate's εr 4,6), the same order as a few pF/cm² of medium — a series capacitance that compresses the wet end of the range, which the curve written at the bench carries; its loss (tan δ ~0,004) is under a percent of a wet medium's `G` |
+| **the bowl** | a borosilicate 3.3 bowl of Ø ~90 mm — the **lid** of a Simax Petri dish, or any dish of the size bought alone — inner Ø ~92, wall ~8 mm, bottom 0.8–1.2 mm as delivered: the measuring glass. Borosilicate: zero water uptake, UV-stable, inert; a clean surface wets like a leaf (contact angle 20–30°). Not soda-lime, which leaches and grows a conductive gel layer in wet soil |
+| **the board** | **Ø 84, 1.6 mm FR4, two layers**, smaller than the bowl so the spacer ring stands inside it. Bottom copper: the **comb**, two interleaved sets, pitch **3 mm** to the 1 mm glass, over three quarters of the disc. Top: every part in the remaining quarter, and the `TMP117`/`STS35` at the centroid of the comb region, ~15–20 mm in from the rim, away from the channel. **1.6 mm and not thinner, because the comb's field goes both ways**: a coplanar comb splits its field between cover and substrate by permittivity and penetrates ~pitch/π ≈ 1 mm each way; in 1.6 mm of FR4 (0.1 % water uptake) the substrate half is a constant, where over a thin board it would sit in the fill and drift as that hydrates |
+| **the field** | leaves through the bowl's glass into the medium. The cover stack is 50 µm of adhesive and 1 mm of glass, ~4 pF/cm² (borosilicate's εr 4.6), the same order as a few pF/cm² of medium — a series capacitance that compresses the wet end of the range, which the curve written at the bench carries; its loss (tan δ ~0.004) is under a percent of a wet medium's `G` |
 | **the fill** | **a potting compound that is inert and takes up little water** — epoxy of a low-uptake grade is the reference, and any compound that meets the two conditions serves; *epoxy* below stands for it. In the channel it is the only material that meets the outside. Not hot melt: polyamide grades take 1–3 % water, polyolefin grades do not bond to glass (`WHY.md`) |
-| **the spacer ring** | a slice of PP or PVC tube, wall 2 mm, standing on the board; the fill is poured in excess, the back pressed onto the ring, the excess leaves by the channel, so no air is left under it. **No single height — the ring follows the tallest part**: the buck's 10 µH, **4,0 mm high at most**, stands tallest, the two `5.0SMDJ18A` at ~2,4 mm, the LQFP 1,6, the 1206 capacitors and the filter inductors 1,2 — nothing on the board is taller, which is why its 12 V bulk is ceramic (*Decoupling*). **Ceres's ring runs to the bowl's rim less the disc's thickness**, so the whole bowl is one block |
+| **the spacer ring** | a slice of PP or PVC tube, wall 2 mm, standing on the board; the fill is poured in excess, the back pressed onto the ring, the excess leaves by the channel, so no air is left under it. **No single height — the ring follows the tallest part**: the buck's 10 µH, **4.0 mm high at most**, stands tallest, the two `5.0SMDJ18A` at ~2.4 mm, the LQFP 1.6, the 1206 capacitors and the filter inductors 1.2 — nothing on the board is taller, which is why its 12 V bulk is ceramic (*Decoupling*). **Ceres's ring runs to the bowl's rim less the disc's thickness**, so the whole bowl is one block |
 | **the back, on Ceres** | **a borosilicate disc Ø ~88 × 1–2 mm, flush with the rim** — glass on both faces and a solid block between them, so **the sand's load goes through the block and not through an unsupported plate**: 1 mm of glass over 86 mm with air behind it would see ~18 MPa under 50 cm of sand, past annealed borosilicate's long-term ~7 MPa. Mass is nothing in the ground |
 | **the channel** | **~1 mm wide, ~8 mm long**, up between the outer wall and what sits inside it, filled with the compound — the one seal — and the flat cable leaves through it |
 | **the cable** | **flat, four conductors, ≤ 1 mm thick, a telephone-class flat lead with a UV-stable jacket** — FEP or PUR — so it passes the channel and leaves the smallest gap for the fill. Not the IDC ribbon: its insulation is not for the sun, and a sleeve would not pass the channel |
@@ -114,10 +114,10 @@ the plate is the soil at the depth.
 processor at 2²⁷ Hz and the front end would put ~100 mW into a sealed bowl of 63 cm² and lift the
 plate 1–2 K above the medium it reports — on Ceres a false soil temperature, on Sakura a plate
 that forms no dew. So between cycles the H523 is in Stop (~30 µA), the `THS4541` in power-down,
-the thermometer in shutdown, the buck at ~1,5 µA and its divider at ~80 µA, and awake stays only
-the `THVD1450`'s receiver, ~1,5 mA: **~5 mW at 3,3 V, ~7 mW off the 12 V, ~0,1 K over the bowl**;
+the thermometer in shutdown, the buck at ~1.5 µA and its divider at ~80 µA, and awake stays only
+the `THVD1450`'s receiver, ~1.5 mA: **~5 mW at 3.3 V, ~7 mW off the 12 V, ~0.1 K over the bowl**;
 a read cycle is ~53 ms a minute (`FIRMWARE.md` §3). The crystal stays for the read — its driver is
-~0,5 mA while running and off in Stop; an internal RC would put 1–2 % into `C`, which is computed
+~0.5 mA while running and off in Stop; an internal RC would put 1–2 % into `C`, which is computed
 from ω, and the USART's request arrives on the HSI. The `THS4541` is switched at
 its `PD` pin, never at its rail: a powered-down part on a live rail takes ~1 µA (8 µA max,
 SLOS375B), an unpowered part with the selector and the references still driving it takes the
@@ -125,10 +125,10 @@ drive through its input protection.
 
 ## The rails
 
-**One switching node on the board and one rail, 3,3 V, split into four branches by inductors.**
+**One switching node on the board and one rail, 3.3 V, split into four branches by inductors.**
 
 ```
- 12 V from the arm ─▶ 2× 5.0SMDJ18A ─▶ LMR43610 ─▶ 3,3 V ─┬─ L1 ─▶ STM32H523 · THVD1450 · the thermometer
+ 12 V from the arm ─▶ 2× 5.0SMDJ18A ─▶ LMR43610 ─▶ 3.3 V ─┬─ L1 ─▶ STM32H523 · THVD1450 · the thermometer
                                                            ├─ L2 ─▶ VDDA / VREF+
                                                            ├─ L3 ─▶ THS4541 · the VOCM divider
                                                            └─ L4 ─▶ 3× 74LVC1G3157 · 74LVC1G17
@@ -142,43 +142,43 @@ drive through its input protection.
 | **L4** | the three `74LVC1G3157` · the drive gate `74LVC1G17` | ~10 mA in edges during a read |
 
 **Everything is on one level.** The drive gate, the selector, the detectors, the follower and the
-processor all stand on the 3,3 V, so every signal between them stays inside every part's own
-supply: the electrode node reaches 0,94 of the drive, 3,10 V, and the selector and the follower's
+processor all stand on the 3.3 V, so every signal between them stays inside every part's own
+supply: the electrode node reaches 0.94 of the drive, 3.10 V, and the selector and the follower's
 input take it inside their rails.
 
-**The `THS4541` at 3,3 V**: 2,7–5,4 V single supply, 9,7 mA, PSRR 85 dB minimum. Its input
-common-mode range is `VS−` − 0,1 to `VS+` − 1,3 = 2,0 V; with `RG` 2 kΩ, `RF` 1,6 kΩ and a
-single-ended source the input pins sit at `VOCM`·0,56 + `V_node`/2·0,44 = 1,61 V at the top of the
-node's swing. Its outputs run 0,25–3,05 V; `VOCM` is 1,65 V off a 2× 10 kΩ divider with 100 nF on
+**The `THS4541` at 3.3 V**: 2.7–5.4 V single supply, 9.7 mA, PSRR 85 dB minimum. Its input
+common-mode range is `VS−` − 0.1 to `VS+` − 1.3 = 2.0 V; with `RG` 2 kΩ, `RF` 1.6 kΩ and a
+single-ended source the input pins sit at `VOCM`·0.56 + `V_node`/2·0.44 = 1.61 V at the top of the
+node's swing. Its outputs run 0.25–3.05 V; `VOCM` is 1.65 V off a 2× 10 kΩ divider with 100 nF on
 L3's branch.
 
-**The gain is 0,8 so the outputs stay inside that range.** Each output moves from `VOCM` by half
-the node voltage times the gain. At the node's 3,10 V and gain 1 the outputs would stand at 3,20 and
-0,10 V, past both limits; at 0,8 they stand at 2,89 and 0,41 V. The read is a ratio to `C_ref`
+**The gain is 0.8 so the outputs stay inside that range.** Each output moves from `VOCM` by half
+the node voltage times the gain. At the node's 3.10 V and gain 1 the outputs would stand at 3.20 and
+0.10 V, past both limits; at 0.8 they stand at 2.89 and 0.41 V. The read is a ratio to `C_ref`
 through the same chain, so the gain drops out of the result.
 
 **`VDDA` and `VREF+` are on L2's branch.** The read is a ratio to `C_ref` through the same chain,
 so neither the reference's absolute value nor its drift reaches the result.
 
-**The buck's inductor is 10 µH, shielded, `I_SAT` ≥ 2,1 A** (the `LMR43610`'s peak limit): a
-ripple of 0,12 A at 3,3 V out, so a read's ~145 mA keeps the valley above the zero-cross limit, in
-CCM at 2,08 MHz rather than at the edge of PFM.
+**The buck's inductor is 10 µH, shielded, `I_SAT` ≥ 2.1 A** (the `LMR43610`'s peak limit): a
+ripple of 0.12 A at 3.3 V out, so a read's ~145 mA keeps the valley above the zero-cross limit, in
+CCM at 2.08 MHz rather than at the edge of PFM.
 
-**L1–L4 are `WPN252012H2R2MT`** (Sunlord, JLCPCB `C98350`) — 2,2 µH, shielded, metal-alloy core,
-2,5 × 2,0 × 1,2 mm, `DCR` 0,100 typ / 0,120 max Ω, `SRF` 32 MHz min, `I_SAT` 2,6 A, `I_RMS`
-1,9 A. Into 4,7–10 µF it is a 35–50 kHz corner, ~50–60 dB at the 1,05 MHz read and ~70 dB at the
-buck's 2,08 MHz, its self-resonance twice the 16,8 MHz read; the `DCR` is the damping — Q ~4
-into 10 µF, ~6 into 4,7 µF, a peak of ~+16 dB at ~50 kHz where nothing on the board runs. **No
-ferrite bead on this board**: every filter stands against the buck's 2,08 MHz, where a bead is a
+**L1–L4 are `WPN252012H2R2MT`** (Sunlord, JLCPCB `C98350`) — 2.2 µH, shielded, metal-alloy core,
+2.5 × 2.0 × 1.2 mm, `DCR` 0.100 typ / 0.120 max Ω, `SRF` 32 MHz min, `I_SAT` 2.6 A, `I_RMS`
+1.9 A. Into 4.7–10 µF it is a 35–50 kHz corner, ~50–60 dB at the 1.05 MHz read and ~70 dB at the
+buck's 2.08 MHz, its self-resonance twice the 16.8 MHz read; the `DCR` is the damping — Q ~4
+into 10 µF, ~6 into 4.7 µF, a peak of ~+16 dB at ~50 kHz where nothing on the board runs. **No
+ferrite bead on this board**: every filter stands against the buck's 2.08 MHz, where a bead is a
 few ohms (`../core/POWER.md`, *The filter parts*).
 
-**The drive gate shares L4 with the switches.** Its `C·V·f` = 100 pF × 3,3 V × 16,8 MHz = 5,5 mA
+**The drive gate shares L4 with the switches.** Its `C·V·f` = 100 pF × 3.3 V × 16.8 MHz = 5.5 mA
 comes in edges synchronous with the detection, the same on the electrode read and the `C_ref`
 read, so it cancels in the ratio; each part's own 100 nF within 2 mm of its `VCC` carries the edge.
 
 | inductor | consumer | at the pins |
 |---|---|---|
-| **L1** | `STM32H523` · `THVD1450` · the thermometer | 100 nF at every `VDD`, 10 µF bulk; 100 nF + 10 µF at the transceiver; 4,7 µF + 100 nF at the thermometer's `V+` |
+| **L1** | `STM32H523` · `THVD1450` · the thermometer | 100 nF at every `VDD`, 10 µF bulk; 100 nF + 10 µF at the transceiver; 4.7 µF + 100 nF at the thermometer's `V+` |
 | **L2** | `VDDA` / `VREF+` | 10 µF + 100 nF at the pins |
 | **L3** | `THS4541` and the `VOCM` divider | 10 µF + 100 nF at `VS+`, the divider's 100 nF |
 | **L4** | the three `74LVC1G3157` and the drive gate | 10 µF + 100 nF, and 100 nF within 2 mm of each `VCC` |
@@ -187,8 +187,8 @@ read, so it cancels in the ratio; each part's own 100 nF within 2 mm of its `VCC
 
 **Three rules and the values follow them.** ① **The 12 V input side is 50 V, and its bulk is
 ceramic** — the two transils clamp at ~29 V, and the family's 47 µF hybrid polymer is an
-8 × 10,2 mm can that does not fit the ~4 mm the bowl leaves above the board, so the reservoir is
-the house 10 µF 50 V 1206, four of them, and the 4,7 µF 50 V at the buck; no 100 V ceramic is
+8 × 10.2 mm can that does not fit the ~4 mm the bowl leaves above the board, so the reservoir is
+the house 10 µF 50 V 1206, four of them, and the 4.7 µF 50 V at the buck; no 100 V ceramic is
 kept for this position alone. ② **Below the buck every capacitor is a 50 V X7R** — the project's
 rule, `../core/POWER.md`. ③ **Every timing and feedback position is NP0/C0G** — the crystal's
 load pair, `C_ref`, the detectors' RC — because an X7R's value walks with voltage and
@@ -200,19 +200,19 @@ Read in the order the current travels:
 | position | |
 |---|---|
 | **the unit's 12 V input**, behind the two transils | **4× 10 µF 50 V 1206 + 100 nF 50 V** — 50 V against the transils' ~29 V clamp — the reservoir the whole board's steps come out of |
-| `LMR43610` **`VIN`** | **4,7 µF 50 V + 100 nF 50 V**, at the pin — the house cell |
+| `LMR43610` **`VIN`** | **4.7 µF 50 V + 100 nF 50 V**, at the pin — the house cell |
 | `LMR43610` **`VCC`** · **`BOOT`** | **1 µF** · **100 nF** ≥ 10 V, `BOOT` to `SW` — its sheet |
-| `LMR43610` **divider** · **`CFF`** | **30 k / 13 k** → 3,31 V and **22 pF C0G** — the house cell |
-| `LMR43610` **out**, the 3,3 V node | **3× 10 µF 50 V 1206 + 100 nF** — the charge every branch pulls its steps from, so it is the one not to shrink |
-| `STM32H523` | **100 nF at every `VDD`** + **10 µF** bulk; **`VCAP` 2× 1 µF 50 V 0805 + 2× 100 nF 50 V 0603 on each of the two pins** (48, 98) — 2,2 µF, the sheet's 2,2 µF ±20 %, ESR < 100 mΩ |
+| `LMR43610` **divider** · **`CFF`** | **30 k / 13 k** → 3.31 V and **22 pF C0G** — the house cell |
+| `LMR43610` **out**, the 3.3 V node | **3× 10 µF 50 V 1206 + 100 nF** — the charge every branch pulls its steps from, so it is the one not to shrink |
+| `STM32H523` | **100 nF at every `VDD`** + **10 µF** bulk; **`VCAP` 2× 1 µF 50 V 0805 + 2× 100 nF 50 V 0603 on each of the two pins** (48, 98) — 2.2 µF, the sheet's 2.2 µF ±20 %, ESR < 100 mΩ |
 | `THVD1450` | **100 nF + 10 µF** — its transmit step is the largest on the board |
 | `THS4541` | behind **L3**: **100 nF + 10 µF** at the supply pin, close; the `VOCM` divider and its 100 nF off this node |
-| the three `74LVC1G3157` and the drive gate | behind **L4**: 10 µF + 100 nF, and **100 nF at each `VCC`, within 2 mm** — the switches' `C·V·f` is 50 pC an edge and the gate's 5,5 mA comes in edges; that capacitor is what supplies them |
+| the three `74LVC1G3157` and the drive gate | behind **L4**: 10 µF + 100 nF, and **100 nF at each `VCC`, within 2 mm** — the switches' `C·V·f` is 50 pC an edge and the gate's 5.5 mA comes in edges; that capacitor is what supplies them |
 | `VDDA` / `VREF+` | behind **L2**: **10 µF + 100 nF** at the pins |
-| the thermometer | behind **L1**: **4,7 µF + 100 nF** at `V+` |
+| the thermometer | behind **L1**: **4.7 µF + 100 nF** at `V+` |
 
 **DC bias is counted, not avoided.** A 50 V X7R 1206 can sit near half its marking at 12 V, so
-four of them leave ~16–20 µF — against a board that draws ~0,5 mA from the 12 V at rest and
+four of them leave ~16–20 µF — against a board that draws ~0.5 mA from the 12 V at rest and
 ~50 mA through a read, with the arm's power board behind the cable. The hybrid polymer that does
 not derate is the house answer where a board has the height for it (`../galvani/HARDWARE.md`);
 the bowl has not, and a ceramic chosen for its bias curve beats a bigger nominal value.
@@ -231,7 +231,7 @@ assigned or listed free — nothing is left to guess.*
 | the timebase | **TIM1** | PE9 `DRIVE` · PE11 `REF_I` · PE13 `REF_Q` | one timer, three outputs: the drive and the two references; `TRGO` triggers both ADCs | PWM, `ARR` 127 · 31 · 7 for 2²⁰ · 2²² · 2²⁴ Hz; CH3's `CCR` a quarter of `ARR` |
 | the detectors | **ADC1** + **ADC2**, dual simultaneous | PC0/PC1 `I` · PC2/PC3 `Q` | differential, `IN−` on `VOCM`; hardware oversampling 256× | triggered by TIM1 `TRGO`, both at once |
 | the selector · the follower | GPIO | PE5 `SEL` · PE6 `AMP_EN` | the `74LVC1G3157` selector; the `THS4541`'s `PD`, active-low, pulled down | high = the follower on |
-| thermometer | **I2C1** | PB8 `SCL` · PB9 `SDA` | the `TMP117`/`STS35` on the board, at the comb region's centroid | 100 kHz, 4,7 kΩ pull-ups; address 0x48 or 0x4A, one driver tells them apart |
+| thermometer | **I2C1** | PB8 `SCL` · PB9 `SDA` | the `TMP117`/`STS35` on the board, at the comb region's centroid | 100 kHz, 4.7 kΩ pull-ups; address 0x48 or 0x4A, one driver tells them apart |
 | clock | **HSE crystal** | PH0 · PH1 | 2²⁴, the house crystal | |
 | debug | **SWD** | PA13 · PA14 | | no JTAG, no trace |
 
@@ -253,24 +253,24 @@ ADC pins.
 | 8 | PC14 | — | | | free — no 32 kHz crystal |
 | 9 | PC15 | — | | | free |
 | 10 | VSS | | | | |
-| 11 | VDD | 3,3 V | | | |
-| 12 | PH0 | `OSC_IN` | HSE crystal | | 2²⁴ = 16,777216 MHz, the house crystal |
+| 11 | VDD | 3.3 V | | | |
+| 12 | PH0 | `OSC_IN` | HSE crystal | | 2²⁴ = 16.777216 MHz, the house crystal |
 | 13 | PH1 | `OSC_OUT` | HSE crystal | |  |
 | 14 | NRST | reset | |  | 100 nF, no pull beyond the internal |
 | 15 | PC0 | `I+` | `ADC12_INP10` | in | the I detector's RC node — ADC1, differential |
-| 16 | PC1 | `I−` | `ADC12_INN10` | in | `VOCM`, 1,65 V |
+| 16 | PC1 | `I−` | `ADC12_INN10` | in | `VOCM`, 1.65 V |
 | 17 | PC2 | `Q+` | `ADC12_INP12` | in | the Q detector's RC node — ADC2, differential |
 | 18 | PC3 | `Q−` | `ADC12_INN12` | in | `VOCM` |
 | 19 | VSSA | | | | |
 | 20 | VREF− | | | | |
-| 21 | VREF+ | the 3,3 V through L2, 2,2 µH — the ADC reference | | | |
-| 22 | VDDA | the 3,3 V through L2 | | | |
+| 21 | VREF+ | the 3.3 V through L2, 2.2 µH — the ADC reference | | | |
+| 22 | VDDA | the 3.3 V through L2 | | | |
 | 23 | PA0 | — | | | free (ADC) |
 | 24 | PA1 | — | | | free (ADC) |
 | 25 | PA2 | — | | | free (ADC) |
 | 26 | PA3 | — | | | free (ADC) |
 | 27 | VSS | | | | |
-| 28 | VDD | 3,3 V | | | |
+| 28 | VDD | 3.3 V | | | |
 | 29 | PA4 | — | | | free (ADC) |
 | 30 | PA5 | — | | | free (ADC) |
 | 31 | PA6 | — | | | free (ADC) |
@@ -290,9 +290,9 @@ ADC pins.
 | 45 | PE14 | — | | | free |
 | 46 | PE15 | — | | | free |
 | 47 | PB10 | — | | | free |
-| 48 | VCAP | 2× 1 µF 50 V 0805 + 2× 100 nF 50 V 0603 — 2,2 µF, the sheet's 2,2 µF ±20 % | | | |
+| 48 | VCAP | 2× 1 µF 50 V 0805 + 2× 100 nF 50 V 0603 — 2.2 µF, the sheet's 2.2 µF ±20 % | | | |
 | 49 | VSS | | | | |
-| 50 | VDD | 3,3 V | | | |
+| 50 | VDD | 3.3 V | | | |
 | 51 | PB12 | — | | | free |
 | 52 | PB13 | — | | | free |
 | 53 | PB14 | — | | | free |
@@ -315,9 +315,9 @@ ADC pins.
 | 70 | PA11 | — | | | free (USB, unused) |
 | 71 | PA12 | — | | | free (USB, unused) |
 | 72 | PA13 | `SWDIO` | SWD | i/o | |
-| 73 | VDDUSB | 3,3 V | | | tied, USB unused |
+| 73 | VDDUSB | 3.3 V | | | tied, USB unused |
 | 74 | VSS | | | | |
-| 75 | VDD | 3,3 V | | | |
+| 75 | VDD | 3.3 V | | | |
 | 76 | PA14 | `SWCLK` | SWD | in | |
 | 77 | PA15 | — | | | free |
 | 78 | PC10 | — | | | free |
@@ -327,7 +327,7 @@ ADC pins.
 | 82 | PD1 | — | | | free |
 | 83 | PD2 | — | | | free |
 | 84 | PD3 | — | | | free |
-| 85 | PD4 | `LED` | GPIO | out | the status LED, fitted — 1 kΩ from the 3,3 V, one 50 ms blink a minute while healthy, two on a fault (`../core/HARDWARE.md`) |
+| 85 | PD4 | `LED` | GPIO | out | the status LED, fitted — 1 kΩ from the 3.3 V, one 50 ms blink a minute while healthy, two on a fault (`../core/HARDWARE.md`) |
 | 86 | PD5 | — | | | free |
 | 87 | PD6 | — | | | free |
 | 88 | PD7 | — | | | free |
@@ -340,9 +340,9 @@ ADC pins.
 | 95 | PB8 | `SCL` | `I2C1_SCL` | o/d | the thermometer |
 | 96 | PB9 | `SDA` | `I2C1_SDA` | o/d | the thermometer |
 | 97 | PE0 | — | | | free |
-| 98 | VCAP | 2× 1 µF 50 V 0805 + 2× 100 nF 50 V 0603 — 2,2 µF, the sheet's 2,2 µF ±20 % | | | |
+| 98 | VCAP | 2× 1 µF 50 V 0805 + 2× 100 nF 50 V 0603 — 2.2 µF, the sheet's 2.2 µF ±20 % | | | |
 | 99 | VSS | | | | |
-| 100 | VDD | 3,3 V | | | |
+| 100 | VDD | 3.3 V | | | |
 
 **20 GPIO used, 60 free** (PA0–PA12 · PA15 · PB0–PB5 · PB10 · PB12–PB15 · PC4–PC15 · PD0–PD3 ·
 PD5–PD13 · PD15 · PE0 · PE3 · PE4 · PE7 · PE8 · PE10 · PE12 · PE14 · PE15).
@@ -351,7 +351,7 @@ PD5–PD13 · PD15 · PE0 · PE3 · PE4 · PE7 · PE8 · PE10 · PE12 · PE14 ·
 
 | timer | width | clock | channels used | role |
 |---|---|---|---|---|
-| **TIM1** | 16 | 2²⁷ | CH1 → PE9, CH2 → PE11, CH3 → PE13; `TRGO` → ADC1 + ADC2 | the read: `ARR` 127 / 31 / 7 makes 1,05 / 4,19 / 16,8 MHz, CH1 and CH2 at `CCR` 0, CH3 at a quarter of `ARR` — 32 / 8 / 2 ticks — for the 90° reference; the ADC trigger is the same timer's update through its repetition counter, `RCR` 3 / 15 / 63 — **262 144 Hz** at every frequency, so the oversampled burst is phase-locked to the drive and inside the converter's rate |
+| **TIM1** | 16 | 2²⁷ | CH1 → PE9, CH2 → PE11, CH3 → PE13; `TRGO` → ADC1 + ADC2 | the read: `ARR` 127 / 31 / 7 makes 1.05 / 4.19 / 16.8 MHz, CH1 and CH2 at `CCR` 0, CH3 at a quarter of `ARR` — 32 / 8 / 2 ticks — for the 90° reference; the ADC trigger is the same timer's update through its repetition counter, `RCR` 3 / 15 / 63 — **262 144 Hz** at every frequency, so the oversampled burst is phase-locked to the drive and inside the converter's rate |
 | **TIM6** | 16 | 2²⁷ ÷ prescaler | none | the RTU frame gap |
 | **LPTIM1** | 16 | LSI | none | the wake from Stop: the thermometer every 10 s, the cycle every interval (`FIRMWARE.md` §3) |
 | all others | | | | free |
@@ -363,9 +363,9 @@ outputs idle low, so the gate never sees a glitch.
 
 | | |
 |---|---|
-| HSE | **the house crystal, 2²⁴ = 16,777216 MHz — `SWXBEABVF0-16.777216`** (Starwave XB, 5032 ceramic, ±20 ppm over −40…+85 °C, `C_L` 10 pF), **12 pF C0G** on each side — 2·(`C_L` − 4 pF). One part on every board that carries a crystal (`../core/blocks/clocks.md`). A polled ModBus arm carries no clock, and the host stamps the value when it polls |
-| PLL1 | **M 2 · N 32 · P 2** → the PLL sees 2²³, VCO 2²⁸ = 268,435456 MHz, `P` 2²⁷. `M` is 2 because **`f_PLL_IN` is 2…16 MHz** (DS14540 Rev 3, Table 46) and the crystal's 16,777216 MHz is above it |
-| SYSCLK, AHB, APB1/2, timer kernel | **2²⁷ = 134,217728 MHz** |
+| HSE | **the house crystal, 2²⁴ = 16.777216 MHz — `SWXBEABVF0-16.777216`** (Starwave XB, 5032 ceramic, ±20 ppm over −40…+85 °C, `C_L` 10 pF), **12 pF C0G** on each side — 2·(`C_L` − 4 pF). One part on every board that carries a crystal (`../core/blocks/clocks.md`). A polled ModBus arm carries no clock, and the host stamps the value when it polls |
+| PLL1 | **M 2 · N 32 · P 2** → the PLL sees 2²³, VCO 2²⁸ = 268.435456 MHz, `P` 2²⁷. `M` is 2 because **`f_PLL_IN` is 2…16 MHz** (DS14540 Rev 3, Table 46) and the crystal's 16.777216 MHz is above it |
+| SYSCLK, AHB, APB1/2, timer kernel | **2²⁷ = 134.217728 MHz** |
 
 A power of two like every clock in the station: the board's own tick arithmetic stays binary,
 and the read's ω is what the crystal's grade is bought for.
@@ -375,23 +375,23 @@ and the read's ω is what the crystal's grade is bought for.
 **Every filter inductor on this board is a π filter: 10 µF 1206 + 100 nF 0603 before it on the rail
 and the same pair at the pins behind it** — the house rule (`../core/POWER.md`, *The filter parts*).
 
-`VDDA` and `VREF+` on the buck's 3,3 V through L2, the house 2,2 µH, 10 µF + 100 nF at the pins;
+`VDDA` and `VREF+` on the buck's 3.3 V through L2, the house 2.2 µH, 10 µF + 100 nF at the pins;
 `VREF−` and `VSSA` to the ground plane at the island. **No precision reference**: the read is a
 ratio to `C_ref` through the same chain, so the reference's absolute value and its drift drop out.
-`VOCM`'s 1,65 V divider is on L3's branch, and both ADCs' `IN−` sit on it, so a zero-phase
+`VOCM`'s 1.65 V divider is on L3's branch, and both ADCs' `IN−` sit on it, so a zero-phase
 read is a zero code.
 
 ## Bench criteria
 
 - **The selector and the follower cancel:** a read of `C_ref` against a second `C_ref` on the
-  electrode pads reads unity within 0,5 % in magnitude and 1° in phase at 16,8 MHz. If it does
+  electrode pads reads unity within 0.5 % in magnitude and 1° in phase at 16.8 MHz. If it does
   not, the two nodes are not laid out alike.
 - **The 90° reference is a timer constant**, so the phase error is the driver's and the
   follower's delay, and the `C_ref` read removes it. Verify: an open electrode pad reads `G` ≈ 0
   at all three frequencies.
 - **Parasitics:** the electrode node's stray to ground reads as a constant `C` offset and is
   subtracted by the open-pad read; keep it under a third of the dry electrode's own `C`.
-- **The follower's input impedance is de-embedded, not ignored:** ~2,6 kΩ from the `RG`/`RF`
+- **The follower's input impedance is de-embedded, not ignored:** ~2.6 kΩ from the `RG`/`RF`
   network, in parallel with the node on both reads. The `C_ref` read and the open-pad read are
   two known loads through the same chain, which fixes the chain's gain, its phase and that
   impedance together; a third check, `C_ref` against a second `C_ref` on the pads, reads unity.
@@ -400,10 +400,10 @@ read is a zero code.
   at saturation, by a rough series estimate, against ~×6 bare; a unit far under that has a gap or
   a thicker bond between the board and the glass.
 - **The buck is not in the band, and it is the only switching node:** the `LMR43610` switches at
-  2,08 MHz, 7,50 kΩ on `RT` (`../galvani/HARDWARE.md`), and a read's ~145 mA holds it in CCM with
-  the 10 µH — auto mode by its order code, PFM only in sleep — so the read at 1,05 MHz sits 1,0 MHz
+  2.08 MHz, 7.50 kΩ on `RT` (`../galvani/HARDWARE.md`), and a read's ~145 mA holds it in CCM with
+  the 10 µH — auto mode by its order code, PFM only in sleep — so the read at 1.05 MHz sits 1.0 MHz
   below it; the detector's RC and the oversampling reject the difference frequency. If a bench read
-  at 1,05 MHz drifts with the buck's load, move that read to 2²⁷/112 = 1,20 MHz (`ARR` 111, quarter
+  at 1.05 MHz drifts with the buck's load, move that read to 2²⁷/112 = 1.20 MHz (`ARR` 111, quarter
   28).
 
 ## Parts
@@ -420,23 +420,23 @@ read is a zero code.
 | 100 pF NP0 1 % | 1 | `C_ref` |
 | `74LVC1G3157` | 3 | the I and Q detectors, the selector |
 | `THS4541` | 1 | the follower |
-| 2 kΩ · 1,6 kΩ | 2 each | `RG` · `RF` |
+| 2 kΩ · 1.6 kΩ | 2 each | `RG` · `RF` |
 | 2× 10 kΩ + 100 nF | 1 set | the `VOCM` divider |
 | 100 kΩ | 1 | `AMP_EN`'s pull-down on `PD` |
 | 1 kΩ + 100 nF C0G | 2 sets | the detectors' RC |
-| `LMR43610R3RPER` | 1 | the 3,3 V |
-| 10 µH shielded, `I_SAT` ≥ 2,1 A, ≤ 4,0 mm high | 1 | the buck's inductor |
-| 30 k · 13 k · 22 pF C0G · 7,50 kΩ | 1 set | the divider, `C_FF`, `RT` for 2,08 MHz |
-| 4,7 µF 50 V + 100 nF · 1 µF · 100 nF | 1 set | `VIN` · `VCC` · `BOOT` |
-| 3× 10 µF 50 V 1206 + 100 nF | 1 set | the 3,3 V node |
+| `LMR43610R3RPER` | 1 | the 3.3 V |
+| 10 µH shielded, `I_SAT` ≥ 2.1 A, ≤ 4.0 mm high | 1 | the buck's inductor |
+| 30 k · 13 k · 22 pF C0G · 7.50 kΩ | 1 set | the divider, `C_FF`, `RT` for 2.08 MHz |
+| 4.7 µF 50 V + 100 nF · 1 µF · 100 nF | 1 set | `VIN` · `VCC` · `BOOT` |
+| 3× 10 µF 50 V 1206 + 100 nF | 1 set | the 3.3 V node |
 | 100 kΩ | 1 | `PG` up, to PD14 |
 | 4× 10 µF 50 V 1206 + 100 nF | 1 set | the 12 V input |
 | `5.0SMDJ18A` | 2 | the 12 V input |
 | `THVD1450` · 2× 10 Ω · `SM712` | 1 set | the line front |
 | 100 nF + 10 µF | 1 set | the transceiver's supply |
-| 2,2 µH `WPN252012H2R2MT` | 4 | L1 · L2 · L3 · L4 |
+| 2.2 µH `WPN252012H2R2MT` | 4 | L1 · L2 · L3 · L4 |
 | 10 µF + 100 nF | 8 sets | before and behind each of L1–L4, π |
-| `TMP117` or `STS35` + 2× 4,7 kΩ + 4,7 µF + 100 nF | 1 | the thermometer, I2C1, by population |
+| `TMP117` or `STS35` + 2× 4.7 kΩ + 4.7 µF + 100 nF | 1 | the thermometer, I2C1, by population |
 | 1 kΩ + LED | 1 | the status LED on PD4 |
 | flat four-conductor cable, ≤ 1 mm, FEP or PUR | 1 | the arm, soldered to the board |
 
@@ -446,7 +446,7 @@ the board Ø 84 · the spacer ring, PP or PVC tube, wall 2 mm · the borosilicat
 
 ## Layout
 
-A round board, Ø 84, 1,6 mm, potted comb-down into the bowl (*The bowl*). **The comb takes three
+A round board, Ø 84, 1.6 mm, potted comb-down into the bowl (*The bowl*). **The comb takes three
 quarters of the bottom copper; the top face over it carries only the thermometer and its two
 traces**, so the comb sees a constant stray and nothing switching. The parts sit in the remaining
 quarter: the comb's feed, the `C_ref` node, the selector and the follower's input one small island

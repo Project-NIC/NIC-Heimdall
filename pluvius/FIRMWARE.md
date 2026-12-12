@@ -138,7 +138,7 @@ settled bit says so until the host rewrites it.
 | register | what is written into it |
 |---|---|
 | `RATE` | the accumulation since the last boundary — rewritten every second; bit 15 UNSETTLED while a drain is running or the vessel is still moving after one (the 3 s median's slope above 1 g/s), **and while `FROZEN` is set** — a frozen vessel accumulates, but its rises are melt and its catch may be capped |
-| `HOUR` · `HOUR_PREV` | at the hour boundary: the last complete hour in 0,1 mm — 2 g is 0,1 mm on the 200 cm² catch — and the one before; bit 15 UNSETTLED if the boundary landed during a drain or a slope |
+| `HOUR` · `HOUR_PREV` | at the hour boundary: the last complete hour in 0.1 mm — 2 g is 0.1 mm on the 200 cm² catch — and the one before; bit 15 UNSETTLED if the boundary landed during a drain or a slope |
 | `DAY` · `DAY_PREV` | at the day boundary, the same |
 | `WEIGHT` · `COUNT` · `DRAINED` · `PUMP_REV` · `TEMP1` · `TEMP2` · `STATUS` | state, rewritten as it changes |
 

@@ -24,7 +24,7 @@
 ## 1. What the firmware is
 
 **A burst, a transform, a few bytes.** Every revisit the firmware captures **524 288 samples** —
-7,81 ms at 2²⁶, 1 MB, captured gapless by DMA off the PSSI — runs one
+7.81 ms at 2²⁶, 1 MB, captured gapless by DMA off the PSSI — runs one
 transform over them, reads the level of every monitored carrier out of its bin, and ships
 one 4 B record per carrier. Beside that a slow background sweep promotes any tone that persists
 an hour to a monitored slot, a product test keeps distortion products off that list, and the
@@ -35,14 +35,14 @@ the box, a few bytes a second on the wire** (`BUS.md`).
 | the firmware does | on | how often |
 |---|---|---|
 | captures a burst | PSSI 16-bit, DMA into AXI SRAM | every **revisit**, 10–30 s |
-| transforms it | the M7, in float through the PSRAM | per burst, ~0,3 s |
+| transforms it | the M7, in float through the PSRAM | per burst, ~0.3 s |
 | reads the carriers | the transform | per burst, ≤ 8 carriers |
 | sweeps the background | the same transform | every burst; promotion after **1 h** of persistence |
 | catches a chirp | 65 536-sample bursts, 1 ms every **100 ms** while a sounder is due | per the sounder table |
 | tracks the Doppler | the same bursts, every **100 ms** without pause, a Goertzel per Doppler carrier | one record per carrier a second |
 | ships records | USART1, one TIM2 compare a round | up to 8 records a frame; a carrier record per carrier per revisit, a Doppler record per Doppler carrier and the floor once a second |
 | watches the converter | `OR`, SPI3 | per burst |
-| sends the report frame | USART1, in its own block behind its data: `VBUS` · `CURRENT` raw from the `INA237` · the board's NTC, int16 in 0,01 °C · 0 | once a `REPORT_INTERVAL`, 60 s (`../core/PROTOCOL.md` §5) |
+| sends the report frame | USART1, in its own block behind its data: `VBUS` · `CURRENT` raw from the `INA237` · the board's NTC, int16 in 0.01 °C · 0 | once a `REPORT_INTERVAL`, 60 s (`../core/PROTOCOL.md` §5) |
 
 ## 2. Boot
 
@@ -50,13 +50,13 @@ the box, a few bytes a second on the wire** (`BUS.md`).
 |---|---|---|---|
 | 1 | reset | `CSB` high, `PDWN` (PG2) high, `SYNC` (PG3) low, the amplifiers' `PD` (PG7) high, `DE` low; the IWDG at **1 s**; the MPU set: the burst buffer in AXI SRAM non-cacheable, the transform's state in DTCM | — |
 | 2 | RC | HSI; the flash cells read (§11): the set, the carrier list, the strong list, the revisit, the sounder table, the equalisation curve; the tag computed — CRC-16-CCITT over the 96-bit UID | a set that fails its check is no set: the node boots as fresh |
-| 3 | the rails | `PGOOD` (PH2) read; the 1,8 V is the processor's own | low: `HEALTH` *rail*, `FAULT` up |
+| 3 | the rails | `PGOOD` (PH2) read; the 1.8 V is the processor's own | low: `HEALTH` *rail*, `FAULT` up |
 | 4 | the converter, found | SPI3: `CHIP_ID` (0x01) read — the AD9265's; anything else and the node enrols with `HEALTH` NO_RESPONSE for the front | — |
 | 5 | the converter, configured | `PDWN` low; over SPI3: the output in **parallel CMOS, twos complement**, the clock divider **1**, `DCO` **enabled** — it is the PSSI's read clock — the test pattern **off**, the internal reference; every register read back; no `SYNC` pulse — at divider 1 the pipeline's phase is fixed, its 9 clocks in `LAT` | a read-back mismatch: `PDWN` pulsed, the sequence repeated once, then `HEALTH` DEGRADED and the node runs the bus alone |
 | 6 | the clock | the data body's `CLK` on `OSC_IN` validated — N clean periods at 2²² against the HSI — and **not taken** until `BUSCFG`; the encode is not started off the HSI: the converter is never encoded from a ±1 % source | no clock: RC, silent, waiting |
 | 7 | the amplifiers | `PD` low on the `LMH5401` and the `THS4541`; **500 ms** of settling before the first burst | — |
 | 8 | the PSSI | 16-bit receive, `DE`/`RDY` disabled, its DMA stream in double-buffer mode, 32 768 half-words a buffer; one burst of the converter's checkerboard test pattern captured and every line checked | a stuck line is a wiring fault: `HEALTH` DEGRADED *bus*, the line named |
-| 9 | IDs and the power body | ADC1 reads `ID_D`, `ID_P` once, ratiometric against the 1,8 V. Then I2C1: the `INA237` on `PWR IN`'s board at 0x40 configured — `APOL` = 1, `ALERT` high on alarm and latched; PC8 on EXTI, rising edge | a ratio in no window is *unknown board*; the node runs. No answer where `ID_P` names a power board: `HEALTH` *no telemetry*, `FAULT` up |
+| 9 | IDs and the power body | ADC1 reads `ID_D`, `ID_P` once, ratiometric against the 1.8 V. Then I2C1: the `INA237` on `PWR IN`'s board at 0x40 configured — `APOL` = 1, `ALERT` high on alarm and latched; PC8 on EXTI, rising edge | a ratio in no window is *unknown board*; the node runs. No answer where `ID_P` names a power board: `HEALTH` *no telemetry*, `FAULT` up |
 | 10 | enrol | §4 | — |
 
 **The boot log.** The unit keeps NIC-SDK's boot log (`BOOTLOG.md` there): a record of 64 B a start,
@@ -102,7 +102,7 @@ checked when it ends; a miss counted in `HEALTH` and the frame held in the circu
 **The gaps:** `GET`, `SET`, `RESEND` and `HARD_RESET` in the node's block, as §8. `TICK`
 ignored while running; the phase source on a rejoin. **Ranging** on `SET RANGE`: after the next
 DATA frame PB6/PB7 switch to TIM4, `DE` up, one-pulse mode — CH2's capture starts the counter,
-CH1 raises the return at `CCR` = **512 ticks** of 2²⁸ (1,91 µs) and drops it at the width the
+CH1 raises the return at `CCR` = **512 ticks** of 2²⁸ (1.91 µs) and drops it at the width the
 card asked for; CH2 in PWM-input mode captures the incoming pulse's width for `STATUS`; the pins
 go back. No interrupt in the path.
 
@@ -132,7 +132,7 @@ part of **`LAT`** (`../core/PROTOCOL.md` §7). So every burst has an index `n₀
 scheduled UTC instant; the node's time is the card's second to ±1 µs, so the group delay of a
 received chirp is measured against the schedule directly (§6), and no local reference is needed. The
 converter's own latency — the AD9265's **9 encode clocks** from its datasheet, **134 ns at 2²⁶**;
-its 1,0 ns aperture delay is below a tick and not counted — and the front end's group delay from the
+its 1.0 ns aperture delay is below a tick and not counted — and the front end's group delay from the
 computed chain are in the same constant, `LAT`, with the PSSI's; the bench of §13 can confirm it and
 need not.
 
@@ -141,7 +141,7 @@ need not.
 **The burst.** A DMA stream reads 524 288 half-words from the PSSI into the 1 MB of AXI SRAM. A
 stream counts at most 65 535 items, so it runs in double-buffer mode, 32 768 half-words (64 kB) a
 buffer: while one fills, the transfer-complete handler points the other at the next 64 kB, and
-sixteen blocks, one every 0,49 ms, make the megabyte. Each half-word is the converter's 16-bit word,
+sixteen blocks, one every 0.49 ms, make the megabyte. Each half-word is the converter's 16-bit word,
 twos complement. `OR` (PG4) is sampled by EXTI during the transfer: an over-range marks that burst
 *clipped*, its levels are still read and the frame carries `status` 6 CLIPPED; three clipped bursts
 in a row is `HEALTH` DEGRADED *headroom*, and nothing switches — the gain is fixed by `Rf1` at the
@@ -159,7 +159,7 @@ as a **four-step FFT of 512 × 512**, the burst in AXI SRAM read as the matrix `
 | 1 | 16 columns at a time from the burst in AXI SRAM, where a stride costs nothing | the window and the conversion to float; a 512-point FFT down each column in DTCM, then the twiddle `W_N^(c·k2)` | 512 runs of 128 B, row `k2`, columns `c` — 2 MB into the PSRAM |
 | 2 | each row, 4 kB | a 512-point FFT in DTCM | the row in place — bin `k = k2 + 512·k1` sits at row `k2`, column `k1` |
 
-Two megabytes read and four written over the one bus, 1024 sub-transforms of 512 points, ~0,3 s of
+Two megabytes read and four written over the one bus, 1024 sub-transforms of 512 points, ~0.3 s of
 the core at 2²⁸. The twiddle `W_N^m` is the product of two 512-entry tables, `W_512^(m>>9)` and
 `W_N^(m & 511)`, 8 kB in DTCM, where a full table for 2¹⁸ points would not fit. The reader unpacks
 the real signal's half-length trick at the bin — `X[k]` and `X[N−k]`, two reads, by the
@@ -182,7 +182,7 @@ ratio by itself — it is the same for both frequencies of a pair — and the be
 the station's and the transmitter's coordinates, not measured (`CONSTRUCTION.md`). One
 carrier record per carrier per revisit.
 
-**The floor.** The median level across all bins from 0,5 to 16 MHz that hold no carrier of the
+**The floor.** The median level across all bins from 0.5 to 16 MHz that hold no carrier of the
 strong list — the wideband noise floor — once a second as a carrier record at frequency 0.
 
 **The sweep.** Every burst the transform's bins are scanned for tones above the floor by **20 dB**;
@@ -192,7 +192,7 @@ passes the **product test** before it is promoted. It is a **suspect** if it lie
 persistent tones the node keeps for this purpose alone, whether monitored or not — and a suspect is
 **rejected when its level follows its parents'**: over the hour's bursts its level against the
 product's predicted level — `2·L` for `2f`, `3·L` for `3f`, `2·L₁ + L₂` for a third-order pair, in
-dB — correlates above **0,9** with a slope between 0,7 and 1,3. A distortion product moves two or
+dB — correlates above **0.9** with a slope between 0.7 and 1.3. A distortion product moves two or
 three decibels for each of its parents' by construction; a transmitter on a harmonic frequency fades
 on its own path and does not. A frequency the head has written into `CARRIERS` is never tested. A
 candidate that passes takes the first free monitored slot; with all eight taken it is reported and
@@ -228,26 +228,26 @@ site comes from the commissioning survey.
 atomic-referenced: WWV and WWVH, BPM, CHU, RWM — are tracked in phase for the shift a moving
 reflection puts on them, the travelling disturbance's signature in the F-region. The node runs
 **1 ms bursts every 100 ms**, 65 536 words on the chirp's path, stopping only while the revisit's
-transform holds the core, ~0,3 s; while a sounder is due the chirp's own bursts serve, read
+transform holds the core, ~0.3 s; while a sounder is due the chirp's own bursts serve, read
 before the chirp's mix. In each burst a Goertzel at each
 table frequency, exact to the hertz, gives the carrier's phase against the burst's start — a TIM2
 compare on the grid — so an atomic carrier is read against Kronos's GNSS-held clock and moves only
 with its path. The ten phases of a second are unwrapped and fitted to a line; its slope is the
 shift, one `DOPPLER` record (type 2) per carrier per second in 1 mHz steps. Unwrapping at 10 Hz
-holds a shift to ±5 Hz, across the revisit's ~0,3 s gap to ±1,7 Hz, against the tenths of a hertz a
+holds a shift to ±5 Hz, across the revisit's ~0.3 s gap to ±1.7 Hz, against the tenths of a hertz a
 moving F-region gives; a clipped burst is left out of the fit. **The scaler is the simplest one, as
 the ionogram's**: a carrier heard by several modes or hops gives their power-weighted mean, and the
 spectrum of the phase series is not computed on the node.
 
 **The long record — the `LONG` option, on a board with the second PSRAM** (`HARDWARE.md` §10).
 `SENSORS` bits 2 and 4 report the memories; with one, `LONG` is refused. With two, a `LONG` revisit
-replaces the burst by a raw capture of **2 097 152 samples at fs 2²⁶, 31,25 ms, 32 Hz bins,
-60,2 dB of processing gain** — no half-band and no decimation, Nyquist stays at 2²⁵.
+replaces the burst by a raw capture of **2 097 152 samples at fs 2²⁶, 31.25 ms, 32 Hz bins,
+60.2 dB of processing gain** — no half-band and no decimation, Nyquist stays at 2²⁵.
 
 *The capture.* The PSSI's DMA stream fills a ring of four 64 kB blocks in AXI SRAM, one block every
-0,49 ms, its handler pointing the idle buffer at the next block of the ring; as each block lands an
+0.49 ms, its handler pointing the idle buffer at the next block of the ring; as each block lands an
 MDMA channel moves it to one of the two memories, blocks alternating — rows 16k…16k+15 of the record
-in memory k mod 2 — so each OCTOSPI writes 64 kB in every 0,98 ms, half its width, and the AXI SRAM
+in memory k mod 2 — so each OCTOSPI writes 64 kB in every 0.98 ms, half its width, and the AXI SRAM
 never holds more than 256 kB of it. Sixty-four blocks, and the record stands as a 1024 × 1024 matrix
 of 4 B complex points: the 2²¹ real samples read as 2²⁰ complex, a row 4 kB, 4 MB in all.
 
@@ -261,8 +261,8 @@ memory takes no strides, so the columns are read as runs, every access a sequent
 | 2 | each row, 8 kB | a 1024-point FFT in DTCM | the row in place — bin `k = k2 + 1024·k1` sits at row `k2`, column `k1` |
 
 Twelve megabytes read and sixteen written over two buses, 2048 sub-transforms of 1024 points, the
-twiddle from two 1024-entry tables, 16 kB; about **0,7 s of the core** per long record against the
-burst's 0,3 s. The reader unpacks the real signal's half-length trick at the bin — `X[k]` and
+twiddle from two 1024-entry tables, 16 kB; about **0.7 s of the core** per long record against the
+burst's 0.3 s. The reader unpacks the real signal's half-length trick at the bin — `X[k]` and
 `X[N−k]`, two reads — and a carrier's 256 Hz slot is eight bins; the levels, the sweep and the floor
 are then read exactly as from the burst. The record and its transform are gone at the next capture;
 nothing in the PSRAM is persistent.
@@ -353,7 +353,7 @@ flat full scale with the amplifiers on is `DEGRADED`; a `PD` that does not chang
 floor by 10 dB is a dead amplifier and `NO_RESPONSE` for the front.
 
 **The gapless check runs on every burst**: the sixteen blocks' word count and the last one's
-completion time against the expected 7,81 ms ± 1 µs; a short or slow transfer is a burst discarded
+completion time against the expected 7.81 ms ± 1 µs; a short or slow transfer is a burst discarded
 and a count in `HEALTH`, and ten in an hour is `HEALTH` DEGRADED *bus*.
 
 ## 10. Faults
@@ -399,14 +399,14 @@ being worked and are gone at a reset.
 | DMA | 5 — the PSSI in double-buffer mode, USART1 TX, USART3 RX, ADC1, I2C1 | 16 |
 | timers | TIM2 timebase (CH2 the capture, the slot and burst compares) · TIM3 CH2 the encode · TIM4 ranging · TIM6 the housekeeping second | |
 | interrupts, by priority | 0 the RXD capture · 1 the slot compare · 2 the PSSI stream's block completion · 3 `OR` · 4 the USART idle lines · 5 SPI3 · 6 `ALERT` · 7 ADC1 · 8 TIM6 | |
-| SRAM | the burst 1 MB in AXI SRAM · the 1 ms bursts 128 kB in AHB SRAM1–2 · the transform's sixteen columns, twiddles and state in DTCM, 96 kB · the chirp's decimated record · the lists · the circular buffer 32 × 40 B | 1,4 MB |
+| SRAM | the burst 1 MB in AXI SRAM · the 1 ms bursts 128 kB in AHB SRAM1–2 · the transform's sixteen columns, twiddles and state in DTCM, 96 kB · the chirp's decimated record · the lists · the circular buffer 32 × 40 B | 1.4 MB |
 | PSRAM | the trace · the burst's transform 2 MB; with the `LONG` option the raw record 4 MB and its transform 8 MB, across the two memories | 32 MB, 64 with the option |
 | flash | the image · the cells 16 KB | 2 MB |
-| CPU | the transform ~0,3 s per revisit — 1,5 % at 20 s, ~0,7 s where `LONG` runs; the sweep and the carriers ~10 ms; a chirp burst ~2 ms per 100 ms while a sounder is due; the Doppler's four Goertzels ~3 ms per 100 ms; `WFI` otherwise | 2²⁸ |
+| CPU | the transform ~0.3 s per revisit — 1.5 % at 20 s, ~0.7 s where `LONG` runs; the sweep and the carriers ~10 ms; a chirp burst ~2 ms per 100 ms while a sounder is due; the Doppler's four Goertzels ~3 ms per 100 ms; `WFI` otherwise | 2²⁸ |
 
 **No interrupt sits in a timing path.** The burst starts on a compare and the DMA reads whatever the
 converter encoded from that edge; the one handler inside the capture, the next block's address, has
-a block's 0,49 ms and moves no sample, and a late one shows in the stream's current-target bit and
+a block's 0.49 ms and moves no sample, and a late one shows in the stream's current-target bit and
 discards the burst.
 
 ## 13. What is tested, and where
@@ -416,7 +416,7 @@ against a synthetic burst of known tones; the Hann level read against a tone pla
 the equalisation applied and reversed; the sweep's promotion at 1 h and the product test against a
 strong list holding 5000 and 10000 kHz — a 15000 kHz candidate fading on its own kept, the same
 15000 kHz following 5000's at 3:1 rejected; the chirp's mix-decimate-transform against a synthetic
-sweep with a 2,7 ms delay; the scaler against a recorded oblique trace; the record packing; the
+sweep with a 2.7 ms delay; the scaler against a recorded oblique trace; the record packing; the
 register map; the cells.
 
 **On the bench, against `HARDWARE.md`:** the burst gapless — the DMA's word count and completion

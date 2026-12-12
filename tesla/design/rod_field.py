@@ -11,8 +11,8 @@ What comes out is µ_eff averaged over the winding's span — the centre third, 
 winding sits (HARDWARE.md §0.1). The result:
 
   * a cylinder is magnetically longer than the prolate spheroid of the same l/d: its centre third
-    reads like a spheroid of l/d × 1,088, within 3 % over l/d 10–35 and µᵢ 500–2000;
-  * at µᵢ → ∞ and l/d 10 it gives N ≈ 0,0175, the published fluxmetric factor of a cylinder.
+    reads like a spheroid of l/d × 1.088, within 3 % over l/d 10–35 and µᵢ 500–2000;
+  * at µᵢ → ∞ and l/d 10 it gives N ≈ 0.0175, the published fluxmetric factor of a cylinder.
 
 Needs numpy. Run:  python3 rod_field.py            (the table, ~10 s)
 """
@@ -60,7 +60,7 @@ if __name__ == "__main__":
     import rod_calc
     print("µ_eff over the centre third: the solve against rod_calc.py's closed form\n")
     print(f"{'rod':28s} {'l/d':>5s} {'solved':>8s} {'closed':>8s}")
-    for name, mu, l, d in [("Amidon R33, 190 × 12,7", 800, 190, 12.7), ("prototype, 200 × 10", 800, 200, 10),
+    for name, mu, l, d in [("Amidon R33, 190 × 12.7", 800, 190, 12.7), ("prototype, 200 × 10", 800, 200, 10),
                            ("TESLA H7, 164 × 10", 700, 164, 10), ("H7 pair, 328 × 10", 700, 328, 10)]:
         closed = rod_calc.mu_rod(mu, l / 1000, d / 1000)[0]
         print(f"{name:28s} {l / d:5.1f} {mu_eff(mu, l, d):8.1f} {closed:8.1f}")

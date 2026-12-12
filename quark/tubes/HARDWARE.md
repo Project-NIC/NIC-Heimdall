@@ -62,8 +62,8 @@ between the coils: a ratiometric divider against a 10 kΩ 1 % fixed resistor, th
 on PC3 is the board's own, the block's ambient; `NTC_1`…`NTC_4` on PA0–PA3 are the four heads',
 K1 to K4 in that order, two wires each on the head cable, the fixed resistor and the station's
 **3 kΩ + 100 nF at the ADC pin** on this board, so that what a tube's discharge couples into the
-pair (~50 pF a metre) lands on 100 nF and decays in a millisecond. The reading is 0,3–0,5 °C
-absolute uncalibrated and 0,1 °C after one point; nothing on this board asks for more. **An open
+pair (~50 pF a metre) lands on 100 nF and decays in a millisecond. The reading is 0.3–0.5 °C
+absolute uncalibrated and 0.1 °C after one point; nothing on this board asks for more. **An open
 divider reads full scale and is a head without its sensor**, which then uses the board's — the map
 of which head has its own is made at bring-up (`FIRMWARE.md` §A2) and a reading that jumps is
 dropped, not believed (`FIRMWARE.md` §A6). One GPIO feeds five 20 kΩ dividers at under 1 mA.
@@ -71,11 +71,11 @@ dropped, not believed (`FIRMWARE.md` §A6). One GPIO feeds five 20 kΩ dividers 
 **The one 400 V source.** Every GM tube of a build — Photon's K1–K3 and, where the ring is fitted,
 Gadolin/Rhodion's thirteen — is the same `SI-22G` class on the same plateau, so one module feeds
 them all and Gadolin carries no source of its own. The load never decides it: a GM pulse is ~50 pC
-(3,1·10⁸ e⁻), a tube at its ~5 000 CPS ceiling, set by the SBM-20's ~190 µs dead time (the SI-22G's
-is not found), draws 250 nA, sixteen tubes all at the ceiling 4 µA — 1,6 mW at 400 V — and the
+(3.1·10⁸ e⁻), a tube at its ~5 000 CPS ceiling, set by the SBM-20's ~190 µs dead time (the SI-22G's
+is not found), draws 250 nA, sixteen tubes all at the ceiling 4 µA — 1.6 mW at 400 V — and the
 monitor divider and the bleeder are the whole standing draw at a few µA. What the bus is built for
 is the sag: **~20 µF at the module** holds the rail to microvolts a pulse, and the ring's
-one-particle salvo of thirteen tubes, 0,65 nC, to under 0,1 mV. **Per tube, on the bus side: an
+one-particle salvo of thirteen tubes, 0.65 nC, to under 0.1 mV. **Per tube, on the bus side: an
 `R_iso` of ~1 MΩ and 100 nF to ground, then `Ra` per the tube's sheet at the anode** — the RC is
 what keeps one tube's discharge off the others' cathodes through their own capacitance, and it
 stands before `Ra` because anything between `Ra` and the anode is charge that dumps into the
@@ -101,7 +101,7 @@ assigned or listed free — nothing is left to guess.*
 | the neutron ring | **EXTI** 0 · 1 · 2 · 3 · 4 · 5 · 6 · 7 · 8 · 9 · 10 · 11 · 12 | PD0 · PD1 · PD2 · PD3 · PC4 · PD5 · PD6 · PD7 · PD8 · PC9 · PD10 · PD11 · PD12 | Gadolin/Rhodion, 1 centre + 12 ring — software interrupts because the merge compares arrival times | rising edge; the handler reads TIM2 for the arrival time |
 | high voltage | GPIO · **ADC1** | PE6 `HV_EN` · PC2 `HV_MON` | the ~400 V module | |
 | thermometers | **ADC1** | `NTC_B` PC3 the board's; `NTC_1`…`NTC_4` PA0–PA3 the four heads', K1–K4; `NTC_EN` PE7 | five `NCP18XH103F03RB` dividers, corrected here, never in the data — the board's in the `REPORT` frame (*The thermometers sit on the head boards*) | the dividers on for the conversion only; read every 10 s |
-| power body | **I2C1** | PB8 · PB9 | the unit power board's `INA237`, alone on its controller, 4,7 kΩ pull-ups to 3,3 V | 100 kHz; `ALERT` on PB13, 100 kΩ to ground, high = alarm |
+| power body | **I2C1** | PB8 · PB9 | the unit power board's `INA237`, alone on its controller, 4.7 kΩ pull-ups to 3.3 V | 100 kHz; `ALERT` on PB13, 100 kΩ to ground, high = alarm |
 | ID reads | **ADC1** | PC0 · PC1 | one resistor per body, against 10 kΩ | read once at bring-up |
 | clock | **HSI, disciplined by the rung** | no pin — PH0 · PH1 free | there is no crystal on this board (*The rung disciplines the core*, below) | `TIM5` gates the core against the rung, `FRACN` steers the PLL |
 | debug | **SWD** | PA13 · PA14 | | no JTAG, no trace |
@@ -125,7 +125,7 @@ EXTI and sits on PB13, above the ring's 0–12: PC8 is EXTI8 and tube 9 is on PD
 | 8 | PC14 | — | | | free — no 32 kHz crystal |
 | 9 | PC15 | — | | | free |
 | 10 | VSS | | | | |
-| 11 | VDD | 3,3 V | | | |
+| 11 | VDD | 3.3 V | | | |
 | 12 | PH0 | — | | | free — no crystal on this board |
 | 13 | PH1 | — | | | free |
 | 14 | NRST | reset | |  | 100 nF, no pull beyond the internal |
@@ -135,14 +135,14 @@ EXTI and sits on PB13, above the ring's 0–12: PC8 is EXTI8 and tube 9 is on PD
 | 18 | PC3 | `NTC_B` | ADC | in | the board's NTC, on its divider — the block's ambient |
 | 19 | VSSA | | | | |
 | 20 | VREF− | | | | |
-| 21 | VREF+ | 3,3 V through the shielded 2,2 µH, 10 µF + 100 nF at the pins — the ADC reference | | | |
-| 22 | VDDA | 3,3 V through the shielded 2,2 µH, 10 µF + 100 nF at the pins | | | |
+| 21 | VREF+ | 3.3 V through the shielded 2.2 µH, 10 µF + 100 nF at the pins — the ADC reference | | | |
+| 22 | VDDA | 3.3 V through the shielded 2.2 µH, 10 µF + 100 nF at the pins | | | |
 | 23 | PA0 | `NTC_1` | ADC | in | K1's head NTC, on its divider, RC at the pin — an unfitted head reads the board's |
 | 24 | PA1 | `NTC_2` | ADC | in | K2's head NTC, on its divider, RC at the pin — an unfitted head reads the board's |
 | 25 | PA2 | `NTC_3` | ADC | in | K3's head NTC, on its divider, RC at the pin — an unfitted head reads the board's |
 | 26 | PA3 | `NTC_4` | ADC | in | K4's head NTC, on its divider, RC at the pin — an unfitted head reads the board's |
 | 27 | VSS | | | | |
-| 28 | VDD | 3,3 V | | | |
+| 28 | VDD | 3.3 V | | | |
 | 29 | PA4 | — | | | free (ADC) |
 | 30 | PA5 | — | | | free (ADC) |
 | 31 | PA6 | — | | | free (ADC) |
@@ -162,9 +162,9 @@ EXTI and sits on PB13, above the ring's 0–12: PC8 is EXTI8 and tube 9 is on PD
 | 45 | PE14 | — | | | free |
 | 46 | PE15 | — | | | free |
 | 47 | PB10 | — | | | free |
-| 48 | VCAP | 2× 1 µF 50 V 0805 + 2× 100 nF 50 V 0603 — 2,2 µF, the sheet's 2,2 µF ±20 % | | | |
+| 48 | VCAP | 2× 1 µF 50 V 0805 + 2× 100 nF 50 V 0603 — 2.2 µF, the sheet's 2.2 µF ±20 % | | | |
 | 49 | VSS | | | | |
-| 50 | VDD | 3,3 V | | | |
+| 50 | VDD | 3.3 V | | | |
 | 51 | PB12 | — | | | free |
 | 52 | PB13 | `ALERT` | GPIO, EXTI13 | in | the power body's `INA237` — 100 kΩ to ground, high = alarm |
 | 53 | PB14 | `K4A` | `TIM12_CH1`, external clock | in | the He³ head's LLD count, γ + n — the tube's health |
@@ -175,7 +175,7 @@ EXTI and sits on PB13, above the ring's 0–12: PC8 is EXTI8 and tube 9 is on PD
 | 58 | PD11 | `T12` | GPIO, EXTI11 | in | Gadolin/Rhodion tube 12, the ring |
 | 59 | PD12 | `T13` | GPIO, EXTI12 | in | Gadolin/Rhodion tube 13, the ring |
 | 60 | PD13 | — | | | free |
-| 61 | PD14 | `PGOOD` | GPIO | in | the 3,3 V buck's window |
+| 61 | PD14 | `PGOOD` | GPIO | in | the 3.3 V buck's window |
 | 62 | PD15 | — | | | free |
 | 63 | PC6 | `K2` | `TIM8_CH1`, external clock | in | GM tube 2, β-stopped |
 | 64 | PC7 | — | | | free |
@@ -187,9 +187,9 @@ EXTI and sits on PB13, above the ring's 0–12: PC8 is EXTI8 and tube 9 is on PD
 | 70 | PA11 | — | | | free (USB, unused) |
 | 71 | PA12 | — | | | free (USB, unused) |
 | 72 | PA13 | `SWDIO` | SWD | i/o | |
-| 73 | VDDUSB | 3,3 V | | | tied, USB unused |
+| 73 | VDDUSB | 3.3 V | | | tied, USB unused |
 | 74 | VSS | | | | |
-| 75 | VDD | 3,3 V | | | |
+| 75 | VDD | 3.3 V | | | |
 | 76 | PA14 | `SWCLK` | SWD | in | |
 | 77 | PA15 | `CLK_SEG` | `TIM2_ETR` | in | the segment's rung — the data body's pin 1 `CLK/PPS` into `TIM2_ETR`; the timebase counts it |
 | 78 | PC10 | — | | | free |
@@ -199,7 +199,7 @@ EXTI and sits on PB13, above the ring's 0–12: PC8 is EXTI8 and tube 9 is on PD
 | 82 | PD1 | `T2` | GPIO, EXTI1 | in | Gadolin/Rhodion tube 2, the ring |
 | 83 | PD2 | `T3` | GPIO, EXTI2 | in | Gadolin/Rhodion tube 3, the ring |
 | 84 | PD3 | `T4` | GPIO, EXTI3 | in | Gadolin/Rhodion tube 4, the ring |
-| 85 | PD4 | `LED` | GPIO | out | the status LED, fitted — 1 kΩ from the 3,3 V, one 50 ms blink a minute while healthy, two on a fault (`../../core/HARDWARE.md`) |
+| 85 | PD4 | `LED` | GPIO | out | the status LED, fitted — 1 kΩ from the 3.3 V, one 50 ms blink a minute while healthy, two on a fault (`../../core/HARDWARE.md`) |
 | 86 | PD5 | `T6` | GPIO, EXTI5 | in | Gadolin/Rhodion tube 6, the ring |
 | 87 | PD6 | `T7` | GPIO, EXTI6 | in | Gadolin/Rhodion tube 7, the ring |
 | 88 | PD7 | `T8` | GPIO, EXTI7 | in | Gadolin/Rhodion tube 8, the ring |
@@ -209,12 +209,12 @@ EXTI and sits on PB13, above the ring's 0–12: PC8 is EXTI8 and tube 9 is on PD
 | 92 | PB6 | `TXD` | `USART1_TX` / `TIM4_CH1` | out | the NodBus mini link, to the data body |
 | 93 | PB7 | `RXD` | `USART1_RX` / `TIM4_CH2` | in | the pins switch USART → TIM4 for the ranging instant |
 | 94 | BOOT0 | 10 kΩ to ground | |  | |
-| 95 | PB8 | `SCL` | `I2C1_SCL` | i/o | the power body's `INA237`, alone on this bus — 4,7 kΩ to 3,3 V |
-| 96 | PB9 | `SDA` | `I2C1_SDA` | i/o | 4,7 kΩ to 3,3 V |
+| 95 | PB8 | `SCL` | `I2C1_SCL` | i/o | the power body's `INA237`, alone on this bus — 4.7 kΩ to 3.3 V |
+| 96 | PB9 | `SDA` | `I2C1_SDA` | i/o | 4.7 kΩ to 3.3 V |
 | 97 | PE0 | — | | | free |
-| 98 | VCAP | 2× 1 µF 50 V 0805 + 2× 100 nF 50 V 0603 — 2,2 µF, the sheet's 2,2 µF ±20 % | | | |
+| 98 | VCAP | 2× 1 µF 50 V 0805 + 2× 100 nF 50 V 0603 — 2.2 µF, the sheet's 2.2 µF ±20 % | | | |
 | 99 | VSS | | | | |
-| 100 | VDD | 3,3 V | | | |
+| 100 | VDD | 3.3 V | | | |
 
 **42 GPIO used, 38 free** (PA4–PA12 · PB0–PB2 · PB5 · PB10 · PB12 · PB15 · PC5 · PC7–PC8 · PC10–PC15
 · PD13 · PD15 · PE0 · PE3 · PE8 · PE10–PE15 · PH0–PH1).
@@ -230,7 +230,7 @@ EXTI and sits on PB13, above the ring's 0–12: PC8 is EXTI8 and tube 9 is on PD
 | **TIM1** | 16 | `K3` on CH1, external clock mode 1 | | GM tube 3 |
 | **TIM15** | 16 | `K4` on CH1, external clock mode 1 | | the He³/BF₃ tube — the neutron threshold |
 | **TIM12** | 16 | `K4A` on CH1, external clock mode 1 | | the He³ head's LLD — γ + n, the tube's health |
-| **TIM5** | 32 | 2²⁷ | no pin — latched by `TIM2`'s frame compare over the internal trigger | **the discipline loop's gate**: the core counted against the rung, 1 048 576 counts a frame at 0,95 ppm each, or a second's worth at 0,0075 ppm (*The rung disciplines the core*) |
+| **TIM5** | 32 | 2²⁷ | no pin — latched by `TIM2`'s frame compare over the internal trigger | **the discipline loop's gate**: the core counted against the rung, 1 048 576 counts a frame at 0.95 ppm each, or a second's worth at 0.0075 ppm (*The rung disciplines the core*) |
 | LPTIM1 · LPTIM2 | | | | free |
 | **TIM6** | 16 | 2²⁷ | no pin | **the rung watchdog**: re-armed by every `TIM2` frame compare; two frame periods without one is the rung lost, and the node mutes (`FIRMWARE.md` §A3) |
 | TIM7 | 16 | | | free |
@@ -244,8 +244,8 @@ second, and the counter is cleared on every second, long before it wraps.
 |---|---|
 | HSE | **not fitted, and the position is deleted** — the mini tier carries one clock tree, Gauss's and Pascal's: the rung disciplines the HSI (*The rung disciplines the core*, below) |
 | the core and the UART | **HSI, disciplined by the rung through the PLL.** `TIM5` gates the core against the rung, the correction goes into `FRACN`, and `HSITRIM` steps one code whenever `FRACN` nears the edge of its window |
-| PLL1 | source HSI, `HSIDIV` 1 · **M 8 → an 8 MHz reference** · N 33 + `FRACN` (nominal ratio 33,554432, `FRACN` near 4542) · P 2 → VCO 2²⁸, `P` 2²⁷. **The binary SYSCLK is made by the loop, not by an oscillator's value** |
-| SYSCLK, AHB, APB1/2, timer kernel | **2²⁷ = 134,217728 MHz** |
+| PLL1 | source HSI, `HSIDIV` 1 · **M 8 → an 8 MHz reference** · N 33 + `FRACN` (nominal ratio 33.554432, `FRACN` near 4542) · P 2 → VCO 2²⁸, `P` 2²⁷. **The binary SYSCLK is made by the loop, not by an oscillator's value** |
+| SYSCLK, AHB, APB1/2, timer kernel | **2²⁷ = 134.217728 MHz** |
 | **the grid** | **TIM2 on the segment's rung**, `ETR` on PA15 — **2¹⁹, and it is not a per-segment choice**: an Argus hands all four segments one number, its role's, and 2¹⁹ is what the mini tier's weakest medium carries (`../../bifrost/HARDWARE.md`, `../../galvani/README.md`) — divided to the sample rate by whole powers of two; the core is out of the time path entirely |
 | the rung gone | missing edges on `ETR` are the loss event: the loop freezes on its last code and the node mutes — a lost rung is a lost link, so nothing is held over (`../../core/blocks/nodbus.md`) |
 
@@ -255,14 +255,14 @@ second, and the counter is cleared on every second, long before it wraps.
 and the same pair at the pins behind it** — the house rule (`../../core/POWER.md`, *The filter
 parts*).
 
-`VDDA` and `VREF+` off the 3,3 V through the shielded 2,2 µH `WPN252012H2R2MT` each, 10 µF + 100 nF
+`VDDA` and `VREF+` off the 3.3 V through the shielded 2.2 µH `WPN252012H2R2MT` each, 10 µF + 100 nF
 at the pins; `VREF−` and `VSSA` to the ground plane at one point. The two `ID` inputs are read
 single-ended against `VREF+`, and the 10 kΩ 1 % pull-up of each `ID` resistor hangs on `VREF+`
 itself, so the reading is a ratio and the rail's tolerance drops out. The arrived 12 V and the input
 current are the power body's `INA237`, over I2C1 — no divider on this board. The HV monitor on
 PC2 is read through the module's own divider, against the same reference. The five NTC dividers hang
 on `NTC_EN` and are read against `VREF+` the same way — a ratio, since the GPIO's high level and
-`VREF+` are both the 3,3 V.
+`VREF+` are both the 3.3 V.
 
 ### The rung disciplines the core
 
@@ -272,16 +272,16 @@ turnaround, and those are what the loop is for.
 
 - **The gate.** `TIM5` counts SYSCLK and `TIM2`'s frame compare latches it over the internal
   trigger — no pin, no interrupt in the path. Two latches must differ by **1 048 576**
-  (2²⁷ ÷ 128); one count is **0,95 ppm**, and every 128th latch is a one-second gate at
-  0,0075 ppm.
+  (2²⁷ ÷ 128); one count is **0.95 ppm**, and every 128th latch is a one-second gate at
+  0.0075 ppm.
 - **The correction.** `FRACN[12:0]` in PLL1, written with the PLL running. The reference is
-  **8 MHz** (`M` 8 off the 64 MHz HSI): the pull range is **−1,31 % / +1,68 %** and one step
-  **3,6 ppm**; a residual finer than a step is dithered between two adjacent codes.
+  **8 MHz** (`M` 8 off the 64 MHz HSI): the pull range is **−1.31 % / +1.68 %** and one step
+  **3.6 ppm**; a residual finer than a step is dithered between two adjacent codes.
 - **`HSITRIM` lands the HSI inside that window at bring-up, and steps again whenever `FRACN`
   passes a guard band a quarter of the window from either edge** — a land board's HSI drifts
-  −2 / +1 % over the year, more than `FRACN` pulls, and the UART sees the 0,24 % step for a few
-  frames, a tenth of its tolerance. One step is 0,24 % typical, but the curve goes negative at
-  multiples of 32 and as far as −5,2 % at 128, 256 and 384 (DS14540 Rev 3, Table 43), so each
+  −2 / +1 % over the year, more than `FRACN` pulls, and the UART sees the 0.24 % step for a few
+  frames, a tenth of its tolerance. One step is 0.24 % typical, but the curve goes negative at
+  multiples of 32 and as far as −5.2 % at 128, 256 and 384 (DS14540 Rev 3, Table 43), so each
   candidate code is measured on the gate and a code on one of those boundaries is stepped off.
 - **A land board sees −40…+60 °C and the loop does not mind**: the reference is half a million
   edges a second and never stops while the node runs, and the HSI's temperature drift is slow
@@ -291,9 +291,9 @@ turnaround, and those are what the loop is for.
 
 ## The rails
 
-**An H523 on 3,3 V off the 12 V it is handed** — the unit power board's island output, taken on
+**An H523 on 3.3 V off the 12 V it is handed** — the unit power board's island output, taken on
 two two-pole Degson **`DGPS2.5R-5.0`** terminals, an input and a tap, the same node; no 12 V on
-either ribbon. The 3,3 V is the house `LMR43610`, the `R3` code, by the
+either ribbon. The 3.3 V is the house `LMR43610`, the `R3` code, by the
 family rule (`../../galvani/HARDWARE.md`, *The buck cell*); the one voltage that is its own is the
 potted ~400 V module. **No rail is switched from a pin**: the module sleeps by its own `HV_EN`.
 
@@ -320,9 +320,9 @@ resistors: no processor pin switches anything on either body.
 | 7 | `RXD_ECHO` | PD9 `USART3_RX` |
 | 8 | `DE` | PE2, GPIO out |
 | 9 | `B_DIR` | **tied to ground** — this end listens on channel B; no processor pin |
-| 10 | `LINE_EN` | 10 kΩ to 3,3 V — the line side runs whenever the board does; no processor pin |
+| 10 | `LINE_EN` | 10 kΩ to 3.3 V — the line side runs whenever the board does; no processor pin |
 | 11 | `SD` | PE4, GPIO in, 100 kΩ to ground |
-| 12 | `3,3 V` | the board's 3,3 V, the `LMR43610` |
+| 12 | `3.3 V` | the board's 3.3 V, the `LMR43610` |
 
 **The power body — 8 pins, 2×4, `BX2.54-2xNA`.**
 
@@ -331,11 +331,11 @@ resistors: no processor pin switches anything on either body.
 | 1 | `ENABLE` | not connected — the unit power board pulls it to its input |
 | 2 | `GND` | ground |
 | 3 | `ID` | PC1 `ID_P`, 10 kΩ 1 % to `VREF+` |
-| 4 | `SDA` | PB9 `I2C1_SDA`, 4,7 kΩ to 3,3 V |
+| 4 | `SDA` | PB9 `I2C1_SDA`, 4.7 kΩ to 3.3 V |
 | 5 | `A_SEL` | to ground — the `INA237` at 0x40, alone on I2C1 |
-| 6 | `SCL` | PB8 `I2C1_SCL`, 4,7 kΩ to 3,3 V |
+| 6 | `SCL` | PB8 `I2C1_SCL`, 4.7 kΩ to 3.3 V |
 | 7 | `ALERT` | PB13, EXTI13, 100 kΩ to ground, high = alarm |
-| 8 | `3,3 V` | the board's 3,3 V, the `LMR43610` — the power board's supply |
+| 8 | `3.3 V` | the board's 3.3 V, the `LMR43610` — the power board's supply |
 
 **The 12 V** arrives from the unit power board on the two `DGPS2.5R-5.0` terminals and on neither
 ribbon.

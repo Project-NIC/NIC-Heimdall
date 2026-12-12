@@ -105,7 +105,7 @@ Read (in the status document):
 - `m` is what the operator types; `ns` is what the station computed from it. A term the build
   does not have is absent, not zero — `route` exists only where the receiver is remoted on a
   Galvani link (`../../galvani/README.md`, *The reversed channel*).
-- The typed terms are summed and rounded on Kronos to whole capture cycles, 7,45 ns
+- The typed terms are summed and rounded on Kronos to whole capture cycles, 7.45 ns
   (`../../kronos/FIRMWARE.md` §7, the delay table); the ranged one is applied there too.
 - **A spur's route is not a correction and is not in this table.** The card ranges it and
   writes it to the unit, which places its own grid on it (`../../core/PROTOCOL.md` §7); the

@@ -55,7 +55,7 @@ The house map and the house block (`../../core/blocks/modbus.md`), and Iris's ow
 |---|---|---|
 | 0 | the unit's number | kind and flags |
 | 1 | counter | |
-| 2 | age at the read, 0,1 s | |
+| 2 | age at the read, 0.1 s | |
 | 3–7 | the values as they flew — Ratatoskr: T 2 m · RH 2 m · T 5 cm · RH 5 cm · pressure | |
 | 8 | the cell, mV | |
 | 9 | the cell's temperature | 0 |
@@ -90,7 +90,7 @@ unit's next packet says it applied it, and Iris clears the registers. A link set
 
 | # | step | what is done |
 |---|---|---|
-| 1 | `clock` | the 32,768 kHz crystal running, the beat on it |
+| 1 | `clock` | the 32.768 kHz crystal running, the beat on it |
 | 2 | `cells` | the set read from the flash: the role, the address, the settings |
 | 3 | `role` | kept, or found by the eFuse's current (§1) |
 | 4 | `climate` | the `SHT45` answers on `I2C1` |

@@ -27,7 +27,7 @@ every frame whether or not it has content; an empty payload is zeros, exactly as
 |---|---|---|
 | **1 — events** | `0xD1` | up to eight 4 B event records: word A the 16-bit backward offset in ticks of 2⁻²⁰ s, word B `sign << 15 \| magnitude << 2 \| type`, **type 0 arc · 1 corona · 2 partial discharge · 3 UFO**. An event carries the class of the source it belongs to; an impulse locked to no source is UFO |
 | **2 — sources and the floor** | `0xD2` | one 4 B record per tracked source every 32nd frame, the layout of NOD 1, the latest pulse and the source's class; up to eight sources. **The floor once a second: type 3, word A = 0, word B the detector's rolling background as 14-bit log in 2⁻⁶ dB** — a UFO is never a tracked source, so a type 3 record in this NOD is the floor and nothing else |
-| **8 — the supplement** | `0xD8` | per event, slot for slot with NOD 1 in the same frame: azimuth (uint8, 0..255 over 180°, the frustum's own frame) · rise time (uint8, logarithmic) · `t(mid) − t(lo)` · `t(hi) − t(lo)` (int8 each, whole ticks, saturated). The two deltas are the modal split on the line, 0,52–1,04 µs a kilometre — **the distance to the fault along the line from one unit**; the azimuth and the rise time as on Tesla |
+| **8 — the supplement** | `0xD8` | per event, slot for slot with NOD 1 in the same frame: azimuth (uint8, 0..255 over 180°, the frustum's own frame) · rise time (uint8, logarithmic) · `t(mid) − t(lo)` · `t(hi) − t(lo)` (int8 each, whole ticks, saturated). The two deltas are the modal split on the line, 0.52–1.04 µs a kilometre — **the distance to the fault along the line from one unit**; the azimuth and the rise time as on Tesla |
 
 The record shapes, the backward offset, the filling of a frame and of its supplement, `NUMBER > 7`
 as the supplement's mark — all `../BUS.md` and `../FIRMWARE.md` §7, unchanged.
@@ -36,7 +36,7 @@ as the supplement's mark — all `../BUS.md` and `../FIRMWARE.md` §7, unchanged
 
 **A source is classified, an event inherits.** Tesla's source tracker locks a train of impulses
 to a fundamental learned from the background — 50 or 60 Hz and their harmonics, DC traction's
-300 or 600 Hz — over 0,3 s of intervals, and gives it a slot; Steinmetz reads the slot's
+300 or 600 Hz — over 0.3 s of intervals, and gives it a slot; Steinmetz reads the slot's
 features over the seconds that follow and assigns the class, which every further event of that
 slot carries. The features are Tesla's: the phase of each pulse within the mains cycle, the
 amplitude against the rolling background, the rise time, the decay.
@@ -73,7 +73,7 @@ Tesla's registers (`../FIRMWARE.md` §8), with these reset values:
 
 | register | Tesla | Steinmetz |
 |---|---|---|
-| `SRC_FMIN` | 100 Hz | **33 Hz** — the grid-only floor; 16,7 Hz traction's 33 Hz envelope is tracked |
+| `SRC_FMIN` | 100 Hz | **33 Hz** — the grid-only floor; 16.7 Hz traction's 33 Hz envelope is tracked |
 | `DET_MULT` | 4 | 4 |
 | `SRC_MULT` | 8 | **4** — corona is a product here, not a nuisance, and earns a slot |
 | `STRIP_LO` · `STRIP_MID` · `STRIP_HI` | 8–24 · 248–264 · 496–512 kHz | **on the line**: one below the PLC band, one inside it, one past the line traps, set under the line at commissioning |
@@ -89,7 +89,7 @@ second and writes it to the archive; the server lays each event on the track by 
 once, as for any station.
 
 **The navigation rate is Kronos's `NAV_RATE`, 1 Hz as shipped, and a build sets what it wants**:
-at 5 Hz the head reads `POSITION` five times a second and the fixes are 5,6 m apart instead of
+at 5 Hz the head reads `POSITION` five times a second and the fixes are 5.6 m apart instead of
 28 m. The pulse and the time do not move with it. The server's trigonometry carries a 5 m position
 error without noticing, which is why 1 Hz is the default and 5 Hz a choice, not a requirement.
 

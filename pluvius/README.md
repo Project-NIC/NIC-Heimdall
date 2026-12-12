@@ -32,7 +32,7 @@ drops dominate the sampling.
 | the cell | **30 kg, single point, the vessel suspended**, class `C5` — the reference build; the sizing and the smaller rows are `HARDWARE.md`, *Sizing* |
 | the converter | `ADS1235`, 24-bit, ratiometric, PGA 64, AC excitation |
 | the drain | a **24 V peristaltic head on the switched 24 V of Palatine's `PWR EXT` body**, switched by Palatine on this unit's `PUMP` bit — **the Kamoer `KPHM600` with the five-wire motor is the build**: 12 W, a pulse output, one a revolution, and run and direction wires, all three through optocouplers on a small board in the head's box; the `KPHM900`, two wires and no board, is the option (`HARDWARE.md`, *The head*) |
-| feed | the arm's isolated 12 V on the four-wire cable, like every sensor on the arm; the board makes its own 3,3 V and the converter's 5,0 V |
+| feed | the arm's isolated 12 V on the four-wire cable, like every sensor on the arm; the board makes its own 3.3 V and the converter's 5.0 V |
 | MCU | `STM32H523VE`, LQFP100 |
 | what it publishes | totals — `RATE`, the last complete `HOUR` and `DAY` with the one before each, every one with its settled bit; weight, drained volume and revolutions are state on the tunnel (`MODBUS.md`) |
 
@@ -43,7 +43,7 @@ drops dominate the sampling.
   s and ships the run as one block, the `PUMP` request in its `STATUS`; the rest is read on demand
   through the tunnel.
 - **The head is a load on the station, not a part of this board.** A peristaltic head pays its
-  occlusion friction before it delivers anything and the arm's 0,4 A cannot reach it, so it hangs
+  occlusion friction before it delivers anything and the arm's 0.4 A cannot reach it, so it hangs
   on the switched 24 V at the station on a 2-core of its own. A slave cannot speak first, so the
   request rides in the poll: this unit sets `STATUS` bit 1 `PUMP`, Palatine raises the board's
   `ENABLE` and writes `HEAD` back; the unit runs the head, watches the weight fall, stops at the
@@ -71,7 +71,7 @@ tubes*.
                                             │ PLUVIUS — H523 · THVD1450, MOD type 5  │── the load cell ── ADS1235 ── grams
                                             └────────────────────────────────────────┘
    Palatine's EXT body ══ switched 24 V, its own 2-core ══▶ the head's tail board ── the head — switched by ENABLE on this unit's PUMP status bit
-   PLUVIUS ── 3,3 V · GND · PULSE · RUN · DIR, a thin cable ──▶ the tail board's three optocouplers ── yellow · white · green — the pulse in, run and direction out
+   PLUVIUS ── 3.3 V · GND · PULSE · RUN · DIR, a thin cable ──▶ the tail board's three optocouplers ── yellow · white · green — the pulse in, run and direction out
 ```
 
 ## Files

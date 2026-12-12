@@ -31,7 +31,7 @@ the chip, that is the station's magnetometer and no Gauss is built.
 | once a minute | the **`REPORT` frame** in the slot's fourth frame-time: `VBUS` · `CURRENT` · the wall `TMP117` · the coil NTC |
 | body | a ~40 mm tube, **two builds**: land — PPR or HT pipe, one multi-stage gland, no connector, the caps fused; sea — PVDF pipe, oil or petroleum jelly, a glued gland at the bottom, to ~250 m (`CONSTRUCTION.md`); the deep build is Atlantis's |
 | feed | 12 V from the unit power board at the pod end; the run 48 V or 300 V by its length, and the communication module that suits it — the family's pressure builds under water |
-| draw | ~0,5–1 W by the communication module |
+| draw | ~0.5–1 W by the communication module |
 
 **The pod does no analysis.** It samples, corrects by its own calibration and temperature,
 interpolates onto the frame grid and subtracts the baseline; spectra, long filters and array

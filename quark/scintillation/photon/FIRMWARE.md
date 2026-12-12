@@ -59,10 +59,10 @@ in sieverts and no spectrum leaves unasked.
 | 2 | RC | HSI; the flash cells read (§B11): the set, the mode, the constants `k` per channel, the ratio constant, the bias windows, the crystal tempco, the ladder targets; the tag | a set that fails its check is no set |
 | 3 | the rails | `PGOOD` (PH2) read | low: `HEALTH` *rail*, `FAULT` up |
 | 4 | IDs | ADC1 reads `ID_D` (PC0), `ID_P` (PC1) once, ratiometric against `VREF+` | a ratio in no window is *unknown board*; the node runs |
-| 5 | the converter | `CHIP_ID` read over SPI3; `PDWN` low; 1,8 V parallel CMOS with the output mux on (`0x14`), twos complement, **clock divider ÷2 (`0x0B`)**, test pattern off, internal reference, `0x100` = 0x07; read back; **one `SYNC` pulse** — the ÷2 divider reset to a defined state; then the test patterns for step 8: channel A (`0x05` = 01) `0x0D` = positive full scale, channel B (`0x05` = 10) negative full scale | a mismatch: `PDWN` pulsed and repeated once; then `HEALTH` DEGRADED and the node runs the bus alone |
+| 5 | the converter | `CHIP_ID` read over SPI3; `PDWN` low; 1.8 V parallel CMOS with the output mux on (`0x14`), twos complement, **clock divider ÷2 (`0x0B`)**, test pattern off, internal reference, `0x100` = 0x07; read back; **one `SYNC` pulse** — the ÷2 divider reset to a defined state; then the test patterns for step 8: channel A (`0x05` = 01) `0x0D` = positive full scale, channel B (`0x05` = 10) negative full scale | a mismatch: `PDWN` pulsed and repeated once; then `HEALTH` DEGRADED and the node runs the bus alone |
 | 6 | the clock | the data body's `CLK` on `OSC_IN` validated at 2²² and not taken until `BUSCFG`; `ENC` never off the HSI | no clock: RC, silent |
 | 7 | the amplifiers, the bias | `PD` low; `BIAS_EN` high with the DAC at the persisted setpoint; `IBIAS_MON` read every 100 ms until it is inside the persisted window, **2 s** | out of window: `BIAS_EN` low, `HEALTH` NO_RESPONSE *SiPM n*; the other channel runs |
-| 8 | the ring | the PSSI in circular DMA into the 1 MB ring — 524 288 half-words, **5,95 ms** — with a half-transfer interrupt every 2,98 ms; **the A/B parity read from the first words** — positive full scale is channel A, negative is B, and the DMA's start is asynchronous to the converter, so this and not the `SYNC` is what fixes it; the test patterns cleared (`0x0D` = 0 on both); the two spare lines checked to read zero | the pattern not seen, or a spare line at one: `HEALTH` DEGRADED *bus* |
+| 8 | the ring | the PSSI in circular DMA into the 1 MB ring — 524 288 half-words, **5.95 ms** — with a half-transfer interrupt every 2.98 ms; **the A/B parity read from the first words** — positive full scale is channel A, negative is B, and the DMA's start is asynchronous to the converter, so this and not the `SYNC` is what fixes it; the test patterns cleared (`0x0D` = 0 on both); the two spare lines checked to read zero | the pattern not seen, or a spare line at one: `HEALTH` DEGRADED *bus* |
 | 9 | the PSRAM | a pattern written and read back through OCTOSPI1 at 2²⁶ — the part answers or it does not | absent or wrong: `HEALTH` DEGRADED *PSRAM*; the two-record fallback runs |
 | 10 | the thermometers | ADC1: `NTC_EN` high, the NTC dividers read once against `VREF+`, low again; the crystal's reading through the B-curve. I2C1: the `INA237` through the `PCA9306` configured; `ALERT` (PC8) an EXTI on the rising edge — high is the alarm, the 100 kΩ holds it low | a divider at either rail — open or shorted: `HEALTH` NO_RESPONSE *thermometer*; the tempco correction held at 1 |
 | 11 | the ladder | 1 s of the dark stream read (§B6) before the first energy is believed; until then events ship with `status` 4 WARMUP | no ladder in 10 s (a third cumulant at zero: no dark counts, a dead SiPM or no bias): `HEALTH` DEGRADED *ladder* for that channel |
@@ -92,7 +92,7 @@ written route in ticks of 2²⁸, `../../../core/PROTOCOL.md` §7) — a tick co
 exactly, **× 21 ÷ 128**, because 2²⁸ / fs = 128/21 — and **the ring's write pointer at that origin
 is sample index 0**: from there every sample has an index `n` on the node's grid, **344 064 samples
 to the frame and 44 040 192 to the second**, and a pulse's time is its index less **`LAT`** — the
-AD9251's pipeline, **9 encode clocks** from its datasheet (204 ns at 21 × 2²¹; its 1,0 ns aperture
+AD9251's pipeline, **9 encode clocks** from its datasheet (204 ns at 21 × 2²¹; its 1.0 ns aperture
 delay is below a tick and not counted), plus the front end's delay to the half-peak crossing, **one
 constant per channel in samples, measured on the bench (§B13) and persisted**
 (`../../../core/PROTOCOL.md` §7). Ranging: TIM4, `CCR` = **512 ticks** of 2²⁸. The rejoin re-zeroes
@@ -105,14 +105,14 @@ the index at the phase edge.
 the time of an event is the index of the sample where its reconstructed leading edge crosses half
 its peak — **±1 sample = ±23 ns**, far inside the µs the station delivers, which is what puts a TGF
 against Tesla's sferic on one clock (`SCINTILLATION.md`, *What a TGF is*). No interrupt is in that
-path; a late handler runs out of ring, and the ring is 5,95 ms against handlers in the tens of
+path; a late handler runs out of ring, and the ring is 5.95 ms against handlers in the tens of
 microseconds.
 
 ## B6. Acquisition — from the ring to the energy
 
 ```
-   the ring ── every 2,98 ms half ──▶ THE SCAN: every 16th word, both channels, against the threshold
-                                            │  (a pulse's 1,5 µs tail is ~66 samples; every 16th still sees it 4 times)
+   the ring ── every 2.98 ms half ──▶ THE SCAN: every 16th word, both channels, against the threshold
+                                            │  (a pulse's 1.5 µs tail is ~66 samples; every 16th still sees it 4 times)
                                             ▼  on a crossing:
                                      THE PULSE: the full-rate samples from 32 before to 128 after the crossing;
                                        baseline = the mean of the 32 before; area = Σ(sample − baseline)
@@ -126,7 +126,7 @@ microseconds.
                                             ├──▶ THE ENERGY: E = (area / N) × k, keV — k per channel from the bench (the cells);
                                             │      PIN: E = area × k_PIN; Photon: blended by the handover band
                                             │
-                                            ├──▶ THE CRYSTAL TEMPCO: E × (1 + β × (T − 20 °C)), β = +0,3 %/°C for CsI(Tl)
+                                            ├──▶ THE CRYSTAL TEMPCO: E × (1 + β × (T − 20 °C)), β = +0.3 %/°C for CsI(Tl)
                                             │      (the light yield falls, the correction rises); 0 on the screens and the block
                                             │
                                             └──▶ THE RECORD: (index, E) into the NOD's event queue; the second's accumulators
@@ -186,7 +186,7 @@ the counts as they come. Nothing on the wire changes shape.
 **photonuclear window**: the event stream from **10 ms to 60 ms** after the onset is histogrammed
 on its own, 256 bins over the channel's range, and kept beside the burst record for `GET`; a second
 histogram accumulates **60 s** from the onset for the 511 keV line, whose source — `¹³N`'s β⁺ — has
-a 9,97 min half-life and is a slow excess rather than a pulse. Nothing is decided on the node: both
+a 9.97 min half-life and is a slow excess rather than a pulse. Nothing is decided on the node: both
 histograms go out as they are and the lines are found downstream (`SCINTILLATION.md`, *The
 photonuclear reaction has four signatures*). **The channel must be counting again by 10 ms after
 the onset** — the recovery is the requirement the whole window rests on.
@@ -211,12 +211,12 @@ tunables in the path.
 
 **Pile-up on the screen channel is counted, not flagged away.** A rise on a falling tail is an event
 of its own and is measured from that tail. Two captures closer than ~300 ns are one rise, ~3 % of
-events at 103 kcps; a peak between 1,6 and 2,6 times the screen's mean is counted twice, in the
+events at 103 kcps; a peak between 1.6 and 2.6 times the screen's mean is counted twice, in the
 window its half lands in. What no rule resolves — a peak above any single capture's range — is
 counted in `HEALTH` as *over range*, emitted with `status` 6 CLIPPED, never dropped: a near stroke
 is exactly the case where pile-up is the data. The photomultiplier's gain sags with rate on the rule
 that one percent of divider current costs one percent of gain — at ~28 pC a capture on the 100 µA
-divider, 0,1 % at 3 600 events/s, 1 % at 36 000/s (`../neutron/HARDWARE.md`, *The base*) — so
+divider, 0.1 % at 3 600 events/s, 1 % at 36 000/s (`../neutron/HARDWARE.md`, *The base*) — so
 nothing is corrected below the persisted rate, and above it the window edges, being ladder ratios,
 move with the gain and the sort survives. **In a TGF's gamma flood the tube is in deliberate gain
 collapse behind its lead (`../neutron/HARDWARE.md`, *The lead shield*) and this channel is not
@@ -280,7 +280,7 @@ The house table of every unit (`../../../marconi/FIRMWARE.md` §8), with these r
 | `0x001C BURST` | r | the burst ring's headers (onset index, length, peak current) — up to 256 with the PSRAM, two without — and a waveform by index, `kind` 5, paged |
 | `0x0021 RANGE` | w | the ranging turnaround, the value the width in ticks |
 | `0x0023 SELFTEST` | w | 1 runs the self-test (§B9) |
-| `0x0038 REPORT` | r | answers with the `REPORT` frame itself, `kind` 6: `VBUS` · `CURRENT` raw · `NTC_X`, the crystal's NTC — on `Quark-Neutron/Positron` the block's — int16 in 0,01 °C · 0 |
+| `0x0038 REPORT` | r | answers with the `REPORT` frame itself, `kind` 6: `VBUS` · `CURRENT` raw · `NTC_X`, the crystal's NTC — on `Quark-Neutron/Positron` the block's — int16 in 0.01 °C · 0 |
 | `0x003A HEALTH` | r | answers with the `HEALTH` frame, `kind` 8: the MCU die temperature, the SiPM's and the PIN's NTCs, the bias monitors, the error counters |
 | `0xFF00`–`0xFF10` | r | `VERSION` · `IDENT` · `TAG` · `slots` 1 · `HEALTH` (echo/CRC misses, resends, clock losses, IWDG resets; events, pile-ups, list drops, bursts, ladder resets, bias excursions) · `SENSORS` (bit 0 the converter · 1 channel A's amplifier · 2 channel B's · 3 the thermometer · 4 SiPM A biased · 5 SiPM B biased · 6 the PSRAM) · `ID` |
 | `0xFF0A VIN_WINDOW` | r/w | the supply window, the SUPPLY flag outside it — the house register (`../../../quake/FIRMWARE.md`) |
@@ -335,13 +335,13 @@ records and nothing persistent.
 | DMA | 3 — USART1 TX, USART3 RX, ADC1 | 16 |
 | timers | TIM2 timebase (CH2 the capture; one slot compare) · TIM4 ranging · TIM6 the housekeeping second | |
 | interrupts, by priority | 0 the RXD capture · 1 the slot compares · 2 the ring's half-transfer · 3 the USART idle lines · 4 SPI3 · 5 ADC1 · 6 TIM6 | |
-| SRAM | the ring 1 MB in AXI SRAM · **the burst staging block 120 kB and the 20 kB pre-trigger ring in SRAM1/2/4** · the pulse state and the ladders in DTCM · the event queues 2 × 256 × 8 B · the histograms 2 × 256 × 4 B · the circular buffer 32 × 40 B | 1,4 MB |
+| SRAM | the ring 1 MB in AXI SRAM · **the burst staging block 120 kB and the 20 kB pre-trigger ring in SRAM1/2/4** · the pulse state and the ladders in DTCM · the event queues 2 × 256 × 8 B · the histograms 2 × 256 × 4 B · the circular buffer 32 × 40 B | 1.4 MB |
 | PSRAM | the burst ring, 256 × 120 kB, written only after a burst | 32 MB |
 | flash | the image · the cells 16 KB | 2 MB |
-| CPU | the scan ~5 % (2,75 M compares a second per channel); the pulses ~2 % at 10³ events/s (a 160-sample integration each); the screen channel's every-4th scan, ~4 %, and its peak sort, a compare an event; the ladder ~1 %; the servo, the ratio and the summary under 1 %; the burst copy in a burst only | 2²⁸ |
+| CPU | the scan ~5 % (2.75 M compares a second per channel); the pulses ~2 % at 10³ events/s (a 160-sample integration each); the screen channel's every-4th scan, ~4 %, and its peak sort, a compare an event; the ladder ~1 %; the servo, the ratio and the summary under 1 %; the burst copy in a burst only | 2²⁸ |
 
 **No interrupt sits in a timing path.** An event's time is a sample index; the ring holds
-5,95 ms; the scan runs a half behind the MDMA and never catches it.
+5.95 ms; the scan runs a half behind the MDMA and never catches it.
 
 ## B13. What is tested, and where
 

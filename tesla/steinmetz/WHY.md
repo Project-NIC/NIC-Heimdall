@@ -26,12 +26,12 @@ modules a link against one `SN6505B` and two `ISO1450` an end.
 
 A NodBus run uses all four pairs, and a shared return puts the feed's drop and switching current
 into the signal reference **the isolated line side keeps clean**. On 3–5 m 48 V buys nothing — 12 V
-at 0,4 A on 0,75 mm² drops 55–90 mV there and back — and costs a source cell below and a
+at 0.4 A on 0.75 mm² drops 55–90 mV there and back — and costs a source cell below and a
 boundary-mode flyback beside the rods.
 
 ## The GNSS receiver in the roof box — rejected
 
-Polaris is a carrier, fed 3,3 V and booted by Kronos. On the roof it would need **a second link to
+Polaris is a carrier, fed 3.3 V and booted by Kronos. On the roof it would need **a second link to
 Kronos, a second pair of communication boards and a host to feed it**. The receiver stays in the
 enclosure, only the coax long; the windscreen sees the sky as well as the roof.
 

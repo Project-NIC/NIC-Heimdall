@@ -31,10 +31,10 @@ CONTROL  unix.0 · frame · TYPE|NUM · SUB · op · arg0 · arg1 · arg2 · rsv
 ## The strike time — a backward offset
 
 **The node detects at `T_event` but transmits in a later frame** — the classifier's latency
-crosses one or more 7,8125 ms frames — so the record carries how long ago, not a stamp:
+crosses one or more 7.8125 ms frames — so the record carries how long ago, not a stamp:
 
-- a **16-bit backward offset in project ticks**, 2⁻²⁰ s ≈ 0,954 µs, the tick
-  `../core/blocks/nodbus.md` names. The field spans 62,5 ms = **8 frames**, the most
+- a **16-bit backward offset in project ticks**, 2⁻²⁰ s ≈ 0.954 µs, the tick
+  `../core/blocks/nodbus.md` names. The field spans 62.5 ms = **8 frames**, the most
   lateness it can express; the unit's own buffer of 32 frames holds it with room. **Two bytes and
   eight frames of reach are what set the tick**, and the field is one whole 16-bit word.
 - the receiver reconstructs **`T_event = the transmitting frame's start − offset`** — the frame
@@ -43,7 +43,7 @@ crosses one or more 7,8125 ms frames — so the record carries how long ago, not
   underflows borrows from the second. Every node shares the one master clock, so the offset is
   network time with no per-node drift and no absolute counter to ship.
 
-**A tick is one sample** — the chain runs at 2²⁰ SPS — and the record's rounding, ±0,48 µs, is the
+**A tick is one sample** — the chain runs at 2²⁰ SPS — and the record's rounding, ±0.48 µs, is the
 largest single term in the station's time budget, accepted as such: a stroke's onset reaches two
 stations smeared by about a microsecond whatever the field does (`../core/blocks/gps-pps.md`,
 *The budget*). The node computes in quarter-ticks and rounds once (`FIRMWARE.md` §5).
@@ -66,10 +66,10 @@ Word A = bytes 0-1, ONE WHOLE 16-BIT FIELD; word B = bytes 2-3
 
  type = 0 LIGHTNING (impulsive)
    A, the whole word: offset — 16 bits, ticks of 2⁻²⁰ s backward from the
-      frame's start; 0,954 µs a step, ±0,48 µs; 62,5 ms = 8 frames of reach
+      frame's start; 0.954 µs a step, ±0.48 µs; 62.5 ms = 8 frames of reach
    B, the top 14 bits: amplitude — SIGN (= polarity) + 13-bit LOGARITHMIC
-      magnitude, LSB 2⁻⁶ dB → 128 dB of span at 0,016 dB a step, where the rod
-      calibrates to ~1 dB. The receiver's 98 dB — the 9,1 pT floor to the
+      magnitude, LSB 2⁻⁶ dB → 128 dB of span at 0.016 dB a step, where the rod
+      calibrates to ~1 dB. The receiver's 98 dB — the 9.1 pT floor to the
       690 nT clip — rides in it
 
  type = 1 interference / RFI (impulsive, same layout as 0)
@@ -92,8 +92,8 @@ Word A = bytes 0-1, ONE WHOLE 16-BIT FIELD; word B = bytes 2-3
  and has the site's QRN climate in one number.
 ```
 
-**Why a logarithmic amplitude.** 13 bits linear over the 690 nT clip is an LSB of 84,6 pT
-against a 9,1 pT floor — the bottom 19 dB of the receiver would quantise to zero. In dB the whole
+**Why a logarithmic amplitude.** 13 bits linear over the 690 nT clip is an LSB of 84.6 pT
+against a 9.1 pT floor — the bottom 19 dB of the receiver would quantise to zero. In dB the whole
 range rides at constant relative precision.
 
 **The amplitude is signed and polarity is the server's.** A loop's sign is entangled with bearing
@@ -140,12 +140,12 @@ payloads by (`../core/blocks/nodbus.md`).
 ```
 Supplement row (4 B) — four independent whole bytes, nothing packed, no type tag
 
- byte 0   AZIMUTH          uint8   0..255 over 180°, 0,70° a step — RAW, in the
+ byte 0   AZIMUTH          uint8   0..255 over 180°, 0.70° a step — RAW, in the
                                    frustum's own mechanical frame. The node has no
                                    north and applies no correction; the server adds
                                    the learned per-station table and resolves the
                                    180° from the TOA azimuth
- byte 1   RISE TIME        uint8   logarithmic, ~0,5 µs to ~500 µs — a sferic's edge
+ byte 1   RISE TIME        uint8   logarithmic, ~0.5 µs to ~500 µs — a sferic's edge
                                    is under a microsecond, a tracking insulator's
                                    tens
  byte 2   Δt mid − lo      int8    whole ticks, ±121 µs, signed
@@ -159,8 +159,8 @@ A server reads a row as `>BBbb`.
 - **What the deltas measure.** The Earth–ionosphere waveguide is dispersive near cutoff, so a
   distant sferic arrives with its bands **tens of µs apart** — the low strip last, both deltas
   negative — and a local source with none. On a power line the same two bytes read the **modal
-  split**: the aerial mode runs at 0,98 c and the ground mode at 0,8 c, so the separation grows
-  **0,52 to 1,04 µs a kilometre** by the line's height. One tick is about a kilometre and the
+  split**: the aerial mode runs at 0.98 c and the ground mode at 0.8 c, so the separation grows
+  **0.52 to 1.04 µs a kilometre** by the line's height. One tick is about a kilometre and the
   field reaches past a hundred.
 - **They range, they do not classify.** A sferic at 1000 km and an arc at 20 km both give tens of
   µs with the same sign; the mains lock says which it is (`DETECTION.md`), the deltas say how far.
@@ -170,7 +170,7 @@ A server reads a row as `>BBbb`.
   `../core/PROTOCOL.md` §5). The inversion is the server's, because it needs the waveguide's
   cutoff and only the server has the ionosphere (Marconi's `foF2` and `h'F`, Pip's SID).
 - **The azimuth is the one new computation** — a Clarke transform and one `atan2` from the three
-  rods' µ(T)-corrected peaks, ~55 cycles an event, 0,02 % of the core at 1024 events/s. The rise
+  rods' µ(T)-corrected peaks, ~55 cycles an event, 0.02 % of the core at 1024 events/s. The rise
   time and the three strip edges are already computed for the classifier.
 - **The azimuth is qualified.** It is raw and uncalibrated in the frustum's frame, and the server
   owns the per-station table and the 180°. It holds for a local groundwave source, which has no
@@ -200,7 +200,7 @@ a mains cycle, 100 a second, 300 when all three phase pairs go, until somebody r
   whether the fault moves.
 - **The state record carries a real pulse time** — the offset + amplitude layout — so the server
   collects µs correlation points at 4 Hz for as long as the arc lasts. **A short arc**, a snapped
-  conductor burning out inside a second, never reaches the collapse: the lock test needs ~0,3 s of
+  conductor burning out inside a second, never reaches the collapse: the lock test needs ~0.3 s of
   intervals, so its pulses ship raw. Along a known line route the location is one-dimensional, and
   kilometre-class at ±1 µs. The types are advisory — the server may reclassify; the timestamps are
   the data.

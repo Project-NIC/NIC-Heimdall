@@ -31,7 +31,7 @@ one satellite an epoch. The register became `TIER_C`, one bit, the augmentation 
 
 ## The node as a copy of the NIC core with its own 485 — superseded
 
-No 485 part: plain logic on the Galvani data body, 3,3 V from its own `LMR43610`, not "a 1 A
+No 485 part: plain logic on the Galvani data body, 3.3 V from its own `LMR43610`, not "a 1 A
 class" of a port board.
 
 ## `LINE_EN` on two GPIOs, and the sockets' `B_DIR` written backwards — superseded
@@ -39,11 +39,11 @@ class" of a port board.
 Both `LINE_EN` were GPIOs set high at boot; **a unit end holds its Galvani boards on with
 resistors**, and Kronos's heartbeat on `DE_T` gates the time stream. Channel B was written
 backwards: the NodBus socket hears the card's clock (`B_DIR` to ground), the time port drives PPS
-to Kronos (`B_DIR` to 3,3 V).
+to Kronos (`B_DIR` to 3.3 V).
 
 ## The UM980 on a small carrier — superseded by the module soldered to the board
 
-A 54-pin LGA, 22 × 17 × 2,6 mm, its 48 inner pads on a large ground for heat; a carrier adds
+A 54-pin LGA, 22 × 17 × 2.6 mm, its 48 inner pads on a large ground for heat; a carrier adds
 connectors for three UARTs, PPS and RF: **the board is the carrier**. The "half-amp peak" was
 145 mA typical, 180 mA max; `SBAS` left the constellation list, unnamed by the sheet.
 

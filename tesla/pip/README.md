@@ -42,7 +42,7 @@ image in it. There is no Pip hardware document: `../HARDWARE.md` is the board, `
   clock is the spur's, and Pip has no oscillator of its own to learn.
 - **Sideways: `TIME OUT`, to Kronos's second RX/TX + PPS socket** — through a second communication
   board on its own run, NMEA on channel A and the PPS on channel B, driven outward at Pip and
-  received at Kronos; it takes its 3,3 V from the board's interface rail as the first does. Pip is a
+  received at Kronos; it takes its 3.3 V from the board's interface rail as the first does. Pip is a
   time source there, and Kronos ranks it against GNSS and ranges the run.
 - **`TIME OUT` serves itself or switches itself off.** Nothing plugged: SID-only. A communication
   board plugged: the socket waits for Kronos's heartbeat, `$PNIC,HELLO` every second, and is served

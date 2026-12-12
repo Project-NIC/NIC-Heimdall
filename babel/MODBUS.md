@@ -50,7 +50,7 @@ position on this board.
 | `0x0010`… | the part's settings — an offset, a range, a conversion mode — persisted on write |
 | `0xFF00`+ | the house block: `VERSION` · `IDENT` · `TAG` · `HEALTH` · `NUMBER` rw · `BOOT_COUNT` · `STATUS` · `RATE` rw · `SENSORS`. No time registers — the leaf bus carries no time |
 
-**One register per value, sixteen bits at the type's scale** — 0,1 °C, 0,1 %, 0,1 hPa. A part
+**One register per value, sixteen bits at the type's scale** — 0.1 °C, 0.1 %, 0.1 hPa. A part
 that delivers a float or a 32-bit word is converted here. The sensor's own protocol never
 appears on the bus in any form; the host reads finished numbers.
 

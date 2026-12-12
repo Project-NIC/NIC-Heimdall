@@ -35,8 +35,8 @@ moderator, and their energy is wasted. So the whole construction is built around
 
 | Route | Reaction | Detected product | Reach | Timing |
 |---|---|---|---|---|
-| **Gd** (default) | `¹⁵⁷Gd(n,γ)` | **7,9 MeV gamma** cascade | metres (penetrating) | prompt |
-| **Rh** (variant) | `¹⁰³Rh(n,γ)¹⁰⁴Rh` | **2,44 MeV hard beta** | ~1 cm in plastic | delayed (42 s ½-life) |
+| **Gd** (default) | `¹⁵⁷Gd(n,γ)` | **7.9 MeV gamma** cascade | metres (penetrating) | prompt |
+| **Rh** (variant) | `¹⁰³Rh(n,γ)¹⁰⁴Rh` | **2.44 MeV hard beta** | ~1 cm in plastic | delayed (42 s ½-life) |
 
 Gd is the default — **prompt *and* penetrating**. Rh — the **Rhodion** variant — runs the same
 skeleton (§4, §6): same tubes, same lines to Quark-Tubes; the **converter swaps and the inner
@@ -84,36 +84,36 @@ is symmetric.)
 ## 3. Tubes — 13× SI-22G, one tube for both variants
 
 **SI-22G** (СИ-22Г, **Ø19 × 215 mm, 40 g**, a **stainless** cathode, 380–480 V, plateau 100 V at
-0,125 %/V, 540 counts per µR, −40…+50 °C), **1 central + 12 in a ring**. *(SI-22G is the large ~20
+0.125 %/V, 540 counts per µR, −40…+50 °C), **1 central + 12 in a ring**. *(SI-22G is the large ~20
 cm tube; **SBM-20** — ~108 × 11 mm — is the small one, a stainless wall of ~40 mg/cm². They differ
 in size and in wall thickness, not in wall material — the same steel-wall family as the Photon
 energy-band tubes.)*
 
-**The wall is ~0,25 mm, ~200 mg/cm² — not the 50 µm of a thin-wall counter.** The sheet gives no
-thickness; the handbook class is 0,05–0,3 mm for a stainless cylinder, and the figure comes from
+**The wall is ~0.25 mm, ~200 mg/cm² — not the 50 µm of a thin-wall counter.** The sheet gives no
+thickness; the handbook class is 0.05–0.3 mm for a stainless cylinder, and the figure comes from
 the family's own masses: the Ø19 gamma counters SI-20G (175 mm, 35 g), SI-22G (215 mm, 40 g) and
-SI-21G (260 mm, 45 g) differ by their cylinder alone, 0,11–0,125 g per mm of length, which on
-π × 19 mm of circumference at 7,9 g/cm³ is a wall of **0,24–0,27 mm**; the catalogue's 5 g rounding
-bounds it at 0,12–0,37 mm; the thin-wall СТС-6, a larger cylinder at Ø22 × 200 mm, weighs 20 g in
+SI-21G (260 mm, 45 g) differ by their cylinder alone, 0.11–0.125 g per mm of length, which on
+π × 19 mm of circumference at 7.9 g/cm³ is a wall of **0.24–0.27 mm**; the catalogue's 5 g rounding
+bounds it at 0.12–0.37 mm; the thin-wall СТС-6, a larger cylinder at Ø22 × 200 mm, weighs 20 g in
 the same tables, half of it. It is a gamma counter and built like one. **The wall is read off one
-tube before the converter is specified, without cutting it: the tube weighed to 0,1 g (the ends of
-this family weigh ~14 g, the cylinder 0,118 g per mm at 0,25 mm), or an ultrasonic thickness gauge
+tube before the converter is specified, without cutting it: the tube weighed to 0.1 g (the ends of
+this family weigh ~14 g, the cylinder 0.118 g per mm at 0.25 mm), or an ultrasonic thickness gauge
 on the cylinder** — one number, and the loss table below reads off it.
 
-**What the wall costs the Rh beta.** `¹⁰⁴Rh`'s 2,44 MeV endpoint is a CSDA range of 1 180 mg/cm²,
-and the spectrum's mean is 1,0 MeV; the share of the spectrum that dies in the wall, for a beta
+**What the wall costs the Rh beta.** `¹⁰⁴Rh`'s 2.44 MeV endpoint is a CSDA range of 1 180 mg/cm²,
+and the spectrum's mean is 1.0 MeV; the share of the spectrum that dies in the wall, for a beta
 arriving normally and for one born in a converter lying on the wall, which arrives at every angle:
 
 | wall | stops below | lost, normal incidence | lost, converter on the wall |
 |---|---|---|---|
-| 50 mg/cm² (0,06 mm) | 0,22 MeV | 6 % | 21 % |
-| 100 mg/cm² (0,13 mm) | 0,35 MeV | 11 % | 35 % |
-| **200 mg/cm² (0,25 mm)** | **0,58 MeV** | **23 %** | **56 %** |
-| 300 mg/cm² (0,37 mm) | 0,76 MeV | 34 % | 70 % |
+| 50 mg/cm² (0.06 mm) | 0.22 MeV | 6 % | 21 % |
+| 100 mg/cm² (0.13 mm) | 0.35 MeV | 11 % | 35 % |
+| **200 mg/cm² (0.25 mm)** | **0.58 MeV** | **23 %** | **56 %** |
+| 300 mg/cm² (0.37 mm) | 0.76 MeV | 34 % | 70 % |
 
 So of the betas a plated or foil-wrapped SI-22G makes, half leave outward and about half of the rest
 die in the wall: **roughly a quarter is counted**, against the half a thin-wall tube would give. The
-Gd variant does not care — its 7,9 MeV gamma crosses any wall — and the Rh variant stays a variant
+Gd variant does not care — its 7.9 MeV gamma crosses any wall — and the Rh variant stays a variant
 at that efficiency; a build that wants more of the beta takes a thin-wall tube for the ring and
 keeps the SI-22G in the centre, which the skeleton allows.
 
@@ -124,7 +124,7 @@ Why the **same** tube serves Gd and Rh:
 - **Rh-beta:** a GM tube fires **~100 %** on any beta that enters the gas → gas **volume barely
   matters**; capture is set by **ring completeness + wall thinness**. What matters is the wall's
   **areal density** (mg/cm²), not glass vs. steel: the SI-22G's ~200 mg/cm² stops the *soft* 29–250
-  keV conversion electrons whole and the **hard 2,44 MeV beta above ~0,6 MeV passes** (its range is
+  keV conversion electrons whole and the **hard 2.44 MeV beta above ~0.6 MeV passes** (its range is
   1 180 mg/cm², the wall a sixth of it); the loss is the table in §3. **A stainless wall is
   conductive**, so for the Rh variant the foil can even be **galvanically plated straight onto the
   tube** (no wrapping) — see §4.
@@ -140,10 +140,10 @@ The detected product's **reach** dictates where the converter goes:
 
 | | **Gd** | **Rh** |
 |---|---|---|
-| Product | 7,9 MeV gamma (penetrating) | 2,44 MeV beta (short range) |
+| Product | 7.9 MeV gamma (penetrating) | 2.44 MeV beta (short range) |
 | Placement | **dispersed in the MASS** (star tips, core) | **foil ON each tube**, or a **Rh-loaded shell** |
 | Constraint | must be **dilute** (self-shielding, below) | **nothing** between converter and tube wall |
-| Make | wax+rosin+Gd-stearate cast, or HDPE+Gd₂O₃ | Rh foil, or ~0,5 mm ABS + Rh powder |
+| Make | wax+rosin+Gd-stearate cast, or HDPE+Gd₂O₃ | Rh foil, or ~0.5 mm ABS + Rh powder |
 
 - **Gd self-shields brutally** — it is a ~**254 000 barn** absorber (thermal mean free path
   ~microns), so a thick layer captures everything at the surface and **starves the inner tubes**.
@@ -156,7 +156,7 @@ The detected product's **reach** dictates where the converter goes:
   **half the beta escapes outward** (a high-Z backing behind the Rh layer backscatters ~30–40 % of
   it inward).
 - **Foil self-absorption is a non-issue — go thin, or just plate the tube.** A classic activation
-  foil is **~5–10 µm** (0,005–0,01 mm), a few mg/cm² against the wall's ~200, so what a beta loses
+  foil is **~5–10 µm** (0.005–0.01 mm), a few mg/cm² against the wall's ~200, so what a beta loses
   it loses in the wall (§3) and not in the foil. **Plated tubes** (Rh electroplated straight onto
   the conductive stainless — §3) are the cleanest: even thinner, no wrapping.
 - Beta travels **~10 m in air**, so the detector's internal **air gap is irrelevant** — a beta that
@@ -164,7 +164,7 @@ The detected product's **reach** dictates where the converter goes:
 
 **The moderator re-tunes with the converter, too — not just its placement.** The **inner moderator
 thickness differs between variants**, for two reasons: (1) **energy** — Gd wants the neutrons
-**fully thermalised** (more moderator), while Rh's **1,26 eV resonance** wants them left
+**fully thermalised** (more moderator), while Rh's **1.26 eV resonance** wants them left
 **epithermal** (less moderator, §6); and (2) **product reach** — for Rh the **beta must cross to the
 tube**, so the moderator **between the Rh foil and the tube wall is kept thin or absent**, whereas
 for Gd the penetrating gamma is indifferent to how much moderator sits between capture and tube. So
@@ -197,7 +197,7 @@ straight through** un-captured (and, for Rh, where a beta finds no tube to enter
 tubes **cover the inner gaps** (overlapping solid angle, the tube pattern of a PWR fuel array). The
 cost is a slightly larger, more open core; the gain is **higher capture and lower fast-streaming**.
 It matters most for the **Rh (beta, ~1 cm reach)** variant, where a tube must physically intercept
-the beta; for **Gd** the 7,9 MeV gamma is long-range and forgiving of gaps, so the stagger is a
+the beta; for **Gd** the 7.9 MeV gamma is long-range and forgiving of gaps, so the stagger is a
 smaller win there.
 
 ---
@@ -209,7 +209,7 @@ smaller win there.
 | Signal window | ~**ms**, near-zero background | smeared over ~**minutes**, full background |
 | Single-strike SNR | **best** (2–3 counts significant) | weaker (√-background penalty) |
 | Per-capture detection | ~**1 %** (gamma → GM) | ~**25 %** (every beta that crosses the wall counts; §3) |
-| Spectrum | thermal | **+ epithermal** (1,26 eV resonance → grabs faster neutrons) |
+| Spectrum | thermal | **+ epithermal** (1.26 eV resonance → grabs faster neutrons) |
 | Moderation need | full | **less** (activates epithermal) |
 | Best at | one strike | **accumulated / statistical** fluence |
 
@@ -224,14 +224,14 @@ per-capture efficiency and the broader spectrum.
 
 Among the activation metals, **¹⁰³Rh is the sweet spot for this job** — the "Rhodion" variant is Rh
 for concrete reasons, not by accident:
-- **High capture + a big epithermal resonance** (~145 b thermal *plus* a strong **1,26 eV
+- **High capture + a big epithermal resonance** (~145 b thermal *plus* a strong **1.26 eV
   resonance**, the largest resonance integral of the practical targets) → it activates strongly
   **and** grabs faster neutrons with less moderator.
-- **Hard 2,44 MeV beta** → the part of its spectrum above ~0,6 MeV crosses the SI-22G's wall (§3); a
+- **Hard 2.44 MeV beta** → the part of its spectrum above ~0.6 MeV crosses the SI-22G's wall (§3); a
   soft-beta emitter would die in it whole.
 - **42 s half-life = the timing sweet spot for lightning correlation** — long enough that a TGF
   neutron burst (spread over tens of ms) fully activates and you can integrate the decay tail, short
-  enough that it **resets between events**. Vanadium (3,7 min) and manganese (2,6 h) are **too
+  enough that it **resets between events**. Vanadium (3.7 min) and manganese (2.6 h) are **too
   slow** to tie to one strike.
 - **Proven + platable** — Rh is the classic reactor **self-powered-neutron-detector** material (well
   characterised), and it **electroplates** — directly onto the conductive stainless tube (§3, §4).
@@ -292,13 +292,13 @@ The activation-target comparison (Ag / Rh / V / Mn) is in [`../../NEUTRONS.md`](
 | item | quantity | source |
 |---|---|---|
 | `SI-22G` GM tube | 13 (1 centre + 12 in the ring) | Soviet surplus |
-| HDPE / PP — the moderator, the core and the outer shell together | ~4 kg — ~3,7 L at the start dimensions (§2), the tube bores taken out; ~3 kg where the core is cast in wax | industrial supplier |
+| HDPE / PP — the moderator, the core and the outer shell together | ~4 kg — ~3.7 L at the start dimensions (§2), the tube bores taken out; ~3 kg where the core is cast in wax | industrial supplier |
 | Gd₂O₃ powder, < 10 µm — the Gd converter, the HDPE route | 10 g — 1 % of the ~1 kg core | — |
 | GdCl₃ — for the Gd stearate, the wax route | 10 g — ~35 g of stearate, 3–4 % of the core (`../../NEUTRONS.md`) | — |
 | stearin (stearic acid) | 50 g | hobby shop / pharmacy |
-| carnauba wax — the wax route's core | ~0,7 kg | hobby shop |
-| rosin — the same | ~0,3 kg | hobby shop / soldering |
-| Pb sheet, 5 mm — only where the optional outer shield is fitted (§7) | ~0,4 m², ~22 kg | hobby market |
+| carnauba wax — the wax route's core | ~0.7 kg | hobby shop |
+| rosin — the same | ~0.3 kg | hobby shop / soldering |
+| Pb sheet, 5 mm — only where the optional outer shield is fitted (§7) | ~0.4 m², ~22 kg | hobby market |
 | graphite block or plate, boron-free — the reflector | ~8–13 L, **~15–23 kg**, at 60 mm round the Ø 155 moderator, the caps included | industrial |
 | silicone varnish | 50 ml | hobby shop |
 | two-part epoxy | 50 ml | hobby shop |

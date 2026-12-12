@@ -25,7 +25,7 @@ evapotranspiration (FAO-56 Penman–Monteith) and the irrigation, and the wind t
 | board | **Iris's** — `../HARDWARE.md`; the GNSS fitted |
 | input | M12 male: its pack's 12 V and the pair to its BMS and MPPT |
 | output | M12 female: the switched 12 V and its arm's pair |
-| pack | 4S sodium-ion charged as LiFePO4, 12,4–14,4 V; a bought BMS and MPPT; a 20–50 W panel |
+| pack | 4S sodium-ion charged as LiFePO4, 12.4–14.4 V; a bought BMS and MPPT; a 20–50 W panel |
 | link | [`../../LINK.md`](../../LINK.md) — its blocks in Palatine's shape, at most 51 B a packet |
 
 ```

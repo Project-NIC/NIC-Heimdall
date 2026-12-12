@@ -56,16 +56,16 @@ epoch boundary in the bytes:
 |---|---|---|
 | **the time reference** | ahead of the first epoch to begin in each station second (the reader sees `unix.0` change): the Unix second the receiver's last `RMC` named — UTC, the archive's `TIME` offset turning it to the station's GPS scale · `pps_tick`, uint32 — the receiver's PPS edge on the node's grid, in 2²⁷ ticks after the frame-0 boundary | 8 B, once a second |
 | **the lag** | how far back the epoch belongs, in units of 2⁻¹⁰ s, from the frame the first chunk leaves in to the receiver's epoch tag — a fixed offset, not jitter, carried as a number so it survives any cadence | 2 B |
-| **arc records** | where a satellite's arc begins, ahead of its Tier B record: `PRN · 0xFF · flags · slot count`, then `base pseudorange (int64, mm) · base phase (int64, 0,001 cycle)` per slot | 52 B |
+| **arc records** | where a satellite's arc begins, ahead of its Tier B record: `PRN · 0xFF · flags · slot count`, then `base pseudorange (int64, mm) · base phase (int64, 0.001 cycle)` per slot | 52 B |
 | **Tier B**, per satellite | below | 31 B × N |
-| **geometry records** | ahead of a satellite's Tier B record, round-robin: `PRN · 0xFE · azimuth (uint16, 0,01°)` | 4 B |
+| **geometry records** | ahead of a satellite's Tier B record, round-robin: `PRN · 0xFE · azimuth (uint16, 0.01°)` | 4 B |
 | **Tier C** | the decoded pages that changed since the last epoch, each `source · length · page` | as they come |
 | **padding** | zeros to the chunk boundary; **an epoch ending exactly on a boundary is followed by one chunk of zeros**, so an epoch's first chunk is always the first non-zero chunk after padding | ≤ 32 B |
 
 **No per-epoch header — no constellation, no satellite count.** The PRN's range encodes the
 constellation, and the records are fixed-stride, so the reader walks them to the zero at a PRN
 position. **The epoch's instant is the receiver's tag**: an epoch tagged `week · ms` falls `ms`
-milliseconds after the PPS edge `pps_tick` places on the grid, 134 217,728 ticks to the
+milliseconds after the PPS edge `pps_tick` places on the grid, 134 217.728 ticks to the
 millisecond.
 
 **The arc base.** A 4 B millimetre field cannot carry a 20 000 km pseudorange, so pseudorange and
@@ -98,8 +98,8 @@ Header (4 B):
 
 Per frequency slot (9 B, ×3), in the fixed order slot 1 (L1-class) · slot 2 (L5-class) · slot 3 (mid):
  +0 4B Pseudorange — relative to the arc base, mm
- +4 4B Carrier phase — relative to the arc base, 0,001 cycle
- +8 1B SNR — (C/N0 − 20) × 4 → 20–83,75 dB-Hz
+ +4 4B Carrier phase — relative to the arc base, 0.001 cycle
+ +8 1B SNR — (C/N0 − 20) × 4 → 20–83.75 dB-Hz
 ```
 
 **The frequency is not on the wire**: (constellation × slot position) → frequency, by the table
@@ -113,12 +113,12 @@ geometry-free combination for the differential code bias and slip checks.
 
 | system | slot 1 (L1-class) | slot 2 (L5-class) | slot 3 (mid) |
 |---|---|---|---|
-| GPS | L1C 1575,42 | L5 1176,45 | L2C 1227,60 |
-| GLONASS | L1 FDMA ~1602 | L3 CDMA 1202,025 | L2 FDMA ~1246 |
-| Galileo | E1 1575,42 | E5a 1176,45 | E5b 1207,14 |
-| BeiDou | B1C 1575,42 | B2a 1176,45 | B3I 1268,52 |
-| QZSS | L1C 1575,42 | L5 1176,45 | L2C 1227,60 |
-| NavIC | L5 1176,45 | S 2492,028 | — two slots |
+| GPS | L1C 1575.42 | L5 1176.45 | L2C 1227.60 |
+| GLONASS | L1 FDMA ~1602 | L3 CDMA 1202.025 | L2 FDMA ~1246 |
+| Galileo | E1 1575.42 | E5a 1176.45 | E5b 1207.14 |
+| BeiDou | B1C 1575.42 | B2a 1176.45 | B3I 1268.52 |
+| QZSS | L1C 1575.42 | L5 1176.45 | L2C 1227.60 |
+| NavIC | L5 1176.45 | S 2492.028 | — two slots |
 
 **NavIC has no L1-class band**, so its own two slots are L5 and S; the S band's offset from L5
 gives it exceptional TEC leverage. **The UM980 tracks NavIC on L5 alone**, so the S slot stays
@@ -128,8 +128,8 @@ empty on this receiver (`HARDWARE.md`) and is kept for one that tracks it.
 
 | source | carrier | content | the receiver's logs |
 |---|---|---|---|
-| Galileo **E6-HAS** | 1278,75 | the mask, orbit, clock, code-bias and phase-bias blocks | `E6MASKBLOCK` · `E6ORBITBLOCK` · `E6CLOCKFULLBLOCK` · `E6CLOCKSUBBLOCK` · `E6CBIASBLOCK` · `E6PBIASBLOCK` |
-| BeiDou **B2b-PPP** | 1207,14 | the five information types — mask, orbit, clock, biases, URA | `PPPB2BINFO1` … `PPPB2BINFO5` |
+| Galileo **E6-HAS** | 1278.75 | the mask, orbit, clock, code-bias and phase-bias blocks | `E6MASKBLOCK` · `E6ORBITBLOCK` · `E6CLOCKFULLBLOCK` · `E6CLOCKSUBBLOCK` · `E6CBIASBLOCK` · `E6PBIASBLOCK` |
+| BeiDou **B2b-PPP** | 1207.14 | the five information types — mask, orbit, clock, biases, URA | `PPPB2BINFO1` … `PPPB2BINFO5` |
 | the broadcast ionosphere models | the navigation messages | GPS Klobuchar, BeiDou, BeiDou-3, Galileo NeQuick parameters; the GPS–UTC parameters | `GPSION` · `BDSION` · `BD3ION` · `GALION` · `GPSUTC` |
 
 They change every 1–10 s, or once an hour for the models, so they cost little; every one is logged
@@ -150,8 +150,8 @@ per-constellation grouping is the archive's, not the wire's.
 
 | | 200 ms at 5 Hz |
 |---|---|
-| the five slots carry | 5 × 25,6 = **128 chunks** |
-| the worst sky on Earth — 60 satellites × 31 B, one arc record, one geometry record, Tier C | under 2,3 kB = **70 chunks, 55 %** |
+| the five slots carry | 5 × 25.6 = **128 chunks** |
+| the worst sky on Earth — 60 satellites × 31 B, one arc record, one geometry record, Tier C | under 2.3 kB = **70 chunks, 55 %** |
 | a typical sky, ~35 satellites | ~30 % |
 
 **8 Hz fits at 87 %; at 10 Hz the worst epoch does not fit, so `SET RATE 10` is refused**, and an

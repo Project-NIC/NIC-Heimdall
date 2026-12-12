@@ -24,7 +24,7 @@ measured both ways.
 
 ## The 12 V distribution — superseded
 
-A 12 V rail in the BOM: tube channels at ~15 mW, an MCU board on 3,3 V at ~50 mW (~110 mW in all),
+A 12 V rail in the BOM: tube channels at ~15 mW, an MCU board on 3.3 V at ~50 mW (~110 mW in all),
 three-wire cables up to 2 m, a "NOD bus" home run. Superseded: power is the battery rail as-is, no
 12 V or 24 V bus (`../core/POWER.md`), and Quark-Tubes sits on an Argus mini segment.
 
@@ -36,7 +36,7 @@ moved to K5 so K4 could take a fourth GM tube — unshielded, mica window, ~20 c
 plate, β + γ + X as the beta channel against a 1 m reference, first Photon's, then Positron's.
 
 **It went when the 1 m × 1 m plastic deposition plate came into every build**: the three tubes sit
-at one height, 0,5 m to at most 1 m, and beta reaches the bare tube through its thin stainless wall.
+at one height, 0.5 m to at most 1 m, and beta reaches the bare tube through its thin stainless wall.
 K4 is the neutron detector again; K5 existed only for the fourth tube. Gone with it: a second
 height, snow burial, the mica window, a fifth input.
 
@@ -58,7 +58,7 @@ interacts at all in 300 µm:
 
 | | 10 keV | 20 keV | 30 keV | 60 keV | 100 keV | 662 keV |
 |---|---|---|---|---|---|---|
-| bare Si, 300 µm | 91 % | 19 % | 7 % | 2,1 % | 1,3 % | 0,54 % |
+| bare Si, 300 µm | 91 % | 19 % | 7 % | 2.1 % | 1.3 % | 0.54 % |
 
 At MeV the photon Comptons once and the recoil electron leaves the die: the deposit is a random
 fraction (~80 keV most probably, of 662), **a continuum, not a spectrum**. The scintillator absorbs;
@@ -89,7 +89,7 @@ exist.
 **A phoswich** for beta-in-gamma — software separation where two mutually blind detectors give it by
 geometry.
 
-**`GAGG:Ce`** — denser (6,63), faster (90–150 ns), better resolution, not hygroscopic. Parked, not
+**`GAGG:Ce`** — denser (6.63), faster (90–150 ns), better resolution, not hygroscopic. Parked, not
 rejected; no neutron replacement despite Gd-157 (~254 000 b): the 8 MeV cascade partly escapes a
 small crystal.
 
@@ -113,21 +113,21 @@ price out the front end).
 shot noise integrates over the shaping time: the `C/√τ` term falls, the `i·√τ` term rises, they
 cross near 50 ns, and at CsI's microsecond it loses by 20–80×.
 
-**Charge-amp op-amps not taken:** `OPA4863` — bipolar, 0,4 pA/√Hz (~2 500 e⁻ over 2 µs), up to 1,2
-µA bias, 12 V across a 10 MΩ `Rf` · `OPA810` — no quad; `V_S(min)` 4,75 V forces a fifth rail ·
+**Charge-amp op-amps not taken:** `OPA4863` — bipolar, 0.4 pA/√Hz (~2 500 e⁻ over 2 µs), up to 1.2
+µA bias, 12 V across a 10 MΩ `Rf` · `OPA810` — no quad; `V_S(min)` 4.75 V forces a fifth rail ·
 `OPA4354` — ~6 nV/√Hz, twice the noise · `OPA607`/`OPA2607` — decompensated G ≥ 6, unusable on a
-low-noise-gain node · `OPA859` — its 3,3 nV buys ~10 keV of threshold, under the channel's
+low-noise-gain node · `OPA859` — its 3.3 nV buys ~10 keV of threshold, under the channel's
 resolution, for a line item beside the `LTC6268`.
 
 **`THS4541` as the converter driver.** The 150 pF at the pins absorbs the kickback, so the driver
-serves the ≤ 6,5 MHz signal, not the encode rate; the 1,35 mA `THS4551` covers it.
+serves the ≤ 6.5 MHz signal, not the encode rate; the 1.35 mA `THS4551` covers it.
 
 **Three-stage chains, and a separate charge stage on the SiPM channels.** Two op-amps per channel is
 the ceiling and the SiPM needs one, the `THS4551`; the extra stage was only uniformity with module
 B.
 
 **`Cf` 1 pF, and `Rf` chosen for tail length.** 1 pF is 20–50 % humidity-dependent parasitics; the
-C0G part must dominate. `Rf` is a noise element (`√(4kT/R)`: 1 MΩ ~800 e⁻, 4,7 MΩ ~440), and
+C0G part must dominate. `Rf` is a noise element (`√(4kT/R)`: 1 MΩ ~800 e⁻, 4.7 MΩ ~440), and
 pole-zero removes the tail digitally.
 
 **RF / MMIC gain blocks.** Specified in dB, GHz and dBm into 50 Ω, not in pulse height, and AC
@@ -143,11 +143,11 @@ is the PSSI.
 
 ## Converters not taken
 
-**The MCU's own ADC** at 3,6 MSPS: 3,6 samples across a 1 µs CsI pulse, none across a 54 ns
+**The MCU's own ADC** at 3.6 MSPS: 3.6 samples across a 1 µs CsI pulse, none across a 54 ns
 microcell. Its 16 bits did not matter: **a histogram cares about DNL**, and 14 bits into 1024
 channels average four codes each. Superseded by the `AD9251-80`.
 
-**`ADS4245`** — 11,5 bits ENOB against the `AD9251-80`'s 74,3 dBFS, and a second part number.
+**`ADS4245`** — 11.5 bits ENOB against the `AD9251-80`'s 74.3 dBFS, and a second part number.
 
 **A single converter with a multiplexed front end.** The gamma crystal's SiPM and PIN must be
 simultaneous.
@@ -159,7 +159,7 @@ simultaneous.
 
 One board built twice per build — a SiPM into a `THS4551` on channel 1, a second SiPM or the
 1–4-segment `LTC6268` PIN input on channel 2 — as cheaper than two. The PIN then shared a layout
-with a front end it lacks: empty footprints are stubs and leakage paths beside a 0,42 fC node (200
+with a front end it lacks: empty footprints are stubs and leakage paths beside a 0.42 fC node (200
 keV), and the guard ring routes around absent parts. **Two builds differing by a part type and a
 layout feature are more than a population.** Now `Quark-Photon` and `Quark-Neutron/Positron`, at a
 second fabrication order and BOM.
@@ -198,9 +198,9 @@ NUMBER would have bought the evidence at a permanent slot of the eight on a card
 ## The burst channel as counts per time slice, or as per-particle timestamps — dropped
 
 Sixteen or thirty-two slices of particle counts, or per-particle arrivals to the microsecond.
-**Counts do not survive the event**: the ~1,5 µs shaping is the pulse-pair resolution, and at 10⁷/s
+**Counts do not survive the event**: the ~1.5 µs shaping is the pulse-pair resolution, and at 10⁷/s
 everything piles up and the SiPM exhausts its cells. The current-mode PIN resolves microseconds but
-has no particles to stamp. The slices carry PIN current-mode energy: sixteen fixed slices of 488,28
+has no particles to stamp. The slices carry PIN current-mode energy: sixteen fixed slices of 488.28
 µs every frame, no trigger.
 
 ## Helion as a NodBus type of its own — superseded
@@ -221,7 +221,7 @@ bytes gave Photon a twelfth band.
 ## 28 bands as the base build — kept as an option, not taken
 
 Finer bins merge downstream and coarse ones cannot split; **the obstacle is counting statistics**.
-At ~500 events/s over 2,7 decades, a second puts ~42 events in each of twelve bands (±15 % Poisson)
+At ~500 events/s over 2.7 decades, a second puts ~42 events in each of twelve bands (±15 % Poisson)
 and ~18 in each of twenty-eight (±23 %). Finer binning pays only over minutes, which downstream gets
 from twelve, and a spent slot stays spent. Narrower fields fail: a peak band holds tens of thousands
 at burst rate, so `uint16` is the floor and 24 B holds twelve. The option stands in
@@ -229,27 +229,27 @@ at burst rate, so `uint16` is the floor and 24 B holds twelve. The option stands
 
 ## A faster converter, four ways — all dead on one number
 
-Opened by pulse-shape discrimination. The PSSI receives at 100 MHz with `PDCK`/`f_HCLK` ≤ 0,4 (107
+Opened by pulse-shape discrimination. The PSSI receives at 100 MHz with `PDCK`/`f_HCLK` ≤ 0.4 (107
 MHz at a 2²⁸ kernel); two interleaved channels share the pins, so the encode stops at 50 MSPS, and
-21 × 2²¹ already runs them at 88,08 MHz, 12 % margin. **A faster converter has nowhere to put the
+21 × 2²¹ already runs them at 88.08 MHz, 12 % margin. **A faster converter has nowhere to put the
 samples.**
 
 ① Interleaving the `AD9251`'s two channels — impossible: one `CLK` pair and divider per chip;
 `SYNC` only aligns chips. ② Two `AD9251` in antiphase, `CLK+`/`CLK−` crossed — the pins would run
-at 2²⁷. ③ `AD9255`, 125 MSPS on 1,8 V — the same wall (`AD9245`, named earlier, is a 3 V part).
-④ `SD9268-80` (Silanna), 2 × 16 bits at 80 MSPS — the same ceiling, ~1,3 dB from the extra bits,
-355 mW against 146 mW. The `AD9251-80` stays on 1,8 V; 3,3 V would need a second rail scheme for a
+at 2²⁷. ③ `AD9255`, 125 MSPS on 1.8 V — the same wall (`AD9245`, named earlier, is a 3 V part).
+④ `SD9268-80` (Silanna), 2 × 16 bits at 80 MSPS — the same ceiling, ~1.3 dB from the extra bits,
+355 mW against 146 mW. The `AD9251-80` stays on 1.8 V; 3.3 V would need a second rail scheme for a
 rate the bus caps anyway.
 
 ## MCU
 
 **STM32N657** — Cortex-M55 with the Neural-ART NPU, deferred, not rejected: the 2²² wire needs an
 input multiplier (`fHSE_ext` 16–48 MHz), sampling is no faster (the same PSSI and `PDCK`/`f_HCLK` ≤
-0,4, setup 3,5 ns against 2), BGA only, no internal flash — for a classifier nothing has asked for.
+0.4, setup 3.5 ns against 2), BGA only, no internal flash — for a classifier nothing has asked for.
 
 **STM32V863** in LQFP176 with 2 MB of eNVM — a candidate, not a decision: this tier's body, its own
 non-volatile memory, `fHSE_ext` 4–50 MHz. **Two unpublished numbers decide it**: the parallel camera
-interface's clock ceiling, which must take 2²⁶ = 67,108864 MHz, and the timers', which must take 2²⁸
+interface's clock ceiling, which must take 2²⁶ = 67.108864 MHz, and the timers', which must take 2²⁸
 (at 240 MHz the ranging resolution halves). None of it, `fHSE_ext` included, is from a datasheet;
 order code, GPDMA ring, the ePCM's 1000-write endurance and programming after reflow are
 unpublished.
@@ -257,11 +257,11 @@ unpublished.
 ## Digital thermometers — a `TMP117` on `Quark-Tubes` and on the H7A3 boards — superseded by NTCs
 
 `TMP117`s on `I2C2`: on `Quark-Tubes` one for the board and one (or an NTC) per head, briefly twelve
-NTCs; on `Quark-Photon` and `Quark-Neutron/Positron` three (or `STS35`) at 0x48–0x4A on the 1,8 V
+NTCs; on `Quark-Photon` and `Quark-Neutron/Positron` three (or `STS35`) at 0x48–0x4A on the 1.8 V
 side, read in a blanked window.
 
-**Nothing on any board asks for 0,1 °C.** The tubes' α defaults to 0, and Gadolin/Rhodion's thirteen
-tubes are one counting channel, one temperature. CsI(Tl)'s 0,3 %/°C holds the energy scale to 1 % at
+**Nothing on any board asks for 0.1 °C.** The tubes' α defaults to 0, and Gadolin/Rhodion's thirteen
+tubes are one counting channel, one temperature. CsI(Tl)'s 0.3 %/°C holds the energy scale to 1 % at
 ±3 °C, the SiPM bias rides the 1 p.e. servo, the photomultiplier's reading is a rating check. An NTC
 on a ratiometric divider puts no clock or edges beside a front end; a `TMP117` per head would have
 put a bus without CRC on the pulse cable, one bad head able to hold it. `I2C2` is free on all three
@@ -285,7 +285,7 @@ mutes it anyway.
 
 The `AD9251`'s encode, 21 × 2²¹, as `TIM3_CH2` on PA7 off PLL2 (M 1 · N 42 · P 4, VCO 176 MHz), the
 `FO` width in PWM-input mode on CH1. **A timer divides by an integer**, and 2²⁸ / (21 × 2²¹) is
-128/21: the encode leaves on `MCO2` (PC9) from PLL2's `P`, N 84 · P 8 at 352 MHz (a 4,19 MHz input
+128/21: the encode leaves on `MCO2` (PC9) from PLL2's `P`, N 84 · P 8 at 352 MHz (a 4.19 MHz input
 drives only the wide VCO, 128–560 MHz on this part). PWM-input puts one input on both capture
 channels, so it shares `TIM3` with no output and serves one tap; the `FO` widths are plain both-edge
 captures.
@@ -308,31 +308,31 @@ PB4, PB5 and `TIM3` are free.
 
 ## The PSSI clocked from the converter's `DCOA` — superseded
 
-`MCO2` at 44,04 MHz into the `AD9251`'s `CLK`, `PDCK` from `DCOA` as "the word rate, 88,08 MHz". Per
+`MCO2` at 44.04 MHz into the `AD9251`'s `CLK`, `PDCK` from `DCOA` as "the word rate, 88.08 MHz". Per
 the datasheet's Figure 3 the interleaved output is double data rate — `DCOA` at the encode rate, one
-channel per level — so **a one-edge PSSI would have read one channel**. Now `MCO2` makes 88,08 MHz
+channel per level — so **a one-edge PSSI would have read one channel**. Now `MCO2` makes 88.08 MHz
 for `CLK+` and `PDCK` through a `74AUC2G34`, the converter divides by two, `SYNC` fixes the A/B
 parity; `DCOA` and `DCOB` are unconnected.
 
-## The ladder from clean singles, and `Cf` 10 nF on the gamma head's SiPM — superseded by the cumulant ruler at 1 nF
+## The clean-singles ladder, `Cf` 10 nF on the gamma SiPM — superseded by the cumulant ruler at 1 nF
 
 The 1 p.e. ladder histogrammed clean single pulses under 4 p.e. from a 1 ms stretch a second, `N`
 the peak spacing; the charge stage was `Cf` 10 nF ∥ `Rf` 150 Ω, set by 14 MeV at `Q/Cf`.
 
-Two numbers killed it. A 6 × 6 mm SiPM at 25 °C fires ~3·10⁶ cells a second, so on a 1,5 µs tail
+Two numbers killed it. A 6 × 6 mm SiPM at 25 °C fires ~3·10⁶ cells a second, so on a 1.5 µs tail
 four or five always decay under any one (a lone cell: e⁻⁹): **there are no clean singles**. And at
-10 nF a cell is 0,37 LSB against 1,29 LSB of converter noise, beyond any filter. Replaced by
+10 nF a cell is 0.37 LSB against 1.29 LSB of converter noise, beyond any filter. Replaced by
 Campbell's theorem: a random train of identical pulses has cumulants `λ·Nⁿ·∫hⁿ`, so `N =
 (4/3)·κ₄/κ₃` of the raw stream between events, Gaussian noise adding to neither. Variance over mean
 lost: they carry the amplifier offset (DC noise gain 14) and the converter floor, both drifting with
 temperature, and a bias-off reference waits ten seconds for the reservoir to discharge. The ratio
-needs cell variance above the converter's, so `Cf` became 1 nF ∥ 1,5 kΩ (step 3,66 LSB), on Positron
-1,5 nF ∥ 402 Ω; the range lost above ~3,3 MeV was already the PIN's.
+needs cell variance above the converter's, so `Cf` became 1 nF ∥ 1.5 kΩ (step 3.66 LSB), on Positron
+1.5 nF ∥ 402 Ω; the range lost above ~3.3 MeV was already the PIN's.
 
 ## An isolation buffer before the converter on the SiPM channel — dropped
 
 A second `THS4551` before the converter's RC, routed unpopulated against a moving kickback pedestal.
-The 150 pF absorbs the kickback, the 24,9 Ω arms recharge it, the loop gain divides it: **what is
+The 150 pF absorbs the kickback, the 24.9 Ω arms recharge it, the loop gain divides it: **what is
 left is a fixed pedestal the baseline subtracts**, and an empty position is a stub beside the front
 end.
 
@@ -344,12 +344,12 @@ board anyway, so the head board was a stub beside the charge node and the connec
 
 ## The He³ head as drawn on the V1.0 sheet — superseded
 
-A charge preamplifier on 5 V biased at 2,5 V; thresholds floating on a background average "so no
+A charge preamplifier on 5 V biased at 2.5 V; thresholds floating on a background average "so no
 temperature sensor is needed"; RC integrator and CR-RC² shaper footprints; a stretcher per
 comparator; the gamma count A − B with nowhere to go; a note about photodiode or silicon fronts.
 Briefly, a two-comparator window whose AND was one pulse to `K4`.
 
-`Quark-Tubes` gives the head 3,3 V only; a divider threshold does not float, and drift is the NTC
+`Quark-Tubes` gives the head 3.3 V only; a divider threshold does not float, and drift is the NTC
 correction's; the `Rf · Cf` tail is all the shaping a counter needs, and empty footprints are stubs;
 a microsecond pulse needs no stretcher; other detectors are not this station's decision. **The
 window went because thirteen inputs sit idle** when a tube stands in for the ring: the neutron
@@ -361,9 +361,9 @@ threshold on `K4`, the LLD on `K4A`, the gamma count the tube's health in a regi
 `Quark-Tubes` drove `LINE_EN` from PE3 "for the bench" and read its rung behind an unnamed "buffer";
 the H7A3 boards had `LINE_EN` "tied on" without a value, a "`TXS0102` or `PCA9306`" shifter, no pin
 table. All three sit at a run's U end, where **nothing on the Galvani boards is switched by a
-processor pin**: `LINE_EN` 10 kΩ to 3,3 V, `ENABLE` and `ID_RET` not connected, `B_DIR` 10 kΩ and
+processor pin**: `LINE_EN` 10 kΩ to 3.3 V, `ENABLE` and `ID_RET` not connected, `B_DIR` 10 kΩ and
 `A_SEL` to ground. PE3 is free; the rung enters `TIM2_ETR` from the data body's pin 1; the shifter
-is the `PCA9306`, 4,7 kΩ a side.
+is the `PCA9306`, 4.7 kΩ a side.
 
 ## Helion as the name of both neutron builds — superseded
 
@@ -382,9 +382,9 @@ mini frame carries the counts.
 ## Rejected neutron routes
 
 - **Nitrogen as a target** — `¹⁴N(γ,n)` matters only at atmospheric scale (~10⁻⁴ in a block), and
-  its ~10,5 MeV threshold is above Gd's 7,9 MeV; `¹⁴N(n,p)` is 1,8 b with a µm-range 0,58 MeV
+  its ~10.5 MeV threshold is above Gd's 7.9 MeV; `¹⁴N(n,p)` is 1.8 b with a µm-range 0.58 MeV
   proton.
-- **Uranium-238** — fast neutrons by (n,2n)/(n,3n), 2,7 b thermal, its own chain a constant
+- **Uranium-238** — fast neutrons by (n,2n)/(n,3n), 2.7 b thermal, its own chain a constant
   background; regulated and chemically toxic.
 - **Machining beryllium** — berylliosis; graphite reflects almost as well.
 - **Boron as a reflector** — boron absorbs (3 840 b); it belongs in a shield.
@@ -394,7 +394,7 @@ mini frame carries the counts.
   chain; taken later on the LV board, which has one: `Neutron`.
 - **Silicon detectors** — nonlinear in particle and energy, small area per die, drift and
   preamplifier noise.
-- **Soft beta outdoors** — stopped by the stainless wall below ~0,7 MeV, by tens of cm to ~1 m of
+- **Soft beta outdoors** — stopped by the stainless wall below ~0.7 MeV, by tens of cm to ~1 m of
   air, and by the weather cover; where it matters, gamma is there and better seen.
 - **Spectroscopy on He³** — `³He(n,p)³H` releases a fixed ~764 keV whatever the neutron: one peak,
   for a discriminator.
@@ -403,6 +403,6 @@ mini frame carries the counts.
 
 ## A structural filter in place of the lead — not taken
 
-The Pb↔metal equivalence is energy-dependent: below Pb's 88 keV K-edge ~1 mm Pb ≈ ~5,5 mm steel,
-above it ~10–20×; tungsten (K-edge 69 keV, ~0,4 mm ≈ 0,5 mm Pb) matches the spectrum, steel does
+The Pb↔metal equivalence is energy-dependent: below Pb's 88 keV K-edge ~1 mm Pb ≈ ~5.5 mm steel,
+above it ~10–20×; tungsten (K-edge 69 keV, ~0.4 mm ≈ 0.5 mm Pb) matches the spectrum, steel does
 not. GRP over lead keeps the clean Pb spectrum without recalibration.

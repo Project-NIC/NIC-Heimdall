@@ -35,7 +35,7 @@ R = 6371.0
 MARGIN_KM, GNSS_NEAR_KM, GNSS_FAR_KM, PRESS_KM = 500, 500, 1200, 300
 HOP_KM, PATH_NEED, TESLA_REACH_KM = 3500, 4, 5000
 MIN_SPACING_KM, MIN_GAIN, MAX_STATIONS = 500, 1.0, 80
-W_GNSS = 0.06          # weight of one sample point of a basin's area (a 2,5° grid)
+W_GNSS = 0.06          # weight of one sample point of a basin's area (a 2.5° grid)
 
 # HF time stations — Marconi's Doppler (reach: multi-hop sky wave)
 HF = [("WWV", 40.68, -105.04), ("WWVH", 21.99, -159.76), ("CHU", 45.30, -75.75),
@@ -289,7 +289,7 @@ def in_zone(la, lo, key, margin):
     return edge_dist(la, lo, key) <= margin
 
 def zone_points():
-    """The basins and their margin on a 2,5° grid: {basin: [(lat, lon), ...]}."""
+    """The basins and their margin on a 2.5° grid: {basin: [(lat, lon), ...]}."""
     keys = sorted({basin_key(n) for n, _, _ in BASINS})
     pts = {k: [] for k in keys}
     la = -47.5

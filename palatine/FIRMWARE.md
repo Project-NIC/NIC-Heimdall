@@ -50,7 +50,7 @@ a roster at boot, sweeps the house MODs, and runs a provisioning session when th
 | 1 | reset | `DE` (PE2) low, every arm's `DE` low, every arm's `EN` low — **an arm is dark until its roster is known**; the up port's line side needs nothing — its `LINE_EN` is a 10 kΩ pull-up in the socket; the IWDG at **1 s** | — |
 | 2 | RC | HSI; the flash cells read (§11): the set, the arm table, the roster with its phases, the QC thresholds; the tag computed — CRC-16-CCITT over the 96-bit UID | a set that fails its check is no set: the node boots as fresh, with no roster and every arm dark |
 | 3 | the rail | `PGOOD` (PD14) read | low: `HEALTH` *rail*, `FAULT` up, the node runs |
-| 4 | IDs | ADC1 reads the eleven `ID` inputs once, 16× oversampled, ratiometric: the up port's two bodies, each arm's two and `PWR EXT`'s one — on an arm a ModBus communication board and an arm power board, or 1,00 empty, or 0,00 shorted | an arm whose data body reads 1,00 is *unfitted* and never fed; a shorted `ID` is *shorted* and never fed; a ratio in no window is *unknown board*, not fed |
+| 4 | IDs | ADC1 reads the eleven `ID` inputs once, 16× oversampled, ratiometric: the up port's two bodies, each arm's two and `PWR EXT`'s one — on an arm a ModBus communication board and an arm power board, or 1.00 empty, or 0.00 shorted | an arm whose data body reads 1.00 is *unfitted* and never fed; a shorted `ID` is *shorted* and never fed; a ratio in no window is *unknown board*, not fed |
 | 5 | the power bodies | I2C1, I2C3 and I3C1, **two sockets to a controller at 0x40 and 0x41 — the socket's `A_SEL` strap decides which**: each `INA237` present configured — the thresholds from the arm table's current limit, the arm's load measured at commissioning with margin, `APOL` = 1 so the alarm is the high level, `ALERT` latched; a pin per socket: `ALERT_P` (PC8) · `ALERT_1`–`ALERT_4` (PC9 · PD10 · PD11 · PC12) · `ALERT_X` (PD2), EXTI 8 · 9 · 10 · 11 · 12 · 2 | an `INA237` silent where `ID` names an arm power board: `HEALTH` *no telemetry*, `FAULT` up, the arm still fed |
 | 6 | the arms | for each arm in the arm table: `EN` high, **200 ms apart in arm order**; the USART at the arm's rate, 8N1, DMA RX into a 256 B buffer, the RTU gap timed on TIM6; **2 s** of warm-up | — |
 | 7 | verify | every roster entry read once (§6); the reply's presence and, for a house MOD, its `0xFF01 IDENT` and `0xFF02 TAG`, compared with the roster | a mismatch — a sensor missing, a tag changed, a house MOD at a default address — is a population change: `HEALTH`, `FAULT` up per entry, and the node announces at RC as a fresh unit does (`../core/PROTOCOL.md` §7) |
@@ -109,7 +109,7 @@ frame held in the circular buffer of `DELAY` frames.
 TUNNEL** frames in the gaps are the arms' (§7). `TICK` ignored while running; the phase source
 on a rejoin. **Ranging** on `SET RANGE`: after the next DATA frame PB6/PB7 switch to TIM4, `DE`
 up, one-pulse mode — CH2's capture starts the counter, CH1 raises the return at `CCR` =
-**256 ticks** of 2²⁷ (1,91 µs) and drops it at the width the card asked for; CH2 in PWM-input
+**256 ticks** of 2²⁷ (1.91 µs) and drops it at the width the card asked for; CH2 in PWM-input
 mode captures the incoming pulse's width for `STATUS`; the pins go back. No interrupt in the
 path. **The arms are never ranged** — ModBus carries no clock and no ranging
 (`../core/blocks/modbus.md`).
@@ -138,7 +138,7 @@ clock, a reply arrives when the sensor answers, and the value is a quantity movi
 recording rule — `CHANGE` per block by default — selects what is kept of it.
 
 **TIM6 is the arms' clock**: at 2²⁷ ÷ 128 it counts 2⁻²⁰ s; the RTU inter-frame gap of
-3,5 characters (**1,82 ms at 19 200**, scaled per arm's rate), the reply timeout and the four
+3.5 characters (**1.82 ms at 19 200**, scaled per arm's rate), the reply timeout and the four
 arms' poll schedules are all its compares. The node holds no wall clock: the schedule's second
 is the count of `frame` = 0 boundaries since `SYNC`, modulo 3600, and the head sees the hour of
 the schedule land wherever it lands.
@@ -162,7 +162,7 @@ the schedule land wherever it lands.
 | address | 0x01..0x0F a bought sensor · `TYPE«2 \| NUMBER` a house MOD or a Babel position (`HARDWARE.md`, *The Modbus address map*); an Iris is one entry a field unit, each its window's run, on an ungated arm (`../njord/iris/FIRMWARE.md` §3) |
 | function | 03 holding · 04 input |
 | start · count | the contiguous run to read, count ≤ 15 registers — one block of ≤ 30 B; a sensor whose values are not contiguous is two entries, two blocks |
-| interval | how often it is read: **1 · 2 · 5 · 10 · 30 · 60 · 300 · 600 · 1800 · 3600 s** — every one a divisor of the hour, so the schedule repeats every 3600 s; **0,25 s for a wind entry in mode B**, four reads in every cell (`WMO.md`) |
+| interval | how often it is read: **1 · 2 · 5 · 10 · 30 · 60 · 300 · 600 · 1800 · 3600 s** — every one a divisor of the hour, so the schedule repeats every 3600 s; **0.25 s for a wind entry in mode B**, four reads in every cell (`WMO.md`) |
 | phase | the second within the interval at which it is read — **the node's, not the head's**: computed when the entry is written (*The schedule*, below), persisted with it, read back with it |
 | tag | for a house MOD, the tag read at commissioning; 0 for a bought sensor |
 | quirk | the exception entry of `../core/blocks/modbus.md`, *The learning mode*: a save register, a config window — carried, not used at run time |
@@ -201,7 +201,7 @@ be cut is on an ungated arm; the head chooses at commissioning.
 
 **The sweep — house MODs only.** At boot after the verify, and on `SWEEP`, each fitted arm's USART
 reads `0xFF01 IDENT` at the **default address of every house type**, `TYPE«2 | 3` for TYPE 4..61 —
-58 reads, **~1,5 s an arm** at 19 200, the four arms in parallel. A MOD answering at a default is
+58 reads, **~1.5 s an arm** at 19 200, the four arms in parallel. A MOD answering at a default is
 given **the lowest NUMBER of its type not in the roster**, written into its house register `0xFF05
 NUMBER` (FC06), read back at the new address, and added to the roster under its type's profile with
 the tag it reports; the head is told by `FAULT` and `HEALTH` and reads the roster. A Babel presents
@@ -220,7 +220,7 @@ a paused poll.
 
 **`PWR EXT` is one power body, one load, and the rule that drives it is the load's.** The body is
 read at boot like every other: its `ID` says which board is seated (the switched 24 V board reads
-0,30) and the `INA237` is programmed with the load's thresholds. A slave cannot speak first on
+0.30) and the `INA237` is programmed with the load's thresholds. A slave cannot speak first on
 ModBus, so **the request rides in the answer this node asks for anyway**: the load's unit sets a bit
 in a register the node already polls, and the node acts on it in the same round. One poll period of
 latency, and no traffic added.
@@ -397,7 +397,7 @@ against two colliding; the verify against a changed tag; the gated arm's warm-up
 QC fault and the cool-off; the register map, every refusal; the cells.
 
 **On the bench, against `HARDWARE.md`:** four arms polling sixteen bought sensors each at 19 200 for
-24 h with a miss rate under 0,1 %; the arms fed 200 ms apart on a scope; a gated arm at zero current
+24 h with a miss rate under 0.1 %; the arms fed 200 ms apart on a scope; a gated arm at zero current
 between polls on its `INA237`; `ALERT` to `EN` low in under 1 ms; a Pluvius `DRAIN` tunnelled from
 the head and its reply back in under 60 ms; `PWR EXT` on within one poll of a Pluvius raising `PUMP`
 and off within one of its clearing, `ALERT` to `EN_X` low in under 1 ms; the link's ranging constant

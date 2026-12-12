@@ -19,17 +19,17 @@ register, the arm carries no time. Only the block below is Pluvius's.
 
 | Reg | Name | Meaning |
 |---|---|---|
-| 0x0000 | RATE ro | **uint16, 0,1 mm — the reading**: the running total since the last boundary. Bit 15 = UNSETTLED |
-| 0x0001 | HOUR ro | **uint16**, the last complete hour, 0,1 mm — the second value. Bit 15 = UNSETTLED |
+| 0x0000 | RATE ro | **uint16, 0.1 mm — the reading**: the running total since the last boundary. Bit 15 = UNSETTLED |
+| 0x0001 | HOUR ro | **uint16**, the last complete hour, 0.1 mm — the second value. Bit 15 = UNSETTLED |
 | 0x0002 | STATUS ro | bit0 VALID · **bit1 PUMP — the request: the unit wants the head; Palatine reads it and switches the `EXT` body** · bit2 ADC_FAULT · bit3 DRAIN_TIMEOUT · **bit4 FROZEN — the vessel's thermometer below 0 °C: the values are melt, not rate, and the catch may be capped** |
-| 0x0003 | WEIGHT ro | **uint16, 1 g/LSB, direct** — what is in the vessel, on the house `RAW` position as the ingredient the total is made from; 65,5 kg of span against a 30 kg cell |
+| 0x0003 | WEIGHT ro | **uint16, 1 g/LSB, direct** — what is in the vessel, on the house `RAW` position as the ingredient the total is made from; 65.5 kg of span against a 30 kg cell |
 | 0x0004 | HOUR_PREV ro | **uint16**, the hour before that |
-| 0x0005 | DAY ro | **uint16**, the last complete day, 0,1 mm. Bit 15 = UNSETTLED |
+| 0x0005 | DAY ro | **uint16**, the last complete day, 0.1 mm. Bit 15 = UNSETTLED |
 | 0x0006 | DAY_PREV ro | **uint16**, the day before that |
 | 0x0007–8 | DRAINED ro | **uint32, ml, free-running** — the volume the head has counted out since boot; the reverse run's revolutions subtract and the next cycle's refill adds them back (`HARDWARE.md`, *The head's tail*). Accumulation is `weight + Δ DRAINED`, which is what lets the drain run during rainfall |
 | 0x0009 | PUMP_REV ro | **uint16**, revolutions in the current cycle — what the pickup actually saw, for diagnosing a slipped or stalled head against what the drive was asked for |
-| 0x000A | TEMP1 ro | 0,1 °C signed; `0x8000` = absent |
-| 0x000B | TEMP2 ro | 0,1 °C signed; `0x8000` = absent |
+| 0x000A | TEMP1 ro | 0.1 °C signed; `0x8000` = absent |
+| 0x000B | TEMP2 ro | 0.1 °C signed; `0x8000` = absent |
 | 0x000C–D | COUNT ro | signed 24-bit ADC count — bench and calibration diagnostics |
 | 0x0010 | TARE rw | write ≠ 0 = re-tare now |
 | 0x0011 | DRAIN rw | write 1 start / 0 abort; reads 1 while a cycle runs. **The remote pre-drain writes here** — server → master → Palatine → the tunnel — to empty the vessel ahead of a large incoming front ([`README.md`](README.md)) |
@@ -48,8 +48,8 @@ running total since the last boundary with its `UNSETTLED` bit, which is the two
 a rain gauge: how much, and whether the level has settled; the last complete hour beside it; and
 `STATUS`, whose `PUMP` bit is the request for the head, so the request rides the poll Palatine makes
 anyway (`../palatine/FIRMWARE.md` §6). On the wire that is an 8 B block, `[address][6][RATE · HOUR ·
-STATUS]` (`../core/PROTOCOL.md` §5), and the archive reads 1,5 mm, 2,5 mm, then the hour closes and
-0, 0, 3,0 mm — the total resets at the boundary, and a drain inside the hour moves nothing in it.
+STATUS]` (`../core/PROTOCOL.md` §5), and the archive reads 1.5 mm, 2.5 mm, then the hour closes and
+0, 0, 3.0 mm — the total resets at the boundary, and a drain inside the hour moves nothing in it.
 **Everything else in the table is state, read on demand** through the tunnel — weight, the raw
 count, the temperatures, the drained volume, the revolution count, the hour before and the day
 accumulations — never polled round after round: the air temperature is known from the site's own
@@ -99,7 +99,7 @@ second read at a different instant, and it can disagree with the value it descri
 sixteen bits it cannot — the flag and the number are one read, always consistent. Splitting a bit
 on the module is cheaper than making the master fetch and pair two things.
 
-Fifteen bits at 0,1 mm is **3276 mm in an hour**, which no hour has ever produced.
+Fifteen bits at 0.1 mm is **3276 mm in an hour**, which no hour has ever produced.
 
 ### The rest is state, read when something looks wrong
 
@@ -110,8 +110,8 @@ Fifteen bits at 0,1 mm is **3276 mm in an hour**, which no hour has ever produce
 **None of these is the reading**: a total reassembled from them upstream would be two numbers
 fetched at two instants, added by someone who measured neither.
 
-**`WEIGHT` is uint16 at 1 g/LSB**: 65,5 kg of span against a 30 kg cell, and on the 200 cm² catch
-1 g is 0,05 mm of rain, half the step precipitation is reported in. The cell and its wiring resolve
+**`WEIGHT` is uint16 at 1 g/LSB**: 65.5 kg of span against a 30 kg cell, and on the 200 cm² catch
+1 g is 0.05 mm of rain, half the step precipitation is reported in. The cell and its wiring resolve
 a gram (`HARDWARE.md`); the converter resolves far below it, so a finer step would describe nothing
 that is there. `THRESH` and `EMPTY` are uint16 for the same reason.
 
@@ -140,6 +140,6 @@ count gives up is the ml-per-revolution coefficient and the slipped-tube diagnos
 **DRAINED free-runs and never resets.** A head with control wires runs in reverse at the end of
 every cycle and empties its tube, so nothing stands in it to freeze; those revolutions are
 subtracted and the next cycle's refill adds them back, so what is counted is what left the vessel
-(`HARDWARE.md`, *The head's tail*). A counter that wraps at 2³² ml is 4,3 million litres, decades of
+(`HARDWARE.md`, *The head's tail*). A counter that wraps at 2³² ml is 4.3 million litres, decades of
 a 200 cm² catch, and free-running means it survives a master restart where a per-cycle counter
 would lose the volume it was carrying.

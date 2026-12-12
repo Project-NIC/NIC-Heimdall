@@ -28,7 +28,7 @@ package — one chip where a geophone build takes three coils.
 floor — ~25 µg/√Hz on the precise part — sits well above a geophone's, so one node catches:
 
 - felt local quakes, roughly **M ≥ 3 within ~50 km**;
-- larger regional events, roughly **M ≥ 4,5 out to a few hundred km**;
+- larger regional events, roughly **M ≥ 4.5 out to a few hundred km**;
 - not the small distant event a geophone would — an M3 at 150 km is under the floor.
 
 **The network is the instrument**: many nodes on a dense grid recover what one cannot, and the

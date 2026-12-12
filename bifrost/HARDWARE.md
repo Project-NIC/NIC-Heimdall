@@ -17,7 +17,7 @@
 ```
    FROM KRONOS — a tap on the 10-pin time bus ribbon: GND · CLK± · GND · PPS± · GND ·
                  SDA · SCL · ATTN — a ground around each pair;
-   per pair 2× 10 Ω in series at the connector, a jumpered 80,6 Ω behind them (fitted on the
+   per pair 2× 10 Ω in series at the connector, a jumpered 80.6 Ω behind them (fitted on the
    last node of the ribbon only), two THVD1450 receivers a centimetre from the tap,
    RE#, DE and D tied low; no SM712 here
 
@@ -56,7 +56,7 @@
                     │                                         │
                     │   12 V off the wire on two terminals,   │
                     │   none on a port;                       │
-                    │   three bucks make the 3,3 V            │
+                    │   three bucks make the 3.3 V            │
                     │                                         │
                     └─────────────────────────────────────────┘
 
@@ -82,7 +82,7 @@ Galvani board, which host across an in-box cable, and an empty socket are all di
 with nothing energised (`../galvani/README.md`, *The connectors*). What follows the run is which
 boards are fitted: the **485** communication board on copper, **10 km** or **2 Mb/s** on glass,
 a **power board** beside it, or the **crossed cable** and no boards at all. The card's own
-`ID_RET` on its up port carries its code, **0,15 — 1,8 kΩ**, for the host across such a cable;
+`ID_RET` on its up port carries its code, **0.15 — 1.8 kΩ**, for the host across such a cable;
 its down ports carry none.
 
 ## The GPIO budget — LQFP100 holds it
@@ -92,7 +92,7 @@ its down ports carry none.
 | four ports down | 4 × 7 = 28 | `TXD` · `RXD` · `DE` · `ID` (ADC) on the data body · `ID` (ADC) on the power body · `SD` · `EN` — one GPIO a port for `LINE_EN` and `ENABLE`; `RXD_ECHO` and `ID_RET` unconnected on a down port |
 | the port clock | 5 | `MCO1` on PA8, one output into the quad buffer for all four ports, and **an `OE` a port**, the gate's own GPIO — PE9 · PB14 · PB15 · PD8 |
 | the ranging captures | 0 | one timer per port, the capture on the `RXD` pin's own alternate function and the return on `TXD`'s — no extra pin; the five pairs below |
-| the port up | 7 | `TXD` · `RXD` · `RXD_ECHO` (its own USART, the sixth) · `DE` · `ID` (ADC) on the data body · `ID` (ADC) on the power body · `SD`; `LINE_EN` is 10 kΩ to 3,3 V in the socket and `ENABLE` is not connected — the card never switches its own up link. `RXD`/`TXD` on channels of one timer, for the return when the card is a unit (an Argus behind a Bifrost) |
+| the port up | 7 | `TXD` · `RXD` · `RXD_ECHO` (its own USART, the sixth) · `DE` · `ID` (ADC) on the data body · `ID` (ADC) on the power body · `SD`; `LINE_EN` is 10 kΩ to 3.3 V in the socket and `ENABLE` is not connected — the card never switches its own up link. `RXD`/`TXD` on channels of one timer, for the return when the card is a unit (an Argus behind a Bifrost) |
 | the time bus tap | 4 | `SDA` · `SCL` · `ATTN` · `PPS_K` capture behind its `THVD1450` receiver |
 | the clock in | 1 | `OSC_IN` (PH0), the joined outputs of the two clock buffers |
 | the power boards, on the port bodies | **11** | **three controllers** — 6 for `SDA`/`SCL` (I2C3 PD6/PD7 · I3C1 PD12/PD13 · I3C2 PC10/PC11) — and **5 `ALERT`s, a pin per port**: PC8 · PD4 · PD5 · PD10 · PD11 |
@@ -114,19 +114,19 @@ buffer**, and the two outputs are joined on the pin:
 
 **One level, two opposite enables, so exactly one buffer drives and never both** — a Bifrost (`ATTN`
 high) passes the time bus, an Argus (`ATTN` low) the up port. It is the wiring that does it, not the
-firmware: `ATTN` is tied to 3,3 V on Kronos and pulled down on the card, so it is a defined level
+firmware: `ATTN` is tied to 3.3 V on Kronos and pulled down on the card, so it is a defined level
 from the moment there is power, and the joined node needs no resistor. **The unselected source is
 not looked at at all** — both parts disable their input with their output — so the level a receiver
 falls to on an empty tap does not matter — which is what lets the tap carry a `THVD1450`, whose
 failsafe reads high. The two sit beside pin 12: millimetres into `OSC_IN`, and the long runs from
-the connectors end on inputs of **0,9 pF**.
+the connectors end on inputs of **0.9 pF**.
 
-**A buffer isolates the source and redrives a fresh edge at the pin. Why this family**: `CI` 0,9 pF,
-`CO` 1,7 pF, `CPD` 4,2 pF at 3,0–3,6 V against the `74LVC1G` parts' 4 pF and ~19 pF, Schmitt inputs,
-`IOFF` for partial power-down, and `tpd` **2,4 ns typical, 3,9 ns maximum at 5 pF, 5,4 ns at 15 pF**
+**A buffer isolates the source and redrives a fresh edge at the pin. Why this family**: `CI` 0.9 pF,
+`CO` 1.7 pF, `CPD` 4.2 pF at 3.0–3.6 V against the `74LVC1G` parts' 4 pF and ~19 pF, Schmitt inputs,
+`IOFF` for partial power-down, and `tpd` **2.4 ns typical, 3.9 ns maximum at 5 pF, 5.4 ns at 15 pF**
 over −40…+85 °C (Nexperia, `74AUP1G125` Rev. 11, `74AUP1G126` Rev. 10). The output is rated ±4 mA,
 which does not bind: `OSC_IN` is a CMOS input with no DC load, so the high level sits at the rail
-against the **0,7 V_DD** the H523 asks of a bypass clock. The active buffer costs ~0,3 mW at 2²².
+against the **0.7 V_DD** the H523 asks of a bypass clock. The active buffer costs ~0.3 mW at 2²².
 
 **Both roles take 2²² and lock the same PLL, ×32 to 2²⁷**; what differs by role is the source the
 `ATTN` level selects ahead of `OSC_IN` and `MCO1`'s prescaler behind it — and nothing else. The
@@ -150,15 +150,15 @@ family (SCAS339U Rev U, July 2024):
 | **why this one and not the `125A`** | **its `OE` is active HIGH** — *"each output is disabled when the associated output-enable (`OE`) input is low"* — so each gate's `OE` sits **on a GPIO of its own, `OE_1`–`OE_4`** (`PE9` · `PB14` · `PB15` · `PD8`), low from reset and held there by its pull-down. The same silicon as the `125A`, whose `OE` is active low; the delay is identical |
 | what that buys | **a port's clock is switched on its own** — shut for `PORT_CLK` and while a port is probing with its feed up, shut with the feed for `PORT_PWR` — and a shorted port is killed clock-side by firmware |
 | **four pull-downs, and they are not optional** | the sheet: *"to ensure the high-impedance state during power up and power down, `OE` must be tied to GND through a pulldown resistor"*. **100 kΩ from each `OE` to GND** — the house's one pull value; the H523's GPIO sources far more than enough to pull them up against that, and until the processor drives them the ports are Hi-Z rather than beating |
-| supply | 1,65–3,6 V; on the card's own 3,3 V, **0,1 µF at the `VCC` pin** as the sheet asks |
+| supply | 1.65–3.6 V; on the card's own 3.3 V, **0.1 µF at the `VCC` pin** as the sheet asks |
 | **temperature** | **−40 to +125 °C specified** — the station wants −40…+85, so it is inside with 40 K of margin |
-| **delay** | `t_pd` at 3,3 V ± 0,3 V: **2,5 ns typical, 4,5 ns max at 25 °C, 4,7 ns max over −40…+85 °C**. `t_en` from `OE`: 2,5 ns typ, 5,7 ns max over the same range. A port's own ranging measures it out |
-| drive | ±24 mA at 3 V, `V_OL` 0,55 V there at 25 °C — **and the sheet's own load rule is ≤ 25 mA an output and ≤ 50 mA for the whole part**, which a clock line into one connector never approaches. It is rated for use to **100 MHz**; 2²² is 4 % of that |
-| what it costs the rail | `C_pd` 22 pF a gate enabled at 3,3 V (4 pF disabled), so with ~30 pF of socket and cable on each output, `(22 + 30) pF × 3,3 V × 4,194304 MHz` = **~0,7 mA a port, ~2,9 mA for all four**. Quiescent `I_CC` is 10 µA max at 85 °C |
-| inputs | 5,5 V tolerant, `C_i` 4,5 pF. **All four are used** — they are strapped to the one `MCO1` net — so the sheet's never-float rule is met by construction |
-| package | **`RGY` VQFN 3,5 × 3,5 mm** the house choice; `BQA` WQFN 3 × 2,5, `PW` TSSOP and `D` SOIC-14 all exist if a build wants a hand-solderable part |
+| **delay** | `t_pd` at 3.3 V ± 0.3 V: **2.5 ns typical, 4.5 ns max at 25 °C, 4.7 ns max over −40…+85 °C**. `t_en` from `OE`: 2.5 ns typ, 5.7 ns max over the same range. A port's own ranging measures it out |
+| drive | ±24 mA at 3 V, `V_OL` 0.55 V there at 25 °C — **and the sheet's own load rule is ≤ 25 mA an output and ≤ 50 mA for the whole part**, which a clock line into one connector never approaches. It is rated for use to **100 MHz**; 2²² is 4 % of that |
+| what it costs the rail | `C_pd` 22 pF a gate enabled at 3.3 V (4 pF disabled), so with ~30 pF of socket and cable on each output, `(22 + 30) pF × 3.3 V × 4.194304 MHz` = **~0.7 mA a port, ~2.9 mA for all four**. Quiescent `I_CC` is 10 µA max at 85 °C |
+| inputs | 5.5 V tolerant, `C_i` 4.5 pF. **All four are used** — they are strapped to the one `MCO1` net — so the sheet's never-float rule is met by construction |
+| package | **`RGY` VQFN 3.5 × 3.5 mm** the house choice; `BQA` WQFN 3 × 2.5, `PW` TSSOP and `D` SOIC-14 all exist if a build wants a hand-solderable part |
 
-**It sits on the card's own 3,3 V, not on the ports' `LMR43620` branch**, and that does not defeat
+**It sits on the card's own 3.3 V, not on the ports' `LMR43620` branch**, and that does not defeat
 the branch split (*The card's supply*, below): a shorted `CLK` pin lands on **the buffer's output**,
 where the part's own drive limit is the whole exposure and `OE` takes it off. That is a second
 reason the gate is there at all and the connectors are not driven from a processor pin.
@@ -202,7 +202,7 @@ assigned or listed free — nothing is left to guess.*
 | timebase | **TIM2** (32-bit) | PA15 `PPS_K` capture on CH1 | free-running at 2²⁷; CH2–CH4 internal compares for the frame grid | never reset, read as differences |
 | the port clock | **MCO1** ← HSE | PA8; the gates' `OE_1`–`OE_4` on PE9 · PB14 · PB15 · PD8 | **one output for all four ports**, into the quad buffer's strapped inputs; the number is the card's role — **2²² on a Bifrost, 2¹⁹ on an Argus**, named by `ATTN`; each port's gate opened by its own `OE` | `MCO1SEL` = HSE, `MCO1PRE` **1** or **8** |
 | time bus label | **I2C1**, multi-master | PB8 `SCL` · PB9 `SDA` | Kronos's coarse second and quality, the Mayak's seed | 100 kHz |
-| power boards | **I2C3 · I3C1 · I3C2**, master on each — the label keeps I2C1 | I2C3 PD6 `SCL` · PD7 `SDA` · **I3C1 PD12 `SCL` · PD13 `SDA`** · **I3C2 PC10 `SCL` · PC11 `SDA`**, the two I3C in I²C legacy | the five ports' `INA237`s — **at most two sockets to a controller, because `A_SEL` is one bit and two boards on a bus are 0x40 and 0x41**: the up port and down port 1 on I3C1, down ports 2 and 3 on I2C3, down port 4 alone on I3C2. Each port's `A_SEL` is strapped in its socket, the first of a pair low and the second high (`../galvani/README.md`). **Not I2C2**: its only `SCL` pad is PB10 and its usable `SDA` pads are PB12, which is port 3's `TXD`, and PB3, which is `JTDO/TRACESWO` — the I3C pairs cost neither 100 kHz; **4,7 kΩ to 3,3 V on `SDA` and `SCL` of each of the three pairs**; **an `ALERT` pin per port, five of them, no wire-OR, each 100 kΩ to ground**: `ALERT_0` PC8 for the up port, `ALERT_1`–`ALERT_4` on PD4 · PD5 · PD10 · PD11 — **EXTI 8 · 4 · 5 · 10 · 11, five different numbers**, EXTI being shared by pin number across ports. Each rides its board's `ISO1642` channel B and is **high on alarm**, so a dark port reads quiet. A stuck `ALERT` on a wire-OR blinds every other port; a pin each makes it one board's fault |
+| power boards | **I2C3 · I3C1 · I3C2**, master on each — the label keeps I2C1 | I2C3 PD6 `SCL` · PD7 `SDA` · **I3C1 PD12 `SCL` · PD13 `SDA`** · **I3C2 PC10 `SCL` · PC11 `SDA`**, the two I3C in I²C legacy | the five ports' `INA237`s — **at most two sockets to a controller, because `A_SEL` is one bit and two boards on a bus are 0x40 and 0x41**: the up port and down port 1 on I3C1, down ports 2 and 3 on I2C3, down port 4 alone on I3C2. Each port's `A_SEL` is strapped in its socket, the first of a pair low and the second high (`../galvani/README.md`). **Not I2C2**: its only `SCL` pad is PB10 and its usable `SDA` pads are PB12, which is port 3's `TXD`, and PB3, which is `JTDO/TRACESWO` — the I3C pairs cost neither 100 kHz; **4.7 kΩ to 3.3 V on `SDA` and `SCL` of each of the three pairs**; **an `ALERT` pin per port, five of them, no wire-OR, each 100 kΩ to ground**: `ALERT_0` PC8 for the up port, `ALERT_1`–`ALERT_4` on PD4 · PD5 · PD10 · PD11 — **EXTI 8 · 4 · 5 · 10 · 11, five different numbers**, EXTI being shared by pin number across ports. Each rides its board's `ISO1642` channel B and is **high on alarm**, so a dark port reads quiet. A stuck `ALERT` on a wire-OR blinds every other port; a pin each makes it one board's fault |
 | ID reads | **ADC1** | ten channels, a data-body and a power-body `ID` per port, below | one resistor per body, against 10 kΩ | read once at bring-up, before a port is fed |
 | clock in | **HSE bypass** | PH0 `OSC_IN` | the two joined 3-state buffers, one enabled by `ATTN`: 2²² either way — the time bus's (Bifrost) or the up port's (Argus) | PH1 unconnected |
 | debug | **SWD** | PA13 `SWDIO` · PA14 `SWCLK` | | no JTAG, no trace |
@@ -221,7 +221,7 @@ assigned or listed free — nothing is left to guess.*
 | 8 | PC14 | — | | | free — no 32 kHz crystal |
 | 9 | PC15 | — | | | free |
 | 10 | VSS | | | | |
-| 11 | VDD | 3,3 V | | | |
+| 11 | VDD | 3.3 V | | | |
 | 12 | PH0 | `CLK_IN` | `OSC_IN`, bypass | in | the joined outputs of `74AUP1G126` (time bus) and `74AUP1G125` (up port), 2²² from either |
 | 13 | PH1 | — | | | unconnected in bypass mode |
 | 14 | NRST | reset | | | 100 nF, no pull beyond the internal |
@@ -231,14 +231,14 @@ assigned or listed free — nothing is left to guess.*
 | 18 | PC3 | `ID_2P` | `ADC12_INP13` | in | |
 | 19 | VSSA | | | | |
 | 20 | VREF− | | | | |
-| 21 | VREF+ | 3,3 V through the shielded 2,2 µH, 10 µF + 100 nF at the pins | | | the `ID` reference — the same rail the 10 kΩ pull-ups hang on, so the ratio is supply-free |
-| 22 | VDDA | 3,3 V through the shielded 2,2 µH, 10 µF + 100 nF at the pins | | | |
+| 21 | VREF+ | 3.3 V through the shielded 2.2 µH, 10 µF + 100 nF at the pins | | | the `ID` reference — the same rail the 10 kΩ pull-ups hang on, so the ratio is supply-free |
+| 22 | VDDA | 3.3 V through the shielded 2.2 µH, 10 µF + 100 nF at the pins | | | |
 | 23 | PA0 | `TXD_UP` | `UART4_TX` / `TIM5_CH1` | out | the port up |
 | 24 | PA1 | `RXD_UP` | `UART4_RX` / `TIM5_CH2` | in | |
 | 25 | PA2 | `TXD_2` | `USART2_TX` / `TIM15_CH1` | out | |
 | 26 | PA3 | `RXD_2` | `USART2_RX` / `TIM15_CH2` | in | |
 | 27 | VSS | | | | |
-| 28 | VDD | 3,3 V | | | |
+| 28 | VDD | 3.3 V | | | |
 | 29 | PA4 | — | | | free (ADC, DAC) |
 | 30 | PA5 | — | | | free (ADC) |
 | 31 | PA6 | `ID_4D` | `ADC12_INP3` | in | |
@@ -258,9 +258,9 @@ assigned or listed free — nothing is left to guess.*
 | 45 | PE14 | `SD_4` | GPIO | in | |
 | 46 | PE15 | `DE_UP` | GPIO | out | |
 | 47 | PB10 | — | | | free |
-| 48 | VCAP | 2× 1 µF 50 V 0805 + 2× 100 nF 50 V 0603 — 2,2 µF, the sheet's 2,2 µF ±20 % | | | |
+| 48 | VCAP | 2× 1 µF 50 V 0805 + 2× 100 nF 50 V 0603 — 2.2 µF, the sheet's 2.2 µF ±20 % | | | |
 | 49 | VSS | | | | |
-| 50 | VDD | 3,3 V | | | |
+| 50 | VDD | 3.3 V | | | |
 | 51 | PB12 | `TXD_3` | `UART5_TX` (swapped) / `TIM8_CH3` | out | port 3; `SWAP` makes this pin the transmitter |
 | 52 | PB13 | `RXD_3` | `UART5_RX` (swapped) / `TIM8_CH2` | in | the receiver on the trigger-capable channel |
 | 53 | PB14 | `OE_2` | GPIO | out | port 2's clock gate, `2OE`; 100 kΩ down |
@@ -283,9 +283,9 @@ assigned or listed free — nothing is left to guess.*
 | 70 | PA11 | — | | | free (USB, unused) |
 | 71 | PA12 | — | | | free (USB, unused) |
 | 72 | PA13 | `SWDIO` | SWD | i/o | |
-| 73 | VDDUSB | 3,3 V | | | tied, USB unused |
+| 73 | VDDUSB | 3.3 V | | | tied, USB unused |
 | 74 | VSS | | | | |
-| 75 | VDD | 3,3 V | | | |
+| 75 | VDD | 3.3 V | | | |
 | 76 | PA14 | `SWCLK` | SWD | in | |
 | 77 | PA15 | `PPS_K` | `TIM2_CH1` capture | in | behind the `THVD1450` receiver on the time bus |
 | 78 | PC10 | `SCL_3` | `I3C2_SCL`, I²C legacy | i/o | down port 4's `INA237` — alone on its controller |
@@ -308,9 +308,9 @@ assigned or listed free — nothing is left to guess.*
 | 95 | PB8 | `SCL_TB` | `I2C1_SCL` | i/o | the time bus label |
 | 96 | PB9 | `SDA_TB` | `I2C1_SDA` | i/o | |
 | 97 | PE0 | — | | | free |
-| 98 | VCAP | 2× 1 µF 50 V 0805 + 2× 100 nF 50 V 0603 — 2,2 µF, the sheet's 2,2 µF ±20 % | | | |
+| 98 | VCAP | 2× 1 µF 50 V 0805 + 2× 100 nF 50 V 0603 — 2.2 µF, the sheet's 2.2 µF ±20 % | | | |
 | 99 | VSS | | | | |
-| 100 | VDD | 3,3 V | | | |
+| 100 | VDD | 3.3 V | | | |
 
 **59 GPIO used, 20 free, `PH1` unconnected** — free: PA4 · PA5 · PA9–PA12 · PB2–PB5 · PB10 · PC9 ·
 PC12–PC15 · PD0 · PD3 · PD15 · PE0.
@@ -335,10 +335,10 @@ length in `BUSCFG`. The up port turns edges round on TIM5 and counts only its pr
 
 | | Bifrost | Argus |
 |---|---|---|
-| `OSC_IN` | 2²² = 4,194304 MHz, the time bus's `CLK` behind its receiver | 2²² = 4,194304 MHz, the up port's `CLK` |
+| `OSC_IN` | 2²² = 4.194304 MHz, the time bus's `CLK` behind its receiver | 2²² = 4.194304 MHz, the up port's `CLK` |
 | HSE | bypass | bypass |
-| PLL1 | **M 1 · N 64 · P 2** → VCO 2²⁸ = 268,435456 MHz, `P` 2²⁷ — 2²² sits inside **`f_PLL_IN` 2…16 MHz** (DS14540 Rev 3, Table 46) | the same |
-| SYSCLK, AHB, APB1/2, timer kernel | **2²⁷ = 134,217728 MHz**, no further division | the same |
+| PLL1 | **M 1 · N 64 · P 2** → VCO 2²⁸ = 268.435456 MHz, `P` 2²⁷ — 2²² sits inside **`f_PLL_IN` 2…16 MHz** (DS14540 Rev 3, Table 46) | the same |
+| SYSCLK, AHB, APB1/2, timer kernel | **2²⁷ = 134.217728 MHz**, no further division | the same |
 | MCO1 | HSE, prescaler 1 → **2²²** on PA8 | HSE, prescaler 8 → **2¹⁹** on PA8 |
 | decided by | `ATTN` at boot — high is a Bifrost | |
 
@@ -356,9 +356,9 @@ firmware idles in `WFI` between interrupts anyway, and one clock tree is one clo
 **Every filter inductor on this board is a π filter: 10 µF 1206 + 100 nF 0603 before it on the rail
 and the same pair at the pins behind it** — the house rule (`../core/POWER.md`, *The filter parts*).
 
-`VDDA` and `VREF+` off the 3,3 V through the shielded 2,2 µH `WPN252012H2R2MT` each, 10 µF + 100 nF
+`VDDA` and `VREF+` off the 3.3 V through the shielded 2.2 µH `WPN252012H2R2MT` each, 10 µF + 100 nF
 at the pins; `VREF−` and `VSSA` to the ground plane at one point. The ten `ID` inputs are read
-single-ended against `VREF+`, and the 10 kΩ pull-up of every `ID` resistor hangs on the same 3,3 V,
+single-ended against `VREF+`, and the 10 kΩ pull-up of every `ID` resistor hangs on the same 3.3 V,
 so the reading is a ratio and the rail's tolerance drops out.
 
 ## The sockets — pin by pin
@@ -371,13 +371,13 @@ one board, so the silkscreen carries both roles; which runs in a port is the car
 switched by a processor pin: the plugged boards run whenever the card does, held by resistors in the
 socket. On a down port one GPIO, `EN_n`, is the port's `LINE_EN` and its `ENABLE`; a second, `OE_n`,
 opens its clock gate. Both boot low and carry 100 kΩ to ground, so every down port comes up dark and
-unclocked. Every `ID` is an ADC pin with **10 kΩ 1 % to the `VREF+` rail**, the 3,3 V behind its
-inductor. **Each of the three I²C controllers carries one pair of 4,7 kΩ to the processor's 3,3 V**,
+unclocked. Every `ID` is an ADC pin with **10 kΩ 1 % to the `VREF+` rail**, the 3.3 V behind its
+inductor. **Each of the three I²C controllers carries one pair of 4.7 kΩ to the processor's 3.3 V**,
 fitted once however many sockets share it; every `ALERT` **100 kΩ to ground, high = alarm**.
 
 ### `MNB/NB IN` — the up port
 
-**Data body, 12 pins** — its 3,3 V is the up port's `TPS629206`.
+**Data body, 12 pins** — its 3.3 V is the up port's `TPS629206`.
 
 | pin | signal | on this board |
 |---|---|---|
@@ -386,13 +386,13 @@ fitted once however many sockets share it; every `ALERT` **100 kΩ to ground, hi
 | 3 | `TXD` | PA0, `UART4_TX` / `TIM5_CH1` |
 | 4 | `RXD` | PA1, `UART4_RX` / `TIM5_CH2` |
 | 5 | `ID` | PB0, `ADC12_INP9`, 10 kΩ 1 % to `VREF+` |
-| 6 | `ID_RET` | **1,8 kΩ 1 % to ground — 0,15, a card** |
+| 6 | `ID_RET` | **1.8 kΩ 1 % to ground — 0.15, a card** |
 | 7 | `RXD_ECHO` | PD9, `USART3_RX` |
 | 8 | `DE` | PE15, GPIO |
 | 9 | `B_DIR` | **tied to ground** — this end listens on channel B |
-| 10 | `LINE_EN` | 10 kΩ to 3,3 V, no processor pin |
+| 10 | `LINE_EN` | 10 kΩ to 3.3 V, no processor pin |
 | 11 | `SD` | PD1, GPIO in, 100 kΩ to ground |
-| 12 | `3,3 V` | the up port's `TPS629206` |
+| 12 | `3.3 V` | the up port's `TPS629206` |
 
 **Power body, 8 pins** — on I3C1 with down port 1, the first of the pair.
 
@@ -405,11 +405,11 @@ fitted once however many sockets share it; every `ALERT` **100 kΩ to ground, hi
 | 5 | `A_SEL` | to ground — `INA237` at 0x40 |
 | 6 | `SCL` | PD12, `I3C1_SCL` in I²C legacy |
 | 7 | `ALERT` | PC8, EXTI8, 100 kΩ to ground |
-| 8 | `3,3 V` | the up port's `TPS629206` |
+| 8 | `3.3 V` | the up port's `TPS629206` |
 
 ### `NB/MINI OUT 1`…`4` — the four down ports
 
-**Data body, 12 pins** — its 3,3 V is the down ports' `LMR43620`.
+**Data body, 12 pins** — its 3.3 V is the down ports' `LMR43620`.
 
 | pin | signal | common to all four | port 1 | port 2 | port 3 | port 4 |
 |---|---|---|---|---|---|---|
@@ -421,12 +421,12 @@ fitted once however many sockets share it; every `ALERT` **100 kΩ to ground, hi
 | 6 | `ID_RET` | not connected | | | | |
 | 7 | `RXD_ECHO` | not connected — a master never echo-checks | | | | |
 | 8 | `DE` | GPIO | PE2 | PE5 | PE8 | PE12 |
-| 9 | `B_DIR` | **tied to 3,3 V** — this end drives channel B | | | | |
+| 9 | `B_DIR` | **tied to 3.3 V** — this end drives channel B | | | | |
 | 10 | `LINE_EN` | `EN_n`, the same net as `ENABLE`; 100 kΩ to ground | PE3 | PE6 | PE10 | PE13 |
 | 11 | `SD` | GPIO in, 100 kΩ to ground | PE4 | PE7 | PE11 | PE14 |
-| 12 | `3,3 V` | the `LMR43620` | | | | |
+| 12 | `3.3 V` | the `LMR43620` | | | | |
 
-**Power body, 8 pins** — its 3,3 V is the down ports' `LMR43620`.
+**Power body, 8 pins** — its 3.3 V is the down ports' `LMR43620`.
 
 | pin | signal | common to all four | port 1 | port 2 | port 3 | port 4 |
 |---|---|---|---|---|---|---|
@@ -434,10 +434,10 @@ fitted once however many sockets share it; every `ALERT` **100 kΩ to ground, hi
 | 2 | `GND` | ground | | | | |
 | 3 | `ID` | 10 kΩ 1 % to `VREF+` | PC1 `INP11` | PC3 `INP13` | PC5 `INP8` | PA7 `INP7` |
 | 4 | `SDA` | the controller's pull-up pair, fitted once | PD13 `I3C1` | PD7 `I2C3` | PD7 `I2C3` | PC11 `I3C2` |
-| 5 | `A_SEL` | strapped | 3,3 V — 0x41 | ground — 0x40 | 3,3 V — 0x41 | ground — 0x40 |
+| 5 | `A_SEL` | strapped | 3.3 V — 0x41 | ground — 0x40 | 3.3 V — 0x41 | ground — 0x40 |
 | 6 | `SCL` | the controller's pull-up pair, fitted once | PD12 `I3C1` | PD6 `I2C3` | PD6 `I2C3` | PC10 `I3C2` |
 | 7 | `ALERT` | EXTI, 100 kΩ to ground | PD4 | PD5 | PD10 | PD11 |
-| 8 | `3,3 V` | the `LMR43620` | | | | |
+| 8 | `3.3 V` | the `LMR43620` | | | | |
 
 **An Argus is this board**, and these tables are its sockets pin for pin; what differs is the
 rung on `CLK/PPS` of the down ports, 2¹⁹ against 2²².
@@ -446,7 +446,7 @@ rung on `CLK/PPS` of the down ports, 2¹⁹ against 2²².
 
 **The trunk is a point-to-point MasterNOD link to one Mayak port, over the crossed in-box cable**
 — conductors 1–6 of the data body, `TXD`↔`RXD` and `ID`↔`ID_RET` swapped, no Galvani board, no
-transceiver: plain 3,3 V logic, the 12 V on each end's own terminals. The physical UART is the
+transceiver: plain 3.3 V logic, the 12 V on each end's own terminals. The physical UART is the
 card's identity — one trunk, one card — and nothing in the frame repeats it. **It carries no
 clock and no edge**: the time rides it only as the 4 B label on each record, while the network
 clock and `PPS_K` are Kronos's own wires, so the trunk's length is irrelevant to timing. **The
@@ -454,11 +454,11 @@ four trunk cables are made alike** — same length, construction and connectors 
 interchangeable and nothing is tuned per port. The cards sit within about half a metre of the
 Mayak.
 
-**2²¹ ≈ 2,1 Mb/s, 8N1, an ordinary asynchronous UART** — the integer-division rule binds the
+**2²¹ ≈ 2.1 Mb/s, 8N1, an ordinary asynchronous UART** — the integer-division rule binds the
 NodBus behind the card, not this link. A full card's 8 units × 128 frames × 48 B is 491 520 bit/s
 at ten bits a byte, **23 % of the link**; the idle rest is where a ranging pulse and the head's
 commands fit. It carries neither a 485 barrier nor a laser, so a build may run it at 2²²: 330 Ω
-against ~40 pF is 13 ns, 5,5 % of a 238 ns bit.
+against ~40 pF is 13 ns, 5.5 % of a 238 ns bit.
 
 **More than one card on a Mayak port is allowed by the hardware and not implemented by the
 firmware.** The whole provision is **an unfitted pad for a 330 Ω pull-up on each of the Mayak's
@@ -477,7 +477,7 @@ the partner.
 ## The card's supply — 12 V in, three bucks
 
 **The card takes the 12 V on two two-pole terminals of its own, an input and a tap — Degson
-`DGPS2.5R-5.0`, 5 mm, 0,75–2,5 mm², 20 A, the same node — through its own fast fuse, sized by the
+`DGPS2.5R-5.0`, 5 mm, 0.75–2.5 mm², 20 A, the same node — through its own fast fuse, sized by the
 construction, in the enclosure's fuse field, with one `5.0SMDJ14A` across the terminals.** A
 reversed pack drives the transil forward and the fuse clears; an overvoltage it holds long enough
 clears the fuse the same way (`../galvani/README.md`, *The rails*). The 12 V is the battery rail at
@@ -485,30 +485,30 @@ the station and the unit power board's 12 V at a remote Argus. **None of it cros
 source power board on a port takes the 12 V on its own terminals. The 12 V node carries the house
 input: **47 µF 50 V hybrid polymer + 10 µF 50 V 1206 + 100 nF** at the terminals.
 
-**Three bucks, all making 3,3 V, and what splits them is a fault.** One rail for everything would
+**Three bucks, all making 3.3 V, and what splits them is a fault.** One rail for everything would
 let a short behind any of the five sockets brown out the H523 that has to report it — on a card at
 a remote Argus the difference between a bad port and a dead site.
 
 ```
-  12 V in ─┬──▶ TPS629206 ──▶ 3,3 V   THE PROCESSOR — the H523, the two time-bus receivers, the port-clock buffer
-           ├──▶ TPS629206 ──▶ 3,3 V   THE UP PORT — its boards
-           └──▶ LMR43620  ──▶ 3,3 V   THE FOUR DOWN PORTS — their boards
+  12 V in ─┬──▶ TPS629206 ──▶ 3.3 V   THE PROCESSOR — the H523, the two time-bus receivers, the port-clock buffer
+           ├──▶ TPS629206 ──▶ 3.3 V   THE UP PORT — its boards
+           └──▶ LMR43620  ──▶ 3.3 V   THE FOUR DOWN PORTS — their boards
 ```
 
 | rail | part | load | |
 |---|---|---|---|
-| the processor | **`TPS629206`**, 600 mA | **~61 mA, 203 mW** — the H523 ~60 mA and the two `THVD1450` time-bus receivers at 0,70 mA each (0,96 max); ~10 % of the part | the time input outlives a shorted port |
+| the processor | **`TPS629206`**, 600 mA | **~61 mA, 203 mW** — the H523 ~60 mA and the two `THVD1450` time-bus receivers at 0.70 mA each (0.96 max); ~10 % of the part | the time input outlives a shorted port |
 | the up port | **`TPS629206`**, 600 mA | ~55 mA at an optical end, 125 mA at most; ~18 mA on copper | 21 % of the part at the ceiling |
-| the four down ports | **`LMR43620`**, 2 A | ~420 mA with four optical ends, 700 mA, 2,31 W at their ceiling; ~300 mA with four copper communication boards at ~75 mA each; ~520 mA if all four burst at once | 35 % of its ampere at the heaviest, 15 % at the lightest |
+| the four down ports | **`LMR43620`**, 2 A | ~420 mA with four optical ends, 700 mA, 2.31 W at their ceiling; ~300 mA with four copper communication boards at ~75 mA each; ~520 mA if all four burst at once | 35 % of its ampere at the heaviest, 15 % at the lightest |
 
-**On the 12 V the whole card is ~0,16 A on average and ~0,27 A at its ceiling** — 1,77 and 2,92 W of
-3,3 V at the family's 90 % — and 0,33 A at the 10 V bottom of the pin's window.
+**On the 12 V the whole card is ~0.16 A on average and ~0.27 A at its ceiling** — 1.77 and 2.92 W of
+3.3 V at the family's 90 % — and 0.33 A at the 10 V bottom of the pin's window.
 
 **The bucks are fault isolation, not a switch.** None has its `EN` on a pin: every rail runs
 whenever the 12 V is there, a shorted port is caught by its own buck's current limit and hiccup,
 and **a card's off is a deep sleep of the processor with its down ports dark by their own
 `ENABLE`** (`../core/PROTOCOL.md` §7). `MODE` is auto on all three — nothing on this card listens in
-a band. A communication board has no terminal and no buck; it takes its 3,3 V over the connector,
+a band. A communication board has no terminal and no buck; it takes its 3.3 V over the connector,
 and a source power board takes the host side of its isolator from the same pins.
 
 **`TPS629206` — the processor's and the up port's cell**, from its sheet (SLVSGE1): 3–17 V in,
@@ -516,23 +516,23 @@ and a source power board takes the host side of its isolator from the same pins.
 
 | position | value |
 |---|---|
-| `L` | **2,2 µH**, Sunlord `WPN252012H2R2MT` — the house cell's (`../galvani/HARDWARE.md`, *The buck cell*) |
-| `C_IN` | **4,7 µF 50 V X7R 1206 + 100 nF 50 V** at `VIN` |
-| `C_OUT` | **3× 10 µF 50 V X5R 1206** — ~21 µF effective at 3,3 V, the sheet's 22 |
-| the divider | **`R1` 680 kΩ / `R2` 150 kΩ, 1 %** → 3,320 V against the 0,6 V reference |
+| `L` | **2.2 µH**, Sunlord `WPN252012H2R2MT` — the house cell's (`../galvani/HARDWARE.md`, *The buck cell*) |
+| `C_IN` | **4.7 µF 50 V X7R 1206 + 100 nF 50 V** at `VIN` |
+| `C_OUT` | **3× 10 µF 50 V X5R 1206** — ~21 µF effective at 3.3 V, the sheet's 22 |
+| the divider | **`R1` 680 kΩ / `R2` 150 kΩ, 1 %** → 3.320 V against the 0.6 V reference |
 | `MODE/S-CONF` | **18 kΩ to ground** — external feedback, 1 MHz, auto PFM/PWM, no AEE: ~93 % at 100 mA |
 | `EN` | to `VIN` — the rail runs whenever the 12 V is there |
 | `PG` | not connected |
 
 **`LMR43620` — the down ports' cell**, the house cell one size up (`../galvani/HARDWARE.md`, *The
-buck cell*): `RT` 7,50 kΩ → 2,08 MHz, auto; **4,7 µH shielded, `I_SAT` ≥
-3,5 A**; `R_FBT` 30 kΩ / `R_FBB` 13 kΩ → 3,31 V, `C_FF` 22 pF C0G; `C_IN` 4,7 µF 50 V + 100 nF;
+buck cell*): `RT` 7.50 kΩ → 2.08 MHz, auto; **4.7 µH shielded, `I_SAT` ≥
+3.5 A**; `R_FBT` 30 kΩ / `R_FBB` 13 kΩ → 3.31 V, `C_FF` 22 pF C0G; `C_IN` 4.7 µF 50 V + 100 nF;
 `C_OUT` 3× 10 µF 1206 + 100 nF; `VCC` 1 µF; `BOOT` 100 nF; `PGOOD` to PD14 through 100 kΩ.
 
 **The time-bus receivers are `THVD1450`, `RE#`, `DE` and `D` tied low**, on the processor's rail.
 The part pulls `RE#` up inside, so an open `RE#` is a card with no clock; its failsafe reads high
 on an idle pair, which the clock select never looks at (*One clock in, two doors*). On an Argus
-the two receivers are fitted and hear nothing; at 0,70 mA each no pin is spent switching them.
+the two receivers are fitted and hear nothing; at 0.70 mA each no pin is spent switching them.
 
 **The port kill is one wire, and the port's clock has its own.** `EN_n` is the port's `LINE_EN`
 on the data body and its `ENABLE` on the power body: the `SN6505B` on a copper board and the
@@ -639,7 +639,7 @@ after `CCR` ticks and drops it at `ARR` — a pulse of programmed delay and prog
 of the unit's grid clock, with no CPU in the path. Before the measuring frame the processor switches
 the two pins' alternate functions from the USART to the timer and raises `DE`; after it, back. The
 constant is an exact number of ticks, known by construction; the jitter is the synchroniser's one
-tick — 7,45 ns on an H523 at 2²⁷, 3,73 ns on an H7A3 at 2²⁸. **The same timer, in PWM-input mode on
+tick — 7.45 ns on an H523 at 2²⁷, 3.73 ns on an H7A3 at 2²⁸. **The same timer, in PWM-input mode on
 the same `RXD`, captures both edges of the incoming pulse**, so the unit reports the width it
 received as a number in its next frame; the card's double capture on the return gives the up-path
 width, and the two together are what a loop would have given summed — separated by direction
@@ -667,7 +667,7 @@ port; a port measuring a 100 km route runs its timer at ÷4 (30 ns a tick, 2 ms 
 thirty times inside the contract), set from the run's length the port knows from `BUSCFG`.
 **2 ms is about 200 km of round trip and the timer therefore never binds a hop**: the wall is the
 glass at 100 km and the 300 V feed at 120 (`../galvani/README.md`, *One hop ends at 100 km*). The
-round trip must also fit the frame's idle gap, and 100 km is 1,0 ms against a 7,8 ms frame at
+round trip must also fit the frame's idle gap, and 100 km is 1.0 ms against a 7.8 ms frame at
 128 Hz.
 
 **An interrupt in that path is not admissible**: entry latency plus whatever was already
@@ -716,7 +716,7 @@ worst, three ticks. Measuring the data route and applying it to the clock route 
    behind a lone unit's frame. Nothing ranges at start-up only.
 ```
 
-**The card measures at 2²⁷ = 134,217728 MHz — 7,45 ns a tick, exactly 16 sub-ticks per 2²³
+**The card measures at 2²⁷ = 134.217728 MHz — 7.45 ns a tick, exactly 16 sub-ticks per 2²³
 tick**, so the measurement enters the time arithmetic as a shift and never as a division.
 
 **The gap is computed and emptied for the pulse.** The card knows the rung and the population, so
@@ -729,8 +729,8 @@ into a silent line. That is the whole cost: one gap, one unit, nothing reschedul
 
 | route | glass in the loop | ΔT | drift |
 |---|---|---|---|
-| 500 m | 1 km | 5 K | 0,2 ns |
-| 2 km | 4 km | 20 K | 3,2 ns |
+| 500 m | 1 km | 5 K | 0.2 ns |
+| 2 km | 4 km | 20 K | 3.2 ns |
 | 5 km | 10 km | 20 K | 8 ns |
 
 Twenty kelvin across two kilometres is under one tick. **No optical module's sheet specifies its
@@ -750,28 +750,28 @@ microsecond.
 | `THVD1450`, SOIC-8 | 2 | the time bus receivers, `CLK` and `PPS_K` |
 | `74AUP1G126` · `74AUP1G125` | 1 · 1 | the clock select ahead of `OSC_IN` |
 | `SN74LVC126A`, `RGY` | 1 | the port-clock buffer, one gate a down port |
-| `LMR43620` | 1 | the down ports' 3,3 V |
-| `TPS629206` | 2 | the processor's and the up port's 3,3 V |
-| 4,7 µH shielded, `I_SAT` ≥ 3,5 A | 1 | the `LMR43620` |
-| 2,2 µH shielded, `WPN252012H2R2MT` (`C98350`) | 4 | the `TPS629206`s · `VDDA`, `VREF+` |
+| `LMR43620` | 1 | the down ports' 3.3 V |
+| `TPS629206` | 2 | the processor's and the up port's 3.3 V |
+| 4.7 µH shielded, `I_SAT` ≥ 3.5 A | 1 | the `LMR43620` |
+| 2.2 µH shielded, `WPN252012H2R2MT` (`C98350`) | 4 | the `TPS629206`s · `VDDA`, `VREF+` |
 | `BX2.54-2xNA`, 2×6 | 5 | the data bodies — the up port and four down |
 | `BX2.54-2xNA`, 2×4 | 5 | the power bodies |
 | `BX2.54-2xNA`, 2×5 | 1 | the time bus tap |
 | `DGPS2.5R-5.0`, two-pole | 2 | the 12 V, input and tap |
 | `5.0SMDJ14A` | 1 | across the 12 V input |
 | 10 Ω, 1 % | 4 | the time bus line block, 2 per pair |
-| 80,6 Ω, 1 % + jumper | 2 | the termination, fitted on the last node of the ribbon |
+| 80.6 Ω, 1 % + jumper | 2 | the termination, fitted on the last node of the ribbon |
 | 33 Ω | 4 | `CLK/PPS` in series, the down ports |
-| 1,8 kΩ, 1 % | 1 | `ID_RET` on the up port — 0,15, a card |
+| 1.8 kΩ, 1 % | 1 | `ID_RET` on the up port — 0.15, a card |
 | 10 kΩ, 1 % | 10 | the `ID` pull-ups to `VREF+` |
-| 10 kΩ | 2 | the up port's `LINE_EN` to 3,3 V · `BOOT0` to ground |
-| 4,7 kΩ | 6 | I3C1, I2C3, I3C2 — one pair each |
+| 10 kΩ | 2 | the up port's `LINE_EN` to 3.3 V · `BOOT0` to ground |
+| 4.7 kΩ | 6 | I3C1, I2C3, I3C2 — one pair each |
 | 100 kΩ | 20 | `EN_1`–`EN_4` · `OE_1`–`OE_4` · `SD_UP`, `SD_1`–`SD_4` · `ALERT_0`–`ALERT_4` to ground · `ATTN` to ground · `PGOOD` up |
-| 7,50 kΩ · 30 kΩ · 13 kΩ, 1 % · 22 pF C0G | 1 each | the `LMR43620`'s `RT`, divider and `C_FF` |
+| 7.50 kΩ · 30 kΩ · 13 kΩ, 1 % · 22 pF C0G | 1 each | the `LMR43620`'s `RT`, divider and `C_FF` |
 | 680 kΩ · 150 kΩ, 1 % · 18 kΩ | 2 each | the `TPS629206`s' divider and `MODE/S-CONF` |
 | 47 µF 50 V hybrid polymer | 1 | the 12 V node |
 | 10 µF 50 V 1206 | 1 | the 12 V node |
-| 4,7 µF 50 V 1206 | 3 | the three bucks' `C_IN` |
+| 4.7 µF 50 V 1206 | 3 | the three bucks' `C_IN` |
 | 10 µF 50 V X5R 1206 | 9 | the three bucks' `C_OUT`, three each |
 | 10 µF | 3 | the processor's bulk, `VDDA`, `VREF+` |
 | 1 µF 50 V 0805 | 4 | `VCAP`, two on each |

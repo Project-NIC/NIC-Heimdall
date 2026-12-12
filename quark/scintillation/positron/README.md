@@ -22,7 +22,7 @@ thunderstorms, on the same clock this station stamps.
 fibre — on the shared **`Quark-Neutron/Positron`** board; one box carries it with the **`Neutron`**
 channel's screens and answers as **ONE** NOD, this one. **It has no high-voltage part**: on a
 station that runs tubes the beta is Quark-Tubes' channel, the bare K1 tube against the β-stopped K2,
-both 0,5–1 m over the plate — or the raw counts (`../../tubes/HARDWARE.md`, `../../tubes/BUS.md`).
+both 0.5–1 m over the plate — or the raw counts (`../../tubes/HARDWARE.md`, `../../tubes/BUS.md`).
 
 **Every frame it publishes the station's one scintillation record**, all of it accumulated since the
 second began so that frame 127 carries the second and the difference of two frames carries one
@@ -33,14 +33,14 @@ the median is read out of the bands, both downstream and exactly; the dose is th
 constant. A register switches the record to the list of particle energies, 16 a frame, for
 calibration (`../photon/BUS.md`).
 
-**The block measures energy.** 25 mm of plastic is 2,56 g/cm², and the
-hardest beta this unit is built for — **Y-90 at 2,28 MeV** — ranges 1,1 g/cm², so it stops inside
+**The block measures energy.** 25 mm of plastic is 2.56 g/cm², and the
+hardest beta this unit is built for — **Y-90 at 2.28 MeV** — ranges 1.1 g/cm², so it stops inside
 and deposits all of it; containment holds to about 5 MeV.
 
 **There is no handover on this board and nothing to switch.** It carries one SiPM channel, the
 photomultiplier's beside it, and no PIN at all. A fully contained Y-90 beta sits at **~2 % cell
 occupancy** on `EJ-240` against the ~30 % where the response begins to bend, and **the muon lands at
-~5,1 MeV** — a factor of two clear of the beta band, which makes it a ruler and a veto rather than a
+~5.1 MeV** — a factor of two clear of the beta band, which makes it a ruler and a veto rather than a
 contaminant.
 
 **The neutron rides here because it has nothing else to send.** Two screens behind one
@@ -54,7 +54,7 @@ decays with **no gamma line whatsoever** — a gamma spectrometer of any quality
 it is present — and `Kr-85` is the same case in a noble gas. Thirty-year half-life, a calcium
 analogue that goes to bone. No other channel in the station can see this class of event.
 
-The head looks down at the **1 m × 1 m plastic deposition plate**, window down, 0,5–1 m above it —
+The head looks down at the **1 m × 1 m plastic deposition plate**, window down, 0.5–1 m above it —
 the plate is in every build, tube or scintillation — and the deployment section of
 [`../photon/SCINTILLATION.md`](../photon/SCINTILLATION.md) owns the geometry, the window budget
 (≤ 30 mg/cm²) and the isotope reach tables.

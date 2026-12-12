@@ -23,15 +23,15 @@ the rising edge:
   time-walk;
 - **early on the edge** — less dispersion than the peak, which arrives late and smeared.
 
-**The rise is under one sample period** at the 512 kHz band top (~0,7 µs against 0,954 µs), so the
+**The rise is under one sample period** at the 512 kHz band top (~0.7 µs against 0.954 µs), so the
 edge lands between samples more often than on one. Nothing is lost — the band is fully determined
 at 2²⁰ SPS — but recovering it takes a **band-limited reconstruction, a 16-tap windowed-sinc
 interpolator**, not a two-point fit, and **the same convolution carries the inverse-sinc droop
 correction**. It is paid per event, not per sample: a few hundred thousand operations a second at
 the 1024 events/s ceiling.
 
-**The fine value is the node's; the record ships whole ticks.** The CFD reaches ~0,3 µs at 20 dB
-SNR; the record rounds once, at the end, to ±0,48 µs (`BUS.md`).
+**The fine value is the node's; the record ships whole ticks.** The CFD reaches ~0.3 µs at 20 dB
+SNR; the record rounds once, at the end, to ±0.48 µs (`BUS.md`).
 
 **Why µs and not ns.** 1 µs is 300 m of light travel, and at the scale the network locates
 strikes 300 m is below the ferrite and front-end edge distortion and the propagation smearing of a
@@ -46,8 +46,8 @@ The converter streams into a DMA ping-pong ring (`HARDWARE.md` §8).
 | stage | when | cost (H7A3 at 2²⁸) |
 |---|---|---|
 | **dyadic filterbank** — halfband decimators, one octave a stage | always on | **~9 % integer**, 19 % float |
-| **detector** — envelope against a rolling background, on a decimated stage | every ring half | ~1,5 % |
-| **classifier** — features, FFT if wanted | on a trigger | 50 µs an event — 0,5 % at 100 events/s |
+| **detector** — envelope against a rolling background, on a decimated stage | every ring half | ~1.5 % |
+| **classifier** — features, FFT if wanted | on a trigger | 50 µs an event — 0.5 % at 100 events/s |
 
 **A ladder of halfband decimators is a filterbank**, and each stage halves the rate and gives an
 octave:
@@ -136,8 +136,8 @@ mains is only one candidate:
 |---|---|---|---|
 | mains | 50 · 60 Hz | 100 / 200 / 300 · 120 / 240 / 360 Hz | **yes** |
 | **AC traction, 25 kV 50/60 Hz** — CZ (south/east), FR, UK, CN, IN, TR, RU | **50 · 60 Hz** | **100 · 120 Hz** | **yes — identical to mains** |
-| DC traction, 3 kV / 1,5 kV — CZ (north/west), NL, IT, PL, ES | rectifier ripple | 300 Hz (6-pulse) · 600 Hz (12-pulse) | **yes** |
-| AC traction, 15 kV 16,7 Hz — DE, AT, CH, SE, NO | 16,7 Hz | 33 Hz | **no — UFO** |
+| DC traction, 3 kV / 1.5 kV — CZ (north/west), NL, IT, PL, ES | rectifier ripple | 300 Hz (6-pulse) · 600 Hz (12-pulse) | **yes** |
+| AC traction, 15 kV 16.7 Hz — DE, AT, CH, SE, NO | 16.7 Hz | 33 Hz | **no — UFO** |
 | AC traction, 11 kV 25 Hz — legacy US | 25 Hz | 50 Hz | **no — UFO** |
 
 **The fundamental is learned from the background, not compiled in** — the learning tells a 50 Hz
@@ -146,8 +146,8 @@ tracked**, and a source locking there ships as UFO: that drops two legacy railwa
 nothing else. The world's standard AC catenary is 25 kV at the grid's own frequency, envelope
 100 Hz, so a failing catenary insulator is located by the same machinery; DC traction stays at
 300 or 600 Hz. A fault on the two dropped systems is mechanical and cleared by protection in a few
-cycles — nothing to trend — and **0,3 s of intervals is 30 firings at 100 Hz** against 10 at
-33 Hz, too thin for a circular-variance lock. A build that wants 16,7 Hz writes `SRC_FMIN` down to
+cycles — nothing to trend — and **0.3 s of intervals is 30 firings at 100 Hz** against 10 at
+33 Hz, too thin for a circular-variance lock. A build that wants 16.7 Hz writes `SRC_FMIN` down to
 33 and takes its own archive epoch (`FIRMWARE.md` §8).
 
 **Arcing is kept, not discarded**: a rising rate on a line is a developing fault — a tracking
@@ -189,7 +189,7 @@ not change either, so a grid-only archive reads with the same decoder.
 
 | | the universal image | a grid-only setting |
 |---|---|---|
-| `SRC_FMIN` | 100 Hz | **33 Hz**, the sensible bottom — the lock window is a fixed 0,3 s, 10 intervals at 33 Hz |
+| `SRC_FMIN` | 100 Hz | **33 Hz**, the sensible bottom — the lock window is a fixed 0.3 s, 10 intervals at 33 Hz |
 | the strips | 8–24 · 248–264 · 496–512 kHz, sited on a clean spectrum | on the line — one below the PLC band, one inside it, one past the traps |
 | `DET_MULT` · `SRC_MULT` | 4 · 8, sized to keep wet corona out | lowered — corona is the product when an insulator is trended |
 | the source table | 8 slots, keyed by fundamental and phase | the same 8, every slot a line |
@@ -211,8 +211,8 @@ of a dense grid.
 
 ## The SID channel is Pip's
 
-The same band hears the VLF and LF transmitters — DHO38 23,4 kHz, GQD 19,6 kHz, NAA 24 kHz, DCF77
-77,5 kHz, MSF and WWVB 60, RBU 66,66, BPC 68,5, JJY 40 — as steady carriers off the D-region, whose
+The same band hears the VLF and LF transmitters — DHO38 23.4 kHz, GQD 19.6 kHz, NAA 24 kHz, DCF77
+77.5 kHz, MSF and WWVB 60, RBU 66.66, BPC 68.5, JJY 40 — as steady carriers off the D-region, whose
 level jumps or drops in a solar flare. **Tracking them is Pip's image on this board**, NodBus type
 12 (`pip/README.md`). Tesla's image tracks no carriers: during the storms and arcing it exists for
 they are the quietest thing in the band. Its one `type = 2` record is the floor at frequency 0.

@@ -18,8 +18,8 @@ public or a site's own, its packet the payload (§7).
 
 | | near | far |
 |---|---|---|
-| band (ERC 70-03) | **h1.8**, 869,7–870 MHz | **h1.7**, 869,40–869,65 MHz |
-| power | 5 mW e.r.p. | 500 mW e.r.p.; the module gives 22 dBm into its antenna, Ratatoskr's 2,4 V rail ~19 dBm |
+| band (ERC 70-03) | **h1.8**, 869.7–870 MHz | **h1.7**, 869.40–869.65 MHz |
+| power | 5 mW e.r.p. | 500 mW e.r.p.; the module gives 22 dBm into its antenna, Ratatoskr's 2.4 V rail ~19 dBm |
 | time on air | no limit | 10 % |
 | bandwidth, coding | 125 kHz, CR 4/5, preamble 8, CRC on | the same |
 
@@ -33,13 +33,13 @@ trees bracketed), the receiver's antenna at the mast top, 3 m:
 
 | | open ground | 15 dB of trees | 30 dB |
 |---|---|---|---|
-| h1.8, 5 mW, SF7 | 2,1 km | 0,9 km | 0,4 km |
-| h1.8, 5 mW, SF10 | 3,2 km | 1,4 km | 0,6 km |
-| h1.7, 22 dBm, SF7 | 5,0 km | 2,1 km | 0,9 km |
-| h1.7, 22 dBm, SF10 | 7,6 km | 3,2 km | 1,4 km |
+| h1.8, 5 mW, SF7 | 2.1 km | 0.9 km | 0.4 km |
+| h1.8, 5 mW, SF10 | 3.2 km | 1.4 km | 0.6 km |
+| h1.7, 22 dBm, SF7 | 5.0 km | 2.1 km | 0.9 km |
+| h1.7, 22 dBm, SF10 | 7.6 km | 3.2 km | 1.4 km |
 
-The receiver's antenna height is worth most: on a builder's own pole at 8 m the reach is ~1,6
-times these, 3,4 / 5,3 / 8,1 / 12,5 km in the open, and the pole is the site's tallest object.
+The receiver's antenna height is worth most: on a builder's own pole at 8 m the reach is ~1.6
+times these, 3.4 / 5.3 / 8.1 / 12.5 km in the open, and the pole is the site's tallest object.
 
 ## 2 The cadence
 
@@ -51,7 +51,7 @@ counted between the wakes.
 ## 3 The packets
 
 **Every value is a house-map register** (`../core/blocks/modbus.md`): sixteen bits at the type's
-scale — 0,1 °C, 0,1 %, 0,1 hPa — `0x8000` for absent, **big-endian**, so the receiver serves on
+scale — 0.1 °C, 0.1 %, 0.1 hPa — `0x8000` for absent, **big-endian**, so the receiver serves on
 ModBus the very bytes that flew. Raw LoRa has no address: **the first byte is the unit's number**,
 1–255 under its receiver.
 
@@ -63,11 +63,11 @@ ModBus the very bytes that flew. Raw LoRa has no address: **the first byte is th
 | 1 | kind and flags | 1 | data or a resend from the ring; a setting applied; a weak cell; a start since the last acknowledged packet |
 | 2–3 | counter | 2 | the low half of the unit's 32-bit sequence: a replay refused, a resend and a duplicate known |
 | 4–5 | age | 2 | how long before this packet the unit measured, in 10 ms |
-| 6–7 | T at 2 m | 2 | 0,1 °C |
-| 8–9 | RH at 2 m | 2 | 0,1 % |
-| 10–11 | T at 5 cm | 2 | 0,1 °C |
-| 12–13 | RH at 5 cm | 2 | 0,1 % |
-| 14–15 | pressure | 2 | 0,1 hPa |
+| 6–7 | T at 2 m | 2 | 0.1 °C |
+| 8–9 | RH at 2 m | 2 | 0.1 % |
+| 10–11 | T at 5 cm | 2 | 0.1 °C |
+| 12–13 | RH at 5 cm | 2 | 0.1 % |
+| 14–15 | pressure | 2 | 0.1 hPa |
 | 16–17 | the cell | 2 | mV |
 | 18 | the cell's temperature | 1 | °C, signed |
 | 19–26 | tag | 8 | §4 |
@@ -115,7 +115,7 @@ unit (`BOOTLOG.md` there), sent when the receiver asks (§6):
 | 7–38 | half the record | 32 | its bytes 0–31, then 32–63, as they lie |
 | 39–46 | tag | 8 | |
 
-92 ms a packet at SF7, 575 ms at SF10, 2,3 s at SF12 (`calc/power.py`). The receiver puts the two
+92 ms a packet at SF7, 575 ms at SF10, 2.3 s at SF12 (`calc/power.py`). The receiver puts the two
 together and takes the record by its own CRC-32.
 
 ## 4 The tag and the keys
@@ -133,9 +133,9 @@ the handset at the station, wrapped under the station's K0 as a new K1 is (`../c
 ## 5 The slots and the time
 
 **The receiver keeps the beat.** Each acknowledgement gives the milliseconds to the unit's next
-wake, counted on the receiver's 32,768 kHz crystal, so every unit measures at the same instant — an
+wake, counted on the receiver's 32.768 kHz crystal, so every unit measures at the same instant — an
 orchard's temperatures taken together — and sends in a slot of its own by its number, 600 s divided
-among the units, so packets do not meet. Thirty-two units take ~0,3 % of the air at SF7 each way.
+among the units, so packets do not meet. Thirty-two units take ~0.3 % of the air at SF7 each way.
 
 **The time of a value is stamped where it arrives.** Iris has no clock of the station — a ModBus arm
 carries none — so its window gives the record's age when Palatine reads it, and Palatine's frame
@@ -168,7 +168,7 @@ the same SX1262: EU868, class A, joined over the air (OTAA) with its DevEUI, Joi
 written at the bench beside the unit's key; the network's own encryption and MIC under its session
 keys come on top.
 
-**The air is the network's**: its three default channels, 868,1–868,5 MHz in ERC 70-03's h1.4, at 25
+**The air is the network's**: its three default channels, 868.1–868.5 MHz in ERC 70-03's h1.4, at 25
 mW e.r.p. and 1 % time on air. **A public network's fair use** allows some 30 s of uplink a day and
 some ten downlinks, so there a unit **measures every ten minutes and sends hourly, unacknowledged**:
 
@@ -179,7 +179,7 @@ some ten downlinks, so there a unit **measures every ten minutes and sends hourl
 | 66–68 | the cell, mV · its temperature, °C | 3 |
 | 69–76 | tag | 8 |
 
-**77 B, with LoRaWAN's 13 B 90 B on the air: 159 ms at SF7, 3,8 s a day; 513 ms at SF9, 12,3 s a
+**77 B, with LoRaWAN's 13 B 90 B on the air: 159 ms at SF7, 3.8 s a day; 513 ms at SF9, 12.3 s a
 day** (`calc/power.py`). Above SF9 the network's ceiling is 51 B — two packets of three samples, 47
 B each, half-hourly — and SF10 already spends 33 s a day: **a unit that needs SF10 or slower belongs
 on Iris, on Huginn or on a site's own network**, where only the band's 1 % binds. With Imber fitted

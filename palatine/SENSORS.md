@@ -25,25 +25,25 @@ another bus.
 
 ```
 UNIVERSAL — any station, town or field, alongside a national network
-  air temperature + humidity   2 m, in a radiation shield       an SHT45 probe on RS-485, ~50 USD
+  air temperature + humidity   2 m, in a radiation shield       an SHT45 probe on RS-485, ~$50
   pressure                     at the station                   an RS-485 barometer, 300–1100 hPa, ±1 hPa
     — or the three in one:     2 m, in the shield               a T/RH/P unit, S-THP-01A class, ~66 GBP
-  ground temperature           5 cm above the grass, no shield  an SHT45 probe on RS-485, ~50 USD —
+  ground temperature           5 cm above the grass, no shield  an SHT45 probe on RS-485, ~$50 —
                                                                 the night minimum counts, the day is sun
-  wind speed + direction       2 m                              cups and vane in one, ~70 USD,
-                                                                or a small 2D ultrasonic, ~100–130 USD
-  global radiation             levelled, open horizon           a silicon pyranometer, PYR20 class, ~60 USD
-  UV                           beside the pyranometer           a UV-index unit, 290–390 nm, ~60 USD
-  precipitation                beside the station               Pluvius, ~1000 USD built
+  wind speed + direction       2 m                              cups and vane in one, ~$70,
+                                                                or a small 2D ultrasonic, ~$100–130
+  global radiation             levelled, open horizon           a silicon pyranometer, PYR20 class, ~$60
+  UV                           beside the pyranometer           a UV-index unit, 290–390 nm, ~$60
+  precipitation                beside the station               Pluvius, ~$1000 built
   snow depth                   on the mast, looking down        an 80 GHz radar level sensor (below)
-  soil moisture + temperature  −10 and −50 cm                   Ceres ×2, ~30–40 USD of parts each
+  soil moisture + temperature  −10 and −50 cm                   Ceres ×2, ~$30–40 of parts each
 
 FOR FARMERS — the universal station, and
-  the soil profile             −10 · −20 · −50 · −100 cm        Ceres ×4 in one patrona, ~30–40 USD each:
+  the soil profile             −10 · −20 · −50 · −100 cm        Ceres ×4 in one patrona, ~$30–40 each:
                                                                 where the water is along the roots, how deep
                                                                 a rain soaks, when the subsoil dries
   another field                where the soil changes           another patrona of four
-  leaf wetness                 at the top of the canopy         Sakura, ~30–40 USD of parts — vineyard,
+  leaf wetness                 at the top of the canopy         Sakura, ~$30–40 of parts — vineyard,
                                                                 orchard, potatoes, cereals, sunflower;
                                                                 raised with the crop
 ```
@@ -66,10 +66,10 @@ by climate and budget:
 
 | option | ~cost | supply | moving parts | in cold and snow | |
 |---|---|---|---|---|---|
-| mechanical cup and vane, **two units** | 60–70 USD | 12 V | bearings | can ice up and stall | the cheapest; **two** addresses |
-| mechanical, **combined** | 70–80 USD | 12 V | bearings | ices up | one address, one mount |
-| **ultrasonic 2D**, low-cost | 150–300 USD | usually 10–30 V | none | good; better heated, at more power | continuous transducer power |
-| **ultrasonic, low-power** (Calypso, Gill, FT class) | 300–1500 EUR | 3,3–18 V | none | the best | the lowest power, the highest price |
+| mechanical cup and vane, **two units** | $60–70 | 12 V | bearings | can ice up and stall | the cheapest; **two** addresses |
+| mechanical, **combined** | $70–80 | 12 V | bearings | ices up | one address, one mount |
+| **ultrasonic 2D**, low-cost | $150–300 | usually 10–30 V | none | good; better heated, at more power | continuous transducer power |
+| **ultrasonic, low-power** (Calypso, Gill, FT class) | €300–1500 | 3.3–18 V | none | the best | the lowest power, the highest price |
 
 A hot-wire anemometer (speed only, a heater) and Doppler or lidar wind (profiling) are not for this
 station. **The default is a 12 V mechanical unit**; an ultrasonic is justified where icing or
@@ -79,7 +79,7 @@ access makes moving parts a liability.
 
 | option | spectrum, class | range | ~cost | |
 |---|---|---|---|---|
-| **silicon cell, RS-485** (PYR20 class) | 400–1100 nm, no ISO class | 0–2000 W/m² | 50–100 USD | 5–24 V; a spectral error from the silicon band |
+| **silicon cell, RS-485** (PYR20 class) | 400–1100 nm, no ISO class | 0–2000 W/m² | $50–100 | 5–24 V; a spectral error from the silicon band |
 | **thermopile, ISO 9060** (Hukseflux SR05, Apogee class) | the full solar spectrum | 0–2000 W/m² | hundreds of EUR | reference grade |
 
 **The default is the silicon cell**; a thermopile where radiation accuracy is the site's purpose.

@@ -28,8 +28,8 @@ microamps — four faces, an unused one asleep (`README.md`).
 ## 12 V terminals and a buck on the card — superseded
 
 12 V on two terminals and a `TPS629203`. **Under 10 mA with every transceiver**, they bought
-nothing over one polyfuse on the Mayak's 3,3 V, and the Galvani power body already carries the
-link — `ID`, I²C, `ALERT`, 3,3 V, return. The card takes 3,3 V there, `ID` at 0,90.
+nothing over one polyfuse on the Mayak's 3.3 V, and the Galvani power body already carries the
+link — `ID`, I²C, `ALERT`, 3.3 V, return. The card takes 3.3 V there, `ID` at 0.90.
 
 ## `ALERT` active low, open-drain — superseded
 
@@ -38,22 +38,22 @@ link — `ID`, I²C, `ALERT`, 3,3 V, return. The card takes 3,3 V there, `ID` at
 
 ## The `SN65HVD230` on the CAN face — superseded by the `TCAN334`
 
-`SN65HVD230`: standby on `RS` at ~0,4 mA, −4 to +16 V. `TCAN334`: **15 µA standby with bus
+`SN65HVD230`: standby on `RS` at ~0.4 mA, −4 to +16 V. `TCAN334`: **15 µA standby with bus
 wake**, ±14 V and ±12 kV IEC 61000-4-2 on the bus, dominant time-outs against a hung H523. The
-`TCAN332`, normal mode only, draws 3,5 mA recessive always. 55 mA dominant against ~17 mA raised
-the pin budget from 50 to 100 mA and the polyfuse from 0,1 to 0,15 A.
+`TCAN332`, normal mode only, draws 3.5 mA recessive always. 55 mA dominant against ~17 mA raised
+the pin budget from 50 to 100 mA and the polyfuse from 0.1 to 0.15 A.
 
 ## An isolated 485 face — not taken
 
 `ISO1450` on a `SN6505B` island. The BMS and MPPT share the pack's negative with Hermes: **the
-barrier would split a ground joined on the far side**, for three parts and ~0,1 W. The `THVD1450`
+barrier would split a ground joined on the far side**, for three parts and ~0.1 W. The `THVD1450`
 stays; bought parts must be common-negative.
 
 ## Bare faces and a 120 Ω CAN terminator — superseded by the house rule
 
 Transceivers alone on the cables, 120 Ω on CAN. Every cabled bus now has transil, 2× 10 Ω,
 transceiver, the terminator behind the resistors so the bus sees its impedance: 100 Ω on CAN for
-120, as 80,6 Ω on 485 for 100 (`../core/HARDWARE.md`).
+120, as 80.6 Ω on 485 for 100 (`../core/HARDWARE.md`).
 
 ## Two vendors' maps in the document — superseded by the map the builder fills
 

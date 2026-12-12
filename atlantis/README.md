@@ -25,7 +25,7 @@ differ:
 | cable | **one sea cable**, the feed in the data cable's jacket — two conductors, or one with the return through the sea (`../galvani/README.md`, *Under water*); copper pairs to 1 km, glass beyond | **50–100 km** armoured hybrid, ship-laid — 100 km is the ceiling, set by the module (*The link*) |
 | feed | **300 V** on a sea return; 48 V serves on two conductors over a copper run | **300 V** |
 | the boards | the Galvani boards in their pressure build, the module that suits the run | the same |
-| depth | 150–200 m ≈ 15–20 bar | placed at 1,7–4,7 km ≈ 170–470 bar; the build rated to 8 km ≈ 800 bar |
+| depth | 150–200 m ≈ 15–20 bar | placed at 1.7–4.7 km ≈ 170–470 bar; the build rated to 8 km ≈ 800 bar |
 
 **Tier 2 is shelved for cost, not for physics.** The electronics are the family's 300 V pair and
 the 2 Mb/s glass module; **the cable is the project** — 50–100 km of armoured hybrid, ship-laid, is
@@ -38,7 +38,7 @@ worked to the arithmetic below so that, if the tier ever wakes, nothing is deriv
    SHORE STATION                                                          THE PODS, 150–200 m, a ring round the islet
    300 V source · the module that suits the run  ══ one sea cable ══▶    PASCAL and GAUSS on their pressure boards, oil or jelly in PVDF
 
-   TIER 2, SHELVED:  300 V source · the 2 Mb/s glass  ══ 50–100 km armoured hybrid, ship-laid ══▶  a Gauss pod at 1,7–4,7 km
+   TIER 2, SHELVED:  300 V source · the 2 Mb/s glass  ══ 50–100 km armoured hybrid, ship-laid ══▶  a Gauss pod at 1.7–4.7 km
 ```
 
 ## The sea gauge — a pressure sonde instead of a radar mast
@@ -77,8 +77,8 @@ fusion-spliced, sealed inside the fill.**
 
 **The enemy at depth is a trapped gas bubble** — it compresses, shifts and stresses the pot — so the
 build is **a PVDF tube, oil or petroleum jelly, vacuum-degassed: no gas anywhere, and no bladder.**
-At 800 bar, the build's rating, the fill compresses ~4–5 % of its volume and the PVDF ~2,7 %, and
-the cold floor adds ~0,5 %; the wall takes the ~2,5–3 % difference by flexing in — a round Ø 40 wall
+At 800 bar, the build's rating, the fill compresses ~4–5 % of its volume and the PVDF ~2.7 %, and
+the cold floor adds ~0.5 %; the wall takes the ~2.5–3 % difference by flexing in — a round Ø 40 wall
 of 2 mm at ~1 % hoop strain, the fill ~20 bar under the sea — and a wall flattened hot (PVDF forms
 at ~150–160 °C) takes it softer still. **Hydrogen is kept out by construction**: no sacrificial
 anode at the pod, the fibre in a hermetic tube, the fill degassed, no high-strength steel. The
@@ -95,7 +95,7 @@ arriving on the link (`../core/blocks/clocks.md`, *The two sondes carry no cryst
 **A 1×9 module cannot go to depth**: it is an air-cavity package with a receptacle, and a gas cavity
 behind a lid of that area is the one thing the pod forbids; potting it from the outside does not fix
 a cavity inside the package. **What goes in the pod is the pressure-tolerant form of the same
-module, asked of the maker** — a **fibre-pigtailed hermetic laser and photodiode, a coaxial Ø 5,6 mm
+module, asked of the maker** — a **fibre-pigtailed hermetic laser and photodiode, a coaxial Ø 5.6 mm
 TO-can** with the fibre leaving axially: the die and its lens are sealed behind glass inside the
 metal can, the oil touches only the inert metal and glass exterior (an inert fill, silicone oil),
 and the hydrostatic pressure is balanced by the oil, so the only stressed cavity is the can's small
@@ -138,7 +138,7 @@ copper for the 300 V feed in one jacket.
 | | **A — double insulation** | **B — sea return** |
 |---|---|---|
 | return | the second conductor; nothing leaves the cable | the sea |
-| reference cable | **Type 3744** (doc. 11906565 rev. F): 4× SM G.657.B2 + 4× MM in a steel tube, **7× 1,0 mm², ≤ 20,4 Ω/km**, 3 kV, 10,5 mm, 6 000 m, PU jacket | **OCC-SC500**: 17 mm LW, 8 000 m, > 70 kN, 18 kV DC, armoured builds to 200 m; one conductor, class 1–1,6 Ω/km |
+| reference cable | **Type 3744** (doc. 11906565 rev. F): 4× SM G.657.B2 + 4× MM in a steel tube, **7× 1.0 mm², ≤ 20.4 Ω/km**, 3 kV, 10.5 mm, 6 000 m, PU jacket | **OCC-SC500**: 17 mm LW, 8 000 m, > 70 kN, 18 kV DC, armoured builds to 200 m; one conductor, class 1–1.6 Ω/km |
 | pod | floats | a titanium cathode on a second penetrator |
 | shore | the source board, as any run | the conductor negative; the anode (MMO or high-silicon iron, never plain steel) in ground that stays wet and conductive all year |
 | asked of the maker | armour, breaking load, continuous length | the conductor's resistance, the price |
@@ -155,25 +155,25 @@ itself down.
 
 ## What the pod draws
 
-**Carried as 1 W, sized for 1,5 W.** The module is `OPT2-55A03STR`, `I_TX + I_RX` 100 mA on its
+**Carried as 1 W, sized for 1.5 W.** The module is `OPT2-55A03STR`, `I_TX + I_RX` 100 mA on its
 sheet as one figure; the clock channel populates `VccR` only, and the data transmitter is dark
 between bursts:
 
-| | at 3,3 V |
+| | at 3.3 V |
 |---|---|
 | data module, both sections, TX bursting | ~80–100 mA |
 | clock module, receive section only | ~20 mA |
 | `STM32H523`, one UART and SPI | ~30–60 mA |
 | `RM3100`, `INA237` + `ISO1642`, the rest | ~10 mA |
-| **on the 3,3 V** | **~0,5–0,6 W** |
-| **at the cable**, through the buck and the island at ~85 % | **~0,6–0,7 W** |
+| **on the 3.3 V** | **~0.5–0.6 W** |
+| **at the cable**, through the buck and the island at ~85 % | **~0.6–0.7 W** |
 
 **`VccT` and `VccR` are separate supplies with separate grounds**, so the one-way clock link needs
 no one-way part: the pod populates `VccR` only and the head `VccT` only. The clock link cannot be
 burst — a clock is continuous — so that module draws its full current always.
 
 **The feed is 300 V because 48 V does not carry it**: at 105 km even 1 W needs ~130 V on
-2× 1,5 mm², and 48 V delivers ~0,17 W.
+2× 1.5 mm², and 48 V delivers ~0.17 W.
 
 **The bulk at the pod is sized by the burst, and the burst by the protocol.** The cable delivers a
 constant power and the pod's load is bursty, so the bulk capacitor buffers it:
@@ -186,16 +186,16 @@ enough that the bulk covers it, the converter sized for the average.
 Constant-power law as everywhere — `V_end = (V₀ + √(V₀² − 4·P·R_loop)) / 2`, collapse at
 V₀² < 4·P·R. Worst case stacks route slack, maximum conductor resistance and no credit for cold
 water: **105 km, 20 °C, 300 V**. "Usable" is the house criterion `V_end` ≥ 75 % `V₀`,
-`P = 0,1875·V₀²/R`, before the pod's converter:
+`P = 0.1875·V₀²/R`, before the pod's converter:
 
 | cable | loop | collapse | usable |
 |---|---|---|---|
-| hybrid 2× 1,5 mm² | 2541 Ω | 8,9 W | 6,6 W |
-| **Type 3744, 2 conductors** | 4284 Ω | 5,3 W | **3,9 W** |
-| Type 3744, 3 + 3 | 1428 Ω | 15,8 W | 11,8 W |
-| **OCC-SC500 + sea**, 1,6 Ω/km | ~200 Ω with the groundbed | ~110 W | ~84 W |
+| hybrid 2× 1.5 mm² | 2541 Ω | 8.9 W | 6.6 W |
+| **Type 3744, 2 conductors** | 4284 Ω | 5.3 W | **3.9 W** |
+| Type 3744, 3 + 3 | 1428 Ω | 15.8 W | 11.8 W |
+| **OCC-SC500 + sea**, 1.6 Ω/km | ~200 Ω with the groundbed | ~110 W | ~84 W |
 
-**Every row carries the 1,5 W reserve**; the smallest cable that does it is the one the site
+**Every row carries the 1.5 W reserve**; the smallest cable that does it is the one the site
 permits.
 
 ## The link
@@ -207,11 +207,11 @@ at the pod. **Two fibres with the BiDi pair, four with duplex parts.**
 
 **The pod is a mini-NOD, so its segment runs the mini rung**, and there the market has parts:
 **DC-coupled TTL 1×9 transceivers specified from zero to 2 Mb/s at 100 km**, single-mode 1550 nm,
-industrial grade — **`OPT2-55A03STR`** (3,3 V, SC, 1550 nm, **33 dB budget**), or the **BiDi matched
+industrial grade — **`OPT2-55A03STR`** (3.3 V, SC, 1550 nm, **33 dB budget**), or the **BiDi matched
 pair `OTB2-35A03STR` + `OTB2-53A03STR`**, whose two ends are not interchangeable. **The industrial
 −40 to +85 °C grade**, the shore landing being an outdoor enclosure like any other. The **2¹⁹ clock
-— 524,288 kHz, 1,05 Mb/s equivalent** — sits inside them; the data is ~400 B/s and never enters the
-choice. The 40 B bus's 2²² clock is 8,39 Mb/s equivalent, and nothing DC-coupled carries it past
+— 524.288 kHz, 1.05 Mb/s equivalent** — sits inside them; the data is ~400 B/s and never enters the
+choice. The 40 B bus's 2²² clock is 8.39 Mb/s equivalent, and nothing DC-coupled carries it past
 about 40 km — which is why the long link is a mini segment.
 
 ## How far out, and how deep — the cable and depth budget
@@ -229,7 +229,7 @@ of the 168 coastal sites is `../gaia/bathy-per-site.csv`:
 | what 50 km buys | median **1 141 m** — 64 sites ≥ 1 000 m, 27 ≥ 2 000 m |
 | **what 100 km buys — the reach** | median **2 940 m** — 102 sites ≥ 1 000 m, 85 ≥ 2 000 m; the median site at ~80 % of its toe's depth |
 | shelf sites, still under 300 m of water at 100 km | **13** |
-| sonde pressure, typical | 1,7–4,0 km ≈ **170–400 bar** (~470 bar at the deepest) |
+| sonde pressure, typical | 1.7–4.0 km ≈ **170–400 bar** (~470 bar at the deepest) |
 | cable per site, the maximum | **500 km** — 4–5 sondes, each a run of its own to its toe or to 100 km (800 km at a two-arc ring); median 430 km |
 
 **The reach is 100 km** — the module's (*The link*), with the power worked at 105 km for the route
@@ -243,7 +243,7 @@ it:
 
 **In the water the medium is one module: the 2 Mb/s, from a metre to 100 km**, in its
 pressure-tolerant form. The 10 Mb/s module is a 1×9 with an air cavity and stays on land. **Depth is
-paid, not dodged** — the toe sits at 3–4,7 km, 300–470 bar, which is what drives the oil-filled
+paid, not dodged** — the toe sits at 3–4.7 km, 300–470 bar, which is what drives the oil-filled
 build; an islet shortens the cable, never the pressure.
 
 ## The minimal island node — one thing, done well

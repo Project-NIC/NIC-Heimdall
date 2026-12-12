@@ -29,9 +29,9 @@ hours, the wave in minutes (`HARDWARE.md`, *What it measures*).
 |---|---|
 | MCU | `STM32H523VE`, LQFP100 — no crystal, the core on the HSI disciplined by the segment's rung (`HARDWARE.md`, *The rung disciplines the core*) |
 | the sensor | **TE Connectivity `MS5837-30BA`**, order code `MS583730BA01-50` — a 30 bar ≈ 300 m piezoresistive gauge, I²C — **in a Blue Robotics `Bar30` housing**: an M10 threaded penetrator with the gauge's gel face in the water, through the tube wall |
-| resolution | **0,2 mbar** RMS at the highest oversampling ≈ 2 mm of water |
+| resolution | **0.2 mbar** RMS at the highest oversampling ≈ 2 mm of water |
 | absolute accuracy, 0–40 °C | ±50 mbar (0–6 bar) · ±100 mbar (0–20 bar) · **±200 mbar (0–30 bar)** — at the ~21 bar working depth the part sits in the ±2 m class, and the measurement is a change |
-| thermometer | a **`TMP117` on the tube wall**, in the oil — the bottom-water temperature, 0,1 °C absolute, mK trend; the gauge's own temperature stays its compensation |
+| thermometer | a **`TMP117` on the tube wall**, in the oil — the bottom-water temperature, 0.1 °C absolute, mK trend; the gauge's own temperature stays its compensation |
 | the parts | `STM32H523VE` · the depth gauge · `TMP117` · `LMR43610` |
 | bus | **NodBus mini** — one Galvani data body and one power body, a segment behind an Argus; mini carries the clock, which is why the sonde is on it |
 | boards | a power board and a communication board in the family's pressure build — solid parts only, no air cavity, potted into the oil with the rest; the module that suits the run (`../galvani/README.md`, *Pressure boards and land boards*) |

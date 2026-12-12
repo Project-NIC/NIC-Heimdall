@@ -18,7 +18,7 @@ edge and combining channels destroys the timing.
 
 **Three rods at 120° in azimuth, tilted at the same slant θ.** A rod cannot tell α from α + 180°,
 so what counts is distinct axes modulo 180°: three rods at 120° give three axes 60° apart, and
-under per-rod detection the worst direction for a horizontally arriving wave dips **−1,25 dB**
+under per-rod detection the worst direction for a horizontally arriving wave dips **−1.25 dB**
 (`HARDWARE.md` §3). **θ is not critical** — it is picked for horizon coverage and buildability. The
 amplitudes are not used for direction on the node beyond the supplement's raw azimuth; bearing is
 the server's product. The converter has four channels and the fourth is spare.
@@ -27,7 +27,7 @@ the server's product. The converter has four channels and the fourth is spare.
 for low mutual coupling; the flat top is the platform for the board, and the pitched shape sheds
 rain. Two things make the geometry forgiving:
 
-- **VLF is point-like** — λ is 0,6–60 km in band, so rods a few cm apart are electrically one point,
+- **VLF is point-like** — λ is 0.6–60 km in band, so rods a few cm apart are electrically one point,
   with no phase or timing difference from the geometry. Offset them for mechanical convenience.
 - **Crosstalk calibrates out** — a fixed geometry makes any coupling a constant linear mixing,
   measured once at commissioning and inverted on the node. The rods need to be stable and known,
@@ -64,8 +64,8 @@ referred, is **B_n = e_n / (ω · N · A_eff)**, independent of `L` and `Rf1`: f
 the noise (half the turns on the same rod is twice the noise), and the win is a longer core with
 turns up to the stop rule. **Material is not a noise lever**: µ_rod is demagnetisation-limited (µᵢ
 800 → 2000 buys ~7 % at `l/d` 15), and the core-loss Johnson term is ~1 nV/√Hz. The levers by yield:
-**rod length** — two rods end to end ≈ 2–2,5× the signal, `l/d` 15 → 30 takes µ_eff from 94 to 236,
-+8,0 dB for one more ferrite stick with nothing on the board touched → turns → parallel-rod bundling
+**rod length** — two rods end to end ≈ 2–2.5× the signal, `l/d` 15 → 30 takes µ_eff from 94 to 236,
++8.0 dB for one more ferrite stick with nothing on the board touched → turns → parallel-rod bundling
 → `Rf1`.
 
 **The stop rule**: once the electronics sit under atmospheric QRN — 10–20 dB below it outdoors,
@@ -94,9 +94,9 @@ twice the score is one more bit of noise floor.
 | rod | what it is | where it stands |
 |---|---|---|
 | **200 × 10 mm Mn-Zn, µ ≈ 800** | the largest rod still bought off a shelf at sensible money | **the prototype** — built deliberately short of the length target, to show on hardware whether that much rod already suffices |
-| **Amidon material 33 `R33-050-750`**, 12,7 × 190 mm | Mn-Zn µ ≈ 800 with a published µᵢ and tempco; µ_rod ≈ 94 at 190 mm | **the network build's reference** |
-| **Stormwise VLF rod** | Mn-Zn µ800, 0,1 Hz–500 kHz, sold for lightning reception | an equal alternative to the Amidon rod |
-| **TESLA H7 NiZn antenna rod, grooved, 10 × 164 mm** (ferity.cz — old TESLA stock, documented material, one-batch buys) | Ni-Zn, but at l/d 16,4 demagnetisation-limited to µ_rod ≈ 105, level with the Mn-Zn reference's 94 | **the local option — two end to end per arm**, six rods a station plus spares; ø10 has ~60 % of the reference's core area and the pair more than recovers it |
+| **Amidon material 33 `R33-050-750`**, 12.7 × 190 mm | Mn-Zn µ ≈ 800 with a published µᵢ and tempco; µ_rod ≈ 94 at 190 mm | **the network build's reference** |
+| **Stormwise VLF rod** | Mn-Zn µ800, 0.1 Hz–500 kHz, sold for lightning reception | an equal alternative to the Amidon rod |
+| **TESLA H7 NiZn antenna rod, grooved, 10 × 164 mm** (ferity.cz — old TESLA stock, documented material, one-batch buys) | Ni-Zn, but at l/d 16.4 demagnetisation-limited to µ_rod ≈ 105, level with the Mn-Zn reference's 94 | **the local option — two end to end per arm**, six rods a station plus spares; ø10 has ~60 % of the reference's core area and the pair more than recovers it |
 
 **What Ni-Zn costs**, both already carried by the design: the Mn-Zn HF-loss self-shield is absent,
 so **the input protection — `Rs1` and the `BAV199` clamp — is mandatory, not optional**; and the
@@ -104,8 +104,8 @@ tempco is worse, which the digital µ(T) correction takes — L is measured over
 characterisation. A no-name or marketplace rod ("residual 1200 mT" is marketing; real Mn-Zn Br is
 ≈ 150 mT) is acceptable only as a characterised prototype: wound, L measured, tempco logged.
 
-**Winding**: ~150 turns of 0,315 mm enamelled wire, single layer, sectioned, on the centre third of
-the rod, ≈ 2,5 mH, the shield stood off the winding (`HARDWARE.md` §0.1). The turn count is set by
+**Winding**: ~150 turns of 0.315 mm enamelled wire, single layer, sectioned, on the centre third of
+the rod, ≈ 2.5 mH, the shield stood off the winding (`HARDWARE.md` §0.1). The turn count is set by
 the stop rule, not by the resonance.
 
 ## Temperature — one thermometer on each rod

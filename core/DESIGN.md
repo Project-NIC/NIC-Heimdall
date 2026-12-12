@@ -67,7 +67,7 @@ space and are indexed below with the rest; a number is never issued twice.
 | D38 | Universal per-NODE_TYPE wire schema | `PROTOCOL.md` §5 |
 | D39 | Master-side storage: a recording rule per unit selects by bytes; a send rule per unit and link | `archive/MLF.md` · `PROTOCOL.md` §5 |
 | D40 | Master split: ESP32 data head + a separate STM32 clock board | `../kronos/README.md` · `../mayak/README.md` |
-| D41 | The house MCU: STM32H523 on the nodes, the cards and the MODs; STM32H7A3 on the DSP boards; ESP32-S31 in the head | `../NAMES.md` |
+| D41 | The house MCU: STM32H523 on the nodes, the cards and the MODs; STM32H7A3 on the DSP boards; ESP32-S31 in the head | `../PARTS.md` |
 | D42 | A station is a modular master + node-subset bus; freed slots are open extension points | `PROTOCOL.md` §8 |
 | D43 | One bus; the sample rate follows the fastest node present | `PROTOCOL.md` §3 |
 | D44 | Naming: "Quake" is the seismograph node; the product is the Station | `../NAMES.md` |

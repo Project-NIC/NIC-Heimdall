@@ -22,7 +22,7 @@ ladder; a second quantity is a ModBus type of its own. One of the nine pre-Galva
 ## The pump's drive on the Pluvius board — superseded
 
 A `TPS26601` eFuse, the MCU on `EN` and `FLT`, a link to raw input or a second isolated 12 V board
-— **all workarounds for the arm's 0,5 A**, moot once the head had its own supply, whose converter
+— **all workarounds for the arm's 0.5 A**, moot once the head had its own supply, whose converter
 soft-starts and limits current.
 
 ## The pump head inside the enclosure — never true
@@ -47,9 +47,9 @@ worked cell is better. 2 g on 30 kg is 1/15 000, nothing for the converter.
 
 ## The arm-fed head — retired
 
-A ~12 V head on the arm's 12 V. Its 0,4 A leaves ~4,5 W, **under a peristaltic head's 10–15 W
+A ~12 V head on the arm's 12 V. Its 0.4 A leaves ~4.5 W, **under a peristaltic head's 10–15 W
 knee** — a full vessel in hours — and the arm's `SN6507` shortens its pulses on overload, so a
-stalling head would silently pull down every sensor on the arm. Per watt: ~2 ml/min at 2,4 W, ~42
+stalling head would silently pull down every sensor on the arm. Per watt: ~2 ml/min at 2.4 W, ~42
 at 12 W, ~36 at 22 W, ~60 at ~50 W. The tube's occlusion sets the friction whatever the flow, so a
 small head pays it on a fraction of the delivery.
 
@@ -66,7 +66,7 @@ ferrites, the excitation switch below.
 
 ## `P-24-S` — the pump card at the battery
 
-A station card, 24 V / 45,6 W on `LT3748` + `750311592`, its own 2,5 mm² cable, a command loop
+A station card, 24 V / 45.6 W on `LT3748` + `750311592`, its own 2.5 mm² cable, a command loop
 from Pluvius over a second barrier (`ADuM5028`, `TLP172A` on `EN/UVLO`). It lost to the 48 V feed
 (below); the 24 V returned on Palatine's switched `EXT` body, the request in the poll.
 
@@ -83,25 +83,25 @@ was at the wrong end: Palatine's `EXT` body has the switch, the ammeter and the 
 
 ## The head on a 300 V run — never built
 
-Kept on, ~0,6 W standing for a motor that runs minutes a year; switched, a 300 V unit board at the
+Kept on, ~0.6 W standing for a motor that runs minutes a year; switched, a 300 V unit board at the
 gauge. 300 V is reach, not a pump supply.
 
-## 47 Ω on the SPI, 2,2 kΩ on the I²C, 10 kΩ on `NRST` — superseded
+## 47 Ω on the SPI, 2.2 kΩ on the I²C, 10 kΩ on `NRST` — superseded
 
-Values of this board alone. The house 33 Ω, 4,7 kΩ, and 100 nF with the internal pull-up.
+Values of this board alone. The house 33 Ω, 4.7 kΩ, and 100 nF with the internal pull-up.
 
 ## The timed drain, totals reassembled upstream, the weight encodings — superseded
 
 The timed drain waited for a dry gap; the counted one runs in rain. Upstream totals from two
-instants' readings gave way to the unit's, with the settled bit. `WEIGHT`: int16 at 0,01 g →
-uint32 at 0,1 g → uint16 at 1 g, what the cell resolves. Builds A and B went with the head off the
+instants' readings gave way to the unit's, with the settled bit. `WEIGHT`: int16 at 0.01 g →
+uint32 at 0.1 g → uint16 at 1 g, what the cell resolves. Builds A and B went with the head off the
 board.
 
 ## The bought head with an encoder — superseded
 
 A factory-encoder head, ~€130; the brushless 600 has the pulse on its own wire at no extra. The
 couplers moved to the head's tail board, so the cable carries only Pluvius's logic. One pulse a
-turn is 0,27 % of a litre, an order under the tube's set — finer buys nothing.
+turn is 0.27 % of a litre, an order under the tube's set — finer buys nothing.
 
 ## The buffer as the monsoon mechanism — superseded
 
@@ -114,7 +114,7 @@ The 2-core sized for 50 m; the gauge stands beside the enclosure, cable and hose
 
 ## A drop-counting disdrometer — not the gauge
 
-Two optical gates under a nozzle give drop sizes, but 0,1 mm of nozzle movement throws a drop clear
+Two optical gates under a nozzle give drop sizes, but 0.1 mm of nozzle movement throws a drop clear
 of a 1 mm gate — **it cannot stand on a pole**.
 
 ## The `KPHM400` — dropped
@@ -130,13 +130,13 @@ cycle; a brushed head keeps it full. No drain below freezing.
 ## `6N139` couplers and `BC847` inverters on the head's tail — superseded
 
 Open-collector photodarlingtons, a `BC847` on `RUN` and `DIR` so a dark coupler stopped the head,
-the pulse coupler's `V_CC` at 3,3 V under its sheet's 4,5 V. Totem-pole couplers drive both levels,
-the `TLP2745`'s buffer logic sets the failure direction, the `TLP2361` runs from 2,7 V.
+the pulse coupler's `V_CC` at 3.3 V under its sheet's 4.5 V. Totem-pole couplers drive both levels,
+the `TLP2745`'s buffer logic sets the failure direction, the `TLP2361` runs from 2.7 V.
 
 ## `TS5A23159` as the excitation switch — superseded
 
 A dual analogue switch as a DPDT on one `ACX` line, the converter's two-wire mode; before it two
-`74LVC1G3157`, whose select wanted 3,5 V at 5 V. The build is the converter's own four-wire bridge
+`74LVC1G3157`, whose select wanted 3.5 V at 5 V. The build is the converter's own four-wire bridge
 of four MOSFETs on `ACX1` and `ACX2`, unmodified.
 
 ## The dead drain on the weight alone — superseded
@@ -188,32 +188,32 @@ that rides the poll must be in the poll**, and the house map makes the run conti
 `0x0000`, `HOUR` at `0x0001`, `STATUS` at `0x0002`, read as one block of 8 B, the shape Ceres's
 already has. The archive gains the hour and the status word — `FROZEN`, the faults — for 4 B.
 
-## The `TPS7A4701` at 5,0 V — superseded by an `LP2985-5.0` and the house π filter
+## The `TPS7A4701` at 5.0 V — superseded by an `LP2985-5.0` and the house π filter
 
 A 1 A, 4 µVrms regulator fed ~21 mA, under a reading that is a ratio to its own output: the
 converter's reference is the bridge's sensed excitation, so the regulator's value, drift and noise
 divide out (SBAS824, 9.2), and the board's own text already said the front need not be a precision
-purchase. JLCPCB on 10 Nov 2026: `TPS7A4701RGWR` `C90084` $11,56 a piece, $9,00 at the top tier;
-`LP2985IM5X-5.0` `C5380652` $0,18 and $0,09. The LDO's weak megahertz is the house π filter's,
-behind it, for the price of one 2,2 µH and one 10 µF + 100 nF more.
+purchase. JLCPCB on 10 Nov 2026: `TPS7A4701RGWR` `C90084` $11.56 a piece, $9.00 at the top tier;
+`LP2985IM5X-5.0` `C5380652` $0.18 and $0.09. The LDO's weak megahertz is the house π filter's,
+behind it, for the price of one 2.2 µH and one 10 µF + 100 nF more.
 
 ## `BSS138` in the excitation bridge — superseded by the Basic `2N7002`
 
 The N side's on-resistance is inside the Kelvin-sensed reference and cancels; the CJ `2N7002`
-(JLCPCB Basic `C8545`) states 7 Ω at most at 5 V and 50 mA, 0,1 V at the bridge's 14 mA. No
+(JLCPCB Basic `C8545`) states 7 Ω at most at 5 V and 50 mA, 0.1 V at the bridge's 14 mA. No
 `BSS138` is Basic; the `BSS84` is taken as `LBSS84LT1G`, Preferred (`C8492`), 10 Ω at 5 V.
 
 ## The `TPS7A1650` on the tail board — superseded by the `TPS7A4101`
 
-The 60 V part stood at $4,92 with 38 in stock at JLCPCB (10 Nov 2026). The `TPS7A4101DGNR`,
-`C111739`, 50 V in, $1,08 with ~7 800 in stock, takes the same ~10 mA in the same MSOP-8 PowerPAD
-and keeps 4,6 V over the ~45 V clamp — the 2 V an LDO's input keeps over the highest voltage it
+The 60 V part stood at $4.92 with 38 in stock at JLCPCB (10 Nov 2026). The `TPS7A4101DGNR`,
+`C111739`, 50 V in, $1.08 with ~7 800 in stock, takes the same ~10 mA in the same MSOP-8 PowerPAD
+and keeps 4.6 V over the ~45 V clamp — the 2 V an LDO's input keeps over the highest voltage it
 sees. It is adjustable: two Basic resistors set the 5 V.
 
-## 4,7 µH on the 5,5 V buck — superseded by the 3,3 V's 10 µH
+## 4.7 µH on the 5.5 V buck — superseded by the 3.3 V's 10 µH
 
 The branch runs in PFM at its ~20 mA with any inductor, the `LP2985` and the π filter behind it,
-so it takes the 3,3 V's 10 µH: a ripple of 0,12–0,18 A at 2,08 MHz, under the part's ~12 µH
+so it takes the 3.3 V's 10 µH: a ripple of 0.12–0.18 A at 2.08 MHz, under the part's ~12 µH
 ceiling, and one inductor kind on the board, one Extended fee less.
 
 ## Gauging by the water's level or its pressure — left before Pluvius, and again
@@ -222,7 +222,7 @@ Every way of measuring the water's level was gone through before Pluvius and lef
 capacitance mists inside; a pressure read through a trapped air bell drifts as the water takes up
 the air; a vessel draining through a small hole has its flow set by surface tension, wetting and
 dirt — a hole of 1 mm holds ~29 mm of water before it flows, where Torricelli's head for 1 mm/h
-through 1 mm² is 0,004 mm. Proposed again for a small gauge and left again. A bubbler, which renews
+through 1 mm² is 0.004 mm. Proposed again for a small gauge and left again. A bubbler, which renews
 its air and so does not drift, needs a pump: a moving part and its power. Weighing is where the road
 ended.
 

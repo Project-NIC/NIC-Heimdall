@@ -28,11 +28,11 @@ identity and line front in the firmware and a `Vin` divider, and **it lost the p
 64 or 128 Hz magnetometer on a clocked segment is for; a minute product is an average of the mini
 stream. A land station with one Gauss adds an Argus; ModBus type 4 is free.
 
-## The ±1,5 ppm TCXO, and the crystal after it — removed
+## The ±1.5 ppm TCXO, and the crystal after it — removed
 
-A KDS DSB-class 16,367667 MHz TCXO, ±1,5 ppm over −40…+85 °C into `OSC_IN`, for a sonde holding
+A KDS DSB-class 16.367667 MHz TCXO, ±1.5 ppm over −40…+85 °C into `OSC_IN`, for a sonde holding
 its own time between anchors. Every form takes the rung on a timer capture, not HSE, so **the
-oscillator is out of the time path**: a ±1 % source moves 19 ps across the 1,907 µs between sync
+oscillator is out of the time path**: a ±1 % source moves 19 ps across the 1.907 µs between sync
 edges at 2¹⁹. It owes only the UART's baud tolerance, which commodity covers three orders over; the
 `RM3100`'s rate is its own and the reading is converted. The unclocked battery build that kept the
 TCXO is gone.
@@ -55,7 +55,7 @@ A bead is soft iron; beside the coils it distorts the field. An RC replaced it, 
 
 ## The buck pair, the LDO and the RC on the RM3100 — superseded
 
-A second `LMR43610` to 4,0 V, a `TPS7A2033` to 3,3 V and 33 Ω + 10 µF + 100 nF. The buck idled at
+A second `LMR43610` to 4.0 V, a `TPS7A2033` to 3.3 V and 33 Ω + 10 µF + 100 nF. The buck idled at
 microamps, the LDO bought nothing against the 50 mV ripple limit, and the 33 Ω dropped `DVDD` below
 the H523's SPI level, though the sheet rates the inputs only to `DVDD`. One buck and an inductor
 per branch replaced all three, at the cable end, a tube's length from the coils.
@@ -63,7 +63,7 @@ per branch replaced all three, at the cable end, a tube's length from the coils.
 ## `LINE_EN` on PE3 — superseded
 
 A GPIO pulled to run, kept for the bench. Nothing switches the Galvani boards at a unit end:
-`LINE_EN` is 10 kΩ to 3,3 V in the socket, PE3 free.
+`LINE_EN` is 10 kΩ to 3.3 V in the socket, PE3 free.
 
 ## The in-box Gauss — superseded
 
@@ -85,7 +85,7 @@ is Atlantis's, shelved for cost (`CONSTRUCTION.md`).
 
 ## A compliance bladder — not fitted
 
-Sized for the fill's compression. Room temperature to 4 °C at 25 bar, the fill shrinks ~0,6 % more
+Sized for the fill's compression. Room temperature to 4 °C at 25 bar, the fill shrinks ~0.6 % more
 than the PVDF, which flexes to take it; a bladder adds a second boundary material, and elastomers
 pass far more gas than PVDF.
 
@@ -103,23 +103,23 @@ fused.
 
 ## The 3×3 grid, the line and the sector fan — superseded
 
-A 3×3 grid at 0,5–1 km or a line along the cable route, ~4 to ~16 sondes; on a one-arc island a
+A 3×3 grid at 0.5–1 km or a line along the cable route, ~4 to ~16 sondes; on a one-arc island a
 4–5-sonde fan facing the source. Now a ring of 4, 8 or 12, Pascal's rule too; **every sonde is a
 laid cable, so twelve is the ceiling**.
 
 ## The PLL reference — 16, 4 and 2 MHz refused
 
 `FRACN` pulls one step of the integer `N`, `f_ref / 2¹³` against the VCO: a lower reference buys a
-finer step and loses high-side pull; the low side is −1,31 % unless stated. 16 MHz (`M` 4):
-+4,86 %, 7,3 ppm a step, but on `f_PLL_IN`'s ceiling exactly, which the HSI's +0,47 % (16,075 MHz)
-exceeds. 4 MHz (`M` 16): +0,16 %, 1,8 ppm, under the fractional mode's characterised floor. 2 MHz
-(`M` 32): −0,58 / +0,16 %, 0,91 ppm, under it and at `f_PLL_IN`'s minimum. Fitted: 8 MHz (`M` 8),
-+1,68 %, 3,6 ppm, the step dithered out.
+finer step and loses high-side pull; the low side is −1.31 % unless stated. 16 MHz (`M` 4):
++4.86 %, 7.3 ppm a step, but on `f_PLL_IN`'s ceiling exactly, which the HSI's +0.47 % (16.075 MHz)
+exceeds. 4 MHz (`M` 16): +0.16 %, 1.8 ppm, under the fractional mode's characterised floor. 2 MHz
+(`M` 32): −0.58 / +0.16 %, 0.91 ppm, under it and at `f_PLL_IN`'s minimum. Fitted: 8 MHz (`M` 8),
++1.68 %, 3.6 ppm, the step dithered out.
 
 ## `HSITRIM` set once at bring-up — superseded
 
 Closed once from the first gate: a pod under water sits at one temperature. **On a stake in air it
-does not** — the HSI drifts −2 / +1 % a year against `FRACN`'s −1,31 / +1,68 %. `HSITRIM` steps a
+does not** — the HSI drifts −2 / +1 % a year against `FRACN`'s −1.31 / +1.68 %. `HSITRIM` steps a
 code whenever `FRACN` nears its window's edge, in Pascal and `Quark-Tubes` too. The rest stands: the
 reference never stops, nothing downstream is phase-sensitive, a lost rung is a lost link so
 holdover never carries the station's time, and no part may be added at the end of a kilometres-long
@@ -128,14 +128,14 @@ feed.
 ## The interferer table and the fixed-frequency converter — superseded
 
 A 100 nT interferer's residual through the RM3100's ~1 ms window was tabled — 100 nT at 128 Hz,
-9 nT at 3,5 kHz, 0,23 nT at a 140 kHz island converter — and the converter held to 140 kHz, no
+9 nT at 3.5 kHz, 0.23 nT at a 140 kHz island converter — and the converter held to 140 kHz, no
 burst, no boundary mode. The unit power boards are boundary-mode flybacks whose frequency follows
 the load, and the `LT8316` bursts below its floor; **the rule is distance, not frequency** — ~80 cm
 from buck to coils. The window's upward filtering stands.
 
 ## The pressure arithmetic on a crystal's lid — out
 
-"~20 MPa at 5 bar and ~2 GPa at 30 bar" for a 0,1 mm lid over a 2,5 mm span do not scale with the
+"~20 MPa at 5 bar and ~2 GPa at 30 bar" for a 0.1 mm lid over a 2.5 mm span do not scale with the
 pressure. The rule stands without them: a crystal is a gas cavity and the fill passes the pressure.
 
 ## `0x0015 MUX` — gone
@@ -153,4 +153,4 @@ against.
 
 The six coil series resistors are a gain term that cancels to first order in the ± difference and
 is calibrated with the gain; a Basic 120 Ω thick film serves. `REXT`, the timing
-reference whose value and tempco are the gain, keeps its 33 kΩ thin film at 0,1 %.
+reference whose value and tempco are the gain, keeps its 33 kΩ thin film at 0.1 %.

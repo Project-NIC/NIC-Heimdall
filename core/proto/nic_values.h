@@ -1,7 +1,7 @@
 /* The head's values frame on the modem, as ../../mayak/FIRMWARE.md §9 and ../PROTOCOL.md §6 fix it:
  * 32 B, little-endian — station 3 B · second 4 B · pack 2 B (mV) · temperature 1 B (°C, signed) ·
  * events 2 B (weak events since the last frame, held at 65 535) · alive 16 B (a bit a unit,
- * card × 8 + slot) · flags 1 B · peak 1 B (0,5 dB) · CRC-16 2 B, the station's.
+ * card × 8 + slot) · flags 1 B · peak 1 B (0.5 dB) · CRC-16 2 B, the station's.
  *
  * Sent once an hour as the heartbeat and at once on a marker, every frame restarting the hour; a
  * marker within a minute of the last is a weak event instead, so aftershocks do not flood; the

@@ -54,7 +54,7 @@ difference of its own — so strength decides nothing and these do:
 - **permeation** — PVDF passes water and gases, hydrogen among them, an order below PE or PP;
 - **the fill** — PVDF neither swells nor softens in mineral oil or petroleum jelly, where PP and PE
   do;
-- **water uptake** — ~0,04 %, where the polyamides take 1–2 % and hydrolyse;
+- **water uptake** — ~0.04 %, where the polyamides take 1–2 % and hydrolyse;
 - **the weld** — it is sold as ordinary industrial pipe and fused like PPR, so the tube stays a tube
   with caps welded on;
 - **the field** — non-magnetic and non-conductive.
@@ -70,8 +70,8 @@ flow out of a crack and holds a bubble where it is, and is degassed molten, at ~
 cold.
 
 **The wall is the compliant element and there is no bladder.** From a fill closed at room
-temperature to a 4 °C sea floor the fill shrinks by ~1,1 % of its volume and the PVDF by ~0,6 %;
-at 25 bar the fill compresses a further ~0,15 % and the PVDF ~0,08 %. The wall takes the ~0,6 %
+temperature to a 4 °C sea floor the fill shrinks by ~1.1 % of its volume and the PVDF by ~0.6 %;
+at 25 bar the fill compresses a further ~0.15 % and the PVDF ~0.08 %. The wall takes the ~0.6 %
 difference by flexing in, and the fill sits a few bar under the sea — nothing a part notices. **The
 fill is closed at room temperature**: molten petroleum jelly is let cool and topped up before the
 cap is welded, or it shrinks away from the parts. A bladder would be one more material in the

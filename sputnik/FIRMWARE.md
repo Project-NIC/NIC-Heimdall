@@ -45,7 +45,7 @@ in every record says which constellation it was (`BUS.md`, *The five slots are o
 | captures the PPS | TIM2 CH1 (PA15) | every second |
 | turns the ranging edge | TIM4 (the link) · TIM3 (the clock run) | on command |
 | reads the power body | I2C1 | once a second |
-| sends the report frame | USART1, in the first NUMBER's block behind its data: `VBUS` · `CURRENT` raw · the H523's die temperature, int16 in 0,01 °C — the board has no thermometer of its own · 0 | once a `REPORT_INTERVAL`, 60 s (`../core/PROTOCOL.md` §5) |
+| sends the report frame | USART1, in the first NUMBER's block behind its data: `VBUS` · `CURRENT` raw · the H523's die temperature, int16 in 0.01 °C — the board has no thermometer of its own · 0 | once a `REPORT_INTERVAL`, 60 s (`../core/PROTOCOL.md` §5) |
 
 ## 2. Boot
 
@@ -54,7 +54,7 @@ in every record says which constellation it was (`BUS.md`, *The five slots are o
 | 1 | reset | `DE` (PE2) low, `DE_T` (PE5) low — both sockets' `LINE_EN` are 10 kΩ pull-ups in the socket and no pin of this board; `GNSS_RST` (PD10) held low; the IWDG at **1 s** | — |
 | 2 | RC | HSI; the flash cells read (§11): the set, the rate, `TIER_C`, the signal group; the tag computed — CRC-16-CCITT over the 96-bit UID | a set that fails its check is no set: the node boots as fresh |
 | 3 | the rail | `PGOOD` (PD14) read | low: `HEALTH` *rail*, `FAULT` up, the node runs |
-| 4 | IDs | ADC1 reads `ID_D` (PC0), `ID_P` (PC1), `ID_T` (PC2) once, 16× oversampled, ratiometric: the boards on the NodBus socket's two bodies and on the clock-run socket, or 1,00 empty, or 0,00 shorted. **`ID_T` = 1,00 means no clock run: the relay of step 7 is not started** | a ratio in no window is *unknown board*; the node runs |
+| 4 | IDs | ADC1 reads `ID_D` (PC0), `ID_P` (PC1), `ID_T` (PC2) once, 16× oversampled, ratiometric: the boards on the NodBus socket's two bodies and on the clock-run socket, or 1.00 empty, or 0.00 shorted. **`ID_T` = 1.00 means no clock run: the relay of step 7 is not started** | a ratio in no window is *unknown board*; the node runs |
 | 5 | the receiver | `GNSS_RST` released; UART5 (COM3) at 115 200 waits for the receiver's boot banner, **3 s** at most; then the configuration of §6 is sent line by line, each answered `$command,…,response: OK` before the next — the first line, `CONFIG SIGNALGROUP 2`, reboots a receiver whose group differed, so after it the node waits for the banner once more, 3 s at most, before line 2 | no banner, or a line refused: `GNSS_RST` pulsed and the sequence repeated once; then `HEALTH` NO_RESPONSE for the receiver and the node enrols anyway, sending empty epochs |
 | 6 | the streams | USART2 (COM1) at 921 600, circular DMA into a 4 kB ring, idle-line interrupt; UART4 (COM2) at 115 200, circular DMA into 256 B | — |
 | 7 | the relay | if `ID_T` names a board: USART6 at 115 200 listening, `DE_T` low, until Kronos's heartbeat `$PNIC,HELLO*hh` arrives (`../kronos/FIRMWARE.md` §4) — every second from a live Kronos; then `DE_T` high — the heartbeat gates the stream on `DE_T` alone — and the idle-line handler of UART4 queues what arrived as one USART6 DMA transmit. Nothing within **30 s**: the socket stays off, `HEALTH` *clock run unanswered*, `FAULT` up; a heartbeat arriving later serves it | — |
@@ -113,7 +113,7 @@ lost, the epoch arrives one chunk later.
 frame addressed to any of the five NUMBERs is the node's. `TICK` ignored while running; the
 phase source on a rejoin. **Ranging** on `SET RANGE`: after the next DATA frame PB6/PB7 switch
 to TIM4, `DE` up, one-pulse mode — CH2's capture starts the counter, CH1 raises the return at
-`CCR` = **256 ticks** of 2²⁷ (1,91 µs) and drops it at the width the card asked for; CH2 in
+`CCR` = **256 ticks** of 2²⁷ (1.91 µs) and drops it at the width the card asked for; CH2 in
 PWM-input mode captures the incoming pulse's width for `STATUS`; the pins go back. No interrupt
 in the path.
 
@@ -147,7 +147,7 @@ on TIM2 gives, once a second, `pps_tick` = the position of the receiver's second
 node's grid, in 2²⁷ ticks after the frame-0 boundary the card's `SYNC` established. It goes up
 in the time reference of §7 and the reader needs nothing else: an epoch tagged `week · ms` by
 the receiver falls `ms` milliseconds after that edge, and the reader places it on the grid from
-`pps_tick` — 134 217,728 ticks to the millisecond.
+`pps_tick` — 134 217.728 ticks to the millisecond.
 
 **Kronos's ranging of the clock run.** `$PNIC,RANGE*hh` arriving on USART6 arms the turnaround:
 PC6/PC7 switch from USART6 to TIM3 for **500 ms**, one-pulse mode — CH2's capture of Kronos's
@@ -175,7 +175,7 @@ first boot. The sequence, one line at a time, each waited for its `OK`:
 | 2 | `UNLOG COM1` · `UNLOG COM2` · `UNLOG COM3` | every port silent — `UNLOG` with a port and no message stops everything on it |
 | 3 | `CONFIG PPS ENABLE GPS POSITIVE 10000 1000 0 0` | the PPS: rising edge on the GPS second, **10 ms wide** — the widest the receiver takes is 20 000 µs — once a second, no RF and no user delay. `ENABLE` pulses only while the receiver has a fix and holds about 30 s after it is lost |
 | 4 | `CONFIG COM1 921600` · `CONFIG COM2 115200` · `CONFIG COM3 115200` | the three ports' rates, all in the receiver's table |
-| 5 | `OBSVMCMPB COM1 0.2` | **message 138**, the compressed observations of every tracked satellite and signal, binary, every 200 ms — the receiver's periods are 1 · 0,5 · 0,2 · 0,1 · 0,05 · 0,02 s |
+| 5 | `OBSVMCMPB COM1 0.2` | **message 138**, the compressed observations of every tracked satellite and signal, binary, every 200 ms — the receiver's periods are 1 · 0.5 · 0.2 · 0.1 · 0.05 · 0.02 s |
 | 6 | `GPSIONB COM1 ONCHANGED` · `BDSIONB` · `BD3IONB` · `GALIONB` · `GPSUTCB`, the same way | **messages 8 · 4 · 21 · 9 · 19**: the broadcast ionosphere models and the GPS–UTC parameters as they change — Tier C |
 | 7 | `SATSINFOB COM1 10` | **message 2124**: every tracked satellite's PRN, azimuth in whole degrees, elevation, system and C/N₀ per signal, every 10 s — the geometry records' source (§7) |
 | 8 | the augmentation pages, `ONCHANGED` on COM1: `E6MASKBLOCKB` · `E6ORBITBLOCKB` · `E6CLOCKFULLBLOCKB` · `E6CLOCKSUBBLOCKB` · `E6CBIASBLOCKB` · `E6PBIASBLOCKB` (**2319–2324**) · `PPPB2BINFO1B` … `PPPB2BINFO5B` (**2302 · 2304 · 2306 · 2308 · 2310**) | Galileo HAS and BeiDou PPP-B2b as the receiver decodes them — Tier C. The manual marks the B2b logs *supported by specific versions*: a refused line counts in `HEALTH` and the page is absent, nothing else changes |
@@ -225,14 +225,14 @@ message the node builds the epoch in a 3 kB buffer:
 |---|---|---|
 | the lag | two bytes: how far back the epoch belongs, in units of **2⁻¹⁰ s**, measured from the frame the first chunk leaves in to the receiver's epoch tag | 2 B |
 | Tier B, per satellite | PRN · elevation · flags · slot count, then three 9 B frequency slots in the backbone order of `BUS.md`; pseudorange and carrier phase relative to the satellite's arc base, SNR as `(C/N₀ − 20) × 4` | 31 B × N |
-| a geometry record | one satellite an epoch, round-robin: `PRN · 0xFE · azimuth` (uint16, 0,01° — the receiver gives whole degrees, so the value is a multiple of 100), the latest `SATSINFO` value | 4 B |
+| a geometry record | one satellite an epoch, round-robin: `PRN · 0xFE · azimuth` (uint16, 0.01° — the receiver gives whole degrees, so the value is a multiple of 100), the latest `SATSINFO` value | 4 B |
 | Tier C | the decoded augmentation pages that changed since the last epoch, each as `source · length · page` | as they come |
 | padding | zeros to the chunk boundary — the reader walks records until a zero at a PRN position; **an epoch that would end exactly on a chunk boundary is followed by one chunk of zeros**, so an epoch's first chunk is always the first non-zero chunk after padding | ≤ 32 B |
 
 **The arc base.** A 4 B millimetre field cannot carry a 20 000 km pseudorange, so every satellite's
 pseudorange and carrier phase are sent **relative to a base the node declares when the satellite's
 arc begins**: the first epoch a PRN appears in carries an **arc record** ahead of its Tier B record
-— `PRN · 0xFF · flags · slot count`, then `base pseudorange (int64, mm) · base phase (int64, 0,001
+— `PRN · 0xFF · flags · slot count`, then `base pseudorange (int64, mm) · base phase (int64, 0.001
 cycle)` per slot, 4 + 3 × 16 = 52 B — and every epoch after carries the 31 B record with the
 differences. A cycle slip the receiver flags starts a new arc for that satellite. **The arc records
 are re-sent round-robin, one satellite per epoch**, so with 60 satellites every base recurs within
@@ -255,7 +255,7 @@ the receiver's, not the card's; the card stamps the frame's own second as on eve
 chunks; each slot compare takes the next one; `kind` is 0 on every chunk — the payload is the
 unit's own data and the epoch boundary is in the bytes. A chunk sent is kept in the resend
 ring (§4). **The queue never fills at 5 Hz**: an epoch of 60 satellites is 60 × 31 B + one arc
-record + Tier C, under 2,3 kB, **70 chunks**, against the 128 chunks the five slots carry in
+record + Tier C, under 2.3 kB, **70 chunks**, against the 128 chunks the five slots carry in
 200 ms — 55 %, the worst sky on Earth (`BUS.md`, *Rate and bandwidth*). At 8 Hz it is 80 chunks an
 epoch, 87 %; **at 10 Hz it is 64 and the worst epoch does not fit, so `SET RATE 10` is
 refused**. An epoch that would overflow the queue is dropped whole and counted — never sent in
@@ -377,7 +377,7 @@ reassembly by slot order with one chunk displaced by a `RESEND`; the queue at 5 
 worst sky, and `SET RATE 10` refused; the register map; the cells.
 
 **On the bench, against `HARDWARE.md`:** the receiver configured from cold in under 5 s and
-`OBSVMCMP` arriving at 5,00 Hz; the relay passing `RMC`/`GGA` with no byte lost for 24 h while
+`OBSVMCMP` arriving at 5.00 Hz; the relay passing `RMC`/`GGA` with no byte lost for 24 h while
 the link runs at 128 Hz; the PPS captured on TIM2 CH1 within ±1 tick of the receiver's edge on a
 counter; the clock run's turnaround at 256 ticks ±1 over a hundred of Kronos's launches; five
 slots at 128 Hz for 24 h with zero fillers on a bench spur; the receiver still streaming to

@@ -43,7 +43,7 @@ Record (4 B), two little-endian 16-bit words; tag = low 2 bits of word B:
  type = 2 DOPPLER (an atomic-referenced carrier's shift, once a second)
    A: carrier frequency, 16-bit, 256 Hz steps, rounded — the exact frequency is
       the Doppler table's
-   B: signed 14-bit shift, LSB 1 mHz → ±8,191 Hz
+   B: signed 14-bit shift, LSB 1 mHz → ±8.191 Hz
 
  type 3 — spare.  An empty slot reads zero (the log scale reserves code 0
  below its floor).  FREQUENCY 0 IN A CARRIER RECORD IS RESERVED for the

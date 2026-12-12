@@ -49,5 +49,5 @@ is the vehicle.
   spectrum: it sits at one azimuth with zero strip deltas however the engine runs, while every
   source on a line walks past, and the image drops such a slot after 10 s of motion
   (`FIRMWARE.md`, *The classes*).
-- **Speed.** At 28 m/s a tower passes every ~10 s against the tracker's 0,3 s lock and 2 s drop;
+- **Speed.** At 28 m/s a tower passes every ~10 s against the tracker's 0.3 s lock and 2 s drop;
   the position is the head's, once a second (`FIRMWARE.md`).

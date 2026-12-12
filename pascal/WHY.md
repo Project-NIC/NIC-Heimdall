@@ -16,7 +16,7 @@ nothing is deleted from it.
 ## `LINE_EN` on PE3 — superseded
 
 A GPIO pulled to run, kept for the bench. **At a unit end nothing switches the Galvani boards**:
-`LINE_EN` is 10 kΩ to 3,3 V in the socket and PE3 is free.
+`LINE_EN` is 10 kΩ to 3.3 V in the socket and PE3 is free.
 
 ## A magnetometer riding along — not fitted
 
@@ -48,7 +48,7 @@ steps whenever `FRACN` nears its window's edge, are in `../gauss/WHY.md`.
 
 ## The pressure arithmetic on a crystal's lid — out
 
-"~2 GPa at 30 bar" for a 0,1 mm lid over a 2,5 mm span **did not scale with the pressure**; the
+"~2 GPa at 30 bar" for a 0.1 mm lid over a 2.5 mm span **did not scale with the pressure**; the
 rule stands without it — a crystal is a gas cavity and this body has no gas.
 
 ## A stainless threaded body with a stainless membrane — superseded

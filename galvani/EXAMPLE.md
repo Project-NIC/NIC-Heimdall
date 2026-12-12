@@ -27,8 +27,8 @@ Wiring is snap-and-done, and **nothing is screwed to a Galvani board**:
 - **the ribbons** — a 12-pin data cable and an 8-pin power cable per port: the card's sockets, the
   communication board, the power board. No splice. It carries the data, `CLK`/`PPS`, `LINE_EN` and
   `ID` on the data connector, and `ENABLE`, `ID` and the I²C telemetry on the power connector, plus
-  the 3,3 V each plugged board runs on.
-- **the 12 V to the power board** — the 12 V wire, 2,5 mm², a star from the fuse field: one fuse
+  the 3.3 V each plugged board runs on.
+- **the 12 V to the power board** — the 12 V wire, 2.5 mm², a star from the fuse field: one fuse
   a board, every board taking it on its own terminals — the card, the power boards, the Mayak.
   No board carries 12 V across itself for another.
 - **the line out** — the four pairs on the data cable through one gland, and **the 48 V feed in a

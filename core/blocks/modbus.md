@@ -42,11 +42,11 @@ bus and has no fast form**: what is fast is on NodBus or on mini, behind a card.
 - Standard RS-485 **Modbus RTU** (8N1) on the slow leaf class — **protocol compatibility is
   preserved**. *(A spur speaks NodBus framing, not Modbus — `nodbus.md`.)*
 - **An arm is 50 m, and the cap is the 12 V, not the data.** 485 at 19 200 would run far longer; the
-  arm's unregulated ~12 V from a `G-12-S` at 0,4 A would not — 50 m of 2,5 mm² loop is 0,7 Ω and
-  0,28 V, 500 m is 7 Ω and 2,8 V, under the 10 V floor of half the sensors it feeds. Fifty metres
+  arm's unregulated ~12 V from a `G-12-S` at 0.4 A would not — 50 m of 2.5 mm² loop is 0.7 Ω and
+  0.28 V, 500 m is 7 Ω and 2.8 V, under the 10 V floor of half the sensors it feeds. Fifty metres
   keeps the arm a leaf beside the station; what stands further out is a fed run or a remote Argus on
   glass. **And the practical length is the sensors' own cables**: a bought sensor comes with its
-  four wires on it, 0,35–0,5 mm², and is stripped at the station into the two boards — the pair onto
+  four wires on it, 0.35–0.5 mm², and is stripped at the station into the two boards — the pair onto
   `G-I-M-005`, the +/− onto `G-12-S`, four positions on each, so an arm is a star of up to four
   sensor cables and more chain at a sensor. A plot that wants more is reached by a remote Palatine
   on a fed run, never by longer arms.
@@ -90,9 +90,9 @@ a buck that outlives their clamp — **the `LMR43610`, 36 V in**, so a transil f
 does not take the rail with it. No tube and no choke on a MOD: the barrier and the ladder stay on
 the arm's `G-12-S`, and a MOD on a 48 V or 300 V unit board keeps the two transils anyway — they
 cost nothing and the input is the same input. An all-digital MOD's input stage is therefore **that
-buck at 3,3 V** — Babel is that board, and so are Ceres and Sakura, whose front takes the same 3,3 V
+buck at 3.3 V** — Babel is that board, and so are Ceres and Sakura, whose front takes the same 3.3 V
 behind its own inductors (`../../ceres/HARDWARE.md`). A MOD with a clean analog rail adds a second
-buck and the LDOs it needs — Pluvius: a second `LMR43610` to 5,5 V and an `LP2985-5.0` at 5,0 V
+buck and the LDOs it needs — Pluvius: a second `LMR43610` to 5.5 V and an `LP2985-5.0` at 5.0 V
 behind it, into the house π filter, for the converter's analog side. **The feed is the arm's
 isolated 12 V** — `G-12-S`'s at the station, the unit power board's terminal on a fed run — and it
 follows the battery through the barrier's ratio (10–20 V on the pin): a sensor is chosen for that
@@ -181,8 +181,8 @@ RANGE` w, the ranging turnaround · `0x0023 SELFTEST` w · `0x0038 REPORT`, `GET
 `REPORT` frame · `0x003A HEALTH`, `GET` answered with the `HEALTH` frame. A host's ports frame is
 `0x0039 PORTS`, where a unit without ports may put a register of its own.
 
-**One register per published value, sixteen bits at the type's scale** — 0,1 °C, 0,1 %, 0,1 mm,
-0,1 hPa; the profile fixes it, a signed value reads `0x8000` for *absent*, and every quantity on
+**One register per published value, sixteen bits at the type's scale** — 0.1 °C, 0.1 %, 0.1 mm,
+0.1 hPa; the profile fixes it, a signed value reads `0x8000` for *absent*, and every quantity on
 this bus fits sixteen bits at a scale an order under its instrument. The one 32-bit pair in the
 house is Pluvius's `DRAINED`, a free-running accumulator in its own area, never a reading. **A
 block is a contiguous run of these** (`../PROTOCOL.md` §5): the profile says which run a type
