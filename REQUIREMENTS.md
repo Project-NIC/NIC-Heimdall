@@ -18,7 +18,7 @@ parts. What is not set yet is marked **open**.
 | what it watches | the solid Earth, the atmosphere and the ionosphere, with the fronts a site needs; swap the fronts and it is a different instrument on the same bus and the same code |
 | time | ±1 µs across the station, disciplined to GNSS ([`PRINCIPLE.md`](PRINCIPLE.md#time)) |
 | a unit's reach | copper to 500 m, glass beyond ([`galvani/`](galvani/README.md)) |
-| temperature | the electronics survive −40 to +60 °C: buried, the sensors exposed ([`core/POWER.md`](core/POWER.md)) |
+| temperature | the electronics survive −40 to +60 °C: buried, the sensors exposed ([`core/POWER.md`](core/POWER.md)); a colder site, an Arctic winter of −50 °C, is not designed for: the builder adapts the station on site |
 | power | solar or grid, by site; the pack ~5 days of the full load, charged between 20 and 80 %; the station does not save power ([`core/POWER.md`](core/POWER.md)) |
 | unattended | a station runs alone; it is commissioned from a phone at the open enclosure ([`mayak/handset/`](mayak/handset/README.md)) |
 | the data | light enough to process on a home machine; handed to the networks that already exist ([`core/INTEROP.md`](core/INTEROP.md)) |

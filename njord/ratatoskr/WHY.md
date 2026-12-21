@@ -58,6 +58,11 @@ across; TI's `TLV704` is made at no 2.4 V and asks 2.5 V in; Microchip's `MCP170
 One sensor set on every unit, each a check on the others; the position from the handset at
 commissioning, not a module that runs five minutes in the unit's life.
 
+## ST's LPS22DF as the barometer
+
+±0.5 hPa and not gel-filled; the `BMP585` is gel-filled and media-resistant, the one that stands
+humid air in the box.
+
 ## The antenna inside the box
 
 Sealed and safe from branches, but a few dB below a whip outside and a second build for the far
