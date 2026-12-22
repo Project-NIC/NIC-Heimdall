@@ -69,10 +69,9 @@ flat in elevation from the horizon to the zenith.
 | stainless, smooth | 377 mΩ | 0.41 % |
 | stainless, corrugated | 566 mΩ | 0.61 % |
 
-The spread between the best and the worst is **0.0002 dB**, and the noise each adds (0.03–0.12
-nV/√Hz) is invisible against the amplifier's. Wall thickness does not enter: at 2–12 MHz the
-current lives in the top 19–47 µm. Taking the short-circuit current is what makes the metal
-irrelevant.
+The spread between the best and the worst is **0.0002 dB**, and the noise each adds (0.03–0.10
+nV/√Hz) is invisible against the amplifier's. Wall thickness does not enter: at 2–12 MHz the current
+lives in the top 19–47 µm. Taking the short-circuit current is what makes the metal irrelevant.
 
 ## The enclosed ring
 

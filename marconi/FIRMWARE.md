@@ -48,13 +48,13 @@ the box, a few bytes a second on the wire** (`BUS.md`).
 
 | # | step | what happens | if it fails |
 |---|---|---|---|
-| 1 | reset | `CSB` high, `PDWN` (PG2) high, `SYNC` (PG3) low, the amplifiers' `PD` (PG7) high, `DE` low; the IWDG at **1 s**; the MPU set: the burst buffer in AXI SRAM non-cacheable, the transform's state in DTCM | — |
-| 2 | RC | HSI; the flash cells read (§11): the set, the carrier list, the strong list, the revisit, the sounder table, the equalisation curve; the tag computed — CRC-16-CCITT over the 96-bit UID | a set that fails its check is no set: the node boots as fresh |
+| 1 | reset | `CSB` high, `PDWN` (PG2) high, `SYNC` (PG3) low, the amplifiers' `PD_AMP` (PG7) low — asleep, the relay's `GAIN_SET` (PC6) and `GAIN_RST` (PC7) low, `DE` low; the IWDG at **1 s**; the MPU set: the burst buffer in AXI SRAM non-cacheable, the transform's state in DTCM | — |
+| 2 | RC | HSI; the flash cells read (§11): the set, the carrier list, the strong list, the revisit, the sounder table, `GAIN`, the equalisation curves; the tag computed — CRC-16-CCITT over the 96-bit UID | a set that fails its check is no set: the node boots as fresh |
 | 3 | the rails | `PGOOD` (PH2) read; the 1.8 V is the processor's own | low: `HEALTH` *rail*, `FAULT` up |
 | 4 | the converter, found | SPI3: `CHIP_ID` (0x01) read — the AD9265's; anything else and the node enrols with `HEALTH` NO_RESPONSE for the front | — |
-| 5 | the converter, configured | `PDWN` low; over SPI3: the output in **parallel CMOS, twos complement**, the clock divider **1**, `DCO` **enabled** — it is the PSSI's read clock — the test pattern **off**, the internal reference; every register read back; no `SYNC` pulse — at divider 1 the pipeline's phase is fixed, its 9 clocks in `LAT` | a read-back mismatch: `PDWN` pulsed, the sequence repeated once, then `HEALTH` DEGRADED and the node runs the bus alone |
+| 5 | the converter, configured | `PDWN` low; over SPI3: the output in **parallel CMOS, twos complement**, the clock divider **1**, `DCO` **enabled** — it is the PSSI's read clock — the test pattern **off**, the internal reference; every register read back; no `SYNC` pulse — at divider 1 the pipeline's phase is fixed, its 12 clocks in `LAT` | a read-back mismatch: `PDWN` pulsed, the sequence repeated once, then `HEALTH` DEGRADED and the node runs the bus alone |
 | 6 | the clock | the data body's `CLK` on `OSC_IN` validated — N clean periods at 2²² against the HSI — and **not taken** until `BUSCFG`; the encode is not started off the HSI: the converter is never encoded from a ±1 % source | no clock: RC, silent, waiting |
-| 7 | the amplifiers | `PD` low on the `LMH5401` and the `THS4541`; **500 ms** of settling before the first burst | — |
+| 7 | the amplifiers | `PD_AMP` high: the `THS4520` and the `THS4541` on; the relay in S2 driven to the stored `GAIN` by one 20 ms pulse, on `GAIN_SET` for ×1 or `GAIN_RST` for ×4, never both; **500 ms** of settling before the first burst | — |
 | 8 | the PSSI | 16-bit receive, `DE`/`RDY` disabled, its DMA stream in double-buffer mode, 32 768 half-words a buffer; one burst of the converter's checkerboard test pattern captured and every line checked | a stuck line is a wiring fault: `HEALTH` DEGRADED *bus*, the line named |
 | 9 | IDs and the power body | ADC1 reads `ID_D`, `ID_P` once, ratiometric against the 1.8 V. Then I2C1: the `INA237` on `PWR IN`'s board at 0x40 configured — `APOL` = 1, `ALERT` high on alarm and latched; PC8 on EXTI, rising edge | a ratio in no window is *unknown board*; the node runs. No answer where `ID_P` names a power board: `HEALTH` *no telemetry*, `FAULT` up |
 | 10 | enrol | §4 | — |
@@ -77,11 +77,11 @@ contract (`../core/PROTOCOL.md` §7) will carry.
 `RC` — the HSI, transmitting nothing. `ENROLLED` — NUMBER and slot held, still at 38 400. `LOCKED` —
 `BUSCFG` taken, PLL1 at 2²⁸, `ENC` at 2²⁶ into the converter, the amplifiers on, no burst taken yet.
 `RUNNING` — `SYNC` loaded the index; bursts run on the revisit and records go up. `ENDED` — on
-`END`: `PDWN` high, the amplifiers' `PD` high, the last record flushed and answered, `ENC` kept, the
-USART listening for as long as the clock lasts; if the node is brought back the first burst follows
-the amplifiers' 500 ms. **Clock lost** is a fault: the CSS raises an NMI, the node drops to the HSI,
-mutes, `PDWN` high (the converter is not encoded by a dying PLL), and comes back through the rejoin
-(§4).
+`END`: `PDWN` high, the amplifiers' `PD_AMP` low, the last record flushed and answered, `ENC` kept,
+the USART listening for as long as the clock lasts; if the node is brought back the first burst
+follows the amplifiers' 500 ms. **Clock lost** is a fault: the CSS raises an NMI, the node drops to
+the HSI, mutes, `PDWN` high (the converter is not encoded by a dying PLL), and comes back through
+the rejoin (§4).
 
 ## 4. The bus — the unit's side
 
@@ -112,7 +112,7 @@ neighbour's frame or the card's `TICK`, captured on TIM2 CH2; the node fires in 
 with `status` 1 REJOINED. The burst schedule restarts from the phase edge. No clock → RC,
 silent. No set → 38 400, silent, a sweep.
 
-**`END`**: `PDWN` high, `PD` high, the last record flushed and the answer sent. The USART keeps
+**`END`**: `PDWN` high, `PD_AMP` low, the last record flushed and the answer sent. The USART keeps
 listening until the clock goes, so a CONTROL frame addressed to the node brings it back if the
 shutdown is called off; otherwise the node stops on its watchdog when the clock drops and **the
 returning feed is a boot**. No rail on the board is switched (`../galvani/README.md`, *Three
@@ -131,10 +131,10 @@ part of **`LAT`** (`../core/PROTOCOL.md` §7). So every burst has an index `n₀
 **The chirp needs the absolute second and gets it from the frame.** A sounder starts its sweep at a
 scheduled UTC instant; the node's time is the card's second to ±1 µs, so the group delay of a
 received chirp is measured against the schedule directly (§6), and no local reference is needed. The
-converter's own latency — the AD9265's **9 encode clocks** from its datasheet, **134 ns at 2²⁶**;
-its 1.0 ns aperture delay is below a tick and not counted — and the front end's group delay from the
-computed chain are in the same constant, `LAT`, with the PSSI's; the bench of §13 can confirm it and
-need not.
+converter's own latency — the AD9265's **12 encode clocks** in CMOS mode (Rev C, Table 4), **179 ns
+at 2²⁶**; its 1.0 ns aperture delay is below a tick and not counted — and the front end's group
+delay from the computed chain are in the same constant, `LAT`, with the PSSI's; the bench of §13 can
+confirm it and need not.
 
 ## 6. Acquisition — the burst, the transform, the carriers, the sweep, the chirp
 
@@ -144,15 +144,15 @@ buffer: while one fills, the transfer-complete handler points the other at the n
 sixteen blocks, one every 0.49 ms, make the megabyte. Each half-word is the converter's 16-bit word,
 twos complement. `OR` (PG4) is sampled by EXTI during the transfer: an over-range marks that burst
 *clipped*, its levels are still read and the frame carries `status` 6 CLIPPED; three clipped bursts
-in a row is `HEALTH` DEGRADED *headroom*, and nothing switches — the gain is fixed by `Rf1` at the
-factory (`HARDWARE.md` §9).
+in a row is `HEALTH` DEGRADED *headroom*, and nothing switches by itself: an operator who sees it
+persist sets `GAIN` to 1, S2 at ×1 (§8, `HARDWARE.md` §9).
 
 **The transform.** One real channel rides a **half-length complex transform**: the 524 288 real
-samples are read as 262 144 complex points and transformed in **32-bit float**, because 16 bits
-fall short of the band: int16 block floating point over 2¹⁸ points leaves its rounding ~89 dB under
-a full-scale tone's bin, against the 117–133 dB a bin counts on (`BAND.md`), and single precision
-leaves it ~180 dB under. Float points are 8 B, 2 MB in all, so the transform runs through the PSRAM
-as a **four-step FFT of 512 × 512**, the burst in AXI SRAM read as the matrix `n = 512·r + c`:
+samples are read as 262 144 complex points and transformed in **32-bit float**, because 16 bits fall
+short of the band: int16 block floating point over 2¹⁸ points leaves its rounding ~89 dB under a
+full-scale tone's bin, against the 103–129 dB a bin holds (`BAND.md`), and single precision leaves
+it ~180 dB under. Float points are 8 B, 2 MB in all, so the transform runs through the PSRAM as a
+**four-step FFT of 512 × 512**, the burst in AXI SRAM read as the matrix `n = 512·r + c`:
 
 | pass | reads | does | writes |
 |---|---|---|---|
@@ -170,9 +170,9 @@ wide**, 131 072 of them across 0–2²⁴ Hz. The carrier record's frequency wor
 bins and the level is read from the pair (`BUS.md`).
 
 **The equalisation.** The chain's response — S2's knee at 16 MHz, the 4 Ω corner at the band's
-bottom, the window's loss — is one measured curve, held in the cells as **64 points
-in 2⁻⁶ dB across the band** and interpolated per bin; it is written at the bench once per built
-board (§13) and every level below is read through it.
+bottom, the window's loss — is one measured curve for each position of `GAIN`, held in the cells as
+**64 points in 2⁻⁶ dB across the band** and interpolated per bin; it is written at the bench once
+per built board (§13) and every level below is read through it.
 
 **The carriers.** Up to **eight** monitored carriers, each a frequency in 256 Hz steps. Per
 burst, per carrier: the equalised level of the bin, converted to the 14-bit log
@@ -205,7 +205,7 @@ not want.
 the hour, its rate, its start and stop frequency. When a sounder is due the node runs **1 ms bursts
 every 100 ms** — 65 536 words into AHB SRAM1–2, the same DMA stream with one buffer in each — for
 the length of the sweep; in each burst the signal is mixed down at the frequency the schedule
-predicts for the direct path at that instant, decimated by 512 to a 128-sample record of a 65 kHz
+predicts for the direct path at that instant, decimated by 512 to a 128-sample record of a ±65 kHz
 window, transformed, and the strongest tone's offset from zero, divided by the sounder's rate, is
 the **group delay at that frequency** — 100 Hz of offset at 100 kHz/s is 1 ms, and the peak is
 interpolated to a hundredth of a bin. The chirp moves under 100 Hz across the 1 ms burst, so it is
@@ -303,10 +303,10 @@ carries 5 kB.
 | `SYNC` | loads the index at the captured edge, starts the burst schedule |
 | `TICK` | ignored while running; the phase source on a rejoin |
 | `END` | §4 |
-| `HARD_RESET` | the NUMBER to 15, the carrier and strong lists cleared, the revisit and the sounder table to their defaults; **the equalisation curves are kept** — they are the board's, not the site's; then a reset |
+| `HARD_RESET` | the NUMBER to 15, the carrier and strong lists cleared, the revisit, the sounder table and `GAIN` to their defaults; **the equalisation curves are kept** — they are the board's, not the site's; then a reset |
 | `RESEND frame · unix.0` | the frame from the circular buffer, in the node's own slot |
 | `GET reg` | a byte under `GET`; wider as `kind` 5 |
-| `SET reg · value` | written, applied, `ACK`; a change to the carrier list or the revisit marks the first affected frame `status` 5 CHANGED |
+| `SET reg · value` | written, applied, `ACK`; a change to the carrier list, the revisit or `GAIN` marks the first affected frame `status` 5 CHANGED |
 
 **The registers** — the house block and the house positions are the house map's
 (`../core/blocks/modbus.md`, *The house map*):
@@ -320,9 +320,10 @@ carries 5 kB.
 | `0x0013 SWEEP` | r/w | bit 0 the sweep on (default 1); the promotion time in minutes, default 60 |
 | `0x0014 SOUNDERS` | r/w | the sounder table, one entry per `SET`: index · start second in the hour · rate in Hz/s · start and stop frequency in kHz · path length in km — 12 B, `kind` 5; up to 8 |
 | `0x0015 TRACE` | r | the last sweep's (frequency, delay) pairs, up to 64 × (uint16, uint16), `kind` 5, paged |
-| `0x0016 EQ` | r/w | the equalisation curve, 64 × int16 in 2⁻⁶ dB, `kind` 5, paged; written at the bench |
+| `0x0016 EQ` | r/w | the equalisation curves, 2 × 64 × int16 in 2⁻⁶ dB, one for each `GAIN`, `kind` 5, paged; written at the bench |
 | `0x0017 LONG` | r/w | 1 runs the long record in place of the burst (§6); refused on a board without the second PSRAM |
 | `0x0018 DOPPLER` | r/w | the Doppler table, 4 × uint32 frequency in Hz, 0 = free, `kind` 5; an atomic-referenced carrier only |
+| `0x0019 GAIN` | r/w | the relay in S2: **0** ×4, 1 ×1 for a site under a strong transmitter, default 0; stored, the coil's pulse given between bursts and again at every start |
 | `0x0021 RANGE` | w | arms the ranging turnaround for the next block, the value the width in ticks |
 | `0x0023 SELFTEST` | w | 1 runs the converter's test pattern (§9) |
 | `0x0038 REPORT` | r | answers with the `REPORT` frame itself, `kind` 6 |
@@ -345,12 +346,13 @@ its detail waits in `HEALTH` for the head's `GET HEALTH` (`../core/PROTOCOL.md` 
 ## 9. Health and self-test
 
 **`HEALTH` per position**, the house vocabulary: OK · SELFTEST_FAIL · NO_RESPONSE · DEGRADED, read
-on `GET HEALTH`, the `FAULT` flag up while any entry is not OK. The
-converter's self-test is its own **test pattern**: on `SET SELFTEST` the node switches the
-converter to its checkerboard pattern, captures one burst, checks every word, and switches
-back — `SELFTEST_FAIL` names a stuck data line by number. A burst that reads a flat zero or a
-flat full scale with the amplifiers on is `DEGRADED`; a `PD` that does not change the noise
-floor by 10 dB is a dead amplifier and `NO_RESPONSE` for the front.
+on `GET HEALTH`, the `FAULT` flag up while any entry is not OK. The converter's self-test is its own
+**test pattern**: on `SET SELFTEST` the node switches the converter to its checkerboard pattern,
+captures one burst, checks every word, and switches back — `SELFTEST_FAIL` names a stuck data line
+by number. A burst that reads a flat zero or a flat full scale with the amplifiers on is `DEGRADED`;
+a `PD_AMP` that does not change the noise floor between 1 and 2 MHz by 10 dB is a dead amplifier and
+`NO_RESPONSE` for the front — S1's noise stands at least 24 dB over the converter's there with S2 at
+×4 and 12 dB at ×1 (`HARDWARE.md` §4).
 
 **The gapless check runs on every burst**: the sixteen blocks' word count and the last one's
 completion time against the expected 7.81 ms ± 1 µs; a short or slow transfer is a burst discarded
@@ -382,7 +384,8 @@ rewritten once a year.
 | the strong list | `STRONG` | once a day |
 | the revisit and the sweep | `REVISIT`, `SWEEP` | on `SET` |
 | the sounder table | `SOUNDERS` | on `SET` |
-| the equalisation | 64 × int16 | at the bench, over `SET`; `HARD_RESET` keeps them |
+| the gain | `GAIN` | on `SET` |
+| the equalisation | 2 × 64 × int16, one for each `GAIN` | at the bench, over `SET`; `HARD_RESET` keeps them |
 
 The PSRAM holds nothing persistent — the long record and the trace live there while they are
 being worked and are gone at a reset.

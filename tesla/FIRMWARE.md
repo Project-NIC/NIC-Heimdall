@@ -160,7 +160,7 @@ the datapath's pipeline, 39 clocks = 1.16 µs, which is what the datasheet's lat
 carries over the impulse response at every OSR: 2.95 µs, 12.4 ticks of 2⁻²²** (the table's
 4.9 µs at 32.768 MHz is sync to the first settled conversion — the whole response plus the
 pipeline — and is not the delay of an edge) — plus the analogue front end's group delay in the
-band the CFD times the edge in, taken from the computed chain in `HARDWARE.md` (§2 — under
+band the CFD times the edge in, taken from the computed chain in `HARDWARE.md` (§2 — about
 0.5 µs above 262 kHz, where a sferic's onset has its energy: **≈ 2 ticks**). **14 ticks by
 default, from the datasheet and the worksheet, no bench**; `0x0019 LAT` is writable if a bench
 ever refines it — a step on the input and a count of conversions to settle is the check, and the

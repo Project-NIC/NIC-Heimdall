@@ -90,14 +90,15 @@ corner (JP) WWVB (RU) (CN) (DE) US · CN · KR corner
 > more than a thousand kilometres.
 
 **eLoran's timing point is the third zero crossing of the 100 kHz carrier**, ~30 µs in, before the
-earliest skywave, so 90–110 kHz must be flat **in phase as well as amplitude** — which Tesla's
-chain gives, its poles an octave above the 512 kHz band top. **Every Loran transmitter is on the
-same 100 kHz**: identity is the **GRI**, the **coding delay** and the **phase code**, so stations
-are separated by correlation in time; the zero crossing is computed from a known-frequency
-sinusoid fitted across tens of samples, and the hard part is cycle identification, not the sample
-rate. **eLoran lives outside Europe**: three former US stations are held in service, China builds
-it out, South Korea operates it; Europe's chains went off on 31 December 2015. The European
-telecontrol transmitters (129.1 / 135.6 / 138.8 kHz) are rejected digitally.
+earliest skywave, so 90–110 kHz must be flat **in phase as well as amplitude** — which Tesla's chain
+gives, its poles above the 512 kHz band top. **Every Loran transmitter is on the same 100 kHz**:
+identity is the **GRI**, the **coding delay** and the **phase code**, so stations are separated by
+correlation in time; the zero crossing is computed from a known-frequency sinusoid fitted across
+tens of samples, and the hard part is cycle identification, not the sample rate. **eLoran lives
+outside Europe**: the US ended Loran-C in 2010 and has no service since, only a few old sites that
+listeners report on the air now and then; China builds it out, South Korea operates it; Europe's
+chains went off on 31 December 2015. The European telecontrol transmitters (129.1 / 135.6 / 138.8
+kHz) are rejected digitally.
 
 **The military VLF transmitters are SID carriers, not time carriers**: MSK flips the carrier phase
 and they leave the air without notice, so they are tracked for their level and never for the time.

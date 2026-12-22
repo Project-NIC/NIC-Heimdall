@@ -35,8 +35,8 @@ three give a **slope**, which is a different measurement and a better one.
 **The corner is at 16 MHz, not 15.** A 15.0 MHz band top would put WWV 15000 on the filter skirt,
 where the response is steep and drifts with temperature. The same rule set the bottom of the band
 against RWM 4996. What 16 MHz costs: S2's skirt is 1.68 octaves to the first fold; the 19 m
-(15.10–15.80 MHz) and 22 m (13.57–13.87 MHz) broadcast bands are in band, which is more pressure
-on `Rf1`; and the oversampling gain relative to the band is 3.4 dB.
+(15.10–15.80 MHz) and 22 m (13.57–13.87 MHz) broadcast bands are in band, which takes more of the
+converter's range; and the oversampling gain relative to the band is 3.4 dB.
 
 **The low end is 0.5 MHz, because the band closes by day under D-region absorption and opens at
 night, and that daily cycle is itself the measurement.**
@@ -75,19 +75,22 @@ processing gain = 10·log(33.554 MHz / 128 Hz) = 54.2 dB
 | | per-bin range below full scale |
 |---|---|
 | the converter alone — its 79.0 dBFS SNR plus the 54.2 dB | **133.2 dB** |
-| with this front end (86 nV/√Hz against the converter's 13.7) | **117.1 dB** |
+| with this front end, at 1 MHz (447 nV/√Hz with the converter's 13.7) | **102.9 dB** |
+| at 5 MHz (77 nV/√Hz) | **118.2 dB** |
+| at 16 MHz (22 nV/√Hz) | **128.9 dB** |
 
-So a carrier 80 dB below the loudest sits **37 dB above the per-bin floor**.
+So a carrier 80 dB below the loudest sits **23 dB above the per-bin floor at 1 MHz and 38 dB above
+it at 5 MHz**.
 
 **What the spread still costs is clipping and intermodulation**, and no filter after the gain fixes
 either:
 
-- **clipping** — the sum of everything in band must fit; the lever is `Rf1`, set once for every
-  site: 6 dB of headroom for 1.00 dB of SNR, 10 dB for 2.52 dB (`HARDWARE.md`, *Intermodulation
-  in S1*);
+- **clipping** — the sum of everything in band must fit; the lever is the relay in S2, set once for
+  a site: 12 dB of headroom costs 1.2 dB of SNR at 5 MHz and 7.1 dB at 16 MHz by day (`HARDWARE.md`
+  §9);
 - **intermodulation** — a full-scale carrier puts products at −90 dBFS, the converter's SFDR, and
-  the front end's own are worse, so a weak carrier 80 dB down is close to them. **This is the one
-  real limit, and it is answered in firmware.**
+  with S2 at ×1 the front end's own at −81, so a weak carrier 80 dB down is close to them. **This is
+  the one real limit, and it is answered in firmware.**
 
 **A distortion product looks like a transmitter.** Marconi reads a carrier's frequency and level
 and demodulates nothing, so distortion does not degrade the measurement — except that the

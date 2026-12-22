@@ -29,7 +29,7 @@ left no loop gain at the old band top.
 ## Gain and trim
 
 **The switched scale divider (`Rs`/`Rb` arms bridged by `TMUX1511` pairs) — removed.** Replaced by
-fixed gain sized to a 490 nT clip (`HARDWARE.md` §0.4): **a clip set by physics is the same
+fixed gain sized to one clip field (`HARDWARE.md` §0.4): **a clip set by physics is the same
 everywhere**, so a per-site trim has nothing to trim. Eight switch channels went with it.
 
 **`Rf1` near 1 kΩ (an early revision).** GBW mistyped as 150 kHz for 150 MHz. Bandwidth in S1 is
@@ -62,7 +62,7 @@ before the fold. The next rungs:
 | single 18-bit 5 MSPS | `AD7960`, `LTC2387-18` | ~99 dB, 2²² with margin | **one channel a package**, four on one `CNV`; the `AD7960` is LVDS |
 | 20-bit 40 MSPS | `AD4080` | 20 bits, 2²⁵ | one channel, LVDS, its own price and power class |
 
-Four `LTC2387-18` would bring the floor to ~4.5 pT from 6.4, under QRN either way. **The decimation
+Four `LTC2387-18` would bring the floor to ~6.4 pT from 9.1, under QRN either way. **The decimation
 decides it:** the sinc4 decimates in hardware; four SARs would hand the H7A3 64 MB/s at its serial
 ports' limit and 16.8 million samples a second to filter — ~17 cycles a sample. It cannot, and four
 tens-of-dollars parts replace one.
@@ -94,12 +94,12 @@ and 2²⁷, a ratio of two, and the dual-issue M7 out of TCM sustains twice the 
 SPI remain the reasons.
 
 **STM32H725 — rejected; the compute does not decide it.** 1177 DMIPS against 599, but **the clock
-was never the shortage**: everything on is
-~17 % (`pip` up to 5 %), the classifier 5.1 % at 1024 events/s, and a streaming ladder leaves the
-cache nothing to hold. **Its 564 KB against 1.4 MB trades away what an upgrade needs** — classifier
-weights, context, raw-waveform recording — and Marconi's capture burst is
-exactly the 1 MB of AXI SRAM, so the tier would split. **Upgrade trigger:** a classifier that
-outgrows the H7A3 on real events; `DFSDM`'s nine hardware sinc filters are read first.
+was never the shortage**: everything on is ~18.5 % (`pip` up to 5 %), the classifier 5.1 % at 1024
+events/s, and a streaming ladder leaves the cache nothing to hold. **Its 564 KB against 1.4 MB
+trades away what an upgrade needs** — classifier weights, context, raw-waveform recording — and
+Marconi's capture burst is exactly the 1 MB of AXI SRAM, so the tier would split. **Upgrade
+trigger:** a classifier that outgrows the H7A3 on real events; `DFSDM`'s nine hardware sinc filters
+are read first.
 
 **GD32H757 — rejected, the recorded backup.** A 600 MHz M7 on paper; in the errata TCM wait states
 above 350 MHz, ITCM ECC alarms at 600 MHz, a broken USART FIFO and OSPI DMA, and D-bus access that
@@ -160,7 +160,7 @@ reference, a 5 V run and a third wire per arm. Its 2522 mV at −40 °C clips a 
 converter measures.**
 
 **A reference plus a divider, for a narrow window under 1.8 V — dropped.** The 10 kΩ / NTC divider
-spans 0.95 → 0.21 of full scale across −40/+60 (~9 LSB/°C worst at 12 bit); resolution is not the
+spans 0.95 → 0.23 of full scale across −40/+60 (~12 LSB/°C worst at 12 bit); resolution is not the
 limit (§7). `VREF−` belongs on `VSSA`, so only the top could narrow — with the part just removed.
 
 ## Records and protocol
@@ -231,7 +231,7 @@ port's `ENABLE`, which at the source power board removes the whole feed.
 ## Earlier states of the board
 
 - **The chain's poles at 362–531 kHz** — 24 dB of alias rejection for −14.7 dB at the band top;
-  with the first fold at 536.6 kHz no pole placement filters, so the poles went an octave up and
+  with the first fold at 536.6 kHz no pole placement filters, so the poles went above the band and
   the notches carry the folds.
 - **Band tops of 70 kHz (~5 µs rise) and 250 kHz (~1.4 µs)** — superseded by 512 kHz.
 - **The core free at 280 MHz with `CLKIN` from a second PLL** — now tied to 2²⁸: one PLL, less

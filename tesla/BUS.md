@@ -92,9 +92,9 @@ Word A = bytes 0-1, ONE WHOLE 16-BIT FIELD; word B = bytes 2-3
  and has the site's QRN climate in one number.
 ```
 
-**Why a logarithmic amplitude.** 13 bits linear over the 690 nT clip is an LSB of 84.6 pT
-against a 9.1 pT floor — the bottom 19 dB of the receiver would quantise to zero. In dB the whole
-range rides at constant relative precision.
+**Why a logarithmic amplitude.** 13 bits linear over the 690 nT clip is an LSB of 84 pT against a
+9.1 pT floor — the bottom 19 dB of the receiver would quantise to zero. In dB the whole range rides
+at constant relative precision.
 
 **The amplitude is signed and polarity is the server's.** A loop's sign is entangled with bearing
 — a +CG to the north and a −CG to the south read alike — so the node ships the raw signed value

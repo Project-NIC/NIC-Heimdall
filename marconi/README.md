@@ -48,7 +48,7 @@ the board sits in a box at its feed. Of the units on a station it is the one mos
 strike, and the one sacrificed first.
 
 ```
-   the loop, 1 m ──▶ LMH5401 ─ RC chain ─ THS4541 ──▶ AD9265-80, 2²⁶ SPS ──PSSI──▶ ┌──────────────────────────┐ ── NodBus spur, type 4 ──▶ BIFROST
+   the loop, 1 m ──▶ THS4520 ─ RC chain ─ THS4541 ──▶ AD9265-80, 2²⁶ SPS ──PSSI──▶ ┌──────────────────────────┐ ── NodBus spur, type 4 ──▶ BIFROST
                                                                                    │ MARCONI — STM32H7A3      │
                                                          APS25608N PSRAM ◀─OCTOSPI─│ burst · FFT · sweep ·    │
                                                                                    │ chirp scaler             │

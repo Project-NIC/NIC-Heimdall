@@ -10,31 +10,46 @@
 
 ---
 
-**The board is Tesla's and is not described here**: `../HARDWARE.md` is the board, to the last
-part. This document is the one value that differs, the run, the feed, the vehicle's supply and
-the antenna.
+**The board is Tesla's and is not described here**: `../HARDWARE.md` is the board. This document is
+the three values a leg that differ, the run, the feed, the vehicle's supply and the antenna.
 
 ## The front, 20 dB down
 
-**Tesla's attenuation terminals are populated: 221 Ω metal film, 1 %, across each `Rf2` leg —
-pressed into the clamp at a static site, soldered into the clamp position on a vehicle.** `Rf2` 2 kΩ
-∥ 221 Ω = 199 Ω, so S2's gain falls from ×2.02 to ×0.20 — 20 dB — and no filter corner moves; the
-board is Tesla's to the last part and the two resistors are the field trim Tesla provides for. What
-it buys and costs, from `../HARDWARE.md` §0.4 with the one factor:
+**The 20 dB are taken at S1, the first amplifier, by three values on each leg of each channel**,
+fitted when the board is made, the same on a vehicle and at a static site:
+
+| | Tesla | Steinmetz |
+|---|---|---|
+| `Rf1` | 2.2 kΩ ×2 | **220 Ω ×2**, 1 % |
+| `Cf1` | 62 pF ×2 | **620 pF ×2**, C0G |
+| in series with each `Cf1` | 10 Ω | **47 Ω**, 1 % |
+
+S2 stays at ×2.02 and the attenuation terminals stay empty. The first pole stays at 1.17 MHz; the
+47 Ω cost 0.3 dB more droop at 512 kHz, inside the one measured curve the node's FIR corrects.
+
+**It has to be S1.** With Tesla's `Rf1` the first amplifier reaches its own rails, ±4.60 V, at
+1.58 µT, so a resistor across `Rf2` buys 7 dB of range and no more. With 220 Ω S1 stands at 2.0 V at
+6.9 µT and would reach its rails at 15.8 µT: the converter clips first, as on Tesla.
+
+**The 47 Ω keep S1 stable.** On TI's model of the `THS4551` the loop closes at 45 MHz with 36° of
+margin and a step settles without overshoot, over the parts' 5 % and 5 pF more at the input; Tesla's
+own values have 73°. With Tesla's 10 Ω the 620 pF leave 16°.
+
+What it buys and costs, from `../HARDWARE.md` §0.4 and `../design/chain.py`:
 
 | | Tesla | Steinmetz |
 |---|---|---|
 | clipping field | ≈ 690 nT | **≈ 6.9 µT** |
-| floor, field-referred | 9.1 pT — 5.7 the chain, 7.1 the converter | **≈ 71 pT** — the converter's 7.1 pT ×10, the chain's 5.7 unchanged |
+| floor, field-referred | 9.1 pT — 5.7 the chain, 7.1 the converter | **≈ 78 pT** — 27 the chain, 73 the converter |
 | a 400 kV flashover's restrike, 820 A, clips at | 225 m | **23 m** |
 | a 110 kV restrike, 225 A, clips at | 62 m | **6.2 m** |
 | a 30 kA return stroke clips at | 2.9–4.3 km | **290–430 m** |
 
 A line's arcing — tens to a few hundred amperes re-striking under the vehicle at 20 m — now sits
 inside the range instead of on the rail; a full flashover at 400 kV still clips at the roadside,
-and its time survives the clip. The lightning horizon moves in with the floor: a 30 kA stroke is
-still tens of dB above 71 pT at 1000 km, an ordinary 5–10 kA stroke reaches the floor at
-350–700 km, which is the reach this unit needs and no more.
+and its time survives the clip. The lightning horizon moves in with the floor, about ninefold: by
+§0.4's formula an ordinary 5 kA stroke is still ~0.5 nT at 700 km, 16 dB above the floor, before
+the ground's loss and the site's own noise. That is more than this unit needs.
 
 ## The link to the roof
 

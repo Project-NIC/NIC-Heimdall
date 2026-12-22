@@ -72,20 +72,55 @@ for a site under a live MW transmitter.
 
 **More turns, spread turns, a shunt resistor across the loop.** `L ∝ N²` tightens
 `i_n < e_n/ωL` faster than it buys signal; a shunt across a virtual short carries almost no current
-and steals frequency-dependently. The amplifier upgrade bought 17.5 dB instead.
+and steals frequency-dependently.
+
+### The surge clamp
+
+**`BAV199`, one or three in parallel — superseded by two `ES1D`.** It is rated for 4.0 to 4.5 A over
+1 µs by its makers, 2.0 A by onsemi: one holds a 30 kA stroke from ~210 m out, three from ~85 m,
+against the `ES1D` pair's ~30 m. Its 2 pF bought nothing behind a virtual short.
+
+**A gas tube at the loop's terminals, ahead of the 2 Ω.** The loop's own inductance holds the EMF
+back, and the terminals see only the drop over the 4 Ω and the clamp: 35 V at 100 m, 118 V at 30 m,
+352 V at 10 m. The most sensitive tubes fire on a microsecond front at 350–600 V (Bourns 2035 and
+2057, Shaoxin SXH8), so one would strike from ~10 m in at best, where the board is a repair anyway.
+
+**A larger resistor in each leg.** 5 Ω instead of 2 Ω halves the current again and costs 3.4 dB at
+0.5 MHz, with a corner that follows the loop (above).
 
 ## Front end
 
-**`THS4541` on S1 — the first choice there.** At 4.7 kΩ on 2.9 µH, a loop gain of 3.3: 12.7 dB of
-distortion correction and a transimpedance set 23 % by the ±30 % GBW, no longer following the
-resistor. The `LMH5401` took S1; the `THS4541` stays on S2. Against it, the `LMH5401` at the same
-4.7 kΩ: distortion and intermodulation 17.5 dB better, noise 4.9 · 4.6 · 2.9 dB better at
-1 · 5 · 16 MHz, `Z_t` 3.1 % below `Rf1` instead of 23 %.
+**`LMH5401` on S1 — superseded by the `THS4520`.** It is the quieter part: 3.4 · 1.5 · 0.6 dB of
+signal-to-noise at 1 · 5 · 16 MHz at a rural site by day, 1.7 · 0.3 · 0.5 dB on a summer evening.
+But S1 stands on a 4 Ω loop at dc and amplifies its own offset: ±5 mV at the most, and on TI's model
+at 3.3 V, with all the gain in S1, a part at 5 mV stands against the end of its ±1.4 V swing and
+passes nothing. Its sheet (SBOS710D) states no open-loop gain — the model (SBOM920) shows 56.9 dB,
+flat to ~17 MHz, so the response below 2 MHz hangs on a figure nobody guarantees — and its
+distortion curves start at 10 MHz. It takes 180 mW against 43. A 5 V rail for it alone would carry
+the offset and leave the other two open.
 
-**`LTC6409`.** 1.1 nV/√Hz, but `i_n·Rf` = 41 nV swamps the band top — 1.4 dB behind the
-`THS4541`.
+**`THS4541` on S1 too.** Its open-loop gain is tested, 100 dB at the least, and its offset is ±0.7
+mV over −40…+85 °C, a quarter of the `THS4520`'s; it is 0.7 dB noisier at 1 MHz. It allows only ±1 V
+between its inputs, and the surge clamp's drop exceeds that in a near stroke (`HARDWARE.md` §2). It
+stays on S2, behind a capacitor and the ladder.
 
-**`LMH3401`.** Fixed internal feedback — a few hundred ohms against the 4.7 kΩ needed.
+**More of the gain in S1, S2 at ×2 or ×1.** S1 at 8× has twice the swing and half the loop gain — 12
+dB more second harmonic from medium wave — and twice the offset, 1.8 V of the 2.8 it swings. It
+would be worth 0.7 dB at 10 MHz and 1.8 dB at 16 MHz.
+
+**Two single op-amps instead of one differential amplifier** (`OPA855`, `LMH6629`, `OPA847`).
+Quieter, and the `OPA847`'s dc gain is tested, 90 dB at the least. The loop shorts their two inputs
+together at dc, so the difference of two offsets is amplified instead of one; the `OPA855` allows 1
+V and the `OPA847` 1.2 V between its inputs, and the `OPA847` wants ±5 V; they are stable only from
+a gain of 4 to 12, which nothing sets for the signal common to both.
+
+**`THS4509`.** 3 GHz and 4 V between the inputs, but 1.8 V<sub>PP</sub> of swing on 3 V, which S1's
+offset would fill.
+
+**`LTC6409`.** 1.1 nV/√Hz, but 8.7 pA/√Hz: at the `Rf1` of 4.7 kΩ it was weighed with, `i_n·Rf` =
+41 nV swamps the band top — 1.4 dB behind the `THS4541`.
+
+**`LMH3401`.** Fixed internal feedback — a few hundred ohms against the 1.18 kΩ needed.
 
 **A Tayloe QSD front end — the road not taken**, the analysis finished:
 
@@ -105,12 +140,29 @@ open for A: its LO wants 4× the tuned frequency, no whole division of 2²³, so
 whose phase noise reciprocally mixes a strong neighbour into the wanted bin, past any filter. If
 the ionogram is ever a bonus again, A is the better board.
 
-**Splitting the band "for dynamic range" (an early revision).** It forgot processing gain: a
-carrier is read from one 256 Hz bin, 51 dB under the broadband floor, so one 80 dB below the
-loudest still sits 34 dB above the bin floor.
+**Splitting the band "for dynamic range" (an early revision).** It forgot processing gain: a carrier
+is read from one 128 Hz bin, 54 dB under the broadband floor, so one 80 dB below the loudest still
+sits 23 dB above the bin's floor at 1 MHz and 38 dB at 5 MHz (`BAND.md`).
 
-**"How far down `Rf1` goes on a given site is one measurement."** `Rf1` is fixed at 2.35 kΩ for
-every site; the clamp pair across `Rf2` is the one field provision.
+**A total of 8× at 16 MHz instead of 16×.** 2.8 dB worse at 16 MHz and 1.3 dB at 10 MHz by day, for
+6 dB of headroom that only a site near a transmitter needs, and there the relay gives 12.
+
+**Push-in resistors across `Rf2` instead of the relay.** Somebody has to go to the loop with the
+right two resistors, and they moved the filter's pole with the gain, so the response was measured
+again.
+
+**The relay at S1's feedback.** It flattens as well, and S1 would swing a quarter: ±0.3 V in place
+of ±1.1 V with the converter full, its second harmonic at −110 dBc in place of −86. But S1 is not
+short of swing there, and the converter's own products are near −90 dBc. It would cost 1.4 dB more
+at 5 MHz and 3 dB more at 10 and 16 MHz, because S2's noise would stay, and with the relay's
+connections S1 keeps ~45° of phase margin where S2 keeps 59° or more.
+
+**A resistor switched in at the loop.** The loop is an inductance, so a series resistor does not
+take the same off everywhere: 68 Ω takes 17 dB at 0.5 MHz, 12 dB at 1 MHz, 2 dB at 5 MHz and nothing
+at 16 MHz, and its corner follows the loop. It would help against medium wave alone.
+
+**"How far down `Rf1` goes on a given site is one measurement."** `Rf1` is one value for every site;
+what a strong site needs is the relay in S2 (`HARDWARE.md` §9).
 
 ## Filters
 
@@ -123,8 +175,8 @@ spectrum and digital notches. If a site drowns in 2 m/FM intermodulation, the la
 **A shunt-inductor high-pass — dropped.** An SMD inductor beside the loop puts its own
 self-resonance inside the band.
 
-**The switched scale divider — removed with Tesla's.** Fixed gain sized to the realistic worst
-case; the plug-in attenuation position across `Rf2` replaces every switched mechanism.
+**The switched scale divider — removed with Tesla's.** Fixed gain sized to the realistic worst case;
+the one switch left is the latching relay in S2, set once for a site (`HARDWARE.md` §9).
 
 ## The port — one channel, because half rate loses the band
 
@@ -150,12 +202,12 @@ antenna input.
 74.3 dBFS SNR), twice the price, zero stock at LCSC, where the boards are assembled. Swapping back
 redraws the converter corner; it is not a part swap.
 
-**`AD9268` and `AD9269`** (16-bit, dual): on a two-channel board, +5.1 and +4.5 dB of converter
-for 750 and 200 mW against the `AD9251`'s 113 mW bought 0.27 dB of system — rejected. One channel
-inverts it: the dropped `LMH5401` and `THS4541` free ~214 mW, and the 16-bit single `AD9265-80`
-costs ~254 mW against the 14-bit `AD9649-80`'s 87 mW. **The channel pays for the bits:
-`AD9265-80`.** The system gains 0.26 dB (the sky is 24.9 dB above the converter); the 4.7 dB goes
-to headroom, where a hot site spends it.
+**`AD9268` and `AD9269`** (16-bit, dual): on a two-channel board, +5.1 and +4.5 dB of converter for
+750 and 200 mW against the `AD9251`'s 113 mW bought 0.27 dB of system — rejected. With one channel
+the 16-bit single `AD9265-80` costs ~254 mW against the 14-bit `AD9649-80`'s 87 mW, and the second
+channel's two amplifiers and converter are not there to feed: **`AD9265-80`.** The system gains 0.2
+dB at 5 MHz, 0.8 dB at 10 MHz and 1.9 dB at 16 MHz on a rural site by day, and 1.6 · 3.3 · 4.1 dB
+with the relay at ×1.
 
 **`AD9649-80`** (14-bit, single): 87 mW, 74.x dBFS; the fallback if the budget tightens.
 
@@ -163,9 +215,8 @@ to headroom, where a hot site spends it.
 
 **`AD9866`**: 12 bits, one channel, and half the die a transmitter.
 
-**A $2000 converter.** Chain floor: sky 468 → electronics 86 → converter 27 nV/√Hz. A perfect
-converter saves 0.40 dB, a perfect everything 0.55 dB; below 30 MHz the receiver fights the
-planet, not its silicon.
+**A $2000 converter.** On a rural site by day a perfect one saves 0.1 dB at 5 MHz and 1.5 dB at 16
+MHz (`HARDWARE.md` §5).
 
 ## Converter, the sample rate — 3 × 2²⁴ weighed, and the package
 
@@ -185,12 +236,12 @@ LQFP144. The package stays on the grounds in `../core/HARDWARE.md`.
 
 ## MCU — the substitutions weighed
 
-**STM32N657 — deferred, not rejected.** Its M55 at 800 MHz with Helium, 4.2 MB of SRAM and int8
-NPU sit behind the converter; what binds is in front: `fHSE_ext` 16–48 MHz against the 2²² wire
-(an input multiplier); the same PSSI 100 MHz and `PDCK`/`f_HCLK` ≤ 0.4, so no rate gain, and data
-setup worse, 2 ns to 3.5; timers capped at 240 MHz, halving the ranging capture's resolution; no
-internal flash; BGA only. The NPU has no job: the transform is no convolution of its shape, and
-int8 cannot carry a chain holding 101 dB.
+**STM32N657 — deferred, not rejected.** Its M55 at 800 MHz with Helium, 4.2 MB of SRAM and int8 NPU
+sit behind the converter; what binds is in front: `fHSE_ext` 16–48 MHz against the 2²² wire (an
+input multiplier); the same PSSI 100 MHz and `PDCK`/`f_HCLK` ≤ 0.4, so no rate gain, and data setup
+worse, 2 ns to 3.5; timers capped at 240 MHz, halving the ranging capture's resolution; no internal
+flash; BGA only. The NPU has no job: the transform is no convolution of its shape, and int8 cannot
+carry the 103–129 dB a bin holds.
 
 **STM32V863, LQFP176 with 2 MB of eNVM — a footnote until its datasheet exists.** The tier's
 package, its own non-volatile memory, `fHSE_ext` 4–50 MHz (no multiplier), Helium, up to 512 kB of
@@ -203,7 +254,7 @@ kernels; then the order code, a GPDMA hardware ring for the one gapless 1 MB bur
 
 The board's temperature is a covariate on `GET` and corrects nothing, so 0.1 °C bought nothing.
 Replaced by the station's one method — an `NCP18XH103F03RB` on a ratiometric divider, powered only
-to convert (`../tesla/HARDWARE.md` §7); `I2C1` carries the `INA238` alone.
+to convert (`../tesla/HARDWARE.md` §7); `I2C1` carries the power board's `INA237` alone.
 
 ## The station interface as a translator class and an I²C shifter choice — superseded
 
@@ -261,7 +312,7 @@ own path does not.
 
 **int16 block floating point, in place in the burst buffer, twiddles in DTCM.** It kept the whole
 transform inside the 1 MB of AXI SRAM, and it fell short three ways: its rounding sits ~89 dB under
-a full-scale tone's bin against the 117–133 dB a bin counts on (`BAND.md`); a radix-2 transform of
-2¹⁸ points wants 512 kB of twiddles against the 96 kB of DTCM; and the long record's 4 B points
-carried the same limit. **32-bit float through the PSRAM, four-step, two passes** replaces it on
-both records (`FIRMWARE.md` §6). q31 would hold the floor as well; float is the M7's own unit.
+a full-scale tone's bin against the 103–129 dB a bin holds (`BAND.md`); a radix-2 transform of 2¹⁸
+points wants 512 kB of twiddles against the 96 kB of DTCM; and the long record's 4 B points carried
+the same limit. **32-bit float through the PSRAM, four-step, two passes** replaces it on both
+records (`FIRMWARE.md` §6). q31 would hold the floor as well; float is the M7's own unit.

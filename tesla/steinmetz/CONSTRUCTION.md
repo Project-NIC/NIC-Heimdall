@@ -40,7 +40,7 @@ is the vehicle.
 ## What a vehicle does to the measurement
 
 - **Vibration.** The rods are clamped and glued as on Tesla and the board sits on its standoffs;
-  **the two attenuation resistors are soldered into the clamp positions, not pressed** — a
+  **the attenuation terminals stay empty** — the 20 dB are soldered parts (`HARDWARE.md`), and a
   pressed resistor does not ride a vehicle.
 - **The vehicle's own noise.** Alternator ripple, the DC/DC converters, LED drivers and motors are
   steady or slow and sit in the detector's rolling background; they raise the floor and are

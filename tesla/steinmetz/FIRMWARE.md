@@ -14,8 +14,9 @@
 tracker, the three NODs, the control plane (`../FIRMWARE.md` §4–§8) — with four changes: the two
 type bits mean line classes, the floor record moves to type 3, the class is decided over a source
 and not an event, and the reset values are the grid's.** The announce is type 13; Steinmetz #1 is
-`0xD1`. Nothing else runs on the core. **The boot log** is kept as Tesla keeps it, its open point
-with it (`../FIRMWARE.md` §2).
+`0xD1`. Nothing else runs on the core. **The amplitude keeps Tesla's scale:** the image divides by
+its own chain's gain, 20 dB under Tesla's (`HARDWARE.md`), so a level means the same field on
+either. **The boot log** is kept as Tesla keeps it, its open point with it (`../FIRMWARE.md` §2).
 
 ## The three NODs — always three
 
@@ -43,10 +44,13 @@ amplitude against the rolling background, the rise time, the decay.
 
 | class | locked to the mains | amplitude | phase of the pulses | shape |
 |---|---|---|---|---|
-| **0 arc** | yes | at or above `SRC_MULT` × background | at the voltage peaks, both polarities | rise under a microsecond to microseconds; the rate holds or grows over seconds |
-| **1 corona** | yes | between `DET_MULT` and `SRC_MULT` × background | concentrated on the negative peak, 270° | regular intervals within the half-cycle |
+| **0 arc** | yes | at or above 8 × background | at the voltage peaks, both polarities | rise under a microsecond to microseconds; the rate holds or grows over seconds |
+| **1 corona** | yes | between 4 and 8 × background | concentrated on the negative peak, 270° | regular intervals within the half-cycle |
 | **2 partial discharge** | yes | small, regular | clustered in the rising quadrants, 0–90° and 180–270°, both polarities | fixed phase from cycle to cycle |
 | **3 UFO** | no | any | — | a stroke, a vehicle, a switch, anything not locked |
+
+**The 8 is a constant of the image**, the multiple that keeps wet corona out of Tesla's table; it is
+not `SRC_MULT`, which stands at 4 here so that corona earns a slot at all (below).
 
 A source that locks but fits no row stays UFO until it does. No lightning class: a stroke is
 impulsive and unlocked and is UFO.

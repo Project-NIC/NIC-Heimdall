@@ -49,7 +49,7 @@ on the same spur.
 the longwave carriers and the station's longwave time, served on the board's second data body,
 `TIME OUT`, which Tesla's image leaves idle (`pip/`). **And a third**: under its line-fault image
 it is **Steinmetz**, NodBus type 13 — the mains-locked sources of a power line, from a vehicle or
-a site, the front 20 dB down on the attenuation terminals (`steinmetz/`).
+a site, the front 20 dB down by three values a leg at the first amplifier (`steinmetz/`).
 
 ```
    3 ferrite rods ──▶ 3× S1/S2 THS4551 ──▶ ADS127L14, 2²⁰ SPS ──SAI──▶ ┌─────────────────────────┐ ── NodBus spur, type 7 ──▶ BIFROST
