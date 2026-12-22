@@ -29,8 +29,9 @@ Record (4 B), two little-endian 16-bit words; tag = low 2 bits of word B:
 
  type = 0 CARRIER (a monitored carrier's level)
    A: carrier frequency, 16-bit, 256 Hz steps → 0…2²⁴ Hz
-   B: 14-bit logarithmic level, LSB 2⁻⁶ dB, absolute, self-contained — the same
-      dB domain as Tesla's carrier and impulsive records
+   B: 14-bit logarithmic level, LSB 2⁻⁶ dB, absolute, self-contained: the
+      magnetic field, RMS, under a top of 10 µT, as Tesla's and Pip's carrier
+      records (`../core/PROTOCOL.md` §5)
 
  type = 1 IONOGRAM (one scaled parameter)
    A: value, uint16 — the unit is the parameter's

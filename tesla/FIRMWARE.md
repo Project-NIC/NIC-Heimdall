@@ -202,8 +202,9 @@ apart on the PPS-aligned frame boundary it returns the identical byte, and a dif
         │       the reconstructed rising edge crosses 0.5 × the local peak, less LAT (§5); the same per strip, so
         │       three edge times per event and their differences
         │
-        ├──▶ THE AMPLITUDE — the peak of the 10–50 kHz product, signed, corrected by the rod's µ(T) curve
-        │       and the chain's gain, then to 13-bit log magnitude in 2⁻⁶ dB with the sign
+        ├──▶ THE AMPLITUDE — the peak of the 10–50 kHz product, the three rods at one instant, each
+        │       corrected by its µ(T) curve and the chain's gain; the horizontal field from the
+        │       three (§7), then to its sign and a 13-bit log magnitude in 2⁻⁶ dB under 10 µT
         │
         └──▶ THE CLASSIFIER — per event, ~50 µs: the features below → type 0 lightning · 1 interference ·
                 3 UFO; then the source tracker (§7)
@@ -280,6 +281,10 @@ tag — `NUMBER > 7` is what says it is a supplement, and the slot index is what
 (`BUS.md`, *The supplement record*). **Nothing about NOD 1's payload changes**, and a
 supplement is never emitted for a slot NOD 1 left empty.
 
+**NOD 1's amplitude is the length of the same Clarke vector**, computed for every event, supplement
+or not. The `cos θ` that the rods' slant takes from a horizontal field is in the crosstalk matrix;
+the sign is the half circle the vector points into (`BUS.md`).
+
 **The floor record.** Once a second, a carrier record at frequency 0, type 2: word B the
 detector's rolling background as 14-bit log in 2⁻⁶ dB. It is the one type 2 record this image
 emits; the carriers themselves are Pip's (`pip/FIRMWARE.md` §6), in the same record shape.
@@ -341,8 +346,8 @@ checked (`CH_ID` against the lane and `RPT_DATA` clear on every lane), each rod'
 against the characterised value ±6 dB — a rod 6 dB quieter than characterised is an open winding, 6
 dB louder a local fault; either is `DEGRADED` for that rod and the classifier weights it out.
 
-**QC at the write cadence:** a rod railed for a frame (`MOD_FLAG` set in a sample's header, or the
-log amplitude at its ceiling on the raw stream) marks `status` 6 CLIPPED on that frame — the blind
+**QC at the write cadence:** a rod railed for a frame (`MOD_FLAG` set in a sample's header, or a
+raw code at the converter's full scale) marks `status` 6 CLIPPED on that frame — the blind
 circle is intentional and the record still goes up; a rod without its noise floor for a second is
 *dead* and `HEALTH`, `FAULT` up.
 

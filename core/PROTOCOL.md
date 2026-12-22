@@ -584,6 +584,19 @@ two rules and nothing else is invented.
   held in the head's mirror and written into the archive's header (`archive/MLF.md`). One frame
   format; a TYPE with no layout is archived with none, its bytes kept and the TYPE unknown to the
   reader, never a crash.
+- **One scale for a field's level, its top at 10 µT.** Tesla, Pip, Steinmetz and Marconi ship levels
+  of the magnetic field in steps of 2⁻⁶ dB, 1280 steps a decade, counted down from one top:
+
+  | record | field | range |
+  |---|---|---|
+  | **carrier, floor** — 14 bits, `N` = 1…16383 | `B` = 10 µT · 10^((`N` − 2¹⁴) / 1280) | 1.6·10⁻¹⁸ T to 10 µT, 256 dB |
+  | **impulse** — sign + 13 bits, `M` = 1…8191 | the same with `N` = `M` + 2¹³ | 4.0 pT to 10 µT, 128 dB |
+
+  So one reader serves both: it adds 2¹³ to an impulse's magnitude and reads on. Code 0 is an empty
+  slot; a field under the range reads 1, a field over it the highest code. **An impulse is a peak,
+  a carrier the RMS of its sine.** The floor of Tesla, Pip and Steinmetz is the detector's envelope,
+  a peak as their impulses are; Marconi's is the median of its bins, RMS in one bin as its carriers
+  are. A field strength in V/m is `B` times the speed of light: 1 µV/m is 3.34 fT.
 
 ### Argus tiles, it does not tag — four payloads to a payload
 

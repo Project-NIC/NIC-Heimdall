@@ -69,8 +69,9 @@ Word A = bytes 0-1, ONE WHOLE 16-BIT FIELD; word B = bytes 2-3
       frame's start; 0.954 µs a step, ±0.48 µs; 62.5 ms = 8 frames of reach
    B, the top 14 bits: amplitude — SIGN (= polarity) + 13-bit LOGARITHMIC
       magnitude, LSB 2⁻⁶ dB → 128 dB of span at 0.016 dB a step, where the rod
-      calibrates to ~1 dB. The receiver's 98 dB — the 9.1 pT floor to the
-      690 nT clip — rides in it
+      calibrates to ~1 dB. The top is 10 µT and 1 is 4.0 pT
+      (`../core/PROTOCOL.md` §5). The receiver's 98 dB — the 9.1 pT floor to
+      the 690 nT clip — rides in it
 
  type = 1 interference / RFI (impulsive, same layout as 0)
  type = 3 UFO — unknown impulsive (same layout as 0)
@@ -79,8 +80,9 @@ Word A = bytes 0-1, ONE WHOLE 16-BIT FIELD; word B = bytes 2-3
    A: carrier frequency, 16-bit — the step is THE BAND TOP / 2¹⁶ = 8 Hz here,
       so the field spans 0…2¹⁹ (a record is read in the context of the host
       that carried it; on Marconi the same field steps 256 Hz to 2²⁴)
-   B: 14-bit logarithmic level, LSB 2⁻⁶ dB, absolute — the same dB domain and
-      the same step as the impulsive amplitude, so one reader serves both shapes
+   B: 14-bit logarithmic level, LSB 2⁻⁶ dB, absolute — the same top, 10 µT,
+      and the same step as the impulsive amplitude, so one reader serves both
+      shapes (`../core/PROTOCOL.md` §5)
 
  An empty slot reads zero: the log scale reserves code 0 below its floor, and
  an impulsive record with zero magnitude is no event.
@@ -103,8 +105,11 @@ strike one polarity everywhere, confirms it and calibrates each station's wiring
 sign at the node and polarity is gone for good.
 
 **One amplitude on the wire, three on the node.** The converter samples the three rods
-simultaneously and the 3×3 crosstalk matrix is inverted across them; the record carries the one
-amplitude four bytes hold. The other two become the supplement's azimuth.
+simultaneously and the 3×3 crosstalk matrix is inverted across them; the record carries **the
+horizontal field**, put together from all three. One rod alone would read the same stroke up to 1.25
+dB lower by its direction (`HARDWARE.md` §3). **The sign says which way the field points:** plus
+into the half circle the supplement's azimuth counts, minus into the other, so the two together are
+the whole direction in the frustum's frame.
 
 **No event count, no overflow flag, no supply byte.** An empty slot is all zeros and a real event
 never is, so the count is the master's arithmetic; **eight of eight populated is the overflow
