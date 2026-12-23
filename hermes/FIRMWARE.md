@@ -208,7 +208,6 @@ is id, value, check; the last good cell per id wins.
 | the maps | every field's source, as written at `0x40`–`0x7F` | on a head write |
 | the faces | which face each unit last answered on, and the map selection | after a successful probe |
 | the thresholds | `0x20`–`0x2C` | on a head write |
-| the clock flag | `0x31` | on a head write; takes effect at the next boot |
 
 No value and no time is stored.
 

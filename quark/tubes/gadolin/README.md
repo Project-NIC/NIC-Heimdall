@@ -46,7 +46,7 @@ separate **time** (Tesla) from **count** (Rh) and integrate from T0.
   gamma-tolerant**: no He³, no toxic BF₃, no photomultiplier. As always, the **network** is the
   instrument, not the single tube.
 - **Variant:** an **activation foil** (`¹⁰³Rh(n,γ)¹⁰⁴Rh` → delayed hard beta; family **(c)**) trades
-  speed for ~30× more captures per event. The same readout.
+  speed for ~30× more counts per capture. The same readout.
 - **It avoids scarce He³.**
 
 ## In the network

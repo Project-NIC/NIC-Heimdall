@@ -21,7 +21,7 @@ either. **The boot log** is kept as Tesla keeps it, its open point with it (`../
 ## The three NODs — always three
 
 Steinmetz takes **three NUMBERs and three slots a frame, always**: on its port it is the one unit,
-and three slots of eight are ~15 % of its 2²⁰ spur (3 × 40 B × 10 bits × 128/s). Every slot is sent
+and three slots are ~15 % of its 2²⁰ spur (3 × 40 B × 10 bits × 128/s). Every slot is sent
 every frame whether or not it has content; an empty payload is zeros, exactly as on Tesla.
 
 | NOD | address | what the 32 B payload carries |

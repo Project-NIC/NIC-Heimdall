@@ -95,10 +95,10 @@ behind its own inductors (`../../ceres/HARDWARE.md`). A MOD with a clean analog 
 buck and the LDOs it needs — Pluvius: a second `LMR43610` to 5.5 V and an `LP2985-5.0` at 5.0 V
 behind it, into the house π filter, for the converter's analog side. **The feed is the arm's
 isolated 12 V** — `G-12-S`'s at the station, the unit power board's terminal on a fed run — and it
-follows the battery through the barrier's ratio (10–20 V on the pin): a sensor is chosen for that
-window, and a COTS part that cannot run there is not the part — there is no boost at a leaf. The
-hard voltages in the station are the feeds, 48 V or 300 V (`../../galvani/README.md`). The margins
-are cut deliberately: this bus carries sleepy COTS-class sensors polled at leisure, and
+follows the battery through the barrier's ratio (~11.5–16.2 V on the pin): a sensor is chosen for
+that window, and a COTS part that cannot run there is not the part — there is no boost at a leaf.
+The hard voltages in the station are the feeds, 48 V or 300 V (`../../galvani/README.md`). The
+margins are cut deliberately: this bus carries sleepy COTS-class sensors polled at leisure, and
 over-engineering it costs money at every station for nothing.
 
 ## The register model — the options Modbus RTU offers
@@ -157,7 +157,7 @@ ModBus alike (`../PROTOCOL.md` §9); a unit answers the ones its bus has and an 
 |---|---|---|---|---|
 | `0xFF00` | `VERSION` ro | both | 2 B | the firmware version |
 | `0xFF01` | `IDENT` ro | both | 2 B | the house code — the same on every slave one board presents |
-| `0xFF02` | `TAG` ro | both | 2 B | CRC-16-CCITT of the 96-bit UID |
+| `0xFF02` | `TAG` ro | both | 4 B | CRC-16-CCITT of the 96-bit UID, then the second tag (`../PROTOCOL.md` §2) |
 | `0xFF03` | `slots` ro | NodBus | 1 B | the NUMBERs and slots the unit takes, 1 to 5 |
 | `0xFF04` | `HEALTH` ro | both | `kind` 5 | the counters — the unit's own list in its profile |
 | `0xFF05` | `NUMBER` rw | ModBus | — | the slave's NUMBER, written by the sweep; on NodBus `ASSIGN_ADDR` does it |

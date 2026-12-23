@@ -97,7 +97,7 @@ better than `v` — **so the table is a ceiling to design against, never a figur
 over 200 cm² is **1800 mm/h**, the 900's 800 ml/min 2400 mm/h, and no rain reaches either; a monsoon
 site is the same 18 L vessel draining more often. **What the reserve buys is the time a dead head
 waits for somebody**, and a site that wants more of it takes a bigger vessel at the price the table
-shows — a 100 L vessel is 5000 mm of reserve on a 150 kg cell whose divisions are ~1.25 mm.
+shows — a 100 L vessel is 5000 mm of reserve on a 150 kg cell whose divisions are ~1.5 mm at C5.
 
 ## The pump
 

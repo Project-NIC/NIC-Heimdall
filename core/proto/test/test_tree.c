@@ -161,6 +161,34 @@ int main(void)
     CHECK(nic_tree_card(&t4, 0x21, 1, none) == 0 && t4.n == 3);
     CHECK(nic_tree_card(&t4, 0x21, 2, none) == 0 && t4.n == 0);
     CHECK(nic_tree_card(&t4, 0x21, 0, h1) == -1 && nic_tree_card(&t4, 0x21, 3, h1) == -1);
+    /* an Argus of sixteen: four NUMBERs, its table's halves under the first two */
+    nic_tree t5;
+    uint8_t q[32] = {0}, g1[32] = {0}, g2[32] = {0};
+    for (int i = 0; i < 4; i++)
+        row(q, i + 1, (uint8_t)(0x31 + i), 3);
+    row(q, 0, 0x36, 1);                                                /* another Argus before it */
+    for (int i = 0; i < 8; i++) {
+        row(g1, i, (uint8_t)(0x11 + i), (uint8_t)(1 + i / 4));
+        row(g2, i, (uint8_t)(0x21 + i), (uint8_t)(3 + i / 4));
+    }
+    nic_tree_init(&t5);
+    CHECK(nic_tree_card(&t5, 0x21, 1, q) == 0);
+    CHECK(nic_tree_tags(&t5, 0x21, 0, 1, 1, 1) == 0);
+    for (uint8_t i = 2; i < 6; i++)
+        CHECK(nic_tree_tags(&t5, 0x21, 0, i, 9, 9) == 0);
+    CHECK(nic_tree_argus(&t5, 0x21, 0x31, g1) == 0 && nic_tree_argus(&t5, 0x21, 0x32, g2) == 0);
+    CHECK(nic_tree_argus(&t5, 0x21, 0x33, g1) == -1 && nic_tree_argus(&t5, 0x21, 0x35, g1) == -1);
+    CHECK(t5.n == 5 + 16);
+    for (unsigned i = 0; i < 16; i++) {
+        s = nic_tree_sonde(&t5, 0x21, (uint8_t)(0x31 + i / 4), i % 4);
+        CHECK(s && s->argus == 0x31 && s->slot == i && s->addr == (i < 8 ? 0x11 : 0x21 - 8) + i);
+    }
+    CHECK(nic_tree_sonde(&t5, 0x21, 0x36, 0) == NULL);
+    nic_tree_roster(&t5, &r);
+    g = nic_roster_find(&r, NIC_MINI, 0x28);
+    CHECK(g != NIC_NONE && r.rows[g].parent == nic_roster_find(&r, NIC_NODBUS, 0x34) && r.rows[g].slot == 3);
+    CHECK(nic_tree_argus(&t5, 0x21, 0x32, none) == 0 && t5.n == 5 + 8);   /* its half alone */
+    CHECK(nic_tree_sonde(&t5, 0x21, 0x32, 3) != NULL && nic_tree_sonde(&t5, 0x21, 0x33, 0) == NULL);
     if (fails) {
         printf("%d checks failed\n", fails);
         return 1;

@@ -12,11 +12,11 @@ void nic_tree_init(nic_tree *t)
     t->n = 0;
 }
 
-static void drop_sondes(nic_tree *t, uint8_t card, uint8_t argus)
+static void drop_sondes(nic_tree *t, uint8_t card, uint8_t argus, unsigned from)
 {
     uint16_t k = 0;
     for (uint16_t i = 0; i < t->n; i++)
-        if (t->u[i].card != card || t->u[i].argus != argus)
+        if (t->u[i].card != card || t->u[i].argus != argus || t->u[i].slot < from || t->u[i].slot >= from + 8)
             t->u[k++] = t->u[i];
     t->n = k;
 }
@@ -71,10 +71,44 @@ int nic_tree_card(nic_tree *t, uint8_t card, unsigned half, const uint8_t table[
     return put_rows(t, card, 0, 8 * (half - 1) + 1, table);
 }
 
+static const nic_seen *unit(const nic_tree *t, uint8_t card, uint8_t addr)
+{
+    for (uint16_t i = 0; i < t->n; i++)
+        if (t->u[i].card == card && !t->u[i].argus && t->u[i].addr == addr)
+            return &t->u[i];
+    return NULL;
+}
+
+/* Which of its box's NUMBERs `a` is, from 0 in the order of the slots — the same tags on the same
+ * card are one box; `first` takes the address of the first. */
+static unsigned rank_of(const nic_tree *t, const nic_seen *a, uint8_t *first)
+{
+    unsigned k = 0;
+    uint8_t low = a->slot;
+    *first = a->addr;
+    for (uint16_t i = 0; a->tagged && i < t->n; i++) {
+        const nic_seen *b = &t->u[i];
+        if (b->card != a->card || b->argus || !b->tagged || b->tag != a->tag || b->tag2 != a->tag2
+            || b->slot >= a->slot)
+            continue;
+        k++;
+        if (b->slot < low) {
+            low = b->slot;
+            *first = b->addr;
+        }
+    }
+    return k;
+}
+
 int nic_tree_argus(nic_tree *t, uint8_t card, uint8_t argus, const uint8_t table[NIC_PAYLOAD])
 {
-    drop_sondes(t, card, argus);
-    return put_rows(t, card, argus, 0, table);
+    uint8_t first;
+    const nic_seen *a = unit(t, card, argus);
+    unsigned half = a ? rank_of(t, a, &first) : 2;
+    if (half > 1)
+        return -1;
+    drop_sondes(t, card, first, 8 * half);
+    return put_rows(t, card, first, 8 * half, table);
 }
 
 static nic_seen *row_at(nic_tree *t, uint8_t card, uint8_t argus, uint8_t slot)
@@ -96,45 +130,13 @@ int nic_tree_tags(nic_tree *t, uint8_t card, uint8_t argus, uint8_t slot, uint16
     return 0;
 }
 
-static const nic_seen *unit(const nic_tree *t, uint8_t card, uint8_t addr)
-{
-    for (uint16_t i = 0; i < t->n; i++)
-        if (t->u[i].card == card && !t->u[i].argus && t->u[i].addr == addr)
-            return &t->u[i];
-    return NULL;
-}
-
-/* The NUMBER whose table carries `number`'s positions, and the row offset: its own at 0, or the
- * first NUMBER of the same Argus — the same tag on the same card — at 4. */
-static int owner(const nic_tree *t, uint8_t card, uint8_t number, uint8_t *first)
-{
-    const nic_seen *a = unit(t, card, number);
-    if (!a || a->addr >> 4 != ARGUS_TYPE)
-        return -1;
-    for (uint16_t i = 0; i < t->n; i++)
-        if (t->u[i].card == card && t->u[i].argus == number) {
-            *first = number;
-            return 0;
-        }
-    if (!a->tagged)
-        return -1;
-    for (uint16_t i = 0; i < t->n; i++) {
-        const nic_seen *b = &t->u[i];
-        if (b->card == card && !b->argus && b != a && b->tagged && b->tag == a->tag && b->tag2 == a->tag2
-            && b->slot < a->slot) {
-            *first = b->addr;
-            return 4;
-        }
-    }
-    return -1;
-}
-
 const nic_seen *nic_tree_sonde(const nic_tree *t, uint8_t card, uint8_t number, unsigned pos)
 {
     uint8_t first;
-    int off = pos < 4 ? owner(t, card, number, &first) : -1;
-    if (off < 0)
+    const nic_seen *a = unit(t, card, number);
+    if (!a || a->addr >> 4 != ARGUS_TYPE || pos > 3)
         return NULL;
+    unsigned off = 4 * rank_of(t, a, &first);
     for (uint16_t i = 0; i < t->n; i++)
         if (t->u[i].card == card && t->u[i].argus == first && t->u[i].slot == off + pos)
             return &t->u[i];
@@ -282,15 +284,11 @@ void nic_tree_roster(const nic_tree *t, nic_roster *r)
         const nic_seen *s = &t->u[i];
         if (!s->argus)
             continue;
-        uint8_t number = s->argus;          /* rows 4–7 under the Argus's second NUMBER */
-        if (s->slot >= 4) {
-            const nic_seen *a = unit(t, s->card, s->argus);
-            for (uint16_t k = 0; a && k < t->n; k++) {
-                const nic_seen *b = &t->u[k];
-                if (b->card == s->card && !b->argus && b != a && b->tagged && a->tagged
-                    && b->tag == a->tag && b->tag2 == a->tag2)
-                    number = b->addr;
-            }
+        uint8_t number = s->argus, first;   /* four rows under each of the Argus's NUMBERs */
+        for (uint16_t k = 0; s->slot >= 4 && k < t->n; k++) {
+            const nic_seen *b = &t->u[k];
+            if (b->card == s->card && !b->argus && rank_of(t, b, &first) == s->slot / 4u && first == s->argus)
+                number = b->addr;
         }
         nic_unit u = {NIC_MINI, s->addr, nic_roster_find(r, NIC_NODBUS, number), s->port,
                       (uint8_t)(s->slot & 3u)};

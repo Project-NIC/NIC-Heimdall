@@ -156,8 +156,8 @@ ports, I²C, the capture inputs, MCO, SWD and the service resets — fits **LQFP
 board**: Kronos, Bifrost, nodes, Palatine, Quark-Tubes alike. One footprint, one layout block, no
 144/64 juggling. **The DSP tier is the same rule one size up: `STM32H7A3IIT6`, LQFP176, on
 Tesla and both scintillation boards alike** — one footprint for the three boards.
-**Njord's boards are the one exception** (`../PARTS.md`): Iris and Arke carry the H523 in LQFP48 —
-one arm, a radio, a GNSS — and Ratatoskr the STM32U535 in the same body, a unit on one cell.
+**Njord's boards are the one exception** (`../PARTS.md`): they carry Nordic's `nRF54LM20A`
+in a bought module, a unit on one cell asleep at microamps, the receiver with Wi-Fi beside it.
 
 ## No FPGA and no CPLD — anywhere
 

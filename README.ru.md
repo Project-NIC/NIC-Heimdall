@@ -13,11 +13,11 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-red.svg)](https://opensource.org/licenses/MIT)
 [![License: CERN-OHL-P v2](https://img.shields.io/badge/License-CERN--OHL--P%20v2-red.svg)](https://ohwr.org/cern_ohl_p_v2.txt)
-![Version: 0.5.2 — concept](https://img.shields.io/badge/version-0.5.2%20concept-blue.svg)
+![Version: 0.6 — concept](https://img.shields.io/badge/version-0.6%20concept-blue.svg)
 
 </div>
 
-> ⚠️ **Концепция 0.5.2:** архитектура, протокол передачи и архив проработаны в глубину, архив и
+> ⚠️ **Концепция 0.6:** архитектура, протокол передачи и архив проработаны в глубину, архив и
 > переносимые библиотеки прошивки написаны и протестированы на компьютере; ничего не было построено
 > или запущено на железе: ни одна плата не изготовлена, ни один датчик не откалиброван, слой
 > прошивки у плат не написан.
@@ -110,7 +110,7 @@
 |---|---|---|---|
 | **[Gauss](gauss/)** | медленное геомагнитное поле — автономная форма, когда на станции нет Quake или есть Quake без магнитометра | `RM3100` в герметичной трубе, в морском исполнении заполненной маслом, труба семейства Barrel | STM32H523 |
 | **[Quark-Tubes](quark/tubes/)** | излучение по счётчикам-трубкам — все каналы трубок считаются на одной плате, только счёт | плата `Quark-Tubes`: считающий H523; головки с трубками (трубки ГМ Photon за ступенчатым свинцом, трубка He³/BF₃ Helion, захват на Gd + трубки ГМ **Gadolin** вместе с **Rhodion**, активация Rh) не имеют MCU и подают на неё импульсы | STM32H523 |
-| **[Pascal](pascal/)** | водяной столб над ним — датчик цунами на морском дне | пьезорезистивный датчик глубины на 30 bar, залитый в трубе, заполненной маслом | STM32H523 |
+| **[Pascal](pascal/)** | водяной столб над ним — датчик цунами на морском дне | пьезорезистивный датчик глубины на 30 bar, установленный в стенке трубы, заполненной маслом | STM32H523 |
 
 **Собственные MOD на ModBus** (на ветви Palatine, питание от изолированных 12 V ветви, собственный
 входной каскад `THVD1450`):
@@ -137,10 +137,10 @@
 
 | | что это | MCU |
 |---|---|---|
-| **[Iris](njord/iris/)** | приёмник на станции — MOD на ветви Palatine, ModBus тип 8, каждый полевой блок как мультидатчик за её адресом | STM32H523 (LQFP48) |
-| **[Arke](njord/iris/arke/)** | плата Iris во второй роли — ветвь ModBus в поле: покупные датчики, Ceres, Sakura; свой пакет 12 В и GNSS | STM32H523 (LQFP48) |
-| **[Ratatoskr](njord/ratatoskr/)** | малый полевой блок — температура и влажность на 2 м и 5 см, давление, осадки там, где стоит Imber; один элемент, маленькая стеклянная панель | STM32U535 (LQFP48) |
-| **[Huginn](njord/huginn/)** | шлюз в интернет там, где нет станции — LoRa на входе, Wi-Fi на выходе, время по NTP | ESP32-S3, покупной |
+| **[Iris](njord/iris/)** | приёмник на станции — на ветви Palatine, ModBus тип 8, каждый полевой блок как мультидатчик за её адресом | nRF54LM20A; два радио, Wi-Fi, Ethernet |
+| **[Arke](njord/arke/)** | большой полевой блок — две свои ветви ModBus: покупные датчики, Ceres, Sakura; свой пакет 12 В и GNSS | nRF54LM20A |
+| **[Ratatoskr](njord/ratatoskr/)** | малый полевой блок — температура и влажность на 2 м и 5 см, давление, осадки там, где стоит Imber; один элемент, маленькая стеклянная панель | nRF54LM20A |
+| **[Huginn](njord/huginn/)** | плата Iris в простом корпусе там, где станции нет, — по Ethernet или Wi-Fi на любой сервер | как Iris |
 
 ### Что покупается
 
@@ -329,7 +329,7 @@ NIC-Heimdall/
 ├── babel/              Babel — any sensor → Modbus                       ModBus 4 bare
 ├── njord/              Njord — the air part, LoRa at 868 MHz
 │   ├── iris/           Iris — the receiver at the station                ModBus 8
-│   │   └── arke/       Arke — the same board, a ModBus arm in the field
+│   ├── arke/           Arke — the large field unit, two ModBus arms
 │   ├── ratatoskr/      Ratatoskr — the small field unit
 │   └── huginn/         Huginn — the gateway to the internet
 ├── atlantis/           Atlantis — the water build

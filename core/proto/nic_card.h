@@ -69,11 +69,11 @@ typedef struct {
                                            4 unknown board · 5 port faulted */
 } nic_seg_row;
 
-#define NIC_CARD_UNITS 16u              /* a Bifrost's rows, two frames; an Argus's eight, one */
+#define NIC_CARD_UNITS 16u              /* a card's rows in either role, two frames */
 
 /* kind 4: eight rows of four bytes, port order then slot order, zeros for an empty row. `half` 1
- * is rows 1–8, 2 rows 9–16; the frame's `slot` byte carries it. A Bifrost sends both, back to
- * back; an Argus sends half 1 alone, of its eight rows. */
+ * is rows 1–8, 2 rows 9–16; a Bifrost's frame says which in its `slot` byte,
+ * both back to back; an Argus sends half 1 under its first NUMBER and half 2 under its second. */
 void nic_segment_table(const nic_seg_row *rows, unsigned half, uint8_t out[NIC_PAYLOAD]);
 
 /* kind 7, the card's map: five sockets' VBUS and CURRENT raw (up first), the leak watch of down

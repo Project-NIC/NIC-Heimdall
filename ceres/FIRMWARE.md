@@ -31,7 +31,7 @@ Modbus slave of type **6**, one probe at one depth (`README.md`).
 
 | # | step | what happens | if it fails |
 |---|---|---|---|
-| 1 | reset | `DE` low; `AMP_EN` (PE6) low — the follower off (its `PD` is active-low, and the pull-down held it off through reset); TIM1's outputs idle low; `SEL` (PE5) to `C_ref`; the IWDG at **2 s** | — |
+| 1 | reset | `DE` low; `AMP_EN` (PE6) low — the follower off (its `PD` is active-low, and the pull-down held it off through reset); TIM1's outputs idle low; `SEL` (PE5) to `C_ref`; the IWDG at **2 s**, frozen in Stop by the option byte `IWDG_STOP`, the sleep between two reads being up to 10 s | — |
 | 2 | RC | the 2²⁴ crystal validated against the HSI (± 1 %), **PLL1 at M 2 · N 32** — `f_PLL_IN` tops out at 16 MHz — and SYSCLK 2²⁷; the cells read (§5): the NUMBER, the interval, the calibration curve, the temperature coefficient, the open-pad offsets, the series `R` value; the tag | a set that fails its check is no set: NUMBER 3, the default curve, VALID clear |
 | 3 | the ADCs | ADC1 and ADC2 in dual simultaneous mode, differential on `INP10/INN10` and `INP12/INN12`, hardware oversampling **256×**, triggered by TIM1 `TRGO`; calibrated once | — |
 | 4 | the thermometer | the part found at 0x48 or 0x4A, one-shot mode, 8 averages; the first reading | silent: `TEMP` reads `0x8000`, the compensation runs on 20 °C and `COMP_STALE` is set |

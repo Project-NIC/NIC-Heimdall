@@ -90,8 +90,8 @@ the tube because water collects there and because it carries no current in servi
 no field ~80 cm from the coils. **Aluminium or titanium — non-ferrous**; not stainless, which turns
 weakly magnetic where it is worked.
 
-**The pods on one segment share one feed**, chained pod to pod, and the run's voltage is chosen
-for their sum at the last one.
+**On glass each pod is a run of its own**; pods chained on one copper segment, a short one near the
+shore, share one feed, the run's voltage chosen for their sum at the last one.
 
 **The power and communication boards are the family's pressure builds, and the module is the one
 that suits the run** (`../galvani/README.md`, *Pressure boards and land boards*).

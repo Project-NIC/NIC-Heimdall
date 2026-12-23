@@ -276,12 +276,13 @@ lets go. The same holds wherever a Mayak runs: in a full Heimdall, on Mimir and 
 
 ## 7. The station tree, the roster and the numbers
 
-**The tree is composed from what the cards report.** After each `FLOOR` the card sends its
-segment table as two `kind` 4 frames of eight rows — `unit address · port · rung · status`, the
-frame's `slot` byte saying which half — and every Argus in the tree sends its own, one frame, for
-its segments; a half replaces what that half held. The head composes them: port → card → row →
-unit → (a carrier's) table → position → sonde. The tree is what the head decodes by, and the
-roster and the mirror are written from it, never typed (`../core/PROTOCOL.md` §10).
+**The tree is composed from what the cards report.** After each `FLOOR` the card sends its segment
+table as two `kind` 4 frames of eight rows — `unit address · port · rung · status`, the frame's
+`slot` byte saying which half — and every Argus in the tree sends its own in the same two halves,
+the first under its first NUMBER and the second under its second, told by the tags; a half replaces
+what that half held. The head composes them: port → card → row → unit → (a carrier's) table →
+position → sonde. The tree is what the head decodes by, and the roster and the mirror are written
+from it, never typed (`../core/PROTOCOL.md` §10).
 
 **The head owns the numbers.** A card's sweep sends up each unit's TYPE|NUM as the unit said it
 and its tag. The head, which alone sees the whole station:

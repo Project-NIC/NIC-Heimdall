@@ -13,11 +13,11 @@ němu jen ty měřicí moduly, které místo potřebuje.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-red.svg)](https://opensource.org/licenses/MIT)
 [![License: CERN-OHL-P v2](https://img.shields.io/badge/License-CERN--OHL--P%20v2-red.svg)](https://ohwr.org/cern_ohl_p_v2.txt)
-![Version: 0.5.2 — concept](https://img.shields.io/badge/version-0.5.2%20concept-blue.svg)
+![Version: 0.6 — concept](https://img.shields.io/badge/version-0.6%20concept-blue.svg)
 
 </div>
 
-> ⚠️ **Koncept 0.5.2:** architektura, přenosový protokol a archiv jsou propracované do hloubky,
+> ⚠️ **Koncept 0.6:** architektura, přenosový protokol a archiv jsou propracované do hloubky,
 > archiv a přenositelné knihovny firmwaru jsou napsané a otestované na počítači; nic nebylo
 > postaveno ani spuštěno na hardwaru: žádná deska nebyla vyrobena, žádný senzor kalibrován, vrstva
 > firmwaru u desek není napsaná.
@@ -107,7 +107,7 @@ Stránky jsou psané pro zkušené stavitele: dávají topologii a zdůvodnění
 |---|---|---|---|
 | **[Gauss](gauss/)** | pomalé geomagnetické pole — samostatná podoba, když stanice nemá Quake nebo má Quake bez magnetometru | `RM3100` v utěsněné trubce, v mořském provedení plněné olejem, trubka rodiny Barrel | STM32H523 |
 | **[Quark-Tubes](quark/tubes/)** | záření pomocí trubic — každý kanál trubice se počítá na jedné desce, jen počty | deska `Quark-Tubes`: počítací H523; hlavice s trubicemi (GM trubice Photonu za odstupňovaným olovem, trubice He³/BF₃ Helionu, záchyt na Gd + GM trubice **Gadolinu** s **Rhodionem**, aktivace Rh) nemají MCU a dodávají jí impulzy | STM32H523 |
-| **[Pascal](pascal/)** | vodní sloupec nad ním — měřič tsunami na mořském dně | piezorezistivní hloubkoměr na 30 bar, zalitý v trubce plněné olejem | STM32H523 |
+| **[Pascal](pascal/)** | vodní sloupec nad ním — měřič tsunami na mořském dně | piezorezistivní hloubkoměr na 30 bar, vsazený do stěny trubky plněné olejem | STM32H523 |
 
 **Vlastní MODy ModBus** (na větvi Palatine, napájené izolovanými 12 V větve, s vlastním vstupem
 `THVD1450`):
@@ -134,10 +134,10 @@ Iris, pro Huginna nebo přes síť LoRaWAN ([`njord/`](njord/README.md)).
 
 | | co to je | MCU |
 |---|---|---|
-| **[Iris](njord/iris/)** | přijímač ve stanici — MOD na větvi Palatine, ModBus typ 8, každá polní jednotka jako multičidlo za její adresou | STM32H523 (LQFP48) |
-| **[Arke](njord/iris/arke/)** | deska Iris ve druhé roli — větev ModBus v terénu: kupovaná čidla, Ceres, Sakura; vlastní 12V pack a GNSS | STM32H523 (LQFP48) |
-| **[Ratatoskr](njord/ratatoskr/)** | malá polní jednotka — teplota a vlhkost ve 2 m a v 5 cm, tlak, srážky tam, kde je Imber; jeden článek, malý skleněný panel | STM32U535 (LQFP48) |
-| **[Huginn](njord/huginn/)** | brána do internetu tam, kde žádná stanice nestojí — LoRa dovnitř, Wi-Fi ven, čas z NTP | ESP32-S3, koupená |
+| **[Iris](njord/iris/)** | přijímač ve stanici — na větvi Palatine, ModBus typ 8, každá polní jednotka jako multičidlo za její adresou | nRF54LM20A; dvě rádia, Wi-Fi, Ethernet |
+| **[Arke](njord/arke/)** | velká polní jednotka — dvě vlastní větve ModBus: kupovaná čidla, Ceres, Sakura; vlastní 12V pack a GNSS | nRF54LM20A |
+| **[Ratatoskr](njord/ratatoskr/)** | malá polní jednotka — teplota a vlhkost ve 2 m a v 5 cm, tlak, srážky tam, kde je Imber; jeden článek, malý skleněný panel | nRF54LM20A |
+| **[Huginn](njord/huginn/)** | deska Iris v obyčejné krabičce tam, kde žádná stanice nestojí — po Ethernetu nebo Wi-Fi na kterýkoli server | jako Iris |
 
 ### Co se kupuje
 
@@ -318,7 +318,7 @@ NIC-Heimdall/
 ├── babel/              Babel — any sensor → Modbus                       ModBus 4 bare
 ├── njord/              Njord — the air part, LoRa at 868 MHz
 │   ├── iris/           Iris — the receiver at the station                ModBus 8
-│   │   └── arke/       Arke — the same board, a ModBus arm in the field
+│   ├── arke/           Arke — the large field unit, two ModBus arms
 │   ├── ratatoskr/      Ratatoskr — the small field unit
 │   └── huginn/         Huginn — the gateway to the internet
 ├── atlantis/           Atlantis — the water build

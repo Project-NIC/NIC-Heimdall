@@ -102,12 +102,12 @@ the five slots. `SYNC`, on a second's boundary, is captured on TIM2 CH2 (PB3) an
 the card's (`../core/PROTOCOL.md` §7).
 
 **The slots.** Five TIM2 compares a round, one per slot, each starting USART1's DMA transmit of the
-next 40 B frame from the chunk queue (§7); `DE` up for the frame, down after the last stop bit by
-the USART's own `DEAT`/`DEDT`; the echo on USART3 checked when it ends; a miss counted in `HEALTH`
-and the frame held in the circular buffer it is sent from — **one buffer of `DELAY` rounds of
-five**, 160 frames at a Bifrost's 32. A `RESEND frame · unix.0` is answered from it in the node's
-own slot and displaces that slot's chunk, which is re-queued at the head of the queue; nothing is
-lost, the epoch arrives one chunk later.
+next 40 B frame from the chunk queue (§7); `DE` (PE2, a GPIO) up for the frame, down on the USART's
+transmission-complete, after the last stop bit; the echo on USART3 checked when it ends; a miss
+counted in `HEALTH` and the frame held in the circular buffer it is sent from — **one buffer of
+`DELAY` rounds of five**, 160 frames at a Bifrost's 32. A `RESEND frame · unix.0` is answered from
+it in the node's own slot and displaces that slot's chunk, which is re-queued at the head of the
+queue; nothing is lost, the epoch arrives one chunk later.
 
 **The gaps:** `GET`, `SET`, `RESEND` and `HARD_RESET` in the node's block, as §8; a CONTROL
 frame addressed to any of the five NUMBERs is the node's. `TICK` ignored while running; the

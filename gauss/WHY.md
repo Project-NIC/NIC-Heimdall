@@ -145,8 +145,8 @@ Selected which supply byte streamed; it went with that byte (`../core/WHY.md`); 
 ## A hybrid polymer capacitor at the 12 V input — superseded
 
 The house bank, 47 µF hybrid polymer beside ceramics, in a pressure-balanced body; **a hybrid
-polymer is a can with an electrolyte and a seal**, barred from every pod. Now ceramic only, 5×
-10 µF 50 V: the pod draws 3–10 mA, and the regulated 12 V carries no transil clamp to reserve
+polymer is a can with an electrolyte and a seal**, barred from every pod. Now ceramic only, 5× 10 µF
+50 V: the pod draws tens of milliamperes, and the regulated 12 V carries no transil clamp to reserve
 against.
 
 ## PNI's 121 Ω thin film at the coils — superseded by Basic 120 Ω

@@ -32,11 +32,12 @@ tiling won: the table decodes, an absent sonde rides zeros, the assembly ring ke
 its period, so no age. A spare-byte identity check went too — identity is the table's job, never a
 frame's.
 
-## Sixteen minis behind one Argus — dropped
+## Eight sondes a card — superseded by sixteen
 
-Four sondes × four segments in 4 upstream slots, Sputnik-style, would take **half
-the slots of its port and a quarter of its card**, and the assembly ring and the reply bookkeeping
-are sized for eight sondes. Argus is at most two units, eight minis.
+Eight was a Bifrost's count when a Bifrost carried eight. A Bifrost carries sixteen slots, and one
+board under one firmware with two counts would need two segment tables and two sets of limits.
+Sixteen sondes take four upstream slots, half of the port's and a quarter of the Bifrost's, and the
+table, its two halves and the code are the same in both roles.
 
 ## The per-module ceiling on a remote Argus — gone
 
@@ -53,7 +54,7 @@ the 300 V table.
 - **A duplex strap on a host pin** — every NodBus run is full duplex.
 - **The segment echo check** — Argus is master there, and a master never echo-checks; `RXD_ECHO`
   is unconnected on a down port.
-- **One I²C "for the expanders"** — there are none; three controllers carry five `INA238`s.
+- **One I²C "for the expanders"** — there are none; three controllers carry five `INA237`s.
 
 ## A mini segment on the LPUART
 

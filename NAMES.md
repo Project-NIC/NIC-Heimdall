@@ -59,7 +59,7 @@ change with a board's name.
 | [**Babel**](babel/) | the Babel fish, the universal translator: it speaks every sensor's tongue and answers in Modbus | the universal Modbus bridge |
 | [**Njord**](njord/) | the Norse god of the sea and the winds | the air part: slow units beyond a cable's reach, over LoRa |
 | [**Iris**](njord/iris/) | the Greek goddess of the rainbow, messenger of the gods | Njord's receiver at the station |
-| [**Arke**](njord/iris/arke/) | Iris's twin sister in Greek myth | Iris's board in its second role, a ModBus arm in the field |
+| [**Arke**](njord/arke/) | Iris's twin sister in Greek myth | the large field unit, two ModBus arms of its own |
 | [**Ratatoskr**](njord/ratatoskr/) | the squirrel that runs up and down the world tree carrying messages | the small field unit |
 | **Imber** | Latin, a shower of rain | the rain gauge fitted to a Ratatoskr |
-| [**Huginn**](njord/huginn/) | one of Odin's two ravens, who fly over the world and bring him news | the gateway to the internet where no station stands |
+| [**Huginn**](njord/huginn/) | one of Odin's two ravens, who fly over the world and bring him news | Iris's board in a plain box, the gateway to the internet where no station stands |

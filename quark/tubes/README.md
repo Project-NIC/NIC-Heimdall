@@ -102,7 +102,9 @@ is set by *signal integrity*, not convenience:
   millimetres from the cathode; the cable carries the kV up, the 3.3 V up and the comparators'
   pulse down ([`helion/HARDWARE.md`](helion/HARDWARE.md) §1). The kV source stays on its own board.
 
-The switcher's ringing stays off the sensitive front either way.
+The switcher's ringing stays off the sensitive front either way. **All of it is one assembly:** the
+sources, `Quark-Tubes` and the heads stand together, and only the segment's cable goes to the
+station.
 
 ### Data model
 

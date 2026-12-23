@@ -29,7 +29,7 @@ own build.
   that carries the ring instead (`../BUS.md` owns the layout), co-stamped with the gamma channels
   and with Tesla's strikes for the TGF correlation.
 - **Siting and leads** as every exposed head: its own post beside the station, never the mast, the
-  leads buried.
+  segment's cable buried.
 
 ```
    kV source (LT8331 → ladder, 1300–2000 V) ──▶ He³ / BF₃ tube ──▶ LTC6268 → TLV9061 → two comparators ──▶ K4 · K4A on Quark-Tubes

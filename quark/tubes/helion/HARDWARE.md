@@ -41,11 +41,11 @@ insulated from the shield — goes through **47 kΩ** into the summing node of a
 — the stage is a transimpedance amplifier and the tube's own gigohms of DC impedance limit the
 standing current into the virtual ground to the tube's leakage. **The protection is a `BAV199` at
 the cathode,** to the 3.3 V and to ground, ahead of the 47 kΩ: an arc through the tube goes to the
-rail, held to ~2 mA by the 1 MΩ of `R_iso` alone, and the 47 kΩ passes tens of microamps of what the
-clamp leaves. Its leakage is nanoamps at the 1.65 V either side of the cathode, inside the window §3
-gives the tube. **The resistor is small because the tube's body has 20–50 pF to the shield:** the
-two are a time constant ahead of the amplifier, 1–2.4 µs here, and at 1 MΩ it would be 20–50 µs and
-take over half of the pulse.
+rail, held by the bias resistor alone, the 100 nF standing behind `R_iso`, and the 47 kΩ passes tens
+of microamps of what the clamp leaves. Its leakage is nanoamps at the 1.65 V either side of the
+cathode, inside the window §3 gives the tube. **The resistor is small because the tube's body has
+20–50 pF to the shield:** the two are a time constant ahead of the amplifier, 1–2.4 µs here, and at
+1 MΩ it would be 20–50 µs and take over half of the pulse.
 
 **`Rf` ‖ `Cf` is the whole shaping.** A capture's charge lands on `Cf` as a step `Q/Cf` and decays
 through `Rf` with τ = `Rf · Cf`; nothing else shapes the pulse — no integrator, no CR-RC² stage, no
@@ -149,7 +149,7 @@ gain is ∝ e^V and does not tolerate the sag a primary-side-sensed supply leave
 - **`FBX` divider: `R_top` 625 MΩ / `R_bottom` 470 kΩ + a 50 kΩ trimmer** — 500 kΩ at mid-travel,
   ratio 1251, 1.600 V × 1251 = **2 kV**; Basic `C23178` and Bourns `3314J-1-503E` (`C50895`), sealed
   cermet; standing current **3.2 µA**, 6 mW at 2 kV; τ of the bleed with 47 nF ≈ 30 s. The string is
-  built from 47 MΩ elements and the ratio is a tap on it, one per ladder length.
+  13× 47 MΩ and 15 MΩ in series, 626 MΩ, and the ratio is a tap on it, one per ladder length.
 - **The `FBX` pin's own current is ±10 nA at most** (`LT8331` sheet: `FBX` pin current at 1.6 V, −10
   … +10 nA over temperature), so across 625 MΩ it is **≤ 6.25 V, 0.3 % of 2 kV**, and the
   reference's own tolerance is 2 %. Both are a static offset: **the trimmer in the bottom leg sets
@@ -196,9 +196,9 @@ gain is ∝ e^V and does not tolerate the sag a primary-side-sensed supply leave
   emission position, not a regulation one (`../../../galvani/README.md`, *Converters and measuring
   boards*). **Its values are open:** the diodes' capacitance, seen through the winding, brings the
   ring to ~330 kHz or lower, where this pair does not damp it.
-- **The output is filtered again at the load**: an RC at the tube's cathode, at the
-  photomultiplier's base, so what the cable picks up does not reach the anode through the tube's
-  own capacitance (§1). Regulation is the loop's; ripple is this filter's.
+- **The output is filtered again at the load**: the anode string's `R_iso` and 100 nF at the tube,
+  an RC at the photomultiplier's base, so what the cable picks up does not reach the anode through
+  the tube's own capacitance (§1). Regulation is the loop's; ripple is this filter's.
 
 **The 12 V input** is the unit's 12 V wire — the unit power board's island output — taken on the
 board's own two two-pole Degson **`DGPS2.5R-5.0`** terminals, an input and a tap, the same node; the

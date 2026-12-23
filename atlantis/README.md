@@ -210,9 +210,9 @@ at the pod. **Two fibres with the BiDi pair, four with duplex parts.**
 industrial grade — **`OPT2-55A03STR`** (3.3 V, SC, 1550 nm, **33 dB budget**), or the **BiDi matched
 pair `OTB2-35A03STR` + `OTB2-53A03STR`**, whose two ends are not interchangeable. **The industrial
 −40 to +85 °C grade**, the shore landing being an outdoor enclosure like any other. The **2¹⁹ clock
-— 524.288 kHz, 1.05 Mb/s equivalent** — sits inside them; the data is ~400 B/s and never enters the
-choice. The 40 B bus's 2²² clock is 8.39 Mb/s equivalent, and nothing DC-coupled carries it past
-about 40 km — which is why the long link is a mini segment.
+— 524.288 kHz, 1.05 Mb/s equivalent** — sits inside them; the data is ~2 kB/s — 16 B at 128 Hz — and
+never enters the choice. The 40 B bus's 2²² clock is 8.39 Mb/s equivalent, and nothing DC-coupled
+carries it past about 40 km — which is why the long link is a mini segment.
 
 ## How far out, and how deep — the cable and depth budget
 

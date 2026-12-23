@@ -192,9 +192,9 @@ the current is the designer's trade between stiffness and the power the HV suppl
 
 **100 µA is enough and it halves that power.** A capture is **~28 pC** at the anode on average — 53
 pC in the brighter screen at the trimmed gain (*The divider is soft*, below), less in the other, and
-`ZnS(Ag)`'s light spread of two to three about both. A stroke at 1 km is 1 610/s on the 38.5 cm²
-cathode, **45 nA** of anode current — **0.045 % of a 100 µA divider**, twenty times inside the 1 %
-rule that sets linearity. A near strike's 103 kcps is 2.9 µA and sags the gain ~3 %, and the height
+`ZnS(Ag)`'s light spread of two to three about both. A stroke at 1 km is 2 600/s on the 38.5 cm²
+cathode, **73 nA** of anode current — **0.073 % of a 100 µA divider**, over ten times inside the 1 %
+rule that sets linearity. A near strike's 100 kcps is 2.8 µA and sags the gain ~3 %, and the height
 windows, being ladder ratios, move with it (`../photon/FIRMWARE.md` B6). A 194 µA divider costs 232
 mW against 122 mW and buys headroom against nothing.
 
@@ -312,8 +312,8 @@ background gamma needs no shield: it is under the threshold already.
 - **Lead under cosmic muons makes neutrons** — the neutron monitor's principle — and the PMMA behind
   it moderates some of them into the screens, so the cosmic background rises. The event stands
   orders above it.
-- **Order, from the tube out**: mu-metal, the air gap, the steel, the copper, the lead. The lead's
-  conductivity adds to the steel's against the stroke's transient.
+- **Order, from the tube out**: the air gap, the mu-metal, the steel, the copper, the lead. The
+  lead's conductivity adds to the steel's against the stroke's transient.
 - **The mass is ~110 kg** for a shell ⌀260 × 360 mm over the steel, and the enclosure is built
   around it: the shell stands on the enclosure's floor bracket, and the board and the tube hang
   inside it as before.
@@ -433,21 +433,22 @@ remains what a *fast* population needs, and that population is the cosmic one.
 carries nothing of where it came from, so the arriving field is isotropic and no arrangement of
 screens yields a bearing. The bearing is Tesla's, from the sferic; this channel says how many.
 
-#### Orientation does not matter, and the isotropic penalty is 0.81
+#### Orientation does not matter, and the isotropic penalty is 0.72
 
 A screen tilted away from the flux presents `cos θ` of its area and `1/cos θ` of its path, and in
 the thin limit those cancel exactly: in an isotropic field the reaction rate depends on the
-material's **volume** and on nothing about its shape or its attitude. The screen is not quite thin
-— 20 % efficiency on a normal beam is `Σt` = 0.223 — so the cancellation is close rather than
+material's **volume** and on nothing about its shape or its attitude. The screen is not quite thin —
+the outer screen's 36 % on a normal beam is `Σt` = 0.446 — so the cancellation is close rather than
 exact:
 
 ```
-efficiency, isotropic field  =  ∫₀¹ μ [1 − e^(−Σt/μ)] dμ  =  0.161
-efficiency, normal beam                                   =  0.200
+efficiency, isotropic field  =  ∫₀¹ μ [1 − e^(−Σt/μ)] dμ  =  0.260
+efficiency, normal beam                                   =  0.360
 ```
 
-**0.81 of the catalogue figure, whatever the screen's attitude.** Flat, and side by side rather
-than stacked — a stacked screen shadows the one behind it.
+**0.72 of the catalogue figure, whatever the screen's attitude.** Area is bought side by side, not
+by stacking: a second screen sees only what the first let through, and the inner one stands there
+for the epithermal neutrons the PMMA slows.
 
 #### What one stroke delivers
 
@@ -455,18 +456,18 @@ Measured ground fluences: **>31 and >52 n/cm²** at 0.5–1.7 km (two detectors,
 **~1000 n/cm²** for a near strike into a wind turbine (Bowers 2017). The modelled source is
 10¹²–10¹³ photoneutrons from ~1 km, which reproduces the first pair. Air attenuates at roughly
 150 g/cm² against the 120 g/cm² of a horizontal kilometre, so **the fluence falls exponentially
-beyond the geometry** and range cannot be bought with area:
+beyond the geometry** and range cannot be bought with area. The outer screen alone, at 0.260:
 
-| stroke at | fluence | counts on 64 cm² | on 256 cm² |
+| stroke at | fluence | counts on the tube's 38.5 cm² | on 256 cm² |
 |---|---|---|---|
-| 1 km | ~26 n/cm² | ~270 | ~1070 |
-| 3 km | ~1.3 | ~13 | ~54 |
-| 5 km | ~0.10 | ~1 | ~4 |
+| 1 km | ~26 n/cm² | ~260 | ~1730 |
+| 3 km | ~1.3 | ~13 | ~87 |
+| 5 km | ~0.10 | ~1 | ~7 |
 
-**Ten counts — enough to carry a shape — costs 48 cm² at 3 km, 177 cm² at 4 km and 621 cm² at
-5 km: each further kilometre is ~3.6× the area.** The cosmic background on 64 cm² is ~75/hour,
-which is **0.002 counts in a 100 ms window**, so the event stands five orders above it and the
-channel is never background-limited. The distance model rests on a single measured point.
+**Ten counts — enough to carry a shape — costs 30 cm² at 3 km, 110 cm² at 4 km and 385 cm² at 5 km:
+each further kilometre is ~3.6× the area.** The cosmic background on 38.5 cm² is ~73/hour, which is
+**0.002 counts in a 100 ms window**, so the event stands five orders above it and the channel is
+never background-limited. The distance model rests on a single measured point.
 
 #### The burst is 100 ms — thirteen frames
 
@@ -474,12 +475,12 @@ The neutrons arrive spread over ~100 ms by diffusion in the atmosphere, not by a
 instrument. At 128 frames/s that is **~13 frames**, so the event is a resolved rise and decay in
 the record rather than one spike, and its shape is measurable.
 
-**The counter does not stall on a near stroke.** ~10 300 counts in 100 ms is **103 kcps**, a capture
+**The counter does not stall on a near stroke.** ~10 000 counts in 100 ms is **100 kcps**, a capture
 every ~10 µs on average. Every capture opens with its ~200 ns prompt flash, and at τ ≈ 100 ns each
 prompt is its own rise on the stage's output, standing on the tail of the capture before it, so
 **a pile-up is read as its rises** — every rise is an event, its peak measured from where the
 previous tail stands at that instant. Two captures closer than ~300 ns merge into one rise, ~3 % of
-events at 103 kcps, and are told by a peak about twice a single capture's
+events at 100 kcps, and are told by a peak about twice a single capture's
 (`../photon/FIRMWARE.md` B6). The overflow flag stays for the rate no reading can resolve, so a
 close stroke reads as *beyond range* and never as silence.
 

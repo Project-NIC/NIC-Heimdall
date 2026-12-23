@@ -18,19 +18,25 @@ on average, where a seismometer needs kilobits.
 
 | unit | what it is | where it stands | MCU |
 |---|---|---|---|
-| **[Iris](iris/)** | the receiver: a MOD on a Palatine arm, ModBus type 8, every field unit a multi-sensor behind its address | at the station, its antenna on the mast | STM32H523 (LQFP48) |
-| **[Arke](iris/arke/)** | **Iris's board in its second role** — a ModBus arm of its own in the field: bought RS-485 sensors and the house MODs, its own 12 V pack and panel, a GNSS for its time | a mast in the field | STM32H523 (LQFP48) |
-| **[Ratatoskr](ratatoskr/)** | the small unit: temperature and humidity at 2 m and 5 cm, pressure, the rain where Imber is fitted; one cell, a small glass panel | a tree or a 3 m pole, an orchard's corners and middle | STM32U535 (LQFP48) |
-| **[Huginn](huginn/)** | the gateway to the internet with no Heimdall at all — LoRa in, Wi-Fi out, the time from NTP | a window, a balcony, on a USB supply | ESP32-S3 |
+| **[Iris](iris/)** | the receiver: on a Palatine arm, ModBus type 8, every field unit a multi-sensor behind its address; two radios, one for far and small data, one for near and large | at the station, its antenna on the mast | `nRF54LM20A` with Wi-Fi, a `WM02C20C` module |
+| **[Arke](arke/)** | the large unit — two ModBus arms of its own in the field: bought RS-485 sensors and the house MODs, its own 12 V pack and panel, a GNSS for its time | a mast in the field | `nRF54LM20A`, a `BM20C` module |
+| **[Ratatoskr](ratatoskr/)** | the small unit: temperature and humidity at 2 m and 5 cm, pressure, the rain where Imber is fitted; one cell, a small glass panel | a tree or a 3 m pole, an orchard's corners and middle | `nRF54LM20A`, a `BM20C` module |
+| **[Huginn](huginn/)** | **Iris's board in a plain box, with no station** — out over Ethernet or Wi-Fi to any server, the time from NTP | a room, a cabinet | as Iris |
 
 ```
    MIDGARD (the station)                                   NJORD (the field)
-   Palatine ─── ModBus arm ─── IRIS  ))) 868 MHz (((  ARKE ── its own arm ── bought sensors · Ceres · Sakura
+   Palatine ─── ModBus arm ─── IRIS  ))) 868 MHz (((  ARKE ── its two arms ── bought sensors · Ceres · Sakura
                                      │                (12 V pack, BMS, MPPT, panel, GNSS)
                                      ))) 868 MHz (((  RATATOSKR × n  (one cell, a small panel)
    the internet ─── Wi-Fi ── HUGINN  ))) 868 MHz (((  the same units, with no station
    a LoRaWAN network ─ its gateways  ))) 868 MHz (((  the same units, hourly, with neither
 ```
+
+**One processor and three boards.** Every unit runs on Nordic's `nRF54LM20A`. **Two units stand in
+the field**, Ratatoskr the small one and Arke the large one, each a board of its own, and send over
+LoRa. **One receiver takes them in**, always fitted whole: in a sealed box it is Iris, in a plain
+one Huginn. It hands the data on over 485, Ethernet, Wi-Fi or USB, and finds out by itself which is
+joined. It follows the principle of NIC-Tiros's ground receiver.
 
 **One link for all four** ([`LINK.md`](LINK.md)): a packet every ten minutes, acknowledged; the
 values as the house map's registers, big-endian, so the receiver hands on the bytes that flew; an
@@ -49,8 +55,8 @@ particulates are the station's.
 | file | what is in it |
 |---|---|
 | [`LINK.md`](LINK.md) | the radio link — bands, cadence, the packets byte by byte, the acknowledgement, the tag and the keys, the slots, LoRaWAN, the reach |
-| [`iris/`](iris/) | Iris and its board — the hardware and the firmware of both roles |
-| [`iris/arke/`](iris/arke/) | Arke — what differs from Iris |
+| [`iris/`](iris/) | Iris and its board — the hardware and the firmware, Huginn's too |
+| [`arke/`](arke/) | Arke — its board, its pack and its two arms, its firmware |
 | [`ratatoskr/`](ratatoskr/) | Ratatoskr — its board, its probes, its firmware |
 | [`huginn/`](huginn/) | Huginn — the gateway |
 | [`calc/`](calc/) | the power budgets (`power.py`) and the reach (`link.py`), run as they stand |

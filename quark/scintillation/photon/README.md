@@ -82,8 +82,9 @@ ruler, the one-cell step, is a cumulant statistic of the dark stream between eve
 (`SCINTILLATION.md`, *The calibration chain*) and asks nothing of the sample count; the next rung
 up would leave less than 8 % of margin on the PSSI pin and nothing wants it.
 
-**No high voltage is tracked on the scintillation side.** Nothing on the two boards exceeds ~30 V;
-the one kilovolt on this side is the photomultiplier's, on Helion's kV source.
+**No high voltage is tracked on the scintillation side.** Nothing on the two boards exceeds ~30 V
+but the photomultiplier's divider, −1200 V in its own corner under `Quark-Neutron/Positron`, fed
+from Helion's kV source.
 
 ## Files
 

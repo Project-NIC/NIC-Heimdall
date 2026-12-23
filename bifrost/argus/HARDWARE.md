@@ -26,7 +26,7 @@ mini segment is TDMA and needs a continuous ear.
 **Four segments is not a port count, it is where three limits meet** — the timer captures the
 ranging needs, the USARTs, and the frame index. Argus tiles its segments **four 8 B mini
 payloads to a 32 B payload** and takes **⌈minis/4⌉ NUMBERs and slots upstream** (`README.md`):
-four full-rate Gauss take one slot, eight take two — each NUMBER's index run stays under the
+four full-rate Gauss take one slot, sixteen take four — each NUMBER's index run stays under the
 256/s per-address ceiling.
 
 It carries **no line drivers, no isolation and no protection ladder** — each port's Galvani boards

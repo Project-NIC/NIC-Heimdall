@@ -214,8 +214,9 @@ shield, and the shield is clamped to the enclosure** — 200 g of tube and the s
 the pins, and the 3 cm lead shell around the head stands on the floor bracket
 (`../neutron/HARDWARE.md`, *The lead shield*); the board's standoffs come off the same bracket so
 the pins meet the socket. **The kV source stays its own board** (`../../tubes/helion/HARDWARE.md`
-§2): two wires, −HV and its return, from its terminal to a terminal at the divider. Nothing else
-joins the boards, and the one cable out of the unit is the Galvani data body's.
+§2): two wires, −HV and its return, from its terminal to a terminal at the divider, and the clock's
+twisted pair from `HV CLK`; its 12 V is the unit's wire. Nothing else joins the boards, and the one
+cable out of the unit is the Galvani data body's.
 
 ## `Quark-Neutron/Positron` — one channel Neutron, one channel Positron
 
@@ -267,7 +268,7 @@ column. Every pin below is either assigned or listed free — nothing is left to
 | SiPM bias | **DAC1** ×2 · GPIO ×2 · **ADC1** ×2 | PA4/PA5 `BIAS_SET` · PE5/PE6 `BIAS_EN` · PC3/PC4 `IBIAS_MON` | one `LT3571` fitted, Positron's; channel 1's position is drawn and unpopulated — the photomultiplier brings its own kV | the servo's setpoint is `N`, the one-cell step, in raw LSB |
 | the kV source's clock | **TIM3** CH1 | PC6 | 2¹⁷ Hz to the `LT8331`'s `SYNC` (`../../tubes/helion/HARDWARE.md`, *Regulation*) | half duty, low when the board is off the station's clock |
 | the amplifiers | GPIO | PG7 · PG8 | the two `THS4551`s' `PD` | |
-| thermometers | **ADC1** | `NTC_S` PA0 · `NTC_P` PA1 · `NTC_EN` PF6 | **two NTCs of one kind, never in the data** — the SiPM's rides the minute's `REPORT` frame, the photomultiplier's the `HEALTH` frame: the 0603 `NCP18XH103F03RB` beside the **block's SiPM**, the leaded `NXFT15XH103FA2B` at the **photomultiplier's base**, on the head, its two wires in the anode's cable — no correction consumes them today; they are there because the parts carry no sensor of their own and a bias law written on temperature is then firmware and not a board (`../photon/SCINTILLATION.md`). the station's divider: 10 kΩ from `NTC_EN` to the pin, the NTC from the pin to `VSSA`, **3 kΩ + 100 nF at the ADC pin**, read against `VREF+` so the rail drops out (`../../../tesla/HARDWARE.md` §7) | `NTC_EN` high for the conversion only; no bus, no edges, nothing to blank |
+| thermometers | **ADC1** | `NTC_S` PA0 · `NTC_P` PA1 · `NTC_EN` PF6 | **two NTCs of one kind, never in the data** — the SiPM's rides the minute's `REPORT` frame, the photomultiplier's the `HEALTH` frame: the 0603 `NCP18XH103F03RB` beside the **block's SiPM**, the leaded `NXFT15XH103FA2B` at the **photomultiplier's base**, on the board's underside by the socket — no correction consumes them today; they are there because the parts carry no sensor of their own and a bias law written on temperature is then firmware and not a board (`../photon/SCINTILLATION.md`). the station's divider: 10 kΩ from `NTC_EN` to the pin, the NTC from the pin to `VSSA`, **3 kΩ + 100 nF at the ADC pin**, read against `VREF+` so the rail drops out (`../../../tesla/HARDWARE.md` §7) | `NTC_EN` high for the conversion only; no bus, no edges, nothing to blank |
 | ID reads | **ADC1** | PC0 · PC1 | one resistor per body, against 10 kΩ 1 % to `VREF+`, the 1.8 V | read once at bring-up |
 | PSRAM | **OCTOSPI1**, port 2 | PF0–PF5 · PG0 · PG1 · PG10–PG12 · PF12 | the `APS25608N`, 32 MB octal DDR (*The PSRAM*, below) | 2²⁶, DQS on PF12; **the bus is silent while the front measures** — unloaded on this board |
 | power body | **I2C1** through the `TCA9800` | PB8 · PB9 | the unit power board's `INA237`, alone on its controller — the bus stops at the connector and never reaches the front end, so this read is not blanked | 100 kHz; `ALERT` on PC8 |

@@ -25,11 +25,12 @@ it was due, with no marker and no age field. **A segment costs a whole UART**, b
 continuous ear — that is the price of the timing, and it is why ModBus, which shares one UART
 among many, stays in the station for what needs no clock.
 
-**Eight sondes a card, the same eight as a Bifrost.** Glass is point-to-point and copper may chain,
-so eight optical sondes are two Arguses. **Upstream an Argus tiles four 8 B mini payloads into one
-32 B payload** at positions fixed at enrollment and takes **⌈sondes/4⌉ NUMBERs** of its own type,
-3: four full-rate Gauss are one slot, eight are two. The segment table the card reports decodes the
-positions; no byte is added.
+**Sixteen sondes a card, as a Bifrost's sixteen slots, and at most eight on a segment.** Glass is
+point-to-point and copper may chain, so an Argus carries four optical sondes and eight are two
+Arguses. **Upstream an Argus tiles four 8 B mini payloads into one 32 B payload** at positions fixed
+at enrollment and takes **⌈sondes/4⌉ NUMBERs** of its own type, 3: four full-rate Gauss are one
+slot, sixteen are four — half its port's slots and a quarter of its Bifrost's. The segment table the
+card reports decodes the positions; no byte is added.
 
 **It stands in the enclosure on a crossed in-box cable to a Bifrost port, or at a distance behind
 Galvani boards.** Every segment leaves on Galvani boards, because a mini-NOD stands outside.
@@ -50,7 +51,7 @@ Galvani boards.** Every segment leaves on Galvani boards, because a mini-NOD sta
 | [`HARDWARE.md`](HARDWARE.md) | what differs from a Bifrost, and Argus at a distance — the site's optics, its feed and its 12 V wire |
 | [`../HARDWARE.md`](../HARDWARE.md) | the card itself — its pins, sockets, supply and parts, which are Argus's |
 | [`../FIRMWARE.md`](../FIRMWARE.md) | the firmware — one image for both roles; the Argus layer in §8, the card as a unit in §9 |
-| [`WHY.md`](WHY.md) | the graveyard: the freeze broadcast, the aggregation formats that lost, sixteen minis, and the rest |
+| [`WHY.md`](WHY.md) | the graveyard: the freeze broadcast, the aggregation formats that lost, eight sondes a card, and the rest |
 
 ## Licence
 

@@ -1,8 +1,8 @@
 /* The head's station tree, as ../../mayak/FIRMWARE.md §7 and ../PROTOCOL.md §2 and §10 fix it.
  * Each card's `kind` 4 table — sixteen rows in two frames of eight, `unit address · port · rung ·
- * status`, the frame's `slot` byte saying which half — and each Argus's, one frame of the same
- * shape, its rows 0–3 the positions under the NUMBER that sent it and 4–7 under its second NUMBER,
- * are composed into one list: card → row → unit → position → sonde. The head names a card's unit
+ * status`, the frame's `slot` byte saying which half — and each Argus's of the same shape,
+ * the first half from its first NUMBER and the second from its second, its rows by four the positions
+ * under its NUMBERs in the order of their slots, are composed into one list: card → row → unit → position → sonde. The head names a card's unit
  * by its row, and the card knows the row's port and slot. The tags, read once per row with `GET`,
  * name the boxes; a box of several slots has one tag on
  * several rows. Against the mirror the head then decides each row's NUMBER — confirmed, moved
@@ -21,8 +21,8 @@
 typedef struct {
     uint8_t bus, addr;          /* TYPE|NUM as the table reports it */
     uint8_t card;               /* the card's address on the trunk */
-    uint8_t argus;              /* a sonde: the NUMBER whose table holds it; 0 for a card's unit */
-    uint8_t slot;               /* a card's unit: its row 1..16; a sonde: its row 0..7 */
+    uint8_t argus;              /* a sonde: its Argus's first NUMBER; 0 for a card's unit */
+    uint8_t slot;               /* a card's unit: its row 1..16; a sonde: its row 0..15 */
     uint8_t port, rung, status; /* the row's bytes: a spur port or an Argus's segment */
     uint8_t tagged;
     uint16_t tag, tag2;
@@ -38,7 +38,9 @@ void nic_tree_init(nic_tree *t);
  * held before. The tree is whole once both halves are in, and the Arguses' tables come after
  * them. -1 full, or no such half. */
 int nic_tree_card(nic_tree *t, uint8_t card, unsigned half, const uint8_t table[NIC_PAYLOAD]);
-/* An Argus's table, sent from its first NUMBER `argus` on `card`. */
+/* One half of an Argus's table, sent under its NUMBER `argus` on `card`: the first half from its
+ * first NUMBER, the second from its second, told by the card's rows' tags, read before it — a row
+ * not tagged is taken as a first. -1 full, no such row, or a later NUMBER, which sends none. */
 int nic_tree_argus(nic_tree *t, uint8_t card, uint8_t argus, const uint8_t table[NIC_PAYLOAD]);
 /* The tags a `GET` per row read; `argus` 0 for a card's row. -1 no such row. */
 int nic_tree_tags(nic_tree *t, uint8_t card, uint8_t argus, uint8_t slot, uint16_t tag, uint16_t tag2);

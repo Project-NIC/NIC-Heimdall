@@ -773,7 +773,7 @@ microsecond.
 | 10 µF 50 V 1206 | 1 | the 12 V node |
 | 4.7 µF 50 V 1206 | 3 | the three bucks' `C_IN` |
 | 10 µF 50 V X5R 1206 | 9 | the three bucks' `C_OUT`, three each |
-| 10 µF | 3 | the processor's bulk, `VDDA`, `VREF+` |
+| 10 µF | 5 | the processor's bulk; `VDDA` and `VREF+`, two on each, a filter's both sides |
 | 1 µF 50 V 0805 | 4 | `VCAP`, two on each |
 | 1 µF | 1 | the `LMR43620`'s `VCC` |
 | 100 nF 50 V X7R | ~24 | every `VDD` of the H523, `VDDA`, `VREF+`, `VCAP` two on each, `NRST`, each receiver and buffer, the bucks' inputs and outputs, `BOOT`, the 12 V node |

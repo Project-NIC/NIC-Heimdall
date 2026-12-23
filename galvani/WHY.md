@@ -284,9 +284,9 @@ volt-second screen*).
 
 ## `G-300-U-50` became `G-300-U-40`
 
-The 50 W was capability, never a deliverable: `G-300-S` delivers ~47 W, the unit board loses 3.7 W,
+The 50 W was capability, never a deliverable: `G-300-S` delivers ~47 W, the unit board loses 3.6 W,
 the far end sees 41–43 W — **40 W declared**, `R_SNS` staying at 58 mΩ. Two thirds of the loss is
-the rectifier (2.41 W in `V10P10-M3`); a bigger grade buys 0.4 W for a stock number. The cost:
+the rectifier (2.35 W in `V10P10-M3`); a bigger grade buys 0.4 W for a stock number. The cost:
 `P-24-S` wants 45.6 W for Pluvius's head, so at a 300 V run's far end the head runs low in its
 20–45 W range.
 

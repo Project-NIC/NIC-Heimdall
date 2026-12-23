@@ -2,7 +2,7 @@
 
 # Status
 
-**Concept 0.5.2:** every unit described to the part, the protocol and the archive written, the
+**Concept 0.6:** every unit described to the part, the protocol and the archive written, the
 portable firmware tested on a PC; nothing built.
 
 ↑ [NIC-Heimdall](README.md)
@@ -37,7 +37,8 @@ parts, values, pins and the arithmetic behind them. How a station works is in
   open points in place; and what the head does with a record it has read,
 - whether each part is worth going on: a question for the repository's Discussions, one thread a
   part,
-- Njord's cells, Arke's pack, BMS and MPPT, and Huginn's own board ([`njord/`](njord/README.md)),
+- Njord's cells, Arke's pack, BMS and MPPT, and the working temperature and approvals of the module
+  with Wi-Fi on Iris and Huginn ([`njord/`](njord/README.md)),
 - a field unit's key wrapped under K0 for the BLE, `fieldkey`, in `core/proto/`,
 - the station's pack on sodium-ion: the rule is written, 4S and no other count
   ([`core/POWER.md`](core/POWER.md)); a cell's table of voltage against charge is missing,

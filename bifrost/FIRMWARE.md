@@ -38,7 +38,7 @@ no ModBus. Anything more is refused (`README.md`, *The card makes NodBus only*).
 | clock in | Kronos's time bus, 2²² on `OSC_IN` | the up port's `CLK`, 2²² on `OSC_IN` |
 | the second | PPS-K on TIM2 CH1 + the label on I2C1 | the up port's frames — the card is a unit and counts like one |
 | what goes up | every port frame, prepended with `unix.3..1` | 32 B payloads tiled from four 8 B mini payloads, under the card's own NUMBERs |
-| units served | ≤ 16 slots, ≤ 8 on a port | ≤ 8 sondes; the card takes ⌈sondes/4⌉ NUMBERs upstream |
+| units served | ≤ 16 slots, ≤ 8 on a port | ≤ 16 sondes, ≤ 8 on a segment; the card takes ⌈sondes/4⌉ NUMBERs upstream |
 
 **The work is a DMA-fed relay plus anchor arithmetic.** Nothing in the data path is computed
 per byte; the processor touches a frame three times — a CRC check, three bytes written in front
@@ -269,11 +269,12 @@ After `FLOOR`, and on any population change, the card sends **its table from its
 4: sixteen rows of 4 B in two frames** — `unit address · port · rung code · status`, one row a slot,
 in port order and then in slot order, zeros for an empty row. The first frame holds rows 1–8, the
 second rows 9–16; both always go, back to back, and the header's `slot` byte says which it is, 1 or
-2 — a card has no slot of its own on its trunk. **An Argus sends one frame**, its eight sondes. The
-status byte: 0 running · 1 unranged · 2 on the ladder ·
-3 dead · 4 unknown board on the port · 5 port faulted. The tags of each unit — `TAG`, both of
-them — follow on request, `GET` per row; the head asks for them once, after the table, to
-renumber what collides.
+2 — a card has no slot of its own on its trunk. **An Argus sends the same two frames** for its
+sondes, rows 1–8 under its first NUMBER and rows 9–16 under its second, each behind that NUMBER's
+DATA frame with its own `slot`; with one NUMBER, the first alone. The status byte: 0 running · 1
+unranged · 2 on the ladder · 3 dead · 4 unknown board on the port · 5 port faulted. The tags of each
+unit — `TAG`, both of them — follow on request, `GET` per row; the head asks for them once, after
+the table, to renumber what collides.
 
 **The card's `PORTS` frame, from its own address as well — `kind` 7, once a minute and on `GET
 PORTS`, in the card's map:** bytes 0–19 the five sockets' `VBUS` and `CURRENT` as raw `INA237`
@@ -312,16 +313,16 @@ applied at the Argus's `SYNC` like any unit's.
 `MCO1` at prescaler 8 through the quad buffer — it is the card's role that names it and no port's
 `ID` is read to pick it (`HARDWARE.md`) — and a sonde divides it to its grid by whole powers of two;
 the **data rung** is the same pair as everywhere, 2²⁰ alone and 2²¹ chained. The floor (§4) runs
-unchanged, with `DISCOVER` replies and `slots` counted per segment and the eight-sonde ceiling
-counted across the card.
+unchanged, with `DISCOVER` replies and `slots` counted per segment and the sixteen counted across
+the card, as a Bifrost's slots are.
 
 **The tiling.** Each sonde is given, at enrolment, a **position** 0..3 in one of the card's upstream
 NUMBERs — the segment table's row says which NUMBER and which position: the table goes up from the
-Argus's first NUMBER, rows 0–3 positions 0–3 under it, rows 4–7 under its second. The circular
-buffer is indexed by period: a mini frame that arrives lands, payload untouched, at its position in
-the upstream frame of the period its `unix.0 · frame` names; the upstream frame leaves at its index
-plus the Argus's 16, an absent sonde's position riding zeros. **No byte is added** — the frame's own
-header times all four, and the segment table decodes them.
+Argus's first NUMBER, rows 1–4 are positions 0–3 under it, the next four under its second, and so on
+to its fourth. The circular buffer is indexed by period: a mini frame that arrives lands, payload
+untouched, at its position in the upstream frame of the period its `unix.0 · frame` names; the
+upstream frame leaves at its index plus the Argus's 16, an absent sonde's position riding zeros.
+**No byte is added** — the frame's own header times all four, and the segment table decodes them.
 
 **Stamping on an Argus** is the unit's: the card's `unix.0 · frame` on the upstream frame is its own
 count from its `SYNC`, and the Bifrost above completes the second. Each sonde holds the route the
@@ -403,7 +404,7 @@ answer is still owed waits in the queue; the timeout is the master's, not the ca
 | `0x0002 STATUS` | r | the card state (§3), the time state (§5) |
 | `0xFF00 VERSION` | r | firmware version |
 | `0xFF01 IDENT` | r | the house code |
-| `0xFF02 TAG` | r | CRC-16 of the UID |
+| `0xFF02 TAG` | r | the CRC-16 of the UID, then the second tag, 4 B (`../core/PROTOCOL.md` §2) |
 | `0xFF03 slots` | r | an Argus: ⌈sondes/4⌉; a Bifrost: 0 — it takes no slot |
 | `0xFF04 HEALTH` | r | link-error count on the up link; wider: per port CRC misses, junk, slot-check failures, PPS-K glitches, label slips |
 | `0xFF13 DELAY` | r/w | an Argus: the 32 its Bifrost writes at floor-up — it holds 16 and writes 16 to each sonde; a Bifrost: 0, it takes none |
@@ -489,14 +490,13 @@ hardware already latched.
 
 ## 14. What is tested, and where
 
-**The host-testable layer is everything above the pins.** The circular buffer, the stamp
-arithmetic, the `unix.0` check, the filler rules, the tiling, the ranging rule and the ladder —
-written, `../core/proto/nic_card.c`, its tests in `../core/proto/test/test_card.c`; the sweep,
+**The host-testable layer is everything above the pins.** The circular buffer, the stamp arithmetic,
+the `unix.0` check, the filler rules, the tiling, the ranging rule and the ladder — written,
+`../core/proto/nic_card.c`, its tests in `../core/proto/test/test_card.c`; the sweep,
 `../core/proto/nic_sweep.c`; the cells, `../core/proto/nic_cells.c`. They, and the register map
 still to write, compile on a PC with the pins replaced by callbacks and are tested there with
-recorded frames: a frame late by 7, a frame with a bad CRC twice, a label off by one, a PPS-K
-edge 3 µs early, eight units on one port and a ninth answering `DISCOVER`, a card's
-seventeenth slot, an Argus with five
-sondes taking two NUMBERs, an `END` mid-round.
+recorded frames: a frame late by 7, a frame with a bad CRC twice, a label off by one, a PPS-K edge 3
+µs early, eight units on one port and a ninth answering `DISCOVER`, a card's seventeenth slot, an
+Argus with five sondes taking two NUMBERs and one with sixteen taking four, an `END` mid-round.
 
 **The board layer is tested on the bench against `HARDWARE.md`, *Bench criteria*.**

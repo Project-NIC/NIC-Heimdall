@@ -30,8 +30,8 @@ Tohoku 2011). Currents and storm surge do the same, weaker.
 ## Why one sonde cannot and an array can
 
 One sonde sees ~1 nT against ~15–30 nT of its own noise and a geomagnetic background swinging tens
-to hundreds of nT. But the background is **coherent over hundreds of km**, so on sondes 0.5–2 km
-apart it is nearly identical: **common-mode rejection across the array** removes it and leaves the
+to hundreds of nT. But the background is **coherent over hundreds of km**, so across a ring round an
+island it is nearly identical: **common-mode rejection across the array** removes it and leaves the
 local flow signal. √N takes the uncorrelated noise down, the tsunami's tens of minutes allow long
 integration, and **the arrival moveout across the sondes gives the bearing and the speed**, which
 also confirms a real propagating front.
@@ -56,8 +56,8 @@ island at the toe of its slope:
 of the slope, and the cable and its laying cost many times the sonde; past twelve a site buys
 cable, not information.
 
-The ring's common mode is what removes the background: the sondes are 0.5–2 km apart and see the
-same geomagnetic variation, and the lee side sees none of the front.
+The ring's common mode is what removes the background: the whole ring lies inside the hundreds of
+kilometres over which the geomagnetic variation is one, and the lee side sees none of the front.
 
 ## Where along the slope — the depth siting rule
 

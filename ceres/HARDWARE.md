@@ -424,7 +424,7 @@ read is a zero code.
 | 2 kΩ · 1.6 kΩ | 2 each | `RG` · `RF` |
 | 2× 10 kΩ + 100 nF | 1 set | the `VOCM` divider |
 | 100 kΩ | 1 | `AMP_EN`'s pull-down on `PD` |
-| 1 kΩ + 100 nF C0G | 2 sets | the detectors' RC |
+| 1 kΩ + 100 nF C0G | 4 sets | the detectors' RC, one behind each switch |
 | `LMR43610R3RPER` | 1 | the 3.3 V |
 | 10 µH shielded, `I_SAT` ≥ 2.1 A, ≤ 4.0 mm high | 1 | the buck's inductor |
 | 30 k · 13 k · 22 pF C0G · 7.50 kΩ | 1 set | the divider, `C_FF`, `RT` for 2.08 MHz |
@@ -451,6 +451,6 @@ A round board, Ø 84, 1.6 mm, potted comb-down into the bowl (*The bowl*). **The
 quarters of the bottom copper; the top face over it carries only the thermometer and its two
 traces**, so the comb sees a constant stray and nothing switching. The parts sit in the remaining
 quarter: the comb's feed, the `C_ref` node, the selector and the follower's input one small island
-at the comb's edge; the buck and the transceiver at the rim, where the flat cable lands. The two
-detector RCs and the two ADC inputs routed as pairs with `VOCM`. A ring of ground on the bottom
-copper around the comb is the comb's return and the guard against the rim.
+at the comb's edge; the buck and the transceiver at the rim, where the flat cable lands. The four
+detector RCs and their ADC inputs routed as pairs with `VOCM`. A ring of ground on the bottom copper
+around the comb is the comb's return and the guard against the rim.

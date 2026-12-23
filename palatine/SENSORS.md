@@ -68,7 +68,7 @@ by climate and budget:
 |---|---|---|---|---|---|
 | mechanical cup and vane, **two units** | $60–70 | 12 V | bearings | can ice up and stall | the cheapest; **two** addresses |
 | mechanical, **combined** | $70–80 | 12 V | bearings | ices up | one address, one mount |
-| **ultrasonic 2D**, low-cost | $150–300 | usually 10–30 V | none | good; better heated, at more power | continuous transducer power |
+| **ultrasonic 2D**, low-cost | $100–300 | usually 10–30 V | none | good; better heated, at more power | continuous transducer power |
 | **ultrasonic, low-power** (Calypso, Gill, FT class) | €300–1500 | 3.3–18 V | none | the best | the lowest power, the highest price |
 
 A hot-wire anemometer (speed only, a heater) and Doppler or lidar wind (profiling) are not for this

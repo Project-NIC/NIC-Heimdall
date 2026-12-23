@@ -80,12 +80,12 @@ has its own peripheral and its own pins, so a sensor may use any of them at once
 | clock | `CLK_S` PA8 — MCO1 | a power of two off the PLL, 2²⁰…2²⁴, for a sensor that needs one supplied; 33 Ω at the processor |
 | supply | 3.3 V · GND | the filtered rail, §2 |
 
-**Every signal line that leaves this board to a sensor carries two things, the house rule for a bus
-line on a connector (`../core/HARDWARE.md`, *Every bus that meets a cable or a connector*): in this
-order from the header inward, one channel of a low-capacitance ESD array, `TPD4E05U06` — 0.5 pF a
-line, 5.5 V working, IEC 61000-4-2 level 4 — at the header, then 33 Ω in series, then the processor
-pin. The count of arrays follows the lines fitted. That is ESD only: the surge path stops on the
-arm's Galvani boards, and what reaches this board is what the basic set takes.
+**Every signal line that leaves this board to a sensor carries two things**, the house rule for a
+bus line on a connector (`../core/HARDWARE.md`, *Every bus that meets a cable or a connector*): in
+this order from the header inward, one channel of a low-capacitance ESD array, `TPD4E05U06` — 0.5 pF
+a line, 5.5 V working, IEC 61000-4-2 level 4 — at the header, then 33 Ω in series, then the
+processor pin. The count of arrays follows the lines fitted. That is ESD only: the surge path stops
+on the arm's Galvani boards, and what reaches this board is what the basic set takes.
 
 ## 5. The processor — pins, timers, clock tree
 

@@ -229,7 +229,7 @@ sample.
 divider starts. Which level means loop A, the program finds at every start from the converter's own
 test patterns, loop A all ones and loop B all zeros.
 
-**The timing.** The words change on every edge of `PCLK`'s period of 7.45 ns.
+**The timing.** The words change once a period of `PCLK`, 7.45 ns.
 
 | | typical | |
 |---|---|---|

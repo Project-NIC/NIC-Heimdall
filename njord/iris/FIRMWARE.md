@@ -1,6 +1,6 @@
 <div align="center">
 
-# Iris and Arke: the firmware
+# Iris and Huginn: the firmware
 
 **The firmware: boot, states, the bus, time, registers and faults.**
 
@@ -10,22 +10,33 @@
 
 ---
 
-**One firmware, two roles**, on the MODs' engine (`nic-mod`) with the radio added and `core/proto`'s
-portable C beneath — the tag as `nic_cmd` computes it, the packet and the acknowledgement of
-[`../LINK.md`](../LINK.md). Arke's own part is in [`arke/FIRMWARE.md`](arke/FIRMWARE.md).
+**One firmware for both boxes**, on Zephyr in Nordic's nRF Connect SDK, with NIC-SDK's boot log and
+`core/proto`'s portable C beneath — the tag as `nic_cmd` computes it, the packet and the
+acknowledgement of [`../LINK.md`](../LINK.md).
 
-## 1 The role
+## 1 The ways out
 
-At the first start the board switches its output on, waits for the current to settle and reads the
-eFuse's `ILM`: **current out is Arke, none is Iris.** The role is kept, with the address and the
-settings, until a magnet held on the reset reed clears it; the start after finds it again. It is
-written into the boot log with how it was found. An Arke whose arm has died stays Arke and reports
-that its arm draws nothing.
+**The board finds out by itself what is joined to it, and nobody sets it:**
+
+- **The 485 pair, always.** It listens there from its start as a ModBus slave. The first good frame
+  makes it Iris: the Wi-Fi and Ethernet stay off. Any ModBus master may read the windows of §3, a
+  Palatine or a control system.
+- **30 s with no byte on the pair make it Huginn:** Ethernet's supply comes on. With a cable in, the
+  data go that way and the Wi-Fi stays off; with none, Ethernet's supply goes off again and the
+  Wi-Fi it is set to is joined, or its own set-up page opened where none is set.
+- **It goes on listening on the pair**, so a station that wakes later takes it back: the first good
+  frame closes the set-up page. A network that is set stays joined. A
+  cable plugged in later is looked for at the next start.
+- **USB, whenever a computer is on it:** a serial port that gives each record as a line of text.
+
+What the receiver does with the radios is the same in every case. **The button inside** opens the
+set-up page again.
 
 ## 2 Iris — the receiver
 
-- **Listening:** the radio receives, retuned in each unit's slot to that unit's band and spreading
-  factor; between slots the H523 sleeps in Stop, woken by the radio's `DIO1` or a ModBus frame.
+- **Listening:** both radios receive; A is retuned in each slot to that unit's spreading factor, B
+  stays on channel B (`../LINK.md` §1); between slots the processor sleeps, woken by a radio's
+  `DIO1` or a ModBus frame.
 - **A packet:** the tag checked under the unit's key, the counter against the last (a replay
   refused, a duplicate dropped), the record copied into the unit's window, the acknowledgement sent
   with the milliseconds to the unit's next wake and any setting waiting in the window.
@@ -55,7 +66,7 @@ The house map and the house block (`../../core/blocks/modbus.md`), and Iris's ow
 |---|---|---|
 | 0 | the unit's number | kind and flags |
 | 1 | counter | |
-| 2 | age at the read, 0.1 s | |
+| 2 | age at the read, in the link's own steps (`../LINK.md` §3) | |
 | 3–7 | the values as they flew — Ratatoskr: T 2 m · RH 2 m · T 5 cm · RH 5 cm · pressure | |
 | 8 | the cell, mV | |
 | 9 | the cell's temperature | 0 |
@@ -86,21 +97,19 @@ unit's next packet says it applied it, and Iris clears the registers. A link set
 
 ## 5 The start and the boot log
 
-**The start,** one firmware in both roles; a step the role does not take stays not reached:
+**The start;** a step not taken stays not reached:
 
 | # | step | what is done |
 |---|---|---|
-| 1 | `clock` | the 32.768 kHz crystal running, the beat on it |
-| 2 | `cells` | the set read from the flash: the role, the address, the settings |
-| 3 | `role` | kept, or found by the eFuse's current (§1) |
-| 4 | `climate` | the `SHT45` answers on `I2C1` |
-| 5 | `baro` | the `BMP585` answers |
-| 6 | `radio` | the SX1262 reset, `BUSY` low, its crystal's supply set on `DIO3` — 1.8 V, which has to stay 0.2 V under the rail — and `DIO2` given to the RF switch, its band and spreading factor set |
-| 7 | `slave` | Iris: the slave on the input pair, type 8, listening |
-| 8 | `gnss` | Arke: the receiver answers on `USART3`; the fix is the day's, not the start's |
-| 9 | `pack` | Arke: the BMS and the MPPT answer on the input pair |
-| 10 | `arm` | Arke: the arm fed and every slave read once |
-| 11 | `first_packet` | Arke: its first packet acknowledged, the slot taken |
+| 1 | `clock` | the module's 32.768 kHz crystal running, the beat on it |
+| 2 | `settings` | the set read from the RRAM: the address, the network, the units and their keys |
+| 3 | `climate` | the `SHT45` answers |
+| 4 | `baro` | the `BMP585` answers |
+| 5 | `radio_a` | the SX1262 reset, `BUSY` low, its crystal's supply set on `DIO3` — 1.8 V, which has to stay 0.2 V under the rail — its channel set |
+| 6 | `radio_b` | the same |
+| 7 | `bus` | a good frame on the 485 pair within 30 s; else `timeout`, and the next two steps |
+| 8 | `ethernet` | the `W5500` answers and its link is up; `absent` with no cable |
+| 9 | `wifi` | the set network joined, or its own page open |
 
 A step that fails is written with its result — `absent`, `wrong`, `timeout`, `error` — and the start
 goes on with what answered.
@@ -111,37 +120,39 @@ its names:
 
 | the record's field | the board's |
 |---|---|
-| the reset's flags | `RCC_RSR`'s PINRSTF, BORRSTF, SFTRSTF, IWDGRSTF, WWDGRSTF and LPWRRSTF, bits 26–31 (ST's `stm32h523xx.h`), as bits 0–5: `pin`, `bor`, `soft`, `iwdg`, `wwdg`, `low_power` |
+| the reset's flags | the processor's `RESETREAS`, its bits in their order (nRF54LM20A datasheet v1.0, 5.8.11.1): `pin`, `watchdog0`, `watchdog1`, `ctrlap_soft`, `ctrlap_hard`, `ctrlap_pin`, `soft`, `lockup`, `system_off`, `lpcomp`, `debug`, `grtc`, `nfc`, `tamper`, `vbus`; none is a power-on |
 | the firmware | `VERSION`'s two bytes and 0 |
-| the steps | the eleven above |
-| its own two bytes | `role`: `iris`, `arke`; `found`: `kept`, `current` — how the role was found (§1) |
-| the fatal reason | the core's fault: `hard`, `memmanage`, `bus`, `usage`; its address the stacked PC |
-| the end | `fault`, `watchdog`, `restart` — asked, or the role's reset by the reed — and `unknown`, the power gone |
-| not filled | the power chip's cause, there being none; the cell; UTC, which the flash would have to take later; the commit; the temperature; the image's bits |
+| the steps | the nine above |
+| its own byte | the way out: `bus`, `ethernet`, `wifi`, `page` |
+| the fatal reason | Zephyr's: `cpu_exception`, `spurious_irq`, `stack_chk_fail`, `kernel_oops`, `kernel_panic`; its address the stacked PC |
+| the end | `fault`, `watchdog`, `restart` — asked — and `unknown`, the power gone |
+| not filled | the power chip's cause, there being none; the cell; UTC; the commit; the temperature; the image's bits |
 
-**In the flash,** two sectors of 8 KB set apart for it beside the cells' (ST's `stm32h523xx.h`; a
-quad-word, 16 B, is one program operation and is written once — ST's `stm32h5xx_hal_flash.h`). A
-start takes five quad-words, 80 B:
-
-| quad-word | written | holds |
-|---|---|---|
-| 1–4 | as the start ends | the record's 64 B, its CRC-32 good, its end not known |
-| 5 | when the run ends in order, else by the next start | **the close**, in a cell's form (`../../core/PROTOCOL.md` §7): the start's number, low 16 bits; the end, the fatal reason, the two own bytes, the fault's address, the run's length in s — 12 B; a CRC-16 |
-
-- 102 starts fill a sector; the other is then erased and taken, so the last 64 are always there.
-- **While a start runs its record lies in sixteen of the 32 backup registers** (ST's header), which
-  a reset leaves and the power's loss clears: a start the watchdog or a fault cut is written by the
-  next start from there, the step it stopped in `timeout`. A start the power cut leaves no record
-  and takes no number.
-- **The run's note** — a fault's reason and address from its handler, the run's length each minute —
-  waits in the backup registers too, and the next start writes the close from it. No note: the power
-  went, and no close is written.
-- **Read out,** the close is put into the record's own places and the CRC-32 made again, so what
-  leaves the board is NIC-SDK's record whole; a record whose CRC fails is left out.
+**In the processor's own RRAM**, in the store the settings lie in (Zephyr's NVS), a record an entry,
+its place the start's number modulo 64. It is written once the store is up and again after each
+step, so a start that hangs shows the step it hung in, `timeout`, written by the start after it. A
+run's end is written into its own record: at once when the run ends in order, else by the next start
+from the fault handler's words in RAM or from the reset's cause. After a power cut nothing is left
+and the end stays not known. A record whose CRC-32 fails is left out.
 
 **It is read** through the boot window (§3): `BOOT_ASK` written, `BOOT_STATE` read, then the 32
 registers in three runs of at most thirteen (`../../core/PROTOCOL.md` §9) — the board's own records
 at once, a field unit's after that unit's next wake, Iris placing setting 255 into its window
-([`../LINK.md`](../LINK.md) §6). The same registers answer the USB adapter on the input pair. An
+([`../LINK.md`](../LINK.md) §6). The same log is read over the USB socket, and Huginn shows it on
+its page. An
 Arke in the field gives its own records through the link, as every field unit. **Open with the
 station's:** what the head does with a record it has read.
+
+## 6 Huginn — with no station
+
+- **It is set on its own page**, on its own WPA2 access point, open only while no network is set and
+  no station speaks, or at the button: the network, the server, the units' keys and their slots.
+- **Each record is posted to the server** it is set to, in the field unit's format, with the time
+  from NTP; the page on the home network shows each unit's latest. What stands behind the server is
+  the user's, so the same box serves any system that takes a post.
+- **No network for a while:** the records wait in the RAM, the oldest dropped first.
+
+## 7 Its own firmware
+
+**Over the USB socket, never over the air:** MCUboot listens 3 s at each start for a new image,
+signed; an image that will not start leaves it listening. The settings and the keys stay.

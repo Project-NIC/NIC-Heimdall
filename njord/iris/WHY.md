@@ -12,24 +12,6 @@
 
 The graveyard of the board and of Njord's link: what was weighed and left, and why.
 
-## Galvani's boards for the switching
-
-Arke's sensors' feed switched by `G-12-S` and their line by `G-I-M-005` was proposed first. Galvani
-is built for the station's feeds: isolated converters and `INA237`s that draw, converters sized for
-watts, connectors that would make a small unit large. Left for one small board with the MOD's front
-twice and an eFuse.
-
-## Five terminals, and a sixth wire for the role
-
-A board with five terminals — 12 V, 0 V, A, B and a switched 12 V — and a sixth wire to say which
-role it was: superseded by a male input and a female output, the genders keying the cables, and the
-role read from the output's current.
-
-## A role found at every start
-
-Found anew at each start, an Arke whose arm a strike had killed would come up as Iris and fall
-silent. The role is kept from the first start until a magnet resets it.
-
 ## A NOD for Iris
 
 Iris as a NodBus unit would carry a fleet's zeros on every frame. Left for one ModBus slave.
@@ -45,10 +27,47 @@ blocks keyed by the unit's number.
 A queue read with removal loses its record when a read is lost on the bus. Left for a window a unit
 holding its latest record.
 
-## Iris emulated in software
+## A gateway of its own, bought — superseded by the one board
 
-The gateway to the internet as Iris's role in software on another board: left — Huginn is a unit of
-its own.
+Huginn was a bought ESP32-S3 kit with an SX1262: a third processor, a third firmware and a board
+that could not sit on the arm. One board serves both.
+
+## One board with Arke — superseded by two
+
+Iris and Arke were one board with two roles, found at the first start from the output's current.
+The receiver wants a second radio, Wi-Fi and Ethernet; Arke wants a second 485 pair, a switched feed
+and a GNSS, and none of the other's. Each board now has one list of parts and no variants.
+
+## Fitting less where less is used
+
+Iris with one radio and no Ethernet, Huginn with two: a list of parts for each combination, for a
+few cheap chips saved. The sealed connectors cost more than the parts. One board, always whole.
+
+## A sealed Ethernet socket
+
+A screwed RJ45 with its cap costs many times the chip behind it. An ordinary jack inside and the
+cable through a gland do the same.
+
+## Power over Ethernet
+
+It would want an isolated converter from 48 V on a board that 5 V or 12 V feeds.
+
+## Three processors — superseded by one
+
+Iris and Arke stood on the STM32H523, Ratatoskr on the STM32U535 and Huginn on an ESP32-S3: three
+toolchains and three ports of one link. The `nRF54LM20A` sleeps with all its RAM at 4.3 µA, takes
+its firmware over USB and comes in one module with Wi-Fi beside it.
+
+## A buck-boost at the board's input
+
+Its inputs are 5 V and 12 V, both over 3.3 V, so a buck alone serves, and TI's `TPS63900` and
+`TPS63020` end at 5.5 V in. The house buck takes 36 V.
+
+## Giving the bus up after 30 seconds
+
+A receiver that hears nothing on its 485 pair for 30 s starts its Wi-Fi, but goes on listening on
+the pair: after a power cut Palatine may take longer to speak, and a receiver that had stopped
+listening would be lost to the station. The receiver costs a milliampere.
 
 ## LoRaWAN's 4 B MIC
 

@@ -316,7 +316,7 @@ behind its data: `VBUS` · `CURRENT` raw from the `INA237` · `NTC_PCB`, int16 i
 | `0x0015 SRC_MULT` | r/w | the source-slot multiple, default 8 |
 | `0x0016 TASKS` | r/w | bit 0 lightning emission · bit 1 the second NOD (states + floor) · **bit 2 the supplement NOD** — bit 2 without bit 1 is refused, since a supplement has nothing to hang on |
 | `0x0017 XTALK` | r/w | the 3×3 crosstalk matrix, 9 × int16 in 2⁻¹⁴, `kind` 5 |
-| `0x0018 NOTCHES` | r/w | the notch list, up to 8 × 16-bit frequency, `kind` 5 |
+| `0x0018 NOTCHES` | r/w | the notch list, up to 8 × 16-bit frequency in steps of 8 Hz, `kind` 5 |
 | `0x0019 LAT` | r/w | the chain's latency in **quarter-ticks (2⁻²² s)** — a finer unit than the record's field on purpose, because the constant is known to better than a tick and is applied before the one rounding (§5); default 14 from the datasheet and the worksheet; persisted |
 | `0x001A SRC_FMIN` | r/w | **the envelope-rate floor in Hz, default 100** — a source locking below it is not slotted and ships as UFO (§7). A railway build works it down to 33 and gets its own archive epoch for it |
 | `0x001C GAIN` | r/w | **the range, the relays at S1** (`HARDWARE.md` §2, *The range*): **0** open, the clip at ≈ 690 nT; 1 closed, ≈ 7.0 µT, for a board under a power line, on a vehicle or under a strong transmitter. Default 0; persisted. A write gives the coils one 20 ms pulse, holds the detector off for 100 ms and begins the background and the source table anew. The amplitude keeps its scale: the node divides by the gain of the range it stands in |

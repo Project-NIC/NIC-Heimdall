@@ -126,7 +126,7 @@ at rest unless marked:
 | 20 % under load, in the cold | ~2.85 V | ~11.4 V |
 
 **14.4 V stays under the input transil**, `5.0SMDJ14A`, which conducts from 15.6 V, and **11.4 V
-stays inside the pin's 10–20 V and above the source boards' 11 V floor**, so a 4S Na-ion pack whose
+stays above the source boards' 11 V floor**, so a 4S Na-ion pack whose
 BMS holds 2.9–3.6 V a cell takes the station's inputs as they are. The polyanion cell (NFPP) is
 flatter, ~3.0–3.2 V a cell, near 11 V on 4S under load in the cold; the cell's own table of voltage
 against charge is what the BMS is set by.
@@ -401,7 +401,7 @@ one nominal, picked by watts × distance. Which carries how far on which cross-s
 **12 V reaches a board only as a unit power board's regulated island output or as `G-12-S`'s
 isolated output**, and it is what a bought Modbus sensor runs on: many will not run below 9 V and
 waste power at 15. `G-12-S` is unregulated, the battery through its `SN6507`, so its port swings
-~10.7–16.2 V (`../galvani/HARDWARE.md`): **a part on it runs from 10.7 V.** A 10–30 V or 5–24 V
+~11.5–16.2 V (`../galvani/HARDWARE.md`): **a part on it runs from 11.5 V.** A 10–30 V or 5–24 V
 window holds that, a 12–24 V window does not, and a part that cannot run there is not the part. **No
 other voltage is handed to a board**: Pluvius's head takes 24 V from `G-24-S`, a source power board
 on Palatine's `PWR EXT`, switched by `ENABLE` and standing off between runs — a load, not a rail.

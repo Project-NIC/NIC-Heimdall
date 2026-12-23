@@ -16,16 +16,24 @@ public or a site's own, its packet the payload (§7).
 
 ## 1 The air
 
-| | near | far |
+| | channel A — far, small data | channel B — near, large data |
 |---|---|---|
-| band (ERC 70-03) | **h1.8**, 869.7–870 MHz | **h1.7**, 869.40–869.65 MHz |
-| power | 5 mW e.r.p. | 500 mW e.r.p.; the module gives 22 dBm into its antenna, Ratatoskr's 2.4 V rail ~19 dBm |
-| time on air | no limit | 10 % |
-| bandwidth, coding | 125 kHz, CR 4/5, preamble 8, CRC on | the same |
+| band (ERC 70-03) | **h1.7**, 869.40–869.65 MHz | **h1.8**, 869.7–870 MHz |
+| power | 500 mW e.r.p.; the module gives 22 dBm into its antenna, Ratatoskr's 2.4 V rail ~19 dBm | 5 mW e.r.p. |
+| time on air | 10 % | no limit |
+| spreading, bandwidth | SF7 to SF12, 125 kHz | SF7, 250 kHz — 10.9 kb/s |
+| a packet | at most 51 B | at most 255 B, the radio's own limit |
+| coding | CR 4/5, preamble 8, CRC on | the same |
 
-**The band, the spreading factor and the power are a unit's settings**, not its board: one module
-and one antenna serve both. The receiver listens on one channel and one spreading factor at a time
-and tunes to each unit's own in that unit's slot (§5).
+**The channel, the spreading factor and the power are a unit's settings**, not its board: one module
+and one antenna serve both. **The receiver, Iris or Huginn, has two radios, A and B, and listens on
+both at once:** on A the far units in their slots (§5), at the one spreading factor that slot asks
+for; on B, all the time, the near ones, which need no slot there and may send whenever they have
+data.
+
+**Every sender listens before it sends**, by the SX1262's channel activity detection (its datasheet,
+6.1.5), and waits a random moment when the channel is taken. **In h1.7 it keeps its own account of
+the air**: what it sent in the last hour, a sliding one, stays under 360 s, the band's 10 %.
 
 **The reach** (`calc/link.py`: the SX1262's sensitivity, −124 dBm at SF7 and −137 at SF12 in its
 sheet's table 3-8; the two-ray ground model a unit a metre over the grass sees; 10 dB of margin; the
@@ -33,20 +41,19 @@ trees bracketed), the receiver's antenna at the mast top, 3 m:
 
 | | open ground | 15 dB of trees | 30 dB |
 |---|---|---|---|
-| h1.8, 5 mW, SF7 | 2.1 km | 0.9 km | 0.4 km |
-| h1.8, 5 mW, SF10 | 3.2 km | 1.4 km | 0.6 km |
-| h1.7, 22 dBm, SF7 | 5.0 km | 2.1 km | 0.9 km |
-| h1.7, 22 dBm, SF10 | 7.6 km | 3.2 km | 1.4 km |
+| B, 5 mW, SF7 at 250 kHz | 1.8 km | 0.7 km | 0.3 km |
+| A, 22 dBm, SF7 | 5.0 km | 2.1 km | 0.9 km |
+| A, 22 dBm, SF10 | 7.6 km | 3.2 km | 1.4 km |
 
 The receiver's antenna height is worth most: on a builder's own pole at 8 m the reach is ~1.6
-times these, 3.4 / 5.3 / 8.1 / 12.5 km in the open, and the pole is the site's tallest object.
+times these, 2.9 / 8.1 / 12.5 km in the open, and the pole is the site's tallest object.
 
 ## 2 The cadence
 
 **A unit measures and sends every ten minutes; each packet is acknowledged.** No acknowledgement:
 one retry after a random few seconds, then the packet is kept in a ring and sent again after the
-next one. A ten-minute value is a sample, not a mean; a pulse sensor — cups, Imber's tips — is
-counted between the wakes.
+next one. A ten-minute value is a sample, not a mean, but for the wind on
+Arke, which is averaged between the wakes, and for Imber's tips, which are counted.
 
 ## 3 The packets
 
@@ -62,7 +69,7 @@ ModBus the very bytes that flew. Raw LoRa has no address: **the first byte is th
 | 0 | the unit's number | 1 | 1–255 |
 | 1 | kind and flags | 1 | data or a resend from the ring; a setting applied; a weak cell; a start since the last acknowledged packet |
 | 2–3 | counter | 2 | the low half of the unit's 32-bit sequence: a replay refused, a resend and a duplicate known |
-| 4–5 | age | 2 | how long before this packet the unit measured, in 10 ms |
+| 4–5 | age | 2 | how long before this packet the unit measured, in the steps below |
 | 6–7 | T at 2 m | 2 | 0.1 °C |
 | 8–9 | RH at 2 m | 2 | 0.1 % |
 | 10–11 | T at 5 cm | 2 | 0.1 °C |
@@ -72,19 +79,23 @@ ModBus the very bytes that flew. Raw LoRa has no address: **the first byte is th
 | 18 | the cell's temperature | 1 | °C, signed |
 | 19–26 | tag | 8 | §4 |
 
+**The age's steps**, one form wherever an age stands, on the air and in Iris's window: bit 15 clear,
+the low 15 bits in 20 ms, to 655 s — a packet sent in its slot; bit 15 set, in 4 s, to 36 h — one
+from the ring, or a sample inside an hourly packet.
+
 Imber, where fitted, adds its tip count as one more register, 29 B.
 
-**Arke → receiver, at most 51 B a packet** — EU 868's ceiling at SF10–12, kept at every SF so one
-table serves; a wake with more sends several:
+**Arke → receiver, at most 51 B a packet on channel A** — EU 868's ceiling at SF10–12, kept at every
+SF so one table serves — **and 255 B on channel B**; a wake with more sends several:
 
 | byte | field | size | |
 |---|---|---|---|
 | 0 | the unit's number | 1 | |
 | 1 | kind and flags | 1 | |
 | 2–3 | counter | 2 | one for all the wake's packets |
-| 4–5 | age | 2 | 10 ms |
+| 4–5 | age | 2 | the same steps |
 | 6 | part | 1 | high nibble this packet's index, low nibble how many |
-| 7 … | blocks | ≤ 36 | Palatine's shape (`../core/PROTOCOL.md` §5): address · length · registers, ≤ 12 registers a block |
+| 7 … | blocks | ≤ 36, on B ≤ 240 | Palatine's shape (`../core/PROTOCOL.md` §5): address · length · registers, ≤ 12 registers a block |
 | last 8 | tag | 8 | |
 
 Arke's sensors keep their own ModBus addresses, unique across the station; its BMS and MPPT ride as
@@ -97,7 +108,7 @@ their blocks.
 | 0 | the unit's number | 1 | |
 | 1–2 | counter | 2 | the packet acknowledged |
 | 3 | flags and parts | 1 | bit 7: a setting follows; Arke: a bit a part received |
-| 4–5 | the next wake | 2 | ms to the unit's next measurement, on the receiver's crystal (§5) |
+| 4–5 | the next wake | 2 | to the unit's next measurement, in 10 ms, on the receiver's crystal (§5) |
 | (6) | the setting's id | 1 | when bit 7 |
 | (7–8) | its value | 2 | when bit 7 |
 | 6–13 / 9–16 | tag | 8 | |
@@ -132,10 +143,11 @@ the handset at the station, wrapped under the station's K0 as a new K1 is (`../c
 
 ## 5 The slots and the time
 
-**The receiver keeps the beat.** Each acknowledgement gives the milliseconds to the unit's next
-wake, counted on the receiver's 32.768 kHz crystal, so every unit measures at the same instant — an
-orchard's temperatures taken together — and sends in a slot of its own by its number, 600 s divided
-among the units, so packets do not meet. Thirty-two units take ~0.3 % of the air at SF7 each way.
+**The receiver keeps the beat.** Each acknowledgement gives the time to the unit's next wake in
+steps of 10 ms, counted on the receiver's 32.768 kHz crystal, so every unit measures at the same
+instant — an orchard's temperatures taken together — and sends in a slot of its own by its number,
+600 s divided among the units, so packets do not meet. Thirty-two units take ~0.3 % of the air at
+SF7 each way.
 
 **The time of a value is stamped where it arrives.** Iris has no clock of the station — a ModBus arm
 carries none — so its window gives the record's age when Palatine reads it, and Palatine's frame

@@ -113,7 +113,7 @@ to reach past a gland: there is no barrier on it and nothing that could be strap
 
 ### The rails — every host makes its own, and the 12 V is a wire
 
-**There is no supply board in the box.** The battery is the 12 V node, 10–20 V, and **it is a
+**There is no supply board in the box.** The battery is the 12 V node, 11–15 V, and **it is a
 wire, not a board**: every board that makes its own rails takes it on two two-pole terminals, an
 input and a tap, the same node (*The connectors*). **In the enclosure the 12 V leaves the pack
 through a fuse field, one fuse to a board** — the Mayak, Kronos, every card, Palatine, Sputnik
@@ -347,7 +347,7 @@ say what typically hangs there.
 | Quake · Quark-Photon | `NB IN` · `PWR IN` · `12V` |
 | Quark-Neutron/Positron | `NB IN` · `PWR IN` · `HV` · `HV CLK` · `12V` |
 | Gauss · Pascal | `MINI IN` · `PWR IN` · `12V` |
-| Quark-Tubes | `MINI IN` · `PWR IN` · `K1`…`K4` · `RING` · `HV GM` · `HV He` · `12V` |
+| Quark-Tubes | `MINI IN` · `PWR IN` · `K1`…`K4` · `RING` · `HV GM` · `12V` |
 | a MOD — Babel, Pluvius | `MB IN`, the arm's four wires; its own sensor connectors by their sensor |
 | a MOD potted in glass — Ceres, Sakura | none: the four-wire cable is soldered to the board and stripped into the arm board's terminals |
 | `G-I-N-025` · `G-I-M-005` | `DATA` · `LINE CU` |
@@ -856,7 +856,7 @@ differ in the winding, in `R_SNS` and in the rectifier.
 |---|---|---|
 | the winding | **`11338-T195`** — CEEH178, 14:1:1.7, 1000 µH, 19 × 17.4 × 8.6 mm SMD, basic 3000 V AC | **`11328-T078`** — PQ2620, 8:1:1, 670 µH, 31 × 28.5 × 23.5 mm PIN, reinforced 3 kV |
 | `R_SNS` | **120 mΩ** | **58 mΩ** |
-| rated output | **6 W** at 12 V | **40 W** at 12 V — the source's ~47 W less this board's 3.7 W of loss, declared under the 11 V corner |
+| rated output | **6 W** at 12 V | **40 W** at 12 V — the source's ~47 W less this board's 3.6 W of loss, declared under the 11 V corner |
 | the rectifier | **`V10P10-M3`**, 100 V / 10 A — 33 V of reverse stress, 0.5 A | **`V10P10-M3`**, 100 V / 10 A — 50 V of reverse stress, 3.33 A, two thirds of the board's loss |
 | `f` at full load | 140 kHz, the part's clamp — discontinuous | 91 kHz |
 | on the FET's drain | 472 V of its 650; **550 V on its RCD clamp** — `US3M`, 100 nF 1 kV, 2× 38.3 kΩ — fitted, for the winding's 34 µH of leakage | 402 V of its 650 |

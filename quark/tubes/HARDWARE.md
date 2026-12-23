@@ -305,8 +305,8 @@ potted ~400 V module. **No rail is switched from a pin**: the module sleeps by i
 ## The sockets — the data body and the power body
 
 **Connectors: `MINI IN` · `PWR IN` · `K1`…`K4` — the heads · `RING` — Gadolin/Rhodion's thirteen
-lines · `HV GM` — the 400 V bus · `HV He` — the kV source's feed to the He³ head · `12V`**
-(`../../galvani/README.md`, *Connector names*).
+lines · `HV GM` — the 400 V bus · `12V`** (`../../galvani/README.md`, *Connector names*). The He³
+head's kV comes straight from its own source board (`helion/HARDWARE.md` §2).
 
 **`Quark-Tubes` is a measuring unit and stands at the U end of its segment, never in the station's
 enclosure.** Everything on the Galvani boards behind it runs whenever the board does, held by

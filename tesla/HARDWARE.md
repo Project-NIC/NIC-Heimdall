@@ -1191,17 +1191,15 @@ not exist on this board** — nothing on it wants feedstock.
     `VDDSMPS` ≥ 2.3 V, which a 1.8 V `VDD` (= `VDDSMPS`) cannot give. The LDO runs from 1.62 V up;
     do not let a CubeMX default select the SMPS. **`VCAP`: 2.2 µF ±20 % on each of the two pins,
     ESR < 100 mΩ** (Table 25) — 2× 1 µF 50 V 0805 a pin.
-  - **The core scale is VOS0, and it is the only one that reaches 2²⁸** — VOS1 stops at
-    225 MHz. VOS0's conditions: **`VDD` ≥ 1.71 V** and **`TJ` ≤ 105 °C** (Table 24). Both hold,
-    the first one tightly: the 1.8 V rail stands **5 % above the floor**, and the POR release
-    threshold reaches the same 1.71 V from below — so the buck's tolerance *plus its load-step
-    transient* must never dip under 1.71 V. A ±1 % part clears it, and the output is **2× 10 µF
-    X7R 0603 with `C_FF` 120 pF** — the sheet's own recommendation (SLVSDV6C §9.2.2.6), whose
-    Figure 45 steps 50 mA to 1 A for a dip of ~30 mV: 1.782 V at the feedback's low corner less
-    30 mV is **1.752 V, 42 mV over the floor**, and this rail's real step — the MCU's peripherals
-    coming on, ~60 mA — is a sixteenth of the sheet's. `TJ` 105 °C stands 20 °C over the enclosure's
-    ambient ceiling. `VDD`'s fall rate must stay ≥ 10 µs/V (Table 28 — shapes the bulk
-    discharge, not the operation).
+  - **The core scale is VOS0, and it is the only one that reaches 2²⁸** — VOS1 stops at 225 MHz.
+    VOS0's conditions: **`VDD` ≥ 1.71 V** and **`TJ` ≤ 105 °C** (Table 24). Both hold, the first one
+    tightly: the 1.8 V rail stands **5 % above the floor**, and the POR release threshold reaches
+    the same 1.71 V from below — so the buck's tolerance *plus its load-step transient* must never
+    dip under 1.71 V. A ±1 % part clears it: 1.782 V at the feedback's low corner stands **72 mV
+    over the floor**, the room for the dip of this rail's step — the MCU's peripherals coming on,
+    ~60 mA — into the output's ceramics; **the dip is measured on the bench**, the first board's
+    rail on a scope at that step. `TJ` 105 °C stands 20 °C over the enclosure's ambient ceiling.
+    `VDD`'s fall rate must stay ≥ 10 µs/V (Table 28 — shapes the bulk discharge, not the operation).
   - **Every kernel clock clears its VOS0 ceiling**: CPU/AXI/AHB 280 MHz (ours 268.4 — 4 %
     under), PSSI 100 MHz receive with `PDCK`/`f_HCLK` ≤ 0.4, OCTOSPI 280
     (2²⁷ passes on the kernel side), SPI 280, **SAI kernel 150 MHz — `DCLK` 2²⁵ has

@@ -15,29 +15,33 @@
 ```
  panel ─ M12 ─ LMR43610 (5.0 V fixed; EN on a divider from the panel) ─▶ VBUS ┐
                                                                               nPM1300 ── cell (one sodium-ion)
-   VSYS ─┬─ BUCK1 2.4 V ─▶ U535 · BMP585 · the I²C pull-ups
+   VSYS ─┬─ BUCK1 2.4 V ─▶ nRF54LM20A · BMP585 · VDDIO · the I²C pull-ups
          ├─ BUCK2 2.4 V ─▶ the radio
          ├─ load switch 1 ─▶ the probe down (5 cm)   │ VSYS on the leads,
          └─ load switch 2 ─▶ the probe up (2 m)      │ each probe its own LDO
 ```
 
 **The cell — one sodium-ion cell, about twice an 18650's capacity**, run as LiFePO4: **3.6 V full —
-the nPM1300's termination at its power-up default** — down to **2.5 V**, where the MCU puts the
-nPM1300 into ship mode. Some 55–75 % of the cell (`../../core/POWER.md` §3's sodium table). It
+the nPM1300's termination at its power-up default** — down to **2.7 V**, where the MCU puts the
+nPM1300 into ship mode. Somewhat under the 55–75 % of the cell a window to 2.5 V gives
+(`../../core/POWER.md` §3's sodium table). It
 charges in frost, its limit written into the nPM1300's `NTCCOLD`. The cell is the builder's pick
 under these lines: charge from −20 °C under 3.6 V, self-discharge ≤ 3 % a month, cycles stated to 80
 % with their conditions.
 
 **The nPM1300** (Nordic, PS v1.1): termination 3.50–3.65 V and 4.00–4.45 V, 3.60 V the default and
-charging off after a reset; `VBUS` 4.0–5.5 V, 22 V absolute; no under-voltage cut in the part, so
-the MCU's at 2.5 V; ship mode 370 nA, woken by `SHPHLD` held low — the reed under the lid — or by
-`VBUS`; battery to `VSYS` 160 mΩ, load switches 200 mΩ. **Nothing hangs on `VSYS` but the bucks and
-the switches:** the part does not regulate it, and with the panel's stage up it stands near 5 V.
+charging off after a reset; `VBUS` 4.0–5.5 V, 22 V absolute; **its comparator on `VSYS` powers the
+part down and resets it** below a set threshold, 2.8 V at power-up and 2.6 V the lowest, so the
+firmware sets 2.6 V at the start and ends the run itself at 2.7 V; ship mode 370 nA, woken by
+`SHPHLD` held low — the reed under the lid — or by `VBUS`; battery to `VSYS` 160 mΩ, load switches
+200 mΩ. **Nothing hangs on `VSYS` but the bucks and the switches:** the part does not regulate it,
+and with the panel's stage up it stands near 5 V.
 
 **Both bucks at 2.4 V**, below the cell's whole window, so they never drop out and the rail stands;
-the MCU's LDO and the radio's PA regulator draw about the same current at any supply, so 2.4 V takes
-~73 % of a 3.3 V rail's power. The radio tops out near +19 dBm there (`TXDRP` −3 dB at 2.4 V); the
-near band's 5 mW is unchanged. At its 120 mA bursts `BUCK2` holds 2.4 V to a cell of ~2.46–2.49 V.
+and under `VSYS`, as the nPM1300 wants of its `VDDIO`. The processor takes 1.7–3.6 V, and the
+radio's PA regulator draws about the same current at any supply, so 2.4 V takes ~73 % of a 3.3 V
+rail's power. The radio tops out near +19 dBm there (`TXDRP` −3 dB at 2.4 V); channel B's 5 mW is
+unchanged. At its 120 mA bursts `BUCK2` holds 2.4 V to a cell of ~2.46–2.49 V.
 
 **The panel's stage — the house `LMR43610`**, its fixed 5.0 V into `VBUS`; the nPM1300's `IBUSLIM`,
 100 mA, the current limit; **its `EN` on a divider from the panel** — a precise rising threshold of
@@ -69,22 +73,23 @@ the cell to the probe.
 **The heights** are the construction's: the shielded probe at 2 m, the bare one at 5 cm, the box at
 1 m.
 
-## 3 The pins — STM32U535, LQFP48 without SMPS
+## 3 The pins — the module's pads
 
-From ST's DS14217 rev 5, Table 26 and its alternate-function tables. **Its pinout is the H523's but
-for pin 46** (the H523's second `VCAP`, the U535's `PB9`):
+**Fanstel's `BM20C`**, Nordic's `nRF54LM20A` with its two crystals inside, the module of Arke's
+board; the radio on the same pads as there. Each SCK and SCL is on one of the processor's clock pins
+(nRF54LM20A datasheet v1.0, §10.1.2):
 
-| function | peripheral | pins |
+| function | block | pads |
 |---|---|---|
-| the nPM1300 | `I2C1` | `PB8` SCL · `PB9` SDA; its interrupt on `PA3` (`WKUP5`) |
-| the barometer | `I2C4` | `PB6` SCL · `PB7` SDA |
-| the probe down | `I2C2` | `PB13` SCL · `PB14` SDA |
-| the probe up | `I2C3` | `PA7` SCL · `PB4` SDA |
-| the radio | `SPI1` | `PA5` SCK · `PA6` MISO · `PB5` MOSI · `PA4` NSS; `PB0` BUSY · `PA0` DIO1 (`WKUP1`) · `PB1` NRESET · `PB2` RF_SW |
-| the "send now" reed | wake | `PC13` (`WKUP2`) |
-| Imber's tips | wake | `PA2` (`WKUP4`) |
-| USB, pads inside | | `PA11` · `PA12` |
-| the crystal · SWD | | `PC14` · `PC15` · `PA13` · `PA14` |
+| the radio | `SPIM21` | C3 `P3.04` SCK · H2 `P3.05` MOSI · D8 `P3.06` MISO · C9 `P3.07` NSS · D4 `P3.08` NRST · K7 `P3.09` BUSY · K2 `P3.10` DIO1 · D5 `P3.11` RF_SW |
+| the nPM1300 | `TWIM30` | C2 `P0.04` SCL · E7 `P0.03` SDA; its interrupt on A5 `P0.00` |
+| the barometer | `TWIM20` | A7 `P3.03` SCL · D7 `P3.02` SDA |
+| the probe down | `TWIM22` | F8 `P1.17` SCL · E9 `P1.16` SDA |
+| the probe up | `TWIM23` | F9 `P1.18` SCL · G9 `P1.19` SDA |
+| the "send now" reed | wake | A3 `P0.06` |
+| Imber's tips | wake | A6 `P0.02` |
+| USB, pads inside | | G7, G6 the pair, H7 `VBUS` |
+| SWD | | J3, K3, G2 the reset |
 
 **Four buses**, so a probe's fault never holds the nPM1300 — the charge and the ship mode — nor the
 barometer; the two `SHT45`s keep one address, 0x44, on two buses. 130 pF on a metre of lead; 2.2 kΩ

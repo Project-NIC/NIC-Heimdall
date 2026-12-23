@@ -10,12 +10,19 @@
 
 ---
 
-## The H523, turned off by the nPM1300's Hibernate timer
+## The STM32U535
 
-The nPM1300's Hibernate (500 nA, its own wake-up timer) would power the H523 off between wakes and
-keep one MCU in the station. A cold start every ten minutes loses the RAM, and kept asleep instead
-the H523's Stop draws 150–270 µA — 3.6–6.5 mAh a day, five to ten times the radio. The U535's Stop 3
-keeps all its RAM at 2.2 µA.
+It sleeps with its RAM at 2.2 µA and was the unit's processor beside the station's H523, whose Stop
+draws 150–270 µA. The `nRF54LM20A` sleeps with all its RAM at 4.3 µA — 0.05 mAh a day more, a tenth
+of what the cell loses by itself — and is the one processor of all Njord's units.
+
+## A buck-boost to 3.3 V
+
+TI's `TPS63900` (1.8–5.5 V in, 75 nA) would hold 3.3 V over the cell's whole window and give the
+radio its full 22 dBm instead of ~19. But the nPM1300's `VDDIO`, and with it its bus, may not stand
+over `VSYS`, which is the cell's 2.7–3.6 V: a second rail and a level shifter on the PMIC's bus
+would come with it. 3 dB is a fifth of the reach over the ground. Both bucks inside the nPM1300
+stay, at 2.4 V, with no part added.
 
 ## LTO 2S and its chargers
 

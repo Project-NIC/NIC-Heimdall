@@ -13,11 +13,11 @@ and only the measuring modules that the site needs.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-red.svg)](https://opensource.org/licenses/MIT)
 [![License: CERN-OHL-P v2](https://img.shields.io/badge/License-CERN--OHL--P%20v2-red.svg)](https://ohwr.org/cern_ohl_p_v2.txt)
-![Version: 0.5.2 — concept](https://img.shields.io/badge/version-0.5.2%20concept-blue.svg)
+![Version: 0.6 — concept](https://img.shields.io/badge/version-0.6%20concept-blue.svg)
 
 </div>
 
-> ⚠️ **Concept 0.5.2:** the architecture, the wire protocol and the archive are worked in depth, and
+> ⚠️ **Concept 0.6:** the architecture, the wire protocol and the archive are worked in depth, and
 > the archive and the firmware's portable libraries are written and tested on a PC; nothing has been
 > built or run on hardware: no board fabricated, no sensor calibrated, the boards' own firmware
 > layer not written.
@@ -111,7 +111,7 @@ tutorial.
 |---|---|---|---|
 | **[Gauss](gauss/)** | the slow geomagnetic field — the standalone form, when a station runs no Quake or one without the magnetometer | `RM3100` in a sealed tube, oil-filled in the sea build, the Barrel family's pipe | STM32H523 |
 | **[Quark-Tubes](quark/tubes/)** | radiation by tubes — every tube channel counted on one board, counts only | `Quark-Tubes` board: the counting H523; the tube heads (Photon's GM tubes behind graded lead, Helion's He³/BF₃ tube, **Gadolin**'s Gd capture + GM tubes with **Rhodion**, Rh activation) carry no MCU and feed it pulses | STM32H523 |
-| **[Pascal](pascal/)** | the water column above it — a tsunami gauge on the sea floor | a 30 bar piezoresistive depth gauge, potted in an oil-filled tube | STM32H523 |
+| **[Pascal](pascal/)** | the water column above it — a tsunami gauge on the sea floor | a 30 bar piezoresistive depth gauge through the wall of an oil-filled tube | STM32H523 |
 
 **ModBus house MODs** (on a Palatine arm, fed the arm's isolated 12 V, own `THVD1450` front):
 
@@ -136,10 +136,10 @@ Iris, to Huginn or over a LoRaWAN network ([`njord/`](njord/README.md)).
 
 | | what it is | MCU |
 |---|---|---|
-| **[Iris](njord/iris/)** | the receiver at the station — a MOD on a Palatine arm, ModBus type 8, every field unit a multi-sensor behind its address | STM32H523 (LQFP48) |
-| **[Arke](njord/iris/arke/)** | Iris's board in its second role — a ModBus arm in the field: bought sensors, Ceres, Sakura; its own 12 V pack and a GNSS | STM32H523 (LQFP48) |
-| **[Ratatoskr](njord/ratatoskr/)** | the small field unit — T/RH at 2 m and 5 cm, pressure, rain where Imber is fitted; one cell, a small glass panel | STM32U535 (LQFP48) |
-| **[Huginn](njord/huginn/)** | the gateway to the internet where no station stands — LoRa in, Wi-Fi out, the time from NTP | ESP32-S3, bought |
+| **[Iris](njord/iris/)** | the receiver at the station — on a Palatine arm, ModBus type 8, every field unit a multi-sensor behind its address | nRF54LM20A; two radios, Wi-Fi, Ethernet |
+| **[Arke](njord/arke/)** | the large field unit — two ModBus arms of its own: bought sensors, Ceres, Sakura; its own 12 V pack and a GNSS | nRF54LM20A |
+| **[Ratatoskr](njord/ratatoskr/)** | the small field unit — T/RH at 2 m and 5 cm, pressure, rain where Imber is fitted; one cell, a small glass panel | nRF54LM20A |
+| **[Huginn](njord/huginn/)** | Iris's board in a plain box, where no station stands — out over Ethernet or Wi-Fi to any server | as Iris |
 
 ### What is bought
 
@@ -323,7 +323,7 @@ NIC-Heimdall/
 ├── babel/              Babel — any sensor → Modbus                       ModBus 4 bare
 ├── njord/              Njord — the air part, LoRa at 868 MHz
 │   ├── iris/           Iris — the receiver at the station                ModBus 8
-│   │   └── arke/       Arke — the same board, a ModBus arm in the field
+│   ├── arke/           Arke — the large field unit, two ModBus arms
 │   ├── ratatoskr/      Ratatoskr — the small field unit
 │   └── huginn/         Huginn — the gateway to the internet
 ├── atlantis/           Atlantis — the water build

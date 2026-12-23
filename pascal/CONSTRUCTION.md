@@ -44,6 +44,6 @@ it lifts and drops the pod in the water column, in the same band as the wave.
 
 ## Where
 
-**150–200 m of water on the island's flank, in a ring of 4, 8 or 12 with Gauss**
-(`README.md`, `../gauss/ARRAY.md`). The pods on one segment share one feed, chained pod to pod,
-and the run's voltage is chosen for their sum at the last one.
+**150–200 m of water on the island's flank, in a ring of 4, 8 or 12 with Gauss** (`README.md`,
+`../gauss/ARRAY.md`). **On glass each pod is a run of its own**; pods chained on one copper segment,
+a short one near the shore, share one feed, the run's voltage chosen for their sum at the last one.

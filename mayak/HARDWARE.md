@@ -20,7 +20,7 @@ it.
 |---|---|---|
 | the head | **`ESP32-S31-WROOM-3U-N16R16V`** | 16 MB flash, 16 MB octal PSRAM at 1.8 V; the external-antenna variant |
 | 2.4 GHz antenna | one u.FL/SMA connector off the module | Wi-Fi and BLE are one radio on the S31 and share it: where the site runs a Wi-Fi uplink the antenna is the directional one on the mast (`../core/UPLINK_TRANSPORT.md`), and the handheld at the open enclosure works in its back lobe with 20 dB to spare; where it does not, a small 2.4 GHz stub on the box wall. No separate BLE antenna anywhere |
-| 12 V in | **two two-pole terminals**, input and tap — `DGPS2.5R-5.0` blocks, two 2-pole — through its own fuse in the enclosure's fuse field, sized by the construction (`../daedalus/CONSTRUCTION.md`), one **`5.0SMDJ14A`** across the terminals, then a **`PMEG10020ELR`** Schottky | the battery rail as it stands, 10–20 V on the pin. A reversed pack drives the transil forward and the fuse clears; the diode stops the backup cell feeding the 12 V wire back through the buck |
+| 12 V in | **two two-pole terminals**, input and tap — `DGPS2.5R-5.0` blocks, two 2-pole — through its own fuse in the enclosure's fuse field, sized by the construction (`../daedalus/CONSTRUCTION.md`), one **`5.0SMDJ14A`** across the terminals, then a **`PMEG10020ELR`** Schottky | the battery rail as it stands, 11–15 V. A reversed pack drives the transil forward and the fuse clears; the diode stops the backup cell feeding the 12 V wire back through the buck |
 | 3.3 V | **one `LMR43610`** set to **3.44 V**, bulk capacitor at the module — **the `LMR43620` on the same footprint where the modem is LTE-M** | sized for the 0.6 A the module sheet asks of its source, and with an LTE-M modem for its ~0.5 A bursts beside it; no 5 V, no LDO. 3.44 V is the backup cell's float; every part on the rail stands 3.6 V. **The rail's bulk is 3× 47 µF 50 V hybrid polymer** beside the buck's own output capacitors — the reserve that carries the rail through the backup cell's takeover |
 | backup cell | **one wide-temperature cell, ~3 Ah** — a low-temperature LiFePO4 or a sodium-ion cell, an 18650, a 21700 or a thin prismatic cell (*Power*) — on the 3.3 V rail through one `TPS259474LRPW` eFuse — the hold, the takeover, a 1 A breaker and the undervoltage cut — charged through a `TPS22917` and 10 Ω | carries the head, Hermes and the modem when the 12 V goes: the flush, the BMS read, the modem's report, then the head lets go and the board goes dark (*Power*) |
 | ports to the cards | **four 12-pin data bodies**, wired `TXD` · `RXD` · `ID` · `GND` only; the 1.1 kΩ `ID_RET` resistor. **`TXD` is push-pull and carries no resistor; the pad for a 330 Ω pull-up is on `RXD`, unfitted**, which is the wire the cards' outputs share — the hardware that lets more than one card hang on a trunk port, which the firmware does not implement (*The trunk is a spur*, below) | in-box crossed cables to the Bifrosts; no Galvani board ever hangs here |
@@ -156,7 +156,7 @@ frame, never the archive.
 ```
   the battery, 12 V ──▶ its own terminals, in + tap ──▶ LMR43610 → 3.3 V ─▶ ESP32-S31 head
   (12–13.5 V, the pin      behind a Schottky,                             │
-   takes 10–20 V)          PMEG10020ELR                                   └─ 4× UART = MasterNOD
+   takes 11–15 V)          PMEG10020ELR                                   └─ 4× UART = MasterNOD
                                                                              links ─▶ Bifrost(s)
                                                                              (capture / store /
                                                                               uplink; the head has
@@ -175,14 +175,13 @@ frame, never the archive.
    Kronos then EMULATES a GPS to the head: the PPS-K wire + the Unix label on the I²C time bus
 ```
 
-**Input is the station battery as it stands** — a LiFePO4 pack at **12–13.5 V**, the pin rated
-**10–20 V** and the design reserve 11–15 V; no fixed rail and no station bus voltage
-(`../core/POWER.md` §7, `../galvani/HARDWARE.md`, *The battery*). It arrives on the **two two-pole
-terminals every 12 V board carries — `DGPS2.5R-5.0` blocks, two 2-pole, an input and a tap — through
-its own fuse in the enclosure's fuse field, sized by the construction, a `5.0SMDJ14A` across them,
-then a `PMEG10020ELR` Schottky** — the transil and the fuse every 12 V input carries
-(`../galvani/README.md`, *The rails*), the diode the Mayak's own, for its backup cell. Mains is NOT
-on this board.
+**Input is the station battery as it stands** — a LiFePO4 pack at **12–13.5 V**, the design reserve
+**11–15 V**; no fixed rail and no station bus voltage (`../core/POWER.md` §7,
+`../galvani/HARDWARE.md`, *The battery*). It arrives on the **two two-pole terminals every 12 V
+board carries — `DGPS2.5R-5.0` blocks, two 2-pole, an input and a tap — through its own fuse in the
+enclosure's fuse field, sized by the construction, a `5.0SMDJ14A` across them, then a `PMEG10020ELR`
+Schottky** — the transil and the fuse every 12 V input carries (`../galvani/README.md`, *The
+rails*), the diode the Mayak's own, for its backup cell. Mains is NOT on this board.
 
 **Isolation is spent where the cable begins — on the two Galvani boards of a port:** the feed
 barrier on the power board, the data barrier on the communication board; a run floats from the
@@ -260,7 +259,7 @@ K0/K1 station-key scheme in hardware.
 **Connectors: `MNB OUT 1`…`4` · `PWR HERMES` · `TIME BUS` · `12V`** (`../galvani/README.md`,
 *Connector names*).
 
-**Seven connectors and two terminals.** Four **12-pin data bodies**, one per card, wired to what the
+**Six connectors and two terminals.** Four **12-pin data bodies**, one per card, wired to what the
 crossed in-box cable carries and nothing more — **a Bifrost sits beside the Mayak in the same
 enclosure, and that is a rule of the build**: no Galvani board and no remote card ever hangs on a
 head port, so the port carries no line-side pins. A tap on Kronos's **time bus ribbon** — the same

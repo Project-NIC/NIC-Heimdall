@@ -180,7 +180,8 @@ buys types with the two bits it does not need for instances.
 | 3 | Argus | 3 | Pascal | 6 | Ceres |
 | 4 | **Marconi** | | | 7 | Sakura |
 | 5 | Quake | | | 8 | **Iris** — Njord's radio gateway (`../njord/iris/`) |
-| | | | | 9..61 | **free — one per quantity at a position, claimed when its profile is written** |
+| | | | | 9..25 | a quantity at a position each — the table below |
+| | | | | 26..61 | **free — one per quantity at a position, claimed when its profile is written** |
 | 6 | Palatine | | | | |
 | 7 | Tesla | | | | |
 | 8 | Sputnik | | | | |
@@ -217,7 +218,7 @@ on ModBus, so the shape of the table is not left to the imagination:
 | 5 | Pluvius — precipitation, weighed | g, mm |
 | 6 | Ceres — soil moisture, and the soil temperature at its depth on `0x0001` | %, °C |
 | 7 | Sakura — leaf wetness, and the temperature at the plate on `0x0001` | %, °C |
-| 8 | air temperature, 2 m | °C |
+| 8 | Iris — Njord's radio gateway; a window of registers a field unit (`../njord/iris/FIRMWARE.md`) | |
 | 9 | relative humidity, 2 m | % |
 | 10 | soil temperature, −20 cm | °C |
 | 11 | soil temperature, −50 cm | °C |
@@ -234,7 +235,8 @@ on ModBus, so the shape of the table is not left to the imagination:
 | 22 | PM10 | µg/m³ |
 | 23 | UV — the index, and UVA / UVB irradiance where the unit gives them | index, W/m² |
 | 24 | ground temperature, 5 cm | °C |
-| 25..61 | free | |
+| 25 | air temperature, 2 m | °C |
+| 26..61 | free | |
 
 **Gauss is mini type 1 and nothing else.** A sonde is 6 B of magnetometer, which is a mini
 payload, and the segment carries the clock: its NodBus row went with the mini retarget and its
@@ -269,8 +271,8 @@ trade and it is paid for the timing, and it is the reason ModBus stays.
 **Argus announces as several NODs.** One 32 B slot does not carry a full Argus, so it takes **N
 NUMBERs of its own TYPE and N slots**, N sized to the loadout. That is ordinary addressing, not a
 special case — a card counts slots, and a unit needing more payload takes more of them. **N =
-⌈minis/4⌉ and the loadout stops at eight**, so an Argus is at most two units: four full-rate
-sondes are one slot, eight are two (`../bifrost/argus/README.md`).
+⌈minis/4⌉ and the loadout stops at sixteen**, a Bifrost's own count, so an Argus is at most four
+units: four full-rate sondes are one slot, sixteen are four (`../bifrost/argus/README.md`).
 
 **On NodBus and mini the type is the board's name** — one vocabulary, nothing to learn twice.
 
@@ -484,11 +486,10 @@ notices. The round is never rewritten while it runs (§10).
 
 - **The rate is one of two rungs, 2²⁰ alone and 2²¹ chained** — the ×4 arithmetic, the slot and
   its guard bytes, and the busy-hold live in [`blocks/nodbus.md`](blocks/nodbus.md), the one place.
-- **The frame rate is a 1-byte power-of-two CODE** (`rate_hz = 1 << code`), never literal Hz:
-  design range 16–512 Hz (codes 4–9); a station with none of the fast fronts may run below.
-  **128 Hz is forced by the fast fronts** — seismo, Tesla, Sputnik — not by seismo alone. The
-  per-bus master sends the fastest present
-  rate's code in `BUSCFG`.
+- **The frame rate is a 1-byte power-of-two CODE** (`rate_hz = 1 << code`), never literal Hz: design
+  range 16–256 Hz (codes 4–8) — the `frame` byte counts 0..255 within a second; a station with none
+  of the fast fronts may run below. **128 Hz is forced by the fast fronts** — seismo, Tesla, Sputnik
+  — not by seismo alone. The per-bus master sends the fastest present rate's code in `BUSCFG`.
 - **One bus, not a slow/fast pair** — a second bus would double transceivers and bring-up for
   no gain; only the repetition rate is per-deployment.
 - **The idle time is the design, not waste:** the deterministic gaps are the master's injection
@@ -550,7 +551,7 @@ rules and nothing else is invented.
   sensors compensate themselves, and what a technician wants to see is one `GET HEALTH` away.
   **The 8 B tile four to a 32 B payload by position at every level**: a lone 40 B unit fills
   position 0 and the rest is zeros, an Argus fills its sondes' positions under the NUMBER that
-  owns them, and eight sondes are two NUMBERs and two frames. **The frame rides the unit's own
+  owns them, and sixteen sondes are four NUMBERs and four frames. **The frame rides the unit's own
   block, in a frame-time behind its DATA frame, never in its place** (`blocks/nodbus.md`); a
   reply the unit owes goes first and the report waits a round. **`kind` 7 `PORTS` — a host
   about its power sockets**, once a minute, from its own address, **in the host's own TYPE map**
@@ -612,22 +613,21 @@ byte rides one either; the slot byte is the Argus's own, as on every unit. An ab
 position rides zeros — a hole, as on the wire — and `HEALTH` says why. **The same tiling carries a
 sonde's `REPORT` frame and its `kind` 5 answer**: the 8 B ride the position the segment table gives
 the sonde, under the NUMBER that owns it, in that NUMBER's own block behind its DATA frame, and the
-other three positions ride zeros — a `GET` to the third sonde comes back as 16 zeros, its 8 B,
-8 zeros, and the head, holding one open question on that address, reads it by position. Eight
-sondes are two NUMBERs and each NUMBER's report frame is its own, so nothing need say which quartet
-— the address does. A `GET REPORT` to the NUMBER brings its whole quartet: the Argus asks its four
-sondes and tiles the answers. **The sondes' headers do not ride up, so the Argus carries them in its
-own**: the flags of the NUMBER's frames are the OR of its four sondes' ALARM, SUPPLY and FAULT that
-period, and the state code is the most severe of the four in a fixed order — 2 SENSOR · 1 REJOINED ·
-3 RC · 4 WARMUP · 6 CLIPPED · 7 DISTURBED · 5 CHANGED · 0 OK — a missing sonde counting as 2. The
-head reads which sonde by one `GET REPORT` or `GET HEALTH` to the NUMBER and the positions. **It is
-the same system chained:** every master owns the same ≤8-row table of its own children and knows
-nothing deeper; the head composes the reported tables into the station tree, so a rearranged
-loadout is a table edit, never a data change. The frame's header times all four: the circular
-buffer places every mini frame into the upstream frame of its own period, so nothing carries an
-age. Argus takes **N NUMBERs of its own TYPE, N = ⌈minis/4⌉** — four full-rate Gauss are one slot,
-eight are two — each NUMBER under the 256/s per-address index ceiling, so `RESEND` stays
-unambiguous.
+other three positions ride zeros — a `GET` to the third sonde comes back as 16 zeros, its 8 B, 8
+zeros, and the head, holding one open question on that address, reads it by position. Each NUMBER's
+report frame is its own, so nothing need say which quartet — the address does. A `GET REPORT` to the
+NUMBER brings its whole quartet: the Argus asks its four sondes and tiles the answers. **The sondes'
+headers do not ride up, so the Argus carries them in its own**: the flags of the NUMBER's frames are
+the OR of its four sondes' ALARM, SUPPLY and FAULT that period, and the state code is the most
+severe of the four in a fixed order — 2 SENSOR · 1 REJOINED · 3 RC · 4 WARMUP · 6 CLIPPED · 7
+DISTURBED · 5 CHANGED · 0 OK — a missing sonde counting as 2. The head reads which sonde by one `GET
+REPORT` or `GET HEALTH` to the NUMBER and the positions. **It is the same system chained:** every
+master owns the same table of sixteen rows for its own children and knows nothing deeper; the head
+composes the reported tables into the station tree, so a rearranged loadout is a table edit, never a
+data change. The frame's header times all four: the circular buffer places every mini frame into the
+upstream frame of its own period, so nothing carries an age. Argus takes **N NUMBERs of its own
+TYPE, N = ⌈minis/4⌉** — four full-rate Gauss are one slot, sixteen are four — each NUMBER under the
+256/s per-address index ceiling, so `RESEND` stays unambiguous.
 
 ### The sensor block — self-delimiting, and it is the second mode
 
@@ -1189,7 +1189,7 @@ will not answer a clock restart gets the supply pulled.
 |---|---|---|
 | **`FAULT` in its own frames' header, and the table** | while a port is killed, lost or unknown | the segment table re-sent on the change, the slot's status saying which and why — 3 dead · 4 unknown board · 5 port faulted; the detail on `GET HEALTH`. Nothing unasked beyond the flag and the table |
 | **filler frames** | every round a proxied unit is absent | a DATA frame under the unit's address, `kind` 3, the reason code in the payload — *unit missing* · *no data arrived* · *arrived corrupt*. **The slot is never given up**, so absence is positive data rather than silence |
-| **the segment table** | after FLOOR, and on any population change | from the card's own address, `kind` 4 — **eight rows of 4 B a frame: unit address · port · rung code · status** — the wiring the sweep built, delivered as data. **A Bifrost sends sixteen rows in two frames, always both**, in port order and then in slot order; the header's `slot` byte says which, 1 for rows 1–8, 2 for rows 9–16. An Argus sends one. A unit's row is what the head calls it by in `ASSIGN_ADDR` and `0xFF4F + row`; the card puts the port's slot in its place. **The same table shape lives at every level**: a card reports its spurs' units, an Argus reports its positions' sondes, and each master knows only its own children; **the Mayak composes the reported tables into the station tree** and decodes by walking it — port → table → slot → unit → (a carrier's) table → position → sonde. The roster and the mirror are written from these, never typed |
+| **the segment table** | after FLOOR, and on any population change | from the card's own address, `kind` 4 — **eight rows of 4 B a frame: unit address · port · rung code · status** — the wiring the sweep built, delivered as data. **Sixteen rows in two frames, always both**, in port order and then in slot order: a Bifrost's header says which in its `slot` byte, 1 for rows 1–8, 2 for rows 9–16; an Argus sends rows 1–8 under its first NUMBER and rows 9–16 under its second, the `slot` byte that NUMBER's own as on every spur frame, and with one NUMBER it sends the first half alone. A unit's row is what the head calls it by in `ASSIGN_ADDR` and `0xFF4F + row`; the card puts the port's slot in its place. **The same table shape lives at every level**: a card reports its spurs' units, an Argus reports its positions' sondes, and each master knows only its own children; **the Mayak composes the reported tables into the station tree** and decodes by walking it — port → table → slot → unit → (a carrier's) table → position → sonde. The roster and the mirror are written from these, never typed |
 | **`PORTS`** | once a minute, and on `GET PORTS` | one 32 B payload from the card's own address, `kind` 7, in the card's map — `VBUS` · `CURRENT` per power socket as raw `INA237` registers, 4 B a socket, the up port first then down 1–4; the four down ports' leak-watch words; the card's temperature (§5) |
 | **`HEALTH`** | on `GET HEALTH` only | from the card's own address, `kind` 8, in the card's map — the link-error counts per port and the rest of the card's internals (§5) |
 | **a unit's `REPORT`** | as it arrives | passed through like a DATA frame — the second prepended, nothing read. An Argus tiles its sondes' 8 B report payloads by position under the NUMBER that owns them, as it tiles data |

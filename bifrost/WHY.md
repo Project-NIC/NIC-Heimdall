@@ -25,7 +25,7 @@ copper is the same. Thirty-two do not fit the trunk at 2²¹.
 Eight ports is eight data and eight power bodies with their Galvani boards: **the card stops being
 a card**. Eight need a large package and a lower core supply; four fit the hundred-pin H523, with
 double the memory per port and simpler bookkeeping, at a clock tree per card. Glass is
-point-to-point: eight optical sondes are two Arguses.
+point-to-point: an Argus carries four optical sondes, and eight are two Arguses.
 
 ## The clock in and the clock out — superseded twice
 

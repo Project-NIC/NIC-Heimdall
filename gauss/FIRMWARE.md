@@ -71,10 +71,11 @@ rate of 440 Hz (Table 3-1; 1600 Hz at 50, 850 at 100) — and the three axes are
 taken as one instant — the ±2.3 ms between them is 4° at 5 Hz, a constant of the type.
 
 **The interpolation.** The frame at grid instant `g` carries the field at **`g − 4 frames`**, a
-fixed lag of one poll interval (31.25 ms), interpolated linearly between the two samples whose
-instants bracket it. The lag is a constant of the type and the archive subtracts it; nothing on the
-wire carries an age. With a 4 ms placement error at 5 Hz being 7° of phase, the interpolation holds
-it under 0.2° — which the Pc1 band at 0.2–5 Hz sees, and nearest-sample picking does not.
+fixed lag of one poll interval (31.25 ms; at a `CYCLE` above 200, polled at 16 Hz, 8 frames and 62.5
+ms), interpolated linearly between the two samples whose instants bracket it. The lag is a constant
+of the type and the archive subtracts it; nothing on the wire carries an age. With a 4 ms placement
+error at 5 Hz being 7° of phase, the interpolation holds it under 0.2° — which the Pc1 band at 0.2–5
+Hz sees, and nearest-sample picking does not.
 
 ## 4a. The core's clock — the discipline loop
 
@@ -137,10 +138,9 @@ that already carry `status` 4 WARMUP.
    MY · MZ` are read over SPI1 in silence — the chip is idle, the bus traffic is the only activity
    in the pod, and the next `POLL` is 31 ms away: bus traffic and measurement never overlap.
 3. The raw 24-bit counts become nT by the cycle count's gain — **75 counts/µT at 200, 13 nT a count,
-   scaling
-with the cycle count** — then the pod's calibration: `B = M × (raw − offset)`, `M` the 3×3
-   sphere-fit matrix (gains and non-orthogonality) in 2⁻¹⁴ and `offset` the hard-iron vector in
-   raw counts, both from the tumble at the wellhead (§9).
+   in proportion to the cycle count** — then the pod's calibration: `B = M × (raw − offset)`, `M`
+   the 3×3 sphere-fit matrix (gains and non-orthogonality) in 2⁻¹⁴ and `offset` the hard-iron vector
+   in raw counts, both from the tumble at the wellhead (§9).
 4. The temperature correction: `B × (1 + γ × (T − 20 °C))` per axis, γ in 2⁻¹⁶/K from the
    cells, `T` the NTC between the coils — the sensor's own temperature — read every 10 s, the
    divider on for the microseconds of the conversion only, so no current stands in the coils' field.

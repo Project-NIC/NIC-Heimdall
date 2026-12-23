@@ -79,18 +79,19 @@ channel, K3,** stays lead-first — there the lead is **both** armour and filter
 **Tube, HV and pulse shaping, and nothing else.** The shaped pulses go to `Quark-Tubes`'s H523 and
 land straight on hardware timer inputs, so counting them costs no CPU at all.
 
-**The pulse is read at the cathode, and the HV never lands on the shaper board.** The anode is wired
-from the ~400 V module through the anode resistor; the cathode goes to ground through `Rk` on the
-shaper board, and the pulse across it, a volt or so, is what the shaper sees (`gadolin/HARDWARE.md`
-§3). **The anode string is the family's**: on the bus side an `R_iso` of ~1 MΩ and 100 nF to ground,
-then **`Ra` per the tube's sheet at the anode itself**, on two pads at the tube — everything between
-`Ra` and the anode is capacitance that dumps into the discharge, ~50 pF a metre of wire, which is
-charge of the pulse's own order, and the RC before it is what keeps this tube's discharge off the
-other tubes on the one 400 V bus (`HARDWARE.md`, *The one 400 V source*). **The shaper board carries
-the channel's thermometer**: an `NCP18XH103F03RB` NTC, 0603, reflow-soldered, two wires on the head
-cable to the divider on `Quark-Tubes` (`HARDWARE.md`, *The thermometers sit on the head boards*).
-The tube, the board and the block are one thermal mass; nothing is glued to a tube. Everything on
-the board is SMD and goes on in one reflow; the tube's leads and the cable are the only hand joints.
+**The pulse is read at the cathode, and the HV never reaches the shaper:** it stands on the board's
+anode string alone. The anode is wired from the ~400 V module through the anode resistor; the
+cathode goes to ground through `Rk` on the shaper board, and the pulse across it, a volt or so, is
+what the shaper sees (`gadolin/HARDWARE.md` §3). **The anode string is the family's**: on the bus
+side an `R_iso` of ~1 MΩ and 100 nF to ground, then **`Ra` per the tube's sheet at the anode
+itself**, on two pads at the tube — everything between `Ra` and the anode is capacitance that dumps
+into the discharge, ~50 pF a metre of wire, which is charge of the pulse's own order, and the RC
+before it is what keeps this tube's discharge off the other tubes on the one 400 V bus
+(`HARDWARE.md`, *The one 400 V source*). **The shaper board carries the channel's thermometer**: an
+`NCP18XH103F03RB` NTC, 0603, reflow-soldered, two wires on the head cable to the divider on
+`Quark-Tubes` (`HARDWARE.md`, *The thermometers sit on the head boards*). The tube, the board and
+the block are one thermal mass; nothing is glued to a tube. Everything on the board is SMD and goes
+on in one reflow; the tube's leads and the cable are the only hand joints.
 
 | band | filter | tube | why |
 |---|---|---|---|
@@ -150,8 +151,9 @@ board.
     see Helion. So read the K-channel spike as "something happened, now," not as "this many gammas."
 - **Siting and leads.** The head lives on its **own ~1 m non-conductive post beside the station,
   never the mast** (`../../daedalus/CONSTRUCTION.md` — the siting roster and the flash-over
-  arithmetic); the pulse and supply leads run **buried** to the enclosure. The direct wires are the
-  design, not a shortcut: the K counts must co-stamp at 1/128 s, which polling cannot give.
+  arithmetic); `Quark-Tubes` stands with it (`HARDWARE.md`), and what runs **buried** to the station
+  is the segment's cable. The direct wires from the tubes to `Quark-Tubes` are the design, not a
+  shortcut: the K counts must co-stamp at 1/128 s, which polling cannot give.
 - **Board:** the **shaper board, one per tube** — the anode string's `R_iso`, `C_iso` and `Ra`,
   the cathode's `Rk` and `Rs`, the shaper and the NTC; **no source on it**, the 400 V being the
   one module on `Quark-Tubes` (`HARDWARE.md`, *The one 400 V source*). This document is the

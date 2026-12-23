@@ -56,14 +56,14 @@ in one housing with a cable:
 | optical modules | `G-O-10-10` · `G-O-2-100` | the 10 Mb/s DC-coupled class to 10 km; `OPT2-55A03STR` (1550 nm, 1 m to 100 km) on the 2 Mb/s board |
 | transformers | the Galvani feed cells | six catalogue windings — `750310988` · `750311607` · `750310349` · `11328-T078` · `11338-T195` · `750311592` |
 | enclosure, mast, earthing | Daedalus | `daedalus/CONSTRUCTION.md` |
-| the internet gateway | Huginn | an ESP32-S3 with an SX1262 at 868 MHz and Wi-Fi, on 5 V USB (`njord/huginn/`) |
+| the internet gateway | Huginn | Iris's board in a plain box: Fanstel's `WM02C20C` with Wi-Fi, two SX1262 at 868 MHz, Ethernet, on 5 V USB or 12 V (`njord/huginn/`) |
 | Njord's cells, packs and panels | Ratatoskr, Arke | open — what they must meet is in `njord/` |
 
 ## The processors
 
-**MCUs, and there are three in Midgard** — Njord's Ratatoskr the one more, an STM32U535
-(below). `ESP32-S31` at the head · `STM32H523` (LQFP100, the one footprint in Midgard; Njord's
-in LQFP48) on nodes, Kronos, the card and every slave module · `STM32H7A3IIT6` (LQFP176) on the DSP
+**MCUs, and there are three in Midgard**; Njord's units carry the one more, Nordic's `nRF54LM20A`
+(below). `ESP32-S31` at the head · `STM32H523` (LQFP100, the one footprint in Midgard)
+on nodes, Kronos, the card and every slave module · `STM32H7A3IIT6` (LQFP176) on the DSP
 tier — Tesla/Pip and the two scintillation boards. **The three H7A3 boards share one digital
 half**: the same LQFP176, the `APS25608N-OBR-BD` position on OCTOSPI1 port 2 on the same eleven pins
 (fitted where the image wants it — Tesla for the classifier, Photon for the burst
@@ -96,10 +96,10 @@ and one set of tooling (`core/WHY.md`, *A slave-class MCU*).
     chosen; the H523 is that body and is the MCU every other node already runs (its row below).
 - **STM32H523 — the sensor modules too, in LQFP100, the house footprint on every H523 in Midgard
   (`core/HARDWARE.md`); LQFP100 for the H523 and LQFP176 for the H7A3.** **Njord is the exception,
-  and the one:** Iris and Arke carry the H523 in **LQFP48**, and Ratatoskr the **STM32U535** in the
-  same LQFP48 — its pinout the H523's but for pin 46 — because a unit on one cell sleeps with its
-  RAM at 2.2 µA where the H523's Stop draws 150–270 µA (`njord/ratatoskr/WHY.md`). One part covers
-  the whole slave job, and the same one covers the nodes:
+  and the one:** all its units carry Nordic's **`nRF54LM20A`** in Fanstel's modules — `WM02C20C`
+  with Wi-Fi on Iris and Huginn, `BM20C` on Arke and Ratatoskr — because a unit on one cell sleeps
+  with its RAM at 4.3 µA where the H523's Stop draws 150–270 µA (`njord/iris/WHY.md`). One part
+  covers the whole slave job, and the same one covers the nodes:
   - **Pluvius** — ADS1235 over **SPI** + Modbus over **UART** + drain logic.
   - **Sakura** — leaf wetness: the synchronous-detector capacitive front on the timer, the FDA and
     the two ADCs (`ceres/HARDWARE.md`, the same electronics) + Modbus.

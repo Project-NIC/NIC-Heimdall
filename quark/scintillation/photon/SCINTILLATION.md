@@ -10,9 +10,10 @@
 
 ---
 
-**Nothing on the two boards exceeds ~30 V.** The one kilovolt source on this side is the
-photomultiplier's, Helion's kV module on its own board (`../../tubes/helion/HARDWARE.md` §2). What
-replaces the tube side's high voltage on the boards is a crystal, a photosensor and a converter.
+**Nothing on the two boards exceeds ~30 V but the photomultiplier's divider**, −1200 V in its own
+corner under `Quark-Neutron/Positron`. The one kilovolt source on this side feeds it, Helion's kV
+module on its own board (`../../tubes/helion/HARDWARE.md` §2). What replaces the tube side's high
+voltage on the boards is a crystal, a photosensor and a converter.
 
 ## Selectivity is built by blindness
 
@@ -376,7 +377,7 @@ A flash driving `¹⁴N(γ,n)¹³N` leaves a sequence this head reads without a 
 | the flash | < 1 ms | continuum to tens of MeV | saturating; the burst record |
 | **capture on hydrogen**, `¹H(n,γ)²H` | 10–60 ms | **2223 keV** | **a line, inside the ceiling** |
 | capture on nitrogen, `¹⁴N(n,γ)¹⁵N` | 10–60 ms | 10 829 / 5269 / 1885 keV | above the ceiling; overflow |
-| **annihilation**, `¹³N` β⁺ | ~1 minute | **511 keV** | **a line, inside the ceiling** |
+| **annihilation**, `¹³N` β⁺ | over minutes, the half-life 9.97 min | **511 keV** | **a line, inside the ceiling** |
 
 **Hydrogen is the converter nobody buys** — soil, concrete, timber and plastics are 8–11 % hydrogen
 — and `¹²C(n,γ)` at 3.5 mb against its 332 mb does not appear. **A triple coincidence reads it** —

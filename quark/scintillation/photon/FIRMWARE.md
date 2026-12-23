@@ -55,13 +55,13 @@ in sieverts and no spectrum leaves unasked.
 
 | # | step | what happens | if it fails |
 |---|---|---|---|
-| 1 | reset | `CSB` high, `PDWN` (PG2) high, `SYNC` (PG3) low, the amplifiers' `PD` (PG7 · PG8) high, `BIAS_EN` (PE5, and PE6) low, the DACs at 0, `DE` low; the IWDG at **1 s**; the MPU: the ring in AXI SRAM non-cacheable, the pulse state in DTCM | — |
+| 1 | reset | `CSB` high, `PDWN` (PG2) high, `SYNC` (PG3) low, the amplifiers' `PD` (PG7 · PG8) low — off, the `THS4551`'s `PD` being active-low (SBOS778) — `BIAS_EN` (PE5, and PE6) low, the DACs at 0, `DE` low; the IWDG at **1 s**; the MPU: the ring in AXI SRAM non-cacheable, the pulse state in DTCM | — |
 | 2 | RC | HSI; the flash cells read (§B11): the set, the mode, the constants `k` per channel, the ratio constant, the bias windows, the crystal tempco, the ladder targets; the tag | a set that fails its check is no set |
 | 3 | the rails | `PGOOD` (PH2) read | low: `HEALTH` *rail*, `FAULT` up |
 | 4 | IDs | ADC1 reads `ID_D` (PC0), `ID_P` (PC1) once, ratiometric against `VREF+` | a ratio in no window is *unknown board*; the node runs |
 | 5 | the converter | `CHIP_ID` read over SPI3; `PDWN` low; 1.8 V parallel CMOS with the output mux on (`0x14`), twos complement, **clock divider ÷2 (`0x0B`)**, test pattern off, internal reference, `0x100` = 0x07; read back; **one `SYNC` pulse** — the ÷2 divider reset to a defined state; then the test patterns for step 8: channel A (`0x05` = 01) `0x0D` = positive full scale, channel B (`0x05` = 10) negative full scale | a mismatch: `PDWN` pulsed and repeated once; then `HEALTH` DEGRADED and the node runs the bus alone |
 | 6 | the clock | the data body's `CLK` on `OSC_IN` validated at 2²² and not taken until `BUSCFG`; `ENC` never off the HSI; on the board with the photomultiplier TIM3 starts with it, 2¹⁷ Hz on `HV_CLK` (PC6) to the kV source, which runs in Burst Mode until then | no clock: RC, silent |
-| 7 | the amplifiers, the bias | `PD` low; `BIAS_EN` high with the DAC at the persisted setpoint; `IBIAS_MON` read every 100 ms until it is inside the persisted window, **2 s** | out of window: `BIAS_EN` low, `HEALTH` NO_RESPONSE *SiPM n*; the other channel runs |
+| 7 | the amplifiers, the bias | `PD` high; `BIAS_EN` high with the DAC at the persisted setpoint; `IBIAS_MON` read every 100 ms until it is inside the persisted window, **2 s** | out of window: `BIAS_EN` low, `HEALTH` NO_RESPONSE *SiPM n*; the other channel runs |
 | 8 | the ring | the PSSI through one `DMA1` stream into the 1 MB ring — 524 288 half-words, moved as 262 144 words, **5.95 ms**. A stream counts 65 535 transfers at most, so it runs double-buffered over eight blocks of 32 768 words, 744 µs each: at every change of block the handler writes the address of the next but one, and at every fourth, every 2.98 ms, half the ring goes to the scan; **the A/B parity read from the first words** — positive full scale is channel A, negative is B, and the DMA's start is asynchronous to the converter, so this and not the `SYNC` is what fixes it; the test patterns cleared (`0x0D` = 0 on both); the two spare lines checked to read zero | the pattern not seen, or a spare line at one: `HEALTH` DEGRADED *bus* |
 | 9 | the PSRAM | a pattern written and read back through OCTOSPI1 at 2²⁶ — the part answers or it does not | absent or wrong: `HEALTH` DEGRADED *PSRAM*; the two-record fallback runs |
 | 10 | the thermometers | ADC1: `NTC_EN` high, the NTC dividers read once against `VREF+`, low again; the crystal's reading through the B-curve. I2C1: the `INA237` through the `TCA9800` configured; `ALERT` (PC8) an EXTI on the rising edge — high is the alarm, the 100 kΩ holds it low | a divider at either rail — open or shorted: `HEALTH` NO_RESPONSE *thermometer*; the tempco correction held at 1 |
@@ -77,7 +77,7 @@ contract (`../../../core/PROTOCOL.md` §7) will carry.
 
 The NOD state machine of every H7A3 unit (`../../../tesla/FIRMWARE.md` §3): `RC` → `ENROLLED` →
 `LOCKED` (`ENC` running, the ring filling, the ladder building, nothing sent) → `RUNNING` (`SYNC`
-loaded the index; records go up) · `ENDED` on `END` (`PDWN` high, `PD` high, `BIAS_EN` low, the ring
+loaded the index; records go up) · `ENDED` on `END` (`PDWN` high, `PD` low, `BIAS_EN` low, the ring
 flushed and answered, the USART listening) · the CSS NMI on a lost clock (`PDWN` high first, mute,
 the rejoin). **`Quark-Neutron/Positron` is one NOD** — one board, one clock, one converter, one
 NUMBER, one slot and one ring of records; the neutron channel is four bytes of that record
@@ -211,7 +211,7 @@ tunables in the path.
 
 **Pile-up on the screen channel is counted, not flagged away.** A rise on a falling tail is an event
 of its own and is measured from that tail. Two captures closer than ~300 ns are one rise, ~3 % of
-events at 103 kcps; a peak between 1.6 and 2.6 times the screen's mean is counted twice, in the
+events at 100 kcps; a peak between 1.6 and 2.6 times the screen's mean is counted twice, in the
 window its half lands in. What no rule resolves — a peak above any single capture's range — is
 counted in `HEALTH` as *over range*, emitted with `status` 6 CLIPPED, never dropped: a near stroke
 is exactly the case where pile-up is the data. The photomultiplier's gain sags with rate on the rule
