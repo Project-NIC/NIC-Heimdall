@@ -65,6 +65,12 @@ water may damage it (the `Bar30`'s product page); a user's had water inside and 
 week, and the maker's people named the gel as the cause (its forum, threads 20255 and 21312). It is
 cheaper, and a pod is lifted by a boat.
 
+## The alarm against the last hour's mean — superseded
+
+The mean lags the tide by half an hour: a twelve-hour tide of 1 m either side stands up to 25 mbar
+from it, over the 10 mbar threshold, on every rise and fall. The line through two half-hours follows
+it (`FIRMWARE.md` §5).
+
 ## The `Bar100XT` for more depth — no use
 
 The same part for 100 bar has a step three times as coarse, and the cable, not the gauge, ends the

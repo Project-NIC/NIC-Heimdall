@@ -463,13 +463,13 @@ The card does nothing for any of this. Its part is the silent slot: filler with 
 code every round, and the power cut after the unit has had its rounds to come back (§10).
 
 **Three checks, one per hop, and every unit runs its own.** The head checks the CRC of what the
-trunk brings; the card checks the CRC of what a spur brings and answers a miss with `RESEND`; a unit
-hears its own frame on the echo receiver, checks its CRC, and on a miss holds the frame ready for
-the `RESEND` it knows is coming (`blocks/nodbus.md`, *The link under the protocol*). **It does that
-alone on a point-to-point link exactly as on a shared segment** — the condition would save nothing
-and cost a second code path, so there is one. A unit never asks for a repeat of what it received
-badly — the master times out and asks again, and a second channel for that was weighed and declined
-(`WHY.md`).
+trunk brings, and a miss there is a hole; the card checks the CRC of what a spur brings and answers
+a miss with `RESEND`; a unit hears its own frame on the echo receiver, checks its CRC, and on a miss
+holds the frame ready for the `RESEND` it knows is coming (`blocks/nodbus.md`, *The link under the
+protocol*). **It does that alone on a point-to-point link exactly as on a shared segment** — the
+condition would save nothing and cost a second code path, so there is one. A unit never asks for a
+repeat of what it received badly — the master times out and asks again, and a second channel for
+that was weighed and declined (`WHY.md`).
 
 **Whose rule it is.** The rejoin and the slot byte belong to the two TDMA buses — **NodBus**
 behind a Bifrost and **NodBus mini** behind an Argus, the same header on both. The **trunk** is

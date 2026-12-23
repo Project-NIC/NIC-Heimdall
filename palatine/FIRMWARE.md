@@ -233,10 +233,13 @@ head at either end are nothing to the measurement, and the rain totals are minut
 1. `STATUS` bit 1 `PUMP` read as 1 on a Pluvius in the roster, and `PWR EXT` free → `EN_X` high, and
    `HEAD` (`0x0014`) written 1 to that Pluvius, so its dead-drain window starts when the head
    actually runs and not when it was asked for.
-2. While on: the `INA237`'s `ALERT` **over** the limit is a stalled head, **under** the minimum is a
-   head running dry or a cut cable — `EN_X` low, `HEAD` written 0, `HEALTH` counts it, `FAULT` up
-   says which. A ceiling of **12 minutes** — Pluvius's own 10 plus margin — ends any cycle. A
-   Pluvius that misses **three polls** in a row, 30 s, is switched off before it is declared lost.
+2. While on: the `INA237`'s `ALERT` **over** the limit is a stalled head, at once; **under** the
+   minimum **for 20 s with `PUMP` still read as 1** is a head running dry or a cut cable — `EN_X`
+   low, `HEAD` written 0, `HEALTH` counts it, `FAULT` up says which. The 20 s are for a head that
+   stands under its 24 V by right: Pluvius stops it every minute to read the weight, and at the end
+   of a cycle until the next poll shows `PUMP` at 0. A ceiling of **12 minutes** — Pluvius's own 10
+   plus margin — ends any cycle. A Pluvius that misses **three polls** in a row, 30 s, is switched
+   off before it is declared lost.
 3. `PUMP` read as 0 → `EN_X` low, `HEAD` written 0. The unit ends its own cycle at `EMPTY`; this
    node only follows.
 
@@ -400,6 +403,7 @@ QC fault and the cool-off; the register map, every refusal; the cells.
 24 h with a miss rate under 0.1 %; the arms fed 200 ms apart on a scope; a gated arm at zero current
 between polls on its `INA237`; `ALERT` to `EN` low in under 1 ms; a Pluvius `DRAIN` tunnelled from
 the head and its reply back in under 60 ms; `PWR EXT` on within one poll of a Pluvius raising `PUMP`
-and off within one of its clearing, `ALERT` to `EN_X` low in under 1 ms; the link's ranging constant
+and off within one of its clearing, `ALERT` over the limit to `EN_X` low in under 1 ms, a head
+stopped between two runs raising no fault; the link's ranging constant
 reproduced to ±1 tick over a hundred launches; the node's frame in its slot at 128 Hz for 24 h with
 zero fillers on a bench spur.

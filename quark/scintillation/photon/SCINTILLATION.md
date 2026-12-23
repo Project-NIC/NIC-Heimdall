@@ -163,8 +163,8 @@ saturation curve below is what reads it.
 **A fast scintillator would hit the cell count hard, which is why the beta block is `EJ-240`.** A 2
 ns plastic lands all its light before any cell recovers: Y-90 at 2.28 MeV near 18 % and the muon
 (~5.1 MeV through 2.56 g/cm²) near 41 %, past the bend. 285 ns spreads the light over five
-recoveries — Y-90 near 2 %, the muon 4.5 %, Rh-106 3.1 %, all linear, so the muon is a ruler on the
-block too.
+recoveries — Y-90 near 2 %, the muon 4.5 %, Rh-106 3.1 %, all linear. The muon is over that
+channel's 4.3 MeV range and is its veto, not a ruler (`../positron/HARDWARE.md`).
 
 **A PTFE-wrapped crystal is an integrating sphere**: the light leaves the window nearly uniformly
 wherever the event happened, the residue inside the 7 % resolution. **The saturation correction is

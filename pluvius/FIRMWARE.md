@@ -80,8 +80,13 @@ at every service, over as much of the span as the bottle allows; a disagreement 
 to recalibrate, and a bottle poured in on a dry day is also the drain's own test.
 
 **The accumulation.** `total = WEIGHT + (DRAINED − DRAINED_at_last_tare) × ml_per_rev` in
-grams — 1 ml is 1 g — runs continuously; the periods below are differences of it at their
-boundaries. `DRAINED` free-runs and never resets (`MODBUS.md`).
+grams — 1 ml is 1 g — runs continuously. `DRAINED` free-runs and never resets (`MODBUS.md`).
+
+**The rain is what it rises by, and it is never taken back.** A base follows the total down —
+evaporation, and on the plain fit the drain — and counts nothing; when the total stands 2 g over the
+base, 0.1 mm, the rise is added to the rain and the base moves up to it. While a drain runs the base
+waits and is compared at its end. So a published total never falls but at its boundary, and
+evaporation shows in `WEIGHT` alone.
 
 ## 5. The drain
 
@@ -137,7 +142,7 @@ settled bit says so until the host rewrites it.
 
 | register | what is written into it |
 |---|---|
-| `RATE` | the accumulation since the last boundary — rewritten every second; bit 15 UNSETTLED while a drain is running or the vessel is still moving after one (the 3 s median's slope above 1 g/s), **and while `FROZEN` is set** — a frozen vessel accumulates, but its rises are melt and its catch may be capped |
+| `RATE` | the rain since the last boundary — rewritten every second; bit 15 UNSETTLED while a drain is running or the vessel is still moving after one (the 3 s median's slope above 1 g/s), **and while `FROZEN` is set** — a frozen vessel accumulates, but its rises are melt and its catch may be capped |
 | `HOUR` · `HOUR_PREV` | at the hour boundary: the last complete hour in 0.1 mm — 2 g is 0.1 mm on the 200 cm² catch — and the one before; bit 15 UNSETTLED if the boundary landed during a drain or a slope |
 | `DAY` · `DAY_PREV` | at the day boundary, the same |
 | `WEIGHT` · `COUNT` · `DRAINED` · `PUMP_REV` · `TEMP1` · `TEMP2` · `STATUS` | state, rewritten as it changes |
@@ -197,7 +202,8 @@ USART1; SPI1; I2C1; ADC1 for the NTC; TIM3 the pickup; TIM6 the second and the R
 — under 1 % of the core at 2²⁷. **On a PC, with the pins as callbacks:** the conversion and the
 median against a recorded count stream; a drain cycle with a synthetic falling weight and pulses,
 ml/rev computed; the dead-drain window on a weight that does not fall; a boundary landing mid-drain
-and its settled bit; the accumulation across three cycles; the tare; the registers and the
+and its settled bit; the accumulation across three cycles; a dry day's evaporation adding
+nothing and the shower after it counted whole; the tare; the registers and the
 exceptions. **On the bench, against `HARDWARE.md`:** the chain's noise under a gram at 20 SPS, FIR,
 with chop; a litre drained and counted within 2 % of the weight that left; a slipped tube detected
 inside 5 s; a stone in the vessel: one fault and no second run; the head stopping on a cut command

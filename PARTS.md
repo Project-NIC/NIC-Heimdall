@@ -190,7 +190,7 @@ take temperature from the pool** — don't add a redundant sensor.
 - **Gadolin** — **none**: Geiger-plateau counting is temperature-stable; classic dosimeters omit
   it, correctly.
 - **Photon's GM tubes and Helion** — **one NTC on each head's board**, K1 · K2 · K3 on the GM
-  shaper boards and K4 on the He³ preamplifier, read on `Quark-Tubes` and applied there per channel,
+  tube boards and K4 on the He³ preamplifier, read on `Quark-Tubes` and applied there per channel,
   never transmitted (`quark/tubes/HARDWARE.md`). Helion's pulse-height discrimination (the 764 keV
   peak against gamma) feels a gain drift even in a sealed tube, and the correction is digital.
 - **Modbus environmental sensors** (pressure / humidity / VOC) — **none extra**: temperature is

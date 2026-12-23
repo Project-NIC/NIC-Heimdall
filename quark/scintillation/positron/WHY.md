@@ -38,9 +38,8 @@ same plate from the same height on the same clock and the gamma is subtracted.
 
 11 mm contains Y-90 exactly (10.7 mm) and takes 9.0 % of 662 keV gammas against 25 mm's 19.8 %. But
 a muon deposits ~2 MeV per g/cm²: **at 11 mm that is ~2.2 MeV, on Y-90's 2.28 MeV endpoint**,
-inseparable from the top of the beta band; at 25 mm it is ~5.1 MeV, twice anything beta produces —
-an energy marker and a veto. 25 mm is also `Quark-Photon`'s envelope, so one head geometry serves
-both units.
+inseparable from the top of the beta band; at 25 mm it is ~5.1 MeV, twice anything beta produces — a
+veto. 25 mm is also `Quark-Photon`'s envelope, so one head geometry serves both units.
 
 ## A scintillation CRYSTAL for the beta head — never, at any thickness
 
@@ -71,15 +70,16 @@ First the gamma head's 150 Ω × 10 nF = 1.5 µs, so both of Photon's channels h
 same pulse. Here, with `Cf` at 10 nF, full scale sat at 14 MeV and the 1 p.e. peak at 0.37 LSB. With
 no PIN and no crystal on this board nothing wants a long tail: `Cf` is the range, `Rf` the tail.
 
-Then 3.3 nF ∥ 182 Ω, τ 601 ns, with `Q/Cf` putting 4.8 MeV at full scale, the 1 p.e. peak at
-1.11 LSB, and two windows, for events and the p.e. ladder, their ratio folded into `k`. It went
-because **the ladder from resolved cells does not exist at a 6 × 6 mm SiPM's dark rate**, and
-1.11 LSB is under the converter's noise anyway (`../../WHY.md`, *The clean-singles ladder*).
-The ruler is a windowless cumulant ratio and wants the one-cell step well above 1.29 LSB:
-1.5 nF ∥ 402 Ω gives 2.44 LSB at 603 ns. The range at `Q/Cf` falls to 2.2 MeV, but the 4.8 MeV
-figure had ignored the slow light: `EJ-240`'s 285 ns into a 600 ns tail peaks at 0.51 of `Q/Cf`, so
-Rh-106 lands at 83 % of full scale at 1.5 nF (38 % at 3.3 nF). 1 nF ∥ 604 Ω was not taken: it clips
-Rh-106 above 2.85 MeV.
+Then 3.3 nF ∥ 182 Ω, τ 601 ns, with `Q/Cf` putting 4.8 MeV at full scale, the 1 p.e. peak at 1.11
+LSB, and two windows, for events and the p.e. ladder, their ratio folded into `k`. It went because
+**the ladder from resolved cells does not exist at a 6 × 6 mm SiPM's dark rate**, and 1.11 LSB is
+under the converter's noise anyway (`../../WHY.md`, *The clean-singles ladder*). The ruler is a
+windowless cumulant ratio and wants the one-cell step well above 1.29 LSB: 1.5 nF ∥ 402 Ω gives 2.44
+LSB at 603 ns. The range at `Q/Cf` falls to 2.2 MeV, but the 4.8 MeV figure had ignored the slow
+light: `EJ-240`'s 285 ns into a 600 ns tail peaks at 0.51 of `Q/Cf`, so Rh-106 lands at 83 % of full
+scale at 1.5 nF (38 % at 3.3 nF). The range ends at 4.3 MeV and the muon's 5.1 MeV is over it: it is
+counted and vetoed, not measured, and the one-cell step is the only ruler. 1 nF ∥ 604 Ω was not
+taken: it clips Rh-106 above 2.85 MeV.
 
 ## Pulse-shape discrimination on the beta channel — not read
 

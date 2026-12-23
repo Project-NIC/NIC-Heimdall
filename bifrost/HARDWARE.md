@@ -97,8 +97,9 @@ its down ports carry none.
 | the clock in | 1 | `OSC_IN` (PH0), the joined outputs of the two clock buffers |
 | the power boards, on the port bodies | **11** | **three controllers** — 6 for `SDA`/`SCL` (I2C3 PD6/PD7 · I3C1 PD12/PD13 · I3C2 PC10/PC11) — and **5 `ALERT`s, a pin per port**: PC8 · PD4 · PD5 · PD10 · PD11 |
 | the down ports' buck | 1 | `PGOOD` of the `LMR43620` |
+| the status LED | 1 | PD3, 1 kΩ from the 3.3 V |
 | SWD | 2 | `SWDIO` · `SWCLK`; `NRST` and `BOOT0` are dedicated pins |
-| **total** | **59** | 20 pins free, `PH1` unconnected — the pin table below |
+| **total** | **60** | 19 pins free, `PH1` unconnected — the pin table below |
 
 **One clock in, two doors, and `ATTN` opens one of them.** The time bus's `CLK`, behind its
 receiver, and the upstream connector's `CLK` each reach `OSC_IN` through **a single 3-state
@@ -294,7 +295,7 @@ assigned or listed free — nothing is left to guess.*
 | 81 | PD0 | — | | | free |
 | 82 | PD1 | `SD_UP` | GPIO | in | 100 kΩ down |
 | 83 | PD2 | `ATTN` | GPIO | in | high on Kronos's ribbon = Bifrost; pulled down on the card. **Also the `OE` of both clock buffers** |
-| 84 | PD3 | — | | | free |
+| 84 | PD3 | `LED` | GPIO, open drain | out | the status LED, fitted — 1 kΩ from the 3.3 V, one 50 ms blink a minute while healthy, two on a fault (`../core/HARDWARE.md`) |
 | 85 | PD4 | `ALERT_1` | GPIO, EXTI4 | in | down port 1's power board — high is the alarm, 100 kΩ pull-down at the pin |
 | 86 | PD5 | `ALERT_2` | GPIO, EXTI5 | in | down port 2's power board |
 | 87 | PD6 | `SCL_PWR` | `I2C3_SCL` | i/o | down ports 2 and 3's `INA237`s |
@@ -312,8 +313,8 @@ assigned or listed free — nothing is left to guess.*
 | 99 | VSS | | | | |
 | 100 | VDD | 3.3 V | | | |
 
-**59 GPIO used, 20 free, `PH1` unconnected** — free: PA4 · PA5 · PA9–PA12 · PB2–PB5 · PB10 · PC9 ·
-PC12–PC15 · PD0 · PD3 · PD15 · PE0.
+**60 GPIO used, 19 free, `PH1` unconnected** — free: PA4 · PA5 · PA9–PA12 · PB2–PB5 · PB10 · PC9 ·
+PC12–PC15 · PD0 · PD15 · PE0.
 
 ### Timers
 

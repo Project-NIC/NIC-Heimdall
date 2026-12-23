@@ -107,10 +107,13 @@ does (`../core/PROTOCOL.md` §1).
 
 **Reception.** Each UART's DMA fills a 4 kB ring; the idle-line interrupt on core A walks the
 ring for whole frames, checks the CRC-16, and hands each good frame to the reassembly of §6
-with the port number it arrived on. A frame with a bad CRC is dropped and the head asks the card
-`RESEND frame · unix.0` under the unit's address in the next gap; the card answers from its
-ring or with a filler. **The head never asks twice for one frame**: a second miss is a hole,
-logged as one, and the archive carries the filler.
+with the port number it arrived on. A frame with a bad CRC is dropped and counted, and **a unit's
+frame is not asked for again**: its place is a hole, and the archive carries the head's filler for
+it (§6). The card's circular buffer is as deep as its delay, so a frame's place is taken in the
+period it leaves, and the trunk is half a metre of plain logic inside one box
+(`../bifrost/WHY.md`). A miss on a spur is another matter: the card asks the unit, and what the
+head gets is the repeat. The card's own frames, its table and its answers, are held, and the head
+asks for one that is missing with `RESEND`.
 
 **The gaps.** A CONTROL frame from the head goes out between the card's frames — the card's
 round has a gap after its last slot every period, 7.8 ms of which the head uses a fraction. One
@@ -122,8 +125,8 @@ timeout is a line in the head's event log and the roster row's health.
 
 | to | op | when |
 |---|---|---|
-| a card (TYPE 2) | `FLOOR` · `PORT_PWR` · `PORT_CLK` · `GET HEALTH` · `END` | boot; on the operator's or the survival loop's word; every minute (`HEALTH`) |
-| a unit, through the card | `GET` · `SET` · `END` · `HARD_RESET` · `RESEND` · a `kind` 1 `TUNNEL` package to Palatine; **a sonde behind an Argus is addressed with the Argus NUMBER in `TYPE\|NUM` and the sonde in `SUB`**, both read off the station tree | on the mirror's change; on a miss; on the operator's word |
+| a card (TYPE 2) | `FLOOR` · `PORT_PWR` · `PORT_CLK` · `GET HEALTH` · `END` · `RESEND` for a frame of its own | boot; on the operator's or the survival loop's word; every minute (`HEALTH`); on a frame missing |
+| a unit, through the card | `GET` · `SET` · `END` · `HARD_RESET` · a `kind` 1 `TUNNEL` package to Palatine; **a sonde behind an Argus is addressed with the Argus NUMBER in `TYPE\|NUM` and the sonde in `SUB`**, both read off the station tree | on the mirror's change; on the operator's word |
 | every unit | `END` as a broadcast, then `PORT_CLK` 0 and `PORT_PWR` 0 per card | the ordered shutdown, §11 |
 
 **The head does not `DISCOVER` a unit, `ASSIGN_ADDR` a unit or `SYNC` anything.** Those are
@@ -177,7 +180,7 @@ card whose seconds run away from the head's by more than 2 s for a minute is `FL
 second — a bucket per second, two buckets open at any moment, 32 × 128 = 4096 slots of 40 B each
 per bucket, 160 kB a bucket in PSRAM. **Thirty-two units are the station's ceiling, in any mix over
 the cards**: a unit past it is told to the phone and not recorded. A second is **closed one second
-after its end**: late frames and the answers to `RESEND` fold in until then; after it a repair is a
+after its end**: late frames fold in until then; after it a late frame is a
 record with an older second in the unit's next segment, kept whatever the rule, never the live
 packet (`../core/PROTOCOL.md` §5). A slot no frame arrived for by the close is a hole, and the
 archive carries the card's filler for it, or a head-made filler with reason *no data arrived* where
@@ -556,12 +559,15 @@ nothing on the head switches a load.
 
 ## 12. Event assessment
 
-**On an alarm or an EVENT marker the head looks at one window, never the stream.** The marker
-names the second; the head pulls **±30 s** around it from the archive into PSRAM, runs one
-bounded pass — a peak and a duration on a seismic channel, a count on a sferic channel — and
-packs the verdict into the values frame's `peak` and `flags` for the marker that goes out. The
-server stays the detector; the head's number is a headline. The pass is bounded at 200 ms of
-core B and is dropped, with the marker still sent, if the window is not in the archive yet.
+**On an alarm or an EVENT marker the head looks at one window, never the stream.** The marker names
+the second; the head takes **the 30 s that end with it** — from the spool's buffers and, where they
+no longer reach, from the archive — into PSRAM, runs one bounded pass — a peak and a duration on a
+seismic channel, a count on a sferic channel — and packs the verdict into the values frame's `peak`
+and `flags` for the marker that goes out. **The marker waits for that second to close, a second at
+most (§6), and not for what follows it**: a warning is worth its speed, so `peak` is the height
+reached so far, and the rest of the event is the server's to read from the archive. The server stays
+the detector; the head's number is a headline. The pass is bounded at 200 ms of core B and is
+dropped, with the marker still sent and `peak` 0, if the window cannot be read.
 
 ## 13. Faults
 
@@ -570,7 +576,7 @@ core B and is dropped, with the marker still sent, if the window is not in the a
 | a trunk silent for 2 s while its card was up | `GET HEALTH` to the card; no reply in 200 ms: the port is re-floored — `DISCOVER` at 38 400, and the whole of §2 step 7–8 for that port | *trunk n down* in the event log, a marker |
 | a card's table arriving after its silence — it rebooted | `FLOOR` on that port; the mirror's rows for that floor go *pending* until the tables come back | event log |
 | a card's table change, or its `FAULT` | the roster row's health from the slot's status and the `HEALTH` pulled; the ladder is the card's, the head only records; after step 5 the phone shows *dead* | event log, SOH |
-| a record with a CRC miss | `RESEND` once; a second miss is a hole | `HEALTH` per port |
+| a record with a CRC miss | dropped, its place a hole with the head's filler; not asked for again | `HEALTH` per port |
 | the head's second and a card's disagree by > 2 s for a minute | the port re-floored | event log |
 | no label for 62 s | `STALE` in the SOH; Kronos's `STATE` read for the reason | SOH |
 | Kronos silent on the time bus for 5 min | `NO_CLOCK`; the archive continues under the cards' seconds, the SOH says the head cannot check them | a marker |
@@ -638,7 +644,7 @@ coulomb count, the shed, the ordered shutdown and the survival loop's wake
 (`../core/proto/nic_console.c`, `test/test_console.c`).
 
 **On a PC, with the pins replaced by callbacks:** the trunk parser against recorded traffic — a 48 B
-record cut by a stall, a 12 B `ERROR` between two records, a CRC miss and its `RESEND`; the
+record cut by a stall, a 12 B `ERROR` between two records, a CRC miss and the hole it leaves; the
 reassembly with frames arriving 0.9 s and 1.1 s late; every recording rule against recorded traffic,
 its edges kept; the spool's segments, entries and file change against the MLF reader, and every NRC
 stream round-tripped; the boot's binary search on a file cut mid-segment; the tree composed from

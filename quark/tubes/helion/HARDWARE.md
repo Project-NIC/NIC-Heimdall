@@ -262,17 +262,20 @@ against 100 kΩ, passes DC and puts most of the leakage offset into the gain sta
 
 ## 4. Discrimination — two thresholds, two counts
 
-**Two comparators with hysteresis, two wires to the board.** The **LLD** sits just above the
-noise and fires on everything — gamma and neutron — into **`K4A`** (`TIM12_CH1`); the **neutron
-threshold** sits above the gamma population — a gamma leaves next to nothing in the thin gas and
-a capture dumps its 0.76 MeV, so the two populations are far apart and the threshold sits in the
-valley — and fires on captures alone into **`K4`** (`TIM15_CH1`). Both are timer inputs in
+**Two comparators with hysteresis, two wires to the board: one `TLV7032`**, a dual with push-pull
+outputs and 3–25 mV of hysteresis inside, on the head's 3.3 V (TI SLVSE13J, *Electrical
+Characteristics (Dual)*; 1.6–6.5 V, −40…+125 °C). Its delay of ~3 µs is nothing against a tail of
+22–47 µs, and its ±8 mV of offset is set out with the threshold on the bench. The **LLD** sits just
+above the noise and fires on everything — gamma and neutron — into **`K4A`** (`TIM12_CH1`); the
+**neutron threshold** sits above the gamma population — a gamma leaves next to nothing in the thin
+gas and a capture dumps its 0.76 MeV, so the two populations are far apart and the threshold sits in
+the valley — and fires on captures alone into **`K4`** (`TIM15_CH1`). Both are timer inputs in
 external clock mode; a comparator's pulse is microseconds long on the tail, so no stretcher is
 needed. A capture rises through the LLD and then the neutron threshold, so `K4` ⊆ `K4A` and the
-difference is never negative. Both thresholds are resistor dividers on the head board, **set on
-the bench from the fitted tube's pulse-height spectrum** — and re-picked with `Cf`, because a
-feedback capacitor moves the pulse and with it the divider. Nothing floats in service; the drift
-the tube has with temperature is the count correction's, through the NTC.
+difference is never negative. Both thresholds are resistor dividers on the head board, **set on the
+bench from the fitted tube's pulse-height spectrum** — and re-picked with `Cf`, because a feedback
+capacitor moves the pulse and with it the divider. Nothing floats in service; the drift the tube has
+with temperature is the count correction's, through the NTC.
 
 **`K4` is the neutron channel; `K4A` is the tube's health.** The gamma count `K4A − K4` is a poor
 gamma measurement — the real one is Photon — and the mini frame has no channel for it, so it is a

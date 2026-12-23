@@ -49,13 +49,15 @@ microcell recovery, so the cell count is a hard limit; 285 ns spreads it, the ce
 leaves the same deposit whatever its energy — which is what a thin tile does to every beta above
 its containment limit. This block has no such limit inside the band that matters.
 
-**The cosmic muon is the ruler, and 25 mm is what separates it.** A minimum-ionising particle
+**The cosmic muon is the veto, and 25 mm is what separates it.** A minimum-ionising particle
 crossing 2.56 g/cm² leaves **~5.1 MeV**, cleanly a factor of two above Y-90's 2.28 MeV endpoint, so
-the muon peak stands on its own and serves both as an energy marker and as a clean veto. On a fast
-plastic that deposit sat near 41 % cell occupancy, past the ~30 % where the response begins to bend;
-on `EJ-240` it is near **4.5 %**, and a fully contained **Y-90** beta near **2 %** (`WHY.md`,
-`../photon/SCINTILLATION.md`), so the muon peak is a linearity reference here and not only a
-position marker.
+it stands clear of the beta band. **It is over the channel's range**, which ends at 4.3 MeV (`Cf`,
+below): a muon is counted over range, in the top band, and nothing a beta does lands there, the
+hardest of them, Rh-106, ending at 3.54 MeV. No energy is read from it and none is needed — the
+channel's ruler is the one-cell step. On a fast plastic that deposit sat near 41 % cell occupancy,
+past the ~30 % where the response begins to bend; on `EJ-240` it is near **4.5 %**, and a fully
+contained **Y-90** beta near **2 %** (`WHY.md`, `../photon/SCINTILLATION.md`), so the whole beta
+band is linear.
 
 **What the thickness costs, and it is the only cost: gamma.** At 662 keV a 2.56 g/cm² block
 interacts with **19.8 %** of the photons that cross it, and in low-Z plastic almost all of it is
@@ -87,7 +89,7 @@ that kind.
 
 | | value | |
 |---|---|---|
-| **`Cf`** | **1.5 nF** C0G, E12 | the ruler — one microcell a step of **2.44 LSB**; the range — `Q/Cf` puts **2.2 MeV** at full scale, and the slow light's peak is 0.51 of `Q/Cf`, so Rh-106's 3 541 keV lands at 83 % of it |
+| **`Cf`** | **1.5 nF** C0G, E12 | the ruler — one microcell a step of **2.44 LSB**; the range — `Q/Cf` puts **2.2 MeV** at full scale, and the slow light's peak is 0.51 of `Q/Cf`, so the range ends at **4.3 MeV** and Rh-106's 3 541 keV lands at 83 % of it |
 | **`Rf`** | **402 Ω**, E96 | `τ = Rf·Cf` = **603 ns** |
 | **window, events** | **1 375 ns** | the optimum of `signal/√T` against the scintillator's own 285 ns |
 

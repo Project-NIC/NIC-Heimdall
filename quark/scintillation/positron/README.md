@@ -40,8 +40,8 @@ and deposits all of it; containment holds to about 5 MeV.
 **There is no handover on this board and nothing to switch.** It carries one SiPM channel, the
 photomultiplier's beside it, and no PIN at all. A fully contained Y-90 beta sits at **~2 % cell
 occupancy** on `EJ-240` against the ~30 % where the response begins to bend, and **the muon lands at
-~5.1 MeV** — a factor of two clear of the beta band, which makes it a ruler and a veto rather than a
-contaminant.
+~5.1 MeV** — a factor of two clear of the beta band, and over the channel's 4.3 MeV range, which
+makes it a veto rather than a contaminant.
 
 **The neutron rides here because it has nothing else to send.** Two screens behind one
 photomultiplier, a threshold and two height windows give two counts and no energy, so four bytes

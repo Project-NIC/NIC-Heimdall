@@ -95,6 +95,14 @@ No processor pin switches a Galvani board at a unit end: `LINE_EN` is held in th
 PD0. No board drove `FAULT`. A power board is known by its resistor, `INA238` or not, so its `ID`
 is read — ten channels.
 
+## A unit's frame repeated over the trunk — not built
+
+The head would ask `RESEND` after a CRC miss and the card answer from its circular buffer. The
+buffer is as deep as its delay, 96 frames, so a frame's place is overwritten in the period it
+leaves; answering would take a deeper ring, 25 kB more for a quarter of a second, and a place in
+the transmit order. The trunk is half a metre of plain logic in one box, and every frame carries
+its own second, so a miss costs that one frame and a filler. The card's own frames are held.
+
 ## A second path between the Mayak and a card — shelved
 
 The doubled trunk has no spare differential pair in the data body. One trunk a card stands.

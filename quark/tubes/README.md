@@ -142,7 +142,7 @@ tubes/        Quark-Tubes — the board and the unit  mini 2
 | [`HARDWARE.md`](HARDWARE.md) | the board — the 400 V module and its bus, the five NTCs, pins, timers, the rung-disciplined clock |
 | [`FIRMWARE.md`](FIRMWARE.md) | the firmware, described — the counters, the ring merge, the bin, the registers |
 | [`BUS.md`](BUS.md) | the mini frame — four channels, raw or derived |
-| [`HEADS.md`](HEADS.md) | the GM head (K1–K3, filters, the shaper board, the background at commissioning) |
+| [`HEADS.md`](HEADS.md) | the GM head (K1–K3, filters, the tube board, the background at commissioning) |
 | [`helion/`](helion/) | Helion — the He³/BF₃ head on K4 and the kV source |
 | [`gadolin/`](gadolin/) | the Gadolin/Rhodion ring — its board and its construction |
 

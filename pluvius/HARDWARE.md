@@ -378,8 +378,9 @@ unit every 10 s — which a vessel that is a buffer never notices (`../palatine/
 - **what a jammed head does:** the power board's current limit holds it and its ammeter's alert
   reports it to Palatine, which drops the body; **the weight not falling ends the drain on this
   board regardless** (*Detecting a dead drain*), so the head is stopped by whichever sees it first
-- **a head running dry or a cut cable** is the ammeter's under-current threshold, Palatine's
-  to act on; this board sees the same thing as weight that does not fall
+- **a head running dry or a cut cable** is the ammeter's under-current threshold, Palatine's to act
+  on after 20 s of it (`../palatine/FIRMWARE.md` §6); this board sees the same thing as weight that
+  does not fall
 - **the runs and the ceilings:** this board runs the head a minute at a time and reads the
   weight between runs (*Detecting a dead drain*); a cycle ends at 10 minutes on this board and at
   12 on Palatine — the head is never told a duration, the ceilings only catch a bit that stuck. A

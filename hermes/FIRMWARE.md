@@ -147,7 +147,7 @@ needs is in the first sixteen; the rest is detail.
 | offset | field | unit |
 |---|---|---|
 | 0x00 | `BAT_V` | mV, uint16 — the BMS's pack voltage |
-| 0x02 | `BAT_I` | mA, int16, positive charging |
+| 0x02 | `BAT_I` | 10 mA, int16, positive charging — ±327 A; a 570 W panel charges at ~44 A |
 | 0x04 | `BAT_SOC` | 0.1 %, uint16, as the BMS reports it |
 | 0x06 | `BAT_T_MIN` · `BAT_T_MAX` | °C, int8 each |
 | 0x08 | `BMS_FAULT` | uint16 — the vendor's fault bits packed by the map: over-voltage, under-voltage, over-current, over-temperature, under-temperature (the charge cut-off), imbalance, MOS fault |
@@ -155,7 +155,7 @@ needs is in the first sixteen; the rest is detail.
 | 0x0B | `CHG_STATE` | 0 not charging · 1 float · 2 boost · 3 equalise · 4 fault |
 | 0x0C | `PV_V` | mV, uint16 |
 | 0x0E | `PV_I` | mA, uint16 |
-| 0x10 | `CHG_I` | mA, int16 |
+| 0x10 | `CHG_I` | 10 mA, int16 |
 | 0x12 | `MPPT_FAULT` | uint16 — the charger's fault bits packed by the map: PV over-voltage, battery over-voltage, over-temperature, charge fault, the rest vendor's |
 | 0x14 | `MPPT_T` | °C, int8 |
 | 0x15 | `MPPT_SOC` | %, uint8 |

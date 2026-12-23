@@ -127,9 +127,12 @@ exact from the first edge.
    steps of 0.05 °C.
 4. The pressure into a ring of **256 samples** — 16 s at 16 Hz, the wave period a 15 s swell demands
    (`HARDWARE.md`, *What it measures*); the running sum kept, the mean `Σ/256` read every frame.
-5. **The ALARM flag**: the 16 s mean against a **1 h** running mean of the same; a departure by
-   more than the threshold (`ALARM`, default 10 mbar — half the 20 mbar a tsunami is at 200 m)
-   sets the ALARM flag in the header and holds it while it persists.
+5. **The ALARM flag**: the 16 s mean against **where the tide should be now** — a straight line
+   through the means of the last two half-hours, `1.5 × the later − 0.5 × the earlier`. A departure
+   by more than the threshold (`ALARM`, default 10 mbar — half the 20 mbar a tsunami is at 200 m)
+   sets the ALARM flag in the header and holds it while it persists. A twelve-hour tide of 1 m
+   either side of its mean departs from the line by 2 mbar at the most; a wave of 20 mbar in five
+   minutes by 17. No flag in the first hour after a start: the line is not there yet.
 
 **No dead time, no overlap.** A conversion fits with margin inside the 62.5 ms train interval; the
 `TMP117` is read between two of them.
@@ -195,12 +198,12 @@ The H523's cells (`../core/PROTOCOL.md` §7): the set at enrolment · `WINDOW`, 
 
 ## 10. Budget and tests
 
-USART1 · USART3; TIM2 on the rung; TIM4 ranging; TIM6 the conversion timing; I2C3; I2C1;
-ADC1 — under 0.1 % of the core; `WFI` otherwise; the board at ~60–185 mA by the communication module
-(`HARDWARE.md`, *Rails*). **On a PC:** the scaling against the protocol's worked example;
-the ring and the mean with a skipped sample; the alarm against a synthetic 20 mbar step over
-five minutes under a 15 s swell of 10 mbar; the register map; the cells. **On the bench,
-against `HARDWARE.md`:** the gauge against a reference at atmosphere before potting; the
-conversion train on a scope at 16 Hz with the reads inside 11 ms; the payload's frame index
-advancing once per Argus frame with no slip over an hour; the sonde in its slot at 128 Hz for
+USART1 · USART3; TIM2 on the rung; TIM4 ranging; TIM6 the conversion timing; I2C3; I2C1; ADC1 —
+under 0.1 % of the core; `WFI` otherwise; the board at ~60–185 mA by the communication module
+(`HARDWARE.md`, *Rails*). **On a PC:** the scaling against the protocol's worked example; the ring
+and the mean with a skipped sample; the alarm against a synthetic 20 mbar step over five minutes
+under a 15 s swell of 10 mbar, and its silence over a day of a 3 m tide; the register map; the
+cells. **On the bench, against `HARDWARE.md`:** the gauge against a reference at atmosphere before
+potting; the conversion train on a scope at 16 Hz with the reads inside 11 ms; the payload's frame
+index advancing once per Argus frame with no slip over an hour; the sonde in its slot at 128 Hz for
 24 h with zero fillers on a bench segment.

@@ -43,8 +43,8 @@ SI-22G runs on its GM plateau at **~400 V** — the same tube and the same plate
 so **the ring takes the one 400 V module on `Quark-Tubes`** over a bus, and this board carries no
 converter, no rectifier, no filter bank and no feedback divider (`../HARDWARE.md`, *The one 400 V
 source*). The load is nothing — thirteen tubes at their ~5 000 CPS ceiling are 3.3 µA — and the sag
-is the module's ~20 µF reservoir's: the ring's one-particle salvo of thirteen pulses, 0.65 nC, moves
-the bus under 0.1 mV.
+is met by each tube's own `C_iso`, 0.5 mV a pulse, so the ring's one-particle salvo of thirteen
+pulses is thirteen small dips and not one on the bus.
 
 | Part | Sets | Value | Note |
 |---|---|---|---|

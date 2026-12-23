@@ -11,7 +11,7 @@
 ---
 
 > **The HV variant's one board.** What the unit is and what stands on it: [`README.md`](README.md);
-> the heads it counts — the GM shaper board: [`HEADS.md`](HEADS.md), Helion's He³ tube:
+> the heads it counts — the GM tube board: [`HEADS.md`](HEADS.md), Helion's He³ tube:
 > [`helion/`](helion/), the Gadolin/Rhodion ring: [`gadolin/`](gadolin/); the mini frame:
 > [`BUS.md`](BUS.md); the firmware: [`FIRMWARE.md`](FIRMWARE.md). The two low-voltage boards are
 > [`../scintillation/photon/`](../scintillation/photon/) and
@@ -34,19 +34,19 @@ mini-NOD on an Argus segment, publishing four derived channels on the mini frame
 |---|---|
 | processor | **STM32H523** — the burst counting needs it; a slave-class part is too slow |
 | **inputs — 18 pins, and no interrupt is shared** | **a build uses 3 + 13 with Gadolin/Rhodion, 3 + 2 with a He³/BF₃ tube.** Three GM tubes on timer inputs, the neutron detector on the rest — the He³ head's two comparators on two timers |
-| high voltage | **one potted ~400 V module for every GM tube in the assembly** — Photon's three and the Gadolin/Rhodion ring's thirteen — on one bus with a ~20 µF reservoir at the module and a per-tube RC before `Ra` (*The one 400 V source*, below); the He³ tube and `Neutron`'s photomultiplier take the kV source, a module of the same construction that Helion owns (`helion/HARDWARE.md`). Pot the electronics, leave the tubes bare, because potting attenuates beta. **The module is the kV source's construction with no ladder stage fitted** — the `LT8331` flyback, its winding's 400 V straight out (`helion/HARDWARE.md` §2) |
+| high voltage | **one potted ~400 V module for every GM tube in the assembly** — Photon's three and the Gadolin/Rhodion ring's thirteen — on one bus with a 100 nF reservoir at the module and a per-tube RC before `Ra` (*The one 400 V source*, below); the He³ tube and `Neutron`'s photomultiplier take the kV source, a module of the same construction that Helion owns (`helion/HARDWARE.md`). Pot the electronics, leave the tubes bare, because potting attenuates beta. **The module is the kV source's construction with no ladder stage fitted** — the `LT8331` flyback, its winding's 400 V straight out (`helion/HARDWARE.md` §2) |
 | **13 tubes on EXTI — K4** | Gadolin/Rhodion, 1 centre + 12 in a ring. **Software interrupts because the merge compares arrival times**, so one particle lit across several tubes counts once |
 | **timer inputs** | Photon's three GM tubes of one type — K1 bare, K2 β-stopped, K3 behind Pb (`HEADS.md`) — and a He³/BF₃ tube on K4 and K4A where fitted — the neutron threshold and the LLD — counted without the core noticing |
-| thermometers | **five NTCs of one kind, never in the data** — the board's rides the minute's `REPORT` frame: one on this board for the block, one on each head's board — K1 · K2 · K3 on the GM tubes' shaper boards, K4 on the He³ preamplifier — and the correction is applied here, per channel, before the counts are published. Gadolin/Rhodion's ring reads the board's. No digital part and no bus |
+| thermometers | **five NTCs of one kind, never in the data** — the board's rides the minute's `REPORT` frame: one on this board for the block, one on each head's board — K1 · K2 · K3 on the GM tubes' boards, K4 on the He³ preamplifier — and the correction is applied here, per channel, before the counts are published. Gadolin/Rhodion's ring reads the board's. No digital part and no bus |
 | bus | a Galvani data body and a power body to the unit end of its Argus segment (*The sockets*, below); no transceiver on this board — the 485 or the glass is the communication board's |
 
-**The heads it counts carry no MCU.** A tube build is tube, HV and pulse shaping and nothing
-else — a shaper board at each GM tube, a charge preamplifier at the He³ tube — and its pulses
+**The heads it counts carry no MCU.** A tube build is tube, HV and pulse front end and nothing
+else — a tube board at each GM tube, a charge preamplifier at the He³ tube — and its pulses
 arrive here on the wire. That is what makes one counting board serve two units'
 tube builds and Gadolin/Rhodion.
 
 **The thermometers sit on the head boards, one per counting channel.** The head is the one
-thing physically on the tube, it already carries a shaper or a preamplifier, and the tube, the
+thing physically on the tube, it already carries the front end or a preamplifier, and the tube, the
 head board and `Quark-Tubes` all sit in one stainless block that is one thermal mass — so an SMD
 part on the head board reads the tube to a fraction of a degree, reflow-soldered, nothing glued
 to a tube. The correction consumes one temperature per channel and no more: `K × (1 + α × (T −
@@ -73,9 +73,14 @@ Gadolin/Rhodion's thirteen — is the same `SI-22G` class on the same plateau, s
 them all and Gadolin carries no source of its own. The load never decides it: a GM pulse is ~50 pC
 (3.1·10⁸ e⁻), a tube at its ~5 000 CPS ceiling, set by the SBM-20's ~190 µs dead time (the SI-22G's
 is not found), draws 250 nA, sixteen tubes all at the ceiling 4 µA — 1.6 mW at 400 V — and the
-monitor divider and the bleeder are the whole standing draw at a few µA. What the bus is built for
-is the sag: **~20 µF at the module** holds the rail to microvolts a pulse, and the ring's
-one-particle salvo of thirteen tubes, 0.65 nC, to under 0.1 mV. **Per tube, on the bus side: an
+monitor divider and the bleeder are the whole standing draw at a few µA. **The sag is met at the
+tube and not at the module**: a pulse is taken from the tube's own 100 nF, 0.5 mV of its 400 V, and
+is put back through `R_iso` over a tenth of a second. **The module's reservoir is the same part,
+100 nF, 630 V polypropylene film**: the ring's one-particle salvo of thirteen tubes, 0.65 nC, would
+move it 7 mV if all of it came from there. **It is small on purpose**: a full build of sixteen tubes
+holds 0.14 J on the bus, where tens of microfarads would hold joules at 400 V and stay charged for
+most of an hour through a string of a few microamps. The bus is still charged for minutes after
+power-off and is shorted before it is touched. **Per tube, on the bus side: an
 `R_iso` of ~1 MΩ and 100 nF to ground, then `Ra` per the tube's sheet at the anode** — the RC is
 what keeps one tube's discharge off the others' cathodes through their own capacitance, and it
 stands before `Ra` because anything between `Ra` and the anode is charge that dumps into the
@@ -204,7 +209,7 @@ EXTI and sits on PB13, above the ring's 0–12: PC8 is EXTI8 and tube 9 is on PD
 | 87 | PD6 | `T7` | GPIO, EXTI6 | in | Gadolin/Rhodion tube 7, the ring |
 | 88 | PD7 | `T8` | GPIO, EXTI7 | in | Gadolin/Rhodion tube 8, the ring |
 | 89 | PB3 | `RXD` | `TIM2_CH2` capture | in | the same net as PB7 — the timebase captures the start edge of Argus's frame |
-| 90 | PB4 | `K1` | `TIM3_CH1`, external clock | in | GM tube 1, bare — the shaper's pulse |
+| 90 | PB4 | `K1` | `TIM3_CH1`, external clock | in | GM tube 1, bare — the cathode's pulse through 100 kΩ, a `BAV99` at the pin |
 | 91 | PB5 | — | | | free |
 | 92 | PB6 | `TXD` | `USART1_TX` / `TIM4_CH1` | out | the NodBus mini link, to the data body |
 | 93 | PB7 | `RXD` | `USART1_RX` / `TIM4_CH2` | in | the pins switch USART → TIM4 for the ranging instant |
@@ -219,10 +224,10 @@ EXTI and sits on PB13, above the ring's 0–12: PC8 is EXTI8 and tube 9 is on PD
 **42 GPIO used, 38 free** (PA4–PA12 · PB0–PB2 · PB5 · PB10 · PB12 · PB15 · PC5 · PC7–PC8 · PC10–PC15
 · PD13 · PD15 · PE0 · PE3 · PE8 · PE10–PE15 · PH0–PH1).
 
-**The thirteen ring lines have a `BAV99` each at the pin,** to the 3.3 V and to ground: a line comes
-in through 100 kΩ from Gadolin's board, the diode stops it at ~4 V, and 400 V on the line is 4 mA
-into the rail. The H523's `FT` pins have no diode to the rail of their own and stand 6.0 V at the
-most (DS14540, Tables 16 and 17).
+**The thirteen ring lines and `K1`–`K3` have a `BAV99` each at the pin,** sixteen of one circuit, to
+the 3.3 V and to ground: a line comes in through 100 kΩ from the tube's board, the diode stops it at
+~4 V, and 400 V on the line is 4 mA into the rail. The H523's `FT` pins have no diode to the rail of
+their own and stand 6.0 V at the most (DS14540, Tables 16 and 17).
 
 ### Timers
 

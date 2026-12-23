@@ -27,7 +27,7 @@ typedef struct {
 typedef struct {
     uint32_t second;
     uint16_t pack_mv;
-    int32_t current_ma;               /* into the pack positive */
+    int32_t current_ma;               /* into the pack positive: Hermes's BAT_I × 10 */
     uint8_t floating;                 /* Hermes's CHG_STATE 1 */
 } nic_pwr_reading;
 

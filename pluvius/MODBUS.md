@@ -19,7 +19,7 @@ register, the arm carries no time. Only the block below is Pluvius's.
 
 | Reg | Name | Meaning |
 |---|---|---|
-| 0x0000 | RATE ro | **uint16, 0.1 mm — the reading**: the running total since the last boundary. Bit 15 = UNSETTLED |
+| 0x0000 | RATE ro | **uint16, 0.1 mm — the reading**: the running total since the last boundary, which only rises until the next one (`FIRMWARE.md` §4). Bit 15 = UNSETTLED |
 | 0x0001 | HOUR ro | **uint16**, the last complete hour, 0.1 mm — the second value. Bit 15 = UNSETTLED |
 | 0x0002 | STATUS ro | bit0 VALID · **bit1 PUMP — the request: the unit wants the head; Palatine reads it and switches the `EXT` body** · bit2 ADC_FAULT · bit3 DRAIN_TIMEOUT · **bit4 FROZEN — the vessel's thermometer below 0 °C: the values are melt, not rate, and the catch may be capped** |
 | 0x0003 | WEIGHT ro | **uint16, 1 g/LSB, direct** — what is in the vessel, on the house `RAW` position as the ingredient the total is made from; 65.5 kg of span against a 30 kg cell |

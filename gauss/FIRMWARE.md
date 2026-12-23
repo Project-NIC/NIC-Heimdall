@@ -141,9 +141,11 @@ that already carry `status` 4 WARMUP.
    in proportion to the cycle count** — then the pod's calibration: `B = M × (raw − offset)`, `M`
    the 3×3 sphere-fit matrix (gains and non-orthogonality) in 2⁻¹⁴ and `offset` the hard-iron vector
    in raw counts, both from the tumble at the wellhead (§9).
-4. The temperature correction: `B × (1 + γ × (T − 20 °C))` per axis, γ in 2⁻¹⁶/K from the
-   cells, `T` the NTC between the coils — the sensor's own temperature — read every 10 s, the
-   divider on for the microseconds of the conversion only, so no current stands in the coils' field.
+4. The temperature correction, per axis: `(B − b × (T − 20 °C)) × (1 + γ × (T − 20 °C))` — `b` the
+   offset's drift in 2⁻⁸ nT/K, `γ` the gain's in 2⁻¹⁶/K and 0 until the data asks for it
+   (`HARDWARE.md`, *The sensor*), both from the cells, `T` the NTC between the coils — the sensor's
+   own temperature — read every 10 s, the divider on for the microseconds of the conversion only, so
+   no current stands in the coils' field.
 5. The sample and its instant into a two-deep buffer; the frame's interpolation of §4 reads it.
 6. The deviation: `B − baseline`, the baseline a stored int32 per axis in nT, written at
    commissioning from a minute's mean (`SET BASELINE 0`) and never moved by the node — a
@@ -176,7 +178,7 @@ flag** in the header says when the supply left `VIN_WINDOW` (`../core/PROTOCOL.m
 | `0x0010 CYCLE` | r/w | the cycle count per axis, 50–400, default **200**; the poll rate follows: 32 Hz to 200, 16 Hz above |
 | `0x0011 CAL` | r/w | `M` 9 × int16 in 2⁻¹⁴ and `offset` 3 × int32 in raw counts, 30 B, `kind` 5 both ways — written from the tumble as a `kind` 5 frame down |
 | `0x0012 BASELINE` | r/w | 3 × int32 in nT; a write of 0 takes a minute's mean as the new baseline |
-| `0x0013 GAMMA` | r/w | 3 × int16 temperature coefficients in 2⁻¹⁶/K |
+| `0x0013 TEMPCO` | r/w | 6 × int16, `kind` 5: the offset's drift `b` per axis in 2⁻⁸ nT/K, then the gain's `γ` per axis in 2⁻¹⁶/K; 0 until fitted |
 | `0x0014 ALARM` | r/w | the trigger threshold in nT, default 200 |
 | `0x0016 RAW` | r | the last sample's raw counts and its instant, `kind` 5 |
 | `0x0021 RANGE` | w | the ranging turnaround, the value the width in ticks |

@@ -481,11 +481,12 @@ removed by regression outside the chip.
 
 Both ride the `REPORT` frame once a minute; the payload does not change.
 
-**The compensation is a regression, and the archive keeps the raw.** Pairs of raw field and coil
-temperature are logged over quiet periods, a per-axis offset term `a + b·T` is fitted — a gain term
-only if the data demands it — and the pod applies it to the live product. The archive stores the
-raw field and the raw temperature, never the corrected value, so the correction stays re-derivable
-with a better model.
+**The compensation is a regression on the archive, applied in the pod.** Over quiet periods the
+archived field is set against the coil temperature of the minute's `REPORT`, a per-axis offset term
+`a + b·T` is fitted — a gain term only if the data demands it — and `b` is written into the pod's
+`TEMPCO` (`FIRMWARE.md` §5, §7); `a` is in the baseline. The frame carries the corrected field. The
+correction is a sum and a product of known coefficients and an archived temperature, so it is
+undone and fitted anew with a better model whenever one comes.
 
 **The measurement window is the anti-alias filter upward; distance is the filter downward.** The
 RM3100 has nothing ahead of it, and its millisecond-class integration folds everything above it as
