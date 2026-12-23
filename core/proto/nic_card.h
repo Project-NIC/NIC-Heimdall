@@ -13,8 +13,8 @@
 
 #define NIC_BIFROST_DELAY 96u
 #define NIC_ARGUS_DELAY   16u
-#define NIC_BIFROST_DEPTH 192u  /* twice the delay: a frame stays its delay again after it leaves, */
-#define NIC_ARGUS_DEPTH   32u   /* and RESEND is answered from there */
+#define NIC_CARD_DEPTH    192u  /* the same in both roles: a frame stays depth − delay after it has
+                                   left, and RESEND is answered from there */
 
 enum nic_filler {               /* a FILLER's reason, payload byte 0 */
     NIC_FILL_MISSING = 1,       /* silent in its slot */

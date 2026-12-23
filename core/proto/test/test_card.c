@@ -35,9 +35,9 @@ int main(void)
     CHECK(!nic_slot_inside(1600 + 21, 1000, 3, 300, 10) && !nic_slot_inside(1600 - 21, 1000, 3, 300, 10));
     CHECK(!nic_slot_inside(1000, 1000, 0, 300, 10));
 
-    static nic_cell cells[NIC_BIFROST_DEPTH];
+    static nic_cell cells[NIC_CARD_DEPTH];
     nic_unitbuf u;
-    nic_unitbuf_init(&u, cells, NIC_BIFROST_DEPTH, NIC_BIFROST_DELAY, ROWS, 0x52, 3);
+    nic_unitbuf_init(&u, cells, NIC_CARD_DEPTH, NIC_BIFROST_DELAY, ROWS, 0x52, 3);
     uint8_t f[48];
     nic_header h;
     const uint8_t *p;
@@ -98,7 +98,7 @@ int main(void)
         for (uint64_t q = now - 250; q <= now; q++) {
             uint8_t a[48];
             int r = nic_unitbuf_repeat(&u, now, (uint8_t)(q % ROWS), (uint8_t)(q / ROWS), 1, a);
-            int held = q <= now - NIC_BIFROST_DELAY && q > now - NIC_BIFROST_DEPTH;
+            int held = q <= now - NIC_BIFROST_DELAY && q > now - NIC_CARD_DEPTH;
             CHECK(r == (held ? 0 : -1));
             if (held) {
                 CHECK(!nic_trunk_parse(a, &sec, &h, &p) && h.kind == NIC_DATA && h.addr == 0x52);
@@ -106,20 +106,20 @@ int main(void)
                 given++;
             }
         }
-        CHECK(given == NIC_BIFROST_DEPTH - NIC_BIFROST_DELAY);
+        CHECK(given == NIC_CARD_DEPTH - NIC_BIFROST_DELAY);
         CHECK(nic_unitbuf_repeat(&u, now, 200, (uint8_t)SEC, 1, f) == -1);
-        /* what leaves next is untouched by the asking, and an Argus's depth keeps sixteen */
-        static nic_cell ac[NIC_ARGUS_DEPTH];
+        /* what leaves next is untouched by the asking, and an Argus keeps as many */
+        static nic_cell ac[NIC_CARD_DEPTH];
         nic_unitbuf ar;
-        nic_unitbuf_init(&ar, ac, NIC_ARGUS_DEPTH, NIC_ARGUS_DELAY, ROWS, 0xE1, 1);
-        for (uint32_t k = 0; k < 100; k++) {
+        nic_unitbuf_init(&ar, ac, NIC_CARD_DEPTH, NIC_ARGUS_DELAY, ROWS, 0xE1, 1);
+        for (uint32_t k = 0; k < 300; k++) {
             frame_for(p0 + k, 0xE1, 1, (uint8_t)k, f);
             CHECK(nic_unitbuf_arrive(&ar, p0 + k, f, 40, 1) == NIC_STORED);
         }
-        uint64_t old = p0 + 99 - NIC_ARGUS_DEPTH + 1;
-        CHECK(!nic_unitbuf_repeat(&ar, p0 + 99, (uint8_t)(old % ROWS), (uint8_t)(old / ROWS), 1, f));
+        uint64_t old = p0 + 299 - NIC_CARD_DEPTH + 1;
+        CHECK(!nic_unitbuf_repeat(&ar, p0 + 299, (uint8_t)(old % ROWS), (uint8_t)(old / ROWS), 1, f));
         old--;
-        CHECK(nic_unitbuf_repeat(&ar, p0 + 99, (uint8_t)(old % ROWS), (uint8_t)(old / ROWS), 1, f) == -1);
+        CHECK(nic_unitbuf_repeat(&ar, p0 + 299, (uint8_t)(old % ROWS), (uint8_t)(old / ROWS), 1, f) == -1);
     }
     CHECK(!released(&u, p0 + 400, 0, &h, &p, &sec) && h.kind == NIC_FILLER && p[0] == NIC_FILL_UNLABELLED);
     /* the wrong place three times in a row: the ladder; a good frame resets the count */

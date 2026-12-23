@@ -95,11 +95,12 @@ No processor pin switches a Galvani board at a unit end: `LINE_EN` is held in th
 PD0. No board drove `FAULT`. A power board is known by its resistor, `INA238` or not, so its `ID`
 is read — ten channels.
 
-## A buffer as deep as its delay — superseded by twice the depth
+## A buffer as deep as its delay — superseded by 192 frames
 
 At 96 frames on a Bifrost and 16 on an Argus a frame's place was overwritten in the period it left,
 so a `RESEND` from above had nothing to be answered from and a frame lost on the trunk was a hole.
-At twice the depth it stays as long again. The processor has the memory and no part is added.
+At 192 frames in both roles it stays. The card and the program are one, the delay alone is the
+role's, the processor has the memory and no part is added.
 
 ## A second path between the Mayak and a card — shelved
 

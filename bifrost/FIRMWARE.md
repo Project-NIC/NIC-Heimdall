@@ -203,8 +203,8 @@ point-to-point port takes its phase from it (§9).
                                 │  TYPE|NUM and slot against the port table
                                 ▼
                    THE CIRCULAR BUFFER — per unit, indexed by frame number, a two-gate FIFO:
-                   out after 96 frames on a Bifrost, 16 on an Argus, and held
-                   as long again for the RESEND from above
+                   192 frames, out after 96 on a Bifrost, 16 on an Argus,
+                   and held to the end for the RESEND from above
                                 │
                                 ▼  a slot leaves at its own index + the delay — as the frame, or as a FILLER
                                 │
@@ -233,15 +233,15 @@ CONTROL frame with a bad CRC is dropped and counted; the master times out and as
 table holds for its `TYPE|NUM`; a frame that passes the CRC and fails either is a unit talking in
 the wrong place — counted, dropped, and the unit put on the ladder after three in a row.
 
-**The circular buffer.** Per unit, indexed by `frame` modulo the depth — a two-gate FIFO: a frame
-is written when it arrives, in whatever order, and read at a fixed instant, **its own index plus
-the card's delay — 96 frames on a Bifrost, 16 on an Argus**. With the unit's own 32 (or a sonde's
-16 and its Argus's 16) every record reaches the head 128 frames, one second, after it was
-measured (`../core/blocks/nodbus.md`). A repair — `RESEND` after a CRC miss, a few frames — lands
-well inside the delay. **The buffer is twice as deep as the delay, 192 frames on a Bifrost and 32
-on an Argus**, so a frame stays its delay again after it has left, three quarters of a second on a
-Bifrost and an eighth on an Argus: from there the card answers a `RESEND` from above. Sixteen units
-of 192 cells of 56 B, the frame and its state, are 172 kB of the 272 KB.
+**The circular buffer.** Per unit, indexed by `frame` modulo the depth — a two-gate FIFO: a frame is
+written when it arrives, in whatever order, and read at a fixed instant, **its own index plus the
+card's delay — 96 frames on a Bifrost, 16 on an Argus**. With the unit's own 32 (or a sonde's 16 and
+its Argus's 16) every record reaches the head 128 frames, one second, after it was measured
+(`../core/blocks/nodbus.md`). A repair — `RESEND` after a CRC miss, a few frames — lands well inside
+the delay. **The buffer is 192 frames deep in both roles; only the delay is the role's.** A frame
+that has left stays, three quarters of a second on a Bifrost and 1.4 s on an Argus, and from there
+the card answers a `RESEND` from above. Sixteen units of 192 cells of 56 B, the frame and its state,
+are 172 kB of the 272 KB; an Argus's four NUMBERs are 43 kB.
 
 **The `RESEND` from above.** The head that misses a unit's frame on the trunk, and the Bifrost that
 misses an Argus's on its port, ask `RESEND frame · unix.0` under that unit's address, `SUB` 0. **The
@@ -489,7 +489,7 @@ boots as fresh and waits for `FLOOR`. Nothing else is stored: no log, no history
 | DMA channels | 12 — RX and TX per port and per up link, plus the echo RX; one for the ADC | 16 (GPDMA1 + GPDMA2) |
 | timers | TIM2 timebase · TIM5 up-port turnaround · TIM4 · TIM15 · TIM8 · TIM3 ranging · TIM6 housekeeping; the port clock is `MCO1`, one output for all four ports, and no timer | |
 | interrupts, by priority | 0 PPS-K capture · 1 `ALERT` · 2 the idle line per port (a frame has arrived) · 3 the TIM2 compares (`SYNC`, `TICK`, an Argus's slots — the transmit is already started by the timer; the interrupt only queues the next) · 4 the up link's idle line · 5 the label's I2C1 and the power boards' I2C3, I3C1 and I3C2 · 6 the ADC · 7 TIM6. The ranging captures raise none — the timers turn the edge round alone | |
-| SRAM | circular buffer 172 kB · buffers 8 × 48 B · FIFO 4 × 48 B · tables 2 × 512 B · ~4 kB of state | 272 KB |
+| SRAM | circular buffer 172 kB, 43 kB on an Argus · buffers 8 × 48 B · FIFO 4 × 48 B · tables 2 × 512 B · ~4 kB of state | 272 KB |
 | flash | the image · the cells 8 KB | 512 KB |
 | CPU | < 10 % at sixteen slots — a CRC checked, one computed and eight bytes written per frame, two thousand frames a second; `WFI` between interrupts. A builder may run SYSCLK at ÷2 or ÷4 (`HARDWARE.md`, *Clock tree*) | 2²⁷ |
 

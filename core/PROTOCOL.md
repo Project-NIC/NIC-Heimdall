@@ -992,8 +992,9 @@ into its window at Iris, carried by the unit's next acknowledgement.
   made and sent at its own index plus `DELAY`. **`DELAY` is never below 8** — a floor fixed in the
   image, because this buffer is what `RESEND` is answered from. A Bifrost writes 32 and holds 96
   itself; an Argus told 32 holds 16 and writes 16 to its sondes; 128 on every path
-  (`blocks/nodbus.md`). **A card's buffer is twice as deep as its delay**, so a frame that has left
-  is there for as long again and the card answers a `RESEND` from above by itself.
+  (`blocks/nodbus.md`). **A card's buffer is 192 frames deep, a
+  Bifrost's and an Argus's alike**, so a frame that has left is still there and the card answers a
+  `RESEND` from above by itself.
 - **A measuring unit subtracts its own chain's latency, `LAT`, where it makes the record — from
   the datasheets, not from a bench.** A converter's digital filter and the analogue front end
   ahead of it delay the input by a constant: sample `n` describes the input as it was `LAT`

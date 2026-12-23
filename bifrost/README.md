@@ -24,7 +24,7 @@ its own full cadence; the card re-slots what its units say onto the trunk, byte-
 prepends the three high bytes of the second — so the Mayak allocates space in the file and writes,
 with no time arithmetic at all. **Every record reaches the head exactly one second after it was
 measured**: the card holds each unit's frames 96 frames in a circular buffer, the unit 32 before
-it sends. The buffer is twice that deep, so a frame lost on the way to the head is sent again.
+it sends. The buffer is 192 frames deep, so a frame lost on the way to the head is sent again.
 
 **One board, two roles.** The card pressed on Kronos's ribbon reads `ATTN` high and is a
 **Bifrost**: it takes Kronos's 2²² and hands it to its ports undivided. Off the ribbon it reads
