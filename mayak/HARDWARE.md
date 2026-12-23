@@ -120,7 +120,7 @@ none falls back to 2G:
 | module | networks | supply (`VBAT`) | note |
 |---|---|---|---|
 | Quectel **`BG95-M1`** · **`BG95-M2`** | LTE-M · LTE-M + NB-IoT | 2.6–4.8 V; above 2.7 V at switch-on, above 2.8 V for every function (Hardware Design V1.3, §3.5) | ≤ 0.57 A at full power; the `-M3` runs only from 3.3 V and is not for this rail |
-| SIMCom **`SIM7080G`** | LTE-M + NB-IoT | 2.7–4.8 V | common on maker boards |
+| SIMCom **`SIM7080G`** | LTE-M + NB-IoT | 2.7–4.8 V, never under 2.7 V even in a transmit burst (Hardware Design V1.04) | 0.5 A at the peak; 1.8 V SIM only; common on maker boards |
 
 **Their UART is a 1.8 V one** — the `BG95`'s pins take 2.09 V at most — and the head's is 3.3 V, so
 a level translator stands between them, its low side on the modem's own `VDD_EXT`; it belongs to the

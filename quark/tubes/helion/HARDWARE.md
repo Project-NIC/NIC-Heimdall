@@ -98,7 +98,7 @@ full-wave ladder would be parts without a job. What the ladder's parts must do:
 
 | part | value | why this and not the obvious |
 |---|---|---|
-| **diodes** | HV fast rectifier, **5 kV**, `2CL` class | 5 kV against ~1 kV of PIV; fast because the ladder runs at the converter's frequency. Two figures matter here that do not in a converter with µF behind the diode: **reverse leakage** — at µA of load a leaky diode takes the voltage, and `I_R` doubles every 10 °C — and **junction capacitance**, 50–100 pF, which divides against ladder capacitors of nF. The 47 nF below makes it 0.2 % |
+| **diodes** | HV fast rectifier, **5 kV**, `2CL` class | 5 kV against ~1 kV of PIV; fast because the ladder runs at the converter's frequency. Two figures matter here that do not in a converter with µF behind the diode: **reverse leakage** — at µA of load a leaky diode takes the voltage, and `I_R` doubles every 10 °C — and **junction capacitance**, 1 pF on a `2CL69A` (HVGT, at 0 V): nothing against the ladder's 47 nF, but 400 pF each at the primary, through 1:20 squared |
 | **ladder capacitors** | **47 nF · 2 kV · polypropylene film** (`MMKP82` / `C82` class), one value at every position | film holds its value at full voltage; an HV ceramic loses most of its marked value under DC bias and the ladder with it. One value because at µA of load nothing tapers; 47 nF because it swamps the diodes' capacitance and holds the output through the quarter-cycle a half-wave ladder on a flyback conducts. Through-hole on a generic footprint by pitch |
 | **output reservoir** | **22 nF · 3 kV film** | across the whole output, where a 2 kV part at 2000 V has no margin |
 | **output clamp** | a gas discharge tube across the output, **2.5 kV** class | the one protection against an open loop — an open `FBX` string runs the converter to its current limit and the ladder above its film's rating; no standing current, nothing in the measurement |
@@ -139,7 +139,7 @@ current-stressed** — the limit is insulation and creepage, not heat.
 
 ### Regulation — `LT8331`, `FBX` across the real output
 
-**`LT8331`**: a non-isolated flyback controller with a **140 V, 0.5 A switch**, 4.5–100 V in,
+**`LT8331`** (Rev C): a non-isolated flyback converter with a **140 V, 0.5 A switch**, 4.5–100 V in,
 100–500 kHz, 6 µA quiescent in Burst Mode — this module's part, it travels nowhere else. Its **`FBX`
 pin regulates the true output at 1.600 V** (1.568–1.632 V; line regulation 0.005 %/V), and **the
 `FBX` divider sits across the ladder's output, so the whole ladder is inside the loop**: the forward
@@ -174,12 +174,28 @@ gain is ∝ e^V and does not tolerate the sag a primary-side-sensed supply leave
   are soldered, in the bottom leg and in the number of stages.
 - **`SYNC/MODE` is set by the build.** The He³ tube draws ~3 µA: **`GND`, Burst Mode** — 6 µA of
   quiescent current on a supply that runs all day, and the sheet's low-ripple light-load mode. The
-  photomultiplier's divider draws 102 µA, 0.12 W, where burst's envelope sits in the kHz: that
-  build takes **an external clock on `SYNC`**, a fixed frequency inside the part's 100–500 kHz,
-  from one of the board's timers. Pulse-skipping (`INTVCC`) is not used. **The switch-node damper
-  is fitted on both builds**: `R` 1.8 kΩ / `C` 100 pF across the primary, ~3 mW, against the
-  discontinuous ring of `L_PRI` with the switch-node capacitance at ~2.9 MHz — an emission
-  position, not a regulation one (`../../../galvani/README.md`, *Converters and measuring boards*).
+  photomultiplier's divider draws 102 µA, 0.12 W, where burst's envelope sits in the kHz: that build
+  takes **an external clock on `SYNC`, 2¹⁷ Hz (131.072 kHz)**, 3.3 V at half duty from `HV CLK` on
+  `Quark-Neutron/Positron` (`../../scintillation/positron/HARDWARE.md`, *The sockets*); the part
+  wants under 0.6 V and above 2.4 V, 6 V at most. **`SYNC` has 100 kΩ to ground on both builds**: it
+  is the tube's `GND`, and a clock that is missing leaves the photomultiplier's source in Burst
+  Mode, running. Pulse-skipping (`INTVCC`) is not used.
+- **`RT` is 255 kΩ 1 % 0603, to ground, on both builds** — ~120 kHz of the part's own. The clock has
+  to stay within 0.95–1.25× of that frequency. The sheet gives 100 kHz for 301 kΩ in one table and
+  324 kΩ in another; over both, the part's −8/+7 % and the resistor's 1 %, 255 kΩ is 107–134 kHz and
+  the clock 0.98–1.23× of it. 240 and 270 kΩ each leave the window at one end. On the tube's build
+  Burst Mode runs far under it and `RT` is only the ceiling.
+- **Why the low end of the range.** Every cycle swings the secondary's own capacitance by 400 V: the
+  six diodes alone cost ~60 mW at 2¹⁷ Hz and ~240 mW at 500 kHz, against a load of 0.125 W. What the
+  frequency has to hold at 104 µA (70 % efficiency taken): 1.4 µJ a cycle, **0.17 A of peak
+  current** against the 0.5 A limit, an on-time of 1.4 µs against the part's 290 ns, ~1.6 W at the
+  limit. The ladder's ripple is 0.10 V and its droop 0.37 V of 1206 V — 0.05 % of the
+  photomultiplier's gain, before the filter at the base.
+- **The switch-node damper is fitted on both builds**: `R` 1.8 kΩ / `C` 100 pF across the primary,
+  ~3 mW, against the discontinuous ring of `L_PRI` with the switch-node capacitance at ~2.9 MHz — an
+  emission position, not a regulation one (`../../../galvani/README.md`, *Converters and measuring
+  boards*). **Its values are open:** the diodes' capacitance, seen through the winding, brings the
+  ring to ~330 kHz or lower, where this pair does not damp it.
 - **The output is filtered again at the load**: an RC at the tube's cathode, at the
   photomultiplier's base, so what the cable picks up does not reach the anode through the tube's
   own capacitance (§1). Regulation is the loop's; ripple is this filter's.

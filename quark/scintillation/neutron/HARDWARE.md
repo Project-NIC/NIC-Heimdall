@@ -22,9 +22,10 @@ Helion, the He³ / BF₃ tube on `Quark-Tubes` (`../../tubes/helion/`).
 `FBX`-regulated across the real output (`../../tubes/helion/HARDWARE.md` §2, which owns it whole).
 **This head's build of it**: **negative** — the ladder's diodes turned round — populated to **three
 stages**, 1600 V ceiling, the `FBX` divider with the negative build's bottom leg for **~−1200 V**;
-**an external clock on `SYNC`** from one of the board's timers, because the divider's 102 µA sits
-where Burst Mode's envelope would be in the kHz; the 1.8 kΩ / 100 pF damper across the primary. The
-source's board stands on the enclosure wall, cabled to the base, which carries the HV alone.
+**an external clock on `SYNC`, 2¹⁷ Hz**, from one of the board's timers through a translator to 3.3
+V, because the divider's 102 µA sits where Burst Mode's envelope would be in the kHz; the 1.8 kΩ /
+100 pF damper across the primary. The source's board stands on the enclosure wall, cabled to the
+base, which carries the HV alone.
 
 ## The photomultiplier head — a screen read by a tube
 
@@ -171,7 +172,8 @@ characterisation rather than a datasheet — three tubes measured, two of them b
 HZC's own dark-rate spec, gain and timing in the table — and what is missing is the photocathode
 diameter, the supply and anode ceilings, the pulsed linearity, the magnetic sensitivity, the mass
 and the divider ratios (IceCube's base divides `3:3:1:1…`, HZC's, not a sheet). The mDOM's
-`XP82B2F` is the same tube pin-compatible to Hamamatsu's `R12199` and 45 pieces measured
+`XP82B2F` is the same tube pin-compatible to Hamamatsu's `R12199`, its photosensitive area 20–30 %
+larger (PoS(ICRC2019)1022), and 45 pieces measured
 landed at 1048–1451 V for 5 × 10⁶ — the spread the ladder must absorb. MoEDAL-MAPP's Outrigger
 runs the same family (`XP82B2FNB`, "functionally the same as the `XP82B20D`") on a resistive
 4 MΩ divider rated **2000 V at 500 µA**, the photocathode at ground and positive HV on the

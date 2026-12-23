@@ -265,6 +265,7 @@ column. Every pin below is either assigned or listed free — nothing is left to
 | the converter's clock | `MCO2` on PC9, PLL2's `P` output, through a `74AUC2G34` to the converter's `CLK+` and to `PSSI_PDCK` PA6 | PC9 · PA6 | **88.080384 MHz on both** — the word rate; the converter's own divider ÷2 makes the 44.040192 MSPS encode, the grid; `DCOA`/`DCOB` unconnected (`../photon/HARDWARE.md`, *The converter's port*) | `MCO2` at prescaler 1 — a timer cannot make it: 2²⁸ / (21 × 2²²) = 64/21, no integer divider |
 | the converter's registers | **SPI3**, half-duplex + `CSB` PD2 | PC10 `SCLK` · PC12 `SDIO` | the AD9251's three-wire port, written at boot | ≤ 10 MHz; `PDWN` PG2, `SYNC` PG3, `ORA`/`ORB` PG4/PG5, `OEB` tied low, `DCOA`/`DCOB` unconnected |
 | SiPM bias | **DAC1** ×2 · GPIO ×2 · **ADC1** ×2 | PA4/PA5 `BIAS_SET` · PE5/PE6 `BIAS_EN` · PC3/PC4 `IBIAS_MON` | one `LT3571` fitted, Positron's; channel 1's position is drawn and unpopulated — the photomultiplier brings its own kV | the servo's setpoint is `N`, the one-cell step, in raw LSB |
+| the kV source's clock | **TIM3** CH1 | PC6 | 2¹⁷ Hz to the `LT8331`'s `SYNC` (`../../tubes/helion/HARDWARE.md`, *Regulation*) | half duty, low when the board is off the station's clock |
 | the amplifiers | GPIO | PG7 · PG8 | the two `THS4551`s' `PD` | |
 | thermometers | **ADC1** | `NTC_S` PA0 · `NTC_P` PA1 · `NTC_EN` PF6 | **two NTCs of one kind, never in the data** — the SiPM's rides the minute's `REPORT` frame, the photomultiplier's the `HEALTH` frame: the 0603 `NCP18XH103F03RB` beside the **block's SiPM**, the leaded `NXFT15XH103FA2B` at the **photomultiplier's base**, on the head, its two wires in the anode's cable — no correction consumes them today; they are there because the parts carry no sensor of their own and a bias law written on temperature is then firmware and not a board (`../photon/SCINTILLATION.md`). the station's divider: 10 kΩ from `NTC_EN` to the pin, the NTC from the pin to `VSSA`, **3 kΩ + 100 nF at the ADC pin**, read against `VREF+` so the rail drops out (`../../../tesla/HARDWARE.md` §7) | `NTC_EN` high for the conversion only; no bus, no edges, nothing to blank |
 | ID reads | **ADC1** | PC0 · PC1 | one resistor per body, against 10 kΩ 1 % to `VREF+`, the 1.8 V | read once at bring-up |
@@ -394,7 +395,7 @@ that sleep sleep by their own pins — the converter's `PDWN`, the amplifiers' `
 | 112 | PG8 | `PD_AMP2` | GPIO | out | channel 2's |
 | 113 | VSS | | | | |
 | 114 | VDD33USB | tied to `VDD` | | | USB unused |
-| 115 | PC6 | — | | | free |
+| 115 | PC6 | `HV_CLK` | `TIM3_CH1` (AF2) | out | 2¹⁷ Hz, the kV source's clock — through the outbound translator, 33 Ω, to `HV CLK`; 100 kΩ to ground at the pin |
 | 116 | PC7 | — | | | free |
 | 117 | PC8 | `ALERT` | GPIO, EXTI | in | through the translator — the power body's `INA237`; 100 kΩ to ground on the 3.3 V side, high = alarm |
 | 118 | PC9 | `ENC` | `MCO2` — PLL2 `P` | out | **88.080384 MHz** — through a `74AUC2G34` tight against the converter, one gate to its `CLK+` (÷2 inside → the 44.04 encode, the grid), one to `PDCK` |
@@ -457,8 +458,8 @@ that sleep sleep by their own pins — the converter's `PDWN`, the amplifiers' `
 | 175 | PI6 | `D6` | `PSSI_D6` | in |  |
 | 176 | PI7 | `D7` | `PSSI_D7` | in |  |
 
-**62 GPIO used, 77 free, `PH1` unconnected** (PA2–PA3 · PA7–PA12 · PA15 · PB0–PB2 · PB4–PB5 · PB10 ·
-PB12–PB15 · PC2 · PC5–PC7 · PC11 · PC13–PC15 · PD0–PD1 · PD3–PD15 · PE0–PE1 · PE3 · PE7–PE15 ·
+**63 GPIO used, 76 free, `PH1` unconnected** (PA2–PA3 · PA7–PA12 · PA15 · PB0–PB2 · PB4–PB5 · PB10 ·
+PB12–PB15 · PC2 · PC5 · PC7 · PC11 · PC13–PC15 · PD0–PD1 · PD3–PD15 · PE0–PE1 · PE3 · PE7–PE15 ·
 PF7–PF10 · PF13–PF15 · PG6 · PG9 · PG13–PG15 · PH4–PH8 · PH13 · PI5 · PI8–PI11).
 
 ### Timers
@@ -467,7 +468,8 @@ PF7–PF10 · PF13–PF15 · PG6 · PG9 · PG13–PG15 · PH4–PH8 · PH13 · P
 |---|---|---|---|---|
 | **TIM4** | 16 | 2²⁸ | CH1 → PB6, CH2 ← PB7 | the ranging turnaround: one-pulse, triggered by the capture on CH2, the return raised on CH1 after `CCR` ticks; PWM-input mode on CH2 measures the incoming pulse's width. 244 µs of range at 2²⁸ — a port past 24 km runs it at ÷4 |
 | **TIM2** | 32 | 2²⁸ | CH2 capture ← PB3 | the free-running timebase; the capture of the card's frame start places the round on the grid |
-| TIM1 · TIM3 · TIM5 · TIM8 · TIM12–TIM17 · LPTIM1–LPTIM5 | | | | free |
+| **TIM3** | 16 | 2²⁸ | CH1 → PC6 | the kV source's clock: PWM, period 2048, compare 1024 — 2¹⁷ Hz at half duty; the output held low off the station's clock (`../photon/FIRMWARE.md`, B2) |
+| TIM1 · TIM5 · TIM8 · TIM12–TIM17 · LPTIM1–LPTIM5 | | | | free |
 | **TIM6** | 16 | 2²⁸ | no pin | **the housekeeping second**: the ladder's one-second scan and the `IBIAS_MON` read, at the lowest interrupt priority (`../photon/FIRMWARE.md`) |
 | TIM7 | 16 | | | free |
 
@@ -478,22 +480,23 @@ station and does not change for a board whose processor runs 1.8 V. **Fixed-dire
 translators** — two `SN74AXC8T245`, one a direction (1.2–3.6 V, push-pull on both sides, ns-class
 edges), the inbound with `DIR1` and `DIR2` to ground, the outbound with `DIR1` to 1.8 V and `DIR2`
 to ground — carry the connector's lines — **2 out** (`TXD`, `DE`), **5 in** (`RXD`, `RXD_ECHO`,
-`CLK` into `OSC_IN`, `SD`, `ALERT`); **a `TCA9800`**
-carries `SDA`/`SCL` to the power board's `ISO1642`: side A to the socket, `VCCA` and `EN` on the
-3.3 V, 4.7 kΩ to 3.3 V; side B to the processor, `VCCB` on the 1.8 V, **with no pull-up**, the part
-having its own current source there. It is a buffer because the `ISO1642` pulls low only to
-0.57–0.71 V, over the processor's 0.54 V (SLLSFC2D, §6.9); the `TCA9800` gives it 0.26 V at the
-most (SCPS264B, §7.5). `ALERT`, `SD` and `RXD_ECHO` are
-held low by 100 kΩ on the 3.3 V side, so an empty or dead line reads quiet. `ID` needs nothing — it
-is a ratio against the board's own `VREF+`. The rest are resistors and no processor pin: `LINE_EN`
-10 kΩ to 3.3 V, `A_SEL` to ground — one power socket on a unit, so its board is 0x40 — `B_DIR` tied
-to ground, and `ID_RET` and `ENABLE` not connected (*The sockets*). **An auto-direction translator
-is not used on a clock line**: its one-shot accelerators and pass-gate pull-ups round the edges into
-series resistance and cable capacitance.
+`CLK` into `OSC_IN`, `SD`, `ALERT`); the outbound also lifts `HV_CLK` to the 3.3 V the kV source's
+`SYNC` wants; **a `TCA9800`** carries `SDA`/`SCL` to the power board's `ISO1642`: side A to the
+socket, `VCCA` and `EN` on the 3.3 V, 4.7 kΩ to 3.3 V; side B to the processor, `VCCB` on the 1.8 V,
+**with no pull-up**, the part having its own current source there. It is a buffer because the
+`ISO1642` pulls low only to 0.57–0.71 V, over the processor's 0.54 V (SLLSFC2D, §6.9); the `TCA9800`
+gives it 0.26 V at the most (SCPS264B, §7.5). `ALERT`, `SD` and `RXD_ECHO` are held low by 100 kΩ on
+the 3.3 V side, so an empty or dead line reads quiet. `ID` needs nothing — it is a ratio against the
+board's own `VREF+`. The rest are resistors and no processor pin: `LINE_EN` 10 kΩ to 3.3 V, `A_SEL`
+to ground — one power socket on a unit, so its board is 0x40 — `B_DIR` tied to ground, and `ID_RET`
+and `ENABLE` not connected (*The sockets*). **An auto-direction translator is not used on a clock
+line**: its one-shot accelerators and pass-gate pull-ups round the edges into series resistance and
+cable capacitance.
 
 ### The sockets — the data body and the power body
 
-**Connectors: `NB IN` · `PWR IN` · `HV` · `12V`** (`../../../galvani/README.md`, *Connector names*).
+**Connectors: `NB IN` · `PWR IN` · `HV` · `HV CLK` · `12V`** (`../../../galvani/README.md`,
+*Connector names*).
 
 **`Quark-Neutron/Positron` is a measuring unit and stands at the U end of its spur, never in the
 station's enclosure.** Everything on the Galvani boards behind it runs whenever the board does, held
@@ -532,6 +535,9 @@ by resistors: no processor pin switches anything on either body. Every logic lin
 
 **The 12 V** arrives from the unit power board's island output on two two-pole Degson
 **`DGPS2.5R-5.0`** terminals, an input and a tap, the same node, and on neither ribbon.
+
+**`HV CLK`**, a 2-pin 2.54 mm header: `HV_CLK` and ground, a twisted pair to the kV source's board.
+A header and not the 12 V's terminal, so that the 12 V cannot be put on it: `SYNC` takes 6 V.
 
 ### Clock tree
 

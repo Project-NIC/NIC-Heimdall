@@ -60,7 +60,7 @@ in sieverts and no spectrum leaves unasked.
 | 3 | the rails | `PGOOD` (PH2) read | low: `HEALTH` *rail*, `FAULT` up |
 | 4 | IDs | ADC1 reads `ID_D` (PC0), `ID_P` (PC1) once, ratiometric against `VREF+` | a ratio in no window is *unknown board*; the node runs |
 | 5 | the converter | `CHIP_ID` read over SPI3; `PDWN` low; 1.8 V parallel CMOS with the output mux on (`0x14`), twos complement, **clock divider ÷2 (`0x0B`)**, test pattern off, internal reference, `0x100` = 0x07; read back; **one `SYNC` pulse** — the ÷2 divider reset to a defined state; then the test patterns for step 8: channel A (`0x05` = 01) `0x0D` = positive full scale, channel B (`0x05` = 10) negative full scale | a mismatch: `PDWN` pulsed and repeated once; then `HEALTH` DEGRADED and the node runs the bus alone |
-| 6 | the clock | the data body's `CLK` on `OSC_IN` validated at 2²² and not taken until `BUSCFG`; `ENC` never off the HSI | no clock: RC, silent |
+| 6 | the clock | the data body's `CLK` on `OSC_IN` validated at 2²² and not taken until `BUSCFG`; `ENC` never off the HSI; on the board with the photomultiplier TIM3 starts with it, 2¹⁷ Hz on `HV_CLK` (PC6) to the kV source, which runs in Burst Mode until then | no clock: RC, silent |
 | 7 | the amplifiers, the bias | `PD` low; `BIAS_EN` high with the DAC at the persisted setpoint; `IBIAS_MON` read every 100 ms until it is inside the persisted window, **2 s** | out of window: `BIAS_EN` low, `HEALTH` NO_RESPONSE *SiPM n*; the other channel runs |
 | 8 | the ring | the PSSI through one `DMA1` stream into the 1 MB ring — 524 288 half-words, moved as 262 144 words, **5.95 ms**. A stream counts 65 535 transfers at most, so it runs double-buffered over eight blocks of 32 768 words, 744 µs each: at every change of block the handler writes the address of the next but one, and at every fourth, every 2.98 ms, half the ring goes to the scan; **the A/B parity read from the first words** — positive full scale is channel A, negative is B, and the DMA's start is asynchronous to the converter, so this and not the `SYNC` is what fixes it; the test patterns cleared (`0x0D` = 0 on both); the two spare lines checked to read zero | the pattern not seen, or a spare line at one: `HEALTH` DEGRADED *bus* |
 | 9 | the PSRAM | a pattern written and read back through OCTOSPI1 at 2²⁶ — the part answers or it does not | absent or wrong: `HEALTH` DEGRADED *PSRAM*; the two-record fallback runs |
@@ -311,7 +311,7 @@ validity, the handover ratio, the bias windows.
 | the handover ratio off by > 10 % for a minute | flagged; energies still ship | `HEALTH` DEGRADED *handover* |
 | a list frame overflows | the 17th and later dropped | `HEALTH` |
 | the converter's read-back mismatches | reconfigured; a second mismatch is `DEGRADED` | `HEALTH` *converter registers*, `FAULT` up |
-| the CSS fires | NMI: `PDWN` high, HSI, mute; the rejoin | `status` 1 REJOINED |
+| the CSS fires | NMI: `PDWN` high, `HV_CLK` low — the HSI's rate is outside the kV source's window — HSI, mute; the rejoin | `status` 1 REJOINED |
 | `ALERT` high on PC8 | the reading latched into `HEALTH` | `FAULT` up |
 | the IWDG expires | reset | `HEALTH` |
 

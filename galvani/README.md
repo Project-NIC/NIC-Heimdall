@@ -345,7 +345,7 @@ say what typically hangs there.
 | Jansky | `NB IN` · `PWR IN` · `TIME OUT` · `ROD X` · `ROD Y` · `ROD Z` · `12V` |
 | Marconi | `NB IN` · `PWR IN` · `LOOP A` · `LOOP B` · `12V` |
 | Quake · Quark-Photon | `NB IN` · `PWR IN` · `12V` |
-| Quark-Neutron/Positron | `NB IN` · `PWR IN` · `HV` · `12V` |
+| Quark-Neutron/Positron | `NB IN` · `PWR IN` · `HV` · `HV CLK` · `12V` |
 | Gauss · Pascal | `MINI IN` · `PWR IN` · `12V` |
 | Quark-Tubes | `MINI IN` · `PWR IN` · `K1`…`K4` · `RING` · `HV GM` · `HV He` · `12V` |
 | a MOD — Babel, Pluvius | `MB IN`, the arm's four wires; its own sensor connectors by their sensor |
