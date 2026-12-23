@@ -100,7 +100,7 @@ Reusable hardware blocks shared by every node and master — copy a block, don't
 ## The block
 
 ```
-   KRONOS ──the M-LVDS time bus, 2²² + PPS_K──▶ the CARDS ──spurs, 2²², 40 B TDMA──▶ NODs: Quake · Palatine · Sputnik · Tesla · Marconi · Photon · Positron
+   KRONOS ──the M-LVDS time bus, 2²² + PPS_K──▶ the CARDS ──spurs, 2²², 40 B TDMA──▶ NODs: Quake · Palatine · Sputnik · Tesla · Jansky · Marconi · Photon · Positron
       │                                          │
    PPS-K + label ──▶ MAYAK ◀──trunks, 48 B────────┘        ARGUS ──segments, 2¹⁹, 16 B─▶ mini-NODs: Gauss · Quark-Tubes · Pascal
                        │                                   PALATINE ──ModBus RTU arms──▶ MODs and bought sensors

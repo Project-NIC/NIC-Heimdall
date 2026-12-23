@@ -136,10 +136,10 @@ down. The measured per-site numbers are `../atlantis/README.md`'s; the raw run i
 
 **What it is for.** A hurricane is seen by the station's existing units, each at its own range:
 Sputnik's GNSS (the ionosphere and the precipitable water), Palatine's and Pascal's pressure, Pip's
-VLF paths, Marconi's HF reflections and Tesla's strokes. **The network covers the seven basins**
-— the North Atlantic and the Caribbean, the north-east and north-west Pacific, the North Indian
-Ocean, the south-west Indian Ocean, around Australia, the south-west Pacific — **and a 500 km
-margin round them, where storms are born and die; nothing elsewhere.** Layers:
+or Jansky's longwave paths, Marconi's HF reflections and Tesla's strokes. **The network covers the
+seven basins** — the North Atlantic and the Caribbean, the north-east and north-west Pacific, the
+North Indian Ocean, the south-west Indian Ocean, around Australia, the south-west Pacific — **and a
+500 km margin round them, where storms are born and die; nothing elsewhere.** Layers:
 `storm-network.geojson` and `cyclone-basins.geojson` (the basins outlined with a typical track
 each), both written by `tools/gen_storm.py`; the run takes about a minute.
 
@@ -150,7 +150,7 @@ each), both written by `tools/gen_storm.py`; the run takes about a minute.
 | **GNSS** | the ionosphere pierced at ~350 km — 1 200 km from the station at 10° of elevation, ~500 km at 30° — and the water in the column over it; with all four systems tracked the sky is always full | every point of a basin and its margin within **500 km** of a station, at worst within **1 200 km** |
 | **Pressure** | a hurricane's fall to ~300–500 km from its centre; the surge only on the coast | a **coastal** station on each of a basin's eight sides, within 300 km of its edge or inside it |
 | **Marconi** | the ionosphere where the path reflects — one hop to ~3 500 km, the reflection at its midpoint | per basin, **four paths** in each of four orientations whose reflection lies over the basin or its margin |
-| **Pip** | the D-region along the whole path, in the Earth–ionosphere waveguide | per basin, four paths in each orientation through it |
+| **Pip, Jansky** | the D-region along the whole path, in the Earth–ionosphere waveguide | per basin, four paths in each orientation through it |
 | **Tesla** | a stroke, located by its arrival at stations round it | one station on each of a basin's eight sides within 5 000 km |
 
 **The transmitters** are the five HF time stations (WWV, WWVH, CHU, RWM, BPM), seventeen HF
@@ -188,7 +188,7 @@ north; Perth and Hobart to the south.
 | Australian region | 26 % | 85 % | 4/4 | 8/8 | 5/8 |
 | South-west Pacific | 21 % | 78 % | 4/4 | 7/8 | 4/8 |
 
-**What no fixed station can add.** Land and islands lie under 15–37 % of the basins' area, so
+**What no fixed station can add.** Land and islands lie under 14–37 % of the basins' area, so
 GNSS within 500 km stops there with every candidate built (37 % at most, the North Atlantic and
 the North Indian Ocean; 14 % the south-west Indian Ocean); the rest is open ocean, a buoy's.
 The north-east Pacific has one coast, Mexico's, so its pressure is watched from one side.

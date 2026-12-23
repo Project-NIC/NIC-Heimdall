@@ -286,7 +286,7 @@ the temperature rise is set by cross-section alone:
 ```
    ΔT = ρ · J² · t / (ρ_m · c)      →      A = √( ρ · I² · t / (ρ_m·c·ΔT) )
 
-   ρ = 1,68e-8 Ω·m ·  ρ_m·c = 3,45e6 J/(m³·K)
+   ρ = 1.68e-8 Ω·m ·  ρ_m·c = 3.45e6 J/(m³·K)
 ```
 
 | impulse, 8/20 µs | copper needed at **ΔT ≤ 200 K** |
@@ -990,7 +990,7 @@ the 12 V and never in cascade; a 300 V unit board is the converter and nothing e
 
 **The 12 V is the island's own output** — regulated on a fed run, the battery itself inside the
 enclosure (10–20 V, off the wire) — and a board that wants a true analogue 5 V makes it
-on its own board from the 12 V: an `LMR43610` to 5.5 V, then its 5 V LDO (*The buck cell*).
+on its own board from the 12 V: an `LMR43610` to 5.67 V, then its 5 V LDO (*The buck cell*).
 Digital rides a buck and never an LDO on purpose: an LDO straight from 12 V would burn (12 −
 3.3) × 0.3 A ≈ 2.6 W against a node total of ~1.1 W; the buck costs ~0.06 W.
 
@@ -1004,20 +1004,20 @@ the station would mean translators everywhere instead of on the boards with the 
 
 **The H7A3 boards take two `TPS629206` straight off the 12 V, no cascade.** One makes the
 processor's **1.8 V at 1 MHz in forced PWM** — 12 → 1.8 V is a 15 % duty, 150 ns of on-time, 122 ns
-at the 14.7 V the unit board's transil lets through, against the part's 40 ns minimum; at 2.5 MHz it
-would be 49 ns, which is why this rail runs at 1 MHz. The other makes the **analogue feed at 2.5 MHz
-in forced PWM**: **5.4 V** on Tesla (its 5 V analogue LDOs, 0.4 V over their output) and **4.0 V**
-on Marconi, `Quark-Photon` and `Quark-Neutron/Positron` (their clean 3.3 V LDOs); Tesla's 3.3 V
+at the 14.7 V the unit board's transil lets through, against the part's 40 ns minimum; at 2.5 MHz
+it would be 49 ns, which is why this rail runs at 1 MHz. The other makes the **analogue feed at 2.5
+MHz in forced PWM**: **5.4 V** on Tesla (its 5 V analogue LDOs, 0.4 V over their output) and **4.0
+V** on `Quark-Photon` and `Quark-Neutron/Positron` (their clean 3.3 V LDOs); Tesla's 3.3 V
 interface rail is a third. **The digital supplies of the converters — `IOVDD`, `DRVDD`, `DVDD` —
 take the processor's rail through the shielded 2.2 µH into 10 µF + 100 nF, then the bead
 `GZ2012D601TF` into 100 nF at the pin, not a regulator of their own**, and the MCU's `VDDA`/`VREF+`
 take it through the shielded 2.2 µH into 10 µF + 100 nF, the buck-noise inductor
 (`../core/POWER.md`, *The filter parts*); the analogue supplies keep their LDOs, and a converter's
 quiet analogue 1.8 V takes a **`TPS7A2018`** of its own where it is the converter's analogue core
-(Marconi's `AVDD`, the `AD9251`'s on the scintillation boards); Tesla's `ADS127L14` takes its
-`AVDD2` off the processor's 1.8 V through the inductor and the bead, its sheet allowing 1.74–5.5 V.
-The board documents carry the trees (`../tesla/HARDWARE.md` §6, `../marconi/HARDWARE.md`,
-`../quark/tubes/HARDWARE.md`, `../pluvius/HARDWARE.md`).
+(the `AD9251`'s `AVDD` on the scintillation boards); Tesla's `ADS127L14` takes its `AVDD2` off the
+processor's 1.8 V through the inductor and the bead, its sheet allowing 1.74–5.5 V. The board
+documents carry the trees (`../tesla/HARDWARE.md` §6, `../jansky/HARDWARE.md`,
+`../marconi/HARDWARE.md`, `../quark/tubes/HARDWARE.md`, `../pluvius/HARDWARE.md`).
 
 **Placed, not parked.** No switching frequency this family can buy is outside every measuring band,
 and the island flyback sweeps with its load anyway, so the rule for a converter that shares a box
@@ -1284,8 +1284,8 @@ fast fuse clears, and the `TPS629206` may not survive it; at a unit, on the unit
 regulated 12 V, whose one `5.0SMDJ12A`, breaking down at 13.3–14.7 V, holds the rail under the
 part's 17 V should the load fall below the cell's minimum. **It stands on no MOD**: a MOD's 12 V is
 behind the basic set's transils, which clamp at ~29 V, so every buck there is the `LMR43610` —
-Ceres, Sakura and Babel to 3.3 V, Pluvius twice, 3.3 V and the 5.5 V that feeds its `LP2985`. 3–17 V
-in (the 10–15 V rail with margin), **`V_OUT` 0.6–5.5 V** by external divider against 0.6 V, 2.5 or
+Ceres, Sakura and Babel to 3.3 V, Pluvius twice, 3.3 V and the 5.67 V that feeds its `LP2985`. 3–17
+V in (the 10–15 V rail with margin), **`V_OUT` 0.6–5.5 V** by external divider against 0.6 V, 2.5 or
 1 MHz and FPWM or auto by one resistor on `MODE/S-CONF`, **40 ns minimum on-time**, **1.1–1.7 A
 high-side current limit**, 4 µA quiescent, `PG`, SOT-5X3 (SLVSGE2 and the `TPS629206` sheet; the
 family is pin-to-pin, 300 mA / 600 mA / 1 A).
@@ -1326,11 +1326,11 @@ bulk is the deliberate exception, its own section.)
 |---|---|---|
 | **the feedback divider**, `R_FBT` / `R_FBB`, 1 %, JLCPCB Basic | **30 k / 13 k → 3.31 V** · **39 k / 13 k → 4.00 V** · **20 k / 8.2 k → 3.44 V** (the Mayak, its backup cell's float) · **56 k / 12 k → 5.67 V** (Pluvius) — 30 k `C22984`, 39 k `C23153`, 13 k `C22797`, 20 k `C4184`, 8.2 k `C25981`, 56 k `C23206`, 12 k `C22790` | `V_OUT` = 1.00 V × (1 + `R_FBT`/`R_FBB`), the pair's parallel value 5.8–9.9 kΩ, inside the sheet's 5–10 kΩ window (its equation 5). **Basic values only:** no divider costs a loading fee. **Every rail below 5 V is 3.3 or 4.0 V** — 4.0 V sits 0.7 V over a `TPS7A2033` |
 | `C_FF` | **22 pF C0G 0603** across `R_FBT` | the sheet's value at every rate and output — on every position, the MODs included |
-| **the inductor — two parts** | **4.7 µH, shielded, `I_SAT` ≥ 3.5 A** on every `R3` position at 2.08 MHz, 3.3–5.5 V, and on the card's `LMR43620` · **10 µH, shielded, `I_SAT` ≥ 2.1 A** on a rail that feeds a measurement and must stay in CCM — Ceres, Sakura, Pluvius's 3.3 V, and Pluvius's 5.5 V with it, PFM either way, so the board carries one | ripple `K` at the device's 1 A: 4.7 µH at 2.08 MHz is 0.25–0.30; 10 µH at 1 MHz is 0.24–0.30 — the sheet's 20–40 % — and at 2.08 MHz 0.12, the MODs' deliberate low ripple under the ~12 µH ceiling. The 3.5 A part on the 1 A positions buys one stock line |
+| **the inductor — two parts** | **4.7 µH, shielded, `I_SAT` ≥ 3.5 A** on every `R3` position at 2.08 MHz, 3.3–5.5 V, and on the card's `LMR43620` · **10 µH, shielded, `I_SAT` ≥ 2.1 A** on a rail that feeds a measurement and must stay in CCM — Ceres, Sakura, Pluvius's 3.3 V, and Pluvius's 5.67 V with it, PFM either way, so the board carries one | ripple `K` at the device's 1 A: 4.7 µH at 2.08 MHz is 0.25–0.30; 10 µH at 1 MHz is 0.24–0.30 — the sheet's 20–40 % — and at 2.08 MHz 0.12, the MODs' deliberate low ripple under the ~12 µH ceiling. The 3.5 A part on the 1 A positions buys one stock line |
 | **`C_OUT`** | **3× 10 µF 50 V X5R 1206** (basic `C13585`) + **100 nF 50 V 0603** | ~21–25 µF effective at 3.3–5.5 V against the sheet's 2× 10 µF minimum; the house's one 10 µF part, 50 V by the low-rail rule |
 | **`C_IN`** | **4.7 µF 50 V X7R 1206** (basic `C29823`) **+ 100 nF 50 V X7R 0603** (basic `C14663`) tight at `VIN` | the sheet's 4.7 µF minimum, rated at twice the input: a MOD's input stands behind a transil clamping at ~29 V, and one 50 V part serves every position |
 | `VCC` · `BOOT` | **1 µF 50 V X7R 0805** (basic `C28323`) · **100 nF 50 V 0603** | the sheet's values, in the house's parts |
-| **the minimum times** | `t_ON(MIN)` 75 ns and `t_OFF(MIN)` 85 ns, maximum | **at 2.08 MHz** 3.3 V from the 16.2 V corner is a 98 ns on-time, and 5.5 V from 10 V leaves a 216 ns off-time; **at 1 MHz** the margins double. Only a surge on a MOD's input — 3.3 V from 29 V wants 55 ns — pushes a cell under its on-time, and there the part folds its frequency back and keeps regulating (§8.4.3.4) |
+| **the minimum times** | `t_ON(MIN)` 75 ns and `t_OFF(MIN)` 85 ns, maximum | **at 2.08 MHz** 3.3 V from the 16.2 V corner is a 98 ns on-time, and 5.67 V from 10 V leaves a 208 ns off-time; **at 1 MHz** the margins double. Only a surge on a MOD's input — 3.3 V from 29 V wants 55 ns — pushes a cell under its on-time, and there the part folds its frequency back and keeps regulating (§8.4.3.4) |
 | **the light-load boundary** | **`R3` is PFM below the zero-cross limit** | a MOD and every H523 board listen to nothing and keep PFM's efficiency; a rail on a listening board is not an `LMR43610` — it is a `TPS629206` in forced PWM |
 
 ## The battery-side feed cell — LT3748 + an external FET, the worksheet
@@ -1843,7 +1843,7 @@ Every `LT3748` position takes a **150 V** part; the two boards fed from a 300 V 
 | where | **`G-48-S` · `G-48-U` · `G-300-S` · `G-24-S`** — every `LT3748` position | **`G-300-U`** — the board fed from a 300 V cable |
 
 **Why 150 V on every position.** The flyback plateau is 26–45 V on the step-ups and 82 V on
-`G-48-U`, but the leakage clamp holds the drain at **78–133 V** at the worst corner (*The leakage
+`G-48-U`, but the leakage clamp holds the drain at **79–133 V** at the worst corner (*The leakage
 clamp*), 151 V on `G-48-U` only with a surge residue on top of an overload, and `G-48-U` sees 119 V
 at the transil clamp; a 100 V part fits none of them.
 
@@ -1975,7 +1975,7 @@ merging them into one board with two populations saved nothing (`WHY.md`).
 | **the winding** | **`750310988`** — 1:4.42, `L_PRI` 14 µH ±10 %, `I_SAT` 15 A min, leakage 200 nH (1.4 %), `R_DC` 20 / 520 mΩ, **1500 V AC**, SMD 32.31 × 27.03 × 13.69 mm. Its own target application is 12 V → 48 V / 0.85 A at 200 kHz — used in the direction it was specified for | **`750310349`** — 1:10, `L_PRI` 5 µH ±10 %, `I_SAT` 25 A typ (Δ`L` < 20 %), `I_R` 18 A thermal (ΔT 25 K), leakage 100 nH (2 %), `R_DC` 10 / 500 mΩ, EE35/18/10 with wire leads, 29.1 mm pitch; target application 12–24 V → 300 V at 100–300 kHz. **Its insulation is 1000 V AC, below the family's 1.5 kV floor — accepted for the concept**; a production run orders a custom-insulated winding (*The frequency window*, below) |
 | **`R_SENSE`** | **9.1 mΩ** → `I_pk` **9.90 A** at the guaranteed 90 mV threshold, **~26 W delivered**. **The shunt is chosen against saturation, not against the rating**: the 110 mV corner is 12.1 A, 81 % of the winding's 15 A, and the part's own 130 mV overcurrent trip lands at 14.3 A, still inside the core. The minimum-inductance rule wants only 3.0 µH against 12.6 at the winding's low corner, so it never binds. Peak power in the shunt is **0.9 W** — a 1 W part | **5.5 mΩ, two 11 mΩ in parallel** → `I_pk` **16.4 A** at 90 mV, ~66 W. **The shunt is fixed by the winding rule**: 30.1 V reflected wants `L ≥ 4.41 µH` at 5.5 mΩ against 4.5 at the winding's low corner, so it cannot be larger (*The one rule that screens a transformer*). The 110 mV corner is 20.0 A, **80 % of the 25 A typical saturation**, and the 130 mV overcurrent trip 23.6 A, still inside it. **~47 W declared** — the `INA237` threshold holds `I_pk` at 11.8 A, where the shunt dissipates **0.77 W** peak; 1.1 W in each part at the corner |
 | **the rectifier** | **`V5N22-M3`** — 114 V reverse (`PIV = V_OUT + N·V_IN` = 48 + 4.42 × 15), a **220 V / 5 A** Schottky at 0.54 A. The grade is bought for the voltage margin, not the current | **`US3M`** — 435–450 V reverse at the 300 V feed, a 1000 V / 3 A ultrafast |
-| **stress** | the FET sees 26 V on the plateau, **78 V** at the leakage clamp's worst corner, of its 150 | `V_in + V_refl` = 45 V on the plateau, **132 V** at the clamp's worst corner, of its 150 |
+| **stress** | the FET sees 26 V on the plateau, **79 V** at the leakage clamp's worst corner, of its 150 | `V_in + V_refl` = 45 V on the plateau, **132 V** at the clamp's worst corner, of its 150 |
 | **frequency** | boundary mode, so it falls as the load rises: **508 kHz at 2 W · 393 at 3 W · 236 at 5 W · 41 kHz at the full 26 W.** The station enclosure has nothing that listens in that band | **145 kHz** at the full 47 W, rising as the load falls: 199 kHz at 37 W, 589 kHz discontinuous at 8.6 W. The station enclosure has nothing that listens there either |
 | **minimum load** | **0.65 W** — `f_FLOOR` 42 kHz against 41 kHz at full load, so 2.5 % and the one cell in the family the sheet's generic 2 % fits (*No burst, and therefore a minimum load*). Below it the rail climbs to the transil, because the load downstream is constant-power and does not self-limit | **0.63 W** — the same rule at the shunt's 16.4 A, 1.3 % of the declared ~47 W |
 | **the port budget** | **the far end's measured load with margin, up to the cell's ~26 W** — a programmed `INA237` threshold with `ENABLE` behind it. What a port hands out is a number, not a converter property (`README.md`, *The two choices, and they are independent*) | the same, up to ~47 W (`README.md`, *The two choices, and they are independent*) |
@@ -2411,7 +2411,7 @@ that needs them; a board's own drawing then carries only what is its own:
 
 | cell | who instantiates it |
 |---|---|
-| **the buck cell** — `LMR43610`, the worksheet above; `LMR43620` the same cell one size up; `TPS629206` the small one | every host, on its own board: a unit's buck · the card (`LMR43620` and two `TPS629206`) · Quake (one `TPS629206`) · the MODs (`LMR43610` — the basic set; Pluvius twice, its 5.5 V branch too) · the H7A3 boards (two `TPS629206`, Tesla three) · Mayak, Kronos. **No Galvani sheet instantiates it** |
+| **the buck cell** — `LMR43610`, the worksheet above; `LMR43620` the same cell one size up; `TPS629206` the small one | every host, on its own board: a unit's buck · the card (`LMR43620` and two `TPS629206`) · Quake (one `TPS629206`) · the MODs (`LMR43610` — the basic set; Pluvius twice, its 5.67 V branch too) · the H7A3 boards (two `TPS629206`, Tesla three) · Mayak, Kronos. **No Galvani sheet instantiates it** |
 | **the feed cell** — `LT3748` + the `ISC165N15NM6` + `R_SENSE` + its catalogue winding, off the 12 V tapped on the board's terminals | `G-48-S` · `G-300-S` · `G-24-S`, where `ENABLE` is the switch and the cell stands off between runs |
 | **the cable-side island cell** — `R_SNS` + the DCM network + the FB/TC divider, **the controller follows the input voltage**: `LT3748` + the `ISC165N15NM6` on **`G-48-U`** off 48 V; `LT8316` + `FCD260N65S3` on **`G-300-U`** off 300 V (*Choosing the FET*) | `G-48-U` · `G-300-U-6` · `G-300-U-40` |
 | **the 12 V output** — the island's output onto the two-pole terminal, the only place 12 V leaves the board; no buck, nothing to switch | `G-48-U` · `G-300-U-6` · `G-300-U-40` |

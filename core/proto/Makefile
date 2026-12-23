@@ -42,6 +42,12 @@ test/test_live: nic_live.c nic_live.h test/test_live.c $(ARCH)/session.c
 test/test_cards: nic_cards.c nic_cards.h test/test_cards.c $(ARCH)/hmlf.c
 	$(CC) $(CFLAGS) -ffp-contract=off -I$(ARCH) -I$(NIC_SDK)/mlf -I$(NIC_SDK)/nrc -o $@ nic_cards.c $(ARCH)/hmlf.c $(ARCH)/hnrc.c $(CORE) test/test_cards.c -lm
 
+test/test_map: nic_map.c nic_map.h test/test_map.c $(ARCH)/hmlf.c
+	$(CC) $(CFLAGS) -ffp-contract=off -I$(ARCH) -I$(NIC_SDK)/mlf -I$(NIC_SDK)/nrc -o $@ nic_map.c $(ARCH)/hmlf.c $(ARCH)/hnrc.c $(CORE) test/test_map.c -lm
+
+test/test_settings: nic_settings.c nic_settings.h nic_cells.c nic_proto.c nic_load.c test/test_settings.c
+	$(CC) $(CFLAGS) -o $@ nic_settings.c nic_cells.c nic_proto.c nic_load.c test/test_settings.c
+
 test/test_mirror: nic_mirror.c nic_mirror.h nic_tree.h test/test_mirror.c
 	$(CC) $(CFLAGS) -o $@ nic_mirror.c test/test_mirror.c
 
@@ -60,7 +66,7 @@ test/test_power: nic_power.c nic_power.h test/test_power.c
 test/test_console: nic_console.c nic_console.h test/test_console.c
 	$(CC) $(CFLAGS) -o $@ nic_console.c test/test_console.c
 
-check: test/test_power test/test_console test/test_gatt test/test_values test/test_tunnel test/test_mirror test/test_cards test/test_uplink test/test_live test/test_kronos test/test_tree test/test_cmd test/test_proto test/test_load test/test_card test/test_ingest test/test_cells test/test_sweep
+check: test/test_settings test/test_power test/test_console test/test_gatt test/test_values test/test_tunnel test/test_mirror test/test_map test/test_cards test/test_uplink test/test_live test/test_kronos test/test_tree test/test_cmd test/test_proto test/test_load test/test_card test/test_ingest test/test_cells test/test_sweep
 	./test/test_proto
 	./test/test_load
 	./test/test_card
@@ -73,6 +79,8 @@ check: test/test_power test/test_console test/test_gatt test/test_values test/te
 	./test/test_uplink
 	./test/test_live
 	./test/test_cards
+	./test/test_map
+	./test/test_settings ../..
 	./test/test_mirror
 	./test/test_tunnel
 	./test/test_values
@@ -88,12 +96,14 @@ cross:
 	riscv64-unknown-elf-gcc -march=rv32imafc_zicsr -mabi=ilp32f --specs=picolibc.specs $(CFLAGS) -Os -c nic_load.c -o /dev/null
 	arm-none-eabi-gcc -mcpu=cortex-m33 -mthumb -mfloat-abi=hard -mfpu=fpv5-sp-d16 $(CFLAGS) -Os -c nic_card.c -o /dev/null
 	arm-none-eabi-gcc -mcpu=cortex-m33 -mthumb -mfloat-abi=hard -mfpu=fpv5-sp-d16 $(CFLAGS) -Os -c nic_cells.c -o /dev/null
+	arm-none-eabi-gcc -mcpu=cortex-m33 -mthumb -mfloat-abi=hard -mfpu=fpv5-sp-d16 $(CFLAGS) -Os -c nic_settings.c -o /dev/null
 	arm-none-eabi-gcc -mcpu=cortex-m33 -mthumb -mfloat-abi=hard -mfpu=fpv5-sp-d16 $(CFLAGS) -Os -c nic_sweep.c -o /dev/null
 	riscv64-unknown-elf-gcc -march=rv32imafc_zicsr -mabi=ilp32f --specs=picolibc.specs $(CFLAGS) -Os -I$(ARCH) -I$(NIC_SDK)/mlf -I$(NIC_SDK)/nrc -c nic_ingest.c -o /dev/null
 	riscv64-unknown-elf-gcc -march=rv32imafc_zicsr -mabi=ilp32f --specs=picolibc.specs $(CFLAGS) -Os -I$(ARCH) -I$(NIC_SDK)/mlf -I$(NIC_SDK)/nrc -c nic_cmd.c -o /dev/null
 	riscv64-unknown-elf-gcc -march=rv32imafc_zicsr -mabi=ilp32f --specs=picolibc.specs $(CFLAGS) -Os -I$(ARCH) -I$(NIC_SDK)/mlf -I$(NIC_SDK)/nrc -c nic_uplink.c -o /dev/null
 	riscv64-unknown-elf-gcc -march=rv32imafc_zicsr -mabi=ilp32f --specs=picolibc.specs $(CFLAGS) -Os -I$(ARCH) -I$(NIC_SDK)/mlf -I$(NIC_SDK)/nrc -c nic_live.c -o /dev/null
 	riscv64-unknown-elf-gcc -march=rv32imafc_zicsr -mabi=ilp32f --specs=picolibc.specs $(CFLAGS) -Os -I$(ARCH) -I$(NIC_SDK)/mlf -I$(NIC_SDK)/nrc -c nic_cards.c -o /dev/null
+	riscv64-unknown-elf-gcc -march=rv32imafc_zicsr -mabi=ilp32f --specs=picolibc.specs $(CFLAGS) -Os -I$(ARCH) -I$(NIC_SDK)/mlf -I$(NIC_SDK)/nrc -c nic_map.c -o /dev/null
 	riscv64-unknown-elf-gcc -march=rv32imafc_zicsr -mabi=ilp32f --specs=picolibc.specs $(CFLAGS) -Os -c nic_mirror.c -o /dev/null
 	riscv64-unknown-elf-gcc -march=rv32imafc_zicsr -mabi=ilp32f --specs=picolibc.specs $(CFLAGS) -Os -c nic_tunnel.c -o /dev/null
 	riscv64-unknown-elf-gcc -march=rv32imafc_zicsr -mabi=ilp32f --specs=picolibc.specs $(CFLAGS) -Os -c nic_values.c -o /dev/null
@@ -104,6 +114,6 @@ cross:
 	arm-none-eabi-gcc -mcpu=cortex-m33 -mthumb -mfloat-abi=hard -mfpu=fpv5-sp-d16 $(CFLAGS) -Os -c nic_kronos.c -o /dev/null
 
 clean:
-	rm -f test/test_proto test/test_load test/test_card test/test_ingest test/test_cells test/test_sweep test/test_cmd test/test_tree test/test_kronos test/test_uplink test/test_live test/test_cards test/test_mirror test/test_tunnel test/test_values test/test_gatt test/test_power test/test_console
+	rm -f test/test_settings test/test_proto test/test_load test/test_card test/test_ingest test/test_cells test/test_sweep test/test_cmd test/test_tree test/test_kronos test/test_uplink test/test_live test/test_cards test/test_map test/test_mirror test/test_tunnel test/test_values test/test_gatt test/test_power test/test_console
 
 .PHONY: check cross clean

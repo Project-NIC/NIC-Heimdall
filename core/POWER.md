@@ -18,19 +18,21 @@ resistor values, the filter parts — close the document.
 
 ## 1. The load
 
-**The draw is the station's population, summed from the boards' own figures.** A full station —
-the head, Kronos, four cards, Palatine with its arms, Tesla, Marconi, Quake, the radiation units and
-two remote Arguses on 300 V — draws **~27 W average**, and since the station does not save power in
-normal running, the average is the steady state. **Count 40 W, 1 kWh a day**: the converters'
-no-load draw, which the sum leans on hardest, is estimated. A bare station — the head, Kronos, one
-card, Palatine — is **~13 W**. **Peak, everything at once, ~60 W** — the pump, a Wi-Fi dump, a
-heater: 5 A off 12 V, which is what the BMS's current rating and the fuses see. **The sum of the
-boards' ratings is ~340 W** and never happens: it is what the `INA237` thresholds and the fuses
-stand if every port carried a far end at its cell's ceiling. Each build sums its own population.
+**The draw is the station's population, summed from the boards' own figures.** A full station — the
+head, Kronos, four cards, Palatine with its arms, Tesla, Jansky, Marconi, Quake, the radiation
+units and two remote Arguses on 300 V — draws **~33 W average**, and since the station does not
+save power in normal running, the average is the steady state. **Count 40 W, 1 kWh a day**: the
+converters' no-load draw, which the sum leans on hardest, is estimated, and so is the draw of the
+two Linux modules — Jansky ~2.5 W and Marconi ~4 W, some 8 W from the battery through their feeds.
+A bare station — the head, Kronos, one card, Palatine — is **~13 W**. **Peak, everything at once,
+~60 W** — the pump, a Wi-Fi dump, a heater: 5 A off 12 V, which is what the BMS's current rating
+and the fuses see. **The sum of the boards' ratings is ~340 W** and never happens: it is what the
+`INA237` thresholds and the fuses stand if every port carried a far end at its cell's ceiling. Each
+build sums its own population.
 
 **Nothing is underclocked to save power, and no build is advised to.** The processor rate is one
 number per tier: every H523 but Hermes (4 or 8 MHz) at **2²⁷ = 134 217 728 Hz**, every H7A3 — Tesla,
-Pip, Marconi and the two `Quark` scintillation boards — at **2²⁸ = 268 435 456 Hz**, the compute
+Pip and the two `Quark` scintillation boards — at **2²⁸ = 268 435 456 Hz**, the compute
 that tier was bought for. A CMOS core scales its dynamic power with frequency, but its static draw
 and every analogue front do not move, and a non-binary core rate puts a remainder into every divider
 a card and a unit own and takes the ranging tick off 7.45 ns. **What is saved is saved at the
@@ -87,7 +89,7 @@ energy:**
 
 | | average draw | Wh/day | autonomy on 4.8 kWh |
 |---|---|---|---|
-| full station | ~27 W summed — **count 40 W** | 1 000 | **~4.8 days** at 40 W, ~7.4 at 27 |
+| full station | ~33 W summed — **count 40 W** | 1 000 | **~4.8 days** at 40 W, ~6.1 at 33 |
 | bare station (head · Kronos · one card · Palatine) | ~13 W summed | 310 | **~15 days** |
 
 **The pack and panel are the last things chosen, and against a measurement.** The sum starts the
@@ -458,7 +460,7 @@ multipoint build's wired-OR, unfitted on every board (`../mayak/HARDWARE.md`).
 | part | where | why |
 |---|---|---|
 | **inductor `WPN252012H2R2MT`** — Sunlord, 2.2 µH ±20 %, shielded, metal-alloy core, 2.5 × 2.0 × 1.2 mm, `DCR` 0.100 typ / 0.120 max Ω, `SRF` 32 MHz min, `I_SAT` 2.6 A, `I_RMS` 1.9 A (Sunlord's WPN series sheet); JLCPCB `C98350` — **the station's one 2.2 µH: the same part is the `TPS629206`'s inductor** (`../galvani/HARDWARE.md`, *The buck cell*) | **every filtered supply position in the station**: a measuring board's per-consumer branch, the MCU's `VDDA`/`VREF+`, a converter's digital supply, a TCXO, a channel split behind an LDO, an optical module's `VccT` and `VccR`, the RM3100's `AVDD` and `DVDD` — **always a π filter: 10 µF 50 V X7R 1206 + 100 nF 50 V X7R 0603 on BOTH sides of the inductor — before it on the rail and behind it at the pins — on every position, nothing smaller and no position without**; its `DCR` damps the pair to a Q of ~4–5 — a peak of ~+13 dB at the corner, where nothing in the station switches — and is the whole DC drop, 0.12 Ω at most | the noise on every rail in the station is a buck's own 1–2.7 MHz first, and there a ferrite bead is a few ohms and filters nothing; 2.2 µH into 10 µF is a ~34 kHz corner and ~70 dB at 2.1 MHz |
-| **ferrite bead `GZ2012D601TF`** — Sunlord, 0805, 600 Ω ±25 % at 100 MHz, `DCR` 0.30 Ω max, 500 mA (Sunlord's GZ series sheet); JLCPCB Basic `C1017` | **behind an LDO on a fast front's analogue supply — the `AD9251`'s and `AD9265`'s `AVDD`, the `THS4551`, `THS4541`, `THS4520` and `LTC6268` supply pins on the scintillation boards and Marconi — LDO → its output capacitor + 100 nF → bead → 100 nF at the pin**, where the LDO rejects 45 dB at 1 MHz and less above; and **behind the inductor, never in its place, where a converter's interface runs at tens of MHz**: the `AD9251`'s `DRVDD` on `Quark-Photon` and `Quark-Neutron/Positron` (words at 88 MHz, so a data line's fundamental is at most 44 MHz; ≤ 11 mA), the `AD9265`'s `DRVDD` on Marconi (67 MHz words, ≤ 34 MHz a line; 14 mA in CMOS at 80 MSPS), the `ADS127L14`'s `IOVDD` and `AVDD2` on Tesla (33 MHz clock; ≤ 5 mA and ≤ 21 mA) — **2.2 µH → 10 µF + 100 nF → bead → 100 nF at the pin** | the inductor's self-resonance is 32 MHz at the least, so a fundamental of 34–44 MHz sits about it and the edges' harmonics — the third of 44 MHz is 132 — far above it, where the inductor is a capacitor; the bead is a resistor there and burns them, and its flux stays inside its ferrite. **A bead has 100 nF on both sides**: what it turns back needs a low node on its near side, and at 100 MHz a 10 µF is its own ESL and the inductor past its self-resonance a capacitor that hands the harmonics on up the rail. At ≤ 21 mA against its 500 mA it drops ≤ 6.3 mV and keeps its impedance; 600 Ω is enough against 100 nF, which is ~0.016 Ω at 100 MHz |
+| **ferrite bead `GZ2012D601TF`** — Sunlord, 0805, 600 Ω ±25 % at 100 MHz, `DCR` 0.30 Ω max, 500 mA (Sunlord's GZ series sheet); JLCPCB Basic `C1017` | **behind an LDO on a fast front's analogue supply — the `AD9251`'s `AVDD`, the `THS4551`, `THS4541`, `THS4520` and `LTC6268` supply pins on the scintillation boards and Marconi — LDO → its output capacitor + 100 nF → bead → 100 nF at the pin**, where the LDO rejects 45 dB at 1 MHz and less above; and **behind the inductor, never in its place, where a converter's interface runs at tens of MHz**: the `AD9251`'s `DRVDD` on `Quark-Photon` and `Quark-Neutron/Positron` (words at 88 MHz, so a data line's fundamental is at most 44 MHz; ≤ 11 mA), and on Marconi (67 MHz words, ≤ 34 MHz a line; ≤ 27 mA), the `ADS127L14`'s `IOVDD` and `AVDD2` on Tesla and Jansky (33 MHz clock; ≤ 5 mA and ≤ 21 mA) — **2.2 µH → 10 µF + 100 nF → bead → 100 nF at the pin** | the inductor's self-resonance is 32 MHz at the least, so a fundamental of 34–44 MHz sits about it and the edges' harmonics — the third of 44 MHz is 132 — far above it, where the inductor is a capacitor; the bead is a resistor there and burns them, and its flux stays inside its ferrite. **A bead has 100 nF on both sides**: what it turns back needs a low node on its near side, and at 100 MHz a 10 µF is its own ESL and the inductor past its self-resonance a capacitor that hands the harmonics on up the rail. On these it carries ≤ 27 mA of its 500 mA, drops ≤ 8.1 mV and keeps its impedance; 600 Ω is enough against 100 nF, which is ~0.016 Ω at 100 MHz |
 
 **No RC anywhere.** A magnetometer takes no magnetic part beside its coils, so its inductors stand
 at the buck, a board's or a tube's length away, and only ceramic capacitors sit beside the sensor. A

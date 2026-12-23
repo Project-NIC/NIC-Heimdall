@@ -93,7 +93,7 @@ assigned or listed free — nothing is left to guess.*
 | peripheral | instance | pins | job | mode |
 |---|---|---|---|---|
 | the mini link | **USART1** + **TIM4** | PB6 `TXD` · PB7 `RXD` | NodBus mini behind an Argus, type 2 | the pins switch USART → TIM4 for the ranging instant |
-| the grid | **TIM2** (32-bit) | PA15 `CLK_SEG` on `ETR` · PB3 ← `RXD` on CH2 | the segment's rung is the counter's clock; Argus's frame start is the anchor | external clock mode 2; a compare per frame latches the four counters |
+| the grid | **TIM2** (32-bit) | PA15 `CLK_SEG` on `ETR` · PB3 ← `RXD` on CH2 | the segment's rung is the counter's clock; Argus's frame start is the anchor | external clock mode 2; a compare per frame latches the five counters |
 | echo receiver | **USART3**, RX only | PD9 `RXD_ECHO` | hears the board's own frames | |
 | K1 · K2 · K3 | **TIM3** · **TIM8** · **TIM1**, CH1 as external clock | PB4 · PC6 · PE9 | the three GM tubes, counted in hardware — the core never sees a pulse | external clock mode 1, 16-bit counters read every frame and cleared on the second |
 | K4 | **TIM15**, CH1 as external clock | PE5 | the He³/BF₃ tube where fitted — the neutron threshold's count | same |
@@ -224,7 +224,7 @@ EXTI and sits on PB13, above the ring's 0–12: PC8 is EXTI8 and tube 9 is on PD
 | timer | bits | kernel | pins | job |
 |---|---|---|---|---|
 | **TIM4** | 16 | 2²⁷ | CH1 → PB6, CH2 ← PB7 | the ranging turnaround: one-pulse, triggered by the capture on CH2, the return raised on CH1 after `CCR` ticks; PWM-input mode on CH2 measures the incoming pulse's width |
-| **TIM2** | 32 | the rung on `ETR` (PA15), external clock mode 2 | CH2 capture ← PB3; CH3/CH4 compares, no pin | **the grid**: the counter runs on the segment's rung, not on the core, and a compare per frame is the latch instant for the four counters — at 2¹⁹, 4096 ticks is 128 Hz; the capture of Argus's frame start anchors the slot |
+| **TIM2** | 32 | the rung on `ETR` (PA15), external clock mode 2 | CH2 capture ← PB3; CH3/CH4 compares, no pin | **the grid**: the counter runs on the segment's rung, not on the core, and a compare per frame is the latch instant for the five counters — at 2¹⁹, 4096 ticks is 128 Hz; the capture of Argus's frame start anchors the slot |
 | **TIM3** | 16 | `K1` on CH1, external clock mode 1 | | GM tube 1 — the counter is the count |
 | **TIM8** | 16 | `K2` on CH1, external clock mode 1 | | GM tube 2 |
 | **TIM1** | 16 | `K3` on CH1, external clock mode 1 | | GM tube 3 |

@@ -60,7 +60,7 @@
                     │                                         │
                     └─────────────────────────────────────────┘
 
-     ONE CARD PER HEAD TRUNK, up to four, and at most eight units on any
+     ONE CARD PER HEAD TRUNK, up to four, and at most sixteen units on any
      one of them. Every port position is TWO bodies, a data body for the
      communication board and a power body for the power board; the up port's
      data body carries the trunk over a crossed cable. No 12 V runs across the
@@ -454,11 +454,11 @@ four trunk cables are made alike** — same length, construction and connectors 
 interchangeable and nothing is tuned per port. The cards sit within about half a metre of the
 Mayak.
 
-**2²¹ ≈ 2.1 Mb/s, 8N1, an ordinary asynchronous UART** — the integer-division rule binds the
-NodBus behind the card, not this link. A full card's 8 units × 128 frames × 48 B is 491 520 bit/s
-at ten bits a byte, **23 % of the link**; the idle rest is where a ranging pulse and the head's
-commands fit. It carries neither a 485 barrier nor a laser, so a build may run it at 2²²: 330 Ω
-against ~40 pF is 13 ns, 5.5 % of a 238 ns bit.
+**2²¹ ≈ 2.1 Mb/s, 8N1, an ordinary asynchronous UART** — the integer-division rule binds the NodBus
+behind the card, not this link. A full card's 16 slots × 128 frames × 48 B is 983 040 bit/s at ten
+bits a byte, **47 % of the link**; the idle rest is where a ranging pulse and the head's commands
+fit. It carries neither a 485 barrier nor a laser, so a build may run it at 2²²: 330 Ω against ~40
+pF is 13 ns, 5.5 % of a 238 ns bit.
 
 **More than one card on a Mayak port is allowed by the hardware and not implemented by the
 firmware.** The whole provision is **an unfitted pad for a 330 Ω pull-up on each of the Mayak's
@@ -466,13 +466,13 @@ trunk `RXD` lines**, where the cards' outputs meet — no board fits the resisto
 stays push-pull. The multipoint build is then **each card's `TXD` switched to open drain in
 software** and a different cable, 40 cm at most. Two cards on one port are frequency-locked
 (Kronos's 2²² on the same ribbon) and epoch-locked (the same `PPS_K` edge) with the head silent;
-**the head deals the slot assignment** and checks the cards' stamps against its own `PPS_K` capture.
-**At 2²¹ two cards a port is the limit** — 23 % of the wire for one card, 47 % for two, 70 % for
-three; **at 2²² four fit**, 47 %. Joined cards free trunk ports at the head. **The base build keeps
-one card a port**: a card whose `TXD` sticks low holds the shared line and silences every card on
-it, where on its own port it costs only its own units. Their two `ID_RET` resistors read as one
-parallel value, which the head does not decode: an `ID` names the interface and the dialogue names
-the partner.
+**the head deals the slot assignment** and checks the cards' stamps against its own `PPS_K`
+capture. **A full card takes 47 % of the wire at 2²¹, so two cards share a port at 2²²**, 23 % each
+— or at 2²¹ where they hold sixteen slots between them. Joined cards free trunk ports at the head.
+**The base build keeps one card a port**: a card whose `TXD` sticks low holds the shared line and
+silences every card on it, where on its own port it costs only its own units. Their two `ID_RET`
+resistors read as one parallel value, which the head does not decode: an `ID` names the interface
+and the dialogue names the partner.
 
 ## The card's supply — 12 V in, three bucks
 
@@ -785,7 +785,7 @@ microsecond.
 - `SYNC`'s start bit lands within ±1 tick of the `PPS_K` edge.
 - `ALERT` to `EN_n` low in under 1 ms; a unit power-cycled by the ladder rejoins in under 4 s.
 - A short on any down port leaves the processor and the up port running.
-- The trunk carries eight units at 128 Hz for 24 h with zero fillers on a bench spur.
+- The trunk carries sixteen units at 128 Hz for 24 h with zero fillers on a bench spur.
 - `ATTN` high gives `OSC_IN` the time bus's 2²² and the ports the same edge; `ATTN` low the up
   port's 2²² and the ports 2¹⁹.
 - `OE_n` low stops one port's clock with its feed and line side still up; `EN_n` low leaves the

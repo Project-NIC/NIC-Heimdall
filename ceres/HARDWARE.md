@@ -62,7 +62,7 @@ phase delay drop out of it.
 
 | stage | part | notes |
 |---|---|---|
-| **timebase** | `TIM1` on the H523, clocked at **2²⁷ Hz = 134.217728 MHz** from the PLL off the house 2²⁴ crystal — a power of two like every clock in the station | three outputs of one timer: `CH1` the drive, `CH2` the I reference, `CH3` the Q reference. Same `ARR`, and 90° is a `CCR` offset of a quarter of it |
+| **timebase** | `TIM1` on the H523, clocked at **2²⁷ Hz = 134.217728 MHz** from the PLL off the house 2²⁴ crystal — a power of two like every clock in the station | three outputs of one timer: `CH1` the drive, `CH2` the I reference, `CH3` the Q reference. Same `ARR`; `CH1` and `CH2` are high for the first half of the period, `CH3` from a quarter to three quarters of it, which is the 90° |
 | **frequencies** | **2²⁰ / 2²² / 2²⁴ Hz — 1.05 / 4.19 / 16.8 MHz** | `ARR` 127 · 31 · 7; the quarter period 32 · 8 · 2 ticks. One frequency at a time — the firmware reprograms `ARR`/`CCR` between reads |
 | **driver** | `74LVC1G17` | a Schmitt buffer on the 3.3 V; 24 mA class, enough to swing 100 pF through `R` at 16.8 MHz — the edge slopes and the detector reads the fundamental anyway |
 | **series R** | **220 Ω** | picked so the divider sits mid-range at 4.19 MHz for the dry electrode; a 16× frequency spread moves the divider from ~0.06 to ~0.94 of the drive and the ratio read tolerates it. One `R` for all three |
@@ -228,7 +228,7 @@ assigned or listed free — nothing is left to guess.*
 | peripheral | instance | pins | job | mode |
 |---|---|---|---|---|
 | the arm | **USART1** | PB6 `TXD` · PB7 `RXD` · PE2 `DE` | the `THVD1450` — a ModBus slave | RTU, 19 200 8N1; `RE#` tied low |
-| the timebase | **TIM1** | PE9 `DRIVE` · PE11 `REF_I` · PE13 `REF_Q` | one timer, three outputs: the drive and the two references; `TRGO` triggers both ADCs | PWM, `ARR` 127 · 31 · 7 for 2²⁰ · 2²² · 2²⁴ Hz; CH3's `CCR` a quarter of `ARR` |
+| the timebase | **TIM1** | PE9 `DRIVE` · PE11 `REF_I` · PE13 `REF_Q` | one timer, three outputs: the drive and the two references; `TRGO` triggers both ADCs | PWM, `ARR` 127 · 31 · 7 for 2²⁰ · 2²² · 2²⁴ Hz; CH1 and CH2 PWM mode 1, CH3 combined PWM mode 2 with CH4, whose pin is not used |
 | the detectors | **ADC1** + **ADC2**, dual simultaneous | PC0/PC1 `I` · PC2/PC3 `Q` | differential, `IN−` on `VOCM`; hardware oversampling 256× | triggered by TIM1 `TRGO`, both at once |
 | the selector · the follower | GPIO | PE5 `SEL` · PE6 `AMP_EN` | the `74LVC1G3157` selector; the `THS4541`'s `PD`, active-low, pulled down | high = the follower on |
 | thermometer | **I2C1** | PB8 `SCL` · PB9 `SDA` | the `TMP117`/`STS35` on the board, at the comb region's centroid | 100 kHz, 4.7 kΩ pull-ups; address 0x48 or 0x4A, one driver tells them apart |
@@ -286,7 +286,7 @@ ADC pins.
 | 41 | PE10 | — | | | free |
 | 42 | PE11 | `REF_I` | `TIM1_CH2` | out | the I detector's `S`, 0° |
 | 43 | PE12 | — | | | free |
-| 44 | PE13 | `REF_Q` | `TIM1_CH3` | out | the Q detector's `S`, 90° — a `CCR` offset of a quarter of `ARR` |
+| 44 | PE13 | `REF_Q` | `TIM1_CH3` | out | the Q detector's `S`, 90° — high from a quarter to three quarters of the period |
 | 45 | PE14 | — | | | free |
 | 46 | PE15 | — | | | free |
 | 47 | PB10 | — | | | free |
@@ -351,12 +351,12 @@ PD5–PD13 · PD15 · PE0 · PE3 · PE4 · PE7 · PE8 · PE10 · PE12 · PE14 ·
 
 | timer | width | clock | channels used | role |
 |---|---|---|---|---|
-| **TIM1** | 16 | 2²⁷ | CH1 → PE9, CH2 → PE11, CH3 → PE13; `TRGO` → ADC1 + ADC2 | the read: `ARR` 127 / 31 / 7 makes 1.05 / 4.19 / 16.8 MHz, CH1 and CH2 at `CCR` 0, CH3 at a quarter of `ARR` — 32 / 8 / 2 ticks — for the 90° reference; the ADC trigger is the same timer's update through its repetition counter, `RCR` 3 / 15 / 63 — **262 144 Hz** at every frequency, so the oversampled burst is phase-locked to the drive and inside the converter's rate |
+| **TIM1** | 16 | 2²⁷ | CH1 → PE9, CH2 → PE11, CH3 → PE13; `TRGO` → ADC1 + ADC2 | the read: `ARR` 127 / 31 / 7 makes 1.05 / 4.19 / 16.8 MHz, CH1 and CH2 at `CCR` half the period — 64 / 16 / 4 ticks; the 90° reference is CH3 combined with CH4, `CCR3` a quarter of the period — 32 / 8 / 2 ticks — and `CCR4` three quarters — 96 / 24 / 6; the ADC trigger is the same timer's update through its repetition counter, `RCR` 3 / 15 / 63 — **262 144 Hz** at every frequency, so the oversampled burst is phase-locked to the drive and inside the converter's rate |
 | **TIM6** | 16 | 2²⁷ ÷ prescaler | none | the RTU frame gap |
 | **LPTIM1** | 16 | LSI | none | the wake from Stop: the thermometer every 10 s, the cycle every interval (`FIRMWARE.md` §3) |
 | all others | | | | free |
 
-One frequency at a time: the firmware rewrites `ARR` and CH3's `CCR` between reads, with the
+One frequency at a time: the firmware rewrites `ARR` and the four `CCR`s between reads, with the
 outputs idle low, so the gate never sees a glitch.
 
 ### Clock tree
@@ -403,8 +403,8 @@ read is a zero code.
   2.08 MHz, 7.50 kΩ on `RT` (`../galvani/HARDWARE.md`), and a read's ~145 mA holds it in CCM with
   the 10 µH — auto mode by its order code, PFM only in sleep — so the read at 1.05 MHz sits 1.0 MHz
   below it; the detector's RC and the oversampling reject the difference frequency. If a bench read
-  at 1.05 MHz drifts with the buck's load, move that read to 2²⁷/112 = 1.20 MHz (`ARR` 111, quarter
-  28).
+  at 1.05 MHz drifts with the buck's load, move that read to 2²⁷/112 = 1.20 MHz (`ARR` 111, the
+  compares 56, 28 and 84).
 
 ## Parts
 

@@ -38,13 +38,13 @@ no ModBus. Anything more is refused (`README.md`, *The card makes NodBus only*).
 | clock in | Kronos's time bus, 2²² on `OSC_IN` | the up port's `CLK`, 2²² on `OSC_IN` |
 | the second | PPS-K on TIM2 CH1 + the label on I2C1 | the up port's frames — the card is a unit and counts like one |
 | what goes up | every port frame, prepended with `unix.3..1` | 32 B payloads tiled from four 8 B mini payloads, under the card's own NUMBERs |
-| units served | ≤ 8 | ≤ 8 sondes; the card takes ⌈sondes/4⌉ NUMBERs upstream |
+| units served | ≤ 16 slots, ≤ 8 on a port | ≤ 8 sondes; the card takes ⌈sondes/4⌉ NUMBERs upstream |
 
 **The work is a DMA-fed relay plus anchor arithmetic.** Nothing in the data path is computed
 per byte; the processor touches a frame three times — a CRC check, three bytes written in front
 of it and five zeroed over the old CRC, a CRC written behind them — and the rest is tables and
-timers. The load at the full eight
-units is under 5 % of the M33 at 2²⁷, which is the design: the scarce resources are UARTs, DMA
+timers. The load at the full sixteen
+is under 10 % of the M33 at 2²⁷, which is the design: the scarce resources are UARTs, DMA
 channels and timer captures, not cycles.
 
 ## 2. Boot
@@ -121,8 +121,8 @@ step by the segment table (§7).
 | 2 | the clock | the port's `OE` high: its gate in the quad buffer passes `MCO1`, **2²² on a Bifrost, 2¹⁹ on an Argus**, named by `ATTN` (HSE at prescaler 1 or 8). No port's `ID` is read to pick it. **The port clock runs from the moment the port is fed and never stops for the start** | at once |
 | 3 | settle | the far end's island converter starts and its unit boots on RC. The card waits **2 s**, then reads the `INA237`: no current where a unit was expected is reported. A port that answers no `DISCOVER` in step 4 goes to `PROBING` — its clock output stopped, `DISCOVER` once a minute — and the first reply restarts the clock and the sweep from step 2 | 2 s |
 | 4 | `DISCOVER` | broadcast at 38 400 on the port's USART, `DE` raised for the frame. Then the card holds the round open until **700 ms** of silence — every unit not in a running round answers once, its tag in the two time bytes, after `tag × 10 µs` and listening first; two units that collide back off on their own echo and try again with a new delay. The card records every reply with a good CRC: tag, `TYPE\|NUM` as the unit said it | ≤ 655 ms of delays, closed by 700 ms of silence; `DISCOVER` once more and 700 ms again |
-| 5 | `ASSIGN_ADDR` | to each tag in turn: the NUMBER the card holds for it (the persisted one, or the next free from the bottom on a fresh port) and the slot. Then `GET slots`: a unit whose type takes more than one slot (Sputnik five by type; Tesla one to three, Steinmetz three, an Argus ⌈sondes/4⌉ — read from the register) gets its further NUMBERs and slots by further `ASSIGN_ADDR`s to the same tag. `ACK` closes each | ≤ 10 ms per unit |
-| 6 | the count | **the physical count of the port is the count of `DISCOVER` replies**; the slot count is the sum of the `slots` registers. More than eight slots on one port is refused: the card reports it and the port stays in `SWEEP` | — |
+| 5 | `ASSIGN_ADDR` | to each tag in turn: the NUMBER the card holds for it (the persisted one, or the next free from the bottom on a fresh port) and the slot. Then `GET slots`: a unit whose type takes more than one slot (Sputnik five, Jansky five and Marconi four by type; Tesla one to three, Steinmetz three, an Argus ⌈sondes/4⌉ — read from the register) gets its further NUMBERs and slots by further `ASSIGN_ADDR`s to the same tag. `ACK` closes each | ≤ 10 ms per unit |
+| 6 | the count | **the physical count of the port is the count of `DISCOVER` replies**; the slot count is the sum of the `slots` registers. More than eight slots on one port, or more than sixteen on the card, is refused: the card reports it and the port stays in `SWEEP` | — |
 | 7 | the rung | one unit → 2²⁰; two to eight → 2²¹. The handset may pin either through `SET`; a third value is refused. The data rung is the same pair on a mini segment | — |
 | 8 | ranging | one unit at a time: `SET` the unit's ranging register (bridge after your next DATA frame — but no DATA frame exists yet at 38 400, so at floor-up the command is *bridge now*: the unit arms its timer and the card fires **1 ms** later). TIM4 · TIM15 · TIM8 · TIM3 (the port's) in one-pulse mode: the pins switch USART → timer, `DE` up, CH1 raises the edge at `CCR`, CH2 captures the return; the pins switch back. The measurement is `2 × route + K`, in 7.45 ns ticks, **`K` the unit's programmed turnaround plus the silicon's own: 2 timer clocks of input synchroniser and 1 of compare on each capture, from the reference manual — the card subtracts `K` = `CCR` + 3 ticks of the unit's rate**; three launches, the median kept. **Halving assumes the clock channel's parts delay the edge as the data channel's do**; where a board's two channels differ, the difference is the unit's `SKEW` (`../core/PROTOCOL.md` §7), not the card's. A unit whose return does not arrive within the window (the whole 4 ms at floor-up) is marked `UNRANGED` in the segment table's status byte — not in its frames' header — and the port still runs. **The route is written to the unit as `0xFF11 ROUTE`, in ticks of 2²⁷, and stored per unit on the card**; the unit places its grid that much early at `SYNC` (`../core/PROTOCOL.md` §7), so its frames arrive in their nominal slots and the card subtracts nothing. **Then on a period**: every `RANGE_INTERVAL` seconds (§10 — 60 by default on a port whose `ID` names a Galvani board, 0, never, on an in-box cable) the port's units are ranged again one at a time, each in the gap behind its own DATA frame, the return `RANGE_WIDTH` ticks wide; three launches, the median. A route that differs from the stored one by **more than 2 ticks** is written to the unit again — it moves its grid by the difference at the next frame boundary — persisted, and reported up as `HEALTH` *route changed*, `FAULT` up with the slot; within 2 ticks nothing changes. **A cable does not change length**: a difference over **128 ticks** (0.95 µs, ~200 m) is not written on one measurement — the port is ranged again at once, and only two consecutive measurements agreeing within 2 ticks are written; a lone outlier is counted in `HEALTH` and dropped. A unit that stops returning keeps its last route and is marked `UNRANGED` | ≤ 15 ms per unit |
 | 8a | `DELAY` | `SET 0xFF13 DELAY` to each unit: **32** from a Bifrost, **16** from an Argus to its sondes (the Argus holds the other 16 of the 32 its Bifrost wrote it). The unit persists it and never goes below its image's floor of 8. The card's own delay on the port is what makes the path 128 — 96 on a Bifrost, 16 on an Argus | ≤ 1 ms per unit |
@@ -130,11 +130,13 @@ step by the segment table (§7).
 | 10 | `SYNC` | **on the next PPS-K edge** (Bifrost) or **on the card's own next `unix.0` boundary** (Argus): the last frame at 38 400, `unix.0` = that second's low byte, `frame` 0, its start-bit edge placed on the grid by TIM2 — the transmit is started by a TIM2 compare, not by the processor, so the edge is where the header says it is. The card's port USART switches to the rung the frame after | 1 frame |
 | 11 | the round | the units fire at `round start + (slot − 1) × width`. The card's port receiver is armed for the frame length (40 B or 16 B), idle-line detection ends a frame, and the first round with every slot filled moves the port to `SYNCED`. The segment table goes up (§7) | 1 period |
 
-**A persisted port set makes step 4 a check, not a search.** The card holds, per port, the tags
-it last enrolled with their NUMBERs and slots; a `DISCOVER` reply from a known tag on the same
-port takes its old NUMBER back and nothing is renumbered. **The head still owns the numbers**:
-the table goes up as measured, the Mayak renumbers what collides across the station with
-`ASSIGN_ADDR` through the card, and only the card's confirmation writes the mirror.
+**A persisted port set makes step 4 a check, not a search.** The card holds, per port, the tags it
+last enrolled with their NUMBERs and slots; a `DISCOVER` reply from a known tag on the same port
+takes its old NUMBER back and nothing is renumbered. **The head still owns the numbers**: the table
+goes up as measured, the Mayak renumbers what collides across the station with `ASSIGN_ADDR`
+through the card, and only the card's confirmation writes the mirror. **The head names a unit's
+place by its row in the segment table, 1 to 16;** the card writes the port's own slot in the row's
+place before the frame goes down.
 
 **Adding a unit to a running port is service.** The handset says so, the card takes that one port's
 round down — that port's clock dropped, so its units mute, then steps 4 to 11 again — a few seconds
@@ -235,7 +237,7 @@ is written when it arrives, in whatever order, and read at a fixed instant, **it
 the card's delay — 96 frames on a Bifrost, 16 on an Argus**. With the unit's own 32 (or a sonde's
 16 and its Argus's 16) every record reaches the head 128 frames, one second, after it was
 measured (`../core/blocks/nodbus.md`). A repair — `RESEND` after a CRC miss, a few frames — lands
-well inside the delay. The buffer is 8 × 96 × 48 B ≈ 37 kB, in SRAM1. **At every period the
+well inside the delay. The buffer is 16 × 96 × 48 B ≈ 74 kB, in SRAM1. **At every period the
 frame that leaves is read before that period's arrivals are written** — a depth equal to the
 delay puts period *p* and *p* + 96 in one place.
 
@@ -247,8 +249,8 @@ never given up**: a dead unit costs one filler a frame for as long as the round 
 
 **The trunk.** A Bifrost's up link is point-to-point and the card is the only talker in its
 direction, so the "trunk TDMA" is the card's own transmit order: frames leave the FIFO in the order
-the circular buffer released them, back to back, 48 B each at 2²¹ — 23 % of the link at the full
-eight units. CONTROL frames to the head (§10) go into the same FIFO ahead of data. An Argus's up
+the circular buffer released them, back to back, 48 B each at 2²¹ — 47 % of the link at the full
+sixteen. CONTROL frames to the head (§10) go into the same FIFO ahead of data. An Argus's up
 link is a NodBus slot and the card fires in it like any unit (§8).
 
 **What the head sees.** Every trunk frame carries the whole second, the unit's `frame`, its
@@ -263,11 +265,14 @@ table, its `GET` answers, its `PORTS` frame — carry the card's own `TYPE|NUM`.
 
 ## 7. The segment table
 
-After `FLOOR`, and on any population change, the card sends **one 32 B payload from its own
-address, `kind` 4: 8 × 4 B, one row per slot** — `unit address · port · rung code · status`, in
-slot order, zeros for an empty slot. The status byte: 0 running · 1 unranged · 2 on the ladder ·
+After `FLOOR`, and on any population change, the card sends **its table from its own address, `kind`
+4: sixteen rows of 4 B in two frames** — `unit address · port · rung code · status`, one row a slot,
+in port order and then in slot order, zeros for an empty row. The first frame holds rows 1–8, the
+second rows 9–16; both always go, back to back, and the header's `slot` byte says which it is, 1 or
+2 — a card has no slot of its own on its trunk. **An Argus sends one frame**, its eight sondes. The
+status byte: 0 running · 1 unranged · 2 on the ladder ·
 3 dead · 4 unknown board on the port · 5 port faulted. The tags of each unit — `TAG`, both of
-them — follow on request, `GET` per slot; the head asks for them once, after the table, to
+them — follow on request, `GET` per row; the head asks for them once, after the table, to
 renumber what collides.
 
 **The card's `PORTS` frame, from its own address as well — `kind` 7, once a minute and on `GET
@@ -276,7 +281,7 @@ registers, 4 B a socket, the up port first and the four down ports in port order
 zeros; bytes 20–27 the leak watch of down ports 1–4 — the second `INA237`'s raw `VBUS` where a 300 V
 source board is seated, 0 elsewhere (`../galvani/HARDWARE.md`, *Leak watch*); bytes 28–29 the card's
 own temperature, int16 in 0.01 °C; 30–31 reserve. The card sends no `REPORT` about itself — its
-arrived feed is socket 0. It goes into the FIFO like the segment table and is held two deep for
+arrived feed is socket 0. It goes into the FIFO like the segment table and is held for
 `RESEND`. **`GET HEALTH` answers a `kind` 8 frame** in the card's map — the link-error counts per
 port. **A unit's `REPORT` frame is a port frame**: the card prepends the second and passes it,
 reading nothing. **As an Argus, the card is the one hop that reads `SUB`**: a CONTROL frame to one
@@ -389,7 +394,7 @@ answer is still owed waits in the queue; the timeout is the master's, not the ca
 | `HARD_RESET` | the flash cells' port sets cleared; the card's own NUMBER back to default; then a reset. The units are not touched — they keep their own sets and are found by the next sweep |
 | `GET reg` | up to 24 bits answered under `GET`; a wider register as a DATA frame, `kind` 5, the register number first — and a wider register is written the same way, a `kind` 5 frame down, `ACK` back |
 | `SET reg · value` | written, then `ACK`; the registers below |
-| `RESEND frame · unix.0` | the card's own frames — the segment table, a `kind` 5 answer, a `PORTS` frame — re-sent from a two-deep hold; port frames are not held after they leave the FIFO, and the head does not ask for them |
+| `RESEND frame · unix.0` | the card's own frames — the segment table, a `kind` 5 answer, a `PORTS` frame — re-sent from a hold — the table's two halves and the last two others; port frames are not held after they leave the FIFO, and the head does not ask for them |
 
 **The card's registers.**
 
@@ -405,7 +410,7 @@ answer is still owed waits in the queue; the timeout is the master's, not the ca
 | `0xFF20 + port` | r/w | **the per-port current limit**, in the `INA237`'s shunt LSBs — the one sanctioned `SET` across every port-carrying board. Written to the part's threshold register and to the flash cells |
 | `0xFF30 + port` | r/w | the rung pin: 0 by count · 1 pin 2²⁰ · 2 pin 2²¹ |
 | `0xFF40 + port` | r/w | **the `DELAY` written to the port's units** — 32 by default on a Bifrost, 16 on an Argus, never below 8; the card holds 128 less it (an Argus: 32 less it) and the path stays 128; persisted |
-| `0xFF50 + slot` | r | the unit's ranged route in 2²⁷ ticks, as written to it, and its tag |
+| `0xFF4F + row` | r | rows 1–16, so `0xFF50`–`0xFF5F`: the unit's ranged route in 2²⁷ ticks, as written to it, and its tag |
 | `0xFF60 + port` | r | the port's `PGOOD`, `SD`, `ALERT` at the moment of the read |
 | `0xFF70 + port` | r/w | **`RANGE_INTERVAL`** — uint16, seconds between re-rangings of the port's units; 0 never. Default 60 where the port's `ID` names a Galvani board, 0 on an in-box cable; persisted |
 | `0xFF80 + port` | r/w | **`RANGE_WIDTH`** — the return pulse's width the units are asked for, in ticks of 2²⁷ (a unit at 2²⁸ doubles the count); default 128, 0.95 µs — clear of every transceiver's and module's rise time and inside every gap; persisted |
@@ -416,7 +421,7 @@ change — a port killed, lost or unknown is a slot's status in it (3 dead · 4 
 5 port faulted) with the `FAULT` flag up in the card's own frames' header until it clears — the
 `PORTS` frame once a minute, and nothing else unasked. The boards found per port at boot, the
 port fed or not, and a route moved by more than 2 ticks at a periodic ranging (counted per
-slot) are `HEALTH`, read on `GET HEALTH`; the head reads `0xFF50 + slot` when that count has
+slot) are `HEALTH`, read on `GET HEALTH`; the head reads `0xFF4F + row` when that count has
 moved. `ERROR` only answers a command. A Bifrost's tables ride the trunk FIFO; an Argus's ride
 its own slots.
 
@@ -473,9 +478,9 @@ boots as fresh and waits for `FLOOR`. Nothing else is stored: no log, no history
 | DMA channels | 12 — RX and TX per port and per up link, plus the echo RX; one for the ADC | 16 (GPDMA1 + GPDMA2) |
 | timers | TIM2 timebase · TIM5 up-port turnaround · TIM4 · TIM15 · TIM8 · TIM3 ranging · TIM6 housekeeping; the port clock is `MCO1`, one output for all four ports, and no timer | |
 | interrupts, by priority | 0 PPS-K capture · 1 `ALERT` · 2 the idle line per port (a frame has arrived) · 3 the TIM2 compares (`SYNC`, `TICK`, an Argus's slots — the transmit is already started by the timer; the interrupt only queues the next) · 4 the up link's idle line · 5 the label's I2C1 and the power boards' I2C3, I3C1 and I3C2 · 6 the ADC · 7 TIM6. The ranging captures raise none — the timers turn the edge round alone | |
-| SRAM | circular buffer ~37 kB · buffers 8 × 48 B · FIFO 4 × 48 B · tables 2 × 512 B · ~4 kB of state | 272 KB |
+| SRAM | circular buffer ~74 kB · buffers 8 × 48 B · FIFO 4 × 48 B · tables 2 × 512 B · ~4 kB of state | 272 KB |
 | flash | the image · the cells 8 KB | 512 KB |
-| CPU | < 5 % at eight units — a CRC checked, one computed and eight bytes written per frame, a thousand frames a second; `WFI` between interrupts. A builder may run SYSCLK at ÷2 or ÷4 (`HARDWARE.md`, *Clock tree*) | 2²⁷ |
+| CPU | < 10 % at sixteen slots — a CRC checked, one computed and eight bytes written per frame, two thousand frames a second; `WFI` between interrupts. A builder may run SYSCLK at ÷2 or ÷4 (`HARDWARE.md`, *Clock tree*) | 2²⁷ |
 
 **No interrupt sits in a timing path.** Every instant the station's precision depends on — the
 ranging fire and return, `SYNC`'s and `TICK`'s start bits, the PPS-K edge, a frame's arrival —
@@ -490,7 +495,8 @@ written, `../core/proto/nic_card.c`, its tests in `../core/proto/test/test_card.
 `../core/proto/nic_sweep.c`; the cells, `../core/proto/nic_cells.c`. They, and the register map
 still to write, compile on a PC with the pins replaced by callbacks and are tested there with
 recorded frames: a frame late by 7, a frame with a bad CRC twice, a label off by one, a PPS-K
-edge 3 µs early, eight units on one port and a ninth answering `DISCOVER`, an Argus with five
+edge 3 µs early, eight units on one port and a ninth answering `DISCOVER`, a card's
+seventeenth slot, an Argus with five
 sondes taking two NUMBERs, an `END` mid-round.
 
 **The board layer is tested on the bench against `HARDWARE.md`, *Bench criteria*.**

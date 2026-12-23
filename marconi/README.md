@@ -4,7 +4,7 @@
 
 # Marconi
 
-**The HF ionosphere monitor, 0.5 to 16 MHz.**
+**The shortwave receiver that watches the ionosphere without a pause, 0.5 to 30 MHz.**
 
 ↑ [NIC-Heimdall](../README.md)
 
@@ -12,60 +12,78 @@
 
 ---
 
-**Marconi reads the F-region: NodBus type 4, a NOD.** A one-metre air-core loop, a transimpedance
-front end and a 16-bit converter sampling the whole 0.5–16 MHz band at once, read by the
-STM32H7A3 that transforms it on the board.
+**A concept: the board is written, not drawn.** Marconi is NodBus type 4, a NOD. A short wave comes
+back to the ground from the ionosphere, so how the world's transmitters are heard says what the
+ionosphere is doing. Marconi hears the whole band at once, from two crossed loops, all the time.
 
 **What it measures:**
 
-- **the level of fixed HF transmitters over time** — time stations, channel markers, NAVTEX,
-  beacons — found by a background sweep and read every 10–30 s, each as one log level; the
-  markers' day/night pairs give absorption against frequency on one path, and the band's daily
-  opening and closing is itself the measurement;
-- **the passive ionogram** — the chirp sounders caught as they sweep the band, scaled on the node
-  to `foF2`, `h'F` and `MUF(3000)`;
-- **the Doppler of the time stations** — up to four atomic-referenced carriers (WWV and WWVH, BPM,
-  CHU, RWM) tracked in phase against Kronos's clock, the shift once a second: the travelling
-  disturbances moving the reflection.
+- **stations** — the level of up to 1024 of them once a second, and of a time station also how the
+  layer it reflects from moves;
+- **sounders** — the transmitters that sweep through the band; from them the highest frequency that
+  comes back, the known ones and the unknown;
+- **the whole spectrum** — once a second in 4096 parts, so one sees the band open and close;
+- **fading** — how deep and how fast the ten main stations fluctuate;
+- **direction** — where a main station's wave comes from, front and back not told apart;
+- **noise** — how loud the site is, in ten strips;
+- **texts** — the time stations' minutes, `NAVTEX`, the amateurs' beacons, sent openly to everybody.
 
-| unit | layer | how |
+It finds the stations by itself: the whole band is searched round and round and a station is
+recognised by its signal. No list has to be sent to it.
+
+It keeps no recordings and writes down no conversations.
+
+| unit | what it watches | how |
 |---|---|---|
-| **Pip** | **D-region** | VLF/LF carrier levels — sudden ionospheric disturbances |
-| **Marconi** | **F-region** | HF carrier levels, 0.5–16 MHz — MUF / `foF2`, the passive ionogram, the time stations' Doppler |
-| **Sputnik** | the integrated column | GNSS dual-frequency TEC |
+| [Jansky](../jansky/README.md), [Pip](../tesla/pip/README.md) | the lowest layer, D | longwave transmitters |
+| **Marconi** | the layers above it, E and F | shortwave transmitters and sounders |
+| [Sputnik](../sputnik/README.md) | the whole height | the satellites' two frequencies |
 
-## How it hangs on the station
-
-**Marconi is alone on its own Bifrost spur — point-to-point, full duplex, the unit end of the
-run.** A power board for its feed and a communication board for its medium plug into its sockets;
-the run changes nothing on its own board. The clock is Kronos's, on the spur's clock pair, and the
-board locks its core, the converter's encode and every sample to it. **One slot**: a handful of
-carriers at 4 B each and three ionogram parameters. 134 MB/s stay inside the box; a few bytes a
-second go on the wire.
-
-**The loop stands on the mast with its plane computed from the transmitters' coordinates**, and
-the board sits in a box at its feed. Of the units on a station it is the one most exposed to a
-strike, and the one sacrificed first.
+## How it is built
 
 ```
-   the loop, 1 m ──▶ THS4520 ─ RC chain ─ THS4541 ──▶ AD9265-80, 2²⁶ SPS ──PSSI──▶ ┌──────────────────────────┐ ── NodBus spur, type 4 ──▶ BIFROST
-                                                                                   │ MARCONI — STM32H7A3      │
-                                                         APS25608N PSRAM ◀─OCTOSPI─│ burst · FFT · sweep ·    │
-                                                                                   │ chirp scaler             │
-                                                                                   └──────────────────────────┘
+ loop A ─▶ clamp, S1, filter, S2 ─▶ ┌────────┐ 2²⁷ words a second ┌──────────────┐
+ loop B ─▶ clamp, S1, filter, S2 ─▶ │ AD9251 │ ─────────────────▶ │ RK3576J      │
+                                    └────────┘                    │ Linux        │
+                                        ▲ clock                   │ computes     │
+                                        │        time marks       │              │
+                                    STM32H523 ──────────────────▶ │              │
+                                 time · framing ◀──────────────── └──────────────┘
+                                        │             results
+                                        └── NodBus spur, type 4 ──▶ BIFROST
 ```
+
+- **Two loops of copper tube**, 1.4 m across, crossed and standing on one mast. One board takes 1,
+  1.4 or 1.8 m.
+- **The STM32H523** keeps the network's time, clocks the converter and talks to the station.
+- **The RK3576J** takes the samples through its camera input and computes. Should that input not
+  take them without a pause, a Zynq 7020 stands ready in its place ([`WHY.md`](WHY.md)).
+- **On the wire** it is one queue of records in four slots ([`BUS.md`](BUS.md)).
+- **It hangs on a spur of its own,** outside on the mast, on a supply of 20 W. It is expected to
+  take some 4 W.
+
+**Of the units of a station it is the one most open to lightning** and the first to be lost. Nothing
+else is on its spur.
+
+## What is open
+
+- what starts the RK3576J's camera input, its timing, and the module's pins, their 1.8 V and its
+  draw;
+- how the module's Linux takes a new program;
+- how much of the module the work takes: the figures are estimates;
+- on the finished board: the module's noise in the loops' band, and the trembling of the clock near
+  a strong transmitter ([`HARDWARE.md`](HARDWARE.md) §5).
 
 ## Files
 
 | file | contents |
 |---|---|
-| [`BAND.md`](BAND.md) | why 0.5–16 MHz, the targets, the revisit, why one channel carries the range, the product test |
-| [`HARDWARE.md`](HARDWARE.md) | the board — the loop as a source, surge, direct sampling and the RC chain, the front end with its values, the clock chain, the PSSI, parts and rails, the burst, the processor's pins, the station interface |
-| [`CONSTRUCTION.md`](CONSTRUCTION.md) | the loop's orientation and build, the enclosed ring, the mount that keeps the island floating |
-| [`BUS.md`](BUS.md) | the carrier and ionogram records |
-| [`FIRMWARE.md`](FIRMWARE.md) | the firmware, described — the burst, the transform, the carriers and the sweep, the chirp and the scaler, the registers, what is tested |
-| [`models/`](models/) | `pointing.py` — the loop's orientation from the station's coordinates, the tool behind `CONSTRUCTION.md`'s table |
-| [`WHY.md`](WHY.md) | the graveyard — rejected alternatives and superseded states |
+| [`BAND.md`](BAND.md) | the band, what is listened to and why, how wide and how often |
+| [`HARDWARE.md`](HARDWARE.md) | the board: the clamp, the front ends, the converter, the samples' way into the module, the rails, the pins, the parts |
+| [`CONSTRUCTION.md`](CONSTRUCTION.md) | the two loops, the mast, the box |
+| [`BUS.md`](BUS.md) | the records on the NodBus: the codes, the layouts, the load |
+| [`FIRMWARE.md`](FIRMWARE.md) | the two programs: the H523's and the module's, the settings, the faults, what is tested |
+| [`WHY.md`](WHY.md) | what was set aside and why; the single-loop unit before this one |
 
 ## Licence
 

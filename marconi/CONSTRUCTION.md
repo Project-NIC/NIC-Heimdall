@@ -1,8 +1,8 @@
 <div align="center">
 
-# Marconi: construction
+# Marconi: the loops and the mast
 
-**How it is built.**
+**The two crossed loops, how they are held and where they stand.**
 
 ↑ [Marconi](README.md) · [NIC-Heimdall](../README.md)
 
@@ -10,113 +10,98 @@
 
 ---
 
-## One loop, standing, and its two nulls are a siting condition
+**Computed, not built.** The electrical side is in [`HARDWARE.md`](HARDWARE.md) §2.
 
-**One converter channel, so one antenna input, and the antenna is one vertical loop** — a figure of
-eight standing, its two azimuth nulls broadside to the ring.
+## Two standing loops, crossed
 
-**The nulls are occupied once, when the mast goes up.** Every target is a fixed transmitter at a
-published position and the station knows its own, so the bearing to each is a great-circle
-calculation from two coordinate pairs — no azimuth is measured and none is discovered on site.
+**Each loop is one turn of copper tube standing on edge, the two at a right angle.** One loop hears
+best along its own plane and nothing across it. Two leave no blind side, and from how the wave
+divides between them follows where it came from. Both hear from the horizon to straight overhead.
 
-**The orientation is computed before the mast goes up, and it is one line of arithmetic.** The
-loop's response is `|cos(azimuth − plane)|`: maximum for a wave arriving **in** the plane of the
-ring, zero perpendicular to it. The bearings to all monitored transmitters are computed and the
-plane turned to the angle that maximises the **worst** of them; a figure of eight is symmetric, so
-only the bearings modulo 180° matter and the search is over half a turn. The number is computed by
-`models/pointing.py` from the station's coordinates and the transmitters' published positions, and
-the ring is bolted at that angle; nothing rotates in service.
+**The direction has an ambiguity of 180°:** two loops do not tell front from back.
 
-**The residual is the price of one loop.** Worked for a site at 50.08° N 14.43° E, the best
-orientation is **plane 3°/183°, nulls at 93°/273°**:
-
-| | bearing | off the plane | response |
+| diameter | 1 m | **1.4 m** | 1.8 m |
 |---|---|---|---|
-| WWVH Kauai | 354.3° | 8.5° | −0.1 dB |
-| Buzzer 4625 | 35.2° | 32.4° | −1.5 dB |
-| WWV Fort Collins | 316.9° | 45.9° | −3.2 dB |
-| RWM Taldom | 55.3° | 52.5° | −4.3 dB |
-| CHU Ottawa | 303.1° | 59.7° | −6.0 dB |
-| **BPM Pucheng** | 62.6° | 59.8° | **−6.0 dB** |
+| **choose it for** | little room, the best direction | **everything; start here** | a quiet place and the weakest signals |
+| a direction can be trusted to about | 20 MHz | **14 MHz** | 10 MHz |
+| worse than a receiver with no noise, a rural site by day, 5 · 10 · 20 · 30 MHz | 4.4 · 2.1 · 1.7 · 4.0 dB | **1.6 · 0.7 · 1.4 · 3.5** | 0.7 · 0.4 · 1.2 · 3.0 |
+| one ring weighs | 1.9 kg | **2.6 kg** | 3.3 kg |
+| wind at 40 m/s on one ring | 80 N | **115 N** | 145 N |
+| it sags by its own weight | 0.4 mm | **1.5 mm** | 4 mm |
 
-Six bearings over 120° do not fit one figure of eight, so **the worst target keeps −6 dB and no
-rotation improves it** — and it is 6 dB of signal-to-noise, because atmospheric noise arrives from
-every azimuth and a figure of eight integrates to the same total whichever way it points. A site
-whose transmitters cluster does better.
+**Why the direction ends:** a ring fed at one point is also a little of a wire antenna, the more
+the larger it is. Above the frequency in the table a wave lying flat from 30° above the horizon
+misleads it. An upright wave is read to 2° up to 30 MHz by all three.
 
-**No electric antenna, at any height or shape.** A short vertical is blind at the zenith, and a
-transmitter near the station arrives there — the best measurement of all, because a near-vertical
-path reads `foF2` directly instead of through the secant law. The station does not know where it
-will stand, so it cannot carry an antenna that assumes the transmitter is far. The vertical loop is
-flat in elevation from the horizon to the zenith.
-
-## The loop — the requirement is fixed, the route is not
+## A ring
 
 | | |
 |---|---|
-| a closed ring, **≈ 1 m across** | the diameter sets the area and therefore the sensitivity |
-| conductor **≈ 10 mm** outside diameter | it enters `L` only logarithmically |
-| if a tube, **wall ≥ 140 µm** | three skin depths at 2 MHz; every real tube clears it |
-| **both ends at the feed point**, nothing else connected | the loop floats at the amplifier's common mode |
-| **the plane's bearing fixed at build** | computed from the coordinates (above) |
-| if corrugated, **annular, not helical** | a helical corrugation makes the surface current follow a helix and adds a solenoidal component |
+| the tube | copper, **22 × 1 mm**, a plumber's; soft, bent on a former, or hard and rolled |
+| its length | 3.1, 4.4 or 5.7 m |
+| the gap | at the foot, some 40 mm, both ends going into the box to `LOOP A` or `LOOP B` |
+| the ends | flattened and drilled for an M5, tinned |
+| a joint, where the tube is not in one piece | a soldered sleeve, opposite the gap; none by a screw: a joint that goes bad over the years is what ends such an antenna |
+| the finish | a paint for copper, white, or a sleeve of PPR 40 mm; a PPR 32 × 5.4 has a bore of 21 mm and does not take the tube |
 
-**The material is free.** At 5 MHz, against the loop's 92.5 Ω of reactance:
+**The tube is thick because a thick one has less inductance,** which gives 0.7 to 1.8 dB at 20 and
+30 MHz over one of 10 mm. The metal's own resistance does not matter.
 
-| | `R` | share of \|Z\| |
-|---|---|---|
-| **thin-wall copper** | 58 mΩ | 0.06 % |
-| stainless, smooth | 377 mΩ | 0.41 % |
-| stainless, corrugated | 566 mΩ | 0.61 % |
+**The two rings are the same size,** because 1 % in the diameter is half a degree of direction. One
+is set 25 mm lower than the other, so it passes under it at the top and again at the foot; it is
+threaded through the other's gap before both are fixed.
 
-The spread between the best and the worst is **0.0002 dB**, and the noise each adds (0.03–0.10
-nV/√Hz) is invisible against the amplifier's. Wall thickness does not enter: at 2–12 MHz the current
-lives in the top 19–47 µm. Taking the short-circuit current is what makes the metal irrelevant.
+## How they stand
 
-## The enclosed ring
+```
+                   ___
+                /   |   \        the two rings cross at the top and at the foot,
+               |    |    |       insulated from one another
+               |    |    |
+               |    |    |
+                \   |   /
+                 ‾‾[box]‾‾       the board, right at both feet
+                     ║
+                     ║           an insulating piece, 0.5 m
+                     ║
+                     ║           the mast
+```
 
-**A thick-walled PPR pipe bent into the ring, the conductor inside it.** The pipe is the structure,
-the weatherproofing and the appearance at once:
+- **They hold one another,** crossed at the top and at the foot in blocks of a hard plastic, PA6 or
+  POM, black. With the 1.8 m a glass-fibre rod through the middle carries the top. **Never a metal
+  one:** it would be a third antenna in the middle of two.
+- **The rings do not touch,** 3 mm of plastic between them at each crossing.
+- **The box** is plastic, at the foot, the board's two loop screws straight above the feet, the
+  leads under 50 mm and both loops' the same length.
+- **The first half metre of the mast is not metal**, and the mast ends under the box. Neither the
+  box nor the rings are connected to it. Everything on the board floats together, so a stroke
+  nearby lifts all of it at once and finds nothing to drive a current through; connected to the
+  mast it would.
+- **The cable goes straight down** from the box along the mast, away from both rings.
 
-- **it holds itself** — PPR 32 × 5.4 as a 1 m ring is 1.75 kg with the conductor, `EI` 35.3 N·m²,
-  and deflects of order 10 mm at 20 °C. **It is supported at two or three points**, which also
-  removes creep;
-- **the feed exits through a welded tee** — a standard fitting, fusion-welded, so there is no
-  outdoor joint; an outdoor joint going high-resistance over years is what kills a field antenna;
-- **it looks like a piece of plastic** — nothing worth stealing and nothing that advertises.
+## Where
 
-**Three conductors, electrically identical — pick on buildability:**
+- **Loop A's plane lies north and south,** by a compass and the local deviation, to 2°. The rest is
+  taken out by calibration.
+- **3 m or more over a roof or the ground,** and its own height away from gutters, wires and other
+  metal: a large piece of it bends the direction and does nothing much to the level.
+- **As far from the house's electronics as the cable allows,** solar inverters and switched
+  supplies above all. At a noisy site they set the floor and not the board.
+- **The gain is set once** after it stands (`FIRMWARE.md` §8). The unit says after a week of
+  listening how near to full the converter came.
 
-| | |
-|---|---|
-| **thin-wall copper tube** | pushed in and bent with the pipe; the least metal, and the tube can carry the feed wires inside it |
-| **stainless annular corrugated hose** | pulled through a ring bent first; the most robust and the easiest to thread |
-| **copper braid or stranded** | the cheapest and easiest to pull; higher loss than solid and still far below stainless |
+## The calibration
 
-- **UV-stabilised black PPR, or overpainted in the station's white.** Plain white or green PPR
-  chalks and embrittles outdoors in a few years; it is the cheapest line in the build and it
-  decides ten years against three. The coat holds on PPR only over a polyolefin adhesion promoter
-  (`../daedalus/CONSTRUCTION.md`, *Finish*), and a white ring runs cooler in the sun than a black
-  one, which is creep not suffered.
-- **Creep costs almost nothing electrically** — polypropylene at 60 °C in the sun loses half its
-  modulus, but 10 % ovalisation is −0.14 dB and 20 % is −0.60, and a slow drift cancels in the
-  day/night ratio because both frequencies of a pair pass the same antenna at the same instant.
+**The direction,** once: a time station or a broadcast with a known place, under 5 MHz by day,
+where the wave runs along the ground. The program compares what it reads with the true bearing at
+two or three of them and keeps three figures: the turn of loop A, the ratio of the two loops, and
+the angle between them.
 
-**The plastic is not lightning protection** — a leader at megavolts a metre goes through PPR. What
-it buys is no sharp metal point, no corrosion and no galvanic contact with the mount.
+**The level** needs none: it follows from the loop's diameter, which is typed in, and the parts'
+values.
 
-## The enclosure, the island and the strike
+## Lightning
 
-**The electronics sit in a plastic box at the ring's feed**, the amplifier centimetres from the
-loop; the spur's cables enter it on glands and land on the Galvani boards.
-
-**The island floats, and the mount must let it.** The surge a stroke induces is common mode on the
-whole island, which floats and so is not stressed (`HARDWARE.md`, *Surge*). **Bond the enclosure to
-a mast that is bonded to anything else and the common mode becomes a difference**: the ring and the
-box are fixed to the mast through insulating clips and nothing metal of the unit touches it.
-
-**Marconi is this station's sacrificial branch.** Tesla is one sealed box with its rods inside;
-Marconi is a metre-wide ring on a roof or a mast, so of the units on a station it is the one most
-exposed to a direct strike and the most likely to be lost. The station accepts that shape
-(`../daedalus/CONSTRUCTION.md`): a remote branch's boards are the sacrificial part, and branch
-spacing does not stop a strike, it stops one strike taking all four branches.
+**It is the unit of the station most open to a stroke.** The clamp takes one of 30 kA from 30, 50
+or 70 m away by the loop's size. One that is nearer, or hits it, ends the board. It has a spur of
+its own, so the others stay; a spare board is the remedy.

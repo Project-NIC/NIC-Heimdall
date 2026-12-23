@@ -4,7 +4,8 @@
  * card let out while the station records and the circle turns, put back and brought level while
  * the writer goes on — the open files' gaps copied first, the files the circle took deleted from
  * it — then every file on both cards the writer's bytes; an empty card filled the same way; a card
- * pulled with its last entry torn, made whole. */
+ * pulled with its last entry torn, made whole; an address marked to be kept, its files outliving
+ * older ones of the others and taken only when nothing else closed is left. */
 #include "../nic_cards.h"
 
 #include <stdio.h>
@@ -101,6 +102,7 @@ static int io_held(void *ctx, uint8_t addr, uint16_t seq) { (void)ctx; (void)add
 
 static uint32_t gone_first[256];
 static uint16_t first_of[256];
+static uint8_t gone_addr[256];
 static int ngone, gone_open, unheld, levels, level_card = -1;
 static void io_gone(void *ctx, uint8_t addr, uint16_t seq, int held);
 static void io_level(void *ctx, int k) { (void)ctx; levels++; level_card = k; }
@@ -127,6 +129,7 @@ static void io_gone(void *ctx, uint8_t addr, uint16_t seq, int held)
     (void)ctx;
     master *x = mfind(addr, seq);
     gone_first[ngone % 256] = x ? (uint32_t)(x->w.image[12] | x->w.image[13] << 8 | x->w.image[14] << 16 | (uint32_t)x->w.image[15] << 24) : 0;
+    gone_addr[ngone % 256] = addr;
     ngone++;
     if (seq == live_of[addr]) gone_open++;
     first_of[addr] = (uint16_t)(seq + 1);
@@ -302,6 +305,25 @@ int main(void)
     bring_level(0);
     CHECK(level());
     CHECK(c.copied > 0);
+
+    /* an address kept: the others' files go, until none but its own is left to take */
+    CHECK(!nic_cards_keep(&c, 0x16) && nic_cards_keep(&c, 0x99) == -1);
+    int from = ngone, kept_gone = 0, others = 0;
+    for (int r = 0; r < 60 && !kept_gone; r++) {
+        for (int i = 0; i < 20; i++) segment(0x16, 1300);
+        segment(0x52, 1300);
+        for (int i = from; i < ngone; i++)
+            if (gone_addr[i % 256] == 0x16) {
+                if (!kept_gone++) {                  /* the others are down to their open file */
+                    CHECK(first_of[0x52] == live_of[0x52] && first_of[0x00] == live_of[0x00]);
+                }
+            } else if (!kept_gone) {
+                others++;
+            }
+        from = ngone;
+    }
+    CHECK(others > 0 && kept_gone > 0);
+    CHECK(level());
 
     for (int k = 0; k < 2; k++)
         for (int j = 0; j < 64; j++)

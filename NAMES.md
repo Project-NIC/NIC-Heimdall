@@ -39,6 +39,7 @@ change with a board's name.
 | [**Tesla**](tesla/) | Nikola Tesla: lightning | the lightning node |
 | [**Pip**](tesla/pip/) | *the pips*, the six beeps of the BBC Greenwich Time Signal since 1924, and what every transmitter in the band sounds like: a notch cut into the carrier once a second | Tesla's board for the longwave carriers and longwave time |
 | [**Steinmetz**](tesla/steinmetz/) | Charles Proteus Steinmetz, who wrote the arithmetic of transients on lines | Tesla's board for faults on power lines |
+| [**Jansky**](jansky/) | Karl Jansky, who in 1932 sorted the static on radio links into near storms, distant storms and the hiss of the Milky Way | the longwave receiver that does everything at once |
 | [**Marconi**](marconi/) | the 1901 transatlantic transmission worked because of the layer this board measures; Kennelly and Heaviside proposed that layer the year after, to explain it | the HF ionosphere monitor |
 | [**Sputnik**](sputnik/) | the first satellite | the GNSS and ionosphere node |
 | [**Palatine**](palatine/) | the *Societas Meteorologica Palatina* (1780), the first standardised international weather network, in its English form | the meteo base node |

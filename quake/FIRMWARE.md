@@ -334,7 +334,7 @@ computed here — the head takes the arctangent of the SCL3300 vector.
 | `0xFF0A VIN_WINDOW` | r/w | the supply window — minimum and maximum voltage in 0.1 V, maximum current in 10 mA; the SUPPLY flag outside it. The house register every unit with a power body carries; defaults 10.0 · 20.0 V and the run's measured load with margin |
 | `0xFF0B REPORT_INTERVAL` | r/w | seconds between `REPORT` frames, default 60; 0 disables. The house register every unit carries |
 | `0xFF10 ID` | r | the two `ID` codes read at boot |
-| `0xFF13 DELAY` | r/w | the frames the unit holds before it sends — written by its parent at floor-up, 32 on a Bifrost port and 16 behind an Argus, and persisted; never below 8, the image's floor, because `RESEND` is answered from this buffer (`../core/PROTOCOL.md` §7) |
+| `0xFF13 DELAY` | r/w | the frames the unit holds before it sends — written by its parent at floor-up, 32 on a Bifrost port, and persisted; never below 8, the image's floor, because `RESEND` is answered from this buffer (`../core/PROTOCOL.md` §7) |
 
 **Up the link unasked:** `ACK` after a critical command and the `REPORT` frame once a minute —
 nothing else. `ERROR` only answers a command that failed; a fault is the header's `FAULT` flag, and

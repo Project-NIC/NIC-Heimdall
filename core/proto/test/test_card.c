@@ -100,9 +100,13 @@ int main(void)
     CHECK(!released(&u, p0 + 501 + NIC_BIFROST_DELAY, 1, &h, &p, &sec) && p[0] == NIC_FILL_EMPTY);
 
     /* the segment table and the PORTS frame */
-    nic_seg_row rows[8] = {{0x52, 1, 2, 0}, {0}, {0x31, 3, 1, 2}};
+    nic_seg_row rows[NIC_CARD_UNITS] = {{0x52, 1, 2, 0}, {0}, {0x31, 3, 1, 2}};
     uint8_t t[32];
-    nic_segment_table(rows, t);
+    rows[8] = (nic_seg_row){0xE1, 4, 3, 1};
+    rows[15] = (nic_seg_row){0x41, 4, 3, 0};
+    nic_segment_table(rows, 2, t);
+    CHECK(t[0] == 0xE1 && t[1] == 4 && t[2] == 3 && t[3] == 1 && t[4] == 0 && t[28] == 0x41 && t[31] == 0);
+    nic_segment_table(rows, 1, t);
     CHECK(t[0] == 0x52 && t[1] == 1 && t[2] == 2 && t[3] == 0 && t[4] == 0 && t[8] == 0x31 && t[11] == 2 && t[31] == 0);
     uint16_t vb[5] = {1, 2, 3, 4, 5}, cu[5] = {0x1011, 0x2022, 0x3033, 0x4044, 0x5055}, lk[4] = {7, 8, 9, 0xABCD};
     nic_ports_payload(vb, cu, lk, -1234, t);

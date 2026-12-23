@@ -115,6 +115,15 @@ static int short_of_reserve(nic_cards *c)
     return 0;
 }
 
+int nic_cards_keep(nic_cards *c, uint8_t addr)
+{
+    nic_card_addr *a = find(c, addr);
+    if (!a)
+        return -1;
+    a->keep = 1;
+    return 0;
+}
+
 int nic_cards_circle(nic_cards *c)
 {
     int taken = 0;
@@ -122,7 +131,8 @@ int nic_cards_circle(nic_cards *c)
         nic_card_addr *old = 0;
         for (uint8_t i = 0; i < c->n; i++) {
             nic_card_addr *a = &c->a[i];
-            if (a->first != a->live && (!old || a->first_second < old->first_second))
+            if (a->first != a->live && (!old || a->keep < old->keep
+                    || (a->keep == old->keep && a->first_second < old->first_second)))
                 old = a;
         }
         if (!old)

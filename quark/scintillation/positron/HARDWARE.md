@@ -260,7 +260,7 @@ column. Every pin below is either assigned or listed free — nothing is left to
 |---|---|---|---|---|
 | the NodBus link | **USART1** + **TIM4** | PB6 `TXD` · PB7 `RXD` | the spur to its card, 8N1 at the rung `BUSCFG` hands down — 2²⁰ alone, 2²¹ chained, through the fixed-direction translators | the pins switch USART → TIM4 for the ranging instant |
 | the frame anchor | **TIM2** (32-bit) | PB3 ← `RXD` on CH2 | the card's frame start on the grid | never reset, read as differences |
-| echo receiver | **USART3**, RX only | PB11 `RXD_ECHO` | hears the board's own frames — Marconi's pin, with `PGOOD` and the LED on PH2 and PH3 as there | |
+| echo receiver | **USART3**, RX only | PB11 `RXD_ECHO` | hears the board's own frames; `PGOOD` and the LED on PH2 and PH3 | |
 | the converter's data | **PSSI**, 16-bit receive, 14 lines used | `D0`–`D13` on PH9–PH12 · PH14 · PH15 · PI0–PI4 · PI6 · PI7 · PF11, the encode on PA6 | the AD9251's interleaved output — A and B alternating on one 14-bit port at twice the encode rate — into AXI SRAM through DMA | 88.08 M words/s, 44.04 MSPS a channel |
 | the converter's clock | `MCO2` on PC9, PLL2's `P` output, through a `74AUC2G34` to the converter's `CLK+` and to `PSSI_PDCK` PA6 | PC9 · PA6 | **88.080384 MHz on both** — the word rate; the converter's own divider ÷2 makes the 44.040192 MSPS encode, the grid; `DCOA`/`DCOB` unconnected (`../photon/HARDWARE.md`, *The converter's port*) | `MCO2` at prescaler 1 — a timer cannot make it: 2²⁸ / (21 × 2²²) = 64/21, no integer divider |
 | the converter's registers | **SPI3**, half-duplex + `CSB` PD2 | PC10 `SCLK` · PC12 `SDIO` | the AD9251's three-wire port, written at boot | ≤ 10 MHz; `PDWN` PG2, `SYNC` PG3, `ORA`/`ORB` PG4/PG5, `OEB` tied low, `DCOA`/`DCOB` unconnected |
@@ -303,7 +303,7 @@ that sleep sleep by their own pins — the converter's `PDWN`, the amplifiers' `
 | 21 | PF5 | `PS_NCLK` | `OCTOSPIM_P2_NCLK` | out | unused — single-ended clock |
 | 22 | VSS | | | | |
 | 23 | VDD | 1.8 V | | | |
-| 24 | PF6 | `NTC_EN` | GPIO | out | the two NTC dividers' top, high for the conversion only — PF3 is the PSRAM's `IO3`, as on Marconi |
+| 24 | PF6 | `NTC_EN` | GPIO | out | the two NTC dividers' top, high for the conversion only — PF3 is the PSRAM's `IO3` |
 | 25 | PF7 | — | | | free |
 | 26 | PF8 | — | | | free |
 | 27 | PF9 | — | | | free |
@@ -475,7 +475,7 @@ PF7–PF10 · PF13–PF15 · PG6 · PG9 · PG13–PG15 · PH4–PH8 · PH13 · P
 
 **The station interface stays 3.3 V** — the Galvani body is 3.3 V logic on every board in the
 station and does not change for a board whose processor runs 1.8 V. **Fixed-direction level
-translators** — two `SN74AXC8T245`, one a direction, `DIR` strapped, Marconi's pair (1.2–3.6 V,
+translators** — two `SN74AXC8T245`, one a direction, `DIR` strapped (1.2–3.6 V,
 push-pull on both sides, ns-class edges) — carry the connector's lines — **2 out** (`TXD`, `DE`),
 **5 in** (`RXD`, `RXD_ECHO`, `CLK` into `OSC_IN`, `SD`, `ALERT`); **a `PCA9306`** carries
 `SDA`/`SCL` to the power board's `ISO1642`, which does not take 1.8 V, with 4.7 kΩ on each side.

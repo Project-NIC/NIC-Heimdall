@@ -69,8 +69,8 @@ same for every unit, whatever it measures:
 | | raw under `ALL`, before NRC |
 |---|---|
 | one NUMBER | 128 × 34 B = **4.35 kB/s · ~376 MB a day** |
-| a station of eight NUMBERs — one card full | ~35 kB/s · **~3 GB a day** |
-| the full station, 32 NUMBERs on four cards | ~139 kB/s · **~12 GB a day** |
+| a station of eight NUMBERs — one card half full | ~35 kB/s · **~3 GB a day** |
+| the full station, 32 NUMBERs on two to four cards | ~139 kB/s · **~12 GB a day** |
 
 **What separates a seismic channel from a slow one is the recording rule.** A Quake under `ALL`
 keeps every frame and NRC codes it column by column (`archive/NRC.md`); a Palatine under `CHANGE`
@@ -79,7 +79,7 @@ a Tesla under `NONZERO` keeps only the frames that carry something. The table is
 card is sized against; the retention a station actually gets is its own rules' mix after NRC.
 
 **The card:** at the raw ceiling a 512 GB card holds ~6 weeks of the full station and ~6 months of
-one full card; a station of slow quantities under their default rules holds decades. **The uplink:**
+eight NUMBERs; a station of slow quantities under their default rules holds decades. **The uplink:**
 the modem carries the values frame and, where a site sets it, the live packet — nothing of the
 archive. The archive leaves in archive packets over Wi-Fi or on a pulled card, and even the full
 station's raw ceiling, ~1.1 Mb/s, is a small load on a Wi-Fi link that is up for a window. **The

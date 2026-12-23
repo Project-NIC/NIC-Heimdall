@@ -23,6 +23,12 @@ the `THS4551` shows the same. The attenuation went to S1 (`HARDWARE.md`).
 **Shared between the stages**, 470 Ω at S1 and the rest at S2, has the same floor and 6° more
 margin, but S1 then clips only 6 % above the converter, and two more values change at S2.
 
+## Three values a leg soldered at S1 — superseded by the range relay
+
+220 Ω, 620 pF and 47 Ω in place of Tesla's 2.2 kΩ, 62 pF and 10 Ω: the same range and the same
+floor, and a second assembly of one board. The relay's reasons are the board's (`../WHY.md`, *Gain
+and trim*).
+
 ## Glass to the roof — rejected
 
 A fibre buys isolation and immunity the copper board already has (`G-I-N-025`, isolated through
@@ -56,7 +62,7 @@ record. The event keeps Tesla's two bits and layout, so one decoder reads both.
 The image is a line monitor: a stroke the rods still see is impulsive, not mains-locked, and
 **falls to UFO** like anything else that is not a line.
 
-## The short waves, 0.5–16 MHz, on Marconi's board — rejected
+## The short waves, 0.5–16 MHz, on a second board — rejected
 
 They would tell an arc from corona by the spectrum: 61 m from lines of 110 to 800 kV an arcing gap
 is level from ~0.3 to ~50 MHz, while the conductor's corona falls 20 dB a decade, so at 10 MHz the

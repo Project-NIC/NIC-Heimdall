@@ -40,14 +40,14 @@ four mini segments 2¹⁹. One firmware; the level on one pin at boot is the who
                                                   │ 1 up + its echo,      │══▶ port 3  │ a power body each;
                                                   │ 4 down                │══▶ port 4 ─┘ Galvani boards
                                                   └───────────────────────┘              or an in-box cable
-        up to four cards, one per trunk · at most eight units on any card
+        up to four cards, one per trunk · at most sixteen units on any card
 ```
 
 | | |
 |---|---|
 | ports | **one up, four down** — six USARTs of the H523's seven: the up port, its echo receiver, four down |
-| units per card | **8**, whatever the port mix — the ceiling the trunk TDMA and the circular buffer are sized for |
-| cards per station | up to **4**, one per head trunk — **16 units point-to-point, 32 in any mix**, the four beyond one a port coming from a multidrop copper segment |
+| units per card | **16 slots**, whatever the port mix, and at most eight on one port — the ceiling the trunk and the circular buffer are sized for; a unit of several slots counts as so many |
+| cards per station | up to **4**, one per head trunk — **32 slots a station**, in any mix over the cards; one box a port on glass, up to eight on a chained copper segment |
 | spur rung | **2²⁰** for a lone unit on its port, **2²¹** for two to eight on a chained copper segment, set at enrollment by the count (`../core/blocks/nodbus.md`) |
 | what a port takes | any board of the Galvani family, or the crossed in-box cable; the card reads each body's `ID` before anything is fed |
 | MCU | **STM32H523**, the house part and footprint — oversized on purpose: the scarce resources are UARTs, DMA channels and timer captures, and one part number across the station is worth the silicon |

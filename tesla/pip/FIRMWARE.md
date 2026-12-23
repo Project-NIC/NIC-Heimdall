@@ -26,11 +26,11 @@
 **Tesla's board, a different image, two sockets.** Pip is a NodBus unit of **type 12** on `NB IN` —
 it enrols, takes the station's clock, and ships the levels of the VLF and LF carriers it tracks as
 carrier records, eight to a frame: the **SID channel**, the D-region rung of the station's
-ionosphere ladder (Marconi carries the F-region, Sputnik the TEC). On the same carriers it decodes
-the time — the time-code stations' minute frames, eLoran's pulse groups — and on **`TIME OUT`**,
-where a Kronos is on the other end, it presents itself as a GNSS receiver: **PPS on the wire, NMEA
-on the UART**. The two jobs are one signal path: a carrier whose level is a science product is the
-same carrier whose phase is the time.
+ionosphere ladder (Marconi carries the E and F regions, Sputnik the TEC). On the same carriers it
+decodes the time — the time-code stations' minute frames, eLoran's pulse groups — and on **`TIME
+OUT`**, where a Kronos is on the other end, it presents itself as a GNSS receiver: **PPS on the
+wire, NMEA on the UART**. The two jobs are one signal path: a carrier whose level is a science
+product is the same carrier whose phase is the time.
 
 **Learning while GNSS is good, steering when it is gone.** The unit's grid is the station's
 clock, which Kronos holds to GNSS while it has one. In that state Pip measures every carrier's
@@ -56,7 +56,7 @@ Pip's, unchanged. What differs:
 
 | # | step | what happens | if it fails |
 |---|---|---|---|
-| 2 | RC | the cells (§11): the set, the carrier list, the transmitter table's site subset, the learned path offsets, the position, the crosstalk matrix, the µ(T) curves | a set that fails its check is no set: the node boots as fresh, the learning empty |
+| 2 | RC | the cells (§11): the set, the carrier list, the transmitter table's site subset, the learned path offsets, the position, `GAIN`, the crosstalk matrix, the µ(T) curves | a set that fails its check is no set: the node boots as fresh, the learning empty |
 | 7 | IDs and the power body | ADC1 reads `ID_D`, `ID_P` **and `ID_PIP`** once, ratiometric; the power body as Tesla's step 7. `ID_PIP` at 1.00 is **no `TIME OUT`**: the unit is SID-only and step 7a is skipped. **0.40, 0.50 or 0.55 — a communication board with a channel B — arms `TIME OUT`**; any other window is a board `TIME OUT` does not take | 0.00 is a shorted pin, reported; a ratio in no window, or a board `TIME OUT` does not take, is *unknown board*; `TIME OUT` is not armed either way |
 | 7a | `TIME OUT` | USART2 at 115 200 8N1 listening, `DE_PIP` (PE12) low, the PPS compare off; the unit waits for Kronos's heartbeat `$PNIC,HELLO*hh` (§8). Heard within **30 s**: `TIME OUT` is **served** — `DE_PIP` high, the PPS compare armed, NMEA from the next second. Not heard: `TIME OUT` is **timed out** — everything on it stays off, `HEALTH` *`TIME OUT` unanswered*, `FAULT` up, and the unit runs SID-only; a heartbeat arriving later serves it | — |
 | 9 | enrol | §4, type 12, `GET slots` 1 | — |
@@ -159,8 +159,8 @@ in 2⁻¹⁴ of a turn (0.022°; 3 ns at 20 kHz), type 3, read in Pip's context,
 record is emitted. An atomic carrier read against the GNSS-held grid moves only with its path, so
 the phase is the reflection height and its waves where the level is the absorption; the server
 unwraps it. Up to eight records fill a frame; eight carriers, their phases and the floor are
-seventeen records a second, three frames, and the other 125 are zeros. Tesla's record shape, Tesla's
-dB domain, Marconi's decoder reads it (`../../marconi/BUS.md`).
+seventeen records a second, three frames, and the other 125 are zeros. The record's shape and its
+dB scale are Tesla's (`../BUS.md`).
 
 **The crosstalk matrix and the µ(T) curves are Tesla's**, measured and written the same way
 (`../FIRMWARE.md` §6, §8).
@@ -247,19 +247,19 @@ The house table of every unit (`../FIRMWARE.md` §8), with these registers:
 | `0x0014 QUALITY` | w | Kronos's quality byte as the head read it; written on every change |
 | `0x0015 LEARN` | r | per carrier: the mean residual, the 24 hourly values, the age of the learning, `kind` 5 |
 | `0x0016 TIME` | r | the decoded UTC, its source, the minute's agreement count, the vote's members and spread |
-| `0x0017 XTALK` · `0x0020 CALIBRATE` | r/w · w | as Tesla's |
+| `0x0017 XTALK` · `0x001C GAIN` · `0x0020 CALIBRATE` | r/w · r/w · w | as Tesla's |
 | `0x0021 RANGE` | w | the `NB IN` turnaround, the value the width |
 | `0x0038 REPORT` · `0x003A HEALTH` | r | as Tesla's — the `REPORT` frame, `kind` 6, with `NTC_PCB` as its thermometer; the `HEALTH` frame, `kind` 8, with `TIME OUT`'s state among the counters |
 | `0x0039 FLOOR` | r | the background, 14-bit log |
 | `0xFF00`–`0xFF10` | r | `VERSION` · `IDENT` · `TAG` · `slots` 1 · `HEALTH` (echo/CRC misses, resends, clock losses, IWDG resets, converter faults; carriers promoted and dropped, dissenters, minutes decoded and rejected, heartbeats missed, `TIME OUT` drops) · `SENSORS` (as Tesla's, plus bit 9 `TIME OUT` served) · `ID` (the three codes) |
 | `0xFF0A VIN_WINDOW` · `0xFF0B REPORT_INTERVAL` | r/w | the house registers — the supply window, and seconds between `REPORT` frames, default 60 |
-| `0xFF13 DELAY` | r/w | the frames the unit holds before it sends — written by its parent at floor-up, 32 on a Bifrost port and 16 behind an Argus, and persisted; never below 8, the image's floor, because `RESEND` is answered from this buffer (`../../core/PROTOCOL.md` §7) |
+| `0xFF13 DELAY` | r/w | the frames the unit holds before it sends — written by its parent at floor-up, 32 on a Bifrost port, and persisted; never below 8, the image's floor, because `RESEND` is answered from this buffer (`../../core/PROTOCOL.md` §7) |
 
-`HARD_RESET`: the NUMBER to 15, the carrier list and the learning cleared, `SOURCES` to auto; the
-µ(T) curves and the crosstalk matrix kept. **Up the link unasked:** `ACK` after a critical command
-and the `REPORT` frame once a minute — nothing else. `ERROR` only answers a command that failed; a
-fault is the header's `FAULT` flag, and its detail waits in `HEALTH` for the head's `GET HEALTH`
-(`../../core/PROTOCOL.md` §1, §5, §7). The entries: the converter, the rods, `TIME OUT`.
+`HARD_RESET`: the NUMBER to 15, the carrier list and the learning cleared, `SOURCES` to auto, `GAIN`
+to 0; the µ(T) curves and the crosstalk matrix kept. **Up the link unasked:** `ACK` after a critical
+command and the `REPORT` frame once a minute — nothing else. `ERROR` only answers a command that
+failed; a fault is the header's `FAULT` flag, and its detail waits in `HEALTH` for the head's `GET
+HEALTH` (`../../core/PROTOCOL.md` §1, §5, §7). The entries: the converter, the rods, `TIME OUT`.
 
 ## 10. Faults
 
@@ -273,10 +273,10 @@ fault is the header's `FAULT` flag, and its detail waits in `HEALTH` for the hea
 
 ## 11. Persistence
 
-The H7A3's cells: the set at enrolment · `CARRIERS`, `SWEEP`, `SOURCES`, `POSITION` on `SET` ·
-the learning — per carrier the mean and the 24 hourly residuals — once a day while `LOCKED` ·
-the crosstalk matrix and the µ(T) curves as Tesla's, kept by `HARD_RESET`. No time is stored:
-a boot decodes the date again.
+The H7A3's cells: the set at enrolment · `CARRIERS`, `SWEEP`, `SOURCES`, `POSITION`, `GAIN` on `SET`
+· the learning — per carrier the mean and the 24 hourly residuals — once a day while `LOCKED` · the
+crosstalk matrix and the µ(T) curves as Tesla's, kept by `HARD_RESET`. No time is stored: a boot
+decodes the date again.
 
 ## 12. The processor's budget
 
@@ -301,4 +301,5 @@ over a day after a day of learning; the same with GNSS pulled from Kronos, the s
 inside the path's wander for 24 h; with nothing on `TIME OUT`, `DE_PIP` low for 24 h; a Kronos
 plugged in after boot served within 2 s of its first heartbeat; `TIME OUT` dropped 30 s after
 Kronos's cable is pulled, the NodBus frames unbroken through it, and served again 10 s after it is
-back; eight carrier records and the floor a second on the spur for 24 h with zero fillers.
+back; eight carrier records, their phases and the floor a second on the spur for 24 h with zero
+fillers.

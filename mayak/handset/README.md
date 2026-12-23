@@ -49,7 +49,7 @@ One full document per line; a document **may span several notifications** (reass
 `\n`). This mirrors the HEALTH/SOH the Mayak already aggregates:
 
 ```json
-{"go":false,"nodes":[
+{"go":false,"counter":41,"nodes":[
   {"n":1,"bus":"nodbus","type":5,"label":"Quake","ok":false,"sensors":[
     {"id":0,"name":"ICM","h":0},
     {"id":1,"name":"ADXL355","h":2},
@@ -67,9 +67,9 @@ One full document per line; a document **may span several notifications** (reass
 - `n` node NUMBER, `type` node TYPE — **the code of the bus's own type table**
   (`../../core/PROTOCOL.md` §2: NodBus 1 Mayak · 2 Bifrost · 3 Argus · 4 Marconi · 5 Quake · 6
   Palatine · 7 Tesla · 8 Sputnik · 9 Photon · 10 reserved (Neutron) · 11 Positron · 12 Pip · 13
-  Steinmetz; mini 1 Gauss · 2 Quark-Tubes · 3 Pascal; ModBus 4..61, one per quantity at a position),
-  and `bus` says which table. The optional `label` field is a debug courtesy only — the code, never
-  the name, is the identity.
+  Steinmetz · 14 Jansky; mini 1 Gauss · 2 Quark-Tubes · 3 Pascal; ModBus 4..61, one per quantity at
+  a position), and `bus` says which table. The optional `label` field is a debug courtesy only —
+  the code, never the name, is the identity.
 - per sensor: `id` = the node-local sensor # (Modbus roster address, or the SPI
   sensor index), `name` human label, `h` = **the sensor's health code**: `0` OK, `1`
   SELFTEST_FAIL, `2` NO_RESPONSE, `3` DEGRADED.

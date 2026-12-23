@@ -65,14 +65,14 @@ below one LSB. **The constant is three LSB of surviving noise, not four bits**:
 
 | bits dropped | LSB at ±2 g | noise in LSB | |
 |---|---|---|---|
-| 0 | 3.81 µg | 53 | |
-| **4** | **61 µg** | **3.3** | **the setting** |
-| 5 | 122 µg | 1.6 | marginal |
-| 6 | 244 µg | 0.8 | the dither gone |
+| 0 | 3.9 µg | 51 | |
+| **4** | **62.5 µg** | **3.2** | **the setting** |
+| 5 | 125 µg | 1.6 | marginal |
+| 6 | 250 µg | 0.8 | the dither gone |
 
 The sensor's noise is 25 µg/√Hz × √64 Hz ≈ 200 µg RMS at this rate; the cut adds `LSB/√12` =
-17.6 µg in quadrature, **0.4 % more noise**. A part ten times quieter would put 61 µg at 0.33 LSB,
-and the row is re-derived with any change of accelerometer.
+18 µg in quadrature, **0.4 % more noise**. A part ten times quieter would sit at 0.32 LSB of 62.5
+µg, and the row is re-derived with any change of accelerometer.
 
 **The band carried is wider than the signal's, and it stays so.** 64 Hz carried for content below
 20 Hz is √(64/20) = 1.8× the necessary noise, 0.84 bit — two orders more than the four dropped

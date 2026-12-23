@@ -72,8 +72,9 @@ away. The gauge itself is unshielded for its catch — a catch wind shield is th
 - **Pressure** — in the shield with the T/RH probe, or the T/RH/P unit there: WMO puts a barometer
   in a closed box or room at errors above 1 hPa and wind pumping at 2–3 hPa, and asks for a static
   head in open air; the shield is one. **Never in the enclosure.**
-- **Ground temperature** — 5 cm above short grass, no shield: its night minimum is the ground
-  frost; by day the sun heats it and the reading is not used.
+- **Ground temperature and humidity** — 5 cm above short grass, no shield: its night minimum is the
+  ground frost, its humidity near 100 % the dew; by day the sun heats the probe and neither reading
+  is used.
 - **Wind** — the mast top, 2–3 m, the agricultural height evapotranspiration is computed at. **By
   WMO's siting classification that is class 4S whatever the terrain** — the classes assume 10 m —
   and the 10 m value is derived by the logarithmic profile with the **roughness length z₀ of the

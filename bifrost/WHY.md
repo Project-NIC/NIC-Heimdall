@@ -13,6 +13,13 @@
 Rejected alternatives and superseded states, with the reason. Nothing returns from here and
 nothing is deleted from it. Argus's own entries are `argus/WHY.md`.
 
+## Eight units a card — superseded by sixteen slots
+
+Eight was a round number, not a limit of the board. Two wide receivers fill it: Jansky takes five
+slots and Marconi four, and neither would leave room for the other. Sixteen cost the card 37 kB more
+of its 272 kB, half its trunk instead of a quarter, and one more frame of the segment table; the
+copper is the same. Thirty-two do not fit the trunk at 2²¹.
+
 ## The eight-port card — dropped
 
 Eight ports is eight data and eight power bodies with their Galvani boards: **the card stops being

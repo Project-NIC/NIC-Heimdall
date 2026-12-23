@@ -152,8 +152,7 @@ channels average four codes each. Superseded by the `AD9251-80`.
 **A single converter with a multiplexed front end.** The gamma crystal's SiPM and PIN must be
 simultaneous.
 
-`LTC2299` was never here; `LTC2143` was rejected on Marconi, on price and stock
-(`../marconi/WHY.md`), which does not transfer.
+`LTC2299` was never here; `LTC2143` was rejected on price and stock.
 
 ## One scintillation PCB, populated twice
 
@@ -269,9 +268,9 @@ boards.
 
 ## A second bias converter for the PIN, and the `S3590` as the part
 
-A second `LT3571` at 50–70 V for full depletion buys a 165 keV threshold where the PIN's work starts
+A second `LT3571` at 50–70 V for full depletion buys a 230 keV threshold where the PIN's work starts
 at 500 keV, for a switching converter beside the quietest node. The PIN takes the SiPM's supply
-through an RC, at ~260 keV. The noise figures used the Hamamatsu `S3590`, rated −20 to +60 °C like
+through an RC, at ~360 keV. The noise figures used the Hamamatsu `S3590`, rated −20 to +60 °C like
 the other 10 × 10 mm PINs: the reference, not the part.
 
 ## A crystal on `Quark-Tubes` — superseded

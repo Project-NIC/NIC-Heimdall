@@ -42,6 +42,8 @@ minute, its ten minutes and its hour, in consecutive slots, the shortest table f
 to **the last closed interval of its table** at the frame's second; a reader needs no time inside
 the row. **The blocks of the sensors the tables consume are not shipped in mode B**; every other
 roster entry — Ceres, Sakura, Babel's positions, Chinook's air units — ships its block as in mode A.
+**The humidity at 5 cm is in no table**: they take the ground temperature alone, so a station that
+wants it runs in mode A.
 
 ## The tables
 

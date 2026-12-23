@@ -12,6 +12,7 @@ frequency, the way the document reasons about them:
   between  Cin in series with the 990 Ω per leg, the two-section ladder (R1·C1, R2·C2, C across the
            pair), Rg into S2's summing node — solved as the circuit, not as poles
   S2       ×Rf2 ∥ Cf2 on that current, and its own 17 nV/√Hz at the output
+  relay    closed, a second leg across each Rf1 and Cf1, 242 Ω and 560 pF (HARDWARE.md §2)
   ADC      51 nV/√Hz — 25.1 µV over the sinc4's 240 kHz noise bandwidth; the sinc4 shapes signal and
            this noise alike and the node's FIR flattens the whole response, so the floor is
            integrated 5–512 kHz after that flattening
@@ -43,6 +44,9 @@ PARTS = dict(               # HARDWARE.md §0.2, differential where the document
     V_fs=4.096,                                # ±4.096 V differential
     f_lo=5e3, f_hi=512e3,
 )
+
+# the range relay closed: per leg 2.21 kΩ ∥ (22 + 220) Ω and 62 + 560 pF, written differential
+CLOSED = dict(PARTS, Rf1=2 * 2210.0 * 242.0 / (2210.0 + 242.0), Cf1=(62e-12 + 560e-12) / 2)
 
 
 def par(a, b):
@@ -127,9 +131,9 @@ def antenna(length_mm, dia_mm, mu_i, L_mH=None):
     return turns * A * mu, L, 2 * PARTS['Rs1'] + rod_calc.rw_for(turns, dia_mm), mu
 
 
-def report(name, length_mm, dia_mm, mu_i, L_mH=None):
+def report(name, length_mm, dia_mm, mu_i, L_mH=None, p=PARTS):
     nAmu, L, R, mu = antenna(length_mm, dia_mm, mu_i, L_mH)
-    r = analyse(nAmu, L, R)
+    r = analyse(nAmu, L, R, p)
     b = r['band']
     print(f"── {name}: µ_eff {mu:.0f}, N·A·µ {nAmu:.3f} m², L {L * 1e3:.2f} mH ──")
     print(f"   transfer {r['T0'] / 1e6:.2f} V/µT at 30 kHz   clip {r['clip'] * 1e9:.0f} nT")
@@ -144,6 +148,7 @@ def report(name, length_mm, dia_mm, mu_i, L_mH=None):
 if __name__ == "__main__":
     print("NIC-Tesla — the chain from the parts of HARDWARE.md §0.2\n")
     report("prototype 200 × 10 mm, L the design value (2.5 mH) — HARDWARE.md §0.4", 200, 10, 800, 2.5)
+    report("the same, the range relay closed — HARDWARE.md §2", 200, 10, 800, 2.5, CLOSED)
     report("prototype 200 × 10 mm, L from rod_calc.py", 200, 10, 800)
     report("Amidon R33 190 × 12.7 mm, L from rod_calc.py", 190, 12.7, 800)
     report("H7 pair 328 × 10 mm, L from rod_calc.py", 328, 10, 700)

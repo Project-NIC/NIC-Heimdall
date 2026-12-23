@@ -27,12 +27,12 @@ board of its own rather than sharing Positron's.
 | **SiPM** | **`THS4551`** alone — the anode on its summing node | converter channel 1 |
 | **PIN**, 1–4 segments | **`LTC6268`** → CR + pole-zero 1.5 µs → **`THS4551`** | converter channel 2 |
 
-**The ratio between them is fixed across the range** — about 330 000× — because one photon becomes
+**The ratio between them is fixed across the range** — about 306 000× — because one photon becomes
 ~2.8·10⁶ electrons in a SiPM microcell and **one** electron-hole pair in a PIN, with the PIN's
 better quantum efficiency and larger share of the split light claiming some of that back. The
 hand-over between the two is what gives the channel its span.
 
-**The guard ring is populated on this board and it is populated for the PIN.** ~12 000 electrons
+**The guard ring is populated on this board and it is populated for the PIN.** ~9 000 electrons
 does not swallow surface leakage the way Helion's 1.25 million does, and an outdoor enclosure
 condenses water.
 
@@ -63,7 +63,7 @@ share a board and why this board is not the other one.
 | **channel 1 — SiPM** | **`THS4551` and nothing else.** The anode lands on its summing node — the virtual ground a SiPM requires — with **`Cf` 1 nF C0G ∥ `Rf` 1.5 kΩ** in both feedback arms, τ 1.5 µs, and `VOCM` off the converter's own `VCM`. **One microcell is a step of 3.66 LSB** — the size of the ruler, and the reason `Cf` is 1 nF and not more (`SCINTILLATION.md`, *The calibration chain*) |
 | **channel 2 — PIN** | **`LTC6268`** charge amplifier (dual: **`LTC6269`**) on each of 1–4 segments → CR + pole-zero at 1.5 µs → **`THS4551`** sum and gain |
 | **PIN bias** | off the SiPM's `LT3571` output, **1 MΩ + 100 nF C0G 100 V** at the common cathode — ~25 V (*The SiPM bias supply*) |
-| **the guard ring** | **populated, and this is the board that needs it.** The PIN node is picofarads on megohms and its signal is ~12 000 electrons; surface leakage across a PCB in an enclosure where water condenses is the same order. Drawn once, around the `LTC6268` input |
+| **the guard ring** | **populated, and this is the board that needs it.** The PIN node is picofarads on megohms and its signal is ~9 000 electrons; surface leakage across a PCB in an enclosure where water condenses is the same order. Drawn once, around the `LTC6268` input |
 | at the converter's pins | 24.9 Ω ×2 in series + **150 pF differential** (corner 21.2 MHz), 200 Ω ×2 to `VCM` behind 0.1 µF ×2 — the termination and the DC bias in one pair of parts |
 | **no shaping amplifier** | shaping is digital, on the H7A3. Nothing is stretched in analogue |
 
@@ -205,7 +205,7 @@ column. Every pin below is either assigned or listed free — nothing is left to
 |---|---|---|---|---|
 | the NodBus link | **USART1** + **TIM4** | PB6 `TXD` · PB7 `RXD` | the spur to its card, 8N1 at the rung `BUSCFG` hands down — 2²⁰ alone, 2²¹ chained, through the fixed-direction translators | the pins switch USART → TIM4 for the ranging instant |
 | the frame anchor | **TIM2** (32-bit) | PB3 ← `RXD` on CH2 | the card's frame start on the grid | never reset, read as differences |
-| echo receiver | **USART3**, RX only | PB11 `RXD_ECHO` | hears the board's own frames — Marconi's pin, with `PGOOD` and the LED on PH2 and PH3 as there | |
+| echo receiver | **USART3**, RX only | PB11 `RXD_ECHO` | hears the board's own frames; `PGOOD` and the LED on PH2 and PH3 | |
 | the converter's data | **PSSI**, 16-bit receive, 14 lines used | `D0`–`D13` on PH9–PH12 · PH14 · PH15 · PI0–PI4 · PI6 · PI7 · PF11, the encode on PA6 | the AD9251's interleaved output — A and B alternating on one 14-bit port at twice the encode rate — into AXI SRAM through DMA | 88.08 M words/s, 44.04 MSPS a channel |
 | the converter's clock | `MCO2` on PC9, PLL2's `P` output, through a `74AUC2G34` to the converter's `CLK+` and to `PSSI_PDCK` PA6 | PC9 · PA6 | **88.080384 MHz on both** — the word rate; the converter's own divider ÷2 makes the 44.040192 MSPS encode, the grid; `DCOA`/`DCOB` unconnected | `MCO2` at prescaler 1 — a timer cannot make it: 2²⁸ / (21 × 2²²) = 64/21, no integer divider |
 | the converter's registers | **SPI3**, half-duplex + `CSB` PD2 | PC10 `SCLK` · PC12 `SDIO` | the AD9251's three-wire port, written at boot | ≤ 10 MHz; `PDWN` PG2, `SYNC` PG3, `ORA`/`ORB` PG4/PG5, `OEB` tied low, `DCOA`/`DCOB` unconnected |
@@ -248,7 +248,7 @@ that sleep sleep by their own pins — the converter's `PDWN`, the amplifiers' `
 | 21 | PF5 | `PS_NCLK` | `OCTOSPIM_P2_NCLK` | out | unused — single-ended clock |
 | 22 | VSS | | | | |
 | 23 | VDD | 1.8 V | | | |
-| 24 | PF6 | `NTC_EN` | GPIO | out | the three NTC dividers' top, high for the conversion only — PF3 is the PSRAM's `IO3`, as on Marconi |
+| 24 | PF6 | `NTC_EN` | GPIO | out | the three NTC dividers' top, high for the conversion only — PF3 is the PSRAM's `IO3` |
 | 25 | PF7 | — | | | free |
 | 26 | PF8 | — | | | free |
 | 27 | PF9 | — | | | free |
@@ -420,7 +420,7 @@ PF7–PF10 · PF13–PF15 · PG6 · PG9 · PG13–PG15 · PH4–PH8 · PH13 · P
 
 **The station interface stays 3.3 V** — the Galvani body is 3.3 V logic on every board in the
 station and does not change for a board whose processor runs 1.8 V. **Fixed-direction level
-translators** — two `SN74AXC8T245`, one a direction, `DIR` strapped, Marconi's pair (1.2–3.6 V,
+translators** — two `SN74AXC8T245`, one a direction, `DIR` strapped (1.2–3.6 V,
 push-pull on both sides, ns-class edges) — carry the connector's lines — **2 out** (`TXD`, `DE`),
 **5 in** (`RXD`, `RXD_ECHO`, `CLK` into `OSC_IN`, `SD`, `ALERT`); **a `PCA9306`** carries
 `SDA`/`SCL` to the power board's `ISO1642`, which does not take 1.8 V, with 4.7 kΩ on each side.
@@ -525,12 +525,11 @@ used for the `ID` on this board. The arrived 12 V and the input current are the 
 `INA237`, over I2C1. The bias current monitor on PC3 and the DAC on PA4 are inside the servo loop,
 so neither the reference's value nor its drift reaches the measurement.
 
-## The rails — the two H7A3 boards take Marconi's tree
+## The rails — one tree for the two boards
 
-**Both scintillation boards run the same rails, and they are Marconi's**
-(`../../../marconi/HARDWARE.md` owns the tree; `../../../galvani/HARDWARE.md`, *The low rails*, owns
-the parts). **A unit power board hands the board 12 V and nothing lower**, so every rail below that
-is made here.
+**Both scintillation boards run the same rails, and this section owns the tree**
+(`../../../galvani/HARDWARE.md`, *The low rails*, owns the parts). **A unit power board hands the
+board 12 V and nothing lower**, so every rail below that is made here.
 
 | rail | part | off | what stands on it |
 |---|---|---|---|
@@ -544,7 +543,7 @@ is made here.
 
 **Everything rides 1.8 V on purpose.** `DRVDD` would take 3.3 V and buys nothing for it but a second
 rail scheme ([`../../README.md`](../../README.md)). **The station interface stays 3.3 V** through
-fixed-direction translators of the `SN74AXC` class, as on Tesla and Marconi.
+fixed-direction translators of the `SN74AXC` class, as on Tesla.
 
 **`Quark-Tubes` needs none of this** — an H523 on 3.3 V off the 12 V, the house `LMR43610`
 (`../../tubes/HARDWARE.md`). **No rail on any of the three boards is switched from a pin**; what
@@ -567,8 +566,8 @@ amplifier is the filter and the distance — the family rule — and not the cho
 |---|---|---|
 | `V_IN` | the **4.0 V** rail | 2.7–20 V window; the rail exists for the LDOs anyway |
 | `SHDN` | `BIAS_EN` **through an `SN74AXC` translator** | the pin wants **≥ 1.5 V** and draws **50–65 µA**; a 1.8 V GPIO clears it by 0.25 V and that is not margin worth keeping |
-| `R_T` | **12 kΩ, JLCPCB Basic, → 1 MHz** (0.85–1.15 MHz over temperature) | the sheet's characterised point (3571fa, Table 1 and the electrical table). The maximum duty there is 85 % guaranteed over temperature against the 87 % a continuous-conduction boost would need at the window's 30.8 V top — **and it does not bind, because the cell runs discontinuous**: the on-time is set by the energy a cycle delivers, a fraction of the period at a SiPM's microamperes |
-| `L` | **4.7 µH, `I_SAT` ≥ 0.6 A**, shielded | **discontinuous conduction**, the sheet's route to low output ripple: `L < D·V_IN / (f·I_LIMIT)` with `D = (V_OUT + 1 − V_IN)/(V_OUT + 1)`. The tight corner is the bottom of the window, 23.9 V (`D` 0.84), at the fast oscillator corner, 1.15 MHz, and the high current limit, 0.57 A: **L < 5.1 µH**. `I_SAT` clears the 0.57 A limit; the 4.0 V rail's own soft start keeps the power-up inrush through the Schottky under it |
+| `R_T` | **12 kΩ, JLCPCB Basic, → 1 MHz** (0.85–1.15 MHz over temperature) | the sheet's characterised point (3571fa, Table 1 and the electrical table). The maximum duty there is 85 % guaranteed over temperature against the 87 % a continuous-conduction boost would need at the window's 30.6 V top — **and it does not bind, because the cell runs discontinuous**: the on-time is set by the energy a cycle delivers, a fraction of the period at a SiPM's microamperes |
+| `L` | **4.7 µH, `I_SAT` ≥ 0.6 A**, shielded | **discontinuous conduction**, the sheet's route to low output ripple: `L < D·V_IN / (f·I_LIMIT)` with `D = (V_OUT + 1 − V_IN)/(V_OUT + 1)`. The tight corner is the bottom of the window, 23.8 V (`D` 0.84), at the fast oscillator corner, 1.15 MHz, and the high current limit, 0.57 A: **L < 5.1 µH**. `I_SAT` clears the 0.57 A limit; the 4.0 V rail's own soft start keeps the power-up inrush through the Schottky under it |
 | `C_IN` | **1 µF X7R** at `V_IN` | the sheet's value |
 | `R1` / `R2` (feedback) | **330 kΩ / 10 kΩ**, JLCPCB Basic | `V_OUT = V_CTRL × (1 + R1/R2)` = `V_CTRL × 34.0`. 79 µA of divider current at 27 V, against a 100 nA `FB` bias — 0.13 %, so the divider owns the node |
 | `C_OUT` at the `VOUT` pin | **0.22 µF X7R 100 V** | the datasheet's rule: *less* capacitance above 25 V out, for loop stability |
@@ -581,9 +580,9 @@ the knob**, so `BIAS_SET` is driven, never left floating. With the divider above
 
 | `CTRL` | bias |
 |---|---|
-| 0.70 V | 23.9 V |
-| **0.79 V** | **27.0 V** — nominal |
-| 0.90 V | 30.8 V |
+| 0.70 V | 23.8 V |
+| **0.79 V** | **26.9 V** — nominal |
+| 0.90 V | 30.6 V |
 
 That window covers the **±0.25 V** part-to-part `V_br` spread and the **2.15 V** of tempco over
 −40…+60 °C with room at both ends. **One DAC code is 15 mV of bias** — under one kelvin of that
@@ -598,7 +597,7 @@ the converter's own ring, and this pin answers the bring-up window and the fault
 **The PIN rides this supply on `Quark-Photon`.** Its common cathode takes the `LT3571`'s output
 ahead of the SiPM's 2 × 49R9 filter, through **1 MΩ** and **100 nF C0G 100 V** to ground at the
 cathode — ~25 V of reverse bias, no second converter, and the board stays under 30 V. The bias sets
-the diode's capacitance and nothing else; the threshold that costs is ~260 keV on the quadrant
+the diode's capacitance and nothing else; the threshold that costs is ~360 keV on the quadrant
 against the handover's 500 keV (`SCINTILLATION.md`, *The PIN's bias*).
 
 ---

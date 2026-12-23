@@ -23,10 +23,11 @@ measures it.**
 |---|---|---|
 | **Kronos** | **TCXO** ±1.0 ppm, the one deliberately precise part | HSE bypass → PLL, GPSDO-disciplined |
 | **the cards** — Bifrost, Argus | **none** | HSE bypass off Kronos's time bus or the up port, 2²² either way |
-| **NodBus units** — Quake, Tesla/Pip, Marconi, the two scintillation `Quark` boards, Palatine, Sputnik | **none** | HSE bypass off the data body's `CLK`, 2²² |
+| **NodBus units** — Quake, Tesla/Pip, Jansky, Marconi, the two scintillation `Quark` boards, Palatine, Sputnik | **none** | HSE bypass off the data body's `CLK`, 2²² |
 | **NodBus mini** — **Gauss, Pascal, `Quark-Tubes`** | **none** | **HSI into the PLL, the rung steering `FRACN`** — one clock tree across the tier |
 | **ModBus MODs** — Pluvius, Babel, Sakura, Ceres | **the house crystal**, 2²⁴ `SWXBEABVF0-16.777216` | HSE → PLL, M 2 · N 32; a polled arm carries no clock at all |
 | **Hermes** | **none** | CSI or HSI ÷ 8, 4 or 8 MHz, no PLL |
+| the Linux modules on Jansky and Marconi | **the module's own crystal** | they only compute; no time of the station is taken from them |
 | sensor clocks, detector heads, `RM3100` | **none** | derived on `MCO` or a timer; the `RM3100`'s timebase is a resistor |
 
 **Every H523 board in the station but Hermes (4 or 8 MHz, no PLL) runs SYSCLK 2²⁷ = 134.217728 MHz
@@ -41,11 +42,11 @@ either). **A 2²⁴ source is 16.777216 MHz and is above it**, so `M` is never 1
 Kronos and every crystal board divide by 2 first and the PLL sees 2²³. A 2²² source is
 inside the band as it stands, which is what every other board is fed — the cards included.
 
-**Two ceilings above that, and the H7A3 tier sits close to both.** The H7A3's wide VCO range is
-128…560 MHz — the H523's is 192…836 MHz (RM0481) — and **the H7A3 boards' 2²⁹ is 536.870912 MHz — 96
-% of the top, with 23 MHz of headroom and no room to go higher.** Their `P` output of 2²⁸ =
+**Two ceilings above that, and the H7A3 tier sits close to both.** The wide VCO range is
+128…560 MHz on both parts (the same Tables 46 and 55), and **the H7A3 boards' 2²⁹ is 536.870912 MHz
+— 96 % of the top, with 23 MHz of headroom and no room to go higher.** Their `P` output of 2²⁸ =
 268.435456 MHz then needs **VOS0, whose ceiling is 280 MHz**; VOS1 stops at 225 and would not carry
-it, so the scale is a requirement on those four boards and not a setting. **On the H523 tier 2²⁷ =
+it, so the scale is a requirement on those three boards and not a setting. **On the H523 tier 2²⁷ =
 134.217728 MHz needs VOS2 or better** — VOS3 stops at 100 MHz — and there is a third of the scale in
 hand.
 
@@ -69,7 +70,7 @@ crystal.**
 | tier | part | why |
 |---|---|---|
 | Bifrost / Argus | **none** | Kronos's 2²² on `OSC_IN` off the time bus, or the up port's; the card multiplies it and keeps no oscillator of its own |
-| NodBus units (Quake, Tesla/Pip, Marconi, the two scintillation `Quark` boards, Palatine, Sputnik) | **none** | HSE bypass off the data body's `CLK`; the internal RC covers boot and handshake, where the 38k4 base rate tolerates ±1 % with margin |
+| NodBus units (Quake, Tesla/Pip, Jansky, Marconi, the two scintillation `Quark` boards, Palatine, Sputnik) | **none** | HSE bypass off the data body's `CLK`; the internal RC covers boot and handshake, where the 38k4 base rate tolerates ±1 % with margin |
 | sensor clocks — ADXL `EXT_CLK`, ICM `CLKIN`, the converters' `ENC` | derived on `MCO` or a timer | they inherit the wire; no local part anywhere |
 | detector heads (Photon, Helion, Gadolin/Rhodion) | **none — the heads carry no MCU** | they hand `Quark-Tubes` pulses on its EXTI lines and keep no time; the counting and the binning are the board's, on the rung it captures |
 | `RM3100` | **no oscillator — `REXT` is its timebase** | thin-film 0.1 %, 10–25 ppm: the sonde's precision "oscillator" is a resistor |

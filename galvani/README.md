@@ -161,9 +161,9 @@ start-up peak and running load are measured and the source board's `INA237` is p
 them with margin — the host's per-port register, rewritten when a sensor is added. There is no
 load class between the measurement and the cell: a far end at 3 W gets a trip near 4 W, one at
 21 W near 24. **What the cell delivers is the wall**: `G-48-S` ~26 W and `G-48-U` ~25 W on the far
-side, so a 48 V run carries up to ~25 W at its far end; `G-300-S` ~47 W, of which `G-300-U-40`
+side, so a 48 V run carries up to ~23 W at its far end; `G-300-S` ~47 W, of which `G-300-U-40`
 delivers 40 W and `G-300-U-6` 6 W. **300 V buys reach, not watts**: a far end further out than
-the 48 V table carries goes to 300 V; a load past ~25 W at any distance needs a different cell.
+the 48 V table carries goes to 300 V; a load past ~23 W on 48 V needs a different cell.
 
 **One source board may feed several unit boards.** Every unit board takes the feed in on one
 terminal pair and hands it on, straight through, on the other, so units chain on one feed cable.
@@ -342,7 +342,8 @@ say what typically hangs there.
 | Sputnik | `NB IN` · `PWR IN` · `TIME OUT` · `12V` · `ANT` |
 | Polaris | `TIME OUT` · `ANT` |
 | Tesla / Pip | `NB IN` · `PWR IN` · `TIME OUT` · `ROD X` · `ROD Y` · `ROD Z` · `12V` |
-| Marconi | `NB IN` · `PWR IN` · `LOOP` · `12V` |
+| Jansky | `NB IN` · `PWR IN` · `TIME OUT` · `ROD X` · `ROD Y` · `ROD Z` · `12V` |
+| Marconi | `NB IN` · `PWR IN` · `LOOP A` · `LOOP B` · `12V` |
 | Quake · Quark-Photon | `NB IN` · `PWR IN` · `12V` |
 | Quark-Neutron/Positron | `NB IN` · `PWR IN` · `HV` · `12V` |
 | Gauss · Pascal | `MINI IN` · `PWR IN` · `12V` |
@@ -711,6 +712,7 @@ are a bigger cross-section, then 300 V, then a battery on site — never a bigge
 | the far end | communication | power |
 |---|---|---|
 | a measuring unit at ordinary distance | `G-I-N-025` | 48 V |
+| Jansky, a supply of 8 W, and Marconi, of 20 W | as any unit by its distance | 48 V with `G-48-U`; from 300 V `G-300-U-40`, the 6 W board being too small |
 | the same past 500 m, to 10 km | `G-O-10-10` | 48 V; 300 V where 48 does not carry the load |
 | a mini-NOD segment that outgrows copper | `G-O-2-100` | 48 V; past what 48 V carries, `G-300-U-6` |
 | a ModBus arm — bought sensors, a MOD | `G-I-M-005` at the source end; the sensor brings its own 485 | the arm's 12 V: `G-12-S` at the station, a unit board's tap on a fed run |

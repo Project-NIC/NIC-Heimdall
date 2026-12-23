@@ -49,6 +49,15 @@ int nic_up_files(nic_uplink *u, uint8_t addr, uint16_t first, uint16_t live)
     return 0;
 }
 
+int nic_up_hold(nic_uplink *u, uint8_t addr, int hold)
+{
+    nic_up_addr *a = find(u, addr);
+    if (!a)
+        return -1;
+    a->hold = hold ? 1 : 0;
+    return 0;
+}
+
 size_t nic_up_hello(nic_uplink *u, uint32_t station, uint32_t counter, const uint8_t nonce[8],
                     uint8_t out[26])
 {
@@ -328,23 +337,23 @@ size_t nic_up_next(nic_uplink *u)
     size_t len = answer(u);
     if (len)
         return len;
-    nic_up_addr *log = find(u, 0);
-    if (log) {
-        uint32_t have = pending(u, log);
+    for (uint8_t first = 0; first < 2; first++) {   /* the event log, then the head's products */
+        nic_up_addr *a = find(u, first);
+        uint32_t have = a ? pending(u, a) : 0;
         if (have) {
-            size_t len = build(u, log, have);
+            len = build(u, a, have);
             if (len)
                 return len;
         }
     }
     for (uint8_t k = 0; k < u->n; k++) {
         nic_up_addr *a = &u->a[(u->turn + k) % u->n];
-        if (a->addr == 0)
+        if (a->addr < 2 || a->hold)
             continue;
         uint32_t have = pending(u, a);
         if (!have)
             continue;
-        size_t len = build(u, a, have);
+        len = build(u, a, have);
         if (len) {
             u->turn = (uint8_t)((u->turn + k + 1) % u->n);
             return len;

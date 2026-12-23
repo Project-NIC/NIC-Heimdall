@@ -164,7 +164,7 @@ the `PUMP` request; the rest is read on demand through the tunnel, and the archi
 | `0x0011 DRAIN` | 1 starts, 0 aborts; reads 1 while running |
 | `0x0012 THRESH` · `0x0013 EMPTY` | the fill that starts a cycle and the base level it runs down to, g — about a litre above the base and about 100 ml standing are the kind of figures; persisted |
 | `0x0014 HEAD` | **written by the host**, 1 while the `PWR EXT` body is on — the dead-drain window and the revolution count run from it; a 0 mid-cycle ends the cycle |
-| `0x0020 CAL` | span, buoyancy, creep, the period boundaries, `DEAD_G` — the fall the 5 s window must show, 20 g default — the bench and the host write them, plain holding registers, persisted |
+| `0x0020 CAL` | span, buoyancy, creep, the period boundaries, `DEAD_G` — the fall the 5 s window must show, 20 g default — the first ml per revolution — the bench and the host write them, plain holding registers, persisted |
 | `0x0028 FLUSH_REV` | the revolutions run in reverse at the end of a cycle, §5 step 3; 0 on a head with two wires; persisted |
 | `0xFF00+` | the house block, as Babel's §6, type **5** |
 
@@ -184,12 +184,12 @@ A write to a read-only register returns the Modbus exception 02.
 ## 9. Persistence
 
 The H523's cells (`../core/PROTOCOL.md` §7): the NUMBER on the sweep's write · the calibration —
-tare, span, buoyancy, creep, `DEAD_G` — on `TARE` and on `CAL` writes · `THRESH`, `EMPTY`,
-`FLUSH_REV`, the boundaries on write · the ml-per-revolution coefficient after every dry cycle ·
-`DRAINED` **once an hour and at every drain's end**, so a boot loses at most an hour of counted
-volume · the pickup flag. `HARD_RESET` through the tunnel: the NUMBER to 3, the thresholds and
-boundaries to their defaults; **the span, the buoyancy and the creep constant are kept** — they are
-the vessel's.
+tare, span, buoyancy, creep, `DEAD_G`, the first ml per revolution — on `TARE` and on `CAL` writes ·
+`THRESH`, `EMPTY`, `FLUSH_REV`, the boundaries on write · the ml-per-revolution coefficient after
+every dry cycle · `DRAINED` **once an hour and at every drain's end**, so a boot loses at most an
+hour of counted volume · the pickup flag. `HARD_RESET` through the tunnel: the NUMBER to 3, the
+thresholds and boundaries to their defaults; **the span, the buoyancy and the creep constant are
+kept** — they are the vessel's.
 
 ## 10. Budget and tests
 

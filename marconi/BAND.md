@@ -1,8 +1,8 @@
 <div align="center">
 
-# Marconi: the band and the targets
+# Marconi: the band and what is in it
 
-**What Marconi listens to, why the band runs to 16 MHz, and how a weak carrier is read.**
+**What is listened to between 0.5 and 30 MHz, how wide, how often and why.**
 
 ↑ [Marconi](README.md) · [NIC-Heimdall](../README.md)
 
@@ -10,100 +10,71 @@
 
 ---
 
-What Marconi listens to, why the band runs 0.5–16 MHz, and how a carrier 80 dB under the loudest
-thing in the band is still read. The firmware that does it is `FIRMWARE.md`; the chain is
-`HARDWARE.md`.
+## The band
 
-## The band, and why it reaches 16 MHz
+**0.5 to 30 MHz, all of it at once.** The highest frequency the F layer sends straight back,
+`foF2`, moves between some 3 and 13 MHz; on a slanting path a wave of several times that comes
+back, to 30 MHz and over in years of a strong Sun.
 
-**`foF2` lives between 3 and 13 MHz** — 3–6 at night, 8–13 by day with the solar cycle. A monitor
-that stopped lower would see the bottom of the ionogram and watch the critical frequency leave the
-top of its range for most of the day.
-
-**The top is 16 MHz, and the reason is WWV, not `foF2`.** 12 MHz already catches `foF2` nearly
-always. What 16 adds is three more permanent carriers and a third rung on the ladder:
-
-| above 12 MHz | |
+| edge | why there |
 |---|---|
-| **CHU** | 14 670 kHz |
-| **RWM** | 14 996 kHz |
-| **WWV / WWVH / BPM** | **15 000 kHz** |
+| **0.5 MHz** | the medium waves open at night and close by day, and that daily change is itself the measurement. What is lower is [Jansky's](../jansky/README.md) |
+| **30 MHz** | `WWV` on 20 and its trial on 25 MHz, the amateurs' beacons on 18, 21, 24.9 and 28.2, and the hours when the upper bands open at all |
 
-WWV then reads as a **triplet 5000 / 10000 / 15000**. Two frequencies give one absorption point;
-three give a **slope**, which is a different measurement and a better one.
+**The top 3 MHz are the weakest:** the filter already takes 5 dB there and what lies above 37 MHz
+folds back onto them ([`HARDWARE.md`](HARDWARE.md) §3).
 
-**The corner is at 16 MHz, not 15.** A 15.0 MHz band top would put WWV 15000 on the filter skirt,
-where the response is steep and drifts with temperature. The same rule set the bottom of the band
-against RWM 4996. What 16 MHz costs: S2's skirt is 1.68 octaves to the first fold; the 19 m
-(15.10–15.80 MHz) and 22 m (13.57–13.87 MHz) broadcast bands are in band, which takes more of the
-converter's range; and the oversampling gain relative to the band is 3.4 dB.
+## What is listened to
 
-**The low end is 0.5 MHz, because the band closes by day under D-region absorption and opens at
-night, and that daily cycle is itself the measurement.**
+| what | where, kHz | what it gives |
+|---|---|---|
+| time stations: `WWV`, `WWVH`, `BPM` | 2500 · 5000 · 10 000 · 15 000, `WWV` also 20 000 and 25 000 | level, the layer's movement, the minute as text |
+| `RWM` | 4996 · 9996 · 14 996 | the same |
+| `CHU` | 3330 · 7850 · 14 670 | the same |
+| the amateurs' beacons, five frequencies, eighteen stations in turn | 14 100 · 18 110 · 21 150 · 24 930 · 28 200 | the mark and four powers; the place is in the program, so the path is known |
+| `WSPR` | near the lower edge of each amateur band | the mark, the place, the power |
+| `NAVTEX` | 4209.5 | the warnings as text |
+| the Russian channel markers, a pair by day and by night | 4625; 5448 and 3756; 5367 and 3363.5 | level; the ratio of two frequencies of one transmitter |
+| broadcasts | their bands | level |
+| sounders | the whole band, sweeping | the trace: the highest frequency and the height |
 
-## The targets — transmitters that never change
+**Whatever is heard for long gets into the unit's table by itself**, up to 1024. Amateurs, ships and
+aircraft are not listened to: of their bands there is the level.
 
-Time stations — WWV/WWVH/BPM 2500 · 5000 · 10000 · 15000, RWM 4996 · 9996 · 14996, CHU 3330 ·
-7850 · 14670, YVTO 5000; the Russian channel markers — the Buzzer 4625 continuous, the Pip 5448
-day / 3756 night, the Squeaky Wheel 5367 / 3363.5; maritime NAVTEX 4209.5 and 518/490; NDB and
-DGPS beacons below the band.
-**Broadcast AM is not a target**: its power, pattern and schedule move for reasons that are not
-ionospheric.
+**One transmitter on several frequencies is worth more than several transmitters.** Its power and
+its path are the same for all, so the ratio of two levels is the ionosphere alone. With three, 5,
+10 and 15 MHz, one has also how the loss changes with frequency.
 
-**The markers' day/night pairs are one transmitter on two frequencies.** Their ratio cancels the
-transmitter's power and the antenna, leaving absorption against frequency on one path. That turns
-a level log into a measurement, and it is why one loop is enough: the azimuth factor is identical
-for both frequencies of a pair and divides out.
+## How wide
 
-**No transmitter database is shipped.** A slow background sweep promotes any tone that persists —
-still there an hour later — to a monitored slot, tracked by its frequency.
+| the look | how wide | how often | for what |
+|---|---|---|---|
+| **the coarse one** | 65.5 kHz a channel, the whole band | without a pause | sounders, the levels, the spectrum; the narrow places are cut from it |
+| **the fine one** | 8 Hz | an eighth of every second, the whole band | the level of each station, the 4096 parts of the spectrum |
+| **the search** | 200 Hz | 1.5 MHz at a time for 15 s, the whole band in 5 minutes | new stations and what they are |
+| **a narrow place** | as the station needs, 100 Hz to 6 kHz | without a pause | time codes, `NAVTEX`, beacons, the movement of the layer |
 
-**A revisit every 10–30 s.** The fastest thing worth catching is an SID onset, seconds;
-acoustic-gravity waves after a large quake run 2–10 min, TIDs 10–60 min. Scintillation, 0.1–10 Hz,
-does not fit and is not a target.
+**65.5 kHz does not separate one transmission from another,** so nobody's traffic can be followed
+from the coarse look. A narrow place is opened only on what the search has recognised as public.
 
-## One channel carries the whole band — the processing gain carries the range
+## How often
 
-A megawatt broadcaster and a distant time station sit 60–80 dB apart on one converter, and it does
-not matter, because a carrier's level is read from **one 128 Hz bin**, not from the whole band:
+| what changes | how fast | the unit |
+|---|---|---|
+| the level of a station by fading | 0.1 Hz of spread when quiet, 1 Hz when disturbed, in middle latitudes (ITU-R F.1487, Annex 3) | ten stations without a pause, one figure for a minute |
+| a flare's onset | seconds to minutes | every station each second |
+| the travelling waves of the layer | 10 to 60 minutes | the movement each second |
+| a sounder's sweep | 100 kHz/s and the like | the coarse look, some 130 000 values a second in each channel |
+| the noise of the site | hours | ten strips, each 5 minutes (after Report ITU-R SM.2155) |
 
-```
-524 288 samples at 2^26 SPS = 7.81 ms -> 128 Hz bin
-processing gain = 10·log(33.554 MHz / 128 Hz) = 54.2 dB
-```
+## Strong and weak together
 
-| | per-bin range below full scale |
-|---|---|
-| the converter alone — its 79.0 dBFS SNR plus the 54.2 dB | **133.2 dB** |
-| with this front end, at 1 MHz (447 nV/√Hz with the converter's 13.7) | **102.9 dB** |
-| at 5 MHz (77 nV/√Hz) | **118.2 dB** |
-| at 16 MHz (22 nV/√Hz) | **128.9 dB** |
+A strong broadcast and a distant time station stand 60 to 80 dB apart. **They do not disturb one
+another as long as the sum fits the converter,** because a station is read in 8 Hz and the
+converter's noise is spread over 33.5 MHz: 66 dB less of it falls into one step.
 
-So a carrier 80 dB below the loudest sits **23 dB above the per-bin floor at 1 MHz and 38 dB above
-it at 5 MHz**.
-
-**What the spread still costs is clipping and intermodulation**, and no filter after the gain fixes
-either:
-
-- **clipping** — the sum of everything in band must fit; the lever is the relay in S2, set once for
-  a site: 12 dB of headroom costs 1.2 dB of SNR at 5 MHz and 7.1 dB at 16 MHz by day (`HARDWARE.md`
-  §9);
-- **intermodulation** — a full-scale carrier puts products at −90 dBFS, the converter's SFDR, and
-  with S2 at ×1 the front end's own at −81, so a weak carrier 80 dB down is close to them. **This is
-  the one real limit, and it is answered in firmware.**
-
-**A distortion product looks like a transmitter.** Marconi reads a carrier's frequency and level
-and demodulates nothing, so distortion does not degrade the measurement — except that the
-background sweep, which promotes any tone still present an hour later, would promote a permanent
-broadcaster's second harmonic just as readily. **The fix is a frequency test and a level test,
-not linearity**: a candidate on `2f`, `3f`, `2f₁ − f₂` or `2f₂ − f₁` of anything on the strong list
-is a suspect — those frequencies are computed, not guessed — and a suspect is rejected when its
-level follows its parents', because a product moves two or three decibels for each of theirs and
-a transmitter fades on its own path (`FIRMWARE.md` §6). **`5000 → 10000 → 15000` is the case the
-level test exists for**: WWV's triplet sits exactly on the second and third harmonic of its own
-5000, and only its independent fading tells it from distortion.
-
-**This is what professional direct-sampling HF receivers do**: one wide anti-alias low-pass, a
-switchable attenuator and the converter's dynamic range. Their switched preselectors — Perseus
-ships ten filters, Elad eight — keep a local blowtorch from intermodulating and are used one band
-at a time; a passive ionogram needs the whole band at once, so that part does not transfer.
+What is left are the products the board makes of strong stations: twice and three times a
+frequency, and mixes of two. **Such a product looks like a station and always follows its
+parents,** two or three decibels for each of theirs. The search knows the frequencies where they
+fall and watches whether they follow; a real transmitter fades by itself. `WWV`'s 10 and 15 MHz lie
+exactly on twice and three times its own 5, so the frequency alone must not decide.

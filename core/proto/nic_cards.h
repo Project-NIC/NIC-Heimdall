@@ -1,7 +1,7 @@
 /* The head's two cards, as ../archive/MLF.md (*The files*) and ../../mayak/FIRMWARE.md §6 fix them:
  * the same files on both; the circle — while either card has less than the reserve free, the
  * oldest file by its first second, whatever the address and never an open one, goes from every
- * card that is in, the firmware told whether the server held it whole; a card let out by the
+ * card that is in, the files of an address marked to be kept only when no other is left, the firmware told whether the server held it whole; a card let out by the
  * `card` command; a card put back brought level — the files open now created on it where missing
  * before the writer turns to it, their gaps copied first, then every other file of the address
  * newest first, a missing file whole and a short one from its last good entry, a file the circle
@@ -56,6 +56,7 @@ typedef struct {
     uint16_t live_then;            /* the file open when the sync began */
     uint32_t gap_from, gap_to;     /* its entries the card put back lacked */
     uint8_t gap_due;
+    uint8_t keep;                  /* the circle takes its files last */
 } nic_card_addr;
 
 enum { NIC_SYNC_OFF = 0, NIC_SYNC_GAPS, NIC_SYNC_FILES };
@@ -81,6 +82,8 @@ typedef struct {
 void nic_cards_init(nic_cards *c, const nic_card_io *io, int in0, int in1);
 /* An address's files first to live; called again when a new file opens. */
 int nic_cards_files(nic_cards *c, uint8_t addr, uint16_t first, uint16_t live);
+/* An address whose files outlive the others': the head's products, the hourly maps. */
+int nic_cards_keep(nic_cards *c, uint8_t addr);
 /* The circle: files taken until every card in has the reserve free. Its count, -1 when only open
  * files are left. */
 int nic_cards_circle(nic_cards *c);

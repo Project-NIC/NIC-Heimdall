@@ -50,7 +50,7 @@ hour and day (`WMO.md`). **The weather is Palatine's; what the air is made of is
 **The bought RS-485 sensors** — `SENSORS.md` gives the universal station and the farmers' build, a
 recommended type for each; what is not sold as RS-485 goes through Babel:
 
-- air temperature and humidity at 2 m in a radiation shield, and the ground temperature at 5 cm
+- air temperature and humidity at 2 m in a radiation shield, and at 5 cm above the grass without one
   (`SITING.md`)
 - wind, speed and direction at 2 m — mechanical or ultrasonic by climate and budget
 - pyranometer, 0–2000 W/m²

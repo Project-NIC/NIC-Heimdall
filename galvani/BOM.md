@@ -96,7 +96,7 @@ measures it, and holds the source end of the ladder.
 | ref | part / value | how | note |
 |---|---|---|---|
 | U1 | **`LT3748`**, MSOP-16 with four leads removed — `LT3748EMS#PBF` (`C117158`) | code | no-opto flyback controller, boundary mode, no burst — the board carries a minimum load of 0.65 W |
-| Q1 | **`ISC165N15NM6`** | code | 150 V; 26 V on the plateau, 78 V at the leakage clamp's worst corner |
+| Q1 | **`ISC165N15NM6`** | code | 150 V; 26 V on the plateau, 79 V at the leakage clamp's worst corner |
 | T1 | **`750310988`** | code | 1:4.42 · `L_PRI` 14 µH ±10 % · `I_SAT` 15 A min · leakage 200 nH · 1500 V AC · SMD 32.3 × 27.0 × 13.7 mm |
 | R_SENSE | **9.1 mΩ, 2512, 1 W** | value | 0.9 W peak dissipation. `I_pk` 9.90 A at the guaranteed 90 mV, the 110 mV corner 12.1 A — 81 % of the winding's saturation |
 | R_GATE | **10 Ω 0603** | class | |

@@ -76,20 +76,20 @@ says (§3), and an `ERROR` or `EVENT` from a unit carries its instant without an
   carries it through unchanged.
 - **`kind`** — what the payload is. **0 DATA** the unit's own samples · **1 TUNNEL** a ModBus
   package going down (§9) · **2 TUNNEL_REPLY** the ModBus arm's answer going up, verbatim — both
-  its length 1 B first, the package after it, zeros to 32 B · **3 FILLER**
-  the card's frame for an absent unit, the reason code in the payload (§10) · **4 TABLE** the
-  card's segment table, 8 × 4 B (§10) · **5 REGISTER** a register too wide for CONTROL, **either
-  direction** — up as a `GET`'s answer, down as a wide `SET`'s value — the register number first,
-  the value after it, zeros to 32 B · **6 REPORT** a unit about itself — its arrived feed and its
-  temperature, 8 B a unit, once a `REPORT_INTERVAL` (§5) · **7 PORTS** a host about its power
-  sockets — `VBUS` and `CURRENT` per socket, the leak watch and the host's temperature, in the
-  host's TYPE map, from the host's own address, once a minute (§5) · **8 HEALTH** a board's
-  internals in its TYPE map, **on `GET HEALTH` only**, never unasked (§5) · **9 STREAM** a `LOAD`'s
-  frames going down, an image or a table (§7). A unit's DATA frame
-  writes 0. The head dispatches on this byte and nothing else: 0 to the archive by TYPE, 2 to
-  the open question, 3 marks the absence, 4 rebuilds the roster, 6–8 to the report tables.
-  **A frame of kind 5–8 never stands where the DATA frame stands**: it rides a later frame-time
-  of the sender's own block, behind the data (`blocks/nodbus.md`), and a reply owed goes first.
+  its length 1 B first, the package after it, zeros to 32 B · **3 FILLER** the card's frame for an
+  absent unit, the reason code in the payload (§10) · **4 TABLE** the card's segment table, eight
+  rows of 4 B a frame, a Bifrost's sixteen in two (§10) · **5 REGISTER** a register too wide for
+  CONTROL, **either direction** — up as a `GET`'s answer, down as a wide `SET`'s value — the
+  register number first, the value after it, zeros to 32 B · **6 REPORT** a unit about itself — its
+  arrived feed and its temperature, 8 B a unit, once a `REPORT_INTERVAL` (§5) · **7 PORTS** a host
+  about its power sockets — `VBUS` and `CURRENT` per socket, the leak watch and the host's
+  temperature, in the host's TYPE map, from the host's own address, once a minute (§5) · **8
+  HEALTH** a board's internals in its TYPE map, **on `GET HEALTH` only**, never unasked (§5) · **9
+  STREAM** a `LOAD`'s frames going down, an image or a table (§7). A unit's DATA frame writes 0.
+  The head dispatches on this byte and nothing else: 0 to the archive by TYPE, 2 to the open
+  question, 3 marks the absence, 4 rebuilds the roster, 6–8 to the report tables. **A frame of kind
+  5–8 never stands where the DATA frame stands**: it rides a later frame-time of the sender's own
+  block, behind the data (`blocks/nodbus.md`), and a reply owed goes first.
 - **`status`** — the unit's state at the instant of the frame: **the low nibble one state code, the
   high nibble four flags**, independent of it and of each other. The code: **0 OK** · **1 REJOINED**
   the first frame after a rejoin · **2 SENSOR** a sensor is faulty — the zeros in the payload say
@@ -162,13 +162,13 @@ budget.
 
 **A module's code never appears on another bus's frame.** A host reads its own bus and packs the
 values into its own payload as self-describing blocks, and **a record is read in the context of the
-host that carried it** — the frame's own address says which. So the spaces are independent, and each
-is free to spend the byte the way its own bus needs. **The same holds for a record type inside a
-payload**: Tesla's event types 0..3 and Marconi's carrier type 0 are two tables, one per unit type,
-and a number means nothing without the address that carried it.
+host that carried it** — the frame's own address says which. So the spaces are independent, and
+each is free to spend the byte the way its own bus needs. **The same holds for a record type inside
+a payload**: Tesla's event types 0..3 and the codes 0..255 that Jansky and Marconi share are two
+tables, and a number means nothing without the address that carried it.
 
 **The buses do not split the byte the same way, because they do not carry the same thing.** A
-Bifrost serves eight units and its type list is short and closed; a ModBus arm serves about
+Bifrost serves sixteen slots and its type list is short and closed; a ModBus arm serves about
 sixteen and its type list grows with every quantity that cannot be bought as a finished RS-485
 box. **So NodBus and mini pack `TYPE«4 | NUMBER` and ModBus packs `TYPE«2 | NUMBER`** — ModBus
 buys types with the two bits it does not need for instances.
@@ -189,6 +189,7 @@ buys types with the two bits it does not need for instances.
 | 11 | **Positron** — carries `Neutron`'s two counts | | | | |
 | 12 | **Pip** | | | | |
 | 13 | **Steinmetz** | | | | |
+| 14 | **Jansky** | | | | |
 
 **NodBus and mini: TYPE 1..14, NUMBER 1..15, landing `0x11..0xEF`.** `0` would put the pack
 inside `0x01..0x0F`, the hand-written range for bought units, and `15«4|15` is `0xFF`.
@@ -373,18 +374,18 @@ its segments, Palatine for its arms — runs the sweep at bring-up (`FLOOR`), in
   **about 4 s with the two silent windows, 5 s at worst** — forty rounds simulated on a shared
   segment (`proto/test/test_sweep.c`) — once, at bring-up.
 - **`ASSIGN_ADDR` is addressed by tag**: `tag.0 · tag.1 · TYPE|NUM · 0 · op · address · slot · 0 ·
-  tag2.0 · tag2.1 · CRC`, and only the unit whose two tags match takes it, rewrites itself and keeps
-  both. **In the RC dialogue the tag IS the address, because `TYPE|NUM` is not one yet**: a segment
-  of fresh units all stand on the same default byte — eight thermometers all arriving as the same
-  type and the same number — and nothing in that byte tells them apart. The tag does, and only
-  because it is the whole UID hashed. `TYPE|NUM` becomes an address the moment `ASSIGN_ADDR` has
-  been taken and not before. The host asks what needs asking **after** that, addressed and
-  unambiguous: a Sputnik takes five slots by its type; where the type does not say — Tesla one to
-  three where it splits, Steinmetz three, Argus ⌈minis/4⌉ — the host reads the `slots` register with
-  `GET` and hands the following numbers and slots to the same tag with further `ASSIGN_ADDR`s. A
-  unit is one box on the wire whatever it counts as in the round, so **the physical count of a
-  segment is the count of `DISCOVER` replies**, which is what the card's table holds; the rung
-  follows the slots.
+  tag2.0 · tag2.1 · CRC`, and only the unit whose two tags match takes it, rewrites itself and
+  keeps both. **In the RC dialogue the tag IS the address, because `TYPE|NUM` is not one yet**: a
+  segment of fresh units all stand on the same default byte — eight thermometers all arriving as
+  the same type and the same number — and nothing in that byte tells them apart. The tag does, and
+  only because it is the whole UID hashed. `TYPE|NUM` becomes an address the moment `ASSIGN_ADDR`
+  has been taken and not before. The host asks what needs asking **after** that, addressed and
+  unambiguous: a Sputnik and a Jansky take five slots by their type, a Marconi four; where the type
+  does not say — Tesla one to three where it splits, Steinmetz three, Argus ⌈minis/4⌉ — the host
+  reads the `slots` register with `GET` and hands the following numbers and slots to the same tag
+  with further `ASSIGN_ADDR`s. A unit is one box on the wire whatever it counts as in the round, so
+  **the physical count of a segment is the count of `DISCOVER` replies**, which is what the card's
+  table holds; the rung follows the slots.
 - **The Mayak owns the numbers, the card only carries them.** A NUMBER is unique across the station,
   and only the head sees the station: the card sends what it found up as its table — TYPE|NUM as
   each unit said it, and the tag — the head keeps what is valid, renumbers what collides or came
@@ -531,11 +532,11 @@ What belongs to the protocol layer:
 
 ## 5. The data model
 
-**One bus, two widths — and two rules cover every front: big and slow spreads across frames;
-small and fast ships now.** Sputnik spreads its epoch over its five slots' frames; Palatine and
-Marconi spread collected values as records; Quake and Tesla ship their own samples at full rate
-on fixed offsets; a mini-NOD ships its 8 B in its slot. A new front classifies itself by those
-two rules and nothing else is invented.
+**One bus, two widths — and two rules cover every front: big and slow spreads across frames; small
+and fast ships now.** Sputnik spreads its epoch over its five slots' frames; Palatine, Jansky and
+Marconi spread collected values as records; Quake and Tesla ship their own samples at full rate on
+fixed offsets; a mini-NOD ships its 8 B in its slot. A new front classifies itself by those two
+rules and nothing else is invented.
 
 - **Three priority tiers.** **A — streamed every frame, the DATA frame:** the primary
   measurement and nothing else — no alarm byte, no supply byte, no temperature; the trigger and
@@ -577,15 +578,16 @@ two rules and nothing else is invented.
   **C — never transmitted:** anything used only
   for on-node correction.
 - **No front multiplexes its payload.** Quake runs full rate — every axis every frame, the slow
-  tilt and field riding at their latest value on fixed offsets — Palatine and Marconi use records,
-  and Sputnik's epoch spreading is "big and slow spreads", parsed to the zeros with no schedule
-  agreed.
+  tilt and field riding at their latest value on fixed offsets — Palatine, Jansky and Marconi use
+  records, and Sputnik's epoch spreading is "big and slow spreads", parsed to the zeros with no
+  schedule agreed.
 - **A per-TYPE layout** — per field its offset, width, byte order, channel, scale, unit and name —
   held in the head's mirror and written into the archive's header (`archive/MLF.md`). One frame
   format; a TYPE with no layout is archived with none, its bytes kept and the TYPE unknown to the
   reader, never a crash.
-- **One scale for a field's level, its top at 10 µT.** Tesla, Pip, Steinmetz and Marconi ship levels
-  of the magnetic field in steps of 2⁻⁶ dB, 1280 steps a decade, counted down from one top:
+- **One scale for a field's level, its top at 10 µT.** Tesla, Pip, Steinmetz, Jansky and Marconi
+  ship levels of the magnetic field in steps of 2⁻⁶ dB, 1280 steps a decade, counted down from one
+  top:
 
   | record | field | range |
   |---|---|---|
@@ -594,9 +596,11 @@ two rules and nothing else is invented.
 
   So one reader serves both: it adds 2¹³ to an impulse's magnitude and reads on. Code 0 is an empty
   slot; a field under the range reads 1, a field over it the highest code. **An impulse is a peak,
-  a carrier the RMS of its sine.** The floor of Tesla, Pip and Steinmetz is the detector's envelope,
-  a peak as their impulses are; Marconi's is the median of its bins, RMS in one bin as its carriers
-  are. A field strength in V/m is `B` times the speed of light: 1 µV/m is 3.34 fT.
+  a carrier the RMS of its sine.** **Jansky and Marconi have 16 bits for a level**, so an impulse
+  there is on the carrier's scale, its sign in the highest bit, and nothing is added. The floor of
+  Tesla, Pip, Steinmetz and Jansky is the detector's envelope, a peak as their impulses are;
+  Marconi's noise is an RMS turned to a width of 1 Hz, and its level is of both loops together. A
+  field strength in V/m is `B` times the speed of light: 1 µV/m is 3.34 fT.
 
 ### Argus tiles, it does not tag — four payloads to a payload
 
@@ -713,7 +717,8 @@ across its payload.**
 |---|---|---|
 | **Quake · Tesla** | its own fast sensors | Tesla's floor record rides the rest |
 | **Pip** | none | the SID carriers — up to 8 carrier records a second, Tesla's `type = 2` shape, 8 Hz steps |
-| **Marconi** | none — nothing it ships is fast | **up to 8** polymorphic 4 B records fill the payload — carrier levels and scaled ionogram parameters, the shapes in `../marconi/BUS.md`. Its carrier record is Pip's SID record read in the type-4 context: **the frequency step is the band top / 2¹⁶** (256 Hz against Pip's 8 Hz), amplitudes everywhere on the one 2⁻⁶ dB log scale, the type tag always the low 2 bits of the second word |
+| **Jansky** | none | **four of 8 B or one of 32 B**, the first byte a code that gives the length and the layout — impulses, carriers, texts — one queue over its five slots, a frequency in steps of 2⁻⁵ Hz (`../jansky/BUS.md`) |
+| **Marconi** | none | **the same form and the same table of codes**, over four slots, a frequency in steps of 2 Hz — stations, sounders, the noise, the lines of the spectrum, texts (`../marconi/BUS.md`) |
 | **Palatine** | **none** | **blocks** — one per ModBus transaction, packed until the payload is full |
 | **Argus** | **4 × 8 B mini payloads at enrollment-fixed positions** — the segment table decodes | none |
 
@@ -732,15 +737,18 @@ frame (§5). The SUPPLY flag says when the reading leaves its window. The same g
 - **The head records what each unit's recording rule keeps, and interprets no DATA payload.** Every
   unit has its own series of MLF files. The rule — `ALL`, `CHANGE`, `DECIMATE`, `INTERVAL`,
   `NONZERO`, `NONE` — keeps or drops a frame, on Palatine a ModBus block, **by comparing bytes; it
-  never converts a value**, so what reaches the card is raw. Every state edge and every report frame
-  is kept whatever the rule. The defaults are per TYPE — `CHANGE` on Palatine, `NONZERO` on Tesla,
-  `ALL` on the rest — and the head's mirror holds the rule per address, changed from the handset or
-  by the server. What is kept is coded by the shorter of NRC and raw — NRC column by column along
-  the TYPE's layout — cut by width, never read, lossless whatever the layout says (`archive/MLF.md`,
-  `archive/NRC.md`, `../mayak/FIRMWARE.md` §6). Beside it runs **the event log, the series of the
-  head's own address 0** — the head's second, the source address, a code, a detail, a value —
-  written when something changes and never otherwise. **No SOH stream anywhere**: the SOH is a state
-  the head holds and shows, not a record.
+  never converts a value**, so what reaches the card is raw. Every state edge and every report
+  frame is kept whatever the rule. The defaults are per TYPE — `CHANGE` on Palatine, `NONZERO` on
+  Tesla, Jansky and Marconi, `ALL` on the rest — and the head's mirror holds the rule per address,
+  changed from the handset or by the server. What is kept is coded by the shorter of NRC and raw —
+  NRC column by column along the TYPE's layout — cut by width, never read, lossless whatever the
+  layout says (`archive/MLF.md`, `archive/NRC.md`, `../mayak/FIRMWARE.md` §6). **One thing the head
+  does read: the records of Jansky and Marconi, for their hourly map** — what leaves the station in
+  the place of their detail, as the series of address 1, the head's own products; the detail on the
+  cards stays raw. Beside it runs **the event log, the
+  series of the head's own address 0** — the head's second, the source address, a code, a detail, a
+  value — written when something changes and never otherwise. **No SOH stream anywhere**: the SOH
+  is a state the head holds and shows, not a record.
 - **Config rides registers** — the protocol knows only `SET register value` (§9); what a
   register means past the common map is the front glue's. A new front adds registers, never
   opcodes. They carry sensor sensitivity/range and the like — not a backdoor to a smart node.
@@ -776,22 +784,23 @@ frame (§5). The SUPPLY flag says when the reading leaves its window. The same g
   everything else on its card is the same mechanism with other rules. MLF and NRC live only from the
   head on (variable length would wreck the TDMA). Under `ALL` everywhere the full station's raw
   ceiling is ~1.1 Mb/s, less after NRC; the SD buffers bursts.
-- **Session protocol: HELLO / CURSOR / cumulative ACK.** HELLO carries station identity;
-  CURSOR is the server's durable high-water mark **per address** — the file's sequence and the
-  last description entry it holds; ACK is cumulative durability, so a lost ACK is harmless.
-  Resume is server-authoritative and idempotent — the head discards its guess, opens the file the
-  cursor names and sends forward from the entry after it; a segment sent twice is the same bytes
-  under the same entry, so conservative rewinds are free. The SD card is the buffer; the head
-  retains nothing it cannot re-derive. **From the cursor on**: the file
-  the cursor names goes forward from the entry after the one held, then every later file of that
-  address in order, each opening with its header; an address the cursor does not name goes from
-  its oldest file on the cards, and a sequence the cards cannot place — before their oldest file,
-  past the live one — is rewound to what they hold. Sequences compare in a circle of 2^16, so
-  their wrap breaks nothing. **One packet at a time, the event log first**: address 0 whenever it
-  has anything, then the other addresses in turn, a packet each, so a Quake's 64 MB file does not
-  hold a Palatine's back. Caught up, the live files' new segments go as they are written, for as
-  long as the window lasts. **The `ACK` trims nothing**: the head keeps it to show how far behind
-  the server is, on the handset and the console.
+- **Session protocol: HELLO / CURSOR / cumulative ACK.** HELLO carries station identity; CURSOR is
+  the server's durable high-water mark **per address** — the file's sequence and the last
+  description entry it holds; ACK is cumulative durability, so a lost ACK is harmless. Resume is
+  server-authoritative and idempotent — the head discards its guess, opens the file the cursor
+  names and sends forward from the entry after it; a segment sent twice is the same bytes under the
+  same entry, so conservative rewinds are free. The SD card is the buffer; the head retains nothing
+  it cannot re-derive. **From the cursor on**: the file the cursor names goes forward from the
+  entry after the one held, then every later file of that address in order, each opening with its
+  header; an address the cursor does not name goes from its oldest file on the cards, and a
+  sequence the cards cannot place — before their oldest file, past the live one — is rewound to
+  what they hold. Sequences compare in a circle of 2^16, so their wrap breaks nothing. **One packet
+  at a time, the event log first**: address 0 whenever it has anything, then address 1, the head's
+  products, then the others in turn, a packet each; an address held back on the link goes in the
+  answer to a window alone, so a Quake's 64 MB file does not hold a Palatine's back. Caught up, the
+  live files' new segments go as they are written, for as long as the window lasts. **The `ACK`
+  trims nothing**: the head keeps it to show how far behind the server is, on the handset and the
+  console.
 - **The spool:** a buffer per address, written as one segment at 16 kB or 8 s — per-frame I/O is
   wrong on both ends (flash write amplification and FAT hot-spots on the card; header overhead on
   the link). Durable-first: SD, then the uplink. A crash costs at most what the buffers held; a
@@ -1180,7 +1189,7 @@ will not answer a clock restart gets the supply pulled.
 |---|---|---|
 | **`FAULT` in its own frames' header, and the table** | while a port is killed, lost or unknown | the segment table re-sent on the change, the slot's status saying which and why — 3 dead · 4 unknown board · 5 port faulted; the detail on `GET HEALTH`. Nothing unasked beyond the flag and the table |
 | **filler frames** | every round a proxied unit is absent | a DATA frame under the unit's address, `kind` 3, the reason code in the payload — *unit missing* · *no data arrived* · *arrived corrupt*. **The slot is never given up**, so absence is positive data rather than silence |
-| **the segment table** | after FLOOR, and on any population change | one 32 B payload from the card's own address, `kind` 4 — **8 × 4 B: unit address · port · rung code · status** — the wiring the sweep built, delivered as data. **The same table shape lives at every level**: a card reports its spurs' units, an Argus reports its positions' sondes, and each master knows only its own children; **the Mayak composes the reported tables into the station tree** and decodes by walking it — port → table → slot → unit → (a carrier's) table → position → sonde. The roster and the mirror are written from these, never typed |
+| **the segment table** | after FLOOR, and on any population change | from the card's own address, `kind` 4 — **eight rows of 4 B a frame: unit address · port · rung code · status** — the wiring the sweep built, delivered as data. **A Bifrost sends sixteen rows in two frames, always both**, in port order and then in slot order; the header's `slot` byte says which, 1 for rows 1–8, 2 for rows 9–16. An Argus sends one. A unit's row is what the head calls it by in `ASSIGN_ADDR` and `0xFF4F + row`; the card puts the port's slot in its place. **The same table shape lives at every level**: a card reports its spurs' units, an Argus reports its positions' sondes, and each master knows only its own children; **the Mayak composes the reported tables into the station tree** and decodes by walking it — port → table → slot → unit → (a carrier's) table → position → sonde. The roster and the mirror are written from these, never typed |
 | **`PORTS`** | once a minute, and on `GET PORTS` | one 32 B payload from the card's own address, `kind` 7, in the card's map — `VBUS` · `CURRENT` per power socket as raw `INA237` registers, 4 B a socket, the up port first then down 1–4; the four down ports' leak-watch words; the card's temperature (§5) |
 | **`HEALTH`** | on `GET HEALTH` only | from the card's own address, `kind` 8, in the card's map — the link-error counts per port and the rest of the card's internals (§5) |
 | **a unit's `REPORT`** | as it arrives | passed through like a DATA frame — the second prepended, nothing read. An Argus tiles its sondes' 8 B report payloads by position under the NUMBER that owns them, as it tiles data |

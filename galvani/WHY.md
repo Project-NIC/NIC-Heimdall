@@ -82,7 +82,7 @@ did not. `G-300-S`'s ~10 µH was half the answer, the volt-second product wantin
 **`MPQ4321` — superseded on one axis.** It won on every other (−40…+150 °C, 42 V load dump,
 output-referred `PG`, one `R_FREQ`, $0.45) and lost on **±10 % spread spectrum that no pin, bit or
 order code turns off**: a discrete line can be notched or stepped around, a smear cannot, and under
-Tesla (5–512 kHz) and Marconi (0.5–16 MHz) every harmonic to 16 MHz is in band.
+Tesla (5–512 kHz) and Marconi (0.5–30 MHz) every harmonic to 30 MHz is in band.
 
 **`LMR43610` locked to 2²¹ by its `SYNC` pin — dropped with the pin.** 680 dB where 80 dB was three
 orders past the requirement, a clock the boards lack, the frequency baked into the part number; an
@@ -119,7 +119,7 @@ one shunt, a node at 11 %.
 population.
 
 **The 70 kHz noise criterion, and parking the converter on a decimator zero.** The rule could not
-be written for Marconi (0.5–16 MHz), and a boundary-mode island flyback follows the load (335 kHz at
+be written for Marconi (0.5–30 MHz), and a boundary-mode island flyback follows the load (335 kHz at
 3 W, inside Tesla's band). **Every frequency this family can buy lands in somebody's band**: the
 defence is distance, layout, forced PWM where a band listens, and the bench. Its arithmetic went
 with it.
@@ -764,10 +764,10 @@ its ~2 A saturation sits on that limit.
 
 ## Murata's `DFE252012F-2R2M` on the `TPS629206` — superseded by the house `WPN252012H2R2MT`
 
-One 2.2 µH serves the filters and the cell, so the six boards with this buck — Tesla, Marconi,
-the two scintillation Quarks, the card and Quake — carry one inductor kind, not two. `I_SAT`
-2.6 A against 3.3, still over the ~2.2 A the limit overshoots to; `DCR` 0.12 Ω against 0.082,
-~14 mW more at the cell's 0.6 A ceiling; $0.04 against $0.15 (11 Nov 2026).
+One 2.2 µH serves the filters and the cell, so the boards with this buck — Tesla, Jansky, Marconi,
+the two scintillation Quarks, the card and Quake — carry one inductor kind, not two. `I_SAT` 2.6 A
+against 3.3, still over the ~2.2 A the limit overshoots to; `DCR` 0.12 Ω against 0.082, ~14 mW more
+at the cell's 0.6 A ceiling; $0.04 against $0.15 (11 Nov 2026).
 
 ## An 800 V FET on `G-300-U-6` — not taken
 

@@ -14,7 +14,7 @@
 #include "hnrc.h"
 #include "hmlf.h"
 
-#define NIC_INGEST_UNITS   32u      /* four trunks of eight */
+#define NIC_INGEST_UNITS   32u      /* the station's ceiling, in any mix over the cards */
 #define NIC_INGEST_ROWS    256u
 #define NIC_SPOOL_BYTES    16384u
 #define NIC_SPOOL_SECONDS  8u

@@ -50,10 +50,10 @@ yields ~2.8·10⁶ electrons; a PIN yields **one** pair per photon. The PIN's be
 
 | deposit | SiPM | PIN | ratio |
 |---|---|---|---|
-| 200 keV | 0.138 nC | 0.42 fC | |
-| 500 keV | 0.344 nC | 1.04 fC | **330 000×** |
-| 1 MeV | 0.688 nC | 2.09 fC | constant across the range |
-| 3.5 MeV | 2.41 nC | 7.30 fC | |
+| 200 keV | 0.128 nC | 0.42 fC | |
+| 500 keV | 0.320 nC | 1.04 fC | **306 000×** |
+| 1 MeV | 0.640 nC | 2.09 fC | constant across the range |
+| 3.5 MeV | 2.24 nC | 7.30 fC | |
 
 **The constant ratio hands the energy scale over with one number, and a departure from it is a
 fault that needs no reference to notice.** There is no range switch: both channels record every
@@ -67,10 +67,10 @@ event, two converter inputs in parallel, and which to believe for a pulse is a l
                      |<------ overlap: the scale transfers here ------>|
 ```
 
-The weight shifts near 500 keV — the SiPM bends near 700 keV, the PIN still has S/N ≈ 7 at 500 keV
-— and in the overlap both measure the same event and must agree at 330 000. **Both rulers are free
-and always present**: the SiPM's own dark counts (the 1 p.e. peak), and for the PIN the **cosmic
-muon** at ~14 MeV, about one every ten seconds on a 2.5 × 2.5 cm face.
+The weight shifts near 500 keV — the SiPM bends near 700 keV, the PIN has S/N ≈ 4 at 500 keV and
+≈ 6 at 700 — and in the overlap both measure the same event and must agree at 306 000. **Both
+rulers are free and always present**: the SiPM's own dark counts (the 1 p.e. peak), and for the PIN
+the **cosmic muon** at ~14 MeV, about one every ten seconds on a 2.5 × 2.5 cm face.
 
 **The two sensors sit side by side on the crystal's one window** — a sealed can with a second window
 opposite is not a part the market offers (`../../WHY.md`). One crystal, one event, both channels
@@ -83,8 +83,9 @@ integrating it; the cost is light per sensor, **13.3 MeV instantaneous ceiling s
 | energy | no | **yes, real pulse height** |
 | muon ruler | no | **yes** |
 
-**Light collection is assumed at 40 % onto one sensor; two sensors sharing the window get 25–35 %
-each**, and every figure below falls with it — the weakest number in this document.
+**Light collection is assumed at 40 % of the crystal's light, and two sensors sharing the window
+divide it by their areas**: ~11 % to the SiPM's 6 × 6 mm, ~29 % to the quadrant's 10 × 10 mm. Every
+figure below scales with it — the weakest number in this document.
 
 ### The charge economy, and why the bias decoupling is a microfarad
 
@@ -109,7 +110,8 @@ error**, gain being proportional to overvoltage:
 | **1 µF** | 0.02 % | **0.36 %** | **39 MeV** |
 | 4.7 µF | 0.00 % | 0.08 % | 184 MeV |
 
-**At 100 nF this saturates before the cell count does. Fit 1 µF with 100 nF in parallel** — the
+**At 100 nF this saturates before the cell count does. 1 µF with 100 nF in parallel is the least;
+the board fits 4.7 µF**, which stays over it under the bias (`HARDWARE.md`) — the
 small part carries the edge, the large one the charge.
 
 ### The readout impedance is zero
@@ -186,10 +188,10 @@ own gain:
 | GM tube | 3.1·10⁸ | 312 000 | gas avalanche, ~10⁸ |
 | SiPM, gamma @662 keV | 2.8·10⁹ | 2 840 000 | Geiger, 2.8·10⁶ |
 | He³ tube (Helion) | 1.25·10⁶ | 1 248 | gas gain ~10⁴ — its floor is the tube's leakage |
-| **PIN @662 keV** | **1.2·10⁴** | **12** | **none** |
+| **PIN @662 keV** | **8.6·10³** | **9** | **none** |
 
 **The noise is set by the diode's capacitance**, so the specification is a small diode: 100 pF gives
-1940 e⁻ and S/N 6 at 662 keV, 50 pF 970 e⁻ and 12.
+1940 e⁻ and S/N 4 at 662 keV, 50 pF 970 e⁻ and 9.
 
 ### A bipolar common-base stage belongs to a fast channel
 
@@ -218,7 +220,7 @@ decides.**
   whole front end**: the anode on its summing node, `Cf` ∥ `Rf` in both arms, the outputs into the
   RC at the converter pins, `VOCM` from the converter's `VCM`. 135 MHz GBW, 3.3 nV/√Hz, 1.35 mA. The
   150 pF at the pins takes the sample-and-hold's kickback, so the driver's bandwidth serves the ≤
-  6.5 MHz signal, not the encode rate — `THS4541` stays Marconi's.
+  6.5 MHz signal, not the encode rate.
 
 | channel | stage 1 | stage 2 |
 |---|---|---|
@@ -228,7 +230,7 @@ decides.**
 
 **Every channel hands the converter the same pulse — unipolar, ~1.5 µs, back on the baseline within
 ~5 µs** — so one trigger and one area algorithm serve all. The PIN is a bought part, **the quadrant,
-four segments on a 10 × 10 mm die**, or a single diode; the board carries **1–4 inputs by
+four segments on a 10 × 10 mm die**; the board carries **1–4 inputs by
 population**, one `LTC6269` to two segments.
 
 - **`Cf` = 10 pF, not 1 pF.** ENC does not depend on `Cf`; 1 pF cannot survive the 0.2–0.5 pF of
@@ -239,7 +241,7 @@ population**, one `LTC6269` to two segments.
   tail lives only at the `LTC6268`'s output, and the CR with its pole-zero resistor trims what the
   chain sees to 1.5 µs without undershoot. Three passive parts a channel.
 - **The gain is stage 2's.** At ×50 the `THS4551` keeps 2.7 MHz against 1 MHz of pulse content; the
-  muon's 29 fC lands at 145 mV ≈ 1 200 LSB over a ~6 LSB floor.
+  muon's 29 fC lands at 145 mV ≈ 1 200 LSB over a ~10 LSB floor.
 - **Speed is `GBW × Cf`.** The `THS4551` with 1 nF holds the SiPM node to `I/(2π·GBW·Cf)`, 1.2 Ω: 9
   mV at a 662 keV peak (0.4 % of overvoltage), ~20 mV at a real muon, 200 mV = 8 % only under the
   instantaneous-flash bound — which is the PIN's event by design. **`Cf` is set by the ruler, not by
@@ -262,20 +264,26 @@ segment, against ~25 pF fully depleted at 70 V:
 | `LTC6268` current noise | ~9 | `i_n·√τ` |
 | `Rf` 4.7 MΩ, four | ~380 | `√(τ/R)` |
 | diode leakage, ~1.2 nA at 25 V | ~150 | `√(I·τ)` |
-| **total** | **~1 550** | **threshold ~260 keV** (3σ against ~18 e⁻/keV on the crystal) |
+| **total** | **~1 550** | **threshold ~360 keV** (3σ against ~13 e⁻/keV, the quadrant's share of the crystal's light) |
 
-A single diode lands at ~2 050 e⁻ / ~340 keV; at 70 V the quadrant would be ~990 e⁻ / ~165 keV.
+**The quadrant is the part.** A single diode of the same area lands at ~2 050 e⁻ / ~470 keV, no
+margin under the handover and none left at +60 °C, and is not fitted; at 70 V the quadrant would be
+~990 e⁻ / ~230 keV.
 **Nothing below ~500 keV consumes the threshold** — the SiPM owns the spectrum from ~30 keV, the
-PIN's work starts at the handover — so 260–340 keV keeps 1.5–2× of margin. The first row is the
+PIN's work starts at the handover — so ~360 keV keeps 1.4× of margin. The first row is the
 diode's capacitance; the ~400 e⁻ under it is the resistor and the leakage, which no op-amp moves.
 
 **Temperature moves the diode**, its leakage ~1.09× per °C — doubling every 8 °C:
 
 | diode at | leakage at 25 V | its ENC | quadrant threshold | DC across `Rf` |
 |---|---|---|---|---|
-| 25 °C | ~1.2 nA | ~150 e⁻ | ~260 keV | 6 mV |
-| +60 °C | ~24 nA | ~700 e⁻ | ~280 keV | 0.11 V |
-| +85 °C | ~220 nA | ~2 000 e⁻ | ~420 keV | 1.0 V |
+| 25 °C | ~1.2 nA | ~150 e⁻ | ~360 keV | 6 mV |
+| +60 °C | ~24 nA | ~700 e⁻ | ~390 keV | 0.11 V |
+| +85 °C | ~220 nA | ~2 000 e⁻ | **~580 keV** | 1.0 V |
+
+**The threshold passes the handover's 500 keV with the diode at ~78 °C.** Above that a pulse the PIN
+does not cross is the SiPM's alone, up to ~580 keV at +85 °C, still under the 700 keV where the SiPM
+bends.
 
 **The diode is rated −40 °C or it is not fitted.** The catalogue 10 × 10 mm PINs stop at −20 °C
 (Hamamatsu `S3590`/`S8650`, First Sensor `PS100-6`) or −10 °C (OSI `PIN-10DP`) — the epoxy package,
@@ -287,7 +295,7 @@ with its PIN**; Excelitas `VTH3020`, a chip-on-board die, is the one to ask abou
 **The PIN rides the SiPM's bias, through 1 MΩ and 100 nF C0G 100 V to the common cathode**, taken
 off the `LT3571`'s output ahead of the SiPM's 2 × 49R9 filter. The bias sets the capacitance and
 nothing else. A 15 mV servo step a minute reaches the node as ~10 pA; the RC divides the switching
-line by ~10⁶. **A second `LT3571` at 50–70 V** would buy a 165 keV threshold nobody consumes and put
+line by ~10⁶. **A second `LT3571` at 50–70 V** would buy a 230 keV threshold nobody consumes and put
 a switcher beside the quietest node on the board.
 
 **The shaping stays 1.5 µs**: at the 10⁵ counts/s the converter keeps separated it is already ~10 %
@@ -316,7 +324,7 @@ design.
 **The heads are on the boards' underside, windows down, and there is no head connector.**
 
 **The guard ring** protects the `LTC6268`'s high-impedance node against surface leakage across the
-PCB. Twelve thousand electrons do not swallow it the way a tube's million do, least of all in an
+PCB. Nine thousand electrons do not swallow it the way a tube's million do, least of all in an
 outdoor enclosure where water condenses.
 
 ### The chain into the converter — no shaping amplifier
@@ -326,8 +334,8 @@ SiPM -> THS4551 charge stage (tail 1.5 µs) ----------------------+ the RC at th
 PIN segment(s) -> LTC6268 -> CR+pole-zero 1.5 µs -> THS4551 sum+gain --+
 ```
 
-**Nothing is stretched; the shaping is digital**, on the H7A3. **The converter's front end is
-Marconi's entire**: the `AD9251` takes **2 V<sub>PP</sub> differential into an unbuffered
+**Nothing is stretched; the shaping is digital**, on the H7A3. **The converter's front end**:
+the `AD9251` takes **2 V<sub>PP</sub> differential into an unbuffered
 switched-capacitor sample-and-hold about `VCM` = 0.9 V**, so the pins carry **24.9 Ω ×2 in series
 plus 150 pF differential**, a corner at 21.2 MHz, and **200 Ω ×2 to `VCM` behind 0.1 µF ×2** as
 termination and bias. **That network is the anti-alias filter**: Nyquist is 22.02 MHz at 21 × 2²¹,
@@ -380,7 +388,7 @@ this size*, independent of `Neutron`'s screens.
 sub-millisecond and the capture gammas follow at 10 ms. **511 keV lands inside the handover blend
 and is read there** — the coincidence identifies it, not the resolution.
 
-**A muon crossing the PIN's silicon but not the crystal deposits ~24 000 electrons directly**, ~1.7
+**A muon crossing the PIN's silicon but not the crystal deposits ~24 000 electrons directly**, ~1.8
 MeV on the crystal's scale, near the hydrogen line in an untriggered spectrum; it separates by shape
 — nanoseconds against CsI(Tl)'s microsecond decay.
 
@@ -597,9 +605,9 @@ materials `../../tubes/gadolin/CONSTRUCTION.md` §8.
 | detector | packaged scintillator assembly | **the dominant line** |
 | photosensor | `MICROFC-60035-SMT`, two — the crystal's and the block's | — |
 | bias | `LT3571` class — boost with an integrated current monitor | — |
-| bias decoupling | **1 µF ∥ 100 nF at the chip** + 2× 49R9 filter | pennies, not optional |
+| bias decoupling | **4.7 µF ∥ 100 nF at the chip** + 2× 49R9 filter | pennies, not optional |
 | PIN charge amplifiers | `LTC6268` / dual `LTC6269`, one section a segment, 1–4 by population | ~$4 a segment |
-| segmented PIN | the quadrant (4 segments, 10 × 10 mm) or a single diode, rated −40 °C inside its assembly | — |
+| segmented PIN | the quadrant (4 segments, 10 × 10 mm), rated −40 °C inside its assembly | — |
 | converter drivers | `THS4551` + 24.9 Ω ×2 / 150 pF / 200 Ω ×2 at the pins | ~$2.30 each |
 | converter | **`AD9251-80`** at 21 × 2²¹ a channel | — |
 | MCU | **`STM32H7A3IIT6`**, −40…+85 °C | — |
@@ -624,8 +632,8 @@ is a line sensor.
 ### What to send out for quotation
 
 1. **Sealed CsI(Tl) assembly**, ~25 mm cube, coupled to a 6 × 6 mm SiPM window.
-2. **The same assembly with the PIN beside the SiPM on the one window**, **rated −40 °C with its
-   PIN**, the PIN at ~25 V reverse.
+2. **The same assembly with the PIN, a 10 × 10 mm quadrant, beside the SiPM on the one
+   window**, **rated −40 °C with its PIN**, the PIN at ~25 V reverse.
 3. **Two `⁶LiF/ZnS(Ag)` screens** (`EJ-426` class): the 0.5 mm `HD` and a **thin one, ~0.15–0.2 mm
    on the 0.25 mm clear polyester carrier** — coating weights offered and gamma rejection in
    writing; a `¹⁰B` screen as an enquiry behind them.

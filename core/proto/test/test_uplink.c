@@ -5,7 +5,8 @@
  * live file, each rewound as the session says, the server's files unchanged by a resend; the
  * sequence across its wrap; a damaged entry passed over; ACK and how far behind the server is;
  * WINDOW answered before the forward stream, for one address and for all, each file's cut the
- * archive's reference cut (ses_window_cut) entry for entry; the queue's bound. */
+ * archive's reference cut (ses_window_cut) entry for entry; the queue's bound; the head's
+ * products before the units' files, and a unit held back sent in a window alone. */
 #include "../nic_uplink.h"
 
 #include <stdio.h>
@@ -380,6 +381,28 @@ int main(void)
     drain();
     CHECK(nic_up_window_ask(&up, 0x77, t_mid, 1) == -1);
     CHECK(!nic_up_window_ask(&up, 0x16, t_mid, 1));
+
+    /* the head's products go before the units, though added last; a unit held back waits, its
+     * window answered, and goes on where it was when let go */
+    drain();
+    card_open(0x01, 0);
+    CHECK(!nic_up_files(&up, 0x01, 0, 0));
+    CHECK(!nic_up_hold(&up, 0x16, 1) && nic_up_hold(&up, 0x77, 1) == -1);
+    card_segment(0x52, 3, 30);
+    card_segment(0x16, 6, 30);
+    uint32_t held_s = clock_s;
+    card_segment(0x01, 0, 30);
+    from = nlog;
+    drain();
+    CHECK(nlog == from + 2 && log_[from].addr == 0x01 && log_[from + 1].addr == 0x52);
+    CHECK(!nic_up_window_ask(&up, 0x16, held_s, 9));
+    from = nlog;
+    drain();
+    CHECK(nlog == from + 1 && log_[from].addr == 0x16);
+    CHECK(!nic_up_hold(&up, 0x16, 0));
+    from = nlog;
+    drain();
+    CHECK(nlog == from + 1 && log_[from].addr == 0x16);
 
     for (int k = 0; k < nsrv; k++)
         free(srv[k].image);

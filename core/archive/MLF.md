@@ -33,7 +33,8 @@ weather an hour over the head's modem and keeps everything else on its cards unt
 **A rule keeps or drops a frame by comparing bytes; it never converts a value.** What reaches the
 card is the unit's own bytes, raw, in its own frames: the archive stays derive-from-raw, a mean or
 a calibrated value is the server's, and the head interprets no payload — it compares bytes and
-cuts payloads along the layout's widths.
+cuts payloads along the layout's widths. **The one exception is the hourly map** of Jansky and
+Marconi, a product drawn beside the archive and never in its place (*The hourly map*).
 
 | rule | keeps |
 |---|---|
@@ -67,8 +68,8 @@ changed from the handset or by the server over the authenticated channel:
 | TYPE | default recording rule |
 |---|---|
 | Palatine | `CHANGE`, per block, at least every 3600 s |
-| Tesla | `NONZERO`, at least every 60 s |
-| every other | `ALL` |
+| Tesla · Jansky · Marconi | `NONZERO`, at least every 60 s |
+| every other, and the head's products | `ALL` |
 
 **The send rule** uses the same vocabulary over what was recorded — it cannot send what the
 recording rule dropped — and on a block payload may name the modules it takes: a block of another
@@ -79,8 +80,8 @@ uplink*).
 
 - **The size follows the unit's rate** (MLF §1, `size`): a setting per address in the head's
   configuration mirror, set like the rules. The default is **64 MB for an address recorded under
-  `ALL`** and **1 MB for every other** — a Quake fills 64 MB in hours, a Palatine under `CHANGE`
-  takes months over one. The base is exFAT.
+  `ALL`**, 16 MB for the head's products and **1 MB for every other** — a Quake fills 64 MB in
+  hours, a Palatine under `CHANGE` takes months over one. The base is exFAT.
 - **A file closes only when full**, as the core has it — a Palatine's file runs for months, a
   Quake's for hours.
 - **The path is the address and the day the file opened**, on the station's scale:
@@ -90,16 +91,18 @@ uplink*).
 - **The cards fill in a circle.** Both cards carry the same files, and **512 MB is kept free on
   each**: when either falls below it, the oldest files go — by their first second, whatever the
   address, never a file still open — from both cards, until both are above it again, so a write
-  never meets a full card. A file goes whole; exFAT frees no part of one. A 512 GB card holds ~6
-  weeks of the full station at the raw ceiling and decades of a station of slow quantities
-  (`../UPLINK_TRANSPORT.md`), so the circle turns only where nobody comes; a file given up before
-  the server acknowledged it whole is a line in the event log.
+  never meets a full card. **The head's products, address `01`, go last**, when no other closed
+  file is left: the hourly maps outlive the detail they were drawn from. A file goes whole; exFAT
+  frees no part of one. A 512 GB card holds ~6 weeks of the full station at the raw ceiling and
+  decades of a station of slow quantities (`../UPLINK_TRANSPORT.md`), so the circle turns only
+  where nobody comes; a file given up before the server acknowledged it whole is a line in the
+  event log.
 - **The two cards carry the same bytes.** The second card is the mirror.
 
 ## The header — the source and the sections
 
 **The source** (MLF §2, bytes 16–19): **the station** in bytes 16–18, its identity, little-endian,
-and **the address** in byte 19 — `TYPE«4 | NUMBER`, 0 for the event log.
+and **the address** in byte 19 — `TYPE«4 | NUMBER`, 0 for the event log, 1 for the head's products.
 
 **Every second in the file is the station's continuous scale** — GPS time in the Unix epoch,
 leap-blind, as Kronos labels it (`../PROTOCOL.md` §4): the header, the records, the configs and the
@@ -145,11 +148,11 @@ measuring the same motion or field as this one — Quake's two accelerometers on
 which NRC may code this one as the difference; the reference is always a lower channel. **The class
 says what the fields do not**: Quake, Gauss, Pascal and the `Quark` boards are fields and class 0;
 **Palatine** is class 1 with no fields, its payload read with the `PROFILE` sections; **a record
-front** — Pip, Marconi, Sputnik, and Tesla behind its fixed offsets — is class 2, its records read
-by the TYPE's decoder as its own `BUS.md` defines it at the layout's revision. **An Argus NUMBER's
-payload is four 8 B positions**, each read by the mini layout of the sonde `UNIT` seats there. A
-TYPE the head holds no layout for is archived with none: a reader gets its bytes and an unknown
-TYPE, never a failure.
+front** — Pip, Jansky, Marconi, Sputnik, and Tesla behind its fixed offsets — is class 2, its
+records read by the TYPE's decoder as its own `BUS.md` defines it at the layout's revision. **An
+Argus NUMBER's payload is four 8 B positions**, each read by the mini layout of the sonde `UNIT`
+seats there. A TYPE the head holds no layout for is archived with none: a reader gets its bytes and
+an unknown TYPE, never a failure.
 
 **`PROFILE`** — `type 1 B` (ModBus 4..61) · `runs 1 B`, then per run `start register 2 B ·
 registers 1 B` and per register `flags 1 B` (bit 0 signed · bit 1 low half of a 32-bit value · bit
@@ -205,6 +208,49 @@ both cards before the head goes down (`../../mayak/HARDWARE.md`).
 layout's widths, and the rules compare bytes; no value is read anywhere. **A wrong layout costs
 compression and never data** — NRC is lossless whatever widths it is given.
 
+## The hourly map — Jansky and Marconi
+
+**The two wide receivers send all they find, and the head draws a map of it once an hour.** Their
+detail is up to 1.8 GB a day from Jansky and 1.4 from Marconi: the cards keep it, a link does not
+carry it. The map is what leaves.
+
+**The maps are the series of address `01`, the head's own products**, beside its event log `00`; no
+NodBus unit has that address. Its records are blocks like any other (*A record*), coded, sent and
+cut by a window as every unit's are. The block's module says what it is, and its first byte the
+unit's first address. Values are little-endian; a frequency is in the unit's own steps.
+
+| module | what | data |
+|---|---|---|
+| 1 | a row of the map | `source 1 B · what 1 B` (0 a band, 1 a named station) `· row 1 B · width 1 B` (2ⁿ steps, 0 for a station) `· frequency 3 B` (a band's lower edge) `· values 1 B` (3) `· columns 1 B` (60) `· seconds a column 1 B` (60) `· zeros 2 B`, then 60 least, 60 mean and 60 highest levels |
+| 2 | a value that moved | `source · what · row · level 1 B · frequency 3 B · zero 1 B` |
+| 3 | the impulses' count | `source · what 1 B` (0 strokes, 1 power lines and machines) `· columns 1 B · seconds a column 1 B`, then 60 counts of 2 B |
+| 4 | a record as the unit sent it | `source · back 1 B` (seconds before this record's second) `·` the 8 or 32 B; the frame and the status are the unit's |
+
+- **A record's second is the last of its minute, a map's the last of its hour**, so the series'
+  seconds never go back.
+- **A row is a band or a station.** The 128 bands split the unit's whole frequency scale evenly:
+  4096 Hz each on Jansky, 262 144 Hz on Marconi. Up to 32 stations a unit, those named
+  by hand in its `STATIONS`, have a row each; a record within 1 Hz of the name on Jansky and 20 Hz
+  on Marconi counts. A row in which nothing was heard for the
+  hour is not sent.
+- **A level is one byte**: 0.5 dB a step, 255 the top of the station's scale, 1 its bottom and all
+  under it, 0 nothing measured. The mean is the mean of the levels in dB.
+- **What a band is made of**: Jansky's carriers in it, Marconi's 32 parts of the spectrum in it.
+- **A value leaves between two maps when its minute's mean has moved** from the last one sent by
+  more than 1 dB and by more than three times its usual step from minute to minute, which the head
+  learns for every row. A row that falls silent is told, level 0, after its second empty minute.
+- **What a map does not show goes one by one**: the 32 strongest strokes of a minute, the strongest
+  impulse of every other source, and up to 256 texts, sounders' results and states of the main
+  stations. All the rest is in the counts and on the cards.
+- **The size**: 26 kB an hour for all 128 bands and 7 kB for 32 stations, before NRC — 0.8 MB a day
+  a unit at the most. The strokes add up to 1 MB a day, the texts what is on the air.
+
+**The detail stays on the cards** and leaves in a window or on a pulled card: a unit's archive is
+held back on every link that cannot carry it (*The uplink*). **The maps outlive it**: the circle
+takes the files of address `01` last (*The files*).
+
+The head writes the maps with `../proto/nic_map.c`; `ref/hmap.py` reads them.
+
 **The event log** is the series of address `00`: one record a line — `second 4 B · source 1 B ·
 code 1 B · detail 2 B · value 4 B`, the head's second when the line was written, the source address
 (0 the head, Hermes by its `ID`), and the code, detail and value of `../../mayak/FIRMWARE.md` §6 —
@@ -224,7 +270,8 @@ The live packet and the values frame go bare. A key is needed only to write, nev
   same file layout and holds the same files the cards hold; a full file needs nothing more. The
   `CURSOR` is per address: the file's sequence and the last entry the server holds, and the head
   sends forward from there. **This packet goes only where a link carries the volume** — Wi-Fi in a
-  window.
+  window. A link's setting names the addresses it holds back, Jansky's and Marconi's by default:
+  theirs go in the answer to a window alone, their maps in their place.
 - **The live packet** — what each address's send rule for that link selects from what was recorded
   since the last live packet, coded fresh by NRC as one segment per address, at the cadence the link
   is given. It is the server's live view, never its archive: the archive arrives later in archive

@@ -28,7 +28,7 @@ UNIVERSAL — any station, town or field, alongside a national network
   air temperature + humidity   2 m, in a radiation shield       an SHT45 probe on RS-485, ~$50
   pressure                     at the station                   an RS-485 barometer, 300–1100 hPa, ±1 hPa
     — or the three in one:     2 m, in the shield               a T/RH/P unit, S-THP-01A class, ~66 GBP
-  ground temperature           5 cm above the grass, no shield  an SHT45 probe on RS-485, ~$50 —
+  ground temperature + hum.    5 cm above the grass, no shield  an SHT45 probe on RS-485, ~$50 —
                                                                 the night minimum counts, the day is sun
   wind speed + direction       2 m                              cups and vane in one, ~$70,
                                                                 or a small 2D ultrasonic, ~$100–130

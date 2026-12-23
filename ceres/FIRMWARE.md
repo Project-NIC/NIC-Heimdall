@@ -48,18 +48,24 @@ contract (`../core/PROTOCOL.md` §7) will carry.
 `IDLE` — **Stop mode, so the board does not heat the plate it measures** (`HARDWARE.md`, *The
 bowl*): the front end off, the `THS4541` in power-down, the thermometer in shutdown, HSE off;
 **LPTIM on LSI** wakes the core for the thermometer every 10 s and for the cycle every interval, and
-**the USART wakes it on a start bit** (kernel clock HSI16 kept for it), so a poll is answered inside
-the RTU turnaround from Stop; `READING` — one cycle, ~53 ms, HSE and PLL back on for it; back to
-`IDLE`. The `THVD1450`'s receiver is the one part that never sleeps. A cut arm is a boot.
+**the USART wakes it on a start bit** (kernel clock the HSI, woken with it), so a poll is answered
+inside the RTU turnaround from Stop; `READING` — one cycle, ~53 ms, HSE and PLL back on for it; back
+to `IDLE`. The `THVD1450`'s receiver is the one part that never sleeps. A cut arm is a boot.
 
 ## 4. The read cycle
 
 For the reference, then for the electrode — `SEL` switched between, 1 ms of settling after
 each switch — and for each of the three frequencies:
 
-1. `AMP_EN` high; TIM1 stopped with its outputs low, `ARR`, CH3's `CCR` and the repetition
-   counter rewritten — **127 / 32 / 3 · 31 / 8 / 15 · 7 / 2 / 63** for 2²⁰ · 2²² · 2²⁴ Hz — and
-   restarted (`HARDWARE.md`, *Timers*).
+1. `AMP_EN` high; TIM1 stopped with its outputs low, `ARR`, the repetition counter and the compares
+   rewritten and the timer restarted (`HARDWARE.md`, *Timers*):
+
+   | | `ARR` | `CCR1`, `CCR2` | `CCR3` · `CCR4` | `RCR` |
+   |---|---|---|---|---|
+   | 2²⁰ Hz | 127 | 64 | 32 · 96 | 3 |
+   | 2²² Hz | 31 | 16 | 8 · 24 | 15 |
+   | 2²⁴ Hz | 7 | 4 | 2 · 6 | 63 |
+
 2. **1 ms** of settling: the drive's RC and the detectors' 1.6 kHz RCs.
 3. The ADC pair triggered by TIM1's update through the repetition counter — every 4th, 16th or
    64th period, **262 144 Hz at every frequency**, phase-locked to the drive and far inside the

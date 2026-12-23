@@ -40,8 +40,9 @@ is the vehicle.
 ## What a vehicle does to the measurement
 
 - **Vibration.** The rods are clamped and glued as on Tesla and the board sits on its standoffs;
-  **the attenuation terminals stay empty** — the 20 dB are soldered parts (`HARDWARE.md`), and a
-  pressed resistor does not ride a vehicle.
+  **the attenuation terminals stay empty**, a pressed resistor does not ride a vehicle. The 20 dB
+  are the range relay's (`HARDWARE.md`): it holds its contact to 20 g of vibration and to 50 g
+  for 11 ms (TE's sheet), and the firmware sets it again at every start.
 - **The vehicle's own noise.** Alternator ripple, the DC/DC converters, LED drivers and motors are
   steady or slow and sit in the detector's rolling background; they raise the floor and are
   reported in it. A petrol engine's ignition is impulsive at a rate the engine sets — 100 Hz at

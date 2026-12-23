@@ -12,19 +12,36 @@ void nic_tree_init(nic_tree *t)
     t->n = 0;
 }
 
-static void drop_where(nic_tree *t, uint8_t card, int argus)  /* argus −1: the card and all under it */
+static void drop_sondes(nic_tree *t, uint8_t card, uint8_t argus)
 {
+    uint16_t k = 0;
+    for (uint16_t i = 0; i < t->n; i++)
+        if (t->u[i].card != card || t->u[i].argus != argus)
+            t->u[k++] = t->u[i];
+    t->n = k;
+}
+
+/* rows from+1 to from+8 of a card out, and the sondes whose Argus stood in them */
+static void drop_half(nic_tree *t, uint8_t card, unsigned from)
+{
+    uint8_t out[256] = {0};
     uint16_t k = 0;
     for (uint16_t i = 0; i < t->n; i++) {
         const nic_seen *s = &t->u[i];
-        int gone = s->card == card && (argus < 0 || s->argus == (uint8_t)argus);
+        if (s->card == card && !s->argus && s->slot > from && s->slot <= from + 8)
+            out[s->addr] = 1;
+    }
+    for (uint16_t i = 0; i < t->n; i++) {
+        const nic_seen *s = &t->u[i];
+        int gone = s->card == card && (s->argus ? out[s->argus] : s->slot > from && s->slot <= from + 8);
         if (!gone)
             t->u[k++] = *s;
     }
     t->n = k;
 }
 
-static int put_rows(nic_tree *t, uint8_t card, uint8_t argus, const uint8_t table[NIC_PAYLOAD])
+static int put_rows(nic_tree *t, uint8_t card, uint8_t argus, unsigned from,
+                    const uint8_t table[NIC_PAYLOAD])
 {
     for (int i = 0; i < 8; i++) {
         const uint8_t *r = table + 4 * i;
@@ -38,7 +55,7 @@ static int put_rows(nic_tree *t, uint8_t card, uint8_t argus, const uint8_t tabl
         s->addr = r[0];
         s->card = card;
         s->argus = argus;
-        s->slot = (uint8_t)(argus ? i : i + 1);
+        s->slot = (uint8_t)(from + (unsigned)i);
         s->port = r[1];
         s->rung = r[2];
         s->status = r[3];
@@ -46,16 +63,18 @@ static int put_rows(nic_tree *t, uint8_t card, uint8_t argus, const uint8_t tabl
     return 0;
 }
 
-int nic_tree_card(nic_tree *t, uint8_t card, const uint8_t table[NIC_PAYLOAD])
+int nic_tree_card(nic_tree *t, uint8_t card, unsigned half, const uint8_t table[NIC_PAYLOAD])
 {
-    drop_where(t, card, -1);
-    return put_rows(t, card, 0, table);
+    if (half != 1 && half != 2)
+        return -1;
+    drop_half(t, card, 8 * (half - 1));
+    return put_rows(t, card, 0, 8 * (half - 1) + 1, table);
 }
 
 int nic_tree_argus(nic_tree *t, uint8_t card, uint8_t argus, const uint8_t table[NIC_PAYLOAD])
 {
-    drop_where(t, card, argus);
-    return put_rows(t, card, argus, table);
+    drop_sondes(t, card, argus);
+    return put_rows(t, card, argus, 0, table);
 }
 
 static nic_seen *row_at(nic_tree *t, uint8_t card, uint8_t argus, uint8_t slot)

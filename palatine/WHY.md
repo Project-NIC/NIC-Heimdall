@@ -22,12 +22,14 @@ W16/W23 (light sleep, deep-sleeping nodes) because nothing in the station is par
 board is ended and switched off. W21, no field calibration, is the station's
 (`../core/INTEROP.md`).
 
-## Two T/RH heights, a separate barometer and the 10 m wind — superseded
+## A second shielded T/RH, a separate barometer and the 10 m wind — superseded
 
-Air T/RH at two heights, a barometer apart from any T/H/P probe, wind at 10 m. A national network
-takes T/RH at 2 m only (the second thermometer is the ground minimum at 5 cm, unshielded), may
-house the barometer in the 2 m unit, and takes wind at 2 m, where evapotranspiration is computed;
-nobody stands a 10 m mast on a field.
+Air T/RH in a shield at two heights, a barometer apart from any T/H/P probe, wind at 10 m. A
+national network takes the air's T/RH at 2 m only, with a thermometer at 5 cm, unshielded, for the
+ground minimum; it may house the barometer in the 2 m unit, and takes wind at 2 m, where
+evapotranspiration is computed; nobody stands a 10 m mast on a field. The probe at 5 cm is the same
+SHT45 as at 2 m, so it gives the humidity over the grass as well, and that is kept: it shows the dew
+forming (`SENSORS.md`).
 
 ## The arms as a slow tier and a fast tier — dropped
 

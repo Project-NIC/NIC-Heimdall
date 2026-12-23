@@ -364,7 +364,7 @@ sample instants sit on the grid by construction and the archive's differences ne
 
 | | |
 |---|---|
-| `OSC_IN` | 2²² = 4.194304 MHz, the data body's `CLK` behind the buffer — a NOD carries no crystal |
+| `OSC_IN` | 2²² = 4.194304 MHz, the data body's `CLK` straight onto the pin — a NOD carries no crystal |
 | HSE | bypass |
 | PLL1 | M 1 · N 64 · P 2 → VCO 2²⁸ = 268.435456 MHz, `P` 2²⁷ |
 | SYSCLK, AHB, APB1/2, timer kernel | **2²⁷ = 134.217728 MHz**, no further division |

@@ -15,7 +15,7 @@ tracker, the three NODs, the control plane (`../FIRMWARE.md` §4–§8) — with
 type bits mean line classes, the floor record moves to type 3, the class is decided over a source
 and not an event, and the reset values are the grid's.** The announce is type 13; Steinmetz #1 is
 `0xD1`. Nothing else runs on the core. **The amplitude keeps Tesla's scale:** the image divides by
-its own chain's gain, 20 dB under Tesla's (`HARDWARE.md`), so a level means the same field on
+the gain of the range the relay stands in (`HARDWARE.md`), so a level means the same field on
 either. **The boot log** is kept as Tesla keeps it, its open point with it (`../FIRMWARE.md` §2).
 
 ## The three NODs — always three
@@ -81,6 +81,7 @@ Tesla's registers (`../FIRMWARE.md` §8), with these reset values:
 | `DET_MULT` | 4 | 4 |
 | `SRC_MULT` | 8 | **4** — corona is a product here, not a nuisance, and earns a slot |
 | `STRIP_LO` · `STRIP_MID` · `STRIP_HI` | 8–24 · 248–264 · 496–512 kHz | **on the line**: one below the PLC band, one inside it, one past the line traps, set under the line at commissioning |
+| `0x001C GAIN` | 0, the range relay open | **1, closed** — the front 20 dB down (`HARDWARE.md`) |
 | `0x001B PHASE_HIST` n | — | **new, read only**: the slot's histogram, 36 × (uint8 count, uint8 log amplitude), `kind` 5, paged |
 
 Each is a register and a `SET`, and a change is an archive epoch, as on Tesla.

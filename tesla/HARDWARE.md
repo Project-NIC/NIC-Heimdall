@@ -12,16 +12,16 @@
 
 **One board**: the three-rod magnetic front end, the `ADS127L14` converter with its reference and
 clock, the STM32H7A3IIT6 that runs the detection, the rails, the thermometers and the Galvani
-sockets. **It is one board under three images.** Between Tesla and Pip not a part on it differs;
-Steinmetz differs by three values a leg at the first amplifier (`steinmetz/HARDWARE.md`). `TIME OUT`
-is populated on every board, served by Pip's image and left idle by the others. §0 is the whole
-board at value level; the sections after it carry the calculation behind each value.
+sockets. **It is one board under three images**, Tesla, Pip and Steinmetz, and not a part on it
+differs between them. Its range is one of two, set by a relay at each first amplifier (§2, *The
+range*). `TIME OUT` is populated on every board, served by Pip's image and left idle by the others.
+§0 is the whole board at value level; the sections after it carry the calculation behind each value.
 
 ---
 
 ## 0. The starting build — what to draw
 
-**Build exactly this.** What is trimmed afterwards is one resistor and rows in the station
+**Build exactly this.** What is set afterwards is the range, by command, and rows in the station
 database (§0.5).
 
 ### 0.1 The antenna — wound once, then left alone
@@ -81,22 +81,22 @@ transimpedance one.
 | **S1** `THS4551` | **+5 V**, `VOCM` = 2.5 V | — | transimpedance, virtual short across the loop. **The 5 V is the converter's requirement, not the amplifier's**: `VCM` is 2.5 V and the FSR is ±4.096 V differential, so each pin has to reach **0.452 … 4.548 V**. On +5 V the THS4551 gives 0.20 … 4.80 V, a 0.25 V margin at each end; on +3.3 V it gives 0.21 … 3.09 V and is **1.46 V short at the top** |
 | `Rs1` | **15 Ω ×2** | 1 % thick film, JLCPCB Preferred `C22810` — no dc flows through it, so a thick film's excess noise has nothing to ride on | **in series with the coil, one per leg — the same value on both legs, so the differential input sees a symmetric source.** With the winding's own 1.0 Ω that is 31.0 Ω, which puts S1's lower corner at **2.0 kHz** — **31.9 dB of mains rejection at 50 Hz**, for **0.6 dB** at the bottom of the band. The 31.0 Ω together are 0.72 nV/√Hz against the amplifier's 3.3 nV. **It is also the current limit for the clamp below, so it goes first** |
 | `D1` | **BAV199** ×1, two diodes anti-parallel across the pair | low leakage | **the surge clamp, on the amplifier side of `Rs1`.** Behind the virtual short the coil sees 4.3 mV at full swing, so a 0.5 V threshold is 120× clear; it conducts only once S1 has stopped holding the short. ~3 pF against the winding's 125 pF. Shot noise at 1 nA leakage is 0.018 pA/√Hz against 6.2 pA/√Hz of signal floor — 340× below |
-| `Rf1` | **4.42 kΩ** differential → **2.21 kΩ ×2**, fitted as **2.2 kΩ ×2** | 1 % thick film, JLCPCB Basic `C4190` — 2.21 kΩ lies inside a 2.2 kΩ part's 1 %, so every figure computed at 4.42 kΩ stands; no dc, as `Rs1` | the transimpedance, and the **build constant — the same on every board, no trim.** It sets the **clipping field, ≈ 690 nT** on the prototype rod (§0.4 for what range that is, and for the recompute against the built rod). The noise floor that comes with it (~9 pT) still sits under outdoor QRN everywhere realistic |
+| `Rf1` | **4.42 kΩ** differential → **2.21 kΩ ×2**, fitted as **2.2 kΩ ×2** | 1 % thick film, JLCPCB Basic `C4190` — 2.21 kΩ lies inside a 2.2 kΩ part's 1 %, so every figure computed at 4.42 kΩ stands; no dc, as `Rs1` | the transimpedance, and the **build constant — the same on every board, no trim.** It sets the **clipping field, ≈ 690 nT** on the prototype rod with the relay open (§0.4 for what range that is, and for the recompute against the built rod). The noise floor that comes with it (~9 pT) still sits under outdoor QRN everywhere realistic |
 | `Cf1` | **31 pF** differential → **62 pF ×2**, each with **10 Ω** in series | C0G · 0402, the 10 Ω JLCPCB Basic `C25077` | **the first pole of the chain** — corner **1.16 MHz**, an octave above the 512 kHz band top rather than at it (§2); the parts land where E24 lands and the node's FIR calibrates the whole measured curve. Stability: the minimum against the winding's 125 pF is **5.8 pF**, so this keeps 5.3× of margin, the high-frequency noise gain `1 + C_in/Cf1` is ~5.0, and the THS4551 is unity-gain stable. **10 Ω in series with each `Cf1`** — TI's differential-transimpedance procedure, so the capacitor does not resonate with the amplifier's inductive open-loop output impedance; the zero it makes with 62 pF sits at 257 MHz, two decades above the 27 MHz closed loop, so the 1.16 MHz pole does not move |
+| **the relay's leg**, one a leg of S1 | **22 Ω** + a contact + (**220 Ω** ∥ (**560 pF** + **47 Ω**)), across `Rf1` and `Cf1` | 1 %, C0G · 0402: 22 Ω Basic `C25092`, 220 Ω Basic `C25091`, 47 Ω Preferred `C25118`, 560 pF `C107008` | **the range** (§2, *The range*). Open, S1 is as the rows above; closed, 20 dB down, the clipping field ≈ 7.0 µT and the pole where it was |
 | **S2** `THS4551` | +5 V, `VOCM` = ADC `VCM` | — | band-pass + ADC drive, gain ×2. Swing **4.60 V** differential at 25 °C, **4.56 V** over −40/+125 (rails 0.20/4.80 and 0.22/4.78) |
 | `Cin` | **33 nF** ×2 | X7R | high-pass **4.9 kHz** — the second high-pass pole (the antenna's 2.0 kHz is the first). The corner is set against the whole 990 Ω series sum below, so it did not move when `Rg` shrank |
 | **RC ladder** | **2 sections**: `R1` **270 Ω** ×2 → `C1` **330 pF** across the pair → `R2` **390 Ω** ×2 → `C2` **330 pF** across the pair | 1 % / C0G | **the inter-stage chain.** Its poles, solved with `R1`, `R2` and `Rg` in place, **0.81 and 2.05 MHz** — with `Cf1` (1.16 MHz) and `Cf2` (1.17 MHz) four staggered real poles, all of them above the band, each section different values, the high-pass poles turning back part of the phase the low-pass poles cost. The shunt capacitors bridge the pair (one part per node, no ground reference). No inductor anywhere — the only wound part in the chain is the antenna |
 | `Rg` | **330 Ω** ×2 | 1 % | the ladder's termination — and the third piece of the gain resistance: **`R1`+`R2`+`Rg` = 990 Ω per leg is what `Rf2` works against**, so the ladder's series resistance is not an insertion loss at all, it is part of the gain resistor. S2's noise gain (×3) is unchanged from the old 1 kΩ `Rg` |
 | `Rf2` | **2 kΩ** ×2 | 1 % | **×2 — settled** (2 kΩ / 990 Ω = 2.02): the insertion-loss question dissolved with the series-sum trick above, and ×4 is not needed |
 | `Cf2` | **68 pF** ×2 | C0G | the closing low-pass pole, **1.17 MHz** |
-| **attenuation terminals** | 2× push-in clamp across the `Rf2` legs, **unpopulated** | — | the only field trim: a metal-film resistor pressed in per leg lowers the driver gain without touching any filter corner. For the site that turns out to sit under a transmitter. **1.6 kΩ is the least that helps, 7 dB:** below it S1 reaches its own rails first, at 1.58 µT; a site that needs more takes Steinmetz's values at S1 (`steinmetz/HARDWARE.md`) |
+| **attenuation terminals** | 2× push-in clamp across the `Rf2` legs, **unpopulated** | — | a step between the relay's two ranges: a metal-film resistor pressed in per leg lowers the driver gain without touching any filter corner. **1.6 kΩ is the least that helps, 7 dB:** below it S1 reaches its own rails first, at 1.58 µT; a site that needs more closes the relay (§2, *The range*) |
 | `Rs2` | **27 Ω ×2** | 1 % thick film, JLCPCB Preferred `C25190` | the series arm between S2 and the converter — they form the RC at `AIN±` with the footprint below; the datasheet's own input network asks 24.9 Ω, and 27 Ω is the nearest Basic or Preferred value on the side that isolates the amplifier more |
 | `Cd` | **not populated — settled** | — | the datasheet's 2 × 22 Ω + 2.2 nF is the charge reservoir for a sampling input; with the precharge buffers ON the input is a fixed ±1.5 µA and `Rs2` alone is the network. Fitted, 2.2 nF against 2 × 27 Ω is a fifth pole at 1.34 MHz — 0.6 dB more droop at 512 kHz and 1.9 dB more at 1 MHz, inside the one curve the FIR corrects and worth neither. The footprint stays across `AIN±` as the fallback if the buffers are ever turned off |
 
-**Nothing in the chain switches.** The gain is a build constant sized to a clip field that is the
-same everywhere (≈ 690 nT on the prototype rod, §0.4), so there is nothing left for a per-site
-mechanism to do. The only provision is the pair of unpopulated clamp positions across `Rf2` above —
-a pressed-in resistor, not a switch.
+**Nothing in the chain switches in service.** The range is one of two, ≈ 690 nT or ≈ 7.0 µT on the
+prototype rod; the relay at S1 is set once for the site and stays (§2, *The range*). Besides it
+there is only the pair of unpopulated clamp positions across `Rf2` above — a pressed-in resistor.
 
 ### 0.3 The converter
 
@@ -124,7 +124,7 @@ a pressed-in resistor, not a switch.
 |---|---|---|
 | converter noise | **25.1 µV** RMS | sinc4, OSR 16, max speed — datasheet |
 | **noise floor, field-referred** | **≈ 9.1 pT** RMS over 5–512 kHz | computed at `Rf1` 4.42 kΩ through the full chain after the FIR has flattened it, on the prototype rod's `N·A·µ_eff` of 1.65 m² (`design/chain.py`) — the chain 5.7 pT ⊕ the converter 7.1 pT (§5); per strip 3.3 pT low, 1.35 pT middle, 1.7 pT high. Still under outdoor QRN, which is the only bound that matters |
-| **clipping field** | **≈ 690 nT** | the converter's ±4.096 V full scale through S2's ×2.02 and `Rf1` — S2's 4.60 V rail sits above it and is the margin, not the clip — **this is the sized number and the one the bench can check** |
+| **clipping field** | **≈ 690 nT** | the converter's ±4.096 V full scale through S2's ×2.02 and `Rf1` — S2's 4.60 V rail sits above it and is the margin, not the clip — **this is the sized number and the one the bench can check**. With the relay closed ≈ 7.0 µT (§2, *The range*) |
 | **blind circle**, 30 kA stroke | **≈ 3–4 km** | a model output, not a specification — below. Given away by design; the network sees what the nearest station cannot |
 | sinc4 flatness | **−3 dB at 238 kHz**, ~−15 dB at the 512 kHz band top | corrected by the node's FIR — the phase is linear, so the timing is untouched |
 | alias exposure | folds arrive from **536.6 – 1560.6 kHz — the MW band**, and the transition band is gone: the first folding frequency sits 4.8 % above the band top | **the decimator carries it, not the chain** — sinc4 holds 16.5 dB at 536.6 kHz, 41 at 784.6 and 95 at 984.6, and the analog chain adds 3–10 dB across that span. The survivors are coherent carriers on a computed 9 kHz raster, notched digitally (§5). **A strip moved down buys protection back fast** (§2, the strip table) |
@@ -222,21 +222,24 @@ differently.
 - **the inter-loop crosstalk matrix**, measured once and inverted in software
 - **the carrier list** — which the site actually receives, in-band and folded, so the
   node's notches are set once instead of hunted for
+- **the range** — the relay at S1, open or closed (§2, *The range*)
 
 **Fixed** — chosen here, changed only by a new build:
 
 - **the antenna**, to §0.1
-- **`Rf1` = 4.42 kΩ**, the transimpedance — it sets the clip, ≈ 690 nT on the prototype rod (§0.4)
+- **`Rf1` = 4.42 kΩ** and the relay's leg beside it — they set the two clips, ≈ 690 nT and ≈ 7.0 µT
+  on the prototype rod (§0.4)
 - **the band, ≈5 kHz to 2¹⁹, the strips to 512 kHz**, and above 238 kHz it is the decimator that
   shapes it, not the RC chain of §0.2 (§2)
 
 **Where adjustment lives.** Every operating point is reachable by an integer divide and a register
 write — the clock tree is binary from the TCXO to the sample — so a mode that turns out badly is a
-register, not a redraw. What would sit in the signal path is soldered:
+register, not a redraw. What sits in the signal path is soldered, the relay at S1 apart:
 
 | adjustable in firmware | soldered |
 |---|---|
 | `CLKIN`, the OSR, the speed mode, the filter | `Rf1` — the sensitivity, and with it the blind circle |
+| which of the two ranges, by the relay | the relay's leg — how far apart they stand |
 | the decimation ladder and every product it makes | `Cf1`, `Cf2` — the band |
 | which strips the classifier compares | the series `Rs1` and the clamp |
 
@@ -256,6 +259,7 @@ strength and strong-carrier list. One instrument, one sweep, one record.
  │                                                                                      │
  │   Rod k ──[Rs1+BAV199]──► [S1 THS4551 transimpedance, Cf1] ──► [RC ladder] ──►       │
  │  (loop)                    [S2 THS4551 ×2, Cf2, VOCM=VCM] ──► ADS127L14 AINkP/AINkN  │
+ │   S1 carries a relay's leg across Rf1 and Cf1: the range, set once for the site      │
  │                                                                                      │
  │   ADS127L14 (quad, 2²⁰ = 1048576 SPS, sinc4 OSR 16, REF6041 4.096) ── data port ─┐   │
  │        ▲ CLKIN = 2²⁵                                                             │   │
@@ -287,6 +291,7 @@ Two **THS4551** FDAs per loop, fully differential end-to-end into the differenti
         b ●───────────────── IN+ ○──┘   │   OUT+ ○───┴───────────┼──► to S2 (+)
                               VOCM1 = 2.5 V (=VCM)  OUT− ○───┬────┼──► to S2 (−)
                                         └──[ Rf1 ]──┴──[ Cf1 ]──┘
+   (across each Rf1 and Cf1: the relay's leg, 22 Ω — contact — 220 Ω ∥ 560 pF + 47 Ω, below)
    Loop is bridged ACROSS the FDA inputs (virtual short) → reads CURRENT. The loop's own
    inductance integrates dB/dt → OUT ∝ B (flat), no equaliser. Bias current returns through
    the DC-conductive winding, so an ordinary low-noise FDA is fine (no fA/electrometer part).
@@ -306,6 +311,7 @@ Two **THS4551** FDAs per loop, fully differential end-to-end into the differenti
 |---|---|---|---|---|
 | **Rf1** | S1 transimpedance gain | Z_t(flat) = Rf1·(N·A)/L | **4.42 kΩ** differential = **2.21 kΩ ×2** | the build constant — it sets the clip, **≈ 690 nT** on the prototype rod (§0.4). §0.2 for the factor of two |
 | **Cf1** | first anti-alias pole | f = 1/(2π·Rf1·Cf1), **per leg** | **31 pF** differential → **62 pF ×2** (E24), 10 Ω in series with each | corner **1.16 MHz** — per leg, 2.21 kΩ against 62 pF; above the band, not at its edge (below). Also the stability element: against the winding's ~125 pF the minimum is **5.8 pF on the differential R** or **8.2 pF per leg** (`√(C_in/(2π·Rf1·GBW))`, GBW 135 MHz, *The differential convention*) — **31 pF keeps a margin of 3.8× to 5.3× under either convention, so which one the formula wants does not move the part**. The noise gain `1 + C_in/Cf1` = **5.0 on the differential Cf1** and leaves 27 MHz of closed loop |
+| **the relay's leg** | the second range | closed, `Rf1`'s leg is 2.2 kΩ ∥ 242 Ω = 218 Ω, `Cf1`'s 622 pF | **22 Ω · 220 Ω · 560 pF · 47 Ω** | 20 dB down, the pole at **1.17 MHz** (*The range*, below) |
 | (loop Rw/L + Rs1) | S1 lower corner | f = R/(2π·L) | ≈2.0 kHz | the antenna-level high-pass; **the resistor changes with the antenna** |
 | **RC ladder** | inter-stage anti-alias | the two poles of the solved network | **270 Ω / 330 pF · 390 Ω / 330 pF** | poles **0.81 and 2.05 MHz** — the resistors do not move (they are part of the gain resistance), only the caps. Staggered against `Cf1`'s 1.16 and `Cf2`'s 1.17; the caps bridge the pair |
 | **Rg** | S2 input R, ladder termination | gain = Rf2/(R1+R2+Rg) | **330 Ω** | the series sum is **990 Ω** — the ladder resistors are part of the gain resistance, so they cost no gain |
@@ -523,9 +529,74 @@ is the whole band — the ratio is `ω·N·A·B/e_n` in either mode. What curren
 *shape* (flat instead of rising) and the *capacitance* (bypassed instead of shunting).
 
 **A second stage cannot improve what the first sets**, so `Rf1` decides the whole board — and it is
-sized by one number that is the same at every site: **the clip field.** `Rf1` **4.42 kΩ** puts it at
+sized by one number, **the clip field.** With the relay open `Rf1` **4.42 kΩ** puts it at
 ≈ 690 nT on the prototype rod and the noise floor at ~9 pT, still under outdoor QRN. What range a 30
 kA stroke reaches that field at is a model output and is in §0.4, not a requirement.
+
+### The range — a latching relay at S1
+
+**Every board ships identical. The relay takes 20 dB off for a board under a power line, on a
+vehicle or under a strong transmitter.** It is set by command and stays where it was put, power or
+no power. Nothing switches it in service.
+
+| | open | closed |
+|---|---|---|
+| `Rf1`, a leg, as S1 sees it | 2.2 kΩ | 218 Ω |
+| the first pole | 1.17 MHz | 1.17 MHz |
+| **clipping field** | **≈ 690 nT** | **≈ 7.0 µT** |
+| S1 reaches its own rails, ±4.60 V, at | 1.58 µT | 15.9 µT |
+| floor, field-referred | 9.1 pT — 5.7 the chain, 7.1 the converter | **≈ 78 pT** — 27 the chain, 73 the converter |
+| what an image starts with | Tesla, Pip | Steinmetz |
+
+Computed by `design/chain.py`. **The closed range costs the far horizon,** which moves in about
+ninefold with the floor: by §0.4's formula an ordinary 5 kA stroke is still ~0.5 nT at 700 km,
+16 dB above the floor, before the ground's loss and the site's own noise.
+
+**It has to be S1.** With 2.2 kΩ alone S1 reaches its rails at 1.58 µT, so a resistor across `Rf2`
+buys 7 dB of range and no more. With the relay closed the converter clips first, as it does with
+the relay open.
+
+**The contact switches the resistor and its capacitor together**, so the pole keeps its place. A leg
+runs from S1's output through 22 Ω to the contact, then through 220 Ω, with 560 pF and 47 Ω in
+series across it, into the summing node.
+
+**S1 is stable in both positions.** On TI's model of the `THS4551`, over the parts' 5 %, 10–30 nH of
+track and relay, 2–4 pF of stray at the contact and 5 pF more at the input:
+
+| | the loop closes at | margin |
+|---|---|---|
+| no relay fitted | 67 MHz | 71° |
+| open | 69–73 MHz | 50–68°, 62° at the values as drawn |
+| closed | 53–58 MHz | 49–54°, 50° as drawn |
+
+A step settles without overshoot in all of them, to 1 % in 0.6–0.7 µs. The response at 512 kHz moves
+by less than 0.1 dB from one position to the other, so one measured curve serves both.
+
+| | part | |
+|---|---|---|
+| **relay**, one a channel | **TE `IM41GR`** (Axicom IM), latching, one coil, two changeover contacts — one a leg; LCSC `C22418567` | 3 V coil, 90 Ω ±10 %, sets and resets at 2.25 V; ≤ 1 pF across an open contact, ≤ 2 pF contact to coil; operates in 3 ms, bounces 5 ms at the most; −40…+85 °C; SMT, 10 × 6 mm |
+| **driver**, one for the three | **TI `DRV8210DRLR`**, LCSC `C3681297` | 1.65–11 V on `VM`, 1.76 A; asleep by itself with both inputs low, 55 nA at the most (SLVSFY8B, §7) |
+
+**The three coils stand side by side on the one driver and change over together.** They run from the
+3.3 V interface rail, never from the fronts': 110 mA, 165 mA at −40 °C, for one straight pulse of
+20 ms, with 0.1 µF and 10 µF at the driver. With the glass board's 126 mA that is 291 mA of the
+`TPS629206`'s 600. At +85 °C a coil asks for 2.8 V, its copper's rise counted, and has 3.1. **No PWM
+on it** — its edges would land in the band.
+
+**1 nF from each end of the coils to ground.** The coils are one net and the driver leaves it
+floating while it sleeps, so S1's swing on one channel would pass to the next through the 2 pF
+between contact and coil.
+
+**Each relay stands beside its S1, on the same side as the other parts**, the two legs short and
+alike, no plane under the summing nodes.
+
+**The contact can change over in transport** (TE's sheet), so the firmware drives the relays to the
+stored position at every start.
+
+**The driver's two lines are `GAIN_SET` and `GAIN_RST`**, on PC6 and PC7 through two channels of
+`U26` (§8): its inputs read high from 1.45 V, too near the processor's 1.8 V. The first closes the
+contacts, the second opens them; both low, the driver sleeps. The relay's reset position is the
+open one.
 
 ### S2 is ×2, and the converter is why
 
@@ -923,9 +994,9 @@ cannot be the answer and is not asked to be. Three things carry it:
 
 **The `Cd` footprint across `AIN±` stays unpopulated** (§0.2) — fitted, it is a fifth pole at
 1.34 MHz and buys 0.6 dB against the first fold, 1.9 dB at 1 MHz; a station under a transmitter
-takes the attenuation
-terminals and the notches instead. **Commissioning records which carriers the site receives**, in
-band and folded alike, beside the crosstalk matrix; the notches are set from that list.
+closes the relay at S1 and sets the notches instead. **Commissioning records which carriers the
+site receives**, in band and folded alike, beside the crosstalk matrix; the notches are set from
+that list.
 
 ### Clock jitter — the datasheet's number, and why it is not this board's
 
@@ -1088,7 +1159,7 @@ not exist on this board** — nothing on it wants feedstock.
 | **5.0 V analog** ×3 | **`LP2985-5.0`** ×3, each into the house π filter | 5.4 V | ADC `AVDD1` and the `REF6041` (their own regulator) · S1+S2 of the channels (two regulators, channels split behind shielded 2.2 µH inductors) | never |
 | **1.8 V digital** | **`TPS629206`**, forced PWM at 1 MHz, `MODE/S-CONF` 22 kΩ, `R1` 300 kΩ / `R2` 150 kΩ → 1.800 V | 12 V | **the whole MCU — `VDD` and `VDDA` alike**, `VREF+` strapped to it (§7), and **`VDDA`/`VREF+` through the station's shielded 2.2 µH `WPN252012H2R2MT` into 10 µF + 100 nF** — the buck's own 1 MHz on an ADC reference is the inductor's position — and **ADC `IOVDD` through a second shielded 2.2 µH into 10 µF + 100 nF, then the bead `GZ2012D601TF` into 100 nF at the pin** — a digital supply whose 33 MHz clock is about the inductor's self-resonance, 32 MHz at the least, and whose edges' harmonics are above it (`../core/POWER.md`, *The filter parts*); ≤ 5 mA, digital interface and core, no regulator of its own | **never** |
 | **`AVDD2`** | no regulator — the 1.8 V through the shielded 2.2 µH into 2× 10 µF + 100 nF (~24 kHz, Q ~3), then the bead `GZ2012D601TF` into 100 nF at the pin | the 1.8 V | ADC `AVDD2`, ≤ 21 mA | never |
-| **3.3 V interface** | **`TPS629206`**, forced PWM at 2.5 MHz, `MODE/S-CONF` 9.1 kΩ, `R1` 680 kΩ / `R2` 150 kΩ → 3.320 V | 12 V | the 3.3 V side of the two `SN74AXC8T245` · the `PCA9306` · the communication boards on `NB IN` and `TIME OUT` · the power body's pin 8 (**18 mA copper** — its line side is 5 mA, the island ~50 % at that load and three transceivers add their `ICC1`, `../galvani/HARDWARE.md` — ~55 mA on glass at a far end, 125 mA at most). **Nothing on the MCU touches it** | never |
+| **3.3 V interface** | **`TPS629206`**, forced PWM at 2.5 MHz, `MODE/S-CONF` 9.1 kΩ, `R1` 680 kΩ / `R2` 150 kΩ → 3.320 V | 12 V | the 3.3 V side of the two `SN74AXC8T245` · the `PCA9306` · the range relays' driver (§2) · the communication boards on `NB IN` and `TIME OUT` · the power body's pin 8 (**18 mA copper** — its line side is 5 mA, the island ~50 % at that load and three transceivers add their `ICC1`, `../galvani/HARDWARE.md` — ~55 mA on glass at a far end, 125 mA at most). **Nothing on the MCU touches it** | never |
 
 **Ranging:** the return is this board's timer — `TXD` on `TIM4` CH1, PB6, and `RXD` on its CH2, PB7
 (*The processor*, below; `../bifrost/HARDWARE.md`, *Ranging*).
@@ -1132,18 +1203,18 @@ not exist on this board** — nothing on it wants feedstock.
     ambient ceiling. `VDD`'s fall rate must stay ≥ 10 µs/V (Table 28 — shapes the bulk
     discharge, not the operation).
   - **Every kernel clock clears its VOS0 ceiling**: CPU/AXI/AHB 280 MHz (ours 268.4 — 4 %
-    under), PSSI 100 MHz receive with `PDCK`/`f_HCLK` ≤ 0.4 (Marconi's 2²⁶ passes), OCTOSPI 280
-    (Marconi's 2²⁷ passes on the kernel side), SPI 280, **SAI kernel 150 MHz — `DCLK` 2²⁵ has
+    under), PSSI 100 MHz receive with `PDCK`/`f_HCLK` ≤ 0.4, OCTOSPI 280
+    (2²⁷ passes on the kernel side), SPI 280, **SAI kernel 150 MHz — `DCLK` 2²⁵ has
     4.5× under it**, the slave-mode bit-clock ceiling read below, internal ADC 50 MHz.
   - **The pad side holds too** (Tables 68/69): at 1.62–2.7 V, OSPEEDR 11, a pin drives
     **66 MHz into 30 pF with HSLV off and 90 MHz with it on** (175 MHz into 10 pF) — the MCO's
     2²⁵ = 33.6 MHz CLKIN output clears it either way, and every other output on this board is
-    slower. The OCTOSPI table closed Marconi's PSRAM clock at **2²⁶** (octal DDR caps at
-    120 MHz — `../marconi/HARDWARE.md` carries the consequence). **And the SAI table closes the
+    slower. The OCTOSPI table closes the PSRAM's clock at **2²⁶** (octal DDR caps at
+    120 MHz). **And the SAI table closes the
     last word**: slave receiver takes **50 MHz** at any `VDD` in range, so `DCLK` 2²⁵ =
     33.55 MHz passes with a third of margin; its 1 ns setup / 3 ns hold are met
     source-synchronously (data moves on the falling `DCLK` edge, reads on the rising — half a
-    period of 14.9 ns on either side), and the APB ≥ 2 × `fCK` footnote holds at 140 vs
+    period of 14.9 ns on either side), and the APB ≥ 2 × `fCK` footnote holds at 134.2 vs
     67.1 MHz. **Nothing in the 1.8 V scheme is left unverified against DS13195.**
 - **The station interface stays 3.3 V** — the Galvani bodies are 3.3 V logic on every board in
   the station and do not change for a board whose processor runs 1.8 V. **Every one-way line
@@ -1171,7 +1242,7 @@ not exist on this board** — nothing on it wants feedstock.
   | **5.0 V `AVDD1`** | the converter's core 8.1 mA · eight input buffers 16.8 · four reference buffers 6.8 · `VCM` 0.1 · the `REF6041` 1.1 | **≤ 33 mA, 165 mW** |
   | **5.0 V fronts**, two LDOs | six `THS4551` at 1.92 mA · S1's full swing into the ladder, 4.6 mA a channel | **≤ 26 mA, 130 mW** |
   | **5.4 V** | the three LDOs 59 mA | **≤ 60 mA, 0.32 W** — 10 % of its `TPS629206` |
-  | **3.3 V interface** | the communication board — **18 mA on copper, ~55 mA on glass, 125 mA at most** · the translators and the `PCA9306`, ~1 mA | **~20 mA copper, ≤ 126 mA glass** |
+  | **3.3 V interface** | the communication board — **18 mA on copper, ~55 mA on glass, 125 mA at most** · the translators and the `PCA9306`, ~1 mA · the range relays, 165 mA at the most, for 20 ms at a start or a change of range | **~20 mA copper, ≤ 126 mA glass; 291 mA in the relays' pulse** — 49 % of its `TPS629206` |
   | **the 12 V** | the three `TPS629206` at ~80–85 % | **~1.1 W on copper, ~1.5 W on glass** |
 
   Inside the measuring-unit class of 3 W either way, and the thermal line above holds: the
@@ -1192,7 +1263,7 @@ at the rod at all, so nothing has to be blanked and there is no dead time.
 
 | | |
 |---|---|
-| part | **10 kΩ NTC, B 3380 K, ±1 %** — the station's two codes: the leaded **`NXFT15XH103FA2B`** on the three rods, the 0603 **`NCP18XH103F03RB`** on the board (`../marconi/HARDWARE.md`, `../quark/scintillation/photon/HARDWARE.md`); in a divider with a **10 kΩ** fixed resistor at the board |
+| part | **10 kΩ NTC, B 3380 K, ±1 %** — the station's two codes: the leaded **`NXFT15XH103FA2B`** on the three rods, the 0603 **`NCP18XH103F03RB`** on the board (`../quark/scintillation/photon/HARDWARE.md`); in a divider with a **10 kΩ** fixed resistor at the board |
 | count | **4** — one per rod (3), plus one on the PCB for the electronics' own temperature |
 | the divider | fixed 10 kΩ from `VREF+` to the ADC pin, **NTC from that pin to `VSSA`**. Two wires per rod instead of three: the NTC needs no supply of its own |
 | **ratiometric — the reference does not enter** | both legs sit between `VREF+` and `VSSA` and the ADC reads their ratio, so `VREF+`'s value, its tempco and its tolerance all cancel **exactly**. There is no reference part, no `VREFINT` correction and no rail to keep quiet — which is why `VREF+` is simply strapped to `VDDA` = **1.8 V** (§6) and the number is never used |
@@ -1262,7 +1333,7 @@ The event records, the SID logs and the running baseline are written slowly and 
 they fit the H7A3's 1.4 MB beside the 120 kiB capture history with room to spare. **What does not
 fit is the learning**: the classifier learns its background on the node and the training set for
 the rare classes is collected there (`DETECTION.md`), and both want a deep buffer. **So Tesla fits
-the OCTOSPI PSRAM as a recommendation** — the same `APS25608N-OBR-BD` as Marconi — and a build
+the OCTOSPI PSRAM as a recommendation** — the `APS25608N-OBR-BD` — and a build
 that runs the fixed detector without the learned classifier may leave it open.
 
 **The `APS25608N` is a position and fitting it is the build's choice**: fitted, the learned
@@ -1438,14 +1509,15 @@ outputs high-impedance and nothing is sequenced.
 | part | `DIR` | lines | unused |
 |---|---|---|---|
 | **`U25`**, inbound, B → A | to ground | `NB IN`: `CLK`, `RXD`, `RXD_ECHO`, `SD` · `PWR IN`: `ALERT` · `TIME OUT`: `RXD`, `SD` — seven | one; its B input to ground |
-| **`U26`**, outbound, A → B | to the 1.8 V | `NB IN`: `TXD`, `DE` · `TIME OUT`: `TXD`, `DE`, `CLK/PPS` — five | three; their A inputs to ground |
+| **`U26`**, outbound, A → B | to the 1.8 V | `NB IN`: `TXD`, `DE` · `TIME OUT`: `TXD`, `DE`, `CLK/PPS` · the range relays' `GAIN_SET`, `GAIN_RST` — seven | one; its A input to ground |
 | **`U27`** `PCA9306` | — | `PWR IN`: `SDA`, `SCL` — `VREF1` on the 1.8 V, `VREF2` and `EN` joined and 200 kΩ to the 3.3 V; **4.7 kΩ to 1.8 V on the processor side and 4.7 kΩ to 3.3 V on the socket side**, on each line | — |
 
 **No translator input floats.** Every inbound line carries **100 kΩ to ground on the 3.3 V side**,
 so an empty socket — `TIME OUT` on every Tesla, and any socket on the bench — reads a defined low:
 `SD` quiet, `ALERT` quiet, `RXD` and `CLK` dead. Every outbound line carries 100 kΩ on the 1.8 V
 side for the processor's reset, when its pins are high-impedance: **`DE` and the PPS to ground** —
-the driver off and no edge — **`TXD` to the 1.8 V**, a UART's idle.
+the driver off and no edge — **`GAIN_SET` and `GAIN_RST` to ground**, the relays left where they
+are — **`TXD` to the 1.8 V**, a UART's idle.
 
 **`NB IN` — the NodBus data body.**
 
@@ -1515,7 +1587,7 @@ column. Every pin below is either assigned or listed free — nothing is left to
 
 ### Why the H7A3
 
-**The DSP tier's part — Tesla, Pip, Marconi and the two scintillation boards — and no DSP-tier
+**The DSP tier's part — Tesla, Pip and the two scintillation boards — and no DSP-tier
 board goes back to the H523.**
 
 | | H523 | **H7A3IIT6** |
@@ -1556,6 +1628,7 @@ board goes back to the H523.**
 | PSRAM | **OCTOSPI1**, port 2 | PF0–PF5 · PG0 · PG1 · PG10–PG12 · PF12 | the APS25608N, 32 MB octal DDR — the classifier's background model; a population | ≤ 2²⁶, DQS on PF12 |
 | `TIME OUT`, Pip's socket | **USART2** + **TIM15** · TIM2 CH1 | PA2 · PA3 · PA15 · PE12 · PE13 | NMEA out and the PPS out, channel B outward — Kronos's capture end, this board's compare end. **Populated on every board; Tesla's image leaves it idle, Pip's serves it under Kronos's heartbeat** (`pip/FIRMWARE.md`) | 115 200 8N1; TIM15 the turnaround |
 | power body | **I2C1** through the `PCA9306` | PB8 · PB9 | the unit power board's `INA237` | 100 kHz; `ALERT` on PC8, EXTI |
+| the range relays | **GPIO** | PC6 `GAIN_SET` · PC7 `GAIN_RST` | the `DRV8210`'s two inputs, through `U26` (§2, *The range*) | one 20 ms pulse, never both |
 | clock in | **HSE bypass** | PH0 | the data body's `CLK`, 2²², through the translator | PH1 unconnected |
 | debug | **SWD** | PA13 · PA14 | | no JTAG, no trace |
 
@@ -1685,8 +1758,8 @@ free.
 | 112 | PG8 | — | | | free |
 | 113 | VSS | | | | |
 | 114 | VDD33USB | tied to `VDD` | | | USB unused |
-| 115 | PC6 | — | | | free |
-| 116 | PC7 | — | | | free |
+| 115 | PC6 | `GAIN_SET` | GPIO | out | the range relays closed, one 20 ms pulse, through `U26` to the `DRV8210`'s `IN1`; 100 kΩ to ground (§2, *The range*) |
+| 116 | PC7 | `GAIN_RST` | GPIO | out | the range relays opened, the same to `IN2`; 100 kΩ to ground |
 | 117 | PC8 | `ALERT` | GPIO, EXTI | in | through `U25` — the power body's `INA237`, high = alarm |
 | 118 | PC9 | — | | | free |
 | 119 | PA8 | `CLKIN` | `MCO1` ← PLL1_Q, prescaler 1 | out | **2²⁵ = 33.554432 MHz** into the ADS127L14's `CLKIN`, at 1.8 V directly |
@@ -1748,8 +1821,8 @@ free.
 | 175 | PI6 | — | | | free |
 | 176 | PI7 | — | | | free |
 
-**53 GPIO used, 86 free, `PH1` unconnected** (PA0 · PA1 · PA9–PA12 · PB1 · PB2 · PB4 · PB5 ·
-PB10–PB15 · PC6 · PC7 · PC9–PC15 · PD3 · PD5–PD8 · PD15 · PE0 · PE1 · PE7–PE11 · PE14 · PE15 ·
+**55 GPIO used, 84 free, `PH1` unconnected** (PA0 · PA1 · PA9–PA12 · PB1 · PB2 · PB4 · PB5 ·
+PB10–PB15 · PC9–PC15 · PD3 · PD5–PD8 · PD15 · PE0 · PE1 · PE7–PE11 · PE14 · PE15 ·
 PF6–PF11 · PF13–PF15 · PG2–PG9 · PG13–PG15 · PH2–PH15 · PI0–PI11).
 
 ### Timers
@@ -1801,6 +1874,8 @@ the thermometers read whenever the processor runs.
 |---|---|---|---|
 | U1..U6 | **`THS4551IDGKR`** FDA, VSSOP-8 (2 per channel, three channels) — the `DGK`, not the 2 × 2 mm `RUN`: 0.65 mm pitch, no bottom pad, hand-reworkable, the same body as `U10`; the WQFN's lower parasitics matter at hundreds of megahertz, two decades above the 27 MHz loop | Extended, stocked | 6 |
 | U9 | **ADS127L14IRSHT** quad ΔΣ ADC | Extended, stocked | 1 |
+| K1..K3 | **TE `IM41GR`** — the range relay, one a channel, latching (§2, *The range*) | Extended `C22418567` | 3 |
+| U16 | **`DRV8210DRLR`** — the relays' driver, 0.1 µF and 10 µF at `VM`, 1 nF from each output to ground (§2) | Extended `C3681297` | 1 |
 | U10 | **`REF6041IDGKR`** — the converter's 4.096 V reference, VSSOP-8, on the `AVDD1` LDO; 1 µF on `FILT`, 22 µF on the output, 100 nF at `VIN` (§4) | Extended | 1 |
 | U14 | **STM32H7A3IIT6** — the node MCU, same PCB | Extended | 1 |
 | U15 | **`APS25608N-OBR-BD`** — the OCTOSPI PSRAM, a position: fitted for the learned classifier, open for the rule set alone; `NCS` 10 kΩ to the 1.8 V, 33 Ω at `CLK`, 1 µF + 10 µF (§8) | Extended | 0–1 |
@@ -1809,14 +1884,14 @@ the thermometers read whenever the processor runs.
 | U22 | **`TPS629206`** — 12 V → 1.8 V for the MCU, never switched, forced PWM at 1 MHz (§6) | | 1 |
 | U24 | **`TPS629206`** — 12 V → 3.3 V, the interface rail, forced PWM at 2.5 MHz (§6) | | 1 |
 | D1..D3 | **BAV199** — the coil clamp, two diodes anti-parallel across each rod's pair, on the amplifier side of `Rs1` (§0.2) | Extended — `LBAV199LT1G` `C12740` | 3 |
-| R/C | Rf/Cf (with the 10 Ω in each `Cf1` leg)/`R1`/`R2`/`C1`/`C2`/Rg/Cin/Rs/decoupling per §0.2, §2, §4 | Basic (jellybean) | — |
+| R/C | Rf/Cf (with the 10 Ω in each `Cf1` leg)/the relay's legs: 22 Ω, 220 Ω, 47 Ω and 560 pF C0G ×6 each/`R1`/`R2`/`C1`/`C2`/Rg/Cin/Rs/decoupling per §0.2, §2, §4 | Basic (jellybean) | — |
 | L1 | **`WPN252012H2R2MT`** — shielded 2.2 µH, the station's buck-noise inductor: the MCU's `VDDA`/`VREF+` off the 1.8 V, into 10 µF + 100 nF (§6, §7) | Extended `C98350` | 1 |
 | L2..L5 | **`WPN252012H2R2MT`** — the station's shielded 2.2 µH: the converter's `IOVDD` and `AVDD2`, and the channel split behind the two 5.0 V front-end LDOs (§6) | Extended `C98350` | 4 |
 | L6 | **`WPN252012H2R2MT`** — the π behind the `AVDD1` and `REF6041` LDO, 10 µF + 100 nF on each side (§6) | Extended `C98350` | 1 |
 | FB | **`GZ2012D601TF`** — the 0805 bead, 600 Ω at 100 MHz, behind the inductors of `IOVDD` and `AVDD2`, for what reaches past the inductor's self-resonance, 32 MHz at the least (§6) | Basic `C1017` | 2 |
 | U25, U26 | **`SN74AXC8T245`** — the direction-set translators, 1.8 V ↔ 3.3 V, `OE#` to ground: `U25` inbound, `DIR` to ground; `U26` outbound, `DIR` to the 1.8 V (§8, *The Galvani sockets*) | Extended | 2 |
 | U27 | **`PCA9306`** — the I²C to `PWR IN`, `VREF1` on the 1.8 V, `VREF2` and `EN` on 200 kΩ to the 3.3 V (§8) | Extended | 1 |
-| R (sockets) | `ID_D`, `ID_P`, `ID_PIP` 10 kΩ 1 % to `VREF+` ×3 · `NB IN` and `TIME OUT` `LINE_EN` 10 kΩ to 3.3 V ×2 · the inbound lines 100 kΩ to ground ×7 · the outbound lines 100 kΩ ×5 · the I²C 4.7 kΩ ×4 · `U27`'s 200 kΩ · 33 Ω on `TIME OUT` pin 1 (§8) | Basic | — |
+| R (sockets) | `ID_D`, `ID_P`, `ID_PIP` 10 kΩ 1 % to `VREF+` ×3 · `NB IN` and `TIME OUT` `LINE_EN` 10 kΩ to 3.3 V ×2 · the inbound lines 100 kΩ to ground ×7 · the outbound lines 100 kΩ ×7 · the I²C 4.7 kΩ ×4 · `U27`'s 200 kΩ · 33 Ω on `TIME OUT` pin 1 (§8) | Basic | — |
 | `NB IN` | Galvani data body, `BX2.54-2xNA` 2×6 — NodBus (§8, *The Galvani sockets*) | — | 1 |
 | `PWR IN` | Galvani power body, `BX2.54-2xNA` 2×4 — `A_SEL` to ground, so its board is 0x40; `ENABLE` not connected (§8) | — | 1 |
 | `12V` | **`DGPS2.5R-5.0`**, two-pole — the 12 V terminals, an input and a tap, off the unit power board's terminals (§8) | — | 2 |

@@ -18,11 +18,10 @@ corona, partial discharge — with the whole H7A3 given to that task and nothing
 the same on a vehicle roof at 80–100 km/h and on a mast at a static site; nothing is fitted or
 removed between the two.
 
-- **The board is Tesla's but for three values a leg at the first amplifier** — the three rods, the
-  chain, the converter, the rails, both data bodies are the same. The three bands stay; **the front
-  is 20 dB down**, so the line overhead sits inside the range and the lightning horizon moves in
-  about ninefold (`HARDWARE.md`); the image is sized for the line, not for the storm beyond the
-  horizon (`FIRMWARE.md`).
+- **The board is Tesla's to the last part**, and so are the three bands. The image starts with the
+  range relay closed, **the front 20 dB down**, so the line overhead sits inside the range and the
+  lightning horizon moves in about ninefold (`HARDWARE.md`); the image is sized for the line, not
+  for the storm beyond the horizon (`FIRMWARE.md`).
 - **It hangs on a station like any unit**, the unit end of a run: a communication board for its
   medium and the 12 V on its terminals. In a vehicle the station is a Proteus in the cabin
   (`../../proteus/`), the run **one hybrid cable to the roof** through one gland; the GNSS antenna
@@ -52,7 +51,7 @@ removed between the two.
 
 | file | contents |
 |---|---|
-| [`HARDWARE.md`](HARDWARE.md) | what differs from Tesla's build: the front's three values, the link to the roof, the feed, the vehicle supply, the antenna, the enclosure. The board is `../HARDWARE.md` |
+| [`HARDWARE.md`](HARDWARE.md) | what stands around Tesla's board: the range it is set to, the link to the roof, the feed, the vehicle supply, the antenna, the enclosure. The board is `../HARDWARE.md` |
 | [`CONSTRUCTION.md`](CONSTRUCTION.md) | the vehicle mount — the box on the roof bars, the roof under the rods, the cable, the vehicle's own noise; a static site builds as Tesla |
 | [`FIRMWARE.md`](FIRMWARE.md) | the image — the record's four classes, the registers it fixes, what the head does for a moving unit, what the image leaves idle |
 | [`WHY.md`](WHY.md) | Steinmetz's own graveyard; the board's is `../WHY.md` |

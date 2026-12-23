@@ -143,10 +143,10 @@ a sparse train of needles. **Needles are gated, not out-resolved**: an envelope-
 test flags the impulse, the input mutes for its few tens of µs, and a 1 Hz tracking loop coasts
 across the hole.
 
-- **A near stroke that clips is gated too.** The chain rails at **≈ 690 nT** (`../HARDWARE.md`
-  §0.4), and the gate does not need the amplitude, only that something is far above the background;
-  a railed chain says so louder than anything. The detector that serves Tesla's sferics serves as
-  Pip's blanker, clipped or not.
+- **A near stroke that clips is gated too.** The chain rails at **≈ 690 nT**, or at ≈ 7.0 µT with
+  the range relay closed (`../HARDWARE.md` §0.4, §2), and the gate does not need the amplitude, only
+  that something is far above the background; a railed chain says so louder than anything. The
+  detector that serves Tesla's sferics serves as Pip's blanker, clipped or not.
 - **The count costs nothing.** 50 flashes a second at a few tens of µs is **0.25 % of the window**,
   and a 1 s coherent block loses `20·log₁₀(1−f)` of level to a gated fraction `f` — **0.02 dB**,
   about one step of the record's 2⁻⁶ dB. An overhead storm at ten strokes a second is the same

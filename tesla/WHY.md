@@ -20,7 +20,7 @@ megahertz; the loop closes at 27 MHz. The reference's `DGK` VSSOP-8 has no botto
 
 **`THS4541` on S1 — rejected.** 2.2 against 3.3 nV/√Hz, but an `i_n` of 1.9 against 0.5 pA/√Hz
 through Tesla's large `Rf1`: **~4 dB worse at 250 kHz**, where the timing lives, for ~7× the supply
-current. Marconi takes it on the same equation reversed; it stays the drop-in escape should an
+current. It stays the drop-in escape should an
 in-band carrier saturate S1.
 
 **`NE5532` (the first build).** Single-ended, ±15 V, and at a noise gain of ~140 its 10 MHz GBW
@@ -31,6 +31,12 @@ left no loop gain at the old band top.
 **The switched scale divider (`Rs`/`Rb` arms bridged by `TMUX1511` pairs) — removed.** Replaced by
 fixed gain sized to one clip field (`HARDWARE.md` §0.4): **a clip set by physics is the same
 everywhere**, so a per-site trim has nothing to trim. Eight switch channels went with it.
+
+**The second range by soldered parts, three values a leg for Steinmetz — superseded by a latching
+relay at S1** (`HARDWARE.md` §2, *The range*). It made two assemblies of one board, eighteen parts
+apart, and a board could not go from a quiet site to a line or a transmitter without a soldering
+iron. The relay puts the same 20 dB in by command, draws nothing while it stands, and S1 keeps more
+margin with it than with the soldered parts, 50° against 36°.
 
 **`Rf1` near 1 kΩ (an early revision).** GBW mistyped as 150 kHz for 150 MHz. Bandwidth in S1 is
 cheap; headroom is not.
@@ -86,7 +92,7 @@ at **1.774 V at the worst corner**. The LDO is gone.
 beside a running modulator for an event that almost never comes. `ERROR`, the OR of the seven flags,
 interrupts on PD2; `STATUS` is read on its edge only.
 
-## MCU (the DSP tier — shared with Marconi)
+## MCU (the DSP tier)
 
 **"In a tight SIMD MAC loop the gap narrows to the clock ratio" — wrong twice.** The clocks are 2²⁸
 and 2²⁷, a ratio of two, and the dual-issue M7 out of TCM sustains twice the M33's MACs a cycle:
@@ -97,7 +103,7 @@ SPI remain the reasons.
 was never the shortage**: everything on is ~18.5 % (`pip` up to 5 %), the classifier 5.1 % at 1024
 events/s, and a streaming ladder leaves the cache nothing to hold. **Its 564 KB against 1.4 MB
 trades away what an upgrade needs** — classifier weights, context, raw-waveform recording — and
-Marconi's capture burst is exactly the 1 MB of AXI SRAM, so the tier would split. **Upgrade
+the tier would split. **Upgrade
 trigger:** a classifier that outgrows the H7A3 on real events; `DFSDM`'s nine hardware sinc filters
 are read first.
 

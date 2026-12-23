@@ -22,7 +22,7 @@ this page is how they assemble into a working node and station.
 
 | Item | Part | Why |
 |---|---|---|
-| MCU | **STM32H523** | The house NODE MCU (the full assignment map — H523 nodes, cards and slave MODs, H7A3 DSP boards, ESP32-S31 head — is `../PARTS.md`'s): Cortex-M33 at 2²⁷ Hz, 134 MHz off the timebase, + FPU (the on-node levelling matrix multiply, CRC unit), plenty of SPI/UART/timers, 272 KB SRAM for every front that is not DSP-tier — Tesla, Pip, Marconi and the scintillation boards are the H7A3's; one part / one firmware family across the node boards (no MCU zoo); ~€1 over a value-line H5 at no power penalty; its image updated over the bus by `LOAD` and `APPLY` (`PROTOCOL.md` §7) |
+| MCU | **STM32H523** | The house NODE MCU (the full assignment map — H523 nodes, cards and slave MODs, H7A3 DSP boards, two Linux modules, ESP32-S31 head — is `../PARTS.md`'s): Cortex-M33 at 2²⁷ Hz, 134 MHz off the timebase, + FPU (the on-node levelling matrix multiply, CRC unit), plenty of SPI/UART/timers, 272 KB SRAM for every front that is not DSP-tier — Tesla, Pip and the scintillation boards are the H7A3's, and on Jansky and Marconi a Linux module computes beside it; one part / one firmware family across the node boards (no MCU zoo); ~€1 over a value-line H5 at no power penalty; its image updated over the bus by `LOAD` and `APPLY` (`PROTOCOL.md` §7) |
 | Bus port | **none on this board — the two Galvani bodies** | **no transceiver sits on a node.** A node is a measuring unit and stands at the unit end of a run: behind it are a **power board and a communication board**, and 485 or glass starts there. The line front, the barrier, the ladder and the feed are those boards'; the node carries the data body and the power body, and the 12 V reaches it on its own terminals and on neither ribbon (`../galvani/README.md`) |
 | LDO input | **2 V over the highest input** | every LDO's operating input stands at least 2 V above the highest voltage it sees, surges and plug-in peaks included: the `TPS7A2033` on its 4.0 V, the `TPS7A2018` on 3.3 V, the `LP2985` on 5.4–5.7 V, the `TPS7A4101` under a ~45 V clamp |
 | Quiet-rail LDO | **TPS7A2033** | a clean 3.3 V off a 4.0 V branch, only where a part without a regulator of its own feeds an analogue path (`../galvani/HARDWARE.md`, *The low rails*) |
@@ -155,17 +155,22 @@ driver's power gate, `blocks/nodbus.md`), and the whole pin budget — six seria
 ports, I²C, the capture inputs, MCO, SWD and the service resets — fits **LQFP100 on every H523
 board**: Kronos, Bifrost, nodes, Palatine, Quark-Tubes alike. One footprint, one layout block, no
 144/64 juggling. **The DSP tier is the same rule one size up: `STM32H7A3IIT6`, LQFP176, on
-Tesla, Marconi and both scintillation boards alike** — one footprint for the four boards.
+Tesla and both scintillation boards alike** — one footprint for the three boards.
 **Njord's boards are the one exception** (`../PARTS.md`): Iris and Arke carry the H523 in LQFP48 —
 one arm, a radio, a GNSS — and Ratatoskr the STM32U535 in the same body, a unit on one cell.
 
 ## No FPGA and no CPLD — anywhere
 
-**Two MCU part numbers are the whole programmable inventory of the station.** A gate array adds a
-third programmable part, a toolchain, a configuration memory, its own rails and sequencing, and a
-second language for work the H7A3 already does in software. It also leaves the station's one
-verification discipline: every unit's firmware is a described, host-testable C layer,
-and an HDL block is not tested that way.
+**The H523 and the H7A3 run the units, and nothing else on a measuring board keeps time.** Jansky
+and Marconi, which take a whole band at once, carry a bought module under Linux beside the H523 —
+the `AM6252` and the `RK3576J`. **The module only computes**: it takes the samples and gives back
+results; the network's clock, the converter's clock, the time marks and the bus are the H523's, so
+a module that stops costs its results and never the station's time.
+
+A gate array adds a programmable part of another kind, a toolchain, a configuration memory, its own
+rails and sequencing, and a second language for work the H7A3 already does in software. It also
+leaves the station's one verification discipline: every unit's firmware is a described,
+host-testable C layer, and an HDL block is not tested that way.
 
 ## Every bus that meets a cable or a connector — the same three parts, in the same order
 

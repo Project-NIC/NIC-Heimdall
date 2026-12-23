@@ -33,7 +33,7 @@ its own ranged timing domain; the delivered precision is **±1 µs** across the 
 
 | bus | frame | who carries it | who hangs on it |
 |---|---|---|---|
-| **NodBus** | 40 B frame, 32 B payload, TDMA, clocked | a **Bifrost** card: one trunk up, four spur ports down | the full-size units — Quake, Tesla, Marconi, Sputnik, Palatine, Photon, Positron, Pip, Steinmetz, Argus |
+| **NodBus** | 40 B frame, 32 B payload, TDMA, clocked | a **Bifrost** card: one trunk up, four spur ports down | the full-size units — Quake, Tesla, Jansky, Marconi, Sputnik, Palatine, Photon, Positron, Pip, Steinmetz, Argus |
 | **NodBus mini** | 16 B frame, 8 B payload, TDMA, clocked | an **Argus** card: one link up, four segments down | the small clocked units — Gauss, Quark-Tubes, Pascal |
 | **ModBus** | Modbus RTU, polled, 9 600 or 19 200 | **Palatine**, four isolated arms and `PWR EXT`, one rate per arm | every bought sensor, and the house MODs — Pluvius, Ceres, Sakura, Babel, Iris |
 
@@ -63,6 +63,7 @@ a record is read in the context of the host that carried it.
 | 11 | **Positron** | | | | |
 | 12 | **Pip** | | | | |
 | 13 | **Steinmetz** | | | | |
+| 14 | **Jansky** | | | | |
 
 **NodBus and mini stop at 14, ModBus at 61**, and for the same reason each: the packed address
 must land above the hand-written `0x01..0x0F` and inside Modbus's legal 1..247. **ModBus buys
@@ -84,7 +85,7 @@ Two ways to hang a unit on the network:
 
 | Class | spells | what it is | its bus | examples |
 |---|---|---|---|---|
-| **NOD** | **Nod**e | a unit that speaks NodBus itself | **NodBus** — RS-485 data + distributed clock (NIC proto, TDMA) | Quake · Palatine · Sputnik · Tesla · Pip · Steinmetz · Marconi · Photon · Positron |
+| **NOD** | **Nod**e | a unit that speaks NodBus itself | **NodBus** — RS-485 data + distributed clock (NIC proto, TDMA) | Quake · Palatine · Sputnik · Tesla · Pip · Steinmetz · Jansky · Marconi · Photon · Positron |
 | **MOD** | **Mod**bus | a Modbus slave module, slow — its read interval is a setting, not a fixed rate | **ModBus** — the RS-485 Modbus-RTU leaf bus off a NOD, polled, no clock. **Palatine** carries the arms | Pluvius · Sakura · Ceres · Babel · Iris |
 | **mini-NOD** | | a unit whose measurement is 8 B and which needs the clock | **NodBus mini** — the same framing, TDMA and clock as NodBus, one payload wide, behind **Argus** | Gauss · Quark-Tubes · Pascal |
 
@@ -134,7 +135,8 @@ Modbus is universal (the cost is worth the robustness).
 | Universal output block | **Galvani** | `galvani/` — the doctrine home, and the only place that lists the boards | — front-end: the ONE place the network makes a voltage — puts a remote run on **48 V**, or **300 V** where 48 does not carry the load, carrying **the hard-wired unidirectional clock pair + the data pair(s) — duplex follows the feed** (NodBus or ModBus data at the insert point) so one universal module replaces per-case boards | not a sensor — the shared power/protection port board family. **Eleven boards, each named by what it does** — a power board makes the feed or takes it off the cable, a communication board carries the link; the class letters survive only inside a communication board's name (`G-I-N-025` · `G-I-M-005` · `G-O-10-10` · `G-O-2-100` · `G-12-S`; the 300 V unit boards carry their watts, `G-300-U-6` and `G-300-U-40`), and the `L`/`H` split and the ×1/2 series are gone |
 | GNSS / ionosphere node | **Sputnik** | `sputnik/` *(was `iono/`)* | multi-GNSS → TEC | **NOD, NodBus type 8 `Sputnik`** |
 | **Air-quality reference (Palatine's)** | **Chinook** | `palatine/chinook/` | the bought RS-485 air units — none in the base; particulates and gases fitted per site | **not a board** — the sensor prescription only; the units are bought Modbus slaves on **Palatine's** arms, each reply a block in its payload |
-| **HF ionosphere monitor** | **Marconi** | `marconi/` | the F-region through fixed HF transmitters — MUF/foF2 and the passive ionogram, 0.5–16 MHz | **NOD, NodBus type 4 `Marconi`** — one board in one box: a 1 m air-core loop + `THS4520` and `THS4541` + **`AD9265-80`** direct sampling over the **PSSI** into internal SRAM, and the **STM32H7A3IIT6** that runs the FFT; the Galvani bodies and the two 12 V terminals |
+| **HF ionosphere monitor** | **Marconi** | `marconi/` | the E and F regions through the world's transmitters, 0.5–30 MHz all at once — up to 1024 stations, sounders, fading, direction, the whole spectrum | **NOD, NodBus type 4 `Marconi`**, four NUMBERs — two crossed loops of copper tube, one **`AD9251`** at 2²⁶ a loop, the **STM32H523** for time and the bus, and an **`RK3576J`** module under Linux that computes; on its own spur and its own 20 W supply |
+| **Longwave receiver** | **Jansky** | `jansky/` | 5–512 kHz all at once — lightning, arcs on power lines, carriers, time codes, open texts | **NOD, NodBus type 14 `Jansky`**, five NUMBERs — Tesla's three rods, front end and `ADS127L14`, the **STM32H523** for time and the bus, and an **`AM6252`** module under Linux that computes; a second data body, `TIME OUT`, to Kronos |
 | Lightning node | **Tesla** | `tesla/` | sferics / lightning / TGF | **NOD, NodBus type 7 `Tesla`** — a single board in one box on the antenna frame: **3 ferrite rods** (the converter's fourth channel spare) + THS4551 + ADS127L14 + the **STM32H7A3IIT6** that runs its DSP; the two Galvani bodies and the two 12 V terminals. **One, two or three NUMBERs**: 1 the event records, 2 the source states and the floor, 8 the per-event supplement — **a supplement NOD is its base's NUMBER + 7** (`tesla/README.md`) |
 | Gamma unit | **Photon** | `quark/scintillation/photon/` | photons — γ + X-ray, one quantity (they differ by origin, not by energy) | **two builds.** Scintillation: **NOD, NodBus type 9 `Photon`** — CsI(Tl) + SiPM + PIN, sampled simultaneously, on **`Quark-Photon`** (`quark/scintillation/photon/HARDWARE.md`), counts *and* energy. Tube: GM tubes behind graded Pb, feeding **Quark-Tubes'** banded channels |
 | Neutron channel, photomultiplier | **Neutron** | `quark/scintillation/neutron/` | neutron | **a channel, type 10 reserved for it.** The two-screen `⁶LiF/ZnS(Ag)` stack read by a photomultiplier on Helion's kV source, on channel 1 of **`Quark-Neutron/Positron`**, published as **two counts, thermal and epithermal, in bytes 8–11 of `Positron`'s record, ahead of its bands** — a screen and a discriminator give a count and no energy, so four bytes carry it (`quark/scintillation/photon/BUS.md`); a build that wants it on a NUMBER of its own takes type 10 |

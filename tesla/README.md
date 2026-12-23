@@ -21,7 +21,7 @@ detection share one board in one sealed plastic box, the rods inside it.
 - **the time**, by constant-fraction discrimination on the rising edge, to ±0.48 µs on the
   network's clock — what lets the network locate a stroke by time of arrival;
 - **the signed amplitude**, logarithmic, in a field of 128 dB at 0.016 dB a step — room for the
-  receiver's 98 dB, from a ~9 pT floor to a ~690 nT clip;
+  receiver's 98 dB, from a ~9 pT floor to a ~690 nT clip, or to ~7 µT with the range relay closed;
 - **the class** — lightning, power-line arcing, or unknown — decided on the node, because only the
   node has the raw stream and the mains phase under it;
 - where the supplement NOD is armed, **four more bytes**: a raw azimuth, the rise time and two
@@ -49,7 +49,9 @@ on the same spur.
 the longwave carriers and the station's longwave time, served on the board's second data body,
 `TIME OUT`, which Tesla's image leaves idle (`pip/`). **And a third**: under its line-fault image
 it is **Steinmetz**, NodBus type 13 — the mains-locked sources of a power line, from a vehicle or
-a site, the front 20 dB down by three values a leg at the first amplifier (`steinmetz/`).
+a site (`steinmetz/`). **The board is one and the same for all three.** A relay at the first
+amplifier takes the front 20 dB down where a line, a vehicle or a transmitter asks for it, set once
+for the site by command, under any of the images.
 
 ```
    3 ferrite rods ──▶ 3× S1/S2 THS4551 ──▶ ADS127L14, 2²⁰ SPS ──SAI──▶ ┌─────────────────────────┐ ── NodBus spur, type 7 ──▶ BIFROST

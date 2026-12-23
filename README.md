@@ -97,7 +97,8 @@ tutorial.
 | **[Tesla](tesla/)** | VLF sferics — lightning, the fast B-field, TGF timing; the same board is Pip and Steinmetz under their own images | **three ferrite rods** at 120° on a frustum, a differential transimpedance front end, a quad 24-bit ΔΣ converter (`ADS127L14`) at 2²⁰ SPS, its own DSP | STM32H7A3 |
 | **[Pip](tesla/pip/)** | the D-region — VLF/LF carrier levels (SID), and longwave time for a station without GNSS | **Tesla's board under its own image**; NodBus type 12. Held back by transmitter coverage, finished as a description | STM32H7A3 |
 | **[Steinmetz](tesla/steinmetz/)** | line faults on power lines — arc, corona, partial discharge — from a vehicle at 80–100 km/h or a site | **Tesla's board under its own image**; NodBus type 13. In a vehicle it hangs on a Proteus in the cabin over one hybrid cable | STM32H7A3 |
-| **[Marconi](marconi/)** | the F-region — HF carrier levels 0.5–16 MHz, MUF / foF2, a passive ionogram | one vertical air-core loop into direct sampling, `AD9265` at 2²⁶ | STM32H7A3 |
+| **[Jansky](jansky/)** | the longwave band, 5–512 kHz, all at once — lightning, arcs on power lines, up to 1024 carriers, time codes, open weather and warning texts | **Tesla's three rods and front end**, `ADS127L14` at 2²⁰ SPS, and a Linux module that does in one unit what Tesla, Pip and Steinmetz do one at a time | STM32H523 + `AM6252` |
+| **[Marconi](marconi/)** | the E and F regions — the shortwave band, 0.5–30 MHz, all at once: up to 1024 stations, sounders, fading, direction, the whole spectrum once a second | two crossed loops of copper tube into direct sampling, `AD9251` at 2²⁶ a loop, and a Linux module | STM32H523 + `RK3576J` |
 | **[Sputnik](sputnik/)** | the integrated ionosphere — Total Electron Content; and the station's time when fitted | `UM980` multi-band GNSS receiver; five node slots on one board | STM32H523 |
 | **[Palatine](palatine/)** | the meteo base — air T/RH at 2 m and 5 cm above the grass, pressure, wind, solar radiation, UV, snow depth, rain, soil moisture and temperature, leaf wetness; and **[Chinook](palatine/chinook/)**, what the air is made of — bought air units on the same arms | **no sensor of its own** — four isolated ModBus arms, bought RS-485 probes specified by what they must meet, and the house MODs below | STM32H523 |
 | **[Photon](quark/scintillation/photon/)** | γ / X-ray — count, energy sum, largest event, twelve energy bands, every frame, accumulated over the second | `Quark-Photon` board: CsI(Tl) cube + SiPM and a PIN diode as one measurement switched by energy | STM32H7A3 |
@@ -206,7 +207,7 @@ joining an existing aggregator is a trivial insertion on their side, not a new p
 | what | about |
 |---|---|
 | the base — Mayak, Kronos, a card, Palatine, Hermes; the 8 kWh pack and the 570 W panel; the enclosure, the vault, the mast and the earthing; a bought weather set | **~$3–4 k**, half of it the pack, the panel and the structure |
-| a DSP-tier unit — Tesla, Marconi, a Quark-Scintillation board — with its Galvani pair and its cable | **~$0.5–0.8 k** each |
+| a DSP-tier unit — Tesla, Jansky, Marconi, a Quark-Scintillation board — with its Galvani pair and its cable | **~$0.5–0.8 k** each |
 | an H523 unit — Quake, Gauss, Pascal, Pluvius — with its Galvani pair and its cable | **~$0.2–0.5 k** each |
 | **a full station**, the base and five or six units | **~$7–9 k** |
 
@@ -278,7 +279,7 @@ board first, that layer second.
 | the protocol's core | [`core/proto/`](core/proto/) — the frames, the addresses, CONTROL and the roster; `LOAD`, the stream and the trial boot; a card's data path; the head's ingest, uplink, live packet, its two cards, the mirror, the ModBus tunnel, the modem's values frame, the handset's GATT side, the power and the console — C99, `make check`, `make cross` |
 | the archive's reference library | [`core/archive/ref/`](core/archive/ref/) — MLF and NRC, the recording and send rules, the uplink session, in Python and in C writing the same bytes (`core/archive/ref/tests/test_c.py`), NRC measured on open recordings |
 | the exporters | [`core/archive/export/`](core/archive/export/) — Heimdall's glue to NIC-SDK's miniSEED + StationXML and IAGA-2002; CSV and SQL; read from the archive after the fact |
-| the calculations behind the documents | [`gaia/tools/`](gaia/tools/) the siting maps · [`gauss/models/`](gauss/models/) the shallow-water siting model · [`marconi/models/`](marconi/models/) the loop's pointing · [`tesla/design/`](tesla/design/) the rod worksheet, its field solve and the chain's clip and floor · [`njord/calc/`](njord/calc/) Njord's power and reach |
+| the calculations behind the documents | [`gaia/tools/`](gaia/tools/) the siting maps · [`gauss/models/`](gauss/models/) the shallow-water siting model · [`tesla/design/`](tesla/design/) the rod worksheet, its field solve and the chain's clip and floor · [`njord/calc/`](njord/calc/) Njord's power and reach |
 
 ### The tree
 
@@ -301,7 +302,8 @@ NIC-Heimdall/
 ├── tesla/              Tesla — lightning and sferics                     NodBus 7
 │   ├── pip/            Pip — longwave carriers: SID and time             NodBus 12
 │   └── steinmetz/      Steinmetz — line faults on power lines            NodBus 13
-├── marconi/            Marconi — the HF ionosphere                       NodBus 4
+├── jansky/             Jansky — longwave, all of it at once              NodBus 14
+├── marconi/            Marconi — shortwave: the ionosphere               NodBus 4
 ├── sputnik/            Sputnik — GNSS TEC, and the station's time        NodBus 8
 ├── palatine/           Palatine — the meteo base, ModBus master          NodBus 6
 │   └── chinook/        Chinook — air quality, bought units

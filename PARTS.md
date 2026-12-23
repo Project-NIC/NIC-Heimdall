@@ -64,17 +64,21 @@ in one housing with a cable:
 **MCUs, and there are three in Midgard** — Njord's Ratatoskr the one more, an STM32U535
 (below). `ESP32-S31` at the head · `STM32H523` (LQFP100, the one footprint in Midgard; Njord's
 in LQFP48) on nodes, Kronos, the card and every slave module · `STM32H7A3IIT6` (LQFP176) on the DSP
-tier — Tesla/Pip, Marconi and the two scintillation boards. **The four H7A3 boards share one digital
+tier — Tesla/Pip and the two scintillation boards. **The three H7A3 boards share one digital
 half**: the same LQFP176, the `APS25608N-OBR-BD` position on OCTOSPI1 port 2 on the same eleven pins
-(fitted where the image wants it — Marconi always, Tesla for the classifier, Photon for the burst
+(fitted where the image wants it — Tesla for the classifier, Photon for the burst
 records, Positron open), the same Galvani output. What differs is the analogue front and the
 converter's data path — the `ADS127L14`'s frame-sync port on SAI on Tesla/Pip, a parallel port on
-PSSI on the other three.
+PSSI on the other two.
+
+**Two bought modules under Linux compute beside an H523** where a whole band is taken at once:
+MYIR's `MYC-YM6252` with TI's `AM6252` on Jansky, `MYC-LR3576J` with Rockchip's `RK3576J` on
+Marconi (`jansky/HARDWARE.md`, `marconi/HARDWARE.md`).
 
 ### MCU assignment — right-sized
 
 **Two MCU tiers below the head** (the head itself is the ESP32-S31): the **H523** — every node,
-card and slave module — and the **H7A3** DSP tier — Tesla, Marconi, and the two
+card and slave module — and the **H7A3** DSP tier — Tesla and the two
 scintillation boards (Photon and Positron). **The H523 is the slave tier too**: the
 capacitive sensors read on a synchronous-detector front that wants a timer at 2²⁷ Hz and two
 differential ADCs (`ceres/HARDWARE.md`), the ranging return wants a fast timer on every unit
@@ -86,7 +90,8 @@ and one set of tooling (`core/WHY.md`, *A slave-class MCU*).
     Radiation is not its job — **Quark-Tubes** counts the detector heads (its own row below).
   - **Quake** — seismic recomputations (filtering / STA-LTA / baseline).
   - **Sputnik** — memory to buffer the GNSS epoch across frames.
-  - **Tesla — moved to the H7A3** (the DSP tier, below).
+  - **Jansky and Marconi** — the network's time, the converter's clock, the bus; the module
+    computes.
   - **Argus** — six serial ports in the job, which forces the bigger body whichever part is
     chosen; the H523 is that body and is the MCU every other node already runs (its row below).
 - **STM32H523 — the sensor modules too, in LQFP100, the house footprint on every H523 in Midgard
@@ -127,7 +132,7 @@ and one set of tooling (`core/WHY.md`, *A slave-class MCU*).
   layer. **`Quark` alone is the radiation part and its folder — never a unit and never a board**:
   the tube counter is `Quark-Tubes`, NodBus mini type 2, and the scintillation side is
   `Quark-Scintillation`.
-- **Tesla — one board, and its MCU is the STM32H7A3IIT6** (the DSP tier — Tesla, Marconi and the two
+- **Tesla — one board, and its MCU is the STM32H7A3IIT6** (the DSP tier — Tesla and the two
   scintillation boards): the sferic receiver (3 ferrite rods + THS4551 + **ADS127L14**) and the
   **H7A3** that runs its DSP are a **single PCB** in one box on the antenna frame. There is no
   inter-board link and no connector but the Galvani socket, so the fastest signals in the unit stay
@@ -163,7 +168,7 @@ take temperature from the pool** — don't add a redundant sensor.
   only: Tesla's rods, between Gauss's and Quake's coils, in Pluvius's vessel, **on `Quark-Tubes` and
   its four heads, five of one kind** — a board that spends its pins on inputs and whose temperature
   only corrects (`quark/tubes/HARDWARE.md`) — **and on every H7A3 measuring board: Photon's crystal,
-  SiPM and PIN, Positron's block and photomultiplier base, Marconi's board, Tesla's rods**, where
+  SiPM and PIN, Positron's block and photomultiplier base, Tesla's rods**, where
   nothing asks for a digital part's 0.1 °C and a resistor puts no bus edge beside a front end
   (`quark/WHY.md`). Two order codes: `NCP18XH103F03RB` on a board, `NXFT15XH103FA2B` at the end of a
   lead; 3 kΩ + 100 nF at the ADC pin. It is 0.3–0.5 °C absolute uncalibrated and 0.1 °C after one

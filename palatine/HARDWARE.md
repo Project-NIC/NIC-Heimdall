@@ -393,7 +393,7 @@ never reaches them.
 | Sensor | Address |
 |---|---|
 | Air T/RH, 2 m (or the T/RH/P unit) | 0x01 |
-| Ground temperature, 5 cm | 0x02 |
+| Ground T/RH, 5 cm | 0x02 |
 | Barometer (free with a T/RH/P unit) | 0x03 |
 | Wind speed (or combined unit) | 0x04 |
 | Wind direction (free if combined) | 0x05 |

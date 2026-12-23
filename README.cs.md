@@ -93,7 +93,8 @@ Stránky jsou psané pro zkušené stavitele: dávají topologii a zdůvodnění
 | **[Tesla](tesla/)** | VLF sferiky — blesky, rychlé pole B, časování TGF; tatáž deska je Pip a Steinmetz s vlastním obrazem firmwaru | **tři feritové tyče** po 120° na komolém kuželu, diferenciální transimpedanční vstup, čtyřkanálový 24bitový převodník ΔΣ (`ADS127L14`) na 2²⁰ SPS, vlastní DSP | STM32H7A3 |
 | **[Pip](tesla/pip/)** | oblast D — úrovně nosných VLF/LF (SID) a dlouhovlnný čas pro stanici bez GNSS | **deska Tesly s vlastním obrazem firmwaru**; typ NodBus 12. Pozdržen kvůli pokrytí vysílači, dokončen jako popis | STM32H7A3 |
 | **[Steinmetz](tesla/steinmetz/)** | poruchy na elektrických vedeních — oblouk, koróna, částečné výboje — z vozidla při 80–100 km/h nebo z pevného místa | **deska Tesly s vlastním obrazem firmwaru**; typ NodBus 13. Ve vozidle visí na Proteu v kabině přes jeden hybridní kabel | STM32H7A3 |
-| **[Marconi](marconi/)** | oblast F — úrovně nosných KV 0,5–16 MHz, MUF / foF2, pasivní ionogram | jedna svislá smyčka bez jádra do přímého vzorkování, `AD9265` na 2²⁶ | STM32H7A3 |
+| **[Jansky](jansky/)** | celé dlouhovlnné pásmo 5–512 kHz najednou — blesky, oblouky na elektrických vedeních, až 1024 nosných, časové kódy, veřejné zprávy o počasí a výstrahy | **tři tyče a vstup Tesly**, `ADS127L14` na 2²⁰ SPS a modul s Linuxem, který v jedné jednotce dělá to, co Tesla, Pip a Steinmetz po jednom | STM32H523 + `AM6252` |
+| **[Marconi](marconi/)** | oblasti E a F — celé krátkovlnné pásmo 0,5–30 MHz najednou: až 1024 stanic, sondovací vysílače, únik, směr, celé spektrum jednou za sekundu | dvě zkřížené smyčky z měděné trubky do přímého vzorkování, `AD9251` na 2²⁶ pro každou smyčku, a modul s Linuxem | STM32H523 + `RK3576J` |
 | **[Sputnik](sputnik/)** | integrální ionosféra — celkový obsah elektronů (TEC); a čas stanice, je-li osazen | vícepásmový přijímač GNSS `UM980`; pět slotů uzlů na jedné desce | STM32H523 |
 | **[Palatine](palatine/)** | meteorologický základ — teplota/vlhkost vzduchu ve 2 m a 5 cm nad trávou, tlak, vítr, sluneční záření, UV, výška sněhu, srážky, vlhkost a teplota půdy, ovlhčení listů; a **[Chinook](palatine/chinook/)**, z čeho se skládá vzduch — kupované jednotky na týchž větvích | **žádný vlastní senzor** — čtyři izolované větve ModBus, kupované sondy RS-485 specifikované tím, co musí splnit, a vlastní MODy níže | STM32H523 |
 | **[Photon](quark/scintillation/photon/)** | γ / rentgenové záření — počet, součet energií, největší událost, dvanáct energetických pásem, v každém rámci, akumulováno za sekundu | deska `Quark-Photon`: krychle CsI(Tl) + SiPM a PIN dioda jako jedno měření přepínané podle energie | STM32H7A3 |
@@ -202,7 +203,7 @@ existujícímu agregátoru je na jeho straně triviální vložení, ne nová pi
 | co | zhruba |
 |---|---|
 | základ — Mayak, Kronos, karta, Palatine, Hermes; akumulátor 8 kWh a panel 570 W; skříň, šachta, stožár a uzemnění; kupovaná meteorologická sada | **~$3–4 k**, polovina z toho akumulátor, panel a konstrukce |
-| jednotka úrovně DSP — Tesla, Marconi, deska Quark-Scintillation — se svým párem Galvani a kabelem | **~$0,5–0,8 k** za kus |
+| jednotka úrovně DSP — Tesla, Jansky, Marconi, deska Quark-Scintillation — se svým párem Galvani a kabelem | **~$0,5–0,8 k** za kus |
 | jednotka H523 — Quake, Gauss, Pascal, Pluvius — se svým párem Galvani a kabelem | **~$0,2–0,5 k** za kus |
 | **plná stanice**, základ a pět nebo šest jednotek | **~$7–9 k** |
 
@@ -273,7 +274,7 @@ přeložené pro Cortex-M33 v H523 a RISC-V hlavy; co sahá na piny, časovače 
 | jádro protokolu | [`core/proto/`](core/proto/) — rámce, adresy, CONTROL a roster; `LOAD`, proud a zkušební boot; datová cesta karty; příjem na hlavě, uplink, živý paket, obě karty, zrcadlo, tunel ModBus, rámec hodnot pro modem, strana GATT pro telefon, napájení a konzole — C99, `make check`, `make cross` |
 | referenční knihovna archivu | [`core/archive/ref/`](core/archive/ref/) — MLF a NRC, pravidla záznamu a odesílání, odesílací sezení, v Pythonu a v C se stejnými bajty (`core/archive/ref/tests/test_c.py`), NRC změřený na otevřených nahrávkách |
 | exportéry | [`core/archive/export/`](core/archive/export/) — lepidlo Heimdallu k miniSEED + StationXML a IAGA-2002 z NIC-SDK; CSV a SQL; čtené z archivu dodatečně |
-| výpočty za dokumenty | [`gaia/tools/`](gaia/tools/) mapy umístění · [`gauss/models/`](gauss/models/) model umístění v mělké vodě · [`marconi/models/`](marconi/models/) směrování smyčky · [`tesla/design/`](tesla/design/) pracovní list tyče, výpočet jejího pole a limitace a šumové dno řetězce · [`njord/calc/`](njord/calc/) spotřeba a dosah Njordu |
+| výpočty za dokumenty | [`gaia/tools/`](gaia/tools/) mapy umístění · [`gauss/models/`](gauss/models/) model umístění v mělké vodě · [`tesla/design/`](tesla/design/) pracovní list tyče, výpočet jejího pole a limitace a šumové dno řetězce · [`njord/calc/`](njord/calc/) spotřeba a dosah Njordu |
 
 ### Strom
 
@@ -296,7 +297,8 @@ NIC-Heimdall/
 ├── tesla/              Tesla — lightning and sferics                     NodBus 7
 │   ├── pip/            Pip — longwave carriers: SID and time             NodBus 12
 │   └── steinmetz/      Steinmetz — line faults on power lines            NodBus 13
-├── marconi/            Marconi — the HF ionosphere                       NodBus 4
+├── jansky/             Jansky — longwave, all of it at once              NodBus 14
+├── marconi/            Marconi — shortwave: the ionosphere               NodBus 4
 ├── sputnik/            Sputnik — GNSS TEC, and the station's time        NodBus 8
 ├── palatine/           Palatine — the meteo base, ModBus master          NodBus 6
 │   └── chinook/        Chinook — air quality, bought units

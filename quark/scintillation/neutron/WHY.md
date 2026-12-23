@@ -59,7 +59,7 @@ the same for A, B and C, so A closed none of them; only D, until the board is re
 channel.
 
 **Unexplored**: an avalanche photodiode for the gamma head's PIN. Gain near 100 would drop that
-channel's ~165 keV threshold, set by the PIN's ~500 e⁻ noise floor (`../photon/SCINTILLATION.md`),
+channel's ~360 keV threshold, set by the PIN's ~1 550 e⁻ of noise (`../photon/SCINTILLATION.md`),
 to single keV, with continuous gain and no cell exhaustion. Its gain moves ~3 % per °C and wants
 the stabilised bias the station already gives its SiPMs. A stone left unturned, not a proposal.
 

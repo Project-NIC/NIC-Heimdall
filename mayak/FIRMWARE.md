@@ -32,7 +32,8 @@ the world: the modem's values frame out, the Wi-Fi session to the server, the ph
 open box. It reads the pack through Hermes once a minute and is the one thing in the station that
 puts units down in order before a deficit takes them. **It interprets no front's payload**: a Quake
 sample and a Sputnik chunk are bytes under a TYPE, kept or dropped by a rule that compares bytes,
-and the server reads them.
+and the server reads them — but for Jansky's and Marconi's records, which it reads for their hourly
+map (§6).
 
 **Three processors, three jobs.** Core A captures and stores; core B talks — Wi-Fi, the modem, BLE,
 Hermes, the mirror; the LP core alone survives a deficit. Nothing time-critical crosses a core
@@ -45,7 +46,7 @@ and nothing on the head hands out a token per sample.
 
 | the firmware does | on | how often |
 |---|---|---|
-| receives trunk frames | UART0–3, DMA into four rings | up to 4 × 8 units × 128 Hz = 4096 frames/s |
+| receives trunk frames | UART0–3, DMA into four rings | up to 32 units × 128 Hz = 4096 frames/s |
 | closes a second, applies the rules; writes a segment per address | core A, the SD host | once a second · a segment at 16 kB or 8 s |
 | captures PPS-K, reads the label | MCPWM capture on `GPIO47`, HP I²C 0 | every second · every minute |
 | brings floors up, runs the control plane | UART0–3, CONTROL frames in the gaps | at boot and on command |
@@ -64,7 +65,7 @@ and nothing on the head hands out a token per sample.
 | 4 | IDs | the four port `ID`s and Hermes's read on ADC1 once, 16× oversampled: 0.15 is a card, 1.00 an empty port, 0.90 Hermes; a port at 0.00 or off-scale is not spoken to | — |
 | 5 | Kronos | the time bus's HP I²C 0 up as a multi-master; `ATTN` (`GPIO5`) read once and mirrored; the MCPWM capture armed on `GPIO47`; Kronos's `STATE` and `QUALITY` read (`../kronos/FIRMWARE.md` §8); the corrections table offered — Kronos's copy read, the head's copy written where they differ, the head's being the authority | no Kronos on the bus: `NO_CLOCK`, reported; the head runs, archives nothing stamped, and uplinks the fault |
 | 6 | Hermes | the LP I²C up; Hermes's block read once; the thresholds of §11 written; the `SHT45` read | no Hermes: `NO_BMS`, reported; the survival loop is disabled and the head says so in every SOH |
-| 7 | the trunks | on each port whose `ID` names a card: `DISCOVER` at 38 400; the card's tag taken; `ASSIGN_ADDR` by tag with **NUMBER = the port number** — port 2 is Bifrost 2 by construction; `BUSCFG` (count 8, rate code 7, rung 2²¹); the trunk UART to 2²¹ | a port whose round closes on no reply — 700 ms of silence, `DISCOVER` once more, 700 ms again — is polled again once a minute and reported `PORT_EMPTY` |
+| 7 | the trunks | on each port whose `ID` names a card: `DISCOVER` at 38 400; the card's tag taken; `ASSIGN_ADDR` by tag with **NUMBER = the port number** — port 2 is Bifrost 2 by construction; `BUSCFG` (count 16, rate code 7, rung 2²¹); the trunk UART to 2²¹ | a port whose round closes on no reply — 700 ms of silence, `DISCOVER` once more, 700 ms again — is polled again once a minute and reported `PORT_EMPTY` |
 | 8 | the floors | `FLOOR` to each card, in port order, 200 ms apart; the segment tables come up as `kind` 4 within seconds and the station tree is composed (§7) | — |
 | 9 | the mirror | the tree compared with the mirror: units that match are confirmed, collisions and strangers renumbered through the card (§7), the roster written on the card's confirmation | — |
 | 10 | run | the capture path live; the modem out of reset and a boot marker sent; the Wi-Fi session attempted per its schedule | — |
@@ -173,19 +174,22 @@ card whose seconds run away from the head's by more than 2 s for a minute is `FL
 ## 6. Ingest, the second, and the archive
 
 **The reassembly horizon is T+1 s.** Every good frame lands in the open second's bucket by its 4 B
-second — a bucket per second, two buckets open at any moment, 4 × 8 × 128 = 4096 slots of 40 B each
-per bucket, 160 kB a bucket in PSRAM. A second is **closed one second after its end**: late frames
-and the answers to `RESEND` fold in until then; after it a repair is a record with an older second
-in the unit's next segment, kept whatever the rule, never the live packet (`../core/PROTOCOL.md`
-§5). A slot no frame arrived for by the close is a hole, and the archive carries the card's filler
-for it, or a head-made filler with reason *no data arrived* where the card sent nothing at all.
+second — a bucket per second, two buckets open at any moment, 32 × 128 = 4096 slots of 40 B each
+per bucket, 160 kB a bucket in PSRAM. **Thirty-two units are the station's ceiling, in any mix over
+the cards**: a unit past it is told to the phone and not recorded. A second is **closed one second
+after its end**: late frames and the answers to `RESEND` fold in until then; after it a repair is a
+record with an older second in the unit's next segment, kept whatever the rule, never the live
+packet (`../core/PROTOCOL.md` §5). A slot no frame arrived for by the close is a hole, and the
+archive carries the card's filler for it, or a head-made filler with reason *no data arrived* where
+the card sent nothing at all.
 
 **The selection.** At the close the bucket is walked by address, and each address's frames go
 through its **recording rule** — `ALL`, `CHANGE` (on Palatine per ModBus block), `DECIMATE n`,
 `INTERVAL s`, `NONZERO` or `NONE`, `CHANGE` and `NONZERO` with an optional *at least every s* — by
 comparing bytes, never values. Whatever the rule but `NONE`, a frame whose `kind` or `status`
 differs from the last one kept is kept, and so is every report frame. The defaults are per TYPE —
-`CHANGE` at least hourly on Palatine, `NONZERO` at least every minute on Tesla, `ALL` on the rest —
+`CHANGE` at least hourly on Palatine, `NONZERO` at least every minute on Tesla,
+Jansky and Marconi, `ALL` on the rest —
 and the mirror holds the rule per address, set from the handset or by the server; a change is
 written into the unit's file as a config from that second (`../core/archive/MLF.md`). The report
 frames are the one kind the head reads, for the leak watch (§8).
@@ -194,30 +198,44 @@ frames are the one kind the head reads, for the leak watch (§8).
 8 s after its first record**, coded by the shortest codec — NRC (`../core/archive/NRC.md`) or raw —
 and written into the unit's live file — the data at the front, its 16 B description entry at the
 back, the data first. Files are allocated whole at **1 MB × 2^size** — 64 MB for an address under
-`ALL`, 1 MB for every other — and the next opens when the two meet, under the unit's address and the
-day: a Quake's file lasts hours, a Palatine's months; the FAT is touched only when a file opens.
-Both cards get every segment; a write that fails on one card is reported and that card is marked
-until it is swapped; the primary for reads is slot 0 unless slot 0 is the failed one. The buffers
-cover a card's wear-levelling stall; a stall longer than 8 s costs the oldest records and counts.
-The writer is the MLF/NRC reference library in C, the same code the readers use.
+`ALL`, 16 MB for the head's products, 1 MB for every other — and the next opens when the two meet,
+under the unit's address and the day: a Quake's file lasts hours, a Palatine's months; the FAT is
+touched only when a file opens. Both cards get every segment; a write that fails on one card is
+reported and that card is marked until it is swapped; the primary for reads is slot 0 unless slot 0
+is the failed one. The buffers cover a card's wear-levelling stall; a stall longer than 8 s costs
+the oldest records and counts. The writer is the MLF/NRC reference library in C, the same code the
+readers use.
 
 **The circle and the second card.** **512 MB stays free on each card**: when either falls below it
-the oldest files go from both, never an open one, and a file given up before the server acknowledged
-it whole is a line in the event log (`../core/archive/MLF.md`). **A card is taken out by the `card`
-command** — from the handset or the console: the head writes every buffer to it, stops writing it,
-closes its files, and the status document and the LED say it may come out; the other card carries on
-alone. A card pulled without it loses at most the segment being written. **A card put back is
-brought level.** The head tries an empty slot every 10 s; a card that answers has each file's last
-good entry found by binary search, and the files open now are created on it where missing, before
-the writer turns to it. From then the writer writes both cards, and the head copies across in the
-background, below every write, what the card lacks: the open files' gap first, then every other file
-newest first — a missing file whole, a short one from its last good entry — and a file the circle
-took meanwhile is deleted from it. An empty card is filled the same way, ~28 h for 512 GB at 5 MB/s.
-The cards level is a line in the event log.
+the oldest files go from both, never an open one, the hourly maps last, and a file given up before
+the server acknowledged it whole is a line in the event log (`../core/archive/MLF.md`). **A card is
+taken out by the `card` command** — from the handset or the console: the head writes every buffer
+to it, stops writing it, closes its files, and the status document and the LED say it may come out;
+the other card carries on alone. A card pulled without it loses at most the segment being written.
+**A card put back is brought level.** The head tries an empty slot every 10 s; a card that answers
+has each file's last good entry found by binary search, and the files open now are created on it
+where missing, before the writer turns to it. From then the writer writes both cards, and the head
+copies across in the background, below every write, what the card lacks: the open files' gap first,
+then every other file newest first — a missing file whole, a short one from its last good entry —
+and a file the circle took meanwhile is deleted from it. An empty card is filled the same way, ~28
+h for 512 GB at 5 MB/s. The cards level is a line in the event log.
 
 **The rules are the only processing on the way to the card.** What the head derives beside the
-archive is only what its own thin frame needs: the alive mask, the event count, the last peak,
-and the SOH.
+archive is what its own thin frame needs — the alive mask, the event count, the last peak, the
+SOH — and the hourly map.
+
+**The hourly map of Jansky and of Marconi.** Each sends all it finds, up to 1.8 and 1.4 GB a day;
+the cards keep it, and the map is what leaves the station. As the spool hands a segment to the
+archive, the head reads the two units' records by their codes (`../jansky/BUS.md`,
+`../marconi/BUS.md`) and keeps for each of 128 bands and each station named by hand in the unit's
+`STATIONS` the least, the mean and the highest level of the minute. A minute closes 15 s after its
+end, which leaves room for the spool and a repair; an hour closes with its last minute and goes out
+as the map. A value that moved by more than its usual scatter, 1 dB at the least, leaves within its
+minute; so do the strongest strokes, the texts and the sounders' results. All of it is the series
+of address `01`, written by the same writer as a unit's (`../core/archive/MLF.md`, *The hourly
+map*). When the 12 V is lost, the minute and the hour go out as they stand. The program is
+`../core/proto/nic_map.c`: 265 kB of PSRAM for four units; what it takes of core A is to be
+measured on the board.
 
 **The SOH is a state, never a stream.** Once a minute the head refreshes it — the clock byte
 (§5), the `HEALTH` counters of the unit whose turn it is (§8), Hermes's block and the `SHT45`
@@ -259,8 +277,9 @@ lets go. The same holds wherever a Mayak runs: in a full Heimdall, on Mimir and 
 ## 7. The station tree, the roster and the numbers
 
 **The tree is composed from what the cards report.** After each `FLOOR` the card sends its
-segment table as a `kind` 4 payload — 8 × (unit address · port · rung · status) — and every
-Argus in the tree sends its own for its segments; the head composes them: port → card → slot →
+segment table as two `kind` 4 frames of eight rows — `unit address · port · rung · status`, the
+frame's `slot` byte saying which half — and every Argus in the tree sends its own, one frame, for
+its segments; a half replaces what that half held. The head composes them: port → card → row →
 unit → (a carrier's) table → position → sonde. The tree is what the head decodes by, and the
 roster and the mirror are written from it, never typed (`../core/PROTOCOL.md` §10).
 
@@ -291,7 +310,7 @@ travels as a command to the unit and is **written to the mirror only when the un
 the phone reads the mirror and never crawls the station.
 
 **Rows and cells.** Each enrolled thing is a **row** — a card, a unit, an Argus NUMBER, a sonde, a
-ModBus sensor on a Palatine arm, Chinook's among them — **512 rows**: 16 cards, the 128 units behind
+ModBus sensor on a Palatine arm, Chinook's among them — **512 rows**: 8 cards, the 128 units behind
 them, 32 Argus NUMBERs, the 247 ModBus addresses, and room. A row's own fields and every register it
 holds are **cells**, the node's fixed flash cells (`../core/PROTOCOL.md` §7) one level up: `key 4 B
 · value 10 B · CRC-16 2 B`, 16 B, the key the row (10 bits), a page (4 bits), a read-only flag and
@@ -341,7 +360,7 @@ a command, and they are replaced wholesale when a country or a normal period cha
 | `PORT_PWR` · `PORT_CLK` | a card | port, on/off | the operator; the survival loop (`PORT_PWR 0 off` on every card is the shedding's third step) |
 | `FLOOR` | a card | — | boot; a card that reset (its table arriving after silence); a card whose seconds ran away |
 | `RANGE` on the corrections page | Kronos's register | — | commissioning; the phone's *range now* |
-| `GET 0xFF50 + slot` | a card | the slot whose route-change count moved in the card's `HEALTH` | on that count, and once a day; the route is shown on the phone as diagnostics — the head applies nothing, the unit already placed its grid on it |
+| `GET 0xFF4F + row` | a card | the row whose route-change count moved in the card's `HEALTH` | on that count, and once a day; the route is shown on the phone as diagnostics — the head applies nothing, the unit already placed its grid on it |
 | `SET 0xFF70 + port` · `0xFF80 + port` | a card | `RANGE_INTERVAL` · `RANGE_WIDTH` | the operator, from the mirror; the defaults need no write |
 | `SET 0x0019 UNIX` | a mode-B Palatine | the UTC second of a named frame — the station's second less the GPS − UTC offset of Kronos's `LEAP` | after the Palatine's `SYNC`, once a day and after a leap second (`../palatine/WMO.md`) |
 
@@ -383,7 +402,7 @@ is never sent anywhere.
 **The modem — the thin backbone, outbound.** The module in the modem position sends the **32 B
 values frame**, little-endian: `station 3 B · second 4 B · pack 2 B` (mV) `· temperature 1 B` (the
 board's, °C, signed) `· events 2 B` (the weak events since the last frame, held at 65 535) `· alive
-16 B` (a bit a unit, card × 8 + slot, set when it answered through the last minute) `· flags 1 B`
+16 B` (a bit a unit, card × 16 + row, set when it answered through the last minute) `· flags 1 B`
 ([1:0] the clock's state from the SOH byte · [2] a marker · [5:3] its reason — 0 the heartbeat, 1 a
 strong event, 2 a `FAULT`, 3 a SUPPLY edge, 4 `NO_CLOCK`, 5 `NO_STORE`, 6 `NO_BMS`, 7 a shed or a
 wake · [7:6] power — normal, shed, survival, on the backup cell) `· peak 1 B` (dB over the window's
@@ -403,22 +422,24 @@ LTE-M / NB-IoT modem runs the session of Wi-Fi below** — `HELLO`, the `CURSOR`
 under its MAC — within its tariff's volume. Duty cycle is a configured cap per hour and the summary
 cadence stretches to meet it.
 
-**Wi-Fi — the rich channel, when the site has it.** In a configured window the head joins the site's
-network, takes NTP once, and runs the session of `../core/PROTOCOL.md` §6 — `HELLO` MAC'd with
-K0‖K1 carrying the command counter, every archive packet with its 8 B truncated HMAC chained to the
-session, the live packet and the values frames bare: `HELLO` with the station identity, the server's
-`CURSOR` per address — the file and the last description entry it holds — and the head sends
-**archive packets** forward from each — the named file on from the entry after, then the address's
-later files, each with its header; an address the cursor leaves out from its oldest file; the event
-log first, the others a packet each in turn; caught up, the live files' segments as they are written
-(`../core/PROTOCOL.md` §6) — and cumulative `ACK`s, which trim nothing: the head forgets nothing,
-the cards are the store, and the last `ACK` is how far behind the server is, shown on the handset
-and the console. **Ethernet, on Proteus and Mimir**: a link that is up carries the same session all
-the time — `HELLO`, the archive forward, the live packet, the commands — and the Wi-Fi window is not
-opened while it holds; the router behind it dies with the 12 V, so the modem keeps its frame and the
-last report. **Bounded windows on demand**: the server asks `(ts, ±window)` and the head cuts the
-segments that touch it out of the files, answered before the forward stream, eight waiting at most,
-each file searched to a minute past the window's end (`../core/PROTOCOL.md` §6).
+**Wi-Fi — the rich channel, when the site has it.** In a configured window the head joins the
+site's network, takes NTP once, and runs the session of `../core/PROTOCOL.md` §6 — `HELLO` MAC'd
+with K0‖K1 carrying the command counter, every archive packet with its 8 B truncated HMAC chained
+to the session, the live packet and the values frames bare: `HELLO` with the station identity, the
+server's `CURSOR` per address — the file and the last description entry it holds — and the head
+sends **archive packets** forward from each — the named file on from the entry after, then the
+address's later files, each with its header; an address the cursor leaves out from its oldest file;
+the event log first, the hourly maps next, the others a packet each in turn, a unit held back on
+this link not at all (`../core/archive/MLF.md`, *The uplink*); caught up, the live files' segments
+as they are written (`../core/PROTOCOL.md` §6) — and cumulative `ACK`s, which trim nothing: the
+head forgets nothing, the cards are the store, and the last `ACK` is how far behind the server is,
+shown on the handset and the console. **Ethernet, on Proteus and Mimir**: a link that is up carries
+the same session all the time — `HELLO`, the archive forward, the live packet, the commands — and
+the Wi-Fi window is not opened while it holds; the router behind it dies with the 12 V, so the
+modem keeps its frame and the last report. **Bounded windows on demand**: the server asks `(ts,
+±window)` and the head cuts the segments that touch it out of the files, answered before the
+forward stream, eight waiting at most, each file searched to a minute past the window's end
+(`../core/PROTOCOL.md` §6).
 
 **The live packet** goes on every link given a cadence — Wi-Fi, cellular, a satellite module on a
 freed trunk UART: what each address's **send rule** for that link selects from what was recorded
@@ -591,7 +612,7 @@ archive itself is the two cards.
 | core A | the four idle-line handlers, the reassembly, the transcode, the spool — ~15 % at full traffic | one RISC-V core |
 | core B | the Wi-Fi and BLE stacks, the modem, Hermes, the mirror, the control plane, the assessment | one RISC-V core |
 | the LP core | the survival loop, 40 MHz, under 100 µs a minute | |
-| PSRAM | two buckets 2 × 160 kB · the ring 8 s of traffic, 1.6 MB · the assessment window 1 MB · the Wi-Fi stack | 16 MB |
+| PSRAM | two buckets 2 × 160 kB · the ring 8 s of traffic, 1.6 MB · the assessment window 1 MB · the hourly maps 265 kB · the Wi-Fi stack | 16 MB |
 | flash | the two app partitions · the blocks of §14 | 16 MB |
 
 **No interrupt sits in a timing path.** The PPS-K edge is a hardware capture; a record's

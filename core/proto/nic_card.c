@@ -109,8 +109,9 @@ void nic_unitbuf_release(nic_unitbuf *u, uint32_t now, int labelled, uint8_t out
 
 /* ------------------------------------------------------------------ the card's own frames */
 
-void nic_segment_table(const nic_seg_row rows[8], uint8_t out[NIC_PAYLOAD])
+void nic_segment_table(const nic_seg_row *rows, unsigned half, uint8_t out[NIC_PAYLOAD])
 {
+    rows += half == 2 ? 8 : 0;
     for (int i = 0; i < 8; i++) {
         out[4 * i] = rows[i].addr;
         out[4 * i + 1] = rows[i].addr ? rows[i].port : 0;

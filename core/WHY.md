@@ -552,8 +552,9 @@ out-only, a resend request their one downlink.
 ## The 300 Ω bead `GZ2012D301TF` — superseded by the Basic 600 Ω `GZ2012D601TF`
 
 The same Sunlord 0805 line, 500 mA, JLCPCB Basic (`C1017`) where the 300 Ω was Extended. Its
-0.30 Ω instead of 0.20 Ω drops at most 39 mV, at Marconi's 131 mA, inside every converter's supply
-window, and it doubles the impedance past the inductor's 69 MHz.
+0.30 Ω instead of 0.20 Ω drops at most 26 mV, were the whole 86 mA of Marconi's converter to go
+through one bead, inside every converter's supply window, and it doubles the impedance past the
+inductor's 69 MHz.
 
 ## The filter inductor `SWPA252012S2R2MT` — superseded by Sunlord's `WPN252012H2R2MT`
 
@@ -591,7 +592,7 @@ holds a write of 11 registers and a read of 13 (`PROTOCOL.md` §1, §9).
 ## The values frame at 16 B — superseded: 32 B
 
 Sixteen bytes were the frame of a station a fifth or a tenth of today's, and they held an alive
-mask of a few bits. With 16 cards and 128 units behind them the mask alone is 16 B; at 32 B it is a
+mask of a few bits. With 8 cards and 128 units behind them the mask alone is 16 B; at 32 B it is a
 bit a unit, the pack in millivolts and the event count past 255, and the frame is still one LoRa
 packet, 1.8 s at SF12 against 1.3 s (`../mayak/FIRMWARE.md` §9).
 

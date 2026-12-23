@@ -34,9 +34,9 @@ frame's.
 
 ## Sixteen minis behind one Argus — dropped
 
-Four sondes × four segments in 4 upstream slots, Sputnik-style, breaks **the project's one ceiling,
-eight units per card**, which the assembly ring and reply bookkeeping are sized for. Argus is at
-most two units, eight minis.
+Four sondes × four segments in 4 upstream slots, Sputnik-style, would take **half
+the slots of its port and a quarter of its card**, and the assembly ring and the reply bookkeeping
+are sized for eight sondes. Argus is at most two units, eight minis.
 
 ## The per-module ceiling on a remote Argus — gone
 

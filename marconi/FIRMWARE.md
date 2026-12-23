@@ -2,7 +2,7 @@
 
 # Marconi: the firmware, described
 
-**The firmware: boot, states, the bus, time, registers and faults.**
+**The two programs of the board: what each does, in what order and with which numbers.**
 
 ↑ [Marconi](README.md) · [NIC-Heimdall](../README.md)
 
@@ -10,422 +10,388 @@
 
 ---
 
-> **This document is the deliverable, not a description of code.** It says everything the node's
-> firmware does, in the order it does it, with the numbers it uses — enough to write the build from,
-> and enough to test the build against. What the unit *is*: [`README.md`](README.md); the band and
-> the targets: [`BAND.md`](BAND.md); the board — the front end, the clock chain, the burst, the pins
-> and the timers: [`HARDWARE.md`](HARDWARE.md); the record: [`BUS.md`](BUS.md); the frames, the
-> opcodes and the node contract: [`../core/PROTOCOL.md`](../core/PROTOCOL.md); the clock and the bus
-> start: [`../core/blocks/nodbus.md`](../core/blocks/nodbus.md); the record's shape:
-> [`../tesla/BUS.md`](../tesla/BUS.md), and the SID conventions it shares:
-> [`../tesla/pip/FIRMWARE.md`](../tesla/pip/FIRMWARE.md) §6. Where this document and one of those
-> differ, that one wins and this one is corrected.
+**A concept: nothing is written in code or run on hardware.** The page says what the program does,
+precisely enough to write it and to test it. The records are in [`BUS.md`](BUS.md), the band and
+its stations in [`BAND.md`](BAND.md), the board in [`HARDWARE.md`](HARDWARE.md), the frames and
+what every node has to do in [`../core/PROTOCOL.md`](../core/PROTOCOL.md). Where this page and one
+of those differ, that one wins. Loads of the processor are estimates and are marked so.
 
-## 1. What the firmware is
+## 1. Two programs
 
-**A burst, a transform, a few bytes.** Every revisit the firmware captures **524 288 samples** —
-7.81 ms at 2²⁶, 1 MB, captured gapless by DMA off the PSSI — runs one
-transform over them, reads the level of every monitored carrier out of its bin, and ships
-one 4 B record per carrier. Beside that a slow background sweep promotes any tone that persists
-an hour to a monitored slot, a product test keeps distortion products off that list, and the
-ionogram task catches the chirp sounders as they sweep the band and scales the trace to
-`foF2`, `h'F` and `MUF(3000)`. Nothing is demodulated and nothing is stored: **134 MB/s inside
-the box, a few bytes a second on the wire** (`BUS.md`).
-
-| the firmware does | on | how often |
+| | on the STM32H523 | on the RK3576J, under Linux |
 |---|---|---|
-| captures a burst | PSSI 16-bit, DMA into AXI SRAM | every **revisit**, 10–30 s |
-| transforms it | the M7, in float through the PSRAM | per burst, ~0.3 s |
-| reads the carriers | the transform | per burst, ≤ 8 carriers |
-| sweeps the background | the same transform | every burst; promotion after **1 h** of persistence |
-| catches a chirp | 65 536-sample bursts, 1 ms every **100 ms** while a sounder is due | per the sounder table |
-| tracks the Doppler | the same bursts, every **100 ms** without pause, a Goertzel per Doppler carrier | one record per carrier a second |
-| ships records | USART1, one TIM2 compare a round | up to 8 records a frame; a carrier record per carrier per revisit, a Doppler record per Doppler carrier and the floor once a second |
-| watches the converter | `OR`, SPI3 | per burst |
-| sends the report frame | USART1, in its own block behind its data: `VBUS` · `CURRENT` raw from the `INA237` · the board's NTC, int16 in 0.01 °C · 0 | once a `REPORT_INTERVAL`, 60 s (`../core/PROTOCOL.md` §5) |
+| **does** | the network's time, the converter's clock, the time marks, the frames on the bus, the module's supply | everything that needs the samples: the spectra, the stations, the search, the sounders, the texts |
+| **must never** | touch a sample | time anything by its own clock |
+| **if it stops** | the unit is silent on the bus and its watchdog starts it again | the bus goes on with empty frames, and the H523 starts the module again |
 
-## 2. Boot
+**The rule between them:** the module says *what* and *at which sample*; the H523 says *when that
+sample was*. The H523's program is Jansky's ([`../jansky/FIRMWARE.md`](../jansky/FIRMWARE.md)) but
+for the converter, the relays and `TIME OUT`, which is not here.
+
+## 2. Starting
+
+### The H523
 
 | # | step | what happens | if it fails |
 |---|---|---|---|
-| 1 | reset | `CSB` high, `PDWN` (PG2) high, `SYNC` (PG3) low, the amplifiers' `PD_AMP` (PG7) low — asleep, the relay's `GAIN_SET` (PC6) and `GAIN_RST` (PC7) low, `DE` low; the IWDG at **1 s**; the MPU set: the burst buffer in AXI SRAM non-cacheable, the transform's state in DTCM | — |
-| 2 | RC | HSI; the flash cells read (§11): the set, the carrier list, the strong list, the revisit, the sounder table, `GAIN`, the equalisation curves; the tag computed — CRC-16-CCITT over the 96-bit UID | a set that fails its check is no set: the node boots as fresh |
-| 3 | the rails | `PGOOD` (PH2) read; the 1.8 V is the processor's own | low: `HEALTH` *rail*, `FAULT` up |
-| 4 | the converter, found | SPI3: `CHIP_ID` (0x01) read — the AD9265's; anything else and the node enrols with `HEALTH` NO_RESPONSE for the front | — |
-| 5 | the converter, configured | `PDWN` low; over SPI3: the output in **parallel CMOS, twos complement**, the clock divider **1**, `DCO` **enabled** — it is the PSSI's read clock — the test pattern **off**, the internal reference; every register read back; no `SYNC` pulse — at divider 1 the pipeline's phase is fixed, its 12 clocks in `LAT` | a read-back mismatch: `PDWN` pulsed, the sequence repeated once, then `HEALTH` DEGRADED and the node runs the bus alone |
-| 6 | the clock | the data body's `CLK` on `OSC_IN` validated — N clean periods at 2²² against the HSI — and **not taken** until `BUSCFG`; the encode is not started off the HSI: the converter is never encoded from a ±1 % source | no clock: RC, silent, waiting |
-| 7 | the amplifiers | `PD_AMP` high: the `THS4520` and the `THS4541` on; the relay in S2 driven to the stored `GAIN` by one 20 ms pulse, on `GAIN_SET` for ×1 or `GAIN_RST` for ×4, never both; **500 ms** of settling before the first burst | — |
-| 8 | the PSSI | 16-bit receive, `DE`/`RDY` disabled, its DMA stream in double-buffer mode, 32 768 half-words a buffer; one burst of the converter's checkerboard test pattern captured and every line checked | a stuck line is a wiring fault: `HEALTH` DEGRADED *bus*, the line named |
-| 9 | IDs and the power body | ADC1 reads `ID_D`, `ID_P` once, ratiometric against the 1.8 V. Then I2C1: the `INA237` on `PWR IN`'s board at 0x40 configured — `APOL` = 1, `ALERT` high on alarm and latched; PC8 on EXTI, rising edge | a ratio in no window is *unknown board*; the node runs. No answer where `ID_P` names a power board: `HEALTH` *no telemetry*, `FAULT` up |
-| 10 | enrol | §4 | — |
+| 1 | reset | every line to the module low, `M_EN` low, `PDWN` high, `PD_AMP` low, the relays' lines low, `DE` low; the watchdog at 1 s | — |
+| 2 | the stored values | on the internal oscillator; the cells read (§11), the tag computed | a bad set is no set: the node starts as fresh |
+| 3 | the front ends | `PD_AMP` high; the relays set to the stored gain, first `K1` and `K2`, then `K3` and `K4`, one pulse of 20 ms each, never both lines of a pair | — |
+| 4 | the boards and the supply | `ID_D` and `ID_P` read; the `INA237` at 0x40 set up | an unknown board or a silent `INA237`: `HEALTH`, `FAULT` up; the node runs |
+| 5 | the module | `M_EN` high, `M_PG` within 10 ms, `M_UP` within 1 s, Linux's first block within 60 s | §10 |
+| 6 | the bus | the node answers `DISCOVER` and is enrolled. It does not wait for step 5 | — |
+| 7 | the converter | **only when the bus clock runs and the module is up**: MCO1 on, `PDWN` low, 1 ms; the chip's ID read, 0x23; the registers written, the transfer bit, read back | `PDWN` for 10 ms and once more, then `HEALTH` |
+| 8 | the marks | `TIM1` starts on a second's edge | — |
+| 9 | the test pattern | on the module's word: loop A all ones, loop B all zeros, then ones and zeros in turn on both; then off | §10 |
 
-**The boot log.** The unit keeps NIC-SDK's boot log (`BOOTLOG.md` there): a record of 64 B a start,
-the last 64 starts kept through power-off, the steps of this table its steps. **Open, until the
-station's units are settled:** where it lies in the flash and how it is read out, which the node's
-contract (`../core/PROTOCOL.md` §7) will carry.
+### The module
+
+| # | step | what happens |
+|---|---|---|
+| 1 | the boot loader and Linux | from the eMMC; the graphics, the accelerator and the unused cores off; two copies of the program, the older one taken when the newer fails three starts |
+| 2 | the settings | the table (§8), the stations' table, the sounders' table and the calibration read from the eMMC |
+| 3 | the camera input | set to BT.1120, debug mode, a line of 8192 words and 2048 lines: a block of 32 MB, 1/8 s; four of them given to it in turn |
+| 4 | the first block to the H523 | *I am up*, with the program's version; the H523 answers with the time and the settings |
+| 5 | the lines | with the test pattern: all fourteen lines move, the level of `LOOP` that means loop A, the best of the delay's eight steps (`HARDWARE.md` §5) |
+| 6 | the marks | the round and the second found; the first whole block after them is the first one used |
+| 7 | running | the levels after the first second; sounders after 10 s; the search from its beginning |
+
+**The boot log.** The H523 keeps NIC-SDK's boot log (`BOOTLOG.md` there), 64 B a start, the last 64
+starts; the module's own steps go into it as one step with its result. **Open, as for every unit of
+the station:** where it lies in the flash and how it is read out.
 
 ## 3. The states
 
-```
-   RESET ──▶ RC (38 400, silent) ──▶ ENROLLED ──▶ LOCKED (HSE, ENC running) ──▶ RUNNING
-                 ▲                                          │                            │
-                 │◀── clock lost (CSS) ─────────────────────┴────────────────────────────┤
-                 │◀── IWDG reset ────────────────────────────────────────────────────────┤
-                 └── ENDED (END: the parts stop, the buffer is flushed and answered; then the clock and the feed go)
-```
+They are Jansky's ([§3 there](../jansky/FIRMWARE.md#3-the-states)): `RC`, `ENROLLED`, `LOCKED`,
+`RUNNING`, `ENDED`. A unit whose module is down is on the bus, answers, and sends empty frames with
+`status` 2. When the clock is lost, the H523 mutes the bus and stops MCO1, with it the converter
+and the input; the module closes what it has and waits.
 
-`RC` — the HSI, transmitting nothing. `ENROLLED` — NUMBER and slot held, still at 38 400. `LOCKED` —
-`BUSCFG` taken, PLL1 at 2²⁸, `ENC` at 2²⁶ into the converter, the amplifiers on, no burst taken yet.
-`RUNNING` — `SYNC` loaded the index; bursts run on the revisit and records go up. `ENDED` — on
-`END`: `PDWN` high, the amplifiers' `PD_AMP` low, the last record flushed and answered, `ENC` kept,
-the USART listening for as long as the clock lasts; if the node is brought back the first burst
-follows the amplifiers' 500 ms. **Clock lost** is a fault: the CSS raises an NMI, the node drops to
-the HSI, mutes, `PDWN` high (the converter is not encoded by a dying PLL), and comes back through
-the rejoin (§4).
+## 4. The bus
 
-## 4. The bus — the unit's side
+**Enrolment, `BUSCFG`, `SYNC`, `END`, the ranging and the return after a reset are the node's
+contract** (`../core/PROTOCOL.md` §7). What is Marconi's own:
 
-**The enrolment** is the node contract, as on every unit: `DISCOVER` at 38 400 answered once
-with the tag in the time bytes after `tag × 10 µs`, listening first on `RXD_ECHO`, backing off
-on a bad echo; `ASSIGN_ADDR` by tag gives NUMBER and slot, `ACK`; `GET slots` answers **1** —
-a handful of carriers at 4 B each is one slot (`BUS.md`). `BUSCFG` (count, rate code 7,
-rung) locks HSE onto the wire, PLL1 to 2²⁸, the USART to the rung, the PSSI clocked; the
-deadline is `round start + (slot − 1) × width`. `SYNC`, on a second's boundary, is captured on
-TIM2 CH2 (PB3) and loads `unix.0 · frame` at that edge less `ROUTE` — 2 × the written route in
-ticks of 2²⁸ — so the grid is the card's (`../core/PROTOCOL.md` §7).
-
-**The slot.** A TIM2 compare starts USART1's DMA transmit of the 40 B frame the emission stage
-assembled (§7); `DE` up for the frame, down after the last stop bit; the echo on USART3 (PB11)
-checked when it ends; a miss counted in `HEALTH` and the frame held in the circular buffer of
-`DELAY` frames.
-
-**The gaps:** `GET`, `SET`, `RESEND` and `HARD_RESET` in the node's block, as §8. `TICK`
-ignored while running; the phase source on a rejoin. **Ranging** on `SET RANGE`: after the next
-DATA frame PB6/PB7 switch to TIM4, `DE` up, one-pulse mode — CH2's capture starts the counter,
-CH1 raises the return at `CCR` = **512 ticks** of 2²⁸ (1.91 µs) and drops it at the width the
-card asked for; CH2 in PWM-input mode captures the incoming pulse's width for `STATUS`; the pins
-go back. No interrupt in the path.
-
-**The rejoin** after any reset: clock and a persisted set → HSE locked, the USART on the rung,
-listen; a good CRC proves the rung, a second of nothing tries the other; the phase from a
-neighbour's frame or the card's `TICK`, captured on TIM2 CH2; the node fires in the next round
-with `status` 1 REJOINED. The burst schedule restarts from the phase edge. No clock → RC,
-silent. No set → 38 400, silent, a sweep.
-
-**`END`**: `PDWN` high, `PD_AMP` low, the last record flushed and the answer sent. The USART keeps
-listening until the clock goes, so a CONTROL frame addressed to the node brings it back if the
-shutdown is called off; otherwise the node stops on its watchdog when the clock drops and **the
-returning feed is a boot**. No rail on the board is switched (`../galvani/README.md`, *Three
-states*).
-
-## 5. Time on the node
-
-**One 32-bit timer, never reset.** TIM2 counts 2²⁸ from PLL1 and is read as differences: CH2's
-capture of every start-bit edge on `RXD` (the phase source), the compare that fires the transmit, a
-compare every 2²¹ ticks that advances `frame`. **A burst starts on a TIM2 compare**, and the DMA
-stream is armed ahead of it so the first word read is the sample encoded at that edge, within the
-PSSI's fixed read latency — a fixed count of kernel clocks from the reference manual, subtracted as
-part of **`LAT`** (`../core/PROTOCOL.md` §7). So every burst has an index `n₀` on the node's grid:
-`unix.0 · frame · tick`, tick in 2²⁸, and every sample of it is `n₀ + i × 4`.
-
-**The chirp needs the absolute second and gets it from the frame.** A sounder starts its sweep at a
-scheduled UTC instant; the node's time is the card's second to ±1 µs, so the group delay of a
-received chirp is measured against the schedule directly (§6), and no local reference is needed. The
-converter's own latency — the AD9265's **12 encode clocks** in CMOS mode (Rev C, Table 4), **179 ns
-at 2²⁶**; its 1.0 ns aperture delay is below a tick and not counted — and the front end's group
-delay from the computed chain are in the same constant, `LAT`, with the PSSI's; the bench of §13 can
-confirm it and need not.
-
-## 6. Acquisition — the burst, the transform, the carriers, the sweep, the chirp
-
-**The burst.** A DMA stream reads 524 288 half-words from the PSSI into the 1 MB of AXI SRAM. A
-stream counts at most 65 535 items, so it runs in double-buffer mode, 32 768 half-words (64 kB) a
-buffer: while one fills, the transfer-complete handler points the other at the next 64 kB, and
-sixteen blocks, one every 0.49 ms, make the megabyte. Each half-word is the converter's 16-bit word,
-twos complement. `OR` (PG4) is sampled by EXTI during the transfer: an over-range marks that burst
-*clipped*, its levels are still read and the frame carries `status` 6 CLIPPED; three clipped bursts
-in a row is `HEALTH` DEGRADED *headroom*, and nothing switches by itself: an operator who sees it
-persist sets `GAIN` to 1, S2 at ×1 (§8, `HARDWARE.md` §9).
-
-**The transform.** One real channel rides a **half-length complex transform**: the 524 288 real
-samples are read as 262 144 complex points and transformed in **32-bit float**, because 16 bits fall
-short of the band: int16 block floating point over 2¹⁸ points leaves its rounding ~89 dB under a
-full-scale tone's bin, against the 103–129 dB a bin holds (`BAND.md`), and single precision leaves
-it ~180 dB under. Float points are 8 B, 2 MB in all, so the transform runs through the PSRAM as a
-**four-step FFT of 512 × 512**, the burst in AXI SRAM read as the matrix `n = 512·r + c`:
-
-| pass | reads | does | writes |
-|---|---|---|---|
-| 1 | 16 columns at a time from the burst in AXI SRAM, where a stride costs nothing | the window and the conversion to float; a 512-point FFT down each column in DTCM, then the twiddle `W_N^(c·k2)` | 512 runs of 128 B, row `k2`, columns `c` — 2 MB into the PSRAM |
-| 2 | each row, 4 kB | a 512-point FFT in DTCM | the row in place — bin `k = k2 + 512·k1` sits at row `k2`, column `k1` |
-
-Two megabytes read and four written over the one bus, 1024 sub-transforms of 512 points, ~0.3 s of
-the core at 2²⁸. The twiddle `W_N^m` is the product of two 512-entry tables, `W_512^(m>>9)` and
-`W_N^(m & 511)`, 8 kB in DTCM, where a full table for 2¹⁸ points would not fit. The reader unpacks
-the real signal's half-length trick at the bin — `X[k]` and `X[N−k]`, two reads, by the
-conjugate-symmetry identity. The window is a **Hann**; the level of a tone is the power of its peak
-bin plus its two neighbours, the window's loss folded into the equalisation. **The bins are 128 Hz
-wide**, 131 072 of them across 0–2²⁴ Hz. The carrier record's frequency word stays **256 Hz steps**
-— the bus format is the band top / 2¹⁶ and does not follow the transform — so a slot maps to two
-bins and the level is read from the pair (`BUS.md`).
-
-**The equalisation.** The chain's response — S2's knee at 16 MHz, the 4 Ω corner at the band's
-bottom, the window's loss — is one measured curve for each position of `GAIN`, held in the cells as
-**64 points in 2⁻⁶ dB across the band** and interpolated per bin; it is written at the bench once
-per built board (§13) and every level below is read through it.
-
-**The carriers.** Up to **eight** monitored carriers, each a frequency in 256 Hz steps. Per
-burst, per carrier: the equalised level of the bin, converted to the 14-bit log
-scale in 2⁻⁶ dB against the absolute scale of the chain — the same dB domain as Tesla's records.
-**One level per carrier**, from the one channel. The azimuth factor divides out of the day/night
-ratio by itself — it is the same for both frequencies of a pair — and the bearing is computed from
-the station's and the transmitter's coordinates, not measured (`CONSTRUCTION.md`). One
-carrier record per carrier per revisit.
-
-**The floor.** The median level across all bins from 0.5 to 16 MHz that hold no carrier of the
-strong list — the wideband noise floor — once a second as a carrier record at frequency 0.
-
-**The sweep.** Every burst the transform's bins are scanned for tones above the floor by **20 dB**;
-a tone seen in every burst for **1 h** at a frequency stable to ±1 bin is a candidate. A candidate
-passes the **product test** before it is promoted. It is a **suspect** if it lies within ±2 bins of
-`2f`, `3f`, `2f₁ − f₂` or `2f₂ − f₁` of any two entries of the **strong list** — the sixteen loudest
-persistent tones the node keeps for this purpose alone, whether monitored or not — and a suspect is
-**rejected when its level follows its parents'**: over the hour's bursts its level against the
-product's predicted level — `2·L` for `2f`, `3·L` for `3f`, `2·L₁ + L₂` for a third-order pair, in
-dB — correlates above **0.9** with a slope between 0.7 and 1.3. A distortion product moves two or
-three decibels for each of its parents' by construction; a transmitter on a harmonic frequency fades
-on its own path and does not. A frequency the head has written into `CARRIERS` is never tested. A
-candidate that passes takes the first free monitored slot; with all eight taken it is reported and
-not slotted. The **day/night pairs** are the head's to declare: a `SET` marks two slots as one
-transmitter, and the node ships both levels and does nothing more — the ratio is the archive's
-(`BAND.md`, *The targets*). Broadcast AM is not excluded by the node; the head removes what it does
-not want.
-
-**The chirp.** The sounder table (§8) names each sounder the site hears: its start instant within
-the hour, its rate, its start and stop frequency. When a sounder is due the node runs **1 ms bursts
-every 100 ms** — 65 536 words into AHB SRAM1–2, the same DMA stream with one buffer in each — for
-the length of the sweep; in each burst the signal is mixed down at the frequency the schedule
-predicts for the direct path at that instant, decimated by 512 to a 128-sample record of a ±65 kHz
-window, transformed, and the strongest tone's offset from zero, divided by the sounder's rate, is
-the **group delay at that frequency** — 100 Hz of offset at 100 kHz/s is 1 ms, and the peak is
-interpolated to a hundredth of a bin. The chirp moves under 100 Hz across the 1 ms burst, so it is
-stationary within it (`HARDWARE.md` §8). The sequence of (frequency, delay) pairs across the sweep
-is the oblique trace; it is scaled on the node:
-
-| parameter | how it is read |
+| | |
 |---|---|
-| **`MUF(3000)`** | the junction frequency where the one-hop trace ends, converted from the path's length (the table's) to the 3000 km standard by the secant law |
-| **`foF2`** | `MUF` divided by the path's obliquity factor, the same secant law |
-| **`h'F`** | the minimum group delay of the one-hop trace, converted to a virtual height by the path geometry |
+| type, slots | 4; **`GET slots` answers 4**, and the card gives three more NUMBERs and slots to the same tag |
+| the timebase | `TIM2` at 2²⁷, never reset; a round is 2²⁰ ticks |
+| the buffer | `DELAY` rounds of four frames, 32 rounds and 5.1 kB behind a Bifrost; `RESEND` is answered from it |
+| the ranging | PB6 and PB7 go over to `TIM4`: the edge back after 256 ticks, 1.91 µs |
 
-Each is one `IONOGRAM` record (type 1) with its parameter id; a sweep whose trace has fewer than
-**16** valid points ships nothing and counts in `HEALTH`. **The scaler is the simplest one that
-gives three numbers** — no O/X separation, no multi-hop, no true-height inversion; the trace itself,
-as (frequency, delay) pairs, answers `GET` for a reader that wants more. The sounder table for a
-site comes from the commissioning survey.
+## 5. Time
 
-**The Doppler.** Up to four carriers of the Doppler table (§8) — time stations whose carrier is
-atomic-referenced: WWV and WWVH, BPM, CHU, RWM — are tracked in phase for the shift a moving
-reflection puts on them, the travelling disturbance's signature in the F-region. The node runs
-**1 ms bursts every 100 ms**, 65 536 words on the chirp's path, stopping only while the revisit's
-transform holds the core, ~0.3 s; while a sounder is due the chirp's own bursts serve, read
-before the chirp's mix. In each burst a Goertzel at each
-table frequency, exact to the hertz, gives the carrier's phase against the burst's start — a TIM2
-compare on the grid — so an atomic carrier is read against Kronos's GNSS-held clock and moves only
-with its path. The ten phases of a second are unwrapped and fitted to a line; its slope is the
-shift, one `DOPPLER` record (type 2) per carrier per second in 1 mHz steps. Unwrapping at 10 Hz
-holds a shift to ±5 Hz, across the revisit's ~0.3 s gap to ±1.7 Hz, against the tenths of a hertz a
-moving F-region gives; a clipped burst is left out of the fit. **The scaler is the simplest one, as
-the ionogram's**: a carrier heard by several modes or hops gives their power-weighted mean, and the
-spectrum of the phase series is not computed on the node.
+**A sample's time is its number.** A second has exactly 2²⁶ samples of each loop, a round 524 288, a
+block of memory 8 388 608, 16 rounds.
 
-**The long record — the `LONG` option, on a board with the second PSRAM** (`HARDWARE.md` §10).
-`SENSORS` bits 2 and 4 report the memories; with one, `LONG` is refused. With two, a `LONG` revisit
-replaces the burst by a raw capture of **2 097 152 samples at fs 2²⁶, 31.25 ms, 32 Hz bins,
-60.2 dB of processing gain** — no half-band and no decimation, Nyquist stays at 2²⁵.
+- **The marks stand at known words** (`HARDWARE.md` §6). There are 128 of them in a block, always
+  at the same places once the first is found, so the program looks at 128 places and not at sixteen
+  million.
+- **A mark that is early by *n* words means *n* words lost** before it. The 1/1024 s it fell in is
+  thrown away in everything that crosses it, `status` 2 goes up, and the blocks go on with the new
+  count.
+- **An odd loss turns the loops round.** The line `LOOP` shows it, and the program reads the loops
+  the other way from there on.
+- **`LAT`** is the converter's 9 clocks, 134 ns, and the filter's delay in the band. It is a
+  constant of the board; the records need no more than a microsecond.
 
-*The capture.* The PSSI's DMA stream fills a ring of four 64 kB blocks in AXI SRAM, one block every
-0.49 ms, its handler pointing the idle buffer at the next block of the ring; as each block lands an
-MDMA channel moves it to one of the two memories, blocks alternating — rows 16k…16k+15 of the record
-in memory k mod 2 — so each OCTOSPI writes 64 kB in every 0.98 ms, half its width, and the AXI SRAM
-never holds more than 256 kB of it. Sixty-four blocks, and the record stands as a 1024 × 1024 matrix
-of 4 B complex points: the 2²¹ real samples read as 2²⁰ complex, a row 4 kB, 4 MB in all.
+## 6. The samples and what is made of them
 
-*The transform.* The burst's four-step at 1024 × 1024, with the record itself in the PSRAM: the
-memory takes no strides, so the columns are read as runs, every access a sequential run of at least
-256 B:
+```
+ camera input ─▶ four blocks of 32 MB, 1/8 s each
+      │
+      ▼  every block: 128 marks, the line LOOP, over-range counted
+ 1. THE COARSE LOOK   1024 points, both loops in one transform, each sample used twice
+      │               ─▶ 512 channels of 65.5 kHz a loop, 131 072 values a second in each
+      ├──▶ 2. the fine look     once a second, 1/8 s of every channel, 8 Hz ─▶ levels · spectrum
+      ├──▶ 3. the search        1.5 MHz for 15 s, 200 Hz ─▶ stations in, stations out
+      ├──▶ 4. the narrow places one or two channels each ─▶ time codes · texts · movement · fading
+      └──▶ 5. the sounders      straight slanting lines across the channels ─▶ traces · results
+```
 
-| pass | reads | does | writes |
-|---|---|---|---|
-| 1 | 64 columns at a time — 1024 runs of 256 B, 256 kB | the Hann window and the conversion to float, 512 kB in AXI SRAM; a 1024-point FFT down each column in DTCM, then the twiddle `W_N^(c·k2)` | 1024 runs of 512 B, row `k2`, columns `c` — the float record, 8 MB, across the two memories |
-| 2 | each row, 8 kB | a 1024-point FFT in DTCM | the row in place — bin `k = k2 + 1024·k1` sits at row `k2`, column `k1` |
+**Only the first step has to keep up with the samples.** All the others work from its channels,
+which stay in the memory for one second.
 
-Twelve megabytes read and sixteen written over two buses, 2048 sub-transforms of 1024 points, the
-twiddle from two 1024-entry tables, 16 kB; about **0.7 s of the core** per long record against the
-burst's 0.3 s. The reader unpacks the real signal's half-length trick at the bin — `X[k]` and
-`X[N−k]`, two reads — and a carrier's 256 Hz slot is eight bins; the levels, the sweep and the floor
-are then read exactly as from the burst. The record and its transform are gone at the next capture;
-nothing in the PSRAM is persistent.
+### 1. The coarse look
 
-**The thermometer**, an NTC on `ADC1` behind `NTC_EN`, is read every 10 s; the temperature rides the
-`REPORT` frame and corrects nothing — the equalisation is a bench curve at room temperature and the
-band's slow temperature drift is the archive's to see.
+- Loop A is taken as the real part and loop B as the imaginary one of the same transform; the two
+  are parted afterwards by their symmetry. 1024 points, a Hann window, a step of 512: **131 072
+  transforms a second.**
+- Of the 512 channels, 8 to 458 are kept, 0.5 to 30 MHz, both loops. In whole numbers of 16 bits
+  with one scale for a channel that is 0.5 GB a second. **One second of them is kept;** the other
+  steps take what they need while it is there.
+- The front end's droop and the board's scale are taken out here, one number for a channel, one
+  curve for each gain.
 
-## 7. Emission — what goes on the wire
+### 2. The fine look
 
-**The rule** (`BUS.md`): Tesla's record shape read in Marconi's context — up to eight polymorphic
-4 B records in the 32 B payload, each word little-endian, the type tag in the low two bits of word
-B.
+- Once a second, over the last eighth of it, each channel is transformed with 16 384 points: steps
+  of 8 Hz over the whole band, 902 transforms for the two loops.
+- **The level of a station** is the power of its peak and its two neighbours, the two loops' powers
+  added, so it does not depend on where the wave comes from. A broadcast's is its carrier's.
+- **The shift:** the phase of the peak across the eighth of a second gives it to some 0.05 Hz; from
+  one second to the next, while the station is steady, to some thousandths. Where neither holds it
+  is −32768.
+- **The spectrum:** 4096 parts of 8192 Hz, each the mean of its steps.
+- **The noise:** in each tenth of the band the quietest place of 8 kHz with no station in it, its
+  mean over 5 minutes.
 
-| type | word A | word B |
-|---|---|---|
-| 0 CARRIER | the frequency, 16-bit, 256 Hz steps | the 14-bit log level `<< 2 \| 0` |
-| 1 IONOGRAM | the value, uint16 — kHz for `foF2` and `MUF(3000)`, km for `h'F` | the parameter id `<< 2 \| 1`: 1 `foF2` · 2 `h'F` · 3 `MUF(3000)` |
-| 2 DOPPLER | the carrier's frequency, 16-bit, 256 Hz steps, rounded | the shift, signed 14-bit in 1 mHz steps `<< 2 \| 2` |
+### 3. The search
 
-**Filling the frame**, once per period, before the slot compare: records are taken from the record
-queue in order — the floor first when it is due, then the carriers of the last burst, then the
-second's Doppler records, then the ionogram's — eight to the payload, zeros in empty slots. A
-burst's eight carriers fill one frame; the queue never holds more than a revisit's worth. **No
-count, no `Vin` byte**: an empty slot is zero and the supply rides the `REPORT` frame.
+**The unit finds its stations itself; nothing has to be sent to it.** It goes round the band, 1.5
+MHz at a time, 15 s in a place, 200 Hz a step.
 
-**The cadence on the wire** is a revisit's records every 10–30 s, the floor and up to four Doppler
-records once a second and three parameters per sounder sweep — under 60 B a second on a link that
-carries 5 kB.
-
-## 8. The control plane
-
-| op | what the node does |
+| step | |
 |---|---|
-| `DISCOVER` | answers with its tag, §4 — only when not in a running round |
-| `ASSIGN_ADDR` by tag | takes NUMBER and slot, writes the cells, `ACK` |
-| `BUSCFG` | takes the item; on the third, locks and computes the deadline |
-| `SYNC` | loads the index at the captured edge, starts the burst schedule |
-| `TICK` | ignored while running; the phase source on a rejoin |
-| `END` | §4 |
-| `HARD_RESET` | the NUMBER to 15, the carrier and strong lists cleared, the revisit, the sounder table and `GAIN` to their defaults; **the equalisation curves are kept** — they are the board's, not the site's; then a reset |
-| `RESEND frame · unix.0` | the frame from the circular buffer, in the node's own slot |
-| `GET reg` | a byte under `GET`; wider as `kind` 5 |
-| `SET reg · value` | written, applied, `ACK`; a change to the carrier list, the revisit or `GAIN` marks the first affected frame `status` 5 CHANGED |
+| **in** | 12 dB over its surroundings in three rounds of six, or keyed at a steady rate |
+| **the board's own** | the harmonics of 1 and 2.5 MHz of the three converters are families that drift together; the unit marks them and does not list them |
+| **a product of strong stations** | on twice or three times a strong one's frequency, or on `2f₁ − f₂`, **and** following their levels over an hour, two or three decibels for each of theirs: out |
+| **a fold** | where a strong one between 37 and 60 MHz would land cannot be seen from within; a station above 27 MHz that is new is marked as unsure |
+| **what it is** | by its signal: a time station by its seconds, `NAVTEX` by two tones at 100 Bd, a teletype by its two tones, Morse by its keying, a broadcast by its carrier and sidebands, a beacon by its frequency, its mark and its timetable. Where the code has a check of its own, reading it confirms the station |
+| **out** | not heard for 30 days |
+| **when 1024 are full** | the weakest unknown one makes room for a stronger |
 
-**The registers** — the house block and the house positions are the house map's
-(`../core/blocks/modbus.md`, *The house map*):
+**The main stations** are chosen from the table: in each tenth of the band the one best heard over
+the last week whose carrier is steady. They change seldom and never without need.
+
+### 4. The narrow places
+
+Up to 32 at a time, each cut from one channel, or from two where it lies on their border, and
+brought down to the width it needs.
+
+| place | what is made of it |
+|---|---|
+| a time station | the carrier's phase against the network's clock without a pause: the movement in hundredths of hertz; the seconds and the minute, taken when two running minutes agree |
+| a main station | the level a hundred times a second; each minute the depth and the rate of its fading |
+| `NAVTEX`, the beacons, `WSPR` | the text; a beacon also its level at each of its four powers |
+
+**The direction** of a main station: the wave's part common to both loops with the same phase gives
+the angle from loop A's plane by the ratio of the two, the calibration taken in. Where the two
+loops part in phase the wave is mixed from several, and the certainty falls; above the limit of the
+loop's size (`CONSTRUCTION.md`) it is 0. It is a figure for a minute.
+
+**Only what the search has recognised as public gets a place whose text is read.** A foreign script
+is written in Latin letters by its pronunciation. No conversation is read and no speech is written
+down.
+
+### 5. The sounders
+
+**A sounder draws a straight slanting line across the channels.** All of them are watched, so an
+unknown one is found as well as a listed one.
+
+1. **Found:** for the usual paces, 50 to 500 kHz/s, the channels' levels are added up along slanting
+   lines; a line 10 dB over its surroundings across 2 MHz is a sweep.
+2. **Read:** the channels it goes through are multiplied by the same sweep running backward, so the
+   wave becomes a steady tone, and the tone's height is the delay: at 100 kHz/s a millisecond is
+   100 Hz. Every half second one point for each way the wave came, at most four, to 20 µs.
+3. **Known or not:** pace and start against the table. One that comes back with the same pace and
+   the same start three times gets a number in it. Its place is written by hand; without it the
+   trace has an unsure beginning and no length of path.
+4. **The figures,** by a simple rule: the highest frequency at which the trace still stands is the
+   path's `MUF`. With the length of the path come `MUF(3000)` and `foF2` by the secant law, and
+   `h'F` from the least delay. A trace with fewer than 16 points gives none.
+
+**A neural network later.** One published for this kind of trace has some 842 000 weights and tells
+the F layer's presence right in 86 ± 7 % (`NOIRE-Net`, Kvammen et al., *Front. Astron. Space Sci.*
+2024, 1289840). The traces read by the rule are kept as points, and one like it learns from them.
+Then it reads and the rule watches; where they part, the figure goes out as unsure. Until then the
+chip's accelerator is off, and nothing on the board depends on it.
+
+## 7. From the module to the bus
+
+**One exchange a round**, 160 B both ways on the SPI, 128 times a second, in the form of Jansky's
+([§7 there](../jansky/FIRMWARE.md#7-from-the-module-to-the-bus)): 8 B of head, four payloads of 32
+B, 20 B spare, a CRC-32.
+
+The records go into one queue and from it into the round's 16 places:
+
+1. sounders' points and results, main stations, the noise;
+2. the stations of the second just closed, eight records a round;
+3. the spectrum, a whole payload each, one or two a round;
+4. texts, a whole payload each.
+
+**A station's record of a second already sent, or a line of a spectrum older than a second, is
+dropped and counted.** An empty place is zeros.
+
+**`status` of a frame:** 1 after a return to the bus · 2 no samples, a loss, or no module · 5 the
+settings changed · 6 the converter full within the second. **The report frame** goes once a minute
+in the first NUMBER's block (`../core/PROTOCOL.md` §5).
+
+## 8. The settings
+
+**The unit is delivered with everything on.** On the site three values are set: the gain, the
+loops' diameter and the direction of loop A. Everything else is there for whoever wants to change
+it.
+
+**The table is Jansky's in its form and its rules** ([§8
+there](../jansky/FIRMWARE.md#8-the-settings)): 256 values of one byte, pages of 16 taken whole or
+refused whole. **A number both units have means the same on both.** What is off is not computed.
+
+**The site**
+
+| nr | value | range | delivered |
+|---|---|---|---|
+| 1 | the gain of S2, both loops: 0 = ×8, 1 = ×4, 2 = ×1 | 0–2 | 0 |
+| 2 | the loops' diameter, cm, less 50: 90 is 1.4 m | 0–250 | 90 |
+| 3 | the direction of loop A's plane, degrees from north | 0–179 | 0 |
+| 4 | the loops in use: 1 = A, 2 = B, 3 = both. One alone only while the other is bad | 1–3 | 3 |
+
+**The stations**
+
+| nr | value | range | delivered |
+|---|---|---|---|
+| 64 | stations: 0 not measured, 1 measured | 0–1 | 1 |
+| 65 | the most of them, 8 a step; those named by hand first, then the strongest | 1–128 | 128 |
+| 66 | measured and sent every … s, each time over its last eighth of a second | 1–60 | 1 |
+| 67 | the shift of its frequency | 0–1 | 1 |
+| 80 | the search for stations: 0 off and the table stays as it is, 1 without a pause, 2 one hour a day | 0–2 | 1 |
+| 81 | how far over its surroundings a station stands to be taken, dB | 6–40 | 12 |
+| 82 | a station not heard is left out after … days | 1–250 | 30 |
+| 83 | the band searched, from, 128 kHz a step | 4–235 | 4 |
+| 84 | the band searched, to | 4–235 | 235 |
+
+**The time and the texts**
+
+| nr | value | range | delivered |
+|---|---|---|---|
+| 96 | time stations read | 0–1 | 1 |
+| 98 | the sea weather and warnings, `NAVTEX` | 0–1 | 1 |
+| 99 | the amateurs' beacons | 0–1 | 1 |
+| 100 | `WSPR` | 0–1 | 1 |
+
+**The module**
+
+| nr | value | range | delivered |
+|---|---|---|---|
+| 112 | the A72 cores in use | 1–4 | 4 |
+| 113 | the highest clock, 100 MHz a step; the module takes the nearest step it has | 4–16 | 16 |
+| 114 | the A53 cores in use | 1–4 | 4 |
+| 115 | how many times the coarse look takes a sample; once halves its work and costs the sounders and the narrow places some 2 dB | 1–2 | 2 |
+
+**The band as a whole**
+
+| nr | value | range | delivered |
+|---|---|---|---|
+| 128 | the spectrum; the hourly map's bands are made of it | 0–1 | 1 |
+| 129 | sent every … s | 1–60 | 1 |
+| 136 | the main stations, how many | 0–10 | 10 |
+| 137 | their direction; needs both loops | 0–1 | 1 |
+| 144 | the noise, in how many strips | 0–10 | 10 |
+| 145 | each strip every … minutes | 1–60 | 5 |
+
+**The sounders**
+
+| nr | value | range | delivered |
+|---|---|---|---|
+| 160 | sounders: 0 off, 1 the listed ones, 2 all | 0–2 | 2 |
+| 161 | the points of the traces sent; without them the results alone | 0–1 | 1 |
+| 162 | how far a sweep stands over its surroundings, dB | 6–30 | 10 |
+
+- **To save electricity,** the most is saved by 115 at 1, and more by leaving out the sounders and
+  everything that has a narrow place (96 to 100, 136): then the coarse look takes the last eighth of
+  a second alone, and only in the seconds that are sent (66, 129). After that the cores and the
+  clock can go down. `HEALTH` says when what is left on does not fit into them.
+- **With the search one hour a day** (80 at 2) the module takes all its cores and the full clock for
+  that hour.
+- How much electricity each of them saves is to be measured.
+
+**The registers** stand as on Jansky; Marconi's own:
 
 | register | r/w | what |
 |---|---|---|
-| `0x0002 STATUS` | r | the node state, the clock state, the converter state, the last burst's clip flags, the ranging width last measured |
-| `0x0010 REVISIT` | r/w | seconds between bursts, **10**–30, default 20 |
-| `0x0011 CARRIERS` | r/w | the monitored list, 8 × uint16 frequency in 256 Hz steps, 0 = free; a pair flag per slot, `kind` 5 |
-| `0x0012 STRONG` | r | the strong list, 16 × uint16, `kind` 5 |
-| `0x0013 SWEEP` | r/w | bit 0 the sweep on (default 1); the promotion time in minutes, default 60 |
-| `0x0014 SOUNDERS` | r/w | the sounder table, one entry per `SET`: index · start second in the hour · rate in Hz/s · start and stop frequency in kHz · path length in km — 12 B, `kind` 5; up to 8 |
-| `0x0015 TRACE` | r | the last sweep's (frequency, delay) pairs, up to 64 × (uint16, uint16), `kind` 5, paged |
-| `0x0016 EQ` | r/w | the equalisation curves, 2 × 64 × int16 in 2⁻⁶ dB, one for each `GAIN`, `kind` 5, paged; written at the bench |
-| `0x0017 LONG` | r/w | 1 runs the long record in place of the burst (§6); refused on a board without the second PSRAM |
-| `0x0018 DOPPLER` | r/w | the Doppler table, 4 × uint32 frequency in Hz, 0 = free, `kind` 5; an atomic-referenced carrier only |
-| `0x0019 GAIN` | r/w | the relay in S2: **0** ×4, 1 ×1 for a site under a strong transmitter, default 0; stored, the coil's pulse given between bursts and again at every start |
-| `0x0021 RANGE` | w | arms the ranging turnaround for the next block, the value the width in ticks |
-| `0x0023 SELFTEST` | w | 1 runs the converter's test pattern (§9) |
-| `0x0038 REPORT` | r | answers with the `REPORT` frame itself, `kind` 6 |
-| `0x003A HEALTH` | r | answers with the `HEALTH` frame, `kind` 8: the MCU die temperature, the converter's and the amplifiers' state, the error counters |
-| `0xFF00 VERSION` | r | firmware version |
-| `0xFF01 IDENT` | r | the house code |
-| `0xFF02 TAG` | r | CRC-16 of the UID |
-| `0xFF03 slots` | r | 1 |
-| `0xFF04 HEALTH` | r | echo/CRC misses, resends served, clock losses, IWDG resets; bursts, clipped bursts, gapless failures, candidates rejected by the product test, promotions, sweeps scaled and sweeps dropped |
-| `0xFF09 SENSORS` | r | the present-mask: bit 0 the converter · bit 1 the amplifiers · bit 2 the PSRAM · bit 3 the thermometer · bit 4 the second PSRAM, the `LONG` option |
-| `0xFF0A VIN_WINDOW` | r/w | the supply window, the SUPPLY flag outside it — the house register (`../quake/FIRMWARE.md`) |
-| `0xFF0B REPORT_INTERVAL` | r/w | seconds between `REPORT` frames, default 60; 0 disables |
-| `0xFF10 ID` | r | the two `ID` codes read at boot |
-| `0xFF13 DELAY` | r/w | the frames the unit holds before it sends — written by its parent at floor-up, 32 on a Bifrost port and 16 behind an Argus, and persisted; never below 8, the image's floor, because `RESEND` is answered from this buffer (`../core/PROTOCOL.md` §7) |
+| `0x0010 SETTINGS` · `0x0012 STATIONS` · `0x0015 FOUND` · `0x0024 MODULE` | r/w | as on Jansky |
+| `0x0013 SOUNDERS` | r/w | a line of the sounders' table: pace, start within the hour, first and last frequency, place |
+| `0x0014 PLACES` | r/w | the place of a station: its latitude and longitude |
+| `0x0019 GAIN` | r/w | value 1 of the table under its old name |
+| `0x001A LOOPS` | r/w | the calibration of the direction: the turn, the ratio, the angle between the loops |
+| `0x001B LAT` | r/w | the board's delay, in 2⁻²⁷ s |
+| `0x0020 CALIBRATE` | w | begins the calibration of the direction on the station named by its number |
+| `0x0023 SELFTEST` | w | §9 |
+| `0x0025 HEADROOM` | r | how near to full the converter came in the last hour, day and week, dB |
 
-**Up the link unasked:** `ACK` after a critical command and the `REPORT` frame once a minute —
-nothing else. `ERROR` only answers a command that failed; a fault is the header's `FAULT` flag, and
-its detail waits in `HEALTH` for the head's `GET HEALTH` (`../core/PROTOCOL.md` §1, §5, §7).
+`HARD_RESET` puts the table back as delivered but for the site's values, empties the tables and
+keeps the calibration.
 
-## 9. Health and self-test
+## 9. Health
 
-**`HEALTH` per position**, the house vocabulary: OK · SELFTEST_FAIL · NO_RESPONSE · DEGRADED, read
-on `GET HEALTH`, the `FAULT` flag up while any entry is not OK. The converter's self-test is its own
-**test pattern**: on `SET SELFTEST` the node switches the converter to its checkerboard pattern,
-captures one burst, checks every word, and switches back — `SELFTEST_FAIL` names a stuck data line
-by number. A burst that reads a flat zero or a flat full scale with the amplifiers on is `DEGRADED`;
-a `PD_AMP` that does not change the noise floor between 1 and 2 MHz by 10 dB is a dead amplifier and
-`NO_RESPONSE` for the front — S1's noise stands at least 24 dB over the converter's there with S2 at
-×4 and 12 dB at ×1 (`HARDWARE.md` §4).
+| part | OK means | how it is told |
+|---|---|---|
+| the converter | its registers read back; both loops' floors where they belong | `SPI4`, once an hour; the module |
+| the way of the samples | every mark at its place, `LOOP` changing with every word, no error of the input's queue | the module, every block |
+| a loop | its floor within 6 dB of the calculated one and of the other loop's | the module, every minute |
+| the module | a block in every round, a good check, its load under 90 %, its chip under 95 °C | the H523 |
+| the headroom | full in less than one second of an hour | the module; more is `DEGRADED`, with the gain that would do |
 
-**The gapless check runs on every burst**: the sixteen blocks' word count and the last one's
-completion time against the expected 7.81 ms ± 1 µs; a short or slow transfer is a burst discarded
-and a count in `HEALTH`, and ten in an hour is `HEALTH` DEGRADED *bus*.
+**A bad loop shows at once:** with a broken ring the floor falls and the stations are gone; with a
+shorted one the stations are gone and the floor rises.
+
+**The self-test:** the converter's patterns through all the lines; the amplifiers off and on, the
+floor has to move; each relay over and back, the levels have to change by its 6 and 18 dB on both
+loops; a sweep made in the memory has to come out as a trace.
 
 ## 10. Faults
 
-| trigger | action | reported |
+| fault | what happens |
+|---|---|
+| no block from the module for 5 s | the lines low, MCO1 off, `PDWN` high, `M_EN` low, 1 s, a new start |
+| three such starts within an hour | the next one after an hour; `HEALTH`, `FAULT` up |
+| `M_PG` or `M_UP` falls by itself | the lines to the module go low in the interrupt, then as above |
+| the module over 95 °C | the clock down, then the sounders and the search off; over 105 °C it is shut down |
+| the camera input stands | it is started again; after three times the module |
+| a line that does not move in the test | `HEALTH` names it; the unit runs if it is one of the lowest four and stops if it is higher |
+| the work falls behind the samples | the search stops first, then the sounders, then the coarse look takes each sample once; counted |
+| one loop bad | the other goes on alone; no direction, the levels marked with `status` 2 |
+| the converter full | `status` 6; nothing switches by itself, the gain is a person's to set |
+| the clock lost | mute, MCO1 off, the return to the bus |
+| `ALERT` | latched into `HEALTH`, `FAULT` up |
+
+## 11. What outlives a power-off
+
+| where | what | written |
 |---|---|---|
-| a burst discarded (§9) | the revisit continues; no record from it | `HEALTH` |
-| the converter's read-back mismatches after boot (checked once an hour) | reconfigured; a second mismatch is `DEGRADED` | `HEALTH` *converter registers*, `FAULT` up |
-| `OR` on three bursts running | nothing switched; the levels ship flagged | `HEALTH` DEGRADED *headroom* |
-| a tone on the strong list disappears for a day | dropped from the strong list; a monitored slot is never dropped by the node | — |
-| the CSS fires | NMI: HSI, `PDWN` high, mute; the rejoin of §4 | `status` 1 REJOINED |
-| `ALERT` on PC8 (EXTI) | the `INA237`'s reading latched into `HEALTH`; nothing to switch on this board — the source end acts on its own `ALERT` | `HEALTH`, `FAULT` up |
-| `PGOOD` low | noted | `HEALTH` *rail*, `FAULT` up |
-| the IWDG expires | reset; the converter reconfigured by the boot of §2 | `HEALTH` |
+| the H523's cells | the four NUMBERs and slots, `BUSCFG`; the settings' table; the calibration, `LAT` | at enrolment, on a change |
+| the H523's flash | the boot log | at every start |
+| the module's eMMC | the tables of the stations, the sounders and the places; the traces' points; two copies of the program | hourly, at the sweep's end, at `END` |
+| nowhere | samples, channels | never |
 
-## 11. Persistence
+Each file is written anew beside the old one and then renamed. **How a new program gets into the
+module** over the bus is open; on the bench it goes in over the service header.
 
-The H7A3's flash, in the node contract's append-only cells (`../core/PROTOCOL.md` §7): a cell
-is id, value, check; the last good cell per id wins; a full sector is rewritten; the live set
-rewritten once a year.
+## 12. The budget
 
-| cell | content | written |
-|---|---|---|
-| the set | NUMBER, slot, `BUSCFG`, one check | at enrolment |
-| the carriers | `CARRIERS`, with the pair flags | on `SET`; on a promotion |
-| the strong list | `STRONG` | once a day |
-| the revisit and the sweep | `REVISIT`, `SWEEP` | on `SET` |
-| the sounder table | `SOUNDERS` | on `SET` |
-| the gain | `GAIN` | on `SET` |
-| the equalisation | 2 × 64 × int16, one for each `GAIN` | at the bench, over `SET`; `HARD_RESET` keeps them |
+The H523 has less to do than on Jansky: four frames and one exchange a round, under 5 % and under
+20 kB, an estimate.
 
-The PSRAM holds nothing persistent — the long record and the trace live there while they are
-being worked and are gone at a reset.
+| on the RK3576J, estimates | where | of one core |
+|---|---|--:|
+| the coarse look: 131 072 transforms of 1024 points a second | A53 | ~300 % |
+| the window, the change to floating point, the parting of the loops | A72 | 100–150 % |
+| the fine look | A72 | 20 % |
+| the search | A53 | 10 % |
+| thirty-two narrow places | A72 | 30 % |
+| the sounders | A72 | 30–60 % |
+| Linux, the network and the storage | A53 | 20 % |
 
-## 12. The processor's budget
+**This is the figure of the unit that is least sure.** The first line is TI's 23 µs for 1024 points
+on an A53 at 1.2 GHz (SPRAD45B, Table 2-3) and leaves the passes through the memory out. Together
+it is about three of the four A53 and two to three of the four A72. **If it does not fit,** taking
+each sample once halves the first two lines and costs the sounders and the narrow places some 2 dB;
+the levels do not change.
 
-| resource | used | of |
-|---|---|---|
-| USARTs | 2 — USART1 the link, USART3 the echo | 10 |
-| PSSI | 16-bit receive, `D0`–`D15` | 1 |
-| SPI | 1 — SPI3 the converter's registers | 6 |
-| OCTOSPI | 1 — OCTOSPI1 on port 2, the PSRAM; 2 with the `LONG` option | 2 |
-| MDMA | 0; 1 with the `LONG` option, the blocks to the memories | 16 |
-| DMA | 5 — the PSSI in double-buffer mode, USART1 TX, USART3 RX, ADC1, I2C1 | 16 |
-| timers | TIM2 timebase (CH2 the capture, the slot and burst compares) · TIM3 CH2 the encode · TIM4 ranging · TIM6 the housekeeping second | |
-| interrupts, by priority | 0 the RXD capture · 1 the slot compare · 2 the PSSI stream's block completion · 3 `OR` · 4 the USART idle lines · 5 SPI3 · 6 `ALERT` · 7 ADC1 · 8 TIM6 | |
-| SRAM | the burst 1 MB in AXI SRAM · the 1 ms bursts 128 kB in AHB SRAM1–2 · the transform's sixteen columns, twiddles and state in DTCM, 96 kB · the chirp's decimated record · the lists · the circular buffer 32 × 40 B | 1.4 MB |
-| PSRAM | the trace · the burst's transform 2 MB; with the `LONG` option the raw record 4 MB and its transform 8 MB, across the two memories | 32 MB, 64 with the option |
-| flash | the image · the cells 16 KB | 2 MB |
-| CPU | the transform ~0.3 s per revisit — 1.5 % at 20 s, ~0.7 s where `LONG` runs; the sweep and the carriers ~10 ms; a chirp burst ~2 ms per 100 ms while a sounder is due; the Doppler's four Goertzels ~3 ms per 100 ms; `WFI` otherwise | 2²⁸ |
+**The memory:** the blocks 128 MB, a second of the channels 0.5 GB, the rest under 200 MB, of 4 GB.
 
-**No interrupt sits in a timing path.** The burst starts on a compare and the DMA reads whatever the
-converter encoded from that edge; the one handler inside the capture, the next block's address, has
-a block's 0.49 ms and moves no sample, and a late one shows in the stream's current-target bit and
-discards the burst.
+## 13. What is tested
 
-## 13. What is tested, and where
+**On a computer, from made-up and recorded files:** the marks with a word, with two and with a
+hundred lost; the loops parted, one under the other by 60 dB; 1024 stations at once, the level
+within 0.1 dB; a product and a true station on the same frequency told apart by an hour of fading;
+the direction from 0 to 180° and with two waves at once; sweeps of 50 to 500 kHz/s, known and
+unknown, over a full band of broadcasts; the time codes, `NAVTEX`, the beacons and `WSPR`; a full
+second packed into 512 frames; each function off by itself.
 
-**On a PC, with the pins replaced by callbacks:** the half-length real transform and its unpacking
-against a synthetic burst of known tones; the Hann level read against a tone placed between bins;
-the equalisation applied and reversed; the sweep's promotion at 1 h and the product test against a
-strong list holding 5000 and 10000 kHz — a 15000 kHz candidate fading on its own kept, the same
-15000 kHz following 5000's at 3:1 rejected; the chirp's mix-decimate-transform against a synthetic
-sweep with a 2.7 ms delay; the scaler against a recorded oblique trace; the record packing; the
-register map; the cells.
+**On the module alone, before the board is ordered:** §12, from samples lying in its memory.
 
-**On the bench, against `HARDWARE.md`:** the burst gapless — the DMA's word count and completion
-time on every burst, and the converter's ramp pattern through all 524 288 words with no step
-missing; the checkerboard pattern through every line; the PSSI latency constant reproduced to
-±1 sample over a hundred bursts from a tone on the encode edge; WWV 5000 · 10000 · 15000 read within
-±1 dB against a calibrated receiver over a day; the equalisation curve measured with a swept
-generator into the loop port; one chirp sounder's trace scaled and compared with a published
-ionogram of the hour; the node in its slot at 128 Hz for 24 h with zero fillers on a bench spur.
+**On the finished board:** the input for 24 hours with no word lost; the eight steps of the delay
+from −40 to +70 °C; the floor with the module off, idle and loaded; the clock's trembling
+(`HARDWARE.md` §5); the direction of known broadcasts by day; the supply cut at a random moment a
+hundred times.

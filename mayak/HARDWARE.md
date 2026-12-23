@@ -78,23 +78,22 @@ capture is for is policing** — knowing where the second boundary is, so a card
 turn is caught. That capture is already fitted (*The time bus tap*, above): nothing is added for
 this.
 
-**Two cards to a port, and the limit is the slot budget, not the wire.** The trunk runs 2²¹
-8N1 and a card serves up to eight units, so at 128 frames/s one card is 8 × 48 B × 128 = 491 kbit/s
-on the wire, **23 %**; two cards **47 %**, three **70 %** — and the deterministic gaps are the
-head's injection window and what makes fault detection free. Two leaves that window intact and
-takes the station from 32 units to 64. **The rise time is not what binds it**: the master, two
-cards with their echo receivers and a short in-box ribbon come to ~40 pF against 330 Ω, 13 ns,
-under 3 % of a 477 ns bit.
+**Two cards to a port, and the limit is the slot budget, not the wire.** The trunk runs 2²¹ 8N1 and
+a card serves up to sixteen slots, so at 128 frames/s one full card is 16 × 48 B × 128 = 983 kbit/s
+on the wire, **47 %** — and the deterministic gaps are the head's injection window and what makes
+fault detection free. Two full cards would close that window at 2²¹; **at 2²² they are 47 %
+together**, and eight cards on the four ports carry 128 slots. **The rise time is not what binds
+it**: the master, two cards with their echo receivers and a short in-box ribbon come to ~40 pF
+against 330 Ω, 13 ns, 5.5 % of a 238 ns bit at 2²².
 
-**At 2²² the same wire carries four**: one card is 12 % of it, two 23 %, four 47 % — the budget two
-cards take at 2²¹. **A build that joins cards frees ports**: two cards on each of two ports leave
-two trunk UARTs for something else, four on one leave three. **The base build keeps one card a
-port, and the reason is the failure domain, not the budget**: a card whose `TXD` sticks low holds
-the shared line, the head cannot cut it — a card has no `ENABLE` above it — and every card on that
-line goes silent. On its own port a stuck card costs its own eight units; on a shared one it costs
-every card behind it, and with four on one it costs the station. **The base firmware does not
-implement the multipoint build**; the copper is left able so that a build that wants it writes
-software and not a board.
+**A build that joins cards frees ports**: two cards on each of two ports leave two trunk UARTs for
+something else; two half-empty cards, sixteen slots between them, share a port at 2²¹ as well.
+**The base build keeps one card a port, and the reason is the failure domain, not the budget**: a
+card whose `TXD` sticks low holds the shared line, the head cannot cut it — a card has no `ENABLE`
+above it — and every card on that line goes silent. On its own port a stuck card costs its own
+units; on a shared one it costs every card behind it. **The base firmware does not implement the
+multipoint build**; the copper is left able so that a build that wants it writes software and not a
+board.
 
 **Whatever sits in the modem position is fed from the 3.3 V rail the backup cell carries** — LoRa, a
 satellite module or an LTE-M modem — so the last report leaves when the 12 V goes; a module that
@@ -219,8 +218,9 @@ doesn't leave the box.
 The S31 carries **4 HP UARTs + 1 LP UART**:
 
 The ports are labelled for a head that **detaches from the NodBus** — each trunk is a
-**point-to-point MasterNOD link to a Bifrost**, the NodBus proper starts BEHIND the Bifrosts,
-and the unit ceiling is the cards' (eight per card — `../bifrost/README.md`):
+**point-to-point MasterNOD link to a Bifrost**, the NodBus proper starts BEHIND the Bifrosts, and
+the unit ceiling is the cards' (sixteen slots a card, thirty-two a station —
+`../bifrost/README.md`):
 
 | channel | job |
 |---|---|

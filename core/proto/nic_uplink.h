@@ -4,7 +4,8 @@
  * later file of that address in order, each opening with its header; an address the cursor does
  * not name from its oldest file on the cards; a sequence the cards cannot place rewound to what
  * they hold, a rewind being free. One `ARCHIVE` packet at a time: the event log, address 0, first
- * whenever it has anything, then the other addresses in turn, a packet each. Caught up, the live
+ * whenever it has anything, the head's products, address 1, next, then the other addresses in turn,
+ * a packet each; an address held back on this link is sent only in the answer to a `WINDOW`. Caught up, the live
  * file's new segments go as they are written. `ACK` is kept to say how far behind the server is;
  * nothing is forgotten by it. Sequences compare in a circle of 2^16.
  *
@@ -53,6 +54,7 @@ typedef struct {
     uint16_t seq;                  /* the file being sent */
     uint32_t next;                 /* its next entry */
     uint8_t header_due;
+    uint8_t hold;                  /* its files wait for a window or a pulled card */
     uint8_t acked;                 /* an ACK has named this address */
     uint16_t ack_seq;
     uint32_t ack_entry;
@@ -88,6 +90,9 @@ typedef struct {
 void nic_up_init(nic_uplink *u, const nic_store *store, const uint8_t key[16]);
 /* An address with files on the cards, first to live; called again when a new file opens. */
 int nic_up_files(nic_uplink *u, uint8_t addr, uint16_t first, uint16_t live);
+
+/* An address held back on this link, or let go again: a unit whose detail the link cannot carry. */
+int nic_up_hold(nic_uplink *u, uint8_t addr, int hold);
 
 /* A session opens: HELLO into out (26 B), the chain started on its tag. */
 size_t nic_up_hello(nic_uplink *u, uint32_t station, uint32_t counter, const uint8_t nonce[8],

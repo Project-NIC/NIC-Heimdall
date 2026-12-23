@@ -288,9 +288,9 @@ frames and puts two samples in the one 32 B payload** — no extra overhead, and
 fixed block precisely so this route exists. 128 frames/s is a *sensor* number, the rate the
 acquisition fronts run at; the rung is its consequence.
 
-**The segment stops at eight** because the card that forwards these streams and completes their time
-does nothing else, and eight streams at 128 frames/s sit comfortably inside a part that is
-deliberately underclocked, with software simple enough to read in one sitting.
+**The segment stops at eight** because every unit on one copper shares its faults: the ladder's cut
+of the feed takes the neighbours down with it. **The card takes sixteen slots over its four ports**,
+sixteen streams at 128 frames/s it forwards and completes the time of, with nothing else to do.
 
 ## The slot schedule
 
@@ -411,7 +411,7 @@ not there at its instant leaves as a filler. The delays add to 128 on every path
 (`../PROTOCOL.md` §7), **never fewer than 8** — a floor fixed in the image, because the unit's
 buffer is what `RESEND` is answered from; Tesla's backward offset, 8 frames at most, sits inside
 its 32. **A Bifrost writes 32 to every unit on its ports and holds 96**; an Argus told 32 holds 16
-and writes 16 to its sondes. Memory is nowhere the limit: 8 × 96 × 48 B ≈ 37 kB of the card's 272
+and writes 16 to its sondes. Memory is nowhere the limit: 16 × 96 × 48 B ≈ 74 kB of the card's 272
 KB, 32 × 40 B ≈ 1.3 kB on a unit. **The head aligns nothing** — its frames arrive one second after
 the sample and it writes them; a second is complete at the head one second after it ends.
 

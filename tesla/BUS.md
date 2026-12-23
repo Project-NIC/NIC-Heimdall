@@ -70,8 +70,8 @@ Word A = bytes 0-1, ONE WHOLE 16-BIT FIELD; word B = bytes 2-3
    B, the top 14 bits: amplitude — SIGN (= polarity) + 13-bit LOGARITHMIC
       magnitude, LSB 2⁻⁶ dB → 128 dB of span at 0.016 dB a step, where the rod
       calibrates to ~1 dB. The top is 10 µT and 1 is 4.0 pT
-      (`../core/PROTOCOL.md` §5). The receiver's 98 dB — the 9.1 pT floor to
-      the 690 nT clip — rides in it
+      (`../core/PROTOCOL.md` §5). The receiver's 98 dB — 9.1 pT to 690 nT, or
+      78 pT to 7.0 µT with the range relay closed — rides in it
 
  type = 1 interference / RFI (impulsive, same layout as 0)
  type = 3 UFO — unknown impulsive (same layout as 0)
@@ -79,7 +79,7 @@ Word A = bytes 0-1, ONE WHOLE 16-BIT FIELD; word B = bytes 2-3
  type = 2 CARRIER (a level record — Tesla emits exactly one, its own floor at frequency 0)
    A: carrier frequency, 16-bit — the step is THE BAND TOP / 2¹⁶ = 8 Hz here,
       so the field spans 0…2¹⁹ (a record is read in the context of the host
-      that carried it; on Marconi the same field steps 256 Hz to 2²⁴)
+      that carried it)
    B: 14-bit logarithmic level, LSB 2⁻⁶ dB, absolute — the same top, 10 µT,
       and the same step as the impulsive amplitude, so one reader serves both
       shapes (`../core/PROTOCOL.md` §5)
@@ -173,7 +173,7 @@ A server reads a row as `>BBbb`.
   distance whatever the strips are; as a number the conversion wants the frequencies, and the
   archive table's header carries them — a placement change rolls the table (`status` 5 CHANGED,
   `../core/PROTOCOL.md` §5). The inversion is the server's, because it needs the waveguide's
-  cutoff and only the server has the ionosphere (Marconi's `foF2` and `h'F`, Pip's SID).
+  cutoff and only the server has the ionosphere (Marconi's sounders, Pip's SID).
 - **The azimuth is the one new computation** — a Clarke transform and one `atan2` from the three
   rods' µ(T)-corrected peaks, ~55 cycles an event, 0.02 % of the core at 1024 events/s. The rise
   time and the three strip edges are already computed for the classifier.
@@ -183,7 +183,7 @@ A server reads a row as `>BBbb`.
   is TOA across stations.
 - **Losing one of the two frames is harmless.** The event stands alone without its supplement; an
   orphaned supplement is dropped; the event never travels in the supplement NOD.
-- **The price is slots**: the three-NOD build takes three of the card's eight unit slots.
+- **The price is slots**: the three-NOD build takes three of the card's sixteen slots.
 
 ## What goes on the wire — one rule, about the source
 

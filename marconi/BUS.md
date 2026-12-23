@@ -2,7 +2,7 @@
 
 # Marconi: the bus
 
-**Marconi's record on the NodBus, and its sizes.**
+**Marconi's records on the NodBus, byte by byte.**
 
 ↑ [Marconi](README.md) · [NIC-Heimdall](../README.md)
 
@@ -10,60 +10,116 @@
 
 ---
 
-**NodBus type 4, one slot, 40 B, behind a Bifrost.** Marconi #1 is `0x41`. Everything runs on the
-board and what ships is **a log level per carrier** — the record Pip's SID channel ships — plus the
-scaled ionogram parameters: 134 MB/s inside the box, a few bytes a second on the wire. A handful of
-carriers at 4 B each is one slot, so Marconi presents as one unit.
+Marconi is NodBus **type 4**, four NUMBERs and four slots on one board, `0x41`–`0x44`, one 40 B
+DATA frame a slot at 128 frames/s: 512 frames a second. The frames and the node contract are the
+station's (`../core/PROTOCOL.md`); this page gives the 32 B payload.
 
-## The record
+## The payload
 
-**Tesla's record shape, read in Marconi's context** — up to eight polymorphic 4 B records in the
-32 B payload. Word A = bytes 0-1, 16 bits of context; word B = bytes 2-3, a 14-bit quantity << 2 |
-type — **the type tag is always the low 2 bits of word B**, on every record of every board. A record
-is read in the context of the host that carried it, so the frequency step is **the band top /
-2¹⁶**: 256 Hz on this type-4 host, and word A spans 0–2²⁴; on Tesla and Pip the same field steps
-8 Hz to 2¹⁹.
+**The payload is records and nothing else, in the same form as
+[Jansky's](../jansky/BUS.md#the-payload), with the same table of codes.** The first byte is the
+code; the code gives the length and the layout.
 
-```
-Record (4 B), two little-endian 16-bit words; tag = low 2 bits of word B:
+- A record is **8 B, four to a payload**. One of codes 145–176 is 32 B and takes the whole payload.
+- Code 0 is an empty place, the rest of its 8 B zeros. A reader skips a code it does not know by its
+  length.
+- The four slots are one queue. A record never crosses from one frame to another.
+- Values are little-endian. **A frequency is a uint24 in steps of 2 Hz**, 0 to 33.55 MHz.
+- **A level** is a uint16, 1–16383, 2⁻⁶ dB a step, the field's RMS under a top of 10 µT, the
+  station's one scale (`../core/PROTOCOL.md` §5).
 
- type = 0 CARRIER (a monitored carrier's level)
-   A: carrier frequency, 16-bit, 256 Hz steps → 0…2²⁴ Hz
-   B: 14-bit logarithmic level, LSB 2⁻⁶ dB, absolute, self-contained: the
-      magnetic field, RMS, under a top of 10 µT, as Tesla's and Pip's carrier
-      records (`../core/PROTOCOL.md` §5)
+| code | record | length |
+|---|---|---|
+| 106 | the noise of a strip | 8 B |
+| 107 | a station | 8 B |
+| 108 | the state of a main station | 8 B |
+| 121 | a point of a sounder's trace | 8 B |
+| 122 | a sounder's result | 8 B |
+| 145 · 146 · 147 | text: time · weather and warnings · a beacon's or a Morse station's mark | 32 B |
+| 148 | a line of the spectrum | 32 B |
 
- type = 1 IONOGRAM (one scaled parameter)
-   A: value, uint16 — the unit is the parameter's
-   B: parameter id (14-bit) + type:
-        1 = foF2      value in 1 kHz steps
-        2 = h'F       value in km
-        3 = MUF(3000) value in 1 kHz steps
-      the rest of the id space is spare
+## A station — 107
 
- type = 2 DOPPLER (an atomic-referenced carrier's shift, once a second)
-   A: carrier frequency, 16-bit, 256 Hz steps, rounded — the exact frequency is
-      the Doppler table's
-   B: signed 14-bit shift, LSB 1 mHz → ±8.191 Hz
+| byte | field | format |
+|---|---|---|
+| 0 | code | 107 |
+| 1–3 | frequency | as above |
+| 4–5 | level | both loops together |
+| 6–7 | the shift from the frequency, against the network's clock | int16, 2⁻¹⁰ Hz a step, ±32 Hz; −32768 where it cannot be told |
 
- type 3 — spare.  An empty slot reads zero (the log scale reserves code 0
- below its floor).  FREQUENCY 0 IN A CARRIER RECORD IS RESERVED for the
- station's running wideband noise floor, shipped once a second — the reference
- every level is judged against, and the site's HF noise climate in one number.
-```
+- One record a second for each station, up to 1024. It belongs to the last whole second that ended
+  before its frame's start; one that is late is dropped.
+- **The shift means something where the transmitter's own clock is good**, as a time station's.
+  There it is the movement of the reflecting layer.
 
-**One decoder serves the whole ionosphere ladder**: the carrier record is Pip's SID record in shape
-and scale — the type tag (0 here, 2 on Pip) and the frequency step are what the host type implies —
-so the server reads Pip's D-region and Marconi's F-region carriers with one routine, and every
-amplitude anywhere is on the one 2⁻⁶ dB scale. No count field and no variable-length parser: an
-empty slot is zero.
+## The state of a main station — 108
 
-**The ionogram ships as parameters, not as an image** — `foF2`, `h'F`, `MUF(3000)` scaled on the
-node. The node ships what was measured, not what it looked like, as Tesla and Quark do.
+One a minute for each of the ten main stations, the best heard in each tenth of the band.
 
-## Sizes
+| byte | field | format |
+|---|---|---|
+| 0 | code | 108 |
+| 1–3 | frequency | as above |
+| 4 | the depth of the fading | uint8, 0.25 dB a step: the standard deviation of the level over the minute |
+| 5 | its rate | uint8, 0.05 Hz a step: how often a second the level falls through its mean |
+| 6 | the direction | uint8, 0–254 over 180° from loop A's plane, clockwise from above; 255 where it cannot be told. Front and back are not told apart |
+| 7 | how sure the direction is | uint8, 0 none to 255 full |
 
-| frame | size | rate | load |
-|---|--:|---|--:|
-| DATA | 40 B | up to 8 records a frame; a carrier record per carrier per revisit, the floor and up to four Doppler records once a second | under 60 B a second |
-| CONTROL | 12 B | on demand | negligible |
+## The noise of a strip — 106
+
+Ten strips, each once in 5 minutes, on a place where no station is.
+
+| byte | field | format |
+|---|---|---|
+| 0 | code | 106 |
+| 1–3 | frequency | the place it was measured on |
+| 4–5 | level | the mean, turned to a width of 1 Hz |
+| 6–7 | zeros | |
+
+## A sounder — 121 and 122
+
+**A sounder is a transmitter that sweeps through the band at an even pace.** A point is one
+frequency and how late the wave came; the points of a sweep make the trace.
+
+| byte | 121, a point | 122, a result |
+|---|---|---|
+| 0 | 121 | 122 |
+| 1 | frequency, bytes 1–3 | the sounder's number in the unit's table, 0 an unknown one |
+| 2 | | which figure: 1 `MUF` of the path, 2 `MUF(3000)`, 3 `foF2`, 4 `h'F`, 5 the sweep's pace |
+| 3 | | how sure it is, 0–255 |
+| 4–5 | the delay, uint16, 1 µs a step, to 65 ms | the value, uint16: 1 to 3 in kHz, 4 in km, 5 in steps of 10 Hz/s |
+| 6–7 | level | zeros |
+
+- Some two points a second while a sounder sweeps, one every 50 kHz at 100 kHz/s. The results come
+  after the sweep.
+- **The delay of an unknown sounder** is counted from the whole second that fits its start, so its
+  trace has the right shape and an unsure beginning. `h'F` and `foF2` need the length of the path
+  and are not given for it.
+
+## The text — 145 to 147
+
+As on Jansky ([*The text*](../jansky/BUS.md#the-text--32-b)): the code, the frequency in bytes 1–3,
+then 28 characters. Only what is sent openly to everybody becomes text: the time stations' minutes,
+`NAVTEX` on 4209.5 kHz, the mark, place and power of the amateurs' beacons and of `WSPR`.
+Conversations and speech do not.
+
+## A line of the spectrum — 148
+
+| byte | field | format |
+|---|---|---|
+| 0 | code | 148 |
+| 1–3 | where the first part begins | as a frequency |
+| 4–31 | 28 levels, one for each part of 8192 Hz | uint8, 0.5 dB a step, 255 the top of the scale, 0 at or under its bottom |
+
+The whole band is 4096 parts and goes out once a second in 147 lines, 0 to 33.55 MHz. A level is the
+mean of its part.
+
+## The load
+
+| | a second | frames |
+|---|--:|--:|
+| stations, 1024 | 1024 | 256 |
+| the spectrum | 147 | 147 |
+| main stations, noise, traces and results | under 8 | 2 |
+| texts | about 3 | 3 |
+| **together, of 512** | | **408, 80 %** |

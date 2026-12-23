@@ -40,10 +40,10 @@ int main(void)
         row(a1, i, 0x1F, (uint8_t)(1 + i % 4));
     nic_tree t;
     nic_tree_init(&t);
-    CHECK(nic_tree_card(&t, 0x21, c1) == 0 && nic_tree_card(&t, 0x22, c2) == 0);
-    CHECK(nic_tree_card(&t, 0x23, c3) == 0 && nic_tree_argus(&t, 0x21, 0x31, a1) == 0);
+    CHECK(nic_tree_card(&t, 0x21, 1, c1) == 0 && nic_tree_card(&t, 0x22, 1, c2) == 0);
+    CHECK(nic_tree_card(&t, 0x23, 1, c3) == 0 && nic_tree_argus(&t, 0x21, 0x31, a1) == 0);
     CHECK(t.n == 4 + 3 + 1 + 6);
-    CHECK(nic_tree_card(&t, 0x23, c3) == 0 && t.n == 14);              /* sent again: replaced */
+    CHECK(nic_tree_card(&t, 0x23, 1, c3) == 0 && t.n == 14);              /* sent again: replaced */
     /* the tags: the Argus one box on two NUMBERs */
     CHECK(nic_tree_tags(&t, 0x21, 0, 1, 0xA001, 0xB001) == 0);         /* Quake #1 */
     CHECK(nic_tree_tags(&t, 0x21, 0, 2, 0xA002, 0xB002) == 0);         /* Tesla #5 */
@@ -122,7 +122,7 @@ int main(void)
     uint8_t c4[32] = {0};
     row(c4, 0, 0x75, 1); row(c4, 1, 0x75, 2); row(c4, 2, 0x5F, 3);
     nic_tree_init(&t2);
-    nic_tree_card(&t2, 0x21, c4);
+    nic_tree_card(&t2, 0x21, 1, c4);
     nic_tree_tags(&t2, 0x21, 0, 1, 1, 2);
     nic_tree_tags(&t2, 0x21, 0, 2, 3, 4);
     CHECK(nic_tree_number(&t2, m, 8, 0, d, missing) == 3);
@@ -136,9 +136,31 @@ int main(void)
         full[i] = (nic_mirror_row){NIC_NODBUS, (uint8_t)(0x71 + i), (uint16_t)i, 0};
     row(c5, 0, 0x75, 1);                                               /* a stranger */
     nic_tree_init(&t3);
-    nic_tree_card(&t3, 0x21, c5);
+    nic_tree_card(&t3, 0x21, 1, c5);
     nic_tree_tags(&t3, 0x21, 0, 1, 0xEEEE, 0xEEEE);
     CHECK(nic_tree_number(&t3, full, 14, 1, d, missing) == 1 && d[0].verdict == NIC_V_FULL);
+    /* a card's sixteen rows: the halves come one by one and replace only themselves; the sondes
+     * go with the half that holds their Argus's first NUMBER */
+    nic_tree t4;
+    uint8_t h1[32] = {0}, h2[32] = {0}, a2[32] = {0}, none[32] = {0};
+    for (int i = 0; i < 8; i++)
+        row(h1, i, (uint8_t)(0x51 + i), 1);
+    row(h2, 0, 0x31, 2); row(h2, 7, 0xE1, 4);
+    row(a2, 0, 0x11, 1);
+    nic_tree_init(&t4);
+    CHECK(nic_tree_card(&t4, 0x21, 1, h1) == 0 && nic_tree_card(&t4, 0x21, 2, h2) == 0);
+    CHECK(nic_tree_argus(&t4, 0x21, 0x31, a2) == 0 && t4.n == 11);
+    CHECK(nic_tree_tags(&t4, 0x21, 0, 16, 7, 8) == 0 && nic_tree_tags(&t4, 0x21, 0, 15, 7, 8) == -1);
+    CHECK(nic_tree_number(&t4, m, 0, 0, d, missing) == 11);
+    nic_tree_assign(&t4, of(&t4, d, 0x21, 0, 16), f);
+    nic_sweep_unit_init(&u, uid, 0xEF, 0);
+    u.tag = 7; u.tag2 = 8;
+    CHECK(nic_sweep_unit_assign(&u, f, ack) == 1 && u.addr == 0xE1 && u.slot == 16);
+    CHECK(nic_tree_card(&t4, 0x21, 1, h1) == 0 && t4.n == 11);
+    CHECK(nic_tree_sonde(&t4, 0x21, 0x31, 0) != NULL);                 /* the other half untouched */
+    CHECK(nic_tree_card(&t4, 0x21, 1, none) == 0 && t4.n == 3);
+    CHECK(nic_tree_card(&t4, 0x21, 2, none) == 0 && t4.n == 0);
+    CHECK(nic_tree_card(&t4, 0x21, 0, h1) == -1 && nic_tree_card(&t4, 0x21, 3, h1) == -1);
     if (fails) {
         printf("%d checks failed\n", fails);
         return 1;

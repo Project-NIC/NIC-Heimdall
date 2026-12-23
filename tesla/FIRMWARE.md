@@ -52,9 +52,9 @@ the mains phase underneath it.
 
 | # | step | what happens | if it fails |
 |---|---|---|---|
-| 1 | reset | `CS_C` high, `START` low, **`RESET` held low** — the converter leaves reset 104 `CLKIN` cycles after the rise and `CLKIN` is not running yet, so the pin stays low until `LOCKED` — `DE` low, `DE_PIP` low — `TIME OUT` idle for the whole run; the IWDG at **1 s**; the MPU set: the capture ring in AXI SRAM non-cacheable, DTCM for the detector's state | — |
-| 2 | RC | HSI; the flash cells read (§11): the persisted set, the strip placement, the notch list, the crosstalk matrix, the µ(T) curves, the thresholds, the task bits; the tag computed — CRC-16-CCITT over the 96-bit UID | a set that fails its check is no set: the node boots as fresh |
-| 3 | the rails | `PGOOD` (PD14) read; the 1.8 V is the processor's own, so a boot is proof of it; the 5.4 V and the 5 V are read as the converter's `ALV_FLAG` in step 5 | — |
+| 1 | reset | `CS_C` high, `START` low, **`RESET` held low** — the converter leaves reset 104 `CLKIN` cycles after the rise and `CLKIN` is not running yet, so the pin stays low until `LOCKED` — `DE` low, `DE_PIP` low — `TIME OUT` idle for the whole run; the range relays' `GAIN_SET` (PC6) and `GAIN_RST` (PC7) low; the IWDG at **1 s**; the MPU set: the capture ring in AXI SRAM non-cacheable, DTCM for the detector's state | — |
+| 2 | RC | HSI; the flash cells read (§11): the persisted set, the strip placement, the notch list, the crosstalk matrix, the µ(T) curves, the thresholds, `GAIN`, the task bits; the tag computed — CRC-16-CCITT over the 96-bit UID | a set that fails its check is no set: the node boots as fresh |
+| 3 | the rails | `PGOOD` (PD14) read; the 1.8 V is the processor's own, so a boot is proof of it; the 5.4 V and the 5 V are read as the converter's `ALV_FLAG` in step 5. The range relays driven to the stored `GAIN` by one 20 ms pulse, on `GAIN_SET` to close or `GAIN_RST` to open, never both | — |
 | 4 | the converter, found — **at `LOCKED`, once `MCO1` drives `CLKIN`**: `RESET` released, 104 cycles waited | SPI1, mode 1: `DEV_ID` (00h) read — **04h** is the ADS127L14, 06h the L18 (same package, same pins, the fourth channel pair); anything else and the node enrols with `HEALTH` NO_RESPONSE for the front | the L18 is accepted and run as an L14 |
 | 5 | the converter, configured — **at `LOCKED`, before `START`** | `STATUS` (02h) **cleared first** — `ALV_FLAG` and `POR_FLAG` reset to 1, and `SPI_ERR` blocks every write but `STATUS` while set; then, over SPI1: sinc4, OSR 16, `CLK_DIV` 1, the status header by `DP_STAT_EN`, `DP_TDM` 11b (four lanes), the three input precharge buffers and the `REFP` buffer on, `REF_RNG` the high range for the external 4.096 V, `REG_CRC_EN`, `SPI_CRC_EN`, `CLK_CNT_EN`; every register read back; `STATUS` cleared once more and PD2's EXTI armed, so `ERROR` is high from here on | a read-back mismatch: `RESET` pulsed, the sequence repeated once, then `HEALTH` DEGRADED and the node runs the thermometers and the bus alone |
 | 6 | the clock | the data body's `CLK` on `OSC_IN` validated — N clean periods at 2²² against the HSI — and **not taken** until `BUSCFG`; the converter's `CLKIN` is not started off the HSI: a ΔΣ clocked off a ±1 % source would run a phase the grid cannot place | no clock: RC, silent, waiting |
@@ -203,7 +203,7 @@ apart on the PPS-aligned frame boundary it returns the identical byte, and a dif
         │       three edge times per event and their differences
         │
         ├──▶ THE AMPLITUDE — the peak of the 10–50 kHz product, the three rods at one instant, each
-        │       corrected by its µ(T) curve and the chain's gain; the horizontal field from the
+        │       corrected by its µ(T) curve and its range's gain; the horizontal field from the
         │       three (§7), then to its sign and a 13-bit log magnitude in 2⁻⁶ dB under 10 µT
         │
         └──▶ THE CLASSIFIER — per event, ~50 µs: the features below → type 0 lightning · 1 interference ·
@@ -299,10 +299,10 @@ behind its data: `VBUS` · `CURRENT` raw from the `INA237` · `NTC_PCB`, int16 i
 |---|---|
 | `DISCOVER` · `ASSIGN_ADDR` · `BUSCFG` · `SYNC` · `TICK` | §4 |
 | `END` | §4 |
-| `HARD_RESET` | NUMBER to 15, the strips to their defaults, the notch list and the source table cleared, the crosstalk matrix to the identity, the task bits to *emission on, one NOD, no supplement*; the µ(T) curves stay — they are characterisation; then a reset |
+| `HARD_RESET` | NUMBER to 15, the strips to their defaults, the notch list and the source table cleared, the crosstalk matrix to the identity, the task bits to *emission on, one NOD, no supplement*, `GAIN` to the image's own; the µ(T) curves stay — they are characterisation; then a reset |
 | `RESEND frame · unix.0` | from the circular buffer, in the node's slot |
 | `GET reg` | a byte under `GET`; wider as `kind` 5 |
-| `SET reg · value` | written, `ACK`; a change that moves a strip or a threshold marks the first affected frame `status` 5 CHANGED, and the head writes the new settings into the unit's archive from that frame |
+| `SET reg · value` | written, `ACK`; a change that moves a strip, a threshold or `GAIN` marks the first affected frame `status` 5 CHANGED, and the head writes the new settings into the unit's archive from that frame |
 
 **The registers** — the house block and the house positions are the house map's
 (`../core/blocks/modbus.md`, *The house map*):
@@ -319,6 +319,7 @@ behind its data: `VBUS` · `CURRENT` raw from the `INA237` · `NTC_PCB`, int16 i
 | `0x0018 NOTCHES` | r/w | the notch list, up to 8 × 16-bit frequency, `kind` 5 |
 | `0x0019 LAT` | r/w | the chain's latency in **quarter-ticks (2⁻²² s)** — a finer unit than the record's field on purpose, because the constant is known to better than a tick and is applied before the one rounding (§5); default 14 from the datasheet and the worksheet; persisted |
 | `0x001A SRC_FMIN` | r/w | **the envelope-rate floor in Hz, default 100** — a source locking below it is not slotted and ships as UFO (§7). A railway build works it down to 33 and gets its own archive epoch for it |
+| `0x001C GAIN` | r/w | **the range, the relays at S1** (`HARDWARE.md` §2, *The range*): **0** open, the clip at ≈ 690 nT; 1 closed, ≈ 7.0 µT, for a board under a power line, on a vehicle or under a strong transmitter. Default 0; persisted. A write gives the coils one 20 ms pulse, holds the detector off for 100 ms and begins the background and the source table anew. The amplitude keeps its scale: the node divides by the gain of the range it stands in |
 | `0x0020 CALIBRATE` | w | 1 runs the crosstalk calibration: the node injects nothing — it records 10 s of the three rods' mutual coherence on the site's strongest carrier and reports the matrix as `kind` 5 for the head to confirm and write back |
 | `0x0021 RANGE` | w | arms the ranging turnaround, the value the width |
 | `0x0023 SELFTEST` | w | 1 runs the self-test (§9) |
@@ -328,7 +329,7 @@ behind its data: `VBUS` · `CURRENT` raw from the `INA237` · `NTC_PCB`, int16 i
 | `0xFF00 VERSION` · `0xFF01 IDENT` · `0xFF02 TAG` · `0xFF03 slots` · `0xFF04 HEALTH` · `0xFF09 SENSORS` · `0xFF10 ID` | r | as every unit: version, house code, tag, **1, 2 or 3**, the counters (echo misses, resends, clock losses, IWDG resets, converter faults by flag, dropped records, unslotted sources), the present-mask (bit 0 the converter, 1..3 rods, 4..7 NTCs, 8 PSRAM), the three `ID` codes |
 | `0xFF0A VIN_WINDOW` | r/w | the supply window, the SUPPLY flag outside it — the house register (`../quake/FIRMWARE.md`) |
 | `0xFF0B REPORT_INTERVAL` | r/w | seconds between `REPORT` frames, default 60; 0 disables |
-| `0xFF13 DELAY` | r/w | the frames the unit holds before it sends — written by its parent at floor-up, 32 on a Bifrost port and 16 behind an Argus, and persisted; never below 8, the image's floor, because `RESEND` is answered from this buffer (`../core/PROTOCOL.md` §7) |
+| `0xFF13 DELAY` | r/w | the frames the unit holds before it sends — written by its parent at floor-up, 32 on a Bifrost port, and persisted; never below 8, the image's floor, because `RESEND` is answered from this buffer (`../core/PROTOCOL.md` §7) |
 
 **Up the link unasked:** `ACK` after a critical command and the `REPORT` frame once a minute —
 nothing else. `ERROR` only answers a command that failed; a fault is the header's `FAULT` flag, and
@@ -344,7 +345,9 @@ NO_RESPONSE · DEGRADED, for the converter (its `DEV_ID`, its
 **Self-test on `SET SELFTEST`**: the converter's register CRC re-verified, the ring's DMA alignment
 checked (`CH_ID` against the lane and `RPT_DATA` clear on every lane), each rod's noise floor
 against the characterised value ±6 dB — a rod 6 dB quieter than characterised is an open winding, 6
-dB louder a local fault; either is `DEGRADED` for that rod and the classifier weights it out.
+dB louder a local fault; either is `DEGRADED` for that rod and the classifier weights it out. The
+characterised value is one for each `GAIN`. A relay that did not change over shows as its rod
+reading 20 dB off the other two.
 
 **QC at the write cadence:** a rod railed for a frame (`MOD_FLAG` set in a sample's header, or a
 raw code at the converter's full scale) marks `status` 6 CLIPPED on that frame — the blind
@@ -384,6 +387,7 @@ rewritten once a year.
 | the strips | three centres | on `SET` |
 | the thresholds | `DET_MULT`, `DET_REL`, `SRC_MULT`, `SRC_FMIN` | on `SET` |
 | the tasks | the three bits | on `SET` |
+| the range | `GAIN` | on `SET` |
 | the crosstalk matrix | 9 × int16 | on `SET` after the head confirms it |
 | the notch list | up to 8 frequencies | on `SET` |
 | the µ(T) curves | four × (a, b, c) of a second-order fit in 2⁻¹⁶ | at characterisation, over `SET`; `HARD_RESET` keeps them |
@@ -425,4 +429,5 @@ quarter-second states, the drop of an over-old record; the cells.
 **On the bench, against `HARDWARE.md`:** `CLKIN` at 2²⁵ ± 0 on a counter and `CLK_CNT` identical
 a second apart; three lanes aligned by the status byte; 65 mV at the chain input with the
 converters running; a strike simulator's edge timed to ±1 tick against a reference capture; the
-crosstalk calibration reproducing a known matrix; 24 h at 128 Hz with zero fillers.
+crosstalk calibration reproducing a known matrix; one field read alike in both positions of `GAIN`,
+and the relays found where they were left after a power-off; 24 h at 128 Hz with zero fillers.
