@@ -8,9 +8,8 @@
 
 [English](README.md) · **Čeština** · [Русский](README.ru.md)
 
-**Jedna soběstačná stanice měřící více druhů jevů** — senzorové frontendy, které sledují pevnou
-Zemi, atmosféru a ionosféru, a centrála, hodiny, karty, napájení a kabeláž, které je nesou. Běžně
-dostupné součástky a data dost lehká na zpracování na domácím počítači.
+**Plně modulární měřicí systém pro sledování země, vzduchu a ionosféry** — jeden společný základ a k
+němu jen ty měřicí moduly, které místo potřebuje.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-red.svg)](https://opensource.org/licenses/MIT)
 [![License: CERN-OHL-P v2](https://img.shields.io/badge/License-CERN--OHL--P%20v2-red.svg)](https://ohwr.org/cern_ohl_p_v2.txt)
@@ -24,6 +23,16 @@ dostupné součástky a data dost lehká na zpracování na domácím počítač
 > firmwaru u desek není napsaná.
 
 ## Co to je
+
+**Základ** tvoří řídicí jednotka, přesné hodiny, napájení a sběrnice. K němu se připojují **měřicí
+moduly**: otřesy, blesky, počasí, záření, magnetické pole, ionosféra, tlak na mořském dně.
+
+- **Osadí se jen to, co místo potřebuje.** Moduly jdou přidat, odebrat nebo vyměnit a zbytek stanice
+  zůstane stejný.
+- **Jeden čas.** Moduly na hlavní sběrnici běží na společných hodinách s přesností ±1 µs, takže
+  jejich data jdou přímo porovnat; pomalá čidla, třeba počasí, dostanou čas při čtení.
+- **Od malé sestavy po síť.** Stejné desky a stejný program slouží jedné stanici i stovkám.
+- **Běžné součástky a otevřený návrh.** Data se předávají sítím, které už existují.
 
 **Stanice je jedna skříň a ty frontendy, které daná lokalita potřebuje.** Uvnitř skříně: centrála
 (Mayak), hodiny (Kronos), jedna nebo více karet (Bifrost / Argus), převodník BMS/MPPT (Hermes),

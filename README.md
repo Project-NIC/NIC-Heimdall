@@ -8,9 +8,8 @@
 
 **English** · [Čeština](README.cs.md) · [Русский](README.ru.md)
 
-**One self-contained, multi-phenomenon measuring station** — the sensing fronts that watch the solid
-Earth, the atmosphere and the ionosphere, and the head, clock, cards, power and cabling that carry
-them. Commodity parts, light enough to process on a home machine.
+**A fully modular measuring system for the ground, the air and the ionosphere** — one common base,
+and only the measuring modules that the site needs.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-red.svg)](https://opensource.org/licenses/MIT)
 [![License: CERN-OHL-P v2](https://img.shields.io/badge/License-CERN--OHL--P%20v2-red.svg)](https://ohwr.org/cern_ohl_p_v2.txt)
@@ -24,6 +23,18 @@ them. Commodity parts, light enough to process on a home machine.
 > layer not written.
 
 ## What it is
+
+**The base** is the head, a precise clock, the power and the buses. **The measuring modules**
+connect to it: ground motion, lightning, weather, radiation, the magnetic field, the ionosphere, the
+pressure on the sea floor.
+
+- **Only what the site needs is fitted.** A module can be added, removed or replaced, and the rest
+  of the station stays as it is.
+- **One time.** The modules on the main bus share one clock to ±1 µs, so their data compare
+  directly; the slow sensors, such as the weather's, are stamped when they are read.
+- **From a small set to a network.** The same boards and the same program serve one station or
+  hundreds.
+- **Common parts, an open design.** The data go to the networks that already exist.
 
 **A station is one enclosure and whatever fronts a site needs.** Inside the enclosure: the head
 (Mayak), the clock (Kronos), one or more cards (Bifrost / Argus), the BMS/MPPT converter (Hermes), a
