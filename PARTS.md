@@ -104,7 +104,7 @@ and one set of tooling (`core/WHY.md`, *A slave-class MCU*).
   - **Sakura** — leaf wetness: the synchronous-detector capacitive front on the timer, the FDA and
     the two ADCs (`ceres/HARDWARE.md`, the same electronics) + Modbus.
   - **Ceres** — soil moisture, the same front, its own electrode + Modbus.
-  - **Pascal** — MS5837-30BA + a thermometer and nothing else.
+  - **Pascal** — the `Bar30XT` pressure gauge + a thermometer and nothing else.
   - **Hermes** — two faces: I²C slave to the Mayak, Modbus master to the BMS and the MPPT.
   - **Babel** — the protocol converter, one slave per fitted position.
   - **Argus** — six serial ports in the job forced the bigger body before the tier merged;

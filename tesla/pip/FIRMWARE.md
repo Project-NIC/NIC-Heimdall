@@ -118,9 +118,15 @@ candidate on `2f` or `3f` of a listed carrier is rejected as a product.
 over the stage's 131 kHz) gives the level: 14-bit log in 2⁻⁶ dB, absolute, on the station's one dB
 scale, corrected by the rod's µ(T) curve as Tesla's amplitudes are. And a **phase tracker** — a
 narrowband loop at **1 Hz** bandwidth on the same stage — gives the carrier's phase against the
-grid, the quantity §7 uses. The trackers coast across impulses: an envelope detector on the 5–50 kHz
-product of the 2¹⁷ stage, Tesla's without its emission, arms on a needle above **4 × the
-background**, the tracker's input mutes for the event and the loop carries on across the hole
+grid, the quantity §7 uses. **WWVB is tracked at twice its phase**: it turns its carrier by 180°
+with its bits (NIST, since 2012), which would throw the loop and cancel a coherent second. Doubled,
+the turn is a whole one and drops out; its phase is then known to half a turn, which the server
+unwraps, and its level is the mean of the 10 ms magnitudes and not the coherent block's. **The exact
+frequency a Goertzel and a tracker run on is the table's** — 77 500 and 68 500 Hz are no multiple of
+the record's 8 Hz, which only names the carrier; a line outside the table is first measured to 1 Hz
+by one second's transform round its bin. The trackers coast across impulses: an envelope detector on
+the 5–50 kHz product of the 2¹⁷ stage, Tesla's without its emission, arms on a needle above **4 ×
+the background**, the tracker's input mutes for the event and the loop carries on across the hole
 (`CARRIERS.md`, *The noise floor is impulsive*). **A stroke that clips the chain arms it as well** —
 the detector needs to know that something is far above the background, not how far — **and then the
 mute runs until the chain has recovered, not for the needle's own length** — the recovery time
@@ -240,7 +246,7 @@ The house table of every unit (`../FIRMWARE.md` §8), with these registers:
 | register | r/w | what |
 |---|---|---|
 | `0x0002 STATUS` | r | the node state, the clock state, the `TIME OUT` state (§3), the converter's `CLK_CNT`, the ranging width |
-| `0x0010 CARRIERS` | r/w | the carrier list, 8 × uint16 frequency in 8 Hz steps, `kind` 5; a scan's promotions written on the head's `SET`, or on their own when `SWEEP` bit 1 is set |
+| `0x0010 CARRIERS` | r/w | the carrier list, 8 × uint16 frequency in 8 Hz steps — the name of the carrier; the exact frequency is the table's or the measured one (§6) —, `kind` 5; a scan's promotions written on the head's `SET`, or on their own when `SWEEP` bit 1 is set |
 | `0x0011 SWEEP` | r/w | bit 0 the scan on (default 1) · bit 1 promotions take effect without the head |
 | `0x0012 SOURCES` | r/w | per transmitter of the table: 0 auto · 1 pinned · 2 excluded |
 | `0x0013 POSITION` | r/w | latitude, longitude in 10⁻⁷ °, int32 each; the head writes it |

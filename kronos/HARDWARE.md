@@ -16,7 +16,8 @@
 
    TIME IN 1, GNSS — a data body                       MCO1 (PA8) ──▶ DS91C176 ──▶ CLK pair, 2²²
      TXD / RXD ─────────▶ UART4 (PA0/PA1)
-     PPS ───────────────▶ TIM5 CH3 (PA2)               TIM2 CH1 (PA5) ──▶ DS91C176 ──▶ PPS pair, PPS_K
+     PPS ───────────────▶ TIM5 CH3 (PA2)               TIM2 CH1 (PA5) ──▶ DS91C176 ──▶ PPS pair,
+     PPS_K
 
    TIME IN 2, Pip — a data body                        I2C1 (PB8/PB9) ◀─▶ SDA · SCL, the label,
      TXD / RXD ─────────▶ USART6 (PC6/PC7)                                  multi-master
@@ -37,12 +38,13 @@ order code carries the ±1.0 ppm and the −40…+85 °C, so nothing is specifie
 buys **holdover**, not accuracy — 1 ppm is 86 ms a day with no source; accuracy is the loop's. It
 drives `OSC_IN` directly in HSE bypass, with no shaper in front of it.
 
-- **Pads**, from the sheet's table: 1 not connected · 2 ground · 3 output · 4 `VDD`.
-- **Draw: 21 mA typical at 3.3 V running, 18 mA with the output disabled** — **open: Mercury's sheet
-  for the MQF574 series is not at hand, so the draw and the pads are unverified**. The output enable
-  only tri-states the output, so the part has no off and none is added; in the lockdown it keeps its
-  ~20 mA, 66 mW, nearly all Kronos draws, and its self-heating stays where the holdover table
-  learned it.
+- **Pads**, from the sheet's pad drawing (Mercury, *MQF574T Series*, a3, page 5): 1 not connected ·
+  2 ground · 3 output · 4 `VDD`. **Open: pages 2 and 4 of the same sheet put an output enable on pad
+  2**, high to run, and on such a part a grounded pad 2 switches the output off; which holds for
+  this order code is asked of the maker before the board is made.
+- **Draw: 21 mA typical at 3.3 V and 10 MHz, 24 mA at 50 MHz, 18 mA with the output disabled**
+  (page 1). The part has no off and none is added; in the lockdown it keeps its ~20 mA,
+  66 mW, nearly all Kronos draws, and its self-heating stays where the holdover table learned it.
 - **Its supply**: the 3.3 V through its own shielded 2.2 µH, 10 µF + 100 nF at pad 4. Supply-induced
   jitter on this part is picoseconds against a ±1 µs contract; the local filter is the whole
   treatment.

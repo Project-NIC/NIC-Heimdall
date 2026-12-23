@@ -16,7 +16,7 @@ it gets its time, not by what it measures.
 
 ## The whole station on one page
 
-**One TCXO, four crystals of one part, and everything else takes its frequency off a wire or
+**One TCXO, five crystals of one part, and everything else takes its frequency off a wire or
 measures it.**
 
 | what | oscillator | how it reaches SYSCLK |
@@ -26,15 +26,15 @@ measures it.**
 | **NodBus units** — Quake, Tesla/Pip, Jansky, Marconi, the two scintillation `Quark` boards, Palatine, Sputnik | **none** | HSE bypass off the data body's `CLK`, 2²² |
 | **NodBus mini** — **Gauss, Pascal, `Quark-Tubes`** | **none** | **HSI into the PLL, the rung steering `FRACN`** — one clock tree across the tier |
 | **ModBus MODs** — Pluvius, Babel, Sakura, Ceres | **the house crystal**, 2²⁴ `SWXBEABVF0-16.777216` | HSE → PLL, M 2 · N 32; a polled arm carries no clock at all |
-| **Hermes** | **none** | CSI or HSI ÷ 8, 4 or 8 MHz, no PLL |
+| **Hermes** | **the house crystal**, 2²⁴ | HSE into SYSCLK, no PLL but for the FDCAN's 2²⁶ |
 | the Linux modules on Jansky and Marconi | **the module's own crystal** | they only compute; no time of the station is taken from them |
 | sensor clocks, detector heads, `RM3100` | **none** | derived on `MCO` or a timer; the `RM3100`'s timebase is a resistor |
 
-**Every H523 board in the station but Hermes (4 or 8 MHz, no PLL) runs SYSCLK 2²⁷ = 134.217728 MHz
-off VCO 2²⁸, and every H7A3 board 2²⁸ off VCO 2²⁹** — what differs is only where the PLL's input
-comes from. **On the mini tier that binary output is made by the loop and not by an oscillator's
-value**: the source is a 64 MHz RC whose nominal is not binary at all, and `FRACN` is what holds the
-VCO on 2²⁸.
+**Every H523 board in the station but Hermes (2²⁴, straight off its crystal) runs SYSCLK 2²⁷ =
+134.217728 MHz off VCO 2²⁸, and every H7A3 board 2²⁸ off VCO 2²⁹** — what differs is only where the
+PLL's input comes from. **On the mini tier that binary output is made by the loop and not by an
+oscillator's value**: the source is a 64 MHz RC whose nominal is not binary at all, and `FRACN` is
+what holds the VCO on 2²⁸.
 
 **`f_PLL_IN` is 2…16 MHz on both parts and it is a real ceiling** (H523: DS14540 Rev 3, Tables 46
 and 47 — H7A3: DS13195, Tables 55 and 56; the 1…2 MHz band belongs to the medium VCO range on
@@ -118,13 +118,12 @@ buys no part for one.
 dropped on power (`../WHY.md`); if the loop falls short, the answer is a better use of the rung.
 
 **What sets a sonde's depth is the cavity inventory and the mechanics, never the clock.** The sea
-build of both goes to **~250 m** (`../../gauss/CONSTRUCTION.md`), inside Pascal's own
-`MS5837-30BA` at 30 bar; the deep build to 8 km, where at 800 bar no sealed cavity of any size
-survives, is Atlantis's and shelved. The question to ask of every part is
-the same one: *does it contain gas?* The crystal did and is gone; a 1×9 optical module does and is
-already refused; MEMS packages do, which is why Gauss dropped the inclinometer; the MCU, the
-transils, the thermometer and the `RM3100` do not. What is left after that is the tube and the
-cable entry.
+build of both goes to **~250 m** (`../../gauss/CONSTRUCTION.md`), inside the 30 bar of Pascal's own
+gauge; the deep build to 8 km, where at 800 bar no sealed cavity of any size survives, is Atlantis's
+and shelved. The question to ask of every part is the same one: *does it contain gas?* The crystal
+did and is gone; a 1×9 optical module does and is already refused; MEMS packages do, which is why
+Gauss dropped the inclinometer; the MCU, the transils, the thermometer and the `RM3100` do not. What
+is left after that is the tube and the cable entry.
 
 ## ModBus MODs — the same crystal, for the baud alone
 

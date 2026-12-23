@@ -63,3 +63,9 @@ every maker has a dozen units and maps, and both were reworked within a year, be
 existed. A vendor protocol here also invites trust over its own sheet. What stands: three
 arrangements, four buses, the block, and a field-source map the builder writes from the bought
 units' documents at commissioning.
+
+## The CSI at 4 MHz or the HSI ÷ 8, no crystal — superseded by the house crystal
+
+The rates were held to sit inside the RC's tolerance. They do not: the CSI drifts −3.7/+4.5 % over
+0–85 °C, past any UART, and the HSI's −2/+1 % passes a UART and not CAN. The crystal is the one part
+every crystal board of the station already buys.

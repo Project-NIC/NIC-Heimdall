@@ -18,7 +18,7 @@
 | part | function |
 |---|---|
 | **STM32H523**, LQFP100 | the whole unit — the mini link, the grid, the gauge, the payload |
-| **the depth gauge** | **TE Connectivity `MS5837-30BA`** (`MS583730BA01-50`), 30 bar, I²C, pressure and temperature, **in a Blue Robotics `Bar30` housing** — an M10 threaded penetrator screwed through a hole in the tube and sealed (`CONSTRUCTION.md`); the gauge's gel face meets the water and the fill stays out of the measurement; its four leads land on I2C3 |
+| **the gauge** | **Blue Robotics `Bar30XT`** — a Keller 4LD transmitter, 0–30 bar, I²C, pressure and temperature, in a 316L body with an M10 thread, screwed through a hole in the tube and sealed (`CONSTRUCTION.md`); its steel membrane meets the water and the fill stays out of the measurement; its four leads land on I2C3 |
 | **`TMP117`** | the wall thermometer, on the same I²C — thermally coupled to the tube wall, the bottom-water record |
 | **`LMR43610R3RPER`** at 3.3 V | the one rail, off the 12 V on the board's two terminals — the unit power board's island output at the far end of the run. The house cell: `RT` 7.50 kΩ → 2.08 MHz, auto mode; 4.7 µH shielded, `I_SAT` ≥ 3.5 A; `R_FBT` 30 kΩ / `R_FBB` 13 kΩ, `C_FF` 22 pF C0G; `C_IN` 4.7 µF + 100 nF; `C_OUT` 3× 10 µF 1206 + 100 nF; `VCC` 1 µF; `BOOT` 100 nF (`../galvani/HARDWARE.md`, *The buck cell*). **The 12 V input bank is 5× 10 µF 50 V 1206 + 100 nF, ceramic only** — a pressure-balanced body takes no hybrid polymer and no electrolytic |
 | **no crystal** | this body is oil-filled and pressure-balanced, and a crystal is a sealed gas cavity: the core and the UART run on the **HSI disciplined by the rung through the PLL** (*The rung disciplines the core*) |
@@ -26,14 +26,40 @@
 
 No transceiver, no protection ladder, no 485 on this board: the line side is the plugged
 communication board's, the ladder and the island the unit power board's (`../galvani/README.md`).
-No rail is switched: the gauge idles in microamps between conversions on its own.
+No rail is switched: the gauge sleeps between conversions on its own.
+
+## The gauge
+
+| | |
+|---|---|
+| part | Blue Robotics **`Bar30XT`**, a Keller 4LD in its own housing; behind it a small board with a 3.3 V regulator, `CJ6206B33M` (*BarXT Schematic*, RevB) |
+| range | 0–30 bar above 1 bar absolute; it bears four times that (Keller, *Series 4LD…9LD*, 07/2021). At 200 m there are some 21 bar |
+| the step | 30 bar over 32 768 codes, **0.92 mbar** (*Communication Protocol 4LD…9LD*, 01/2026, §4.2) |
+| the noise | at the most ±0.015 % of the range, **±4.5 mbar a reading** (the same sheet) |
+| a conversion | pressure and temperature together, 6 ms typical, **8 ms at the most** |
+| supply | 2.5–5.5 V at the housing's leads; 1.5 mA while it converts |
+| the bus | address **0x40**, up to 400 kHz. Its levels are stricter than I²C's own: low under 15 % and high over 85 % of its supply (§2.5) |
+| temperature | works at −10…+80 °C, compensated over 0–50 °C |
+
+**It is fed from the board's 3.3 V.** Its regulator cannot regulate from that and passes it on,
+lower by its own drop; the sheet knows no dependence on the supply. The two 4.7 kΩ pull the bus to
+the board's 3.3 V, over its 85 %, and the processor pulls 0.7 mA to well under 0.5 V.
+
+**The noise and the step against the wave.** A tsunami at 200 m is ~20 mbar. The 16 s mean is made
+of 256 readings: should the whole ±4.5 mbar be random, 0.3 mbar is left; should the gauge be
+quieter than its step, the mean errs by half a step at the most, 0.46 mbar, and the swell, which
+moves the reading over many steps, takes that away. **Either way it is a fortieth of the wave.**
+
+**Open, asked of the maker: the housing's back stands in oil at the sea's pressure.** Its makers
+describe it with a dry back. The capsule is welded, filled with oil and measures against a vacuum of
+its own, so an offset is what may come of it, and an offset is harmless here.
 
 ## What it measures, and how
 
-**A change of pressure in the minutes band, from the sea floor.** The gauge's gel face takes the
-water's pressure directly; a static offset — the part's, the wall's, the atmosphere's — is harmless,
-because the measurement is a change and never an absolute depth. The atmosphere on top of the
-column is subtracted downstream from the station's barometer, and nothing on the node does it.
+**A change of pressure in the minutes band, from the sea floor.** The gauge's steel membrane takes
+the water's pressure directly; a static offset — the part's, the wall's, the atmosphere's — is
+harmless, because the measurement is a change and never an absolute depth. The atmosphere on top of
+the column is subtracted downstream from the station's barometer, and nothing on the node does it.
 Creep and thermal drift sit in hours; the wave sits in minutes.
 
 **A surface wave reaches down about half its own wavelength**, so how much of it arrives at the
@@ -56,13 +82,13 @@ swell straight into the tsunami band.
 
 ```
  12 V on the terminals ─▶ LMR43610 ─▶ 3.3 V ─┬─▶ the H523, the communication board over the data body
-                                             └─▶ the MS5837
+                                             └─▶ the gauge
 ```
 
 `MODE` auto — nothing on this board listens in a band. **The 12 V input bank is ceramic only, 5× 10
 µF 50 V 1206 + 100 nF** — no hybrid polymer and no electrolytic in a pressure-balanced body.
 **~60–185 mA by the communication module** — the communication board takes its 3.3 V from this rail;
-the gauge's own draw is microamps between conversions. Below the buck every capacitor is a 50 V X7R:
+the gauge's own draw is 1.5 mA while it converts. Below the buck every capacitor is a 50 V X7R:
 100 nF at every `VDD` of the H523 with 10 µF of bulk, `VCAP` 2× 1 µF 50 V 0805 + 2× 100 nF 50 V 0603
 on each of pins 48 and 98, 2.2 µF; the gauge and the thermometer 100 nF each at their supply pins.
 
@@ -79,7 +105,7 @@ assigned or listed free — nothing is left to guess.*
 | the mini link | **USART1** + **TIM4** | PB6 `TXD` · PB7 `RXD` | NodBus mini behind an Argus, type 3 | the pins switch USART → TIM4 for the ranging instant |
 | the grid | **TIM2** (32-bit) | PA15 `CLK_SEG` on `ETR` · PB3 ← `RXD` on CH2 | the segment's rung is the counter's clock; Argus's frame start is the anchor | external clock mode 2; a compare every 2ⁿ ticks is the sample instant |
 | echo receiver | **USART3**, RX only | PD9 `RXD_ECHO` | hears the board's own frames | |
-| the gauge | **I2C3** | PD6 `SCL` · PD7 `SDA` | the MS5837-30BA, pressure and temperature; the `TMP117` on the wall, read every 10 s | 400 kHz; a conversion is started on the grid and read after its `OSR` time |
+| the gauge | **I2C3** | PD6 `SCL` · PD7 `SDA` | the gauge, pressure and temperature, at 0x40; the `TMP117` on the wall at 0x48, read every 10 s | 400 kHz; a conversion is started on the grid and read 10 ms later |
 | power body | **I2C1** | PB8 `SCL` · PB9 `SDA` | the `INA237` — the arrived voltage and current, sent once a minute in the `REPORT` frame and on `GET REPORT`; the SUPPLY flag in the header outside `VIN_WINDOW` — nothing rides the data payload | 100 kHz, 4.7 kΩ to 3.3 V on both lines; `ALERT` on PC8, 100 kΩ to ground, high = alarm |
 | ID reads | **ADC1** | PC0 · PC1 | one resistor per body, against 10 kΩ 1 % to `VREF+` | read once at bring-up |
 | clock | **HSI, disciplined by the rung** | no pin — PH0 · PH1 free | there is no crystal on this board (*The rung disciplines the core*) | `TIM5` gates the core against the rung, `FRACN` steers the PLL |
@@ -179,7 +205,7 @@ sensor read must never wait behind a telemetry read.
 | 84 | PD3 | — | | | free |
 | 85 | PD4 | `LED` | GPIO | out | the status LED, fitted — 1 kΩ from the 3.3 V, one 50 ms blink a minute while healthy, two on a fault (`../core/HARDWARE.md`) |
 | 86 | PD5 | — | | | free |
-| 87 | PD6 | `SCL_SENS` | `I2C3_SCL` | i/o | the MS5837-30BA and the `TMP117`, 4.7 kΩ up |
+| 87 | PD6 | `SCL_SENS` | `I2C3_SCL` | i/o | the gauge and the `TMP117`, 4.7 kΩ up |
 | 88 | PD7 | `SDA_SENS` | `I2C3_SDA` | i/o | |
 | 89 | PB3 | `RXD` | `TIM2_CH2` capture | in | the same net as PB7 — the timebase captures the start edge of Argus's frame |
 | 90 | PB4 | — | | | free |
@@ -205,7 +231,7 @@ PD0–PD3 · PD5 · PD8 · PD10–PD13 · PD15 · PE0 · PE3 · PE5–PE15 · PH
 | **TIM2** | 32 | the rung on `ETR` (PA15), external clock mode 2 | CH2 capture ← PB3; CH3/CH4 compares, no pin | **the grid**: the counter runs on the segment's rung — this board has no crystal at all — and a compare every 2ⁿ ticks is the sample instant — at 2¹⁹, 4096 ticks is 128 Hz; the capture of Argus's frame start anchors the slot |
 | **TIM5** | 32 | 2²⁷ | no pin — latched by `TIM2`'s frame compare over the internal trigger | **the discipline loop's gate**: the core counted against the rung, 1 048 576 counts a frame at 0.95 ppm each, or a second's worth at 0.0075 ppm (*The rung disciplines the core*) |
 | TIM1 · TIM3 · TIM8 · TIM12 · TIM15 · LPTIM1 · LPTIM2 | | | | free |
-| **TIM6** | 16 | 2²⁷ | no pin | **the conversion timing**: the compare 20 ms after each D1/D2 command that reads the gauge's result (`FIRMWARE.md` §5) |
+| **TIM6** | 16 | 2²⁷ | no pin | **the conversion timing**: the compare 10 ms after each command that reads the gauge's result (`FIRMWARE.md` §5) |
 | TIM7 | 16 | | | free |
 
 The burst is a compare train on TIM2: the gauge's conversions are started at 2ⁿ-tick intervals
@@ -224,7 +250,7 @@ external clock input, `ETR`. `TIM2` counts the rung directly: a compare every 40
 128 Hz frame, and every 8th of them starts a conversion. Between two rung edges lie 1.907 µs, and
 nothing the core does in that time moves the edge; the grid is exact as long as the rung is there,
 and what remains is the edge itself — capture, buffer and module delays, ns-class and fixed — which
-the card's ranging takes out. The `MS5837` converts on its own time and is read when it is done.
+the card's ranging takes out. The gauge converts on its own time and is read when it is done.
 
 **The rung cannot clock the core directly.** The H523's external-clock input on `OSC_IN` is
 specified from 4 MHz and 2¹⁹ is 0.524 MHz, eight times under it. Raising the rung is not open
@@ -335,13 +361,11 @@ and the rail's tolerance drops out. The arrived 12 V and the input current are t
 **This is a unit end, and a Pascal never stands in the station enclosure.** Everything on the
 plugged Galvani boards runs whenever the sonde does, held by resistors — no processor pin switches
 anything on them. Both bodies are `BX2.54-2xNA` shrouded headers; the pin numbering is the family's
-(`../galvani/README.md`, *The connectors*). The gauge's four leads run from the `Bar30` housing in
-the tube wall to pads on this board; the `TMP117` sits on the board against the wall. No cable, no
-connector.
+(`../galvani/README.md`, *The connectors*). The gauge's four leads run from its housing in the tube
+wall to pads on this board; the `TMP117` sits on the board against the wall. No cable, no connector.
 
-**The 12 V — two two-pole `DGPS2.5R-5.0` blocks** for 2.5 mm², an input and a
-tap, the same node: the unit power board's island output lands on the input. No 12 V rides either
-body.
+**The 12 V — two two-pole `DGPS2.5R-5.0` blocks** for 2.5 mm², an input and a tap, the same node:
+the unit power board's island output lands on the input. No 12 V rides either body.
 
 **The data body — 12 pins, 2×6.**
 
@@ -375,11 +399,12 @@ body.
 
 ## Bench criteria
 
-- The gauge's pressure reading against a reference at atmosphere, before potting: within the
-  part's ±50 mbar at 0–6 bar.
-- **The minutes band**: at constant temperature and pressure the burst mean drifts no more than
-  **2 mbar in 30 minutes** — ten times under the ~20 mbar wave. The sheet carries no such figure,
-  so this is the test that decides the part.
+- The gauge's pressure reading against a reference at atmosphere, before potting: within the part's
+  ±45 mbar.
+- **The minutes band**: at constant temperature and pressure the burst mean drifts no more than **2
+  mbar in 30 minutes** — ten times under the ~20 mbar wave. The sheet carries no such figure, so
+  this is the test that decides the part.
+- The noise: 256 readings at rest give a mean that repeats within 0.5 mbar.
 - The grid: with the segment's rung on `CLK_SEG`, the compare train on TIM2 lands the
   conversion starts at 2ⁿ-tick intervals; the payload's frame index advances once per Argus
   frame with no slip over an hour.
@@ -394,7 +419,7 @@ body.
 | 100 nF 50 V | one a supply pin | every `VDD`, the gauge, the `TMP117` |
 | 10 µF 50 V | 1 | the processor's bulk |
 | 100 nF · 10 kΩ | 1 each | `NRST` · `BOOT0` to ground |
-| `MS5837-30BA` (`MS583730BA01-50`) in a Blue Robotics `Bar30` housing | 1 | through the tube wall (`CONSTRUCTION.md`); its leads on I2C3 |
+| Blue Robotics `Bar30XT`, from USD 400 | 1 | through the tube wall (`CONSTRUCTION.md`); its leads on I2C3 |
 | `TMP117` | 1 | the wall, I2C3 |
 | 4.7 kΩ | 2 | I2C3 |
 | `LMR43610R3RPER` | 1 | the 3.3 V |

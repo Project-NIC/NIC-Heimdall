@@ -18,7 +18,8 @@ Jansky's own: the clock, the way of the samples into the module, the two process
 sockets and the pins.
 
 **The module's pads are given here by the names of the AM6252's signals.** Their numbers on the
-module, and what is said to wait on MYIR beside a part, come from MYIR's pin description.
+module and their voltages are from MYIR's *MYC-YM62X Pin List*, Ver 1.0, one list for the AM6252 and
+the AM6254.
 
 ---
 
@@ -29,7 +30,7 @@ module, and what is said to wait on MYIR beside a part, come from MYIR's pin des
                         ▲                    ▲   ▲                                │  MYC-YM62X   │
                         │ GAIN               │   │ CLKIN 2²⁵                      │  AM6252      │
                         │             SPI4   │   │                                │  Linux       │
-                   ┌────┴────────────────────┴───┴───┐ ── MARK, time marks ─────▶ │  McASP0      │
+                   ┌────┴────────────────────┴───┴───┐ ── MARK, time marks ─────▶ │  McASP1      │
  NB IN ◀─ U25/U26 ─│            STM32H523            │ ◀─ SPI0, the results ───── │              │
  TIME OUT ◀────────│                                 │ ── UART0, the console ──── │              │
  PWR IN ◀─ U27 ────│                                 │ ── M_EN ─▶ U29, 5 V ─────▶ └──────────────┘
@@ -62,21 +63,26 @@ the H523's and not the module's:** the module runs on its own 25 MHz crystal (SP
 
 ## 3. The samples into the module
 
-**The converter sends them straight into the module's `MCASP0`,** a serial audio port with four data
+**The converter sends them straight into the module's `MCASP1`,** a serial audio port with four data
 lines. The converter gives the bit clock and the frame, and the port only listens. No part stands
 between them, and the H523 does not touch a sample.
 
 | line | from | to the module | what it is |
 |---|---|---|---|
-| `DCLK` | `U9` pin 14, 33 Ω | `MCASP0_ACLKR` | 2²⁵; the data change on its falling edge and are read on the rising one |
-| `FSYNC` | `U9` pin 15, 33 Ω | `MCASP0_AFSR` | one period a sample, 32 bits; the second branch, with 33 Ω of its own, goes to PB10 |
-| `DOUT0` | `U9` pin 6, 33 Ω | `MCASP0_AXR0` | rod X |
-| `DOUT1` | `U9` pin 7, 33 Ω | `MCASP0_AXR1` | rod Y |
-| `DOUT2` | `U9` pin 8, 33 Ω | `MCASP0_AXR2` | rod Z |
-| `MARK` | PE9 of the H523, 33 Ω | `MCASP0_AXR3` | the time marks, §4 |
+| `DCLK` | `U9` pin 14, 33 Ω | `MCASP1_ACLKX`, pad 136 | 2²⁵; the data change on its falling edge and are read on the rising one |
+| `FSYNC` | `U9` pin 15, 33 Ω | `MCASP1_AFSX`, pad 142 | one period a sample, 32 bits; the second branch, with 33 Ω of its own, goes to PB10 |
+| `DOUT0` | `U9` pin 6, 33 Ω | `MCASP1_AXR0`, pad 133 | rod X |
+| `DOUT1` | `U9` pin 7, 33 Ω | `MCASP1_AXR1`, pad 141 | rod Y |
+| `DOUT2` | `U9` pin 8, 33 Ω | `MCASP1_AXR2`, pad 130 | rod Z |
+| `MARK` | PE9 of the H523, 33 Ω | `MCASP1_AXR3`, pad 131 | the time marks, §4 |
 
 **The word is 32 bits**, an 8-bit header and 24 bits of data, the first bit the highest. The port
 runs in burst mode, one slot on each frame sync (SPRUIV7D, §12.1.1.4.9.1).
+
+**The port receives by its transmit clock pins.** With `ASYNC` at 0 the receiver runs on `ACLKX` and
+`AFSX`, its clock the inverse of the transmitter's (§12.1.1.4.2.4). The two halves then need the
+same bits in a frame, the same source of the frame sync and the same width of it, and both in burst
+mode; nothing is transmitted. The port's receive pins share their pads with `AXR2` and `AXR3`.
 
 **The timing closes** with the port's clock taken from outside. The converter puts its data out at
 most 7 ns after the falling edge and may let go 2 ns before the next one (SBASAM0B, the
@@ -92,10 +98,10 @@ switching characteristics); half a period is 14.9 ns.
 A level translator is not put into them: with a delay of 0.5–6 ns a line at 1.8 V on both sides
 (SCES875C, §5.11) and no skew given, 7.9 ns of setup could fall to 2.4.
 
-**So these pads have to be at 1.8 V.** The converter's `IOVDD` takes 1.65–1.95 V and nothing else.
-`MCASP0`, `SPI0`, `UART0` and `RESETSTATz` all stand on one supply of the AM6252, `VDDSHV0`, which
-takes 1.8 or 3.3 V (SPRSP58D, the pin attributes). **That it is 1.8 V on the module, and that
-these pads are free, waits on MYIR.**
+**These pads stand at 1.8 V,** as the converter's `IOVDD` wants, which takes 1.65–1.95 V and nothing
+else. They are the module's `OSPI0` pads, brought out for a flash of the user's own; almost all the
+others, `MCASP0` among them, are at 3.3 V. **That nothing on the module hangs on them waits on
+MYIR.**
 
 ## 4. The time marks
 
@@ -123,31 +129,44 @@ round marks a second.
 
 ## 5. The module
 
-**`MYC-YM6252-8E1D-140-I`:** AM6252, 2 × Cortex-A53 to 1.4 GHz, 1 GB DDR4, 8 GB eMMC, −40…+85 °C,
-43 × 45 mm, 164 castellated pads and 58 more under it. The supply is sized so that the four-core
-AM6254 can stand in its place; that it takes the same pads waits on MYIR.
+**`MYC-YM6252-8E1D-140-I`:** AM6252, 2 × Cortex-A53 to 1.4 GHz, 1 GB DDR4, 8 GB eMMC, −40…+85 °C, 43
+× 45 mm, 164 castellated pads and 58 more under it. The supply is sized so that the four-core
+AM6254, which has the same pads, can stand in its place.
 
 ### Its lines to the H523
 
 | line | H523 | module | direction | what it does |
 |---|---|---|---|---|
-| `M_CS` · `M_SCK` · `M_MOSI` · `M_MISO` | PA4 · PA5 · PA7 · PA6, `SPI1`, the slave | `SPI0_CS0` · `SPI0_CLK` · `SPI0_D0/D1`, the master | both | the module hands over its records and fetches the time and the settings |
-| `M_RDY` | PC4 | a free GPIO | to the module | high while the H523 has room for a block |
-| `M_UP` | PC5 | `RESETSTATz` | to the H523 | high once the AM6252 is out of reset, low in every reset and with no power |
-| `CON_TX` · `CON_RX` | PD5 · PD6, `USART2` | `UART0_RXD` · `UART0_TXD` | both | Linux's console and the boot loader's |
+| `M_CS` · `M_SCK` · `M_MOSI` · `M_MISO` | PA4 · PA5 · PA7 · PA6, `SPI1`, the slave | `SPI0_CS0` L50 · `SPI0_CLK` L51 · `SPI0_D0` L52 · `SPI0_D1` L45, the master | both, `U31` | the module hands over its records and fetches the time and the settings |
+| `M_RDY` | PC4 | `GPIO1_16`, L44 | to the module, `U31` | high while the H523 has room for a block |
+| `M_UP` | PC5 | `RESETSTATz`, L18 | to the H523, `U25` | high once the AM6252 is out of reset, low in every reset and with no power |
+| `CON_TX` · `CON_RX` | PD5 · PD6, `USART2` | `UART0_RXD` 125 · `UART0_TXD` 126 | both, `U31` | Linux's console and the boot loader's |
+| `M_OE` | PD7 | — | | low opens `U31` |
 | `M_EN` · `M_PG` | PB0 · PB1 | — | | its 5 V on, and the 5 V good; both at `U29` |
+
+**These pads stand at 3.3 V and the H523 at 1.8, so a translator stands between them:** `U31`, the
+same `SN74AXC8T245` as on the sockets, its A side at 1.8 V and its B side at the board's 3.3 V.
+
+| `U31` | lines | `DIR` |
+|---|---|---|
+| channels 1–4, from the module | `M_CS`, `M_SCK`, `M_MOSI`, `CON_RX` | `DIR1` to ground |
+| channels 5–8, to the module | `M_MISO`, `M_RDY`, `CON_TX`, one free, its input to ground | `DIR2` to 1.8 V |
+
+**`M_OE` holds it closed while the module is off:** 100 kΩ to the 1.8 V, so its outputs float from
+the first moment and no unfed pad gets a voltage. The four lines from the module have 100 kΩ to
+ground on both its sides. `M_UP` goes through the free channel of `U25`, which is always open.
 
 **The SPI runs at 12.5 MHz at the most, mode 0.** The bus takes 640 frames of 32 B a second, 20 kB,
 and the link carries 1.5 MB, 76 times as much.
 
-| at 12.5 MHz, half a period of 40 ns | there is | wanted |
+| at 12.5 MHz, half a period of 40 ns, `U31` at most 5 ns a way (SCES875C, §5.11) | there is | wanted |
 |---|---|---|
-| the H523's data at the module | 40 − 12 = 28 ns | setup ≥ 2.8 ns (SPRSP58D, Table 6-77) |
+| the H523's data at the module | 40 − 4 − 12 − 5 = 19 ns | setup ≥ 2.8 ns (SPRSP58D, Table 6-77) |
 | how long it holds them | ≥ 6.5 ns | ≥ 3 ns |
-| the module's data at the H523 | 40 − 2.5 = 37.5 ns | setup ≥ 2 ns (DS14540 Rev 3, Table 109) |
+| the module's data at the H523 | 40 − 2.5 − 3.5 = 34 ns | setup ≥ 2 ns (DS14540 Rev 3, Table 109) |
 
-The H523's 12 ns stand for 1.71–2.7 V at VOS0; at VOS1 the sheet gives no figure, and there are
-25 ns to spare.
+The H523's 12 ns stand for 1.71–2.7 V at VOS0; at VOS1 the sheet gives no figure, and there are 16
+ns to spare.
 
 ### How it is started and stopped
 
@@ -157,9 +176,9 @@ decides the order, and resistors hold everything down until it does.
 
 | step | on | off |
 |---|---|---|
-| 1 | the H523 runs; its lines to the module are low, `RESET` low, `CLKIN` stopped, `IOV_EN` low | the lines to the module go low, `CLKIN` stops |
+| 1 | the H523 runs; `M_OE` high, `MARK` low, `RESET` low, `CLKIN` stopped, `IOV_EN` low | `M_OE` high, `MARK` low, `CLKIN` stops |
 | 2 | `M_EN` high: the module gets its 5 V | `IOV_EN` low; 10 ms for `IOVDD` to empty |
-| 3 | `M_UP` high: the module's pads have their voltage | `M_EN` low |
+| 3 | `M_UP` high: the module's pads have their voltage; `M_OE` low | `M_EN` low |
 | 4 | `IOV_EN` high: the converter's `IOVDD` comes up through `U30` | 1 s with no 5 V before the next start |
 | 5 | `CLKIN` runs, `RESET` is let go, the converter is set up, `START` | |
 
@@ -176,8 +195,19 @@ works by the supply cannot hang.
 
 ### What else the module needs
 
-- **The boot straps** set for the eMMC, and a two-way switch for the first load over `USB0`, on a
-  four-pin header beside the module. The pads and the straps' values wait on MYIR.
+- **The boot straps,** sixteen resistors of 10 kΩ to ground or to the module's own 3.3 V, pad L43,
+  never to the board's: `BOOTMODE[15:0]` = `0000 0100 0100 1011`, which is the 25 MHz crystal, the
+  eMMC's boot partition first and `USB0` as the reserve (SPRUIV7D, Tables 5-2 to 5-5). An empty eMMC
+  so takes its first load over USB by itself. **A two-pole switch** swaps the levels of bits 3 and
+  4, and it is USB first. `USB0` is on a four-pin header beside the module.
+
+| `BOOTMODE` | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| pad | 118 | 110 | 111 | 114 | 104 | L37 | L38 | L36 | 115 | 113 | 112 | 116 | 96 | 103 | 108 | 102 |
+| level | 1 | 1 | 0 | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 |
+
+- **Waits on MYIR:** that L43 is an output, and whether the module pulls any of these pads itself.
+  Bit 9 says the voltage of the core for a start from USB, 0 for 0.85 V; the module's is asked too.
 - **A soldered frame with a lid** around the module and its converter, on the ground plane, against
   the memory's and the processor's noise in the rods' band.
 - **The heat:** the lid touches the processor through a soft pad and goes to the enclosure's wall.
@@ -193,9 +223,9 @@ more than 3 dB out of the floor.
 |---|---|---|---|---|
 | **5.4 V** | `U23` `TPS629206`, the light board's | 12 V | the three 5.0 V regulators | never |
 | **5.0 V** ×3 | `U11`–`U13` `LP2985-5.0`, the light board's | 5.4 V | the converter's `AVDD1` and `U10` · the front ends | never |
-| **1.8 V** | `U22` `TPS629206`, forced PWM at 1 MHz, `MODE/S-CONF` 22 kΩ, 300 kΩ / 150 kΩ, `C_FF` 120 pF | 12 V | the whole H523 · the converter's `AVDD2` · `U30` · the 1.8 V side of `U25`–`U27` | never |
+| **1.8 V** | `U22` `TPS629206`, forced PWM at 1 MHz, `MODE/S-CONF` 22 kΩ, 300 kΩ / 150 kΩ, `C_FF` 120 pF | 12 V | the whole H523 · the converter's `AVDD2` · `U30` · the 1.8 V side of `U25`–`U27` and `U31` | never |
 | **`IOVDD`** | `U30` `TPS22917`, then the 2.2 µH `L2` into 10 µF + 100 nF and the bead into 100 nF | 1.8 V | the converter's `IOVDD` | **by `IOV_EN`**, §5 |
-| **3.3 V** | `U24` `TPS629206`, the light board's | 12 V | the 3.3 V side of `U25`–`U27` · the relays' driver · `NB IN`, `TIME OUT`, `PWR IN` | never |
+| **3.3 V** | `U24` `TPS629206`, the light board's | 12 V | the 3.3 V side of `U25`–`U27` and `U31` · the relays' driver · `NB IN`, `TIME OUT`, `PWR IN` | never |
 | **5 V of the module** | `U29` `TPS62903`, forced PWM at 2.5 MHz | 12 V, through a filter | the module alone | **by `M_EN`**, §5 |
 
 **The H523 at 1.8 V.** Its `VDD` goes from 1.71 V (DS14540 Rev 3, Table 19) and its ADC from 1.62 V
@@ -206,10 +236,9 @@ reset for ever (Table 23). `VDDA` and `VREF+` are one node, and `VDDUSB` and `VB
 `VDD`.
 
 **The switch `U30`** takes 1–5.5 V and has 120 mΩ at 1.8 V, 0.6 mV at the converter's 5 mA; `ON` is
-high from 1.0 V. `QOD` goes to `VOUT`, so its 150 Ω empties
-the 12 µF behind it to a hundredth in some 8 ms. `CT` is 1 nF
-(SLVSDW8B). The converter allows its supplies in any order (SBASAM0B, *Power Supply
-Recommendations*).
+high from 1.0 V. `QOD` goes to `VOUT`, so its 150 Ω empties the 12 µF behind it to a hundredth in
+some 8 ms. `CT` is 1 nF (SLVSDW8B). The converter allows its supplies in any order (SBASAM0B, *Power
+Supply Recommendations*).
 
 ### The module's 5 V
 
@@ -271,11 +300,11 @@ sockets*](../tesla/HARDWARE.md#the-galvani-sockets--nb-in-pwr-in-time-out-and-th
 the pins of the processor behind them are these. A measuring unit stands outside, so every socket
 is a unit-end one and no processor pin switches anything on it.
 
-| part | `DIR` | lines | unused |
+| part | `DIR1` · `DIR2` | lines | unused |
 |---|---|---|---|
-| **`U25`** `SN74AXC8T245`, inbound, 3.3 → 1.8 V | to ground | `NB IN`: `CLK`, `RXD`, `RXD_ECHO`, `SD` · `PWR IN`: `ALERT` · `TIME OUT`: `RXD`, `SD` | one, to ground |
-| **`U26`** the same, outbound, 1.8 → 3.3 V | to the 1.8 V | `NB IN`: `TXD`, `DE` · `TIME OUT`: `TXD`, `DE`, `CLK/PPS` · `GAIN_SET`, `GAIN_RST` | one, to ground |
-| **`U27`** `PCA9306` | — | `PWR IN`: `SDA`, `SCL`; 4.7 kΩ on each side | — |
+| **`U25`** `SN74AXC8T245`, inbound, 3.3 → 1.8 V | both to ground | `NB IN`: `CLK`, `RXD`, `RXD_ECHO`, `SD` · `PWR IN`: `ALERT` · `TIME OUT`: `RXD`, `SD` · the module's `RESETSTATz`, §5 | none |
+| **`U26`** the same, outbound, 1.8 → 3.3 V | `DIR1` to the 1.8 V, `DIR2` to ground | `NB IN`: `TXD`, `DE` · `TIME OUT`: `TXD`, `DE`, `CLK/PPS` · `GAIN_SET`, `GAIN_RST` | one, to ground |
+| **`U27`** `TCA9800` | — | `PWR IN`: `SDA`, `SCL`; side A to the socket, `VCCA` and `EN` on the 3.3 V, 4.7 kΩ to 3.3 V; side B to the processor, `VCCB` on the 1.8 V, **no pull-up on it** | — |
 
 | pin | `NB IN` | `TIME OUT` | pin | `PWR IN` |
 |---|---|---|---|---|
@@ -332,18 +361,18 @@ Rev 3, Tables 13, 14 and 15. Every signal is 1.8 V logic.
 | 26 | PA3 | `NTC_B` | `ADC12_INP15` | in | the board's own thermometer |
 | 27 | VSS | | | | |
 | 28 | VDD | 1.8 V | | | 100 nF at the pin |
-| 29 | PA4 | `M_CS` | `SPI1_NSS` | in | the module's `SPI0_CS0`; 100 kΩ to ground |
-| 30 | PA5 | `M_SCK` | `SPI1_SCK` | in | the module's `SPI0_CLK`; 100 kΩ to ground |
-| 31 | PA6 | `M_MISO` | `SPI1_MISO` | out | to the module, 33 Ω |
-| 32 | PA7 | `M_MOSI` | `SPI1_MOSI` | in | from the module; 100 kΩ to ground |
-| 33 | PC4 | `M_RDY` | GPIO | out | to the module, 33 Ω: high while there is room for a block |
-| 34 | PC5 | `M_UP` | GPIO, EXTI5 | in | the module's `RESETSTATz`; 100 kΩ to ground, so an absent module reads low |
+| 29 | PA4 | `M_CS` | `SPI1_NSS` | in | from the module's `SPI0_CS0` through `U31` |
+| 30 | PA5 | `M_SCK` | `SPI1_SCK` | in | from the module's `SPI0_CLK` through `U31` |
+| 31 | PA6 | `M_MISO` | `SPI1_MISO` | out | to the module's `SPI0_D1` through `U31`, 33 Ω |
+| 32 | PA7 | `M_MOSI` | `SPI1_MOSI` | in | from the module's `SPI0_D0` through `U31` |
+| 33 | PC4 | `M_RDY` | GPIO | out | to the module through `U31`, 33 Ω: high while there is room for a block |
+| 34 | PC5 | `M_UP` | GPIO, EXTI5 | in | the module's `RESETSTATz` through `U25`; 100 kΩ to ground at the module, so an absent one reads low |
 | 35 | PB0 | `M_EN` | GPIO | out | `EN` of the module's converter `U29`; 100 kΩ to ground |
 | 36 | PB1 | `M_PG` | GPIO, EXTI1 | in | `PG` of `U29`, open drain; 100 kΩ to 1.8 V |
 | 37 | PB2 | — | | | free |
 | 38 | PE7 | `ERROR` | GPIO, EXTI7 | in | the converter's `ERROR`, falling edge; its own 100 kΩ pull-up |
 | 39 | PE8 | `IOV_EN` | GPIO | out | `ON` of `U30`, the converter's `IOVDD`; 100 kΩ to ground |
-| 40 | PE9 | `MARK` | `TIM1_CH1` | out | the time marks, 33 Ω, to `MCASP0_AXR3`; 100 kΩ to ground |
+| 40 | PE9 | `MARK` | `TIM1_CH1` | out | the time marks, 33 Ω, to `MCASP1_AXR3`; 100 kΩ to ground |
 | 41 | PE10 | `START` | GPIO | out | the converter's `START`; 100 kΩ to ground |
 | 42 | PE11 | `ADC_CS` | `SPI4_NSS` | out | the converter's `CS`; 100 kΩ to `IOVDD` |
 | 43 | PE12 | `ADC_SCK` | `SPI4_SCK` | out | the converter's `SCLK`, 33 Ω |
@@ -389,26 +418,25 @@ Rev 3, Tables 13, 14 and 15. Every signal is 1.8 V logic.
 | 83 | PD2 | — | | | free |
 | 84 | PD3 | — | | | free |
 | 85 | PD4 | `LED` | GPIO | out | the status LED, fitted — 1 kΩ from the 3.3 V, the pin open-drain (`../core/HARDWARE.md`) |
-| 86 | PD5 | `CON_TX` | `USART2_TX` | out | to the module's `UART0_RXD`, 33 Ω |
-| 87 | PD6 | `CON_RX` | `USART2_RX` | in | from the module's `UART0_TXD`; 100 kΩ to ground |
-| 88 | PD7 | — | | | free |
+| 86 | PD5 | `CON_TX` | `USART2_TX` | out | to the module's `UART0_RXD` through `U31`, 33 Ω |
+| 87 | PD6 | `CON_RX` | `USART2_RX` | in | from the module's `UART0_TXD` through `U31` |
+| 88 | PD7 | `M_OE` | GPIO | out | `OE` of `U31`, low opens it; 100 kΩ to 1.8 V |
 | 89 | PB3 | `RXD` | `TIM2_CH2` capture | in | the same net as PB7: the start edge of the card's frame |
 | 90 | PB4 | — | | | free |
 | 91 | PB5 | — | | | free |
 | 92 | PB6 | `TXD` | `USART1_TX` / `TIM4_CH1` | out | through `U26` to `NB IN`, and the ranging return; 100 kΩ to 1.8 V |
 | 93 | PB7 | `RXD` | `USART1_RX` / `TIM4_CH2` | in | through `U25`; the pins switch to TIM4 for the ranging instant |
 | 94 | BOOT0 | 10 kΩ to ground | | |  |
-| 95 | PB8 | `SCL` | `I2C1_SCL` | i/o | through `U27` to `PWR IN`; 4.7 kΩ to 1.8 V on this side |
+| 95 | PB8 | `SCL` | `I2C1_SCL` | i/o | through `U27` to `PWR IN`; no pull-up on this side |
 | 96 | PB9 | `SDA` | `I2C1_SDA` | i/o | the same |
 | 97 | PE0 | — | | | free |
 | 98 | VCAP | the internal LDO | | | 2× 1 µF 50 V 0805 + 2× 100 nF 50 V 0603 — 2.2 µF, the sheet's 2.2 µF ±20 % |
 | 99 | VSS | | | | |
 | 100 | VDD | 1.8 V | | | 100 nF at the pin |
 
-**48 GPIO used, 31 free, `PH1` unconnected**
-(PE3 · PC13 · PC14 · PC15 · PC3 · PB2 · PB12 · PB13 · PB14 · PB15 · PD8 · PD12 · PD13 · PD14 ·
-PD15 · PC9 · PA9 · PA10 · PA11 · PA12 · PC10 · PC11 · PC12 · PD0 · PD1 · PD2 · PD3 · PD7 · PB4 ·
-PB5 · PE0).
+**49 GPIO used, 30 free, `PH1` unconnected** (PE3 · PC13 · PC14 · PC15 · PC3 · PB2 · PB12 · PB13 ·
+PB14 · PB15 · PD8 · PD12 · PD13 · PD14 · PD15 · PC9 · PA9 · PA10 · PA11 · PA12 · PC10 · PC11 · PC12
+· PD0 · PD1 · PD2 · PD3 · PB4 · PB5 · PE0).
 
 ### Timers
 
@@ -448,8 +476,8 @@ PB5 · PE0).
 
 ## 11. Parts
 
-What is not here is the light board's
-([its BOM](../tesla/HARDWARE.md#9-reference-bom-jlcpcb-assemblable)): `U1`–`U6`, `U9`–`U13`, `U16`,
+What is not here is the light board's ([its
+BOM](../tesla/HARDWARE.md#9-reference-bom-jlcpcb-assemblable)): `U1`–`U6`, `U9`–`U13`, `U16`,
 `U22`–`U27`, `K1`–`K3`, `D1`–`D3`, the inductors `L1`–`L6`, the two beads, the thermometers, the
 rods and the sockets. Its `U15` has no place on this board.
 
@@ -459,8 +487,9 @@ rods and the sockets. Its `U15` has no place on this board.
 | U28 | **MYIR `MYC-YM6252-8E1D-140-I`** — AM6252, 1 GB, 8 GB eMMC, −40…+85 °C; a sample some USD 82 | 1 |
 | U29 | **`TPS62903`** — 12 V → 5 V for the module, 3 A, forced PWM at 2.5 MHz (§6) | 1 |
 | U30 | **`TPS22917`** — the switch of the converter's `IOVDD` (§6) | 1 |
+| U31 | **`SN74AXC8T245`** — the module's 3.3 V lines to the H523's 1.8 V (§5), 100 nF at each supply | 1 |
 | L7, L8 | **Coilcraft `XGL4020-222ME`**, 2.2 µH, 6.2 A — `U29` and the filter in its feed (§6) | 2 |
 | C (module) | 10 µF 50 V 1206 ×7 · 100 nF 50 V 0603 ×2 · 10 nF · 1 nF at `U30` | 11 |
-| R (module) | 220 kΩ and 30 kΩ 1 % · 0.47 Ω 1206 · 100 kΩ pulls and 33 Ω as in *Pins* and §10 | — |
+| R (module) | 220 kΩ and 30 kΩ 1 % · 0.47 Ω 1206 · 10 kΩ ×16, the boot straps · 100 kΩ pulls and 33 Ω as in *Pins* and §10 | — |
 | the frame | a soldered frame with a lid over the module and `U29`, drawn to the module's 43 × 45 mm (§5) | 1 |
-| the service header | four pins: `USB0` and ground, with the boot switch beside it (§5) | 1 |
+| the service header | four pins: `USB0` and ground, with the two-pole boot switch beside it (§5) | 1 |

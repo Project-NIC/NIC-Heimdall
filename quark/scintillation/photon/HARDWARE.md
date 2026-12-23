@@ -163,11 +163,12 @@ the analogue side, and the datasheet's own instruction is the layout rule this b
 the output lines short and lightly loaded, because the transients degrade the converter's own
 dynamic performance.
 
-**The clock is not a question either.** The converter's aperture jitter is **0.1 ps rms**, on a
-channel whose fastest feature is at 6.5 MHz; the part's own SNR-against-jitter curve does not start
-to bend until picoseconds. The `-80` grade's floor is a **12.5 ns** clock period against the
-22.7 ns encode here, and the 9-clock pipeline and the CMOS timing are specified identically across
-every grade of the family.
+**The clock is not a question either.** The converter's aperture jitter is **0.1 ps rms**; the
+encode comes from the processor's PLL and brings tens of picoseconds of its own (±25 ps typical a
+period at a VCO of 400 MHz, DS13195). On a channel whose fastest feature is at 6.5 MHz, 25 ps moves
+a full-scale sample by a thousandth, under the noise of the light itself. The `-80` grade's floor is
+a **12.5 ns** clock period against the 22.7 ns encode here, and the 9-clock pipeline and the CMOS
+timing are specified identically across every grade of the family.
 
 **DCMI and PSSI are one block, and only one runs.** They share the pads — the alternate-function
 table writes them as one entry, `DCMI_Dn`/`PSSI_Dn` — share one AHB3 master port, one FIFO and one
@@ -214,7 +215,7 @@ column. Every pin below is either assigned or listed free — nothing is left to
 | thermometers | **ADC1** | `NTC_X` PA0 · `NTC_S` PA1 · `NTC_P` PA2 · `NTC_EN` PF6 | **three NTCs of one kind, never in the data** — the crystal's rides the minute's `REPORT` frame, the other two the `HEALTH` frame: at the **scintillation crystal** — the one the correction uses, its light-yield tempco and the DCR figure — the leaded `NXFT15XH103FA2B` bonded to the crystal; at the **SiPM** and at the **PIN** the 0603 `NCP18XH103F03RB` beside the part, which no correction consumes today and which are there because the parts carry no sensor of their own and a bias law written on temperature is then firmware and not a board (`SCINTILLATION.md`). the station's divider: 10 kΩ from `NTC_EN` to the pin, the NTC from the pin to `VSSA`, **3 kΩ + 100 nF at the ADC pin**, read against `VREF+` so the rail drops out (`../../../tesla/HARDWARE.md` §7) | `NTC_EN` high for the conversion only; no bus, no edges, nothing to blank |
 | ID reads | **ADC1** | PC0 · PC1 | one resistor per body, against 10 kΩ 1 % to `VREF+`, the 1.8 V | read once at bring-up |
 | PSRAM | **OCTOSPI1**, port 2 | PF0–PF5 · PG0 · PG1 · PG10–PG12 · PF12 | the `APS25608N`, 32 MB octal DDR (*The PSRAM*, below) | 2²⁶, DQS on PF12; **the bus is silent while the front measures** — written only after a burst closes |
-| power body | **I2C1** through the `PCA9306` | PB8 · PB9 | the unit power board's `INA237`, alone on its controller — the bus stops at the connector and never reaches the front end, so this read is not blanked | 100 kHz; `ALERT` on PC8 |
+| power body | **I2C1** through the `TCA9800` | PB8 · PB9 | the unit power board's `INA237`, alone on its controller — the bus stops at the connector and never reaches the front end, so this read is not blanked | 100 kHz; `ALERT` on PC8 |
 | clock in | **HSE bypass** | PH0 | the data body's `CLK`, 2²², through the translator | PH1 unconnected |
 | debug | **SWD** | PA13 · PA14 | | no JTAG, no trace |
 
@@ -268,7 +269,7 @@ that sleep sleep by their own pins — the converter's `PDWN`, the amplifiers' `
 | 41 | PA1 | `NTC_S` | ADC | in | the SiPM's NTC, on its divider, RC at the pin |
 | 42 | PA2 | `NTC_P` | ADC | in | the PIN's NTC, on its divider, RC at the pin |
 | 43 | PH2 | `PGOOD` | GPIO | in | the 1.8 V `TPS629206`'s `PG` |
-| 44 | PH3 | `LED` | GPIO | out | the status LED, fitted — 1 kΩ from the 3.3 V, one 50 ms blink a minute while healthy, two on a fault (`../../../core/HARDWARE.md`) |
+| 44 | PH3 | `LED` | GPIO | out | the status LED, fitted — 1 kΩ from the 3.3 V, the pin open-drain with its pulls off, one 50 ms blink a minute while healthy, two on a fault (`../../../core/HARDWARE.md`) |
 | 45 | PH4 | — | | | free |
 | 46 | PH5 | — | | | free |
 | 47 | PA3 | — | | | free (ADC) |
@@ -391,8 +392,8 @@ that sleep sleep by their own pins — the converter's `PDWN`, the amplifiers' `
 | 164 | PB6 | `TXD` | `USART1_TX` / `TIM4_CH1` | out | the NodBus link — through the `SN74AXC` translator to the data body |
 | 165 | PB7 | `RXD` | `USART1_RX` / `TIM4_CH2` | in | through the translator; the pins switch USART → TIM4 for the ranging instant |
 | 166 | BOOT0 | 10 kΩ to ground | | | |
-| 167 | PB8 | `SCL` | `I2C1_SCL` | i/o | through the `PCA9306` to the power body — the `INA237`, alone on this bus; 4.7 kΩ on each side |
-| 168 | PB9 | `SDA` | `I2C1_SDA` | i/o | through the `PCA9306`; 4.7 kΩ on each side |
+| 167 | PB8 | `SCL` | `I2C1_SCL` | i/o | through the `TCA9800` to the power body — the `INA237`, alone on this bus; 4.7 kΩ to 3.3 V on the socket side, none on the processor's |
+| 168 | PB9 | `SDA` | `I2C1_SDA` | i/o | through the `TCA9800`; 4.7 kΩ to 3.3 V on the socket side, none on the processor's |
 | 169 | PE0 | — | | | free |
 | 170 | PE1 | — | | | free |
 | 171 | PDR_ON | tied to `VDD` | | | the power-down reset stays armed |
@@ -420,16 +421,21 @@ PF7–PF10 · PF13–PF15 · PG6 · PG9 · PG13–PG15 · PH4–PH8 · PH13 · P
 
 **The station interface stays 3.3 V** — the Galvani body is 3.3 V logic on every board in the
 station and does not change for a board whose processor runs 1.8 V. **Fixed-direction level
-translators** — two `SN74AXC8T245`, one a direction, `DIR` strapped (1.2–3.6 V,
-push-pull on both sides, ns-class edges) — carry the connector's lines — **2 out** (`TXD`, `DE`),
-**5 in** (`RXD`, `RXD_ECHO`, `CLK` into `OSC_IN`, `SD`, `ALERT`); **a `PCA9306`** carries
-`SDA`/`SCL` to the power board's `ISO1642`, which does not take 1.8 V, with 4.7 kΩ on each side.
-`ALERT`, `SD` and `RXD_ECHO` are held low by 100 kΩ on the 3.3 V side, so an empty or dead line
-reads quiet. `ID` needs nothing — it is a ratio against the board's own `VREF+`. The rest are
-resistors and no processor pin: `LINE_EN` 10 kΩ to 3.3 V, `A_SEL` to ground — one power socket on a
-unit, so its board is 0x40 — `B_DIR` tied to ground, and `ID_RET` and `ENABLE` not connected (*The
-sockets*). **An auto-direction translator is not used on a clock line**: its one-shot accelerators
-and pass-gate pull-ups round the edges into series resistance and cable capacitance.
+translators** — two `SN74AXC8T245`, one a direction (1.2–3.6 V, push-pull on both sides, ns-class
+edges), the inbound with `DIR1` and `DIR2` to ground, the outbound with `DIR1` to 1.8 V and `DIR2`
+to ground — carry the connector's lines — **2 out** (`TXD`, `DE`), **5 in** (`RXD`, `RXD_ECHO`,
+`CLK` into `OSC_IN`, `SD`, `ALERT`); **a `TCA9800`**
+carries `SDA`/`SCL` to the power board's `ISO1642`: side A to the socket, `VCCA` and `EN` on the
+3.3 V, 4.7 kΩ to 3.3 V; side B to the processor, `VCCB` on the 1.8 V, **with no pull-up**, the part
+having its own current source there. It is a buffer because the `ISO1642` pulls low only to
+0.57–0.71 V, over the processor's 0.54 V (SLLSFC2D, §6.9); the `TCA9800` gives it 0.26 V at the
+most (SCPS264B, §7.5). `ALERT`, `SD` and `RXD_ECHO` are
+held low by 100 kΩ on the 3.3 V side, so an empty or dead line reads quiet. `ID` needs nothing — it
+is a ratio against the board's own `VREF+`. The rest are resistors and no processor pin: `LINE_EN`
+10 kΩ to 3.3 V, `A_SEL` to ground — one power socket on a unit, so its board is 0x40 — `B_DIR` tied
+to ground, and `ID_RET` and `ENABLE` not connected (*The sockets*). **An auto-direction translator
+is not used on a clock line**: its one-shot accelerators and pass-gate pull-ups round the edges into
+series resistance and cable capacitance.
 
 ### The sockets — the data body and the power body
 
@@ -438,7 +444,7 @@ and pass-gate pull-ups round the edges into series resistance and cable capacita
 **`Quark-Photon` is a measuring unit and stands at the U end of its spur, never in the station's
 enclosure.** Everything on the Galvani boards behind it runs whenever the board does, held by
 resistors: no processor pin switches anything on either body. Every logic line crosses the
-`SN74AXC` translators or the `PCA9306`; the connector side is 3.3 V.
+`SN74AXC` translators or the `TCA9800`; the connector side is 3.3 V.
 
 **The data body — 12 pins, 2×6, `BX2.54-2xNA`.**
 
@@ -464,9 +470,9 @@ resistors: no processor pin switches anything on either body. Every logic line c
 | 1 | `ENABLE` | not connected — the unit power board pulls it to its input |
 | 2 | `GND` | ground |
 | 3 | `ID` | PC1 `ID_P`, 10 kΩ 1 % to `VREF+`, the 1.8 V |
-| 4 | `SDA` | PB9 `I2C1_SDA` through the `PCA9306`, 4.7 kΩ on each side |
+| 4 | `SDA` | PB9 `I2C1_SDA` through the `TCA9800`, 4.7 kΩ to 3.3 V on the socket side, none on the processor's |
 | 5 | `A_SEL` | to ground — the `INA237` at 0x40, alone on I2C1 |
-| 6 | `SCL` | PB8 `I2C1_SCL` through the `PCA9306`, 4.7 kΩ on each side |
+| 6 | `SCL` | PB8 `I2C1_SCL` through the `TCA9800`, 4.7 kΩ to 3.3 V on the socket side, none on the processor's |
 | 7 | `ALERT` | PC8, EXTI, through the translator; 100 kΩ to ground on the 3.3 V side, high = alarm |
 | 8 | `3.3 V` | the same ordinary 3.3 V — the power board's supply |
 

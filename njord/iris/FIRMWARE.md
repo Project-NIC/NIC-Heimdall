@@ -95,7 +95,7 @@ unit's next packet says it applied it, and Iris clears the registers. A link set
 | 3 | `role` | kept, or found by the eFuse's current (§1) |
 | 4 | `climate` | the `SHT45` answers on `I2C1` |
 | 5 | `baro` | the `BMP585` answers |
-| 6 | `radio` | the SX1262 reset, `BUSY` low, its band and spreading factor set |
+| 6 | `radio` | the SX1262 reset, `BUSY` low, its crystal's supply set on `DIO3` — 1.8 V, which has to stay 0.2 V under the rail — and `DIO2` given to the RF switch, its band and spreading factor set |
 | 7 | `slave` | Iris: the slave on the input pair, type 8, listening |
 | 8 | `gnss` | Arke: the receiver answers on `USART3`; the fix is the day's, not the start's |
 | 9 | `pack` | Arke: the BMS and the MPPT answer on the input pair |

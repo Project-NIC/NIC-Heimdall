@@ -27,7 +27,7 @@ which is what makes the depth repeatable between stations.
 | what it reports | the water content on `0x0000`, the soil temperature at the depth on `0x0001` — one unit, one address, two values (`MODBUS.md`) |
 | the sensing element | the board's own comb under the bowl's glass, horizontal in the patrona's packed sand, glass down |
 | the read | a synchronous detector at 2²⁰ / 2²² / 2²⁴ Hz — 1.05 / 4.19 / 16.8 MHz — against a reference capacitor through the same chain (`HARDWARE.md`) |
-| the parts | `STM32H523VE` · `THS4541` · 3× `74LVC1G3157` · `74LVC1G17` · `TMP117` or `STS35` · `THVD1450` · `LMR43610` |
+| the parts | `STM32H523VE` · `THS4541` · 5× `74LVC1G3157` · `74LVC1G17` · `TMP117` or `STS35` · `THVD1450` · `LMR43610` |
 | depths | the standard series 5 · 10 · 20 · 50 · 100 cm — the station's pair −10 and −50 cm, a farm's profile −10 · −20 · −50 · −100 cm; which depths a station carries is a crop-and-site decision |
 | feed | the arm's isolated 12 V on the four-wire cable, like every sensor on the arm; the board makes its own 3.3 V |
 | the cable | flat, four conductors, soldered to the board and potted through the bowl's channel; no connector on the unit |

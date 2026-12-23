@@ -65,16 +65,15 @@ a record is read in the context of the host that carried it.
 | 13 | **Steinmetz** | | | | |
 | 14 | **Jansky** | | | | |
 
-**NodBus and mini stop at 14, ModBus at 61**, and for the same reason each: the packed address
-must land above the hand-written `0x01..0x0F` and inside Modbus's legal 1..247. **ModBus buys
-types with the two bits it does not need for instances** — a type is a quantity at a position,
-and a plot carries twenty kinds of sensor and four of any one, where a card's list is short and
-closed. **Gauss is mini type 1 and nothing else** — its ModBus form is gone (`gauss/WHY.md`).
-**Bought sensors get `0x01..0x0F`**, fifteen hand-written addresses against the eight a
-full weather station fits.
+**NodBus and mini stop at 14, ModBus at 61**, and for the same reason each: the packed address must
+land above the hand-written `0x01..0x0F` and inside Modbus's legal 1..247. **ModBus buys types with
+the two bits it does not need for instances** — a type is a quantity at a position, and a plot
+carries twenty kinds of sensor and four of any one, where a card's list is short and closed. **Gauss
+is mini type 1 and nothing else** — its ModBus form is gone (`gauss/WHY.md`). **Bought sensors get
+`0x01..0x0F`**, fifteen hand-written addresses against the eight a full weather station fits.
 
-**No house module is hand-written, and a NUMBER is unique across the STATION** — never
-per ModBus arm, because Palatine's arms are an electrical division and not an address space.
+**No house module is hand-written, and a NUMBER is unique across the STATION** — never per ModBus
+arm, because Palatine's arms are an electrical division and not an address space.
 
 The station's COMPOSITION lives in one small table on the MASTER, keyed by **(bus, TYPE,
 NUMBER)** — adding a unit type never means touching node firmware.
@@ -116,7 +115,7 @@ Modbus is universal (the cost is worth the robustness).
 | **Line faults on power lines** | **Steinmetz** | `tesla/steinmetz/` — **Tesla's board under its own image** | the mains-locked impulsive sources of a line — arc · corona · partial discharge — from a vehicle at 80–100 km/h or a static site; Tesla's 4 B event with its own four classes, the floor and the source states | **NOD, NodBus type 13 `Steinmetz`** — Tesla's H7A3 board; in a vehicle behind a Proteus over one hybrid cable |
 | **The head, the clock, a Bifrost and Hermes on one small PCB** | **Proteus** | `proteus/` | — four sections on one PCB, Polaris plugged in, an LTE-M modem, one copper NodBus run on the board, an isolated DC/DC brick at the input, Ethernet and USB-C | **one PCB, no type** — ESP32-S31 + 3× STM32H523, each section its own document's processor and firmware |
 | **The head, the clock, two cards, Palatine and Hermes on one PCB** | **Mimir** (mini-Heimdall) | `mimir/` | — six sections on one PCB: two NodBus ports, four mini segments, four arms, a spare MasterNOD, Ethernet and USB | **one PCB, no type** — ESP32-S31 + 5× STM32H523 |
-| **BMS/MPPT converter** | **Hermes** | `hermes/` | — the bought power boards' bus (485 Modbus RTU, UART, I²C, CAN) → one register block on the Mayak's LP I²C | **house card, no bus type** — **STM32H523** at 4 or 8 MHz on the Mayak's power body, fed 3.3 V by the head, `ID` 0.90; not a NodBus node, not a ModBus slave |
+| **BMS/MPPT converter** | **Hermes** | `hermes/` | — the bought power boards' bus (485 Modbus RTU, UART, I²C, CAN) → one register block on the Mayak's LP I²C | **house card, no bus type** — **STM32H523** at 16.8 MHz on the Mayak's power body, fed 3.3 V by the head, `ID` 0.90; not a NodBus node, not a ModBus slave |
 | **Optical bridge card** | **Bifrost** | `bifrost/` | — the light-bridge: station trunk ↔ up to 4 spurs to remote units, copper or fibre (per-spur master, ranging, spur→network time mapping) | **NodBus type 2 `Bifrost`** — house **STM32H523** bridge card — **six USARTs of seven**, one trunk with its echo receiver + four spur ports; every unit hangs behind one. **The same board is Argus** |
 | Seismograph node | **Quake** | `quake/` | ground motion (MEMS + precision accel) | **NOD, NodBus type 5 `Quake`** |
 | Base / meteo node | **Palatine** | `palatine/` *(was `weather/`)* | temp/RH, pressure, wind, solar, UV, soil | **NOD, NodBus type 6 `Palatine`** |
@@ -130,7 +129,7 @@ Modbus is universal (the cost is worth the robustness).
 | Njord's internet gateway | **Huginn** | `njord/huginn/` | — the field units' receiver where no station stands, LoRa in and Wi-Fi out | **not on the station's buses** — ESP32-S3, bought |
 | Universal Modbus bridge | **Babel** | `babel/` | — protocol converter: a sensor's native bus → Modbus RTU | **MOD, and it has NO type of its own** — **STM32H523**; each fitted position answers as its own slave on **the type of its quantity**, and `0xFF01 IDENT` says they are one board; a board with nothing fitted answers once on ModBus type 4, bare (`babel/MODBUS.md`) |
 | Carrier node | **Argus** | `bifrost/argus/` | — no sensor of its own: **four NodBus mini segments**, tiled **four 8 B mini payloads to a payload** and announced as **⌈minis/4⌉ NODs** (`bifrost/argus/README.md`). A mini segment costs a whole UART — that is what TDMA charges, and it is why a polled bus keeps the fan-out advantage | **NOD, NodBus type 3 `Argus`** — **the Bifrost board**, **STM32H523**, six USARTs of seven: one NodBus upstream with its echo receiver, and four mini segments. **No LPUART on a bus.** **Four is where the timer captures, the USARTs and the frame index meet** |
-| Pressure sonde | **Pascal** | `pascal/` | water column above it — MS5837-30BA + thermometer, in Gauss's oil-filled tube | **mini-NOD, NodBus mini type 3 `Pascal`** — **STM32H523**; the Tier 1 tsunami gauge where a site cannot keep a radar mast (`atlantis/README.md`) |
+| Pressure sonde | **Pascal** | `pascal/` | water column above it — the `Bar30XT` pressure gauge + thermometer, in Gauss's oil-filled tube | **mini-NOD, NodBus mini type 3 `Pascal`** — **STM32H523**; the Tier 1 tsunami gauge where a site cannot keep a radar mast (`atlantis/README.md`) |
 | HV-tube counting unit | **Quark-Tubes** | `quark/tubes/` | the tube assembly entire — three GM tubes of one type over the deposition plate — bare, β-stopped, behind Pb — and the neutron detector (Gadolin/Rhodion included), all counted on its own H523 | **mini-NOD, NodBus mini type 2 `Quark-Tubes`** — on a mini segment behind Argus. **Counts only, no energy** — a tube delivers none — so raw tubes are normalised and subtracted on the unit into **four published channels: beta · soft γ · hard γ · neutron, one `uint16` each = the whole 8 B payload** (`quark/tubes/BUS.md`). It needs the clock, and a house unit that needs the clock is not a MOD. It carries five NTCs, one on the board and one on each head, but never sends them with the counts: the correction is applied on the counts here, which makes it tier C. **Quark-Tubes is not the scintillation side** — that is **Quark-Scintillation**, Photon and Positron on the NodBus (`quark/scintillation/`); `quark/` keeps the shared radiation physics both build on |
 | Universal output block | **Galvani** | `galvani/` — the doctrine home, and the only place that lists the boards | — front-end: the ONE place the network makes a voltage — puts a remote run on **48 V**, or **300 V** where 48 does not carry the load, carrying **the hard-wired unidirectional clock pair + the data pair(s) — duplex follows the feed** (NodBus or ModBus data at the insert point) so one universal module replaces per-case boards | not a sensor — the shared power/protection port board family. **Eleven boards, each named by what it does** — a power board makes the feed or takes it off the cable, a communication board carries the link; the class letters survive only inside a communication board's name (`G-I-N-025` · `G-I-M-005` · `G-O-10-10` · `G-O-2-100` · `G-12-S`; the 300 V unit boards carry their watts, `G-300-U-6` and `G-300-U-40`), and the `L`/`H` split and the ×1/2 series are gone |
 | GNSS / ionosphere node | **Sputnik** | `sputnik/` *(was `iono/`)* | multi-GNSS → TEC | **NOD, NodBus type 8 `Sputnik`** |

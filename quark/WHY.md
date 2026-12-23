@@ -362,7 +362,7 @@ the H7A3 boards had `LINE_EN` "tied on" without a value, a "`TXS0102` or `PCA930
 table. All three sit at a run's U end, where **nothing on the Galvani boards is switched by a
 processor pin**: `LINE_EN` 10 kΩ to 3.3 V, `ENABLE` and `ID_RET` not connected, `B_DIR` 10 kΩ and
 `A_SEL` to ground. PE3 is free; the rung enters `TIM2_ETR` from the data body's pin 1; the shifter
-is the `PCA9306`, 4.7 kΩ a side.
+is the `TCA9800`, 4.7 kΩ on the 3.3 V side alone.
 
 ## Helion as the name of both neutron builds — superseded
 

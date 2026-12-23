@@ -50,7 +50,7 @@ samples.
 |---|---|---|
 | 1 | the boot loader and Linux | from the eMMC; the graphics and what is not used stay off; two copies of the program, the older one taken when the newer fails three starts |
 | 2 | the settings | the table (§8), the stations' table and the learned values read from the eMMC |
-| 3 | the port | `McASP0` with its DMA set up and waiting for the converter's clock |
+| 3 | the port | `McASP1` with its DMA set up and waiting for the converter's clock |
 | 4 | the first block to the H523 | *I am up*, with the program's version; the H523 answers with the time and the settings |
 | 5 | the samples | a header that does not belong to its line, or a mark off its place, starts the port again |
 | 6 | running | impulses after 30 s, once the background is known; carriers after the first whole second; the search from its beginning |
@@ -114,7 +114,7 @@ to spare.
 ## 6. The samples and what is made of them
 
 ```
- McASP0, 4 words a sample ─▶ DMA ring, 131 072 B a round, 64 rounds = 0.5 s
+ McASP1, 4 words a sample ─▶ DMA ring, 131 072 B a round, 64 rounds = 0.5 s
         │
         ▼  each round, 1/128 s:  the header checked, the marks checked, the three rods taken out,
         │                        the crosstalk matrix, the thermometers' correction
@@ -161,7 +161,9 @@ and gets one class.** Tesla's and Steinmetz's classes come out of one decision:
 - **For each station of the table:** the power around its peak, the three rods put together into the
   field's strength, the range and the thermometer in it; the phase at the start of the second; the
   frequency from the phase of two seconds, to 2⁻⁵ Hz.
-- **A keyed carrier:** where the keying is known, the phase is taken after it is removed; otherwise
+- **A keyed carrier:** where the keying is known, the phase is taken after it is removed — `WWVB`
+  turns by 180° with its bits, so its phase is taken doubled, to half a turn, and its level is the
+  mean of the second; otherwise
   the phase is −32768 and the level is the mean of the second.
 - **The noise floor** is the detector's background, once a second.
 
@@ -187,9 +189,9 @@ The table is written to the eMMC once an hour and at `END`.
 
 Up to 16 carriers are followed on their own, each a strip of 100 to 4000 Hz taken from the ladder.
 
-**The time codes** — `DCF77`, `MSF`, `RBU`, `RTZ`, `ALS162` and others the search recognises: the
-envelope at 10 ms, or the phase where the code is in it. A minute is taken only when two running
-minutes agree. It goes out as text, 145.
+**The time codes** — `DCF77`, `MSF`, `WWVB`, `RBU`, `RTZ`, `ALS162` and others the search
+recognises: the envelope at 10 ms, or the phase where the code is in it. A minute is taken only when
+two running minutes agree. It goes out as text, 145.
 
 **The time for Kronos** is Pip's method ([§7
 there](../tesla/pip/FIRMWARE.md#7-the-time--decoding-the-path-the-second)): the path of each

@@ -42,3 +42,15 @@ count (2, 3 or 4 for 1200, 1600 or 2000 V) sets the ceiling and the `FBX` ratio 
 it: one board and one BOM cover every fill and the photomultiplier, the winding at 400 V whatever
 the output. The 1250 MΩ string doubled the `FBX` offset and bleed time to save 1.6 µA. The options
 became decisions: the clamp fitted, the source its own board (`HARDWARE.md` §2).
+
+## 1 MΩ at the cathode, no clamp — superseded by 47 kΩ behind a `BAV199`
+
+The megohm protected the input and cost the pulse: with the tube body's 20–50 pF to the shield it is
+a 20–50 µs time constant ahead of an amplifier of 22–47 µs, and the peak falls to 23–53 % of `Q/Cf`.
+At 47 kΩ it is 73–91 %. A small resistor cannot protect the input by itself, so the clamp stands
+ahead of it.
+
+## One positive source for both loads — superseded by a negative build
+
+The source was written positive for the tube and the photomultiplier alike, and the photomultiplier
+stands with its cathode at −1200 V. The same board gives it with the diodes turned round.

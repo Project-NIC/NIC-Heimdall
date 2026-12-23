@@ -31,7 +31,7 @@ the plate is the standard, and the species is the agronomist's calibration downs
 | what it reports | the wetness on `0x0000`, the temperature at the plate on `0x0001` — a leaf temperature, not the air's (`../MODBUS.md`) |
 | the sensing element | the board's own comb under the bowl's glass, the glass to the sky at 45° |
 | the read | a synchronous detector at 2²⁰ / 2²² / 2²⁴ Hz — 1.05 / 4.19 / 16.8 MHz (`../HARDWARE.md`) |
-| the parts | `STM32H523VE` · `THS4541` · 3× `74LVC1G3157` · `74LVC1G17` · `TMP117` or `STS35` · `THVD1450` · `LMR43610` — Ceres's board, whole |
+| the parts | `STM32H523VE` · `THS4541` · 5× `74LVC1G3157` · `74LVC1G17` · `TMP117` or `STS35` · `THVD1450` · `LMR43610` — Ceres's board, whole |
 | feed | the arm's isolated 12 V on the four-wire cable; the board makes its own 3.3 V |
 | the cable | flat, four conductors, soldered to the board and potted through the bowl's channel; no connector on the unit |
 

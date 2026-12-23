@@ -443,7 +443,7 @@ told at every step and can override with `PORT_PWR` / `PORT_CLK`; nothing waits 
 | trigger | action |
 |---|---|
 | a port's `ALERT` pin — `ALERT_0` (PC8) for the up port, `ALERT_1`–`ALERT_4` (PD4 · PD5 · PD10 · PD11) for the down ports, the port being the pin: its `INA237` reads a shunt over-voltage above the port's limit, or a bus under-voltage | `EN` and `OE` low within **1 ms** (the EXTI handler does it), the table re-sent with the slot's status 5 *port faulted*, `HEALTH` port · *overcurrent* / *collapse*, `FAULT` up; the port stays off until `PORT_PWR` or the next `FLOOR`. Three trips in an hour and the port is not re-fed by `FLOOR` either — `PORT_PWR` from the head only |
-| `SD` high on an optical port (no light) | the port's units go on the ladder at step 1 with reason *no light*; the table re-sent, `FAULT` up while it is dark and down again when the light returns |
+| `SD` high on an optical port (no light) **and no good frame from the port for a whole round** — `SD` alone, with the frames still coming, is counted in `HEALTH` and acts on nothing: on a long fibre the module may say so on a working link | the port's units go on the ladder at step 1 with reason *no light*; the table re-sent, `FAULT` up while it is dark and down again when the light returns |
 | `PGOOD` low on the down-port buck | `HEALTH` *down rail*, `FAULT` up; every down port's units to filler; the card keeps its up link and waits for `PGOOD` |
 | a `DISCOVER` reply heard on a `SYNCED` port, or a frame outside every slot for a whole round | *foreign talker*: counted, reported once a minute, ignored |
 | the echo receiver hears the up link's own frame with a bad CRC (Argus) | `NIC_ERRC_BUS` counted; the frame held for `RESEND` |

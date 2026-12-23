@@ -20,11 +20,11 @@ Helion, the He³ / BF₃ tube on `Quark-Tubes` (`../../tubes/helion/`).
 **The photomultiplier runs on Helion's kV source, a module of its own** — an `LT8331` flyback on
 `750311681`, both secondaries in series, into a half-wave Cockcroft-Walton ladder of 400 V stages,
 `FBX`-regulated across the real output (`../../tubes/helion/HARDWARE.md` §2, which owns it whole).
-**This head's build of it**: the ladder populated to **three stages**, 1600 V ceiling, the `FBX`
-divider tapped for **~1200 V**; **an external clock on `SYNC`** from one of the board's timers,
-because the divider's 102 µA sits where Burst Mode's envelope would be in the kHz; the 1.8 kΩ /
-100 pF damper across the primary. The source's board stands on the enclosure wall, cabled to the
-base, which carries the HV alone.
+**This head's build of it**: **negative** — the ladder's diodes turned round — populated to **three
+stages**, 1600 V ceiling, the `FBX` divider with the negative build's bottom leg for **~−1200 V**;
+**an external clock on `SYNC`** from one of the board's timers, because the divider's 102 µA sits
+where Burst Mode's envelope would be in the kHz; the 1.8 kΩ / 100 pF damper across the primary. The
+source's board stands on the enclosure wall, cabled to the base, which carries the HV alone.
 
 ## The photomultiplier head — a screen read by a tube
 
@@ -130,7 +130,7 @@ causes do not start.
 | stages · structure | 8 · box-and-grid | 8 · **linear focused** | 10 · linear focused | 10 |
 | window | borosilicate, **plano-plano**, n 1.50 | **lime glass**, n 1.54, shape not on the sheet | borosilicate, **K 300 ppm · Th 250 ppb · U 100 ppb**, n 1.49; **plano-concave — the outer face flat** (the `9330B`'s envelope, the same drawing) | **low-K borosilicate**, shape not published |
 | QE | 30 % @ 420 nm | ~28 % @ 420 nm | 28 % at peak | 28 % @ 404 nm |
-| **gain** | **2.7 × 10⁵ at 1000 V** | **10⁶ at 1350 V** (divider A) · **limiting 3 × 10⁶** — at 1200 V ~5 × 10⁵, so the ladder's ×4 stays under it | 0.7 × 10⁶ at 1000 V · limiting 10⁷ | **3 × 10⁶ at 940–1160 V, 10⁷ at 1150–1420 V** (three tubes, IceCube) |
+| **gain** | **2.7 × 10⁵ at 1000 V** | **10⁶ at 1350 V** (divider A) · **limiting 3 × 10⁶** — at 1200 V ~5 × 10⁵, so the ladder's ×4 stays under it | 0.7 × 10⁶ at 1000 V · **2.7 × 10⁶ at most, at 1100 V** — a board that carries it sets its supply there, under this one's −1200 V | **3 × 10⁶ at 940–1160 V, 10⁷ at 1150–1420 V** (three tubes, IceCube) |
 | **gain slope** (log/log) | ~6 — a curve on the sheet, no figure; eight box-and-grid stages at ~0.75 each | **5.5** | **14.2** | 6.5–8.0 spec, **6.6–7.0 measured** |
 | max supply | **1500 V** | 2000 V | 2000 V | not published — driven to 2000 V in the calibration curves |
 | anode current, continuous | 0.1 mA | **0.2 mA** | 0.1 mA | not published |

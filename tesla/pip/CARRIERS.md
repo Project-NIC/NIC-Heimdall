@@ -77,7 +77,7 @@ corner (JP) WWVB (RU) (CN) (DE) US · CN · KR corner
 |---|---|---|---|---|---|
 | JJY | 40 / 60 kHz | Ohtakadoya + Hagane, Japan | 50 kW | ~1200 km | date + carrier |
 | MSF | 60 kHz | Anthorn, UK | 17 kW | ~1500 km | date + carrier |
-| WWVB | 60 kHz | Fort Collins, USA | 70 kW | ~3000 km | date + carrier |
+| WWVB | 60 kHz | Fort Collins, USA | 70 kW | ~3000 km | date + carrier; its phase turns by 180° with every one of its bits |
 | RBU | 66.66 kHz | Taldom, Russia | ~10 kW | ~1000 km | date + carrier |
 | BPC | 68.5 kHz | Shangqiu, China | 90 kW | ~2000 km | date + carrier |
 | **DCF77** | 77.5 kHz | Mainflingen, Germany | 50 kW | ~2000 km | date + carrier — the strongest in central Europe |

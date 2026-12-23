@@ -31,14 +31,14 @@ and the fuses see. **The sum of the boards' ratings is ~340 W** and never happen
 build sums its own population.
 
 **Nothing is underclocked to save power, and no build is advised to.** The processor rate is one
-number per tier: every H523 but Hermes (4 or 8 MHz) at **2²⁷ = 134 217 728 Hz**, every H7A3 — Tesla,
-Pip and the two `Quark` scintillation boards — at **2²⁸ = 268 435 456 Hz**, the compute
-that tier was bought for. A CMOS core scales its dynamic power with frequency, but its static draw
-and every analogue front do not move, and a non-binary core rate puts a remainder into every divider
-a card and a unit own and takes the ranging tick off 7.45 ns. **What is saved is saved at the
-parts**: peripherals left unclocked, converters in their own standby. **A board is not parked**: one
-with nothing to do is ended and switched off, and what "off" means depends on whether it has a feed
-above it (`PROTOCOL.md` §7).
+number per tier: every H523 but Hermes (2²⁴, 16.8 MHz) at **2²⁷ = 134 217 728 Hz**, every H7A3 —
+Tesla, Pip and the two `Quark` scintillation boards — at **2²⁸ = 268 435 456 Hz**, the compute that
+tier was bought for. A CMOS core scales its dynamic power with frequency, but its static draw and
+every analogue front do not move, and a non-binary core rate puts a remainder into every divider a
+card and a unit own and takes the ranging tick off 7.45 ns. **What is saved is saved at the parts**:
+peripherals left unclocked, converters in their own standby. **A board is not parked**: one with
+nothing to do is ended and switched off, and what "off" means depends on whether it has a feed above
+it (`PROTOCOL.md` §7).
 
 **The source follows the load.** Solar is sized by the worst season: a mid-latitude winter of
 ~2.5 peak-sun-hours a day needs **~570 W** of panel for 1 kWh a day (1 000 Wh ÷ 2.5 h ÷ ~0.7

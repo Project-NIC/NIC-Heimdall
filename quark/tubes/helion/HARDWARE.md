@@ -30,17 +30,22 @@ needs a charge front end, which is the price of that. The fill is a populate-tim
  kV source ──[ R_iso 1 MΩ ]──┬── HV+ ──[ R_bias, the tube's sheet ]── anode
                             100 nF
                              ═╧═
- cathode ──[ 1 MΩ ]──▶ LTC6268, DC-coupled, Rf ‖ Cf ──[ C47 ]──[ 100 k ]──▶ TLV9061 ×5.1 ──┬──▶ LLD, above the noise ──▶ K4A  (γ + n)
-            (the tube body insulated from the shield)                                        └──▶ the neutron threshold ──▶ K4   (n)
+ cathode ─┬─[ 47 kΩ ]──▶ LTC6268, DC-coupled, Rf ‖ Cf ──[ C47 ]──[ 100 k ]──▶ TLV9061 ×5.1 ──┬──▶ LLD, above the noise ──▶ K4A  (γ + n)
+          └─ BAV199   (the tube body insulated from the shield)                                  └──▶ the neutron threshold ──▶ K4   (n)
 ```
 
 **The pulse is read at the cathode and the HV never reaches the amplifier**, as on the GM heads: the
 anode takes the kV through the local RC and its bias resistor, the cathode — the tube body,
-insulated from the shield — goes through **1 MΩ** into the summing node of an **`LTC6268`** held at
+insulated from the shield — goes through **47 kΩ** into the summing node of an **`LTC6268`** held at
 **`Vcc/2` = 1.65 V** by a 100 k / 100 k divider. **DC-coupled: no blocking capacitor at the input**
 — the stage is a transimpedance amplifier and the tube's own gigohms of DC impedance limit the
-standing current into the virtual ground to the tube's leakage. The 1 MΩ is the input's protection;
-there is no clamp.
+standing current into the virtual ground to the tube's leakage. **The protection is a `BAV199` at
+the cathode,** to the 3.3 V and to ground, ahead of the 47 kΩ: an arc through the tube goes to the
+rail, held to ~2 mA by the 1 MΩ of `R_iso` alone, and the 47 kΩ passes tens of microamps of what the
+clamp leaves. Its leakage is nanoamps at the 1.65 V either side of the cathode, inside the window §3
+gives the tube. **The resistor is small because the tube's body has 20–50 pF to the shield:** the
+two are a time constant ahead of the amplifier, 1–2.4 µs here, and at 1 MΩ it would be 20–50 µs and
+take over half of the pulse.
 
 **`Rf` ‖ `Cf` is the whole shaping.** A capture's charge lands on `Cf` as a step `Q/Cf` and decays
 through `Rf` with τ = `Rf · Cf`; nothing else shapes the pulse — no integrator, no CR-RC² stage, no
@@ -80,7 +85,7 @@ the ceiling; the `FBX` ratio sets the voltage under it.**
 | stages fitted | ceiling | build |
 |---|---|---|
 | 2 | 1200 V | — |
-| **3** | **1600 V** | **the photomultiplier**, tapped 1200 V, the third stage the headroom for a gain step; **the He³ tube** at its fill's 1300–1600 V |
+| **3** | **1600 V** | **the photomultiplier**, tapped at −1200 V with the diodes turned round (*Regulation*), the third stage the headroom for a gain step; **the He³ tube** at its fill's 1300–1600 V |
 | 4 | 2000 V | a BF₃ or a high-voltage He³ fill |
 
 One board and one BOM cover the three. **Every ladder part works at 400 V**, five times inside the
@@ -159,6 +164,14 @@ gain is ∝ e^V and does not tolerate the sag a primary-side-sensed supply leave
   voltage walks up, and the 3.2 µA of the string is where it goes. That is half of why `LT8331` is
   the part — a controller wanting a stiffer divider would need a dummy load, and on a supply whose
   tube draws ~zero that dummy load would be the power budget.
+- **The photomultiplier's build is negative: −1200 V at its cathode, the anode at ground.** The
+  winding and the ladder's stages are the same; **every diode of the ladder is turned round**, so
+  the output is negative, and the films and the discharge tube have no polarity. `FBX` regulates a
+  negative output at **−0.80 V** (`LT8331`'s sheet, the pin's current ±10 nA there too), so the
+  string's ratio is another: `R_top` 625 MΩ, `R_bottom` **390 kΩ + the 50 kΩ trimmer**, 415 kΩ at
+  mid-travel, ratio 1507 → **−1206 V**, −1283 to −1137 V across the trimmer; standing current 1.9
+  µA; the pin's 10 nA is 6 V, 0.5 %. The two builds are one board and differ in the way the diodes
+  are soldered, in the bottom leg and in the number of stages.
 - **`SYNC/MODE` is set by the build.** The He³ tube draws ~3 µA: **`GND`, Burst Mode** — 6 µA of
   quiescent current on a supply that runs all day, and the sheet's low-ripple light-load mode. The
   photomultiplier's divider draws 102 µA, 0.12 W, where burst's envelope sits in the kHz: that
@@ -197,21 +210,22 @@ board washed, because flux conducts at kilovolts; the HV section potted. Every p
 
 | | value | follows |
 |---|---|---|
-| **`Cf`** | **1 pF** — the parasitic plus a fitted part on the trim pad | `V_step = Q/Cf` ≈ **200 mV** a capture at Q ≈ 0.2 pC, independent of `Rf`; 170–190 mV after the ballistic deficit, below |
+| **`Cf`** | **1 pF** — the parasitic plus a fitted part on the trim pad | `V_step = Q/Cf` ≈ **200 mV** a capture at Q ≈ 0.2 pC, independent of `Rf`; 146–182 mV after the ballistic deficit, below |
 | **`Rf`** | **22–47 MΩ**, the leakier the tube the lower | τ = `Rf · Cf` = 22–47 µs |
 | the offset at 10 nA of leakage | 0.22–0.47 V, **on the transimpedance stage's output only** | `V = I · Rf`; `C47` stops it |
 | the second stage | **×5.1** (510 k / 100 k) → **1.02 V** of pulse above 1.65 V | the gain pair |
 | **`C47`** | **4.7 nF** | τ_c ≈ 470 µs into the 100 kΩ, below |
 
-**`Rf`'s bounds, on the 3.3 V rail.** Below, τ must outlast the 4–8 µs of charge collection or
-the peak under-reads the charge: a step of duration `T` into τ peaks at `(τ/T)·(1 − e^(−T/τ))` of
-`Q/Cf`, which is **84–96 % at τ 22–47 µs** — the deficit the thresholds are set under — and would
-be 48–82 % at 4.7–10 µs. **`Rf` ≥ 22 MΩ.** Above, the stage's output sits at 1.65 V with ~1.3 V of
-usable swing; the 200 mV step is allowed for, so `I_leak · Rf` ≤ ~1.1 V — **50 nA of leakage at
-22 MΩ, 23 nA at 47 MΩ**. A proportional tube's sheet gives an insulation resistance above 10¹² Ω
-at its bias, which is a nanoampere or less, so a tube that does not fit the window is a bad tube
-and not a value of `Rf`; the fitted tube's leakage picks the point within it, a commissioning
-datum like the thresholds. Rate never enters: at 0.02–0.5 cps a 47 µs tail meets nothing.
+**`Rf`'s bounds, on the 3.3 V rail.** Below, τ must outlast the 4–8 µs of charge collection or the
+peak under-reads the charge: a step of duration `T` into τ peaks at `(τ/T)·(1 − e^(−T/τ))` of
+`Q/Cf`, which is **84–96 % at τ 22–47 µs**, and the 47 kΩ into the body's 20–50 pF brings it to
+**73–91 %** — the deficit the thresholds are set under — and would be 48–82 % at 4.7–10 µs. **`Rf` ≥
+22 MΩ.** Above, the stage's output sits at 1.65 V with ~1.3 V of usable swing; the 200 mV step is
+allowed for, so `I_leak · Rf` ≤ ~1.1 V — **50 nA of leakage at 22 MΩ, 23 nA at 47 MΩ**. A
+proportional tube's sheet gives an insulation resistance above 10¹² Ω at its bias, which is a
+nanoampere or less, so a tube that does not fit the window is a bad tube and not a value of `Rf`;
+the fitted tube's leakage picks the point within it, a commissioning datum like the thresholds. Rate
+never enters: at 0.02–0.5 cps a 47 µs tail meets nothing.
 
 **`C47` is the one owner of the leakage offset.** Without it `I_leak · Rf` would go ×5.1 into the
 comparators; with it they see the electronics' few millivolts of offset and nothing of the tube.

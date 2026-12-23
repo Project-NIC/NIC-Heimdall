@@ -41,12 +41,11 @@ parts, values, pins and the arithmetic behind them. How a station works is in
 - a field unit's key wrapped under K0 for the BLE, `fieldkey`, in `core/proto/`,
 - the station's pack on sodium-ion: the rule is written, 4S and no other count
   ([`core/POWER.md`](core/POWER.md)); a cell's table of voltage against charge is missing,
-- Jansky's and Marconi's Linux modules: their pins, the draw, what starts Marconi's camera input,
-  how a new program reaches them, and how much of a module the work takes
-  ([`jansky/`](jansky/README.md), [`marconi/`](marconi/README.md)),
-- figures whose sheet is not at hand, marked in place: the UM980's signal list, the
-  `MS5837-30BA`'s conversion times, the SI-22G's dead time, the RM3100 coils' length, the draw and
-  the pads of Kronos's TCXO,
+- Jansky's and Marconi's Linux modules: their draw, what starts Marconi's camera input, how a new
+  program reaches them, and how much of a module the work takes ([`jansky/`](jansky/README.md),
+  [`marconi/`](marconi/README.md)),
+- figures whose sheet is not at hand, marked in place: the UM980's signal list, the SI-22G's dead
+  time, the RM3100 coils' length, the draw and the pads of Kronos's TCXO,
 - the firmware against each unit's `FIRMWARE.md`, the board first: the card's and Argus's masters,
   Kronos's receiver dialogue, the head's drivers and radios, the mini units' timing, the units'
   sensor drivers, self-tests and classifiers; the other exporters, the viewer and the server's

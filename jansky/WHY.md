@@ -76,9 +76,12 @@ second. Linux cannot, and its SPI does not follow a foreign clock.
 **A parallel converter, `ADS8422` or `ADS8686S`.** One has a single channel, the other 16 bits at 1
 MSPS. Both are noisier than the `ADS127L14` the front end is built for.
 
-**A level translator in the six lines,** should the module's pads stand at 3.3 V. Its delay is
+**`MCASP0`.** Its pads stand at 3.3 V on MYIR's module and the converter's at 1.8. `MCASP1` is the
+same port with its pads at 1.8 V.
+
+**A level translator in the six lines,** for a module whose pads stand at 3.3 V. Its delay is
 0.5–6 ns with no limit on the difference between two lines, and of the 7.9 ns of setup 2.4 could be
-left. If the pads cannot stand at 1.8 V, another module is the way.
+left. Should `MCASP1` not be free, another module is the way.
 
 **The converter's clock from the module.** It has its own 25 MHz crystal, so the samples would drift
 against the network's time, and a restart of Linux would stop the converter.

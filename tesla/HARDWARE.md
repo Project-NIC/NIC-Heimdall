@@ -80,7 +80,7 @@ transimpedance one.
 |---|---|---|---|
 | **S1** `THS4551` | **+5 V**, `VOCM` = 2.5 V | — | transimpedance, virtual short across the loop. **The 5 V is the converter's requirement, not the amplifier's**: `VCM` is 2.5 V and the FSR is ±4.096 V differential, so each pin has to reach **0.452 … 4.548 V**. On +5 V the THS4551 gives 0.20 … 4.80 V, a 0.25 V margin at each end; on +3.3 V it gives 0.21 … 3.09 V and is **1.46 V short at the top** |
 | `Rs1` | **15 Ω ×2** | 1 % thick film, JLCPCB Preferred `C22810` — no dc flows through it, so a thick film's excess noise has nothing to ride on | **in series with the coil, one per leg — the same value on both legs, so the differential input sees a symmetric source.** With the winding's own 1.0 Ω that is 31.0 Ω, which puts S1's lower corner at **2.0 kHz** — **31.9 dB of mains rejection at 50 Hz**, for **0.6 dB** at the bottom of the band. The 31.0 Ω together are 0.72 nV/√Hz against the amplifier's 3.3 nV. **It is also the current limit for the clamp below, so it goes first** |
-| `D1` | **BAV199** ×1, two diodes anti-parallel across the pair | low leakage | **the surge clamp, on the amplifier side of `Rs1`.** Behind the virtual short the coil sees 4.3 mV at full swing, so a 0.5 V threshold is 120× clear; it conducts only once S1 has stopped holding the short. ~3 pF against the winding's 125 pF. Shot noise at 1 nA leakage is 0.018 pA/√Hz against 6.2 pA/√Hz of signal floor — 340× below |
+| `D1` | **BAV199** ×1, two diodes anti-parallel across the pair | low leakage | **the surge clamp, on the amplifier side of `Rs1`.** Behind the virtual short the coil sees 4.3 mV at full swing, so a 0.5 V threshold is 120× clear; it conducts only once S1 has stopped holding the short. ~4 pF (2 pF a diode) against the winding's 125 pF. Shot noise at 1 nA leakage is 0.018 pA/√Hz against 6.2 pA/√Hz of signal floor — 340× below |
 | `Rf1` | **4.42 kΩ** differential → **2.21 kΩ ×2**, fitted as **2.2 kΩ ×2** | 1 % thick film, JLCPCB Basic `C4190` — 2.21 kΩ lies inside a 2.2 kΩ part's 1 %, so every figure computed at 4.42 kΩ stands; no dc, as `Rs1` | the transimpedance, and the **build constant — the same on every board, no trim.** It sets the **clipping field, ≈ 690 nT** on the prototype rod with the relay open (§0.4 for what range that is, and for the recompute against the built rod). The noise floor that comes with it (~9 pT) still sits under outdoor QRN everywhere realistic |
 | `Cf1` | **31 pF** differential → **62 pF ×2**, each with **10 Ω** in series | C0G · 0402, the 10 Ω JLCPCB Basic `C25077` | **the first pole of the chain** — corner **1.16 MHz**, an octave above the 512 kHz band top rather than at it (§2); the parts land where E24 lands and the node's FIR calibrates the whole measured curve. Stability: the minimum against the winding's 125 pF is **5.8 pF**, so this keeps 5.3× of margin, the high-frequency noise gain `1 + C_in/Cf1` is ~5.0, and the THS4551 is unity-gain stable. **10 Ω in series with each `Cf1`** — TI's differential-transimpedance procedure, so the capacitor does not resonate with the amplifier's inductive open-loop output impedance; the zero it makes with 62 pF sits at 257 MHz, two decades above the 27 MHz closed loop, so the 1.16 MHz pole does not move |
 | **the relay's leg**, one a leg of S1 | **22 Ω** + a contact + (**220 Ω** ∥ (**560 pF** + **47 Ω**)), across `Rf1` and `Cf1` | 1 %, C0G · 0402: 22 Ω Basic `C25092`, 220 Ω Basic `C25091`, 47 Ω Preferred `C25118`, 560 pF `C107008` | **the range** (§2, *The range*). Open, S1 is as the rows above; closed, 20 dB down, the clipping field ≈ 7.0 µT and the pole where it was |
@@ -1146,7 +1146,7 @@ transil lets through, against the part's 40 ns minimum — 49 ns at 2.5 MHz, too
 cell*). The three `LP2985-5.0` stand on the same 5.4 V — 0.4 V of headroom against a dropout of at
 most 225 mV at 50 mA over temperature (SNVS018AB) — each into the house π filter (*The 5.0 V
 analogue rails*, below). **The 3.3 V is the interface rail only** — the translators' 3.3 V side, the
-`PCA9306`, the communication boards on `NB IN` and `TIME OUT`, the power board's `ISO1642` on `PWR
+`TCA9800`, the communication boards on `NB IN` and `TIME OUT`, the power board's `ISO1642` on `PWR
 IN` — and it is its own `TPS629206` in forced PWM, because at 5 mA on a copper end a power-save
 buck's burst rate would land in the band. **No rail is switched from a pin**: every regulator runs
 whenever the 12 V is there, and a sleeping board puts its parts down by their own means — the
@@ -1159,7 +1159,7 @@ not exist on this board** — nothing on it wants feedstock.
 | **5.0 V analog** ×3 | **`LP2985-5.0`** ×3, each into the house π filter | 5.4 V | ADC `AVDD1` and the `REF6041` (their own regulator) · S1+S2 of the channels (two regulators, channels split behind shielded 2.2 µH inductors) | never |
 | **1.8 V digital** | **`TPS629206`**, forced PWM at 1 MHz, `MODE/S-CONF` 22 kΩ, `R1` 300 kΩ / `R2` 150 kΩ → 1.800 V | 12 V | **the whole MCU — `VDD` and `VDDA` alike**, `VREF+` strapped to it (§7), and **`VDDA`/`VREF+` through the station's shielded 2.2 µH `WPN252012H2R2MT` into 10 µF + 100 nF** — the buck's own 1 MHz on an ADC reference is the inductor's position — and **ADC `IOVDD` through a second shielded 2.2 µH into 10 µF + 100 nF, then the bead `GZ2012D601TF` into 100 nF at the pin** — a digital supply whose 33 MHz clock is about the inductor's self-resonance, 32 MHz at the least, and whose edges' harmonics are above it (`../core/POWER.md`, *The filter parts*); ≤ 5 mA, digital interface and core, no regulator of its own | **never** |
 | **`AVDD2`** | no regulator — the 1.8 V through the shielded 2.2 µH into 2× 10 µF + 100 nF (~24 kHz, Q ~3), then the bead `GZ2012D601TF` into 100 nF at the pin | the 1.8 V | ADC `AVDD2`, ≤ 21 mA | never |
-| **3.3 V interface** | **`TPS629206`**, forced PWM at 2.5 MHz, `MODE/S-CONF` 9.1 kΩ, `R1` 680 kΩ / `R2` 150 kΩ → 3.320 V | 12 V | the 3.3 V side of the two `SN74AXC8T245` · the `PCA9306` · the range relays' driver (§2) · the communication boards on `NB IN` and `TIME OUT` · the power body's pin 8 (**18 mA copper** — its line side is 5 mA, the island ~50 % at that load and three transceivers add their `ICC1`, `../galvani/HARDWARE.md` — ~55 mA on glass at a far end, 125 mA at most). **Nothing on the MCU touches it** | never |
+| **3.3 V interface** | **`TPS629206`**, forced PWM at 2.5 MHz, `MODE/S-CONF` 9.1 kΩ, `R1` 680 kΩ / `R2` 150 kΩ → 3.320 V | 12 V | the 3.3 V side of the two `SN74AXC8T245` · the `TCA9800` · the range relays' driver (§2) · the communication boards on `NB IN` and `TIME OUT` · the power body's pin 8 (**18 mA copper** — its line side is 5 mA, the island ~50 % at that load and three transceivers add their `ICC1`, `../galvani/HARDWARE.md` — ~55 mA on glass at a far end, 125 mA at most). **Nothing on the MCU touches it** | never |
 
 **Ranging:** the return is this board's timer — `TXD` on `TIM4` CH1, PB6, and `RXD` on its CH2, PB7
 (*The processor*, below; `../bifrost/HARDWARE.md`, *Ranging*).
@@ -1216,14 +1216,14 @@ not exist on this board** — nothing on it wants feedstock.
     source-synchronously (data moves on the falling `DCLK` edge, reads on the rising — half a
     period of 14.9 ns on either side), and the APB ≥ 2 × `fCK` footnote holds at 134.2 vs
     67.1 MHz. **Nothing in the 1.8 V scheme is left unverified against DS13195.**
-- **The station interface stays 3.3 V** — the Galvani bodies are 3.3 V logic on every board in
-  the station and do not change for a board whose processor runs 1.8 V. **Every one-way line
-  crosses a direction-set translator, `SN74AXC8T245`, two packages — one inbound, one outbound —
-  `DIR` strapped, no processor pin**; the I²C crosses a **`PCA9306`**, 4.7 kΩ on each side, to
-  the power board's `ISO1642`, which does not take 1.8 V. `ID` needs nothing — a ratio against the
-  board's own 1.8 V. The lines, the straps and the pulls are §8, *The Galvani sockets*. An
-  auto-direction translator is not used on a clock line: its one-shot accelerators and pass-gate
-  pull-ups round the edges into series resistance and cable capacitance.
+- **The station interface stays 3.3 V** — the Galvani bodies are 3.3 V logic on every board in the
+  station and do not change for a board whose processor runs 1.8 V. **Every one-way line crosses a
+  direction-set translator, `SN74AXC8T245`, two packages — one inbound, one outbound — the
+  directions strapped, no processor pin**; the I²C crosses a **`TCA9800`** buffer, 4.7 kΩ on the 3.3
+  V side alone, to the power board's `ISO1642`, which does not take 1.8 V. `ID` needs nothing — a
+  ratio against the board's own 1.8 V. The lines, the straps and the pulls are §8, *The Galvani
+  sockets*. An auto-direction translator is not used on a clock line: its one-shot accelerators and
+  pass-gate pull-ups round the edges into series resistance and cable capacitance.
 - **NON-isolated.** The data port needs a shared ground, so the analog section cannot be
   galvanically isolated from the digital corner; isolation lives on the spur, where it crosses a
   ground domain. Grounding: one solid analog ground, AGND↔DGND meet at a single star point under
@@ -1242,7 +1242,7 @@ not exist on this board** — nothing on it wants feedstock.
   | **5.0 V `AVDD1`** | the converter's core 8.1 mA · eight input buffers 16.8 · four reference buffers 6.8 · `VCM` 0.1 · the `REF6041` 1.1 | **≤ 33 mA, 165 mW** |
   | **5.0 V fronts**, two LDOs | six `THS4551` at 1.92 mA · S1's full swing into the ladder, 4.6 mA a channel | **≤ 26 mA, 130 mW** |
   | **5.4 V** | the three LDOs 59 mA | **≤ 60 mA, 0.32 W** — 10 % of its `TPS629206` |
-  | **3.3 V interface** | the communication board — **18 mA on copper, ~55 mA on glass, 125 mA at most** · the translators and the `PCA9306`, ~1 mA · the range relays, 165 mA at the most, for 20 ms at a start or a change of range | **~20 mA copper, ≤ 126 mA glass; 291 mA in the relays' pulse** — 49 % of its `TPS629206` |
+  | **3.3 V interface** | the communication board — **18 mA on copper, ~55 mA on glass, 125 mA at most** · the translators and the `TCA9800`, ~1 mA · the range relays, 165 mA at the most, for 20 ms at a start or a change of range | **~20 mA copper, ≤ 126 mA glass; 291 mA in the relays' pulse** — 49 % of its `TPS629206` |
   | **the 12 V** | the three `TPS629206` at ~80–85 % | **~1.1 W on copper, ~1.5 W on glass** |
 
   Inside the measuring-unit class of 3 W either way, and the thermal line above holds: the
@@ -1499,18 +1499,28 @@ body — Pip's time port toward Kronos, populated on every board, served by Pip'
 by Tesla's — and **`12V`** the 12 V terminals. The bodies are `BX2.54-2xNA` shrouded headers, 2×6
 for `NB IN` and `TIME OUT`, 2×4 for `PWR IN`.
 
-**Every one-way line crosses a direction-set translator; the I²C crosses a `PCA9306`.** The
+**Every one-way line crosses a direction-set translator; the I²C crosses a `TCA9800`.** The
 processor is 1.8 V and the bodies are 3.3 V logic. Two `SN74AXC8T245` — 1.8 V on `VCCA` from the
-processor's rail, 3.3 V on `VCCB` from the interface rail, `OE#` to ground, **`DIR` strapped and no
-processor pin on it** — one package a direction, because an 8-bit part has one `DIR` for all
-eight lines. Both supplies are isolated inside the part, so either rail rising first leaves the
-outputs high-impedance and nothing is sequenced.
+processor's rail, 3.3 V on `VCCB` from the interface rail, `OE#` to ground, **the directions
+strapped and no processor pin on them** — one package a direction. The part has two direction pins,
+both on the `VCCA` levels: with both low all eight lines run B → A; with `DIR1` high and `DIR2` low
+all eight run A → B; with both high they split four and four (SCES875C, Table 7-1). Both supplies
+are isolated inside the part, so either rail rising first leaves the outputs high-impedance and
+nothing is sequenced.
 
-| part | `DIR` | lines | unused |
+| part | `DIR1` · `DIR2` | lines | unused |
 |---|---|---|---|
-| **`U25`**, inbound, B → A | to ground | `NB IN`: `CLK`, `RXD`, `RXD_ECHO`, `SD` · `PWR IN`: `ALERT` · `TIME OUT`: `RXD`, `SD` — seven | one; its B input to ground |
-| **`U26`**, outbound, A → B | to the 1.8 V | `NB IN`: `TXD`, `DE` · `TIME OUT`: `TXD`, `DE`, `CLK/PPS` · the range relays' `GAIN_SET`, `GAIN_RST` — seven | one; its A input to ground |
-| **`U27`** `PCA9306` | — | `PWR IN`: `SDA`, `SCL` — `VREF1` on the 1.8 V, `VREF2` and `EN` joined and 200 kΩ to the 3.3 V; **4.7 kΩ to 1.8 V on the processor side and 4.7 kΩ to 3.3 V on the socket side**, on each line | — |
+| **`U25`**, inbound, B → A | both to ground | `NB IN`: `CLK`, `RXD`, `RXD_ECHO`, `SD` · `PWR IN`: `ALERT` · `TIME OUT`: `RXD`, `SD` — seven | one; its B input to ground |
+| **`U26`**, outbound, A → B | `DIR1` to the 1.8 V, **`DIR2` to ground** | `NB IN`: `TXD`, `DE` · `TIME OUT`: `TXD`, `DE`, `CLK/PPS` · the range relays' `GAIN_SET`, `GAIN_RST` — seven | one; its A input to ground |
+| **`U27`** `TCA9800` | — | `PWR IN`: `SDA`, `SCL` — side A to the socket, `VCCA` and `EN` on the 3.3 V, 4.7 kΩ to 3.3 V on each line; side B to the processor, `VCCB` on the 1.8 V, **no pull-up on it** — the part has its own current source there | — |
+
+**Why a buffer and not a pass switch.** The power board's `ISO1642` pulls its side 1 low only to
+0.57–0.71 V and reads a low only under 0.48 V (SLLSFC2D, §6.9), and the 1.8 V processor reads a low
+under 0.54 V: a pass switch would hand it 0.71 V. The `TCA9800` takes anything under 0.99 V on side
+A as a low and gives the processor 0.26 V at the most; the other way it pulls the socket to 0.13 V
+at the most (SCPS264B, §7.5). Side B asks a driver of 150 Ω or less: the pin's 0.4 V at 4 mA is 100
+Ω, and the 33 Ω in series fits beside it. Pins: `VCCA` 1 · `SCLA` 2 · `SDAA` 3 · GND 4 · `EN` 5 ·
+`SDAB` 6 · `SCLB` 7 · `VCCB` 8; either supply may rise first.
 
 **No translator input floats.** Every inbound line carries **100 kΩ to ground on the 3.3 V side**,
 so an empty socket — `TIME OUT` on every Tesla, and any socket on the bench — reads a defined low:
@@ -1627,7 +1637,7 @@ board goes back to the H523.**
 | ID reads | **ADC1** | PC0 · PC1 · PB0 | `NB IN`'s data body, `PWR IN`'s power body and `TIME OUT`'s data body | read once at bring-up |
 | PSRAM | **OCTOSPI1**, port 2 | PF0–PF5 · PG0 · PG1 · PG10–PG12 · PF12 | the APS25608N, 32 MB octal DDR — the classifier's background model; a population | ≤ 2²⁶, DQS on PF12 |
 | `TIME OUT`, Pip's socket | **USART2** + **TIM15** · TIM2 CH1 | PA2 · PA3 · PA15 · PE12 · PE13 | NMEA out and the PPS out, channel B outward — Kronos's capture end, this board's compare end. **Populated on every board; Tesla's image leaves it idle, Pip's serves it under Kronos's heartbeat** (`pip/FIRMWARE.md`) | 115 200 8N1; TIM15 the turnaround |
-| power body | **I2C1** through the `PCA9306` | PB8 · PB9 | the unit power board's `INA237` | 100 kHz; `ALERT` on PC8, EXTI |
+| power body | **I2C1** through the `TCA9800` | PB8 · PB9 | the unit power board's `INA237` | 100 kHz; `ALERT` on PC8, EXTI |
 | the range relays | **GPIO** | PC6 `GAIN_SET` · PC7 `GAIN_RST` | the `DRV8210`'s two inputs, through `U26` (§2, *The range*) | one 20 ms pulse, never both |
 | clock in | **HSE bypass** | PH0 | the data body's `CLK`, 2²², through the translator | PH1 unconnected |
 | debug | **SWD** | PA13 · PA14 | | no JTAG, no trace |
@@ -1789,7 +1799,7 @@ free.
 | 143 | PD1 | `RESET` | GPIO | out | ADS127L14 `RESET` |
 | 144 | PD2 | `ERROR` | GPIO, EXTI2 | in | the converter's `ERROR`, falling edge — its own 100 kΩ pull-up to `IOVDD`, the same 1.8 V |
 | 145 | PD3 | — | | | free |
-| 146 | PD4 | `LED` | GPIO | out | the status LED, fitted — 1 kΩ from the 3.3 V, one 50 ms blink a minute while healthy, two on a fault (`../core/HARDWARE.md`) |
+| 146 | PD4 | `LED` | GPIO | out | the status LED, fitted — 1 kΩ from the 3.3 V, the pin open-drain with its pulls off, one 50 ms blink a minute while healthy, two on a fault (`../core/HARDWARE.md`) |
 | 147 | PD5 | — | | | free |
 | 148 | VSS | | | | |
 | 149 | VDDMMC | 1.8 V | | | |
@@ -1810,8 +1820,8 @@ free.
 | 164 | PB6 | `TXD` | `USART1_TX` / `TIM4_CH1` | out | the NodBus link — through `U26` to `NB IN`; 100 kΩ to 1.8 V |
 | 165 | PB7 | `RXD` | `USART1_RX` / `TIM4_CH2` | in | through `U25`; the pins switch USART → TIM4 for the ranging instant |
 | 166 | BOOT0 | 10 kΩ to ground | | | |
-| 167 | PB8 | `SCL` | `I2C1_SCL` | i/o | through the `PCA9306` to `PWR IN` — the `INA237`; 4.7 kΩ to 1.8 V on this side |
-| 168 | PB9 | `SDA` | `I2C1_SDA` | i/o | the same; 4.7 kΩ to 1.8 V |
+| 167 | PB8 | `SCL` | `I2C1_SCL` | i/o | through the `TCA9800` to `PWR IN` — the `INA237`; no pull-up on this side |
+| 168 | PB9 | `SDA` | `I2C1_SDA` | i/o | the same; no pull-up on this side |
 | 169 | PE0 | — | | | free |
 | 170 | PE1 | — | | | free |
 | 171 | PDR_ON | tied to `VDD` | | | the power-down reset stays armed |
@@ -1885,13 +1895,14 @@ the thermometers read whenever the processor runs.
 | U24 | **`TPS629206`** — 12 V → 3.3 V, the interface rail, forced PWM at 2.5 MHz (§6) | | 1 |
 | D1..D3 | **BAV199** — the coil clamp, two diodes anti-parallel across each rod's pair, on the amplifier side of `Rs1` (§0.2) | Extended — `LBAV199LT1G` `C12740` | 3 |
 | R/C | Rf/Cf (with the 10 Ω in each `Cf1` leg)/the relay's legs: 22 Ω, 220 Ω, 47 Ω and 560 pF C0G ×6 each/`R1`/`R2`/`C1`/`C2`/Rg/Cin/Rs/decoupling per §0.2, §2, §4 | Basic (jellybean) | — |
+| 1 kΩ + LED | the status LED on PD4 (`../core/HARDWARE.md`) | Basic `C21190` · `C2286` | 1 |
 | L1 | **`WPN252012H2R2MT`** — shielded 2.2 µH, the station's buck-noise inductor: the MCU's `VDDA`/`VREF+` off the 1.8 V, into 10 µF + 100 nF (§6, §7) | Extended `C98350` | 1 |
 | L2..L5 | **`WPN252012H2R2MT`** — the station's shielded 2.2 µH: the converter's `IOVDD` and `AVDD2`, and the channel split behind the two 5.0 V front-end LDOs (§6) | Extended `C98350` | 4 |
 | L6 | **`WPN252012H2R2MT`** — the π behind the `AVDD1` and `REF6041` LDO, 10 µF + 100 nF on each side (§6) | Extended `C98350` | 1 |
 | FB | **`GZ2012D601TF`** — the 0805 bead, 600 Ω at 100 MHz, behind the inductors of `IOVDD` and `AVDD2`, for what reaches past the inductor's self-resonance, 32 MHz at the least (§6) | Basic `C1017` | 2 |
-| U25, U26 | **`SN74AXC8T245`** — the direction-set translators, 1.8 V ↔ 3.3 V, `OE#` to ground: `U25` inbound, `DIR` to ground; `U26` outbound, `DIR` to the 1.8 V (§8, *The Galvani sockets*) | Extended | 2 |
-| U27 | **`PCA9306`** — the I²C to `PWR IN`, `VREF1` on the 1.8 V, `VREF2` and `EN` on 200 kΩ to the 3.3 V (§8) | Extended | 1 |
-| R (sockets) | `ID_D`, `ID_P`, `ID_PIP` 10 kΩ 1 % to `VREF+` ×3 · `NB IN` and `TIME OUT` `LINE_EN` 10 kΩ to 3.3 V ×2 · the inbound lines 100 kΩ to ground ×7 · the outbound lines 100 kΩ ×7 · the I²C 4.7 kΩ ×4 · `U27`'s 200 kΩ · 33 Ω on `TIME OUT` pin 1 (§8) | Basic | — |
+| U25, U26 | **`SN74AXC8T245`** — the direction-set translators, 1.8 V ↔ 3.3 V, `OE#` to ground: `U25` inbound, `DIR1` and `DIR2` to ground; `U26` outbound, `DIR1` to the 1.8 V and `DIR2` to ground (§8, *The Galvani sockets*) | Extended | 2 |
+| U27 | **`TCA9800DGKR`** — the I²C buffer to `PWR IN`, `VCCB` on the 1.8 V, `VCCA` and `EN` on the 3.3 V (§8); LCSC `C2677364`, under a dollar | Extended | 1 |
+| R (sockets) | `ID_D`, `ID_P`, `ID_PIP` 10 kΩ 1 % to `VREF+` ×3 · `NB IN` and `TIME OUT` `LINE_EN` 10 kΩ to 3.3 V ×2 · the inbound lines 100 kΩ to ground ×7 · the outbound lines 100 kΩ ×7 · the I²C 4.7 kΩ ×2, to 3.3 V · 33 Ω on `TIME OUT` pin 1 (§8) | Basic | — |
 | `NB IN` | Galvani data body, `BX2.54-2xNA` 2×6 — NodBus (§8, *The Galvani sockets*) | — | 1 |
 | `PWR IN` | Galvani power body, `BX2.54-2xNA` 2×4 — `A_SEL` to ground, so its board is 0x40; `ENABLE` not connected (§8) | — | 1 |
 | `12V` | **`DGPS2.5R-5.0`**, two-pole — the 12 V terminals, an input and a tap, off the unit power board's terminals (§8) | — | 2 |

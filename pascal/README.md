@@ -20,17 +20,17 @@ wave-period mean, and its temperatures and the arrived feed once a minute (`FIRM
 
 **The body is Gauss's sea build with one hole in it**: a PVDF tube, a glued gland at the bottom, a
 water-blocked cable, filled with oil or petroleum jelly, no bladder (`../gauss/CONSTRUCTION.md`),
-and through its wall the depth gauge in its `Bar30` housing, whose gel face is the face in the
-water. The fill protects the electronics and never enters the measurement. A static offset is
-harmless — Pascal measures a *change*, never an absolute depth; creep and thermal drift sit in
-hours, the wave in minutes (`HARDWARE.md`, *What it measures*).
+and through its wall the pressure gauge in a threaded stainless housing, whose steel face is the
+face in the water. The fill protects the electronics and never enters the measurement. A static
+offset is harmless — Pascal measures a *change*, never an absolute depth; creep and thermal drift
+sit in hours, the wave in minutes (`HARDWARE.md`, *What it measures*).
 
 | | |
 |---|---|
 | MCU | `STM32H523VE`, LQFP100 — no crystal, the core on the HSI disciplined by the segment's rung (`HARDWARE.md`, *The rung disciplines the core*) |
-| the sensor | **TE Connectivity `MS5837-30BA`**, order code `MS583730BA01-50` — a 30 bar ≈ 300 m piezoresistive gauge, I²C — **in a Blue Robotics `Bar30` housing**: an M10 threaded penetrator with the gauge's gel face in the water, through the tube wall |
-| resolution | **0.2 mbar** RMS at the highest oversampling ≈ 2 mm of water |
-| absolute accuracy, 0–40 °C | ±50 mbar (0–6 bar) · ±100 mbar (0–20 bar) · **±200 mbar (0–30 bar)** — at the ~21 bar working depth the part sits in the ±2 m class, and the measurement is a change |
+| the sensor | **Blue Robotics `Bar30XT`** — a Keller 4LD transmitter, 0–30 bar ≈ 300 m, I²C, a stainless membrane in a 316L body with an M10 thread, through the tube wall. It is made to stay under water for good |
+| resolution | **0.92 mbar** a step ≈ 9 mm of water; its noise at the most ±4.5 mbar a reading, some 0.3 mbar in the 16 s mean (`HARDWARE.md`, *The gauge*) |
+| absolute accuracy | ±45 mbar at room temperature, ±210 mbar over 0–50 °C — half a metre to two, and the measurement is a change |
 | thermometer | a **`TMP117` on the tube wall**, in the oil — the bottom-water temperature, 0.1 °C absolute, mK trend; the gauge's own temperature stays its compensation |
 | the parts | `STM32H523VE` · the depth gauge · `TMP117` · `LMR43610` |
 | bus | **NodBus mini** — one Galvani data body and one power body, a segment behind an Argus; mini carries the clock, which is why the sonde is on it |

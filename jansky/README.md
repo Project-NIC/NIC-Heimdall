@@ -51,7 +51,7 @@ It keeps no samples and writes down no conversations.
 
 ## What is open
 
-- the module's pins, their 1.8 V and its draw;
+- that the module leaves the converter's pads free, and its draw;
 - how the module's Linux takes a new program;
 - the module's noise in the rods' band, measured on the finished board; the cover and the filter in
   its feed are in [`HARDWARE.md`](HARDWARE.md).

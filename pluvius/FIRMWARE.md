@@ -24,7 +24,7 @@ counted volume — is applied here and never upstream.
 | the firmware does | on | how often |
 |---|---|---|
 | blinks the LED | PD4, 1 kΩ | one 50 ms blink a minute while healthy, two on a fault — the house code (`../core/HARDWARE.md`) |
-| reads the bridge | SPI1, the ADS1235, `DRDY#` on PC4 | **20 SPS** continuous, chopped |
+| reads the bridge | SPI1, the ADS1235, `DRDY#` on PC4 | **20 SPS** nominal, the FIR filter, chopped: a result every 52.23 ms, **19 a second** |
 | asks for the drain | `STATUS` bit 1 `PUMP` — Palatine reads it and switches `PWR EXT`, and writes `HEAD` (`0x0014`) back while the head runs; the pickup on TIM3 CH1 (PB4) | on the threshold or on `DRAIN` |
 | closes the periods | TIM6's second | the hour and the day boundaries |
 | reads the thermometers | `TEMP1` on I2C1; `TEMP2` the NTC on ADC1, the divider switched on for the conversion | every 10 s |
@@ -36,7 +36,7 @@ counted volume — is applied here and never upstream.
 |---|---|---|---|
 | 1 | reset | `STATUS` bit 1 `PUMP` clear — a boot never asks for the head, and the head is Palatine's to switch; `DE` low; `RESET#` (PB0) low then high; `PWDN#` (PB1) high; the IWDG at **2 s** | — |
 | 2 | RC | the 2²⁴ crystal validated against the HSI (± 1 %), **PLL1 at M 2 · N 32** — `f_PLL_IN` tops out at 16 MHz — and SYSCLK 2²⁷; the cells read (§9): the NUMBER, the calibration (tare, span, the buoyancy multiplier, the creep constant), `THRESH`, `EMPTY`, the period boundaries, the ml-per-revolution coefficient, the pickup flag; the tag | a set that fails its check is no set: NUMBER 3, span 1, no tare — the gauge answers with `STATUS` VALID clear until calibrated |
-| 3 | the converter | SPI1 mode 1 at 4 MHz: the ADS1235's `ID` read; then: PGA **64**, the input pair of `CELL`, **20 SPS** with the sinc3 filter, **`CHOP` = 11 — 4-wire AC excitation, which chops**: `ACX1` on `GPIO2`, `ACX2` on `GPIO3` and their inverses on `GPIO0` and `GPIO1`, non-overlapping, the four GPIOs connected to `AIN0`–`AIN3` and set as outputs, reverse the bridge with every conversion and the pair is combined, **`DELAY` = 0110**, 189 µs (`HARDWARE.md`, *AC bridge excitation*); the reference ratiometric to the excitation; `START` (PC5) high; every register read back | a mismatch: `RESET#` pulsed, once more, then `STATUS` ADC_FAULT and the unit serves its registers with the last values |
+| 3 | the converter | SPI1 mode 1 at 4 MHz: the ADS1235's `ID` read; then: PGA **64**, the input pair of `CELL`, **20 SPS** with the **FIR** filter, **`CHOP` = 11 — 4-wire AC excitation, which chops**: `ACX1` on `GPIO2`, `ACX2` on `GPIO3` and their inverses on `GPIO0` and `GPIO1`, non-overlapping, the four GPIOs connected to `AIN0`–`AIN3` and set as outputs, reverse the bridge with every conversion and the pair is combined, **`DELAY` = 0110**, 189 µs (`HARDWARE.md`, *AC bridge excitation*); the reference ratiometric to the excitation; `START` (PC5) high; every register read back | a mismatch: `RESET#` pulsed, once more, then `STATUS` ADC_FAULT and the unit serves its registers with the last values |
 | 4 | the first reading | 2 s of conversions discarded — the filter's settling and the chop's first pairs; the weight valid from then | — |
 | 5 | the pickup | TIM3 CH1 capture armed on PB4 where the cells say a pickup is fitted; `RUN` (PB3) and `DIR` (PB5) low — the head still, forward; a test: no pulses expected with the drive off | pulses with the drive off: `HEALTH`, the pickup flag cleared for this boot |
 | 6 | the slave | USART1 at 19 200, the RTU gap on TIM6; the slave at `5«2 \| NUMBER` — 0x14 for NUMBER 0 — listening | — |
@@ -64,12 +64,12 @@ cut arm is a boot.
 
 ## 4. The weight
 
-Every conversion, 20 a second: the 24-bit count → `grams = (count − tare) × span`, the span
+Every conversion, 19 a second: the 24-bit count → `grams = (count − tare) × span`, the span
 in 2⁻²⁴ g per count from the bench, then the **buoyancy multiplier** — the vessel's
 displacement against the air, a constant of the vessel geometry in the cells — and the **creep
 correction**: the cell's specified creep as a fraction per decade of time under the standing
 load, applied against the time since the last tare. The result, unsigned, **1 g/LSB**, is
-`WEIGHT`; the count itself is `COUNT`. A **3 s median** of it, 60 samples, is what the drain and
+`WEIGHT`; the count itself is `COUNT`. A **3 s median** of it, 57 samples, is what the drain and
 the thresholds read, so a splash does not start a cycle. Noise at the bench criterion is under
 a gram (`HARDWARE.md`, *The load cell*).
 
@@ -198,7 +198,7 @@ USART1; SPI1; I2C1; ADC1 for the NTC; TIM3 the pickup; TIM6 the second and the R
 median against a recorded count stream; a drain cycle with a synthetic falling weight and pulses,
 ml/rev computed; the dead-drain window on a weight that does not fall; a boundary landing mid-drain
 and its settled bit; the accumulation across three cycles; the tare; the registers and the
-exceptions. **On the bench, against `HARDWARE.md`:** the chain's noise under a gram at 20 SPS with
-chop; a litre drained and counted within 2 % of the weight that left; a slipped tube detected inside
-5 s; a stone in the vessel: one fault and no second run; the head stopping on a cut command wire; 24
-h of polling with the totals adding up to a metered inflow within 1 %.
+exceptions. **On the bench, against `HARDWARE.md`:** the chain's noise under a gram at 20 SPS, FIR,
+with chop; a litre drained and counted within 2 % of the weight that left; a slipped tube detected
+inside 5 s; a stone in the vessel: one fault and no second run; the head stopping on a cut command
+wire; 24 h of polling with the totals adding up to a metered inflow within 1 %.

@@ -17,13 +17,17 @@ build*). This document carries what Pascal adds to it.
 
 ## The hole and the sensor body
 
-**One threaded hole through the tube wall, and the gauge's housing screwed into it.** The gauge is
-a TE Connectivity `MS5837-30BA` in a Blue Robotics `Bar30` housing — an M10 threaded penetrator,
-sealed into the wall with its thread and O-ring; **the gauge's gel face is the face in the water**
-and takes the pressure directly, so the fill never enters the measurement. Its four leads run
-inside the tube to the board. The hole is drilled before the caps are fused and the housing fitted
-before the fill; the fill then protects the electronics and nothing more. The gel face is a
-service part in the sea — it is what ages, and the housing unscrews for it.
+**One threaded hole through the tube wall, and the gauge's housing screwed into it.** The gauge is a
+Blue Robotics `Bar30XT`: a Keller 4LD transmitter in a body of 316L stainless steel with an M10 ×
+1.5 thread and an O-ring, tightened to 3.5 N·m. **Its steel membrane is the face in the water** and
+takes the pressure directly, so the fill never enters the measurement. Its four leads run inside the
+tube to the board. The hole is drilled before the caps are fused and the housing fitted before the
+fill; the fill then protects the electronics and nothing more, and it also has to fill the space
+behind the housing's own small board, with no bubble left there.
+
+**The steel is what ages.** 316L pits in still seawater where the water stands in a gap, under the
+O-ring and under growth. Whenever the pod is lifted the thread, the ring's seat and the membrane
+are looked at, and the housing unscrews to be changed.
 
 ## The footing
 

@@ -119,3 +119,10 @@ arrives in Stop, on the HSI, so the baud never rested on the crystal; the crysta
 
 The 32-register table ran over `KAPPA`, `OFFSET` and `YQ`, and a uint16 in fF topped at 65.5 pF
 against a node of the 100 pF class. Now `CURVE` at `0x0020–0x003F` and `C` in 10 fF.
+
+## One switch a detector, `IN−` on `VOCM` — superseded by the crossed pair
+
+With `IN−` fixed at 1.65 V and `IN+` moving from 0.41 to 2.89 V, the converter's common mode ran
+from 1.03 to 2.27 V, and the H523 wants it within 10 % of half of `VREF+`, 1.49 to 1.82 V. Reading
+one input against ground would keep the part inside its sheet at half the signal. The second switch
+is cents and gives twice.

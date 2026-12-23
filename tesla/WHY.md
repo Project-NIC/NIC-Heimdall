@@ -222,10 +222,10 @@ traction's ripple track like a power line; `SRC_FMIN` at 33 admits the legacy sy
 
 ## The station interface as a translator class and an I²C shifter choice — superseded
 
-Once a translator class (`SN74AXC4T245`/`8T245`), the I²C on `TXS0102` or `PCA9306`, `LINE_EN`
-tied on, `B_DIR` a strap. **The `TXS0102`'s auto-direction one-shots are what the clock lines
-already refused**: the I²C is a `PCA9306`, beside two `SN74AXC8T245` with `DIR` strapped per package
-and 100 kΩ on every inbound line (`HARDWARE.md` §8).
+Once a translator class (`SN74AXC4T245`/`8T245`), the I²C on `TXS0102` or `PCA9306`, `LINE_EN` tied
+on, `B_DIR` a strap. **The `TXS0102`'s auto-direction one-shots are what the clock lines already
+refused**: the I²C is a `TCA9800`, beside two `SN74AXC8T245` with the directions strapped per
+package and 100 kΩ on every inbound line (`HARDWARE.md` §8).
 
 ## `TIME OUT` on a crossed in-box cable, and the strap read-back — superseded
 
@@ -285,3 +285,19 @@ the π filter takes the buck's 2.5 MHz where the cheap LDO is weak. JLCPCB on 10
 them, so thick film's excess noise has nothing to ride on, and at these levels its voltage
 coefficient is nothing: 15 Ω Preferred, 2.2 kΩ Basic for 2.21 kΩ (inside the part's own 1 %), 10 Ω
 Basic, 27 Ω Preferred for the converter's 24.9 Ω, its pole at 1.34 MHz instead of 1.45.
+
+## `PCA9306` on the power board's I²C — superseded by the `TCA9800`
+
+A pass switch hands the processor the low it is given, and the power board's `ISO1642` gives
+0.57–0.71 V where a 1.8 V input wants 0.54 V or less. The `TCA9800` is a buffer and drives a low of
+its own. `TCA9509` and `TCA9517` carry a raised low on one side, which the `ISO1642` would not read.
+
+## Four rods as a pyramid — not taken
+
+Three legs and one upright, no rod parallel to another. The field of a longwave wave that travels
+along the ground is horizontal, so **the upright rod hears next to nothing**, and the azimuth comes
+out as exact as from the three legs alone. Three rods decide it by their slant: the error at 20° is
+about three quarters of the error at 45°. A fourth rod and its channel would give the vertical part
+of the field, which three slanted rods give already, and a spare; which of the two opposite
+directions a wave came from it does not tell, the network does. The converter's fourth channel stays
+free.

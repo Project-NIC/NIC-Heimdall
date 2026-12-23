@@ -51,11 +51,21 @@ steps whenever `FRACN` nears its window's edge, are in `../gauss/WHY.md`.
 "~2 GPa at 30 bar" for a 0.1 mm lid over a 2.5 mm span **did not scale with the pressure**; the
 rule stands without it — a crystal is a gas cavity and this body has no gas.
 
-## A stainless threaded body with a stainless membrane — superseded
+## A stainless body built around the `MS5837` — superseded
 
 A stainless-membrane depth sensor in a stainless threaded body around an `MS5837-30BA`-class gauge,
-"sourced by the builder". **No catalogue part is that**: the `MS5837` has a gel face, and the
-stainless-membrane I²C transducers (Keller's LD series) are another chip and protocol at hundreds.
-Now the `MS5837-30BA` in the Blue Robotics `Bar30` housing, gel face in the water: the measurement
-is a minutes-band change the face does not touch; stainless was a question of life in the sea, and
-the housing unscrews.
+"sourced by the builder". **The `MS5837` has a gel face and no such body exists around it.** What
+the catalogues have is Keller's 4LD transmitter in a threaded housing, another chip with another
+protocol, and that is the gauge (`HARDWARE.md`, *The gauge*).
+
+## The `MS5837-30BA` in a `Bar30` housing — out
+
+The gel dissolves under water. Its maker wants it dry for two hours a day and says a long stay under
+water may damage it (the `Bar30`'s product page); a user's had water inside and was dead after a
+week, and the maker's people named the gel as the cause (its forum, threads 20255 and 21312). It is
+cheaper, and a pod is lifted by a boat.
+
+## The `Bar100XT` for more depth — no use
+
+The same part for 100 bar has a step three times as coarse, and the cable, not the gauge, ends the
+sonde's depth.

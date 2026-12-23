@@ -189,7 +189,7 @@ capacitance.
 | | typical | ceiling |
 |---|---|---|
 | the H523 at 2²⁷, VOS2, from flash with the cache on — the sheet gives 13 mA with every peripheral off and 29 mA with every one on, 39 mA at 85 °C | ~20 mA | 40 mA |
-| the sensors — ADXL355 0.2 · ICM 0.88 · SCL3300 ~1.2 · RM3100 ~0.5 at 96 axis reads a second, 100 cycle counts · TMP117 µA | ~3 mA | ~4 mA |
+| the sensors — ADXL355 0.2 · ICM 0.88 · SCL3300 ~1.2 · RM3100 ~1 at 96 axis reads a second, 200 cycle counts · TMP117 µA | ~3.5 mA | ~4.5 mA |
 | the continuous lines — `CLK` 2²² in, `EXT_CLK` 2²⁰ out, the two `ID` dividers | ~1 mA | ~1 mA |
 | the power board's telemetry — `INA237` and `ISO1642` | ~3 mA | ~3 mA |
 | the communication board at a far end — copper · glass | 18 · ~55 mA | ~80 · 125 mA |

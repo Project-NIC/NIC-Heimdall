@@ -73,7 +73,7 @@ For **Rh**, the readout is the same; the activation tail is read downstream, whe
 times are (`CONSTRUCTION.md` §6).
 
 **Front end, per tube:** the anode string from the 400 V bus, the cathode resistor the pulse
-develops across, and a series resistor into the pin, whose own clamp clips the overshoot; no
+develops across, and a series resistor into the pin, where a `BAV99` clips the overshoot; no
 capacitor on the pulse line ([`HARDWARE.md`](HARDWARE.md) §3).
 
 ## Files

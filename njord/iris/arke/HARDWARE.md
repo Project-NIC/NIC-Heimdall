@@ -55,7 +55,9 @@ checked against the pack's 14.4 V; their ModBus addresses unique across the stat
 
 A multi-constellation module of the cheapest class (ZKW `ATGM336H`, Quectel `L76K`), its antenna on
 the mast, on `USART3` with its PPS on `TIM2_CH1` (`../HARDWARE.md` §2): a fix once a day, ~30 s at
-tens of mA; between fixes the 32.768 kHz crystal holds.
+25–29 mA; between fixes the 32.768 kHz crystal holds. Both run off the 3.3 V, which carries 100 mA
+for them; **the `L76K` takes 3.4 V at the most**, the `ATGM336H` 3.6 V. The module's own supply pin
+feeds an active antenna.
 
 ## 5 The mast
 

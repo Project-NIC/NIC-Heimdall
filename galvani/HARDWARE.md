@@ -31,9 +31,10 @@ wins on any conflict. A number here is read from a datasheet or computed.
 
 **The 150 V FET is the `ISC165N15NM6`** (Infineon OptiMOS 6, PG-TDSON-8) — one part on every
 `LT3748` position. What carries it: **150 V**, 100 % avalanche tested (`E_AS` 123 mJ, `I_AS` 16 A)
-behind the snubber; **`R_DS(on)` 20.1 mΩ max at `V_GS` = 8 V** — the row that matters, the LT3748
-drives a ~7 V class gate — worth ~0.7 W at the worst cell (`G-300-S`, `I_pk` 11.8 A), nothing
-against the board powers; and **`Q_G` 14.8 nC**, which is the figure that was actually shopped for:
+behind the snubber; **`R_DS(on)` 20.1 mΩ max at `V_GS` = 8 V**, the lowest gate voltage its table
+gives. The LT3748 drives 6.8–7.2 V, where the sheet has only typical curves: ~20 mΩ cold and **~30
+mΩ at a 100 °C junction** — ~0.7 W cold and ~1.0 W hot at the worst cell (`G-300-S`, `I_pk` 11.8 A),
+2 % of the board's power; and **`Q_G` 14.8 nC**, which is the figure that was actually shopped for:
 on `G-48-U` the gate is fed from the winding's third winding at ~9 V, ~60 mW at full load (*`G-48-U`
 — power, unit, 48 V*), and the half-resistance parts carry more than double the charge at twice the
 price — the resistance is cheap here and the charge is not. `I_D` 50 A / 200 A pulse, `V_GS(th)` 3–4
@@ -1383,8 +1384,8 @@ frequency criterion rather than against the load.
 | `G-300-S`, 1:10 | **45 V** | **450 V** → `US3M`, 1000 V |
 | `G-48-U`, 2.5:1, 12 V out | 82 V running, **119 V at the transil clamp** | 32 V → `V10P10-M3`, 100 V |
 
-**Every `LT3748` position therefore takes one FET, the `ISC165N15NM6`: 150 V, `R_DS(on)` specified
-at `V_GS` ≤ 7.5 V, `I_D` ≥ 10 A.** `R_DS(on)` is not a criterion below ~25 mΩ — at
+**Every `LT3748` position therefore takes one FET, the `ISC165N15NM6`: 150 V, fully on at
+the 7 V of `INTVCC`, `I_D` ≥ 10 A.** `R_DS(on)` is not a criterion below ~25 mΩ — at
 `G-300-S`'s worst case the difference between a 7 mΩ part and a 20 mΩ one is **430 mW on ~47 W**,
 against a transformer that takes half the loss budget on its own.
 
@@ -1651,7 +1652,9 @@ are the same part** — every number below is shared and only the wavelength pla
 
 **One part covers every 2 Mb/s run.** Its window is wide enough that a shorter-reach part buys
 nothing: the catalogue's 20, 40 and 60 km rows are not fitted. Extinction ratio is **9 dB**; LOS
-de-asserts at −20 and asserts at −30.
+de-asserts at −20 and asserts at −30. **So past ~50 km `SD` may say "no light" on a link that
+works** — at 100 km −23 to −29 dBm arrive, the receiver hearing down to −39 — and a host acts on
+`SD` only when the frames are gone too.
 
 **The code decodes:**
 
@@ -1838,7 +1841,7 @@ Every `LT3748` position takes a **150 V** part; the two boards fed from a 300 V 
 |---|---|---|
 | maker, family | Infineon OptiMOS 6 | onsemi `SUPERFET III Easy Drive` |
 | `V_DS` | **150 V** | **650 V** (700 V at `T_J` 150 °C) · `V_GS` ±30 V |
-| `R_DS(on)` | specified **at `V_GS` ≤ 7.5 V**, which is what `INTVCC` delivers (~9 V on `G-48-U`, off `N3`) | 222 mΩ typ / **260 max at `V_GS` = 10 V** |
+| `R_DS(on)` | 20.1 mΩ max at `V_GS` = 8 V; at the 7 V of `INTVCC` ~20 mΩ typical, ~30 at 100 °C (~9 V on `G-48-U`, off `N3`) | 222 mΩ typ / **260 max at `V_GS` = 10 V** |
 | `I_D` | **≥ 10 A** | 12 A (7.6 at 100 °C) · `D-PAK` |
 | where | **`G-48-S` · `G-48-U` · `G-300-S` · `G-24-S`** — every `LT3748` position | **`G-300-U`** — the board fed from a 300 V cable |
 
@@ -1859,7 +1862,7 @@ point in this family.**
 
 | | conduction `I_rms²·R_DS` | gate `Q_g·V_g·f` | the crossover | where we sit |
 |---|---|---|---|---|
-| **`G-300-S`**, ~47 W off a 12 V pack | `I_rms` 5.76 A → **664 mW** at 20 mΩ | ~15 nC × 7.5 V × 145 kHz → **16 mW** | far above the band | 145 kHz, against a derived ceiling of 1.05 MHz |
+| **`G-300-S`**, ~47 W off a 12 V pack | `I_rms` 5.76 A → **664 mW** at 20 mΩ, ~1.0 W at 100 °C | ~15 nC × 7.5 V × 145 kHz → **16 mW** | far above the band | 145 kHz, against a derived ceiling of 1.05 MHz |
 | **`G-300-U-40`**, 40 W off 300 V | `I_rms` ~0.36 A → **~34 mW** | 24 nC × 10 V × 91 kHz → **22 mW** | conduction passes switching here | 40 W at 91 kHz, well under `LT8316`'s 140 kHz clamp |
 
 **On the battery side the crossover lies above the controller's frequency ceiling, so gate charge

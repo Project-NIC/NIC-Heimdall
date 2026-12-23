@@ -59,7 +59,7 @@ those win on any question of content.
 |---|---|---|---|
 | DATA | **40 B leaving a node (16 B on mini), 48 B reaching the head** — one frame, completed on the way: the card prepends the upper 3 Unix bytes, zeroes five of reserve over the spur's CRC and recomputes. Header `unix.0 · frame · TYPE\|NUM · slot · kind · status`, 32 B payload, CRC | unit → master, one per slot | `PROTOCOL.md` §1 |
 | CONTROL | **12 B** — `unix.0 · frame · TYPE\|NUM · SUB · op · arg0 · arg1 · arg2 · rsvd · rsvd · CRC`; `SUB` names the sonde behind an Argus NUMBER, 0 otherwise | either direction, on demand | `PROTOCOL.md` §1 |
-| the modem's telemetry | **16 B** values frame | Mayak → server, out only | `PROTOCOL.md` §6 |
+| the modem's telemetry | **32 B** values frame | Mayak → server, out only | `PROTOCOL.md` §6 |
 
 Both bus frames are fixed-length, CRC-16-CCITT, delimited by the idle line and told apart by their
 length — no magic byte. **The address byte is `TYPE«4 | NUMBER` on NodBus and mini, `TYPE«2 |
@@ -84,9 +84,10 @@ NUMBER` on ModBus, and means the same thing always** — the path is never in a 
 - **Modbus inside NodBus.** The Mayak composes the **complete RTU package** (address, function,
   data, its RTU CRC) and sends it down as a DATA frame, `kind` TUNNEL, in the gaps; the bridge node
   (Palatine) is a **byte pipe** — unwrap, stream onto the arm verbatim, wrap the whole reply as
-  `kind` TUNNEL_REPLY. One question open per bridge, one answer. No length field, no fragmentation
-  (32 B cap), no node retry — timeout is an `ERR`, end-to-end retry is the Mayak's. **The head never
-  speaks Modbus onto a spur** and **the mini bus has no tunnel** (`PROTOCOL.md` §1 · §9).
+  `kind` TUNNEL_REPLY. One question open per bridge, one answer. The first payload byte is the
+  length, 31 B at most, nothing is fragmented and no node retries — timeout is an `ERR`, end-to-end
+  retry is the Mayak's. **The head never speaks Modbus onto a spur** and **the mini bus has no
+  tunnel** (`PROTOCOL.md` §1 · §9).
 - **Kronos emulates a GPS to the station.** PPS-K plus the label are exactly what a receiver
   gives, so the Mayak's GPS-handling path is unchanged (`blocks/gps-pps.md`).
 - **A card is addressed like a unit.** `TYPE«4 | NUMBER` with TYPE 2, the same 12 B CONTROL frame,

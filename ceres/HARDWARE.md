@@ -29,9 +29,10 @@ own polarisation.
 
 **The read is a synchronous detector.** A square wave of known phase drives the electrode through
 a series resistor `R`; the voltage on the electrode node is the divider `R` against `Z_x`. A
-follower buffers that node and two switches multiply it by a reference square wave at 0° and at
-90° — a CMOS SPDT switch with the follower's `+` output on one input and its `−` output on the
-other, clocked by the reference, is a multiplier by ±1. The RC after each switch keeps the mean:
+follower buffers that node and two detectors multiply it by a reference square wave at 0° and at
+90°. A detector is a pair of CMOS SPDT switches clocked by the reference, the follower's `+` and `−`
+outputs crossed between them: one switch gives the product, the other its mirror, and the pair is a
+multiplier by ±1. An RC after each switch keeps the mean:
 **`I`, in phase with the drive, and `Q`, a quarter period behind it.** With the reference
 capacitor read the same way in the same cycle,
 
@@ -56,8 +57,8 @@ phase delay drop out of it.
    CH3 90° ───────────────┐      │         │
                           │      │      THS4541 (follower, VOCM 1.65 V)
                           │      │        + │ │ −
-                          │      └──▶ 74LVC1G3157 ──RC──▶ ADC1 diff ── I
-                          └─────────▶ 74LVC1G3157 ──RC──▶ ADC2 diff ── Q
+                          │      └──▶ 2× 74LVC1G3157 ──2× RC──▶ ADC1 diff ── I
+                          └─────────▶ 2× 74LVC1G3157 ──2× RC──▶ ADC2 diff ── Q
 ```
 
 | stage | part | notes |
@@ -67,11 +68,11 @@ phase delay drop out of it.
 | **driver** | `74LVC1G17` | a Schmitt buffer on the 3.3 V; 24 mA class, enough to swing 100 pF through `R` at 16.8 MHz — the edge slopes and the detector reads the fundamental anyway |
 | **series R** | **220 Ω** | picked so the divider sits mid-range at 4.19 MHz for the dry electrode; a 16× frequency spread moves the divider from ~0.06 to ~0.94 of the drive and the ratio read tolerates it. One `R` for all three |
 | **follower** | `THS4541` | 850 MHz GBW fully differential amplifier, **gain 0.8**, single-ended in from the electrode node, differential out; `VOCM` on a 1.65 V divider, 2× 10 kΩ + 100 nF. **Its input is the `RG`/`RF` network, not a high-impedance pin**: with `RG` **2 kΩ** and `RF` **1.6 kΩ** (not the sheet's 402 Ω) it presents ~2.6 kΩ to the node — a constant of the board, the same on the electrode and the `C_ref` read, de-embedded by the firmware from the `C_ref` and open-pad reads. Its input capacitance (~1 pF) sits on the node the same way. `PD` is active-low, pulled down: the follower is off until the firmware raises `AMP_EN` |
-| **detectors** | `74LVC1G3157` ×2 | SPDT; on at `VCC` 3.3 V, the sheet's 3 V row: **7 Ω typ / 9 Ω max at 0 V in, 9 / 20 Ω at 3 V in, 25 Ω max over the signal range** in SOT-23 (`DBV`), flatness 9 Ω — the same in both reads, so it is in the ratio; `t_pd` 0.8 ns max, `t_en`/`t_dis` 2.5/1.5 ns min, 7.6/6 ns max (SCES424O); the follower's `+` on `B1`, `−` on `B2`, the reference on `S`, `A` is the product. **The switch's 17.3 pF `C_on` (5.2 pF off) sits on the follower's output**, which is a low impedance, so it costs nothing on the measurement |
+| **detectors** | `74LVC1G3157` ×4, two a detector | SPDT; on at `VCC` 3.3 V, the sheet's 3 V row: **7 Ω typ / 9 Ω max at 0 V in, 9 / 20 Ω at 3 V in, 25 Ω max over the signal range** in SOT-23 (`DBV`), flatness 9 Ω — the same in both reads, so it is in the ratio; `t_pd` 0.8 ns max, `t_en`/`t_dis` 2.5/1.5 ns min, 7.6/6 ns max (SCES424O); in each pair the first switch has the follower's `+` on `B1` and `−` on `B2`, the second the other way round, both `S` on the one reference; the first's `A` is the product, the second's its mirror. **The switch's 17.3 pF `C_on` (5.2 pF off) sits on the follower's output**, which is a low impedance, so it costs nothing on the measurement |
 | **selector** | `74LVC1G3157` ×1 | `A` to the follower's input, `B1` the electrode node, `B2` the `C_ref` node, `S` a GPIO. Its capacitance sits on both nodes alike and is in the ratio |
 | **C_ref** | **100 pF** NP0, 1 % | driven through its own `R` of the same value; read every cycle |
-| **RC** | 1 kΩ · 100 nF | 1.6 kHz corner — the detector output is DC plus 2f ripple, and the ADC's oversampling averages what the RC leaves |
-| **ADC** | `ADC1` (I) and `ADC2` (Q), **differential mode**, `IN+` the RC node, `IN−` `VOCM` | both sampled at once on one trigger; **hardware oversampling 256×** to a 16-bit-class result. The differential read is why zero phase reads zero and the sign survives |
+| **RC** | 1 kΩ · 100 nF, one behind each of the four switches | 1.6 kHz corner — the detector output is DC plus 2f ripple, and the ADC's oversampling averages what the RC leaves |
+| **ADC** | `ADC1` (I) and `ADC2` (Q), **differential mode**, `IN+` the product's RC node, `IN−` its mirror's: the two move in opposite directions round 1.65 V, so **the common mode stays at half of `VREF+`**, where the sheet wants it (± 10 %, DS14540), and the signal is twice one leg's, ±2.5 V at the most | both sampled at once on one trigger; **hardware oversampling 256×** to a 16-bit-class result. The differential read is why zero phase reads zero and the sign survives |
 | **MCU** | `STM32H523`, LQFP100 | the timer, the two ADCs, the arithmetic, Modbus; a 2²⁴ crystal, 16.777216 MHz, the house part, and the PLL makes 2²⁷ from it — the leaf bus carries no clock. **The crystal is for the read**: `C` is computed from ω, and an internal RC would put 1–2 % into it. **A request arrives on the HSI**: the USART that wakes the core from Stop runs on it, ±1 % at −20…105 °C and −2…+1 % to −40 °C (DS14540 Rev 3, Table 43), inside what an 8N1 frame tolerates; awake, 19 200 out of 2²⁷ is a divisor of 6990.5 with the fractional baud register, 0.007 % of error |
 | **line front, the basic set** | `THVD1450` + 2× 10 Ω + `SM712` on the pair; **2× `5.0SMDJ18A` on the 12 V input** | the arm's transceiver and every MOD's protection, on this board (`../core/blocks/modbus.md`) |
 | **supply** | **one switching node, no LDO** | **`LMR43610`** at **3.3 V** off the arm's isolated 12 V on four wires — the MOD's buck, **36 V in, so it outlives the transils' ~29 V clamp** — the one rail, an inductor per branch — *The rails*, below |
@@ -131,7 +132,7 @@ drive through its input protection.
  12 V from the arm ─▶ 2× 5.0SMDJ18A ─▶ LMR43610 ─▶ 3.3 V ─┬─ L1 ─▶ STM32H523 · THVD1450 · the thermometer
                                                            ├─ L2 ─▶ VDDA / VREF+
                                                            ├─ L3 ─▶ THS4541 · the VOCM divider
-                                                           └─ L4 ─▶ 3× 74LVC1G3157 · 74LVC1G17
+                                                           └─ L4 ─▶ 5× 74LVC1G3157 · 74LVC1G17
 ```
 
 | branch | what sits on it | draw |
@@ -139,7 +140,7 @@ drive through its input protection.
 | **L1** | `STM32H523` · `THVD1450` · the thermometer | ~110 mA, of which the 485 driver is the step |
 | **L2** | `VDDA` / `VREF+` | a few mA |
 | **L3** | `THS4541` · the `VOCM` divider | ~10 mA |
-| **L4** | the three `74LVC1G3157` · the drive gate `74LVC1G17` | ~10 mA in edges during a read |
+| **L4** | the five `74LVC1G3157` · the drive gate `74LVC1G17` | ~13 mA in edges during a read |
 
 **Everything is on one level.** The drive gate, the selector, the detectors, the follower and the
 processor all stand on the 3.3 V, so every signal between them stays inside every part's own
@@ -161,7 +162,7 @@ through the same chain, so the gain drops out of the result.
 so neither the reference's absolute value nor its drift reaches the result.
 
 **The buck's inductor is 10 µH, shielded, `I_SAT` ≥ 2.1 A** (the `LMR43610`'s peak limit): a
-ripple of 0.12 A at 3.3 V out, so a read's ~145 mA keeps the valley above the zero-cross limit, in
+ripple of 0.12 A at 3.3 V out, so a read's ~150 mA keeps the valley above the zero-cross limit, in
 CCM at 2.08 MHz rather than at the edge of PFM.
 
 **L1–L4 are `WPN252012H2R2MT`** (Sunlord, JLCPCB `C98350`) — 2.2 µH, shielded, metal-alloy core,
@@ -181,7 +182,7 @@ read, so it cancels in the ratio; each part's own 100 nF within 2 mm of its `VCC
 | **L1** | `STM32H523` · `THVD1450` · the thermometer | 100 nF at every `VDD`, 10 µF bulk; 100 nF + 10 µF at the transceiver; 4.7 µF + 100 nF at the thermometer's `V+` |
 | **L2** | `VDDA` / `VREF+` | 10 µF + 100 nF at the pins |
 | **L3** | `THS4541` and the `VOCM` divider | 10 µF + 100 nF at `VS+`, the divider's 100 nF |
-| **L4** | the three `74LVC1G3157` and the drive gate | 10 µF + 100 nF, and 100 nF within 2 mm of each `VCC` |
+| **L4** | the five `74LVC1G3157` and the drive gate | 10 µF + 100 nF, and 100 nF within 2 mm of each `VCC` |
 
 ### Decoupling
 
@@ -207,7 +208,7 @@ Read in the order the current travels:
 | `STM32H523` | **100 nF at every `VDD`** + **10 µF** bulk; **`VCAP` 2× 1 µF 50 V 0805 + 2× 100 nF 50 V 0603 on each of the two pins** (48, 98) — 2.2 µF, the sheet's 2.2 µF ±20 %, ESR < 100 mΩ |
 | `THVD1450` | **100 nF + 10 µF** — its transmit step is the largest on the board |
 | `THS4541` | behind **L3**: **100 nF + 10 µF** at the supply pin, close; the `VOCM` divider and its 100 nF off this node |
-| the three `74LVC1G3157` and the drive gate | behind **L4**: 10 µF + 100 nF, and **100 nF at each `VCC`, within 2 mm** — the switches' `C·V·f` is 50 pC an edge and the gate's 5.5 mA comes in edges; that capacitor is what supplies them |
+| the five `74LVC1G3157` and the drive gate | behind **L4**: 10 µF + 100 nF, and **100 nF at each `VCC`, within 2 mm** — the switches' `C·V·f` is 50 pC an edge and the gate's 5.5 mA comes in edges; that capacitor is what supplies them |
 | `VDDA` / `VREF+` | behind **L2**: **10 µF + 100 nF** at the pins |
 | the thermometer | behind **L1**: **4.7 µF + 100 nF** at `V+` |
 
@@ -229,7 +230,7 @@ assigned or listed free — nothing is left to guess.*
 |---|---|---|---|---|
 | the arm | **USART1** | PB6 `TXD` · PB7 `RXD` · PE2 `DE` | the `THVD1450` — a ModBus slave | RTU, 19 200 8N1; `RE#` tied low |
 | the timebase | **TIM1** | PE9 `DRIVE` · PE11 `REF_I` · PE13 `REF_Q` | one timer, three outputs: the drive and the two references; `TRGO` triggers both ADCs | PWM, `ARR` 127 · 31 · 7 for 2²⁰ · 2²² · 2²⁴ Hz; CH1 and CH2 PWM mode 1, CH3 combined PWM mode 2 with CH4, whose pin is not used |
-| the detectors | **ADC1** + **ADC2**, dual simultaneous | PC0/PC1 `I` · PC2/PC3 `Q` | differential, `IN−` on `VOCM`; hardware oversampling 256× | triggered by TIM1 `TRGO`, both at once |
+| the detectors | **ADC1** + **ADC2**, dual simultaneous | PC0/PC1 `I` · PC2/PC3 `Q` | differential, `IN−` on the mirror; hardware oversampling 256× | triggered by TIM1 `TRGO`, both at once |
 | the selector · the follower | GPIO | PE5 `SEL` · PE6 `AMP_EN` | the `74LVC1G3157` selector; the `THS4541`'s `PD`, active-low, pulled down | high = the follower on |
 | thermometer | **I2C1** | PB8 `SCL` · PB9 `SDA` | the `TMP117`/`STS35` on the board, at the comb region's centroid | 100 kHz, 4.7 kΩ pull-ups; address 0x48 or 0x4A, one driver tells them apart |
 | clock | **HSE crystal** | PH0 · PH1 | 2²⁴, the house crystal | |
@@ -258,9 +259,9 @@ ADC pins.
 | 13 | PH1 | `OSC_OUT` | HSE crystal | |  |
 | 14 | NRST | reset | |  | 100 nF, no pull beyond the internal |
 | 15 | PC0 | `I+` | `ADC12_INP10` | in | the I detector's RC node — ADC1, differential |
-| 16 | PC1 | `I−` | `ADC12_INN10` | in | `VOCM`, 1.65 V |
+| 16 | PC1 | `I−` | `ADC12_INN10` | in | the mirror's RC node |
 | 17 | PC2 | `Q+` | `ADC12_INP12` | in | the Q detector's RC node — ADC2, differential |
-| 18 | PC3 | `Q−` | `ADC12_INN12` | in | `VOCM` |
+| 18 | PC3 | `Q−` | `ADC12_INN12` | in | the mirror's RC node |
 | 19 | VSSA | | | | |
 | 20 | VREF− | | | | |
 | 21 | VREF+ | the 3.3 V through L2, 2.2 µH — the ADC reference | | | |
@@ -378,7 +379,7 @@ and the same pair at the pins behind it** — the house rule (`../core/POWER.md`
 `VDDA` and `VREF+` on the buck's 3.3 V through L2, the house 2.2 µH, 10 µF + 100 nF at the pins;
 `VREF−` and `VSSA` to the ground plane at the island. **No precision reference**: the read is a
 ratio to `C_ref` through the same chain, so the reference's absolute value and its drift drop out.
-`VOCM`'s 1.65 V divider is on L3's branch, and both ADCs' `IN−` sit on it, so a zero-phase
+`VOCM`'s 1.65 V divider is on L3's branch. Both inputs of an ADC stand round it, so a zero-phase
 read is a zero code.
 
 ## Bench criteria
@@ -400,7 +401,7 @@ read is a zero code.
   at saturation, by a rough series estimate, against ~×6 bare; a unit far under that has a gap or
   a thicker bond between the board and the glass.
 - **The buck is not in the band, and it is the only switching node:** the `LMR43610` switches at
-  2.08 MHz, 7.50 kΩ on `RT` (`../galvani/HARDWARE.md`), and a read's ~145 mA holds it in CCM with
+  2.08 MHz, 7.50 kΩ on `RT` (`../galvani/HARDWARE.md`), and a read's ~150 mA holds it in CCM with
   the 10 µH — auto mode by its order code, PFM only in sleep — so the read at 1.05 MHz sits 1.0 MHz
   below it; the detector's RC and the oversampling reject the difference frequency. If a bench read
   at 1.05 MHz drifts with the buck's load, move that read to 2²⁷/112 = 1.20 MHz (`ARR` 111, the
@@ -418,7 +419,7 @@ read is a zero code.
 | `74LVC1G17` | 1 | the drive gate |
 | 220 Ω | 2 | the series `R` into the electrode and into `C_ref` |
 | 100 pF NP0 1 % | 1 | `C_ref` |
-| `74LVC1G3157` | 3 | the I and Q detectors, the selector |
+| `74LVC1G3157` | 5 | the I and Q detectors, two each; the selector |
 | `THS4541` | 1 | the follower |
 | 2 kΩ · 1.6 kΩ | 2 each | `RG` · `RF` |
 | 2× 10 kΩ + 100 nF | 1 set | the `VOCM` divider |

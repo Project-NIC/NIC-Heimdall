@@ -228,7 +228,7 @@ and ribbon conductor *n* lands on pin *n*.
 | 8 | `DE` | host → board | the driver enable, around the unit's slot; on glass nothing to gate, the module is dark when idle |
 | 9 | `B_DIR` | socket → board | **tied in the socket, no processor pin**: to 3.3 V where this end drives channel B, to ground where it listens; the board carries no pull (*The reversed channel*) |
 | 10 | `LINE_EN` | host → board | switches the isolated line side — the `SN6505B`'s `EN` on a copper board; **not populated on glass**, nothing switches a module. Pulled down by 100 kΩ on the board. **At a source end it is the host's GPIO, one net with the port's `ENABLE`; at a unit end it is 10 kΩ to 3.3 V in the socket and no processor pin** — the line side runs whenever the unit does |
-| 11 | `SD` | board → host | the optical module's no-light alarm, high on loss; unpopulated on copper, so the host pulls it down by 100 kΩ. Beside `3.3 V` so the likeliest short reads as a permanent alarm |
+| 11 | `SD` | board → host | the optical module's no-light alarm, high on loss; a hint, acted on only when the frames are gone too; unpopulated on copper, so the host pulls it down by 100 kΩ. Beside `3.3 V` so the likeliest short reads as a permanent alarm |
 | 12 | `3.3 V` | host → board | the host's rail — the communication board's whole supply; an optical board's 175 mA at a master port is the heaviest and one pin carries it |
 
 `RE#` is not a pin: the receiver is held active on the board. `TXD`/`RXD` on 3–4 and `ID`/`ID_RET`

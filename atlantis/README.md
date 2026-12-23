@@ -45,10 +45,10 @@ worked to the arithmetic below so that, if the tier ever wakes, nothing is deriv
 
 The coastal tsunami sites carry a **down-looking radar sea-gauge**, and it needs a mast a town can
 host and keep (`../gaia/SITING.md`, rule 4). **A depth gauge on the wet end measures the same thing
-from underneath**: a 30 bar gauge, the `MS5837-30BA`, ~300 m of water,
-far past the ~30 m column a tsunami site needs. That removes the mast, which is most of what a
-coastal station costs to keep. **It is Pascal** (`../pascal/README.md`), NodBus mini type 3 — how it
-is anchored, how deep it goes and why it is burst-sampled are there.
+from underneath**: a 30 bar gauge, the `Bar30XT`, ~300 m of water, far past the ~30 m column a
+tsunami site needs. That removes the mast, which is most of what a coastal station costs to keep.
+**It is Pascal** (`../pascal/README.md`), NodBus mini type 3 — how it is anchored, how deep it goes
+and why it is burst-sampled are there.
 
 ## The ring
 
@@ -172,21 +172,21 @@ between bursts:
 no one-way part: the pod populates `VccR` only and the head `VccT` only. The clock link cannot be
 burst — a clock is continuous — so that module draws its full current always.
 
-**The feed is 300 V because 48 V does not carry it**: at 105 km even 1 W needs ~130 V on
-2× 1.5 mm², and 48 V delivers ~0.17 W.
+**The feed is 300 V because 48 V does not carry it**: at 105 km even 1 W needs ~130 V on 2× 1.5 mm²,
+and 48 V delivers ~0.17 W.
 
 **The bulk at the pod is sized by the burst, and the burst by the protocol.** The cable delivers a
-constant power and the pod's load is bursty, so the bulk capacitor buffers it:
-`C = 2·P_burst·T / (V₁² − V₂²)`. Burst length falls with the rung and with the block size, and a
-capacitor cannot rescue a long burst, so the rule is **send often and small** — the burst short
-enough that the bulk covers it, the converter sized for the average.
+constant power and the pod's load is bursty, so the bulk capacitor buffers it: `C = 2·P_burst·T /
+(V₁² − V₂²)`. Burst length falls with the rung and with the block size, and a capacitor cannot
+rescue a long burst, so the rule is **send often and small** — the burst short enough that the bulk
+covers it, the converter sized for the average.
 
 ## Reach
 
-Constant-power law as everywhere — `V_end = (V₀ + √(V₀² − 4·P·R_loop)) / 2`, collapse at
-V₀² < 4·P·R. Worst case stacks route slack, maximum conductor resistance and no credit for cold
-water: **105 km, 20 °C, 300 V**. "Usable" is the house criterion `V_end` ≥ 75 % `V₀`,
-`P = 0.1875·V₀²/R`, before the pod's converter:
+Constant-power law as everywhere — `V_end = (V₀ + √(V₀² − 4·P·R_loop)) / 2`, collapse at V₀² <
+4·P·R. Worst case stacks route slack, maximum conductor resistance and no credit for cold water:
+**105 km, 20 °C, 300 V**. "Usable" is the house criterion `V_end` ≥ 75 % `V₀`, `P = 0.1875·V₀²/R`,
+before the pod's converter:
 
 | cable | loop | collapse | usable |
 |---|---|---|---|

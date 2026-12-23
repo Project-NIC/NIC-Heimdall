@@ -34,7 +34,7 @@ registers in its one-byte map (§6).
 | # | step | what happens | if it fails |
 |---|---|---|---|
 | 1 | reset | every face asleep: `RE_485` (PE3) high and `DE_485` (PE2) low, `CAN_STB` (PE5) high, USART2 and I2C3 unclocked; `ALERT` (PC8) driven low; the IWDG at **2 s** | — |
-| 2 | RC | the CSI at 4 MHz, or the HSI ÷ 8 where the head runs 400 kHz (a persisted flag); the flash cells read (§8): the maps, the faces found last time, the thresholds | a set that fails its check is no set: the card probes every face |
+| 2 | RC | the 2²⁴ crystal into SYSCLK, no PLL — PLL1 is started with the CAN face; the flash cells read (§8): the maps, the faces found last time, the thresholds | a set that fails its check is no set: the card probes every face |
 | 3 | the head | I2C1 as a slave at 0x40, the block zeroed, `STATUS` reading *probing* | — |
 | 4 | probe | each face woken in turn and asked once with every map stored for it (§5) — 485 at the map's rate, the TTL UART at its, CAN at its, the I²C out for a part on the list; a face that answers is kept, the rest put back to sleep; no map stored for a face is a face never tried | nothing answers anywhere: `STATUS` *no unit*, the probe once a minute, the block zero but for `AGE` at 255 |
 | 5 | run | the poll of §5 starts; the first block is complete within 20 s of power | — |
@@ -171,7 +171,7 @@ needs is in the first sixteen; the rest is detail.
 |---|---|---|
 | `0x20`–`0x2F` | r/w | the thresholds, §7 |
 | `0x30` | r/w | the map selection per unit: 0 probe every stored map · 1–7 the map index to run |
-| `0x31` | r/w | the clock flag: 0 CSI 4 MHz · 1 HSI ÷ 8 |
+| `0x31` | — | free |
 | `0x40`–`0x7F` | r/w | **the map**, one field per register: face · address · request · offset · width · scale · sign, as §5 — written by the head at commissioning, persisted |
 | `0xF0 BOOT_COUNT` | r | |
 | `0xF1 IDENT` | r | the house code |
@@ -231,7 +231,7 @@ No value and no time is stored.
 | timers | TIM6 — the RTU gap and the 10 s cadence | |
 | interrupts | 0 I2C1 (the head) · 1 the USARTs' idle lines · 2 the FDCAN FIFO · 3 TIM6 | |
 | SRAM | two block copies · a 64 B buffer per face · ~1 kB of state | 272 KB |
-| CPU | under 1 % at 4 MHz; `WFI` between polls | 4 or 8 MHz |
+| CPU | under 1 % at 16.8 MHz; `WFI` between polls | 16.8 MHz |
 | draw | **≤ 100 mA** on the 3.3 V pin, every face fitted and polling (`HARDWARE.md`, *Bench criteria*) | |
 
 ## 11. What is tested, and where

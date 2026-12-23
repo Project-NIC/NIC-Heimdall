@@ -196,13 +196,17 @@ never a number in a document.
 
 ## One LED a board, fitted, and it blinks — never a standing light, never a DNP footprint
 
-**Every board carries exactly one status LED, fitted, on the pin its table names (`LED`, PD4 on
-an H523, the named pin on an H7A3), through 1 kΩ from the 3.3 V rail: ~1.2 mA while lit.** The
-firmware owns it and the code is the same everywhere: **one 50 ms blink a minute says alive and
-healthy** — 1 µA on average, nothing against a sleeping board's milliwatts; **two blinks say a
-fault is flagged in `HEALTH`**; dark is dead or unfed. A standing light is never written: at
-2–10 mA it would rival a unit's idle draw. **A bicolour red/green part on a second pin is a
-board's own choice** where a builder wants red for the fault; the base is one green.
+**Every board carries exactly one status LED, fitted, on the pin its table names (`LED`, PD4 on an
+H523, the named pin on an H7A3), through 1 kΩ from the 3.3 V rail: ~1.2 mA while lit.** The pin
+sinks it, **open drain with both internal pulls off**, and so it needs no transistor on a processor
+fed from 1.8 V either: an `FT` pin takes up to its lowest supply + 3.6 V, 5.4 V there, and + 4.0 V
+as its absolute maximum, so 3.3 V is allowed even with the processor unfed (ST DS13195 Rev 8, Tables
+19, 22 and 65, for PD4 and PH3; DS14540 Rev 3, Table 13, for the H523). The firmware owns it and the
+code is the same everywhere: **one 50 ms blink a minute says alive and healthy** — 1 µA on average,
+nothing against a sleeping board's milliwatts; **two blinks say a fault is flagged in `HEALTH`**;
+dark is dead or unfed. A standing light is never written: at 2–10 mA it would rival a unit's idle
+draw. **A bicolour red/green part on a second pin is a board's own choice** where a builder wants
+red for the fault; the base is one green.
 
 **No footprint is left DNP for the bench.** A footprint left for later is one nobody ever fits or
 ever removes, so a part is either on the board for good or not on it — and the LED count is one,

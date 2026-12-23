@@ -27,7 +27,7 @@ instead of on a plug-in, and what is left off. The processors do not know the bo
 | **Mayak trunk 1 → the Bifrost's `MNB/NB IN`** | the crossed in-box cable | **four traces**: Mayak `TXD` (`GPIO54`) → Bifrost `RXD_UP` PA1 and its capture · Bifrost `TXD_UP` PA0 → Mayak `RXD` (`GPIO55`) · the Mayak's 1.1 kΩ `ID_RET` → the Bifrost's `ID` pin (0.10, a Mayak) · the Bifrost's 1.8 kΩ `ID_RET` → the Mayak's port-1 `ID` pin (0.15, a card) · one ground. No pad for a pull-up |
 | **the Mayak's LP I²C → Hermes** | the 8-pin power body, a card on it | **Hermes as a section**: `SDA` · `SCL` (`GPIO6`/`7`), `ALERT` (`GPIO1`), its 3.3 V behind the Mayak's 0.15 A polyfuse, its 0.90 `ID` resistor onto `GPIO46`. Never switched: with no unit on its faces it probes once at boot and sleeps them, milliwatts |
 | **Kronos's `TIME IN 1` → Polaris** | the carrier on a data body | **the same: `TIME IN 1` fitted on the board edge, Polaris bought and plugged in**, its `GNSS` 0.35 `ID` read on the socket's pin as in every station; `TIME IN 2` not fitted |
-| **the modem** | the Mayak's modem position | **an LTE-M / NB-IoT modem on the UART of the Mayak's trunk 2**, free because the board has one trunk; fed from the Mayak's rail, which the backup cell carries (*The rails*, below); its antenna on the board edge |
+| **the modem** | the Mayak's modem position | **an LTE-M / NB-IoT modem on the UART of the Mayak's trunk 2**, free because the board has one trunk; fed from the Mayak's rail, which the backup cell carries (*The rails*, below); its antenna on the board edge (*The modem*, below) |
 | **the Bifrost's port 1 → the run** | a data body and a communication board in it | **the copper island on the board** (*The run*, below): the Bifrost's port-1 `TXD` · `RXD` · `RXD_ECHO` · `DE` · `CLK` · `LINE_EN` as traces into the isolators, the port's 3.3 V into the island's `SN6505B` |
 | **the Bifrost's `PWR OUT 1`** | a power body | **kept, the one body on the board**: the isolated 12 V cell plugs in and feeds the run; a surge on the feed burns a module and not the board |
 | **the 12 V** | pairs of terminals and fuses per board | **one 12 V node behind the brick** (*The feed*, below), one `5.0SMDJ14A`, every section's draw on it; the plug-in cell takes the node on its own terminals as always |
@@ -94,12 +94,63 @@ Heimdall; nothing holds them up. The further per-section bucks are not laid out:
 isolated on the board and the one plug-in has its own `INA237`, so a short reaches the buck through
 nothing this board owns.
 
+## The modem
+
+**Quectel `BG95-M2`**, LTE-M and NB-IoT, LCC + LGA — a module on this board and not a hookup, so
+its footprint decides the part. Its sheet: *BG95 Series Hardware Design* V1.3; the pins below are
+its own. The `BG95-M1` stands on the same pads, LTE-M only.
+
+| the head | through | the modem |
+|---|---|---|
+| `GPIO14`, `TXD` | `U5` channel 1, `DIR1` to 3.3 V | `MAIN_RXD` (34) |
+| `GPIO36`, `RXD` | `U5` channel 2, `DIR2` to ground | `MAIN_TXD` (35) |
+| `GPIO3`, `BUSY` | `U5` channel 3, `DIR3` to ground | `STATUS` (20) — high while the module runs |
+| `GPIO4`, `DIO1` | `U5` `OE`, 10 kΩ to 3.3 V | — : low opens the translator |
+| `GPIO2`, `NRESET` | `Q1`, 4.7 kΩ in the gate, 47 kΩ gate to ground | `PWRKEY` (15), pulled down only |
+
+- **The translator, `U5` — `SN74AXC4T774`** (SCES898C), four lines, each with its own direction.
+  The modem's logic is 1.8 V and takes 2.09 V at most; the head's is 3.3 V. **`VCCA` and side A on
+  the head's 3.3 V**, since `DIR` and `OE` are referenced to it; **`VCCB` and side B on the modem's
+  `VDD_EXT` (29)**, 1.8 V from the module itself. A module switched off takes its `VDD_EXT` down,
+  and with either supply under 100 mV every line is open, so nothing feeds a dead module. Channel 4
+  is free, `DIR4` to ground, its pins open: the part holds its own lines down by 71 kΩ. 100 nF at
+  each supply.
+- **`OE` is what keeps `GPIO36` clean at reset.** That pin straps the voltage of the head's flash
+  and must read low; a modem already running would hold it high through an open translator. The
+  10 kΩ keeps `U5` closed while the head is in reset, its 71 kΩ then hold the pin low, and the head
+  opens it after boot.
+- **`Q1` — `AO3400A`**, its on-resistance given at 2.5 V on the gate. **On:** `PWRKEY` low for
+  500–1000 ms, at least 30 ms after the rail stands; the UART answers 2.5 s later. **Off:** low for
+  650–1500 ms, or `AT+QPOWD`; done when `STATUS` falls, and **before the head lets the backup cell
+  go**. Never held down: `RESET_N` is the same line inside the module.
+- **The supply:** both `VBAT_BB` (32, 33) and `VBAT_RF` (52, 53) from the Mayak's rail in a star,
+  100 nF + 33 pF + 10 pF at each pair, the rail's 3× 47 µF polymer beside them. 2.6–4.8 V, and above
+  2.8 V for every function: the rail's 3.44 V and the cell's cut at 2.82–2.93 V are both inside. At
+  21 dBm it draws up to 0.57 A.
+- **The SIM:** a nano-SIM seat, six contacts (`SMN-303` class), the card a **1.8 V one — the module
+  takes no other**. `USIM_VDD` (43) with 100 nF at the seat, `USIM_RST` (44), `USIM_DATA` (45) with
+  15 kΩ to `USIM_VDD`, `USIM_CLK` (46), 33 pF to ground and a `TPD4E05U06` on the lines at the seat;
+  traces under 200 mm, away from the antenna and `VBAT`.
+- **The antenna:** `ANT_MAIN` (60), 50 Ω, a π of three pads — 0 Ω in series, the two others open —
+  to the connector on the board edge.
+- **Left open, and never pulled up:** `GNSS_TXD` (27) and `GRFC2` (84), read by the module at its
+  start; `USB_BOOT` (75), which would start it in download mode. The module's USB — `USB_VBUS`
+  (8), `USB_DP` (9), `USB_DM` (10) — goes with ground to four test pads, for its firmware.
+
+| ref | part | JLCPCB / LCSC |
+|---|---|---|
+| U5 | `SN74AXC4T774RSVR`, UQFN-16 | `C1849454`, under a dollar |
+| Q1 | `AO3400A`, SOT-23 | `C20917` |
+| U6 | `BG95-M2` | from a distributor, about 20 dollars |
+| J_SIM | `SMN-303`, nano-SIM | `C266888` |
+
 ## What is fitted, and what is not
 
 - **Fitted**: the brick with its input terminals and fuse; the four data-pair terminals; the
   Bifrost's `PWR OUT 1`; the Mayak's two SD seats, Wi-Fi/BLE antenna, USB-C receptacle and Ethernet
   port; Hermes's 485 and CAN terminals and its TTL and I²C pin headers; Kronos's `TIME IN 1` for
-  Polaris; the modem and its antenna connector; the Mayak's backup cell; the `INA237`.
+  Polaris; the modem with its translator, its SIM seat and its antenna connector; the Mayak's backup
+  cell; the `INA237`.
 - **Not laid out**: the LoRa module — the modem is LTE-M; the `PWR HERMES` body, every data body,
   the Mayak's `MNB OUT 2`–`4`, the Bifrost's `MNB/NB IN`, `PWR IN` and ports 2–4, Kronos's
   `TIME BUS` and `TIME IN 2`, the other sections' own bucks, and the 12 V terminal pairs a full

@@ -119,8 +119,13 @@ none falls back to 2G:
 
 | module | networks | supply (`VBAT`) | note |
 |---|---|---|---|
-| Quectel **`BG95-M1`** · **`BG95-M2`** | LTE-M · LTE-M + NB-IoT | 2.2–4.35 V | the widest window; the `-M3` only with its 2G off |
+| Quectel **`BG95-M1`** · **`BG95-M2`** | LTE-M · LTE-M + NB-IoT | 2.6–4.8 V; above 2.7 V at switch-on, above 2.8 V for every function (Hardware Design V1.3, §3.5) | ≤ 0.57 A at full power; the `-M3` runs only from 3.3 V and is not for this rail |
 | SIMCom **`SIM7080G`** | LTE-M + NB-IoT | 2.7–4.8 V | common on maker boards |
+
+**Their UART is a 1.8 V one** — the `BG95`'s pins take 2.09 V at most — and the head's is 3.3 V, so
+a level translator stands between them, its low side on the modem's own `VDD_EXT`; it belongs to the
+modem's hookup. `PWRKEY` is only ever pulled down, for the start's pulse, through a transistor, and
+never held down: on the `BG95` that is its reset.
 
 **Not taken**: a module whose RF supply starts above ~2.9 V — Quectel's `BG77` and `BG770A`, whose
 `VBAT_RF` starts at 3.1 V, and Nordic's `nRF9160`, which runs from 3.0 V but meets 3GPP only from
@@ -226,7 +231,7 @@ the unit ceiling is the cards' (sixteen slots a card, thirty-two a station —
 |---|---|
 | UART0–3 | **4× MasterNOD link** — one per Bifrost trunk (NodBus framing point-to-point; each Bifrost presents its devices ×N) |
 | LP UART | **not used** (`WHY.md`) |
-| **LP I²C** | **Hermes, the BMS/MPPT converter**: a small H523 card as an I²C slave on a **power body**, one block read a minute, never gated; its far side is **485 Modbus RTU on `THVD1450`**, a plain 3.3 V UART the second face, I²C out and CAN (`TCAN334`) fitted and asleep until a part wants them; 3.3 V from this board through a 0.15 A polyfuse, the H523 at 4 or 8 MHz with the unused peripherals off (`../hermes/README.md`). **On the LP I²C because the LP core polls it in survival mode** — the LP I²C is a master, which is all this link needs, and `ALERT` is on an LP GPIO so the LP core wakes on it. **The `SHT45` sits on the same bus as a second slave**, on the board, no pin of its own |
+| **LP I²C** | **Hermes, the BMS/MPPT converter**: a small H523 card as an I²C slave on a **power body**, one block read a minute, never gated; its far side is **485 Modbus RTU on `THVD1450`**, a plain 3.3 V UART the second face, I²C out and CAN (`TCAN334`) fitted and asleep until a part wants them; 3.3 V from this board through a 0.15 A polyfuse, the H523 at 16.8 MHz with the unused peripherals off (`../hermes/README.md`). **On the LP I²C because the LP core polls it in survival mode** — the LP I²C is a master, which is all this link needs, and `ALERT` is on an LP GPIO so the LP core wakes on it. **The `SHT45` sits on the same bus as a second slave**, on the board, no pin of its own |
 | **GPIO: PPS-K → timer capture** | **THE time transfer in — the only one.** The PPS-K edge (off the time bus's PPS pair, through the head's own `THVD1450` receiver), captured by the head, is what marks the second; the bus label only *names* the second the edge already marked. |
 | I²C — the time bus | **ESP ↔ Kronos, multi-master, one bus in a star with the cards.** Kronos writes the label once a minute, and on a change of quality, to all; the head writes when it has something — the coarse seed, the position, a remote change — and reads quality and status as registers. Not a time path; nothing time-critical ever rides it (gps-pps). |
 | USB-Serial-JTAG | console / service, on the 1×4 header; the same cable powers a dead head (*Power*) |
@@ -453,7 +458,7 @@ nothing.**
       never the data. The cell's −40 °C discharge curve at 0.5 C is read before a cell is chosen,
       and the bench measures it (*Bench criteria*).
     - **The modem must run from the cell's rail**: down to ~2.9 V, where the eFuse cuts. LTE-M
-      modules of this class take 2.2–2.7 V up (the sheets' `VBAT`), and LoRa 1.8 V; **no 2G
+      modules of this class take 2.6–2.7 V up (the sheets' `VBAT`), and LoRa 1.8 V; **no 2G
       fallback** — a GSM burst is 2 A. A module that wants another voltage, a satellite module at
       5 V, takes it through its own converter from this rail, its burst inside the same 0.85 A.
   - **The path out: cell → `TPS259474LRPW` → the 3.3 V rail — one eFuse is the hold, the
@@ -498,7 +503,7 @@ nothing.**
     it blocks, which the charge path covers · 4.4 µA off.
   - **The rail stays inside the module's window.** The `ESP32-S31` asks **3.0–3.6 V**, and 3.6 V is
     also its absolute maximum; everything else on the rail goes lower — the SD cards to 2.7 V, the
-    `SX1262` to 1.8 V, an LTE-M modem to its sheet's 2.2–2.7 V, the H523 to 1.71 V, the `SHT45` to
+    `SX1262` to 1.8 V, an LTE-M modem to its sheet's 2.6–2.7 V, the H523 to 1.71 V, the `SHT45` to
     1.08 V. The rail is set to **3.44 V** — 3.50 V at the top of its tolerance — so the cell floats
     at ~3.4 V. **The worst takeover dip:** 125 mV to the threshold, then 50 µs at 0.6 A out of **3×
     47 µF hybrid polymer + the buck's 3× 10 µF**, ~170 µF, is 0.18 V more — the rail stays above

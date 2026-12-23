@@ -67,8 +67,7 @@ else is on its spur.
 
 ## What is open
 
-- what starts the RK3576J's camera input, its timing, and the module's pins, their 1.8 V and its
-  draw;
+- what starts the RK3576J's camera input, its timing, and the module's draw;
 - how the module's Linux takes a new program;
 - how much of the module the work takes: the figures are estimates;
 - on the finished board: the module's noise in the loops' band, and the trembling of the clock near

@@ -35,7 +35,7 @@ beyond one threshold bit: the analysis is above it.
 | 2 | RC | **there is no crystal on this board** — the HSI runs the core and the UART, free-running for now and disciplined by the rung from step 7 on (§4a); the flash cells read (§9): the set, the calibration matrix and offsets, the baseline, the cycle count, the temperature coefficients, the alarm threshold; the tag | a set that fails its check is no set: the identity matrix, zero offsets, zero baseline |
 | 3 | the rail | `PGOOD` (PD14) read | low: `HEALTH` *rail*, `FAULT` up |
 | 4 | IDs | ADC1 reads `ID_D`, `ID_P` once, ratiometric | a ratio in no window is *unknown board* |
-| 5 | the sensor | SPI1 mode 0 at 1 MHz: the RM3100's `REVID` read (0x22); the cycle count registers written — **100** per axis by default — and read back; continuous mode off; `DRDY` polarity set | no `REVID`, or a mismatch: `HEALTH` NO_RESPONSE *RM3100*; the node enrols and ships zeros |
+| 5 | the sensor | SPI1 mode 0 at 1 MHz: the RM3100's `REVID` read (0x22); the cycle count registers written — **200** per axis by default — and read back; continuous mode off; `DRDY` polarity set | no `REVID`, or a mismatch: `HEALTH` NO_RESPONSE *RM3100*; the node enrols and ships zeros |
 | 6 | the thermometers | the wall thermometer read; the NTC divider switched on and read on ADC1 | a silent wall part, or an NTC reading at a rail: `HEALTH` NO_RESPONSE for it; the correction uses the other, or 1 |
 | 7 | the rung | the segment's rung on `ETR` (PA15) counted against the core for 10 ms; the rung's value learned, and **the ratio sets `HSITRIM` coarsely**, landing the HSI inside `FRACN`'s pull range; the `FRACN` loop then takes over and runs for the board's life, stepping `HSITRIM` again only when `FRACN` nears the edge of its window (§4a) | no edges: the core holds at its last code, silent, waiting |
 | 8 | enrol | the mini contract, `../quark/tubes/FIRMWARE.md` §A4, type **1**, `GET slots` 1 | — |
@@ -65,10 +65,10 @@ by the offset between the two counters, read once per poll as the pair (TIM2, TI
 `POLL` compare itself — a fixed few ticks of core time between the two reads, ±1 tick of 2²⁷, 7.5
 ns, against a conversion of milliseconds. So every sample carries two numbers on one grid: when it
 was asked for and when it was done (`HARDWARE.md`, *Timers*), and the sample's instant is the middle
-of its conversion. **At cycle count 100 an axis takes 1.18 ms** — the manual's maximum single-axis
-rate of 850 Hz (Table 3-1; 1600 Hz at 50, 440 at 200) — and the three axes are measured in sequence,
-**3.5 ms in all**; the instant is `DRDY` minus 1.76 ms, the middle axis's middle, the three axes
-taken as one instant — the ±1.2 ms between them is 2° at 5 Hz.
+of its conversion. **At cycle count 200 an axis takes 2.27 ms** — the manual's maximum single-axis
+rate of 440 Hz (Table 3-1; 1600 Hz at 50, 850 at 100) — and the three axes are measured in sequence,
+**6.8 ms in all**; the instant is `DRDY` minus 3.41 ms, the middle axis's middle, the three axes
+taken as one instant — the ±2.3 ms between them is 4° at 5 Hz, a constant of the type.
 
 **The interpolation.** The frame at grid instant `g` carries the field at **`g − 4 frames`**, a
 fixed lag of one poll interval (31.25 ms), interpolated linearly between the two samples whose
@@ -136,8 +136,9 @@ that already carry `status` 4 WARMUP.
 2. `DRDY` rises: TIM3 captures it; the EXTI on the same pin wakes the core; the nine bytes of `MX ·
    MY · MZ` are read over SPI1 in silence — the chip is idle, the bus traffic is the only activity
    in the pod, and the next `POLL` is 31 ms away: bus traffic and measurement never overlap.
-3. The raw 24-bit counts become nT by the cycle count's gain — **75 counts/µT at 200, scaling
-   with the count** — then the pod's calibration: `B = M × (raw − offset)`, `M` the 3×3
+3. The raw 24-bit counts become nT by the cycle count's gain — **75 counts/µT at 200, 13 nT a count,
+   scaling
+with the cycle count** — then the pod's calibration: `B = M × (raw − offset)`, `M` the 3×3
    sphere-fit matrix (gains and non-orthogonality) in 2⁻¹⁴ and `offset` the hard-iron vector in
    raw counts, both from the tumble at the wellhead (§9).
 4. The temperature correction: `B × (1 + γ × (T − 20 °C))` per axis, γ in 2⁻¹⁶/K from the
@@ -172,7 +173,7 @@ flag** in the header says when the supply left `VIN_WINDOW` (`../core/PROTOCOL.m
 | register | r/w | what |
 |---|---|---|
 | `0x0002 STATUS` | r | the node state, the rung state, the sensor state, the ranging width |
-| `0x0010 CYCLE` | r/w | the cycle count per axis, 50–400, default **100**; the poll rate follows: 32 Hz to 200, 16 Hz above |
+| `0x0010 CYCLE` | r/w | the cycle count per axis, 50–400, default **200**; the poll rate follows: 32 Hz to 200, 16 Hz above |
 | `0x0011 CAL` | r/w | `M` 9 × int16 in 2⁻¹⁴ and `offset` 3 × int32 in raw counts, 30 B, `kind` 5 both ways — written from the tumble as a `kind` 5 frame down |
 | `0x0012 BASELINE` | r/w | 3 × int32 in nT; a write of 0 takes a minute's mean as the new baseline |
 | `0x0013 GAMMA` | r/w | 3 × int16 temperature coefficients in 2⁻¹⁶/K |
@@ -186,7 +187,7 @@ flag** in the header says when the supply left `VIN_WINDOW` (`../core/PROTOCOL.m
 | `0xFF0B REPORT_INTERVAL` | r/w | seconds between `REPORT` frames, default 60; 0 disables |
 | `0xFF13 DELAY` | r/w | the frames the unit holds before it sends — written by its Argus at floor-up, 16, and persisted; never below 8, the image's floor, because `RESEND` is answered from this buffer (`../core/PROTOCOL.md` §7) |
 
-`HARD_RESET`: the NUMBER to 15, the baseline and the alarm cleared, the cycle count to 100; **the
+`HARD_RESET`: the NUMBER to 15, the baseline and the alarm cleared, the cycle count to 200; **the
 calibration and the coefficients are kept** — they are the pod's, potted with it.
 
 **Up the link unasked:** `ACK` after a critical command and the `REPORT` frame once a minute —

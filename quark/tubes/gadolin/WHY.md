@@ -32,8 +32,9 @@ film, feedback pair, snubber) and a `TPS7A2033` 3.3 V rail for a `74AHC1G14` Sch
 `BAV99` pairs; the counting H523 on an HSE crystal, reading PA0–PA12.
 
 **One 400 V module on `Quark-Tubes` feeds every GM tube** (`../HARDWARE.md`, *The one 400 V
-source*); the cathode pulse enters a GPIO directly, so no rail or Schmitt; thirteen wires retired
-the diodes; the counting board, crystal-less, reads PD0–PD12 with PC4 and PC9 (`../HARDWARE.md`).
+source*); the cathode pulse enters a GPIO behind a resistor and a `BAV99`, so no Schmitt; thirteen
+wires retired the diodes; the counting board, crystal-less, reads PD0–PD12 with PC4 and PC9
+(`../HARDWARE.md`).
 
 ## Glass GM tubes for the ring — refused
 
@@ -56,3 +57,10 @@ Gd core, a ring of 10–12 `SI-22G`, Gd-free polyethylene, closed graphite refle
 ε ≈ 0.45 × 0.036 ≈ 1.6 % at 12; three rings, 2–3× more. Background ~13.9 cps at 12, ~0.05 counts
 in a 3.7 ms window, so 2–3 coincidences stand out; TGF neutrons want a ~50–100 ms window.
 Superseded by the 13-tube star-moderator build (`CONSTRUCTION.md`).
+
+## The pin's own clamp on the thirteen lines — superseded by a `BAV99` each
+
+The lines leaned on a diode to the rail inside the H523 and on 5 mA of injection. An `FT` pin has no
+such diode, stands 6.0 V at the most and allows no positive injection (DS14540, Tables 16 and 17):
+400 V through 100 kΩ would lift it until it broke. A Zener to ground was the other way; at the
+microamps of a pulse it conducts well under its voltage and eats the edge.

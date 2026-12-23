@@ -12,8 +12,7 @@
 
 **The board:** an STM32H523 (LQFP100), a `THVD1450`, a `TCAN334`, a `PCA9306`, the `ID`
 resistor, four two-pole terminal blocks, two pin headers, the SWD header, the status LED and the
-power body. Nothing else — no buck, no LDO,
-no crystal, no I²C pull-up toward the head.
+power body. And the house crystal. Nothing else — no buck, no LDO, no I²C pull-up toward the head.
 
 ## Rails
 
@@ -21,10 +20,12 @@ no crystal, no I²C pull-up toward the head.
 |---|---|---|
 | **3.3 V** | the Mayak's, over the power body, behind the Mayak's 0.15 A polyfuse | the H523, the three transceivers, the pull-ups — **≤ 100 mA in all**, the budget on the pin |
 
-No 12 V terminal and no regulator on the board. The `PCA9306`'s high side takes the bought
-part's own rail on the I²C-out terminal, which is what the part exists for.
+No 12 V terminal and no regulator on the board. The `PCA9306`'s high side takes the bought part's
+own rail on the I²C-out terminal: `VREF1` on the 3.3 V, `VREF2` and `EN` joined and 200 kΩ to
+`V_ref`, 4.7 kΩ to 3.3 V on this board's side and 4.7 kΩ to `V_ref` on the bought part's (TI,
+SCPS113).
 
-**Draw, by part:** the H523 at 8 MHz from flash ~1–2 mA · `THVD1450` receiving ~1 mA, in
+**Draw, by part:** the H523 at 16.8 MHz from flash ~2–3 mA · `THVD1450` receiving ~1 mA, in
 shutdown (`RE#` high, `DE` low) microamps · `TCAN334` in standby (`STB` high) 15 µA below
 85 °C, 20 µA above, 3.5 mA recessive and up to **55 mA on dominant bits** into 60 Ω — the one
 figure that sets the budget. **The budget on the pin is 100 mA**, which leaves the parts' own
@@ -33,10 +34,14 @@ half times it.
 
 ## Clock
 
-**4 MHz on the CSI or 8 MHz on the HSI ÷ 8**; no crystal, no PLL. What runs: one I²C (slave to the
-head), two USARTs (485, TTL), one I²C (out), the FDCAN — each clocked only while its face is in use.
-Everything else off. The rates the faces carry: Modbus RTU up to 115 200 8N1 on the 485, a BMS's
-UART at 9 600, CAN at 250 kb/s, the head's I²C 100–400 kHz — 4 MHz holds all but 400 kHz I²C.
+**The house crystal, 2²⁴ = 16.777216 MHz, straight into SYSCLK.** An internal RC does not hold the
+faces: the CSI drifts −3.7/+4.5 % over 0–85 °C and the HSI −2/+1 % (DS14540, Tables 43 and 44),
+where a UART takes about 2 % and CAN a fraction of one. PLL1 runs only while the CAN face is in use
+and gives the FDCAN its 2²⁶. What runs: one I²C (slave to the head), two USARTs (485, TTL), one I²C
+(out), the FDCAN — each clocked only while its face is in use. Everything else off. The rates the
+faces carry: Modbus RTU up to 115 200 8N1 on the 485, a BMS's UART at 9 600, CAN at 250 or 500 kb/s,
+the head's I²C 100–400 kHz. The errors: 115 200 out of 2²⁴ is a divisor of 146, 0.25 %; 9 600 is
+1748, 0.02 %; CAN out of 2²⁶ is 268 or 134 quanta a bit, 0.16 %.
 
 ## The processor — pins, timers, clock tree
 
@@ -53,7 +58,7 @@ assigned or listed free — nothing is left to guess.*
 | UART TTL | **USART2** | PA2 `TX` · PA3 `RX` | a BMS's own UART, direct on the terminal | 3.3 V levels, 5 V-tolerant inputs |
 | I²C out | **I2C3**, master | PD6 `SCL` · PD7 `SDA` | the `PCA9306`'s low side | 100 kHz |
 | CAN | **FDCAN1** | PD1 `TX` · PD0 `RX` · PE5 `STB` | the `TCAN334`, asleep until a part wants it | classic CAN, 250 kb/s |
-| clock | **CSI** or **HSI ÷ 8** | none | 4 or 8 MHz, no crystal, no PLL | |
+| clock | **HSE crystal** | PH0 · PH1 | 2²⁴, the house crystal; PLL1 for the FDCAN alone | |
 | debug | **SWD** | PA13 · PA14 | | no JTAG, no trace |
 
 The `ID` resistor, **91 kΩ to ground**, sits on the body's `ID` pin and no processor pin reads it;
@@ -74,8 +79,8 @@ the Mayak does, against its 10 kΩ, as 0.90.
 | 9 | PC15 | — | | | free |
 | 10 | VSS | | | | |
 | 11 | VDD | 3.3 V | | | |
-| 12 | PH0 | — | |  | free — no crystal, the CSI or the HSI |
-| 13 | PH1 | — | |  | free |
+| 12 | PH0 | `OSC_IN` | HSE crystal | | 2²⁴ = 16.777216 MHz, the house crystal |
+| 13 | PH1 | `OSC_OUT` | HSE crystal | |  |
 | 14 | NRST | reset | |  | 100 nF, no pull beyond the internal |
 | 15 | PC0 | — | | | free (ADC) |
 | 16 | PC1 | — | | | free (ADC) |
@@ -164,8 +169,8 @@ the Mayak does, against its 10 kΩ, as 0.90.
 | 99 | VSS | | | | |
 | 100 | VDD | 3.3 V | | | |
 
-**17 GPIO used, 63 free** (PA0 · PA1 · PA4–PA12 · PA15 · PB0–PB5 · PB10 · PB12–PB15 · PC0–PC7 ·
-PC9–PC15 · PD2 · PD3 · PD5 · PD8–PD15 · PE0 · PE4 · PE6–PE15 · PH0 · PH1).
+**19 GPIO used, 61 free** (PA0 · PA1 · PA4–PA12 · PA15 · PB0–PB5 · PB10 · PB12–PB15 · PC0–PC7 ·
+PC9–PC15 · PD2 · PD3 · PD5 · PD8–PD15 · PE0 · PE4 · PE6–PE15).
 
 ### Timers
 
@@ -178,13 +183,12 @@ PC9–PC15 · PD2 · PD3 · PD5 · PD8–PD15 · PE0 · PE4 · PE6–PE15 · PH0
 
 | | |
 |---|---|
-| source | **CSI 4 MHz**, or **HSI 64 MHz ÷ 8 = 8 MHz** where the head runs its I²C at 400 kHz |
-| PLL | none |
+| source | **HSE, the house crystal 2²⁴ = 16.777216 MHz — `SWXBEABVF0-16.777216`**, 12 pF C0G on each side |
+| PLL1 | **M 2 · N 32 · Q 4** → VCO 2²⁸, `Q` 2²⁶ = 67.108864 MHz into the FDCAN; on only while the CAN face is in use |
 | SYSCLK, AHB, APB1/2 | the source, undivided |
 | peripheral kernels | each face's clock enabled only while the face is in use |
 
-No crystal and no `OSC_IN`: the rates this board carries — 115 200, 9600, 250 kb/s, 100–400 kHz —
-all sit under the CSI's tolerance, and the board has no time role.
+The crystal is here for the UART's and the CAN's bit times; the board has no time role.
 
 ### Analogue and reference
 
@@ -200,15 +204,16 @@ nothing is measured on this board and no ADC channel is used.
 |---|---|---|---|---|
 | 485 | `THVD1450` (TI, SOIC-8), behind 2× 10 Ω and an `SM712` at the terminal | 3.3 V | `RE#` high + `DE` low = shutdown | ±18 V on `A`/`B` |
 | CAN | `TCAN334` (TI, SOIC-8), behind 2× 10 Ω and a `PESD2CAN` at the terminal | 3.3 V | `STB` high = standby, 15 µA, a bus wake-up pattern driving `RXD` low; `STB` low = normal; `SHDN` (pin 5) tied to ground | ±14 V on `CANH`/`CANL`, ±12 V common mode, ±12 kV IEC 61000-4-2 on the bus pins, dominant time-outs on `TXD` and `RXD` |
-| I²C out | `PCA9306` (TI) | 3.3 V low side, the bought part's rail high side | — | — |
+| I²C out | `PCA9306` (TI) | 3.3 V low side, the bought part's rail high side | `EN` with `VREF2`, 200 kΩ to `V_ref` | one channel of `TPD4E05U06` a line at the header, then 33 Ω |
 
 **Every bus that meets a cable carries the house three parts, in the house order** — from the
 terminal inward the transil, the series resistors, the transceiver (`../core/HARDWARE.md`): on the
-485 pair an `SM712` and 2× 10 Ω, on the CAN pair a `PESD2CAN` and 2× 10 Ω. **CAN termination:**
-**100 Ω across `CANH`/`CANL` behind a jumper, on the transceiver side of the 10 Ω pair, so the bus
-sees its 120 Ω**; fitted when Hermes is one end of the bus, which on an in-box cable to one BMS it
-is. **485:** no termination and no bias on the board; the cable is in-box and short, and the
-bought unit carries its own.
+485 pair an `SM712` and 2× 10 Ω, on the CAN pair a `PESD2CAN` and 2× 10 Ω, on each line of the UART
+and the I²C headers one channel of a `TPD4E05U06` and 33 Ω. **CAN termination:** **100 Ω across
+`CANH`/`CANL` behind a jumper, on the transceiver side of the 10 Ω pair, so the bus sees its 120
+Ω**; fitted when Hermes is one end of the bus, which on an in-box cable to one BMS it is. **485:**
+no termination and no bias on the board; the cable is in-box and short, and the bought unit carries
+its own.
 
 **3.3 V is enough on every face and no face carries a supply.** 485 is differential — a 3.3 V
 transceiver drives ≥ 1.5 V into a receiver that thresholds at ±200 mV, whatever the far end runs on.
@@ -264,7 +269,8 @@ not a power board: `ENABLE` and `A_SEL` land on nothing, and its I²C address is
 
 | part | qty | where |
 |---|---|---|
-| `STM32H523VE`, LQFP100 | 1 | the processor — no crystal |
+| `STM32H523VE`, LQFP100 | 1 | the processor |
+| `SWXBEABVF0-16.777216` + 2× 12 pF C0G | 1 set | HSE |
 | 2× 1 µF 50 V 0805 + 2× 100 nF 0603 | 2 sets | `VCAP` |
 | 100 nF 50 V | one a supply pin | every `VDD`, the three transceivers |
 | 10 µF 50 V | 1 | the processor's bulk |
@@ -272,7 +278,8 @@ not a power board: `ENABLE` and `A_SEL` land on nothing, and its I²C address is
 | 2.2 µH `WPN252012H2R2MT` + 2× (10 µF + 100 nF) | 1 set | `VDDA` / `VREF+`, π |
 | `THVD1450` · 2× 10 Ω · `SM712` | 1 set | the 485 face |
 | `TCAN334` · 2× 10 Ω · `PESD2CAN` · 100 Ω + a 2-pin jumper | 1 set | the CAN face and its termination |
-| `PCA9306` + 2× 4.7 kΩ | 1 | the I²C out, the pull-ups on the low side |
+| `PCA9306` + 4× 4.7 kΩ + 200 kΩ | 1 set | the I²C out, two pull-ups a side, the bias of `VREF2` and `EN` |
+| `TPD4E05U06` + 4× 33 Ω | 1 set | the UART and the I²C headers, one channel a line |
 | 91 kΩ | 1 | `ID`, 0.90 |
 | 1 kΩ + LED | 1 | the status LED on PD4 |
 | `DGPS2.5R-5.0`, two-pole | 4 | the 485 and the CAN terminals |

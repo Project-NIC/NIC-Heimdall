@@ -154,3 +154,8 @@ against.
 The six coil series resistors are a gain term that cancels to first order in the ± difference and
 is calibrated with the gain; a Basic 120 Ω thick film serves. `REXT`, the timing
 reference whose value and tempco are the gain, keeps its 33 kΩ thin film at 0.1 %.
+
+## 100 cycles an axis — superseded by 200
+
+100 cycles give 37.5 counts a µT, 26 nT a count, twice the 13 nT the sonde is built for. 200 take
+6.8 ms for the three axes out of a 31 ms poll.

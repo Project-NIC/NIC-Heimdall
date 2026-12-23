@@ -15,8 +15,8 @@ STM32H523VET6 that keeps the time, and MYIR's module `MYC-LR3576J` with Rockchip
 which Linux computes. Figures are taken from the parts' sheets or computed from them; where an
 amplifier's behaviour is given, it is from the maker's own simulation model.
 
-**The module's pads are given here by the names of the RK3576J's signals.** Their numbers, and what
-is said to wait on MYIR beside a part, come from MYIR's pin description.
+**The module's pads are given here by the names of the RK3576J's signals.** Their numbers and
+voltages are from MYIR's *MYC-LR3576X Pin List*, V1.0.
 
 ---
 
@@ -255,8 +255,16 @@ board stands for all of them:
    PE10, `TIM1_CH2N`, goes to `VI_CIF_D1` through a second 33 Ω that is left unfitted, `DCOA`'s then
    being taken off.
 
-**So these pads have to be at 1.8 V.** That they are, and that all nineteen are brought out and
-free, waits on MYIR.
+**These pads stand at 1.8 V and all nineteen are brought out,** as the module's second Ethernet, a
+few UARTs and free GPIO, none of which this board uses:
+
+| `VI_CIF_` | `CLKI` | `HREF` | `VSYNC` | `D0` | `D1` | `D2` | `D3` | `D4` | `D5` | `D6` |
+|---|---|---|---|---|---|---|---|---|---|---|
+| pad | B47 | B33 | B32 | A9 | A11 | A33 | A6 | A8 | A30 | B72 |
+
+| `VI_CIF_` | `D7` | `D8` | `D9` | `D10` | `D11` | `D12` | `D13` | `D14` | `D15` |
+|---|---|---|---|---|---|---|---|---|---|
+| pad | B71 | B29 | B45 | B28 | B62 | B30 | B31 | A89 | A88 |
 
 **The clock's own trembling** is ±15 ps from cycle to cycle, typical (DS14540, Table 46 at 560
 MHz). If that whole figure is taken for the converter's uncertainty, a station that fills the
@@ -295,11 +303,14 @@ Cortex-A53 at 1.4, 43 × 45 mm, LGA 381, soldered. A sample is some USD 147.
 
 | line | H523 | module | direction | what it does |
 |---|---|---|---|---|
-| `M_CS` · `M_SCK` · `M_MOSI` · `M_MISO` | PA4 · PA5 · PA7 · PA6, `SPI1`, the slave | an SPI, the master | both | the module hands over its records and fetches the time and the settings |
-| `M_RDY` | PC4 | a free GPIO | to the module | high while the H523 has room for a block |
-| `M_UP` | PC5 | the module's 1.8 V of these pads, through 10 kΩ | to the H523 | high while the pads have their voltage |
-| `CON_TX` · `CON_RX` | PD5 · PD6, `USART2` | the console `UART0` | both | Linux's console and the boot loader's |
+| `M_CS` · `M_SCK` · `M_MOSI` · `M_MISO` | PA4 · PA5 · PA7 · PA6, `SPI1`, the slave | `SPI1_M0`, the master: `CSN0` A66 · `CLK` A46 · `MOSI` A47 · `MISO` A65, at 1.8 V | both | the module hands over its records and fetches the time and the settings |
+| `M_RDY` | PC4 | `GPIO1_C0`, A81, at 1.8 V | to the module | high while the H523 has room for a block |
+| `M_UP` | PC5 | `VCC_1V8_S3`, B18 and B19, through 10 kΩ | to the H523 | high while the pads have their voltage |
+| `CON_TX` · `CON_RX` | PD5 · PD6, `USART2` | `UART0`, its `RX` A93 and `TX` A92, **at 3.3 V** | both, `CON_TX` through `U26`, `CON_RX` through `U25` | Linux's console and the boot loader's |
 | `M_EN` · `M_PG` | PB0 · PB1 | — | | its 5 V on, and the 5 V good; both at `U29` |
+
+**The console is the only one at 3.3 V,** so it takes a free channel of each translator the sockets
+have. `CON_TX` stays low until `M_UP`, so an unfed pad sees no voltage.
 
 The SPI runs at 12.5 MHz at the most, mode 0, and carries 1.5 MB a second; the bus takes 512 frames
 of 32 B, 16 kB. The H523's side of its timing: its data 12 ns after the clock's edge, held 6.5 ns;
@@ -326,8 +337,9 @@ only then opens the SPI or the console; when `M_UP` falls it closes both.
 
 ### What else it needs
 
-- **The boot straps** for the eMMC, and a switch for the first load over USB on a four-pin header
-  beside the module; the pads wait on MYIR.
+- **The start:** the module looks at a card, then its eMMC, then USB, by itself; its strap, pad A1,
+  stays open. A button from pad A24 to ground is for a new load, over USB on a four-pin header
+  beside the module.
 - **A soldered frame with a lid** around the module and its converter, on the ground plane. The
   memory and the processor make noise in the very band the loops receive.
 - **The heat:** the lid touches the processor through a soft pad and goes to the wall of the box.
@@ -385,11 +397,11 @@ At the sheets' maxima, all at once.
 **Connectors: `NB IN` · `PWR IN` · `LOOP A` · `LOOP B` · `12V`.** A measuring unit stands outside,
 so both bodies are unit-end sockets and no processor pin switches anything on them.
 
-| part | `DIR` | lines | unused |
+| part | `DIR1` · `DIR2` | lines | unused |
 |---|---|---|---|
-| **`U25`** `SN74AXC8T245`, inbound, 3.3 → 1.8 V | to ground | `NB IN`: `CLK`, `RXD`, `RXD_ECHO`, `SD` · `PWR IN`: `ALERT`; each 100 kΩ to ground on the 3.3 V side | three, to ground |
-| **`U26`** the same, outbound, 1.8 → 3.3 V | to the 1.8 V | `NB IN`: `TXD`, `DE` · `PD_AMP` · the relays' four lines; each with its 100 kΩ on the 1.8 V side | one, to ground |
-| **`U27`** `PCA9306` | — | `PWR IN`: `SDA`, `SCL`; 4.7 kΩ on each side; `VREF2` and `EN` 200 kΩ to the 3.3 V | — |
+| **`U25`** `SN74AXC8T245`, inbound, 3.3 → 1.8 V | both to ground | `NB IN`: `CLK`, `RXD`, `RXD_ECHO`, `SD` · `PWR IN`: `ALERT` · the module's `CON_RX`; each 100 kΩ to ground on the 3.3 V side | two, to ground |
+| **`U26`** the same, outbound, 1.8 → 3.3 V | `DIR1` to the 1.8 V, `DIR2` to ground | `NB IN`: `TXD`, `DE` · `PD_AMP` · the relays' four lines · `CON_TX`; each with its 100 kΩ on the 1.8 V side | none |
+| **`U27`** `TCA9800` | — | `PWR IN`: `SDA`, `SCL`; side A to the socket, `VCCA` and `EN` on the 3.3 V, 4.7 kΩ to 3.3 V; side B to the processor, `VCCB` on the 1.8 V, **no pull-up on it** | — |
 
 | pin | `NB IN`, 2×6 | pin | `PWR IN`, 2×4 |
 |---|---|---|---|
@@ -504,8 +516,8 @@ Rev 3, Tables 13, 14 and 15. Every signal is 1.8 V logic.
 | 83 | PD2 | — | | | free |
 | 84 | PD3 | — | | | free |
 | 85 | PD4 | `LED` | GPIO | out | the status LED, fitted — 1 kΩ from the 3.3 V, the pin open-drain (`../core/HARDWARE.md`) |
-| 86 | PD5 | `CON_TX` | `USART2_TX` | out | to the module's console, 33 Ω |
-| 87 | PD6 | `CON_RX` | `USART2_RX` | in | from the module's console; 100 kΩ to ground |
+| 86 | PD5 | `CON_TX` | `USART2_TX` | out | to the module's console through `U26`, 33 Ω; 100 kΩ to ground |
+| 87 | PD6 | `CON_RX` | `USART2_RX` | in | from the module's console through `U25` |
 | 88 | PD7 | — | | | free |
 | 89 | PB3 | `RXD` | `TIM2_CH2` capture | in | the same net as PB7: the start edge of the card's frame |
 | 90 | PB4 | — | | | free |
@@ -513,17 +525,16 @@ Rev 3, Tables 13, 14 and 15. Every signal is 1.8 V logic.
 | 92 | PB6 | `TXD` | `USART1_TX` / `TIM4_CH1` | out | through `U26` to `NB IN`, and the ranging return; 100 kΩ to 1.8 V |
 | 93 | PB7 | `RXD` | `USART1_RX` / `TIM4_CH2` | in | through `U25`; the pins switch to TIM4 for the ranging instant |
 | 94 | BOOT0 | 10 kΩ to ground | | |  |
-| 95 | PB8 | `SCL` | `I2C1_SCL` | i/o | through `U27` to `PWR IN`; 4.7 kΩ to 1.8 V on this side |
+| 95 | PB8 | `SCL` | `I2C1_SCL` | i/o | through `U27` to `PWR IN`; no pull-up on this side |
 | 96 | PB9 | `SDA` | `I2C1_SDA` | i/o | the same |
 | 97 | PE0 | — | | | free |
 | 98 | VCAP | the internal LDO | | | 2× 1 µF 50 V 0805 + 2× 100 nF 50 V 0603 — 2.2 µF, the sheet's 2.2 µF ±20 % |
 | 99 | VSS | | | | |
 | 100 | VDD | 1.8 V | | | 100 nF at the pin |
 
-**40 GPIO used, 39 free, `PH1` unconnected**
-(PE3 · PE5 · PE6 · PC13 · PC14 · PC15 · PC2 · PC3 · PA0 · PA1 · PA2 · PB2 · PE13 · PB10 · PB12 ·
-PB13 · PB14 · PB15 · PD8 · PD15 · PC6 · PC7 · PC9 · PA9 · PA10 · PA11 · PA12 · PA15 · PC10 · PC11
-· PC12 · PD0 · PD1 · PD2 · PD3 · PD7 · PB4 · PB5 · PE0).
+**40 GPIO used, 39 free, `PH1` unconnected** (PE3 · PE5 · PE6 · PC13 · PC14 · PC15 · PC2 · PC3 · PA0
+· PA1 · PA2 · PB2 · PE13 · PB10 · PB12 · PB13 · PB14 · PB15 · PD8 · PD15 · PC6 · PC7 · PC9 · PA9 ·
+PA10 · PA11 · PA12 · PA15 · PC10 · PC11 · PC12 · PD0 · PD1 · PD2 · PD3 · PD7 · PB4 · PB5 · PE0).
 
 ### Timers
 
@@ -572,7 +583,7 @@ PB13 · PB14 · PB15 · PD8 · PD15 · PC6 · PC7 · PC9 · PA9 · PA10 · PA11 
 | U16, U17 | **`DRV8210DRLR`** — the relays' drivers | 2 |
 | U22, U23 | **`TPS629206`** — 1.8 V and 4.0 V | 2 |
 | U25, U26 | **`SN74AXC8T245`** — the translators | 2 |
-| U27 | **`PCA9306`** — the I²C to `PWR IN` | 1 |
+| U27 | **`TCA9800`** — the I²C to `PWR IN` | 1 |
 | U28 | **MYIR `MYC-LR3576J`**, 4 GB, 32 GB, −40…+85 °C, some USD 147 | 1 |
 | U29 | **`TPS62903`** — the module's 5 V | 1 |
 | K1–K4 | **TE `IM41GR`** — the gain of S2, two a loop | 4 |
@@ -585,4 +596,5 @@ PB13 · PB14 · PB15 · PD8 · PD15 · PC6 · PC7 · PC9 · PA9 · PA10 · PA11 
 | R, C | as in §3, §4, §8 and *Pins*; the 2 Ω `CRCW2512-HP` ×4 | — |
 | RT1 | `NCP18XH103F03RB` with 10 kΩ 1 % — the board's thermometer | 1 |
 | the sockets | `BX2.54-2xNA` 2×6 and 2×4 · `DGPS2.5R-5.0` ×2 · M5 screws ×4 | — |
-| the frame, the service header | as on Jansky's board | 1 each |
+| the frame | as on Jansky's board | 1 |
+| the service header | four pins, USB and ground, with the button to pad A24 beside it (§7) | 1 |

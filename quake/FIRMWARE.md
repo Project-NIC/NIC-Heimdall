@@ -200,8 +200,8 @@ enough for a tilt moving over minutes.
 
 **The RM3100 is Gauss's channel on this board and is read Gauss's way** (`../gauss/FIRMWARE.md` §4):
 `POLL` on a TIM2 compare every 4th frame, **32 Hz**; `DRDY` on PD10 (EXTI10) timestamps TIM2 in its
-handler — the handler's microseconds against a 3.5 ms conversion; the sample's instant is `DRDY`
-less 1.76 ms — the middle axis's middle — the three axes as one instant; and the frame at grid
+handler — the handler's microseconds against a 6.8 ms conversion; the sample's instant is `DRDY`
+less 3.41 ms — the middle axis's middle — the three axes as one instant; and the frame at grid
 instant `g` carries the field at **`g − 4 frames`**, interpolated linearly between the two samples
 that bracket it — the same fixed lag as Gauss, so the archive subtracts one constant for both.
 
@@ -237,7 +237,7 @@ processor asleep in `WFI` between them.
 | | interrupts | `INT1` data-ready, push-pull, pulse | |
 | SCL3300 | mode | **Mode 1** (±90°) or **Mode 4** (±10°), `CFG` 3, chosen once at calibration (§7) | range against resolution; a near-level install takes Mode 4's 10 Hz LPF and lowest noise. The mode commands, CRC included: Mode 1 `0xB400001F` · Mode 2 `0xB4000102` · Mode 3 `0xB4000225` · Mode 4 `0xB4000338` |
 | | read | `ACC_X/Y/Z` and `TEMP`, 32-bit pipelined frames, CRC-8 poly 0x1D checked, `RS` bits checked | |
-| RM3100 | cycle counts | **100 per axis**, as Gauss — 1.18 ms an axis, 3.5 ms the three, from the manual's 850 Hz single-axis maximum | the LR timebase is `REXT`; the count sets resolution against time |
+| RM3100 | cycle counts | **200 per axis**, as Gauss — 2.27 ms an axis, 6.8 ms the three, 13 nT a count, from the manual's 440 Hz single-axis maximum | the LR timebase is `REXT`; the count sets resolution against time |
 | | mode | single measurement on `POLL`, `DRDY` on PD10 | no continuous mode — the chip idles between polls |
 | TMP117 | mode | continuous, 1 s, 8× averaging | the board temperature — the report frame's third word |
 | the coil NTC | the divider | switched on for the conversion only, once a minute | the coils' temperature — the report frame's fourth word |

@@ -69,7 +69,7 @@ beside its profile.
 | 4 | `baro` | the `BMP585` answers on `I2C4` |
 | 5 | `probe_down` | its switch on, the `SHT45` at 5 cm answers on `I2C2`, the switch off |
 | 6 | `probe_up` | the same at 2 m, on `I2C3` |
-| 7 | `radio` | the SX1262 reset, `BUSY` low, its band and spreading factor set |
+| 7 | `radio` | the SX1262 reset, `BUSY` low, its crystal's supply set on `DIO3` — 1.8 V, which has to stay 0.2 V under the rail — and `DIO2` given to the RF switch, its band and spreading factor set |
 | 8 | `first_packet` | the first packet acknowledged, the slot taken; on LoRaWAN the join |
 
 A step that fails is written with its result — `absent`, `wrong`, `timeout`, `error` — and the unit

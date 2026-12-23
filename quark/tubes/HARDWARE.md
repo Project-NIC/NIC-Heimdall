@@ -219,6 +219,11 @@ EXTI and sits on PB13, above the ring's 0–12: PC8 is EXTI8 and tube 9 is on PD
 **42 GPIO used, 38 free** (PA4–PA12 · PB0–PB2 · PB5 · PB10 · PB12 · PB15 · PC5 · PC7–PC8 · PC10–PC15
 · PD13 · PD15 · PE0 · PE3 · PE8 · PE10–PE15 · PH0–PH1).
 
+**The thirteen ring lines have a `BAV99` each at the pin,** to the 3.3 V and to ground: a line comes
+in through 100 kΩ from Gadolin's board, the diode stops it at ~4 V, and 400 V on the line is 4 mA
+into the rail. The H523's `FT` pins have no diode to the rail of their own and stand 6.0 V at the
+most (DS14540, Tables 16 and 17).
+
 ### Timers
 
 | timer | bits | kernel | pins | job |
