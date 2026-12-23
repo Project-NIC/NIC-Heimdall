@@ -76,7 +76,7 @@ contract** (`../core/PROTOCOL.md` §7). What is Marconi's own:
 |---|---|
 | type, slots | 4; **`GET slots` answers 4**, and the card gives three more NUMBERs and slots to the same tag |
 | the timebase | `TIM2` at 2²⁷, never reset; a round is 2²⁰ ticks |
-| the buffer | `DELAY` rounds of four frames, 32 rounds and 5.1 kB behind a Bifrost; `RESEND` is answered from it |
+| the buffer | 192 rounds of four frames, 30.7 kB, sent `DELAY` rounds after they are made; `RESEND` is answered from it in the second frame-time of the asked slot's block, behind the data |
 | the ranging | PB6 and PB7 go over to `TIM4`: the edge back after 256 ticks, 1.91 µs |
 
 ## 5. Time
@@ -360,7 +360,7 @@ module** over the bus is open; on the bench it goes in over the service header.
 ## 12. The budget
 
 The H523 has less to do than on Jansky: four frames and one exchange a round, under 5 % and under
-20 kB, an estimate.
+50 kB, an estimate.
 
 | on the RK3576J, estimates | where | of one core |
 |---|---|--:|

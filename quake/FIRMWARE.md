@@ -112,9 +112,9 @@ in the circular buffer for the `RESEND` the card will send.
 
 **The gaps.** CONTROL frames addressed to the node arrive in its own block's third frame-time and
 are answered in the fourth — `GET` under `GET`, `SET` with `ACK`, `RESEND frame · unix.0` with the
-buffered frame from the circular buffer of `DELAY` frames (a `RESEND` reply displaces that period's
-DATA sample; the buffer holds the displaced one too). A broadcast (0xFF) is taken by every node.
-`TICK` is ignored by a running node.
+buffered frame from the 192-frame circular buffer, in the block's second frame-time, behind the
+data: a repeat never takes a sample's place (`../core/blocks/nodbus.md`). A broadcast (0xFF) is
+taken by every node. `TICK` is ignored by a running node.
 
 **Ranging.** `SET` of the ranging register arms the turnaround for the next DATA frame's block:
 after its DATA frame the node switches PB6/PB7 from USART1 to TIM4, raises `DE`, and TIM4 runs
@@ -305,7 +305,7 @@ computed here — the head takes the arctangent of the SCL3300 vector.
 | `TICK` | ignored while running; the phase source on a rejoin |
 | `END` | §4 |
 | `HARD_RESET` | the NUMBER to 15, the matrix to the identity, the ranges and the mode to the defaults, the present-mask cleared; then a reset — the node comes up fresh at 38 400 |
-| `RESEND frame · unix.0` | the frame from the circular buffer, in the node's own slot |
+| `RESEND frame · unix.0` | the frame from the circular buffer, in the second frame-time of the slot's block, behind the data (`../core/blocks/nodbus.md`) |
 | `GET reg` | up to 24 bits under `GET`; a wider register as a DATA frame, `kind` 5, the register number first |
 | `SET reg · value` | up to 24 bits in `arg2` and the two reserve bytes; a wider register — `R_level` — arrives as a `kind` 5 frame, the register number first; written, applied, `ACK`; a setting that reaches the sensor marks the first affected frame `status` 5 CHANGED |
 
@@ -334,7 +334,7 @@ computed here — the head takes the arctangent of the SCL3300 vector.
 | `0xFF0A VIN_WINDOW` | r/w | the supply window — minimum and maximum voltage in 0.1 V, maximum current in 10 mA; the SUPPLY flag outside it. The house register every unit with a power body carries; defaults 10.0 · 20.0 V and the run's measured load with margin |
 | `0xFF0B REPORT_INTERVAL` | r/w | seconds between `REPORT` frames, default 60; 0 disables. The house register every unit carries |
 | `0xFF10 ID` | r | the two `ID` codes read at boot |
-| `0xFF13 DELAY` | r/w | the frames the unit holds before it sends — written by its parent at floor-up, 32 on a Bifrost port, and persisted; never below 8, the image's floor, because `RESEND` is answered from this buffer (`../core/PROTOCOL.md` §7) |
+| `0xFF13 DELAY` | r/w | the frames the unit holds before it sends — written by its parent at floor-up, 32 on a Bifrost port, and persisted; never below 8, the image's floor; the buffer is 192 frames deep whatever it says, and `RESEND` is answered from it (`../core/PROTOCOL.md` §7) |
 
 **Up the link unasked:** `ACK` after a critical command and the `REPORT` frame once a minute —
 nothing else. `ERROR` only answers a command that failed; a fault is the header's `FAULT` flag, and
@@ -416,7 +416,7 @@ that fails its check is no set.
 | DMA channels | 9 — SPI1/2/3 RX+TX, USART1 TX, USART3 RX, ADC1 | 16 |
 | timers | TIM2 timebase · TIM4 ranging · TIM1 `EXT_CLK` · TIM3 `SYNC` · TIM15 `CLKIN` · TIM6 housekeeping | |
 | interrupts, by priority | 0 the RXD capture (TIM2 CH2) · 1 the slot compare · 2 `INT_ADXL`, `INT_ICM` · 3 the SPI DMA completions · 4 the USART idle line · 5 I2C1, I3C1 · 6 TIM6 | |
-| SRAM | circular buffer 32 × 40 B · DMA buffers · STA/LTA state · ~2 kB | 272 KB |
+| SRAM | circular buffer 192 × 40 B = 7.7 kB · DMA buffers · STA/LTA state · ~2 kB | 272 KB |
 | flash | the image · the cells 8 KB | 512 KB |
 | CPU | < 3 % at 128 Hz; `WFI` between interrupts | 2²⁷ |
 

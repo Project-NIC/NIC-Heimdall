@@ -169,7 +169,7 @@ temperature comes with every conversion and only the last one is sent.
 | `0xFF00`–`0xFF10` | r | `VERSION` · `IDENT` · `TAG` · `slots` 1 · `HEALTH` (echo/CRC misses, resends, rung losses, IWDG resets, gauge misses, alarms) · `SENSORS` (bit 0 the gauge) · `ID` |
 | `0xFF0A VIN_WINDOW` | r/w | the supply window, the SUPPLY flag outside it — the house register |
 | `0xFF0B REPORT_INTERVAL` | r/w | seconds between `REPORT` frames, default 60; 0 disables |
-| `0xFF13 DELAY` | r/w | the frames the unit holds before it sends — written by its Argus at floor-up, 16, and persisted; never below 8, the image's floor, because `RESEND` is answered from this buffer (`../core/PROTOCOL.md` §7) |
+| `0xFF13 DELAY` | r/w | the frames the unit holds before it sends — written by its Argus at floor-up, 16, and persisted; never below 8, the image's floor; the buffer is 192 frames deep whatever it says, and `RESEND` is answered from it (`../core/PROTOCOL.md` §7) |
 
 `HARD_RESET`: the NUMBER to 15, the settings to their defaults; the gauge's scaling is in its own
 memory and is never stored here.

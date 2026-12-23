@@ -986,15 +986,15 @@ into its window at Iris, carried by the unit's next acknowledgement.
   use one part family** (`G-I-N-025`: ISO145x on both, 19 + 36 ns typical on either channel from the
   datasheet; the optical boards: one module type on both; an in-box cable: wires), so the table is
   all zeros until a board's datasheets say otherwise. One register, one table, no measurement.
-- **Every record reaches the head one second after it was measured, and the unit holds its part
-  of that second — house register `0xFF13 DELAY`**, in frames, written by its parent at floor-up
-  and persisted with the set. The unit's buffer is a two-gate FIFO: a frame is written when it is
-  made and sent at its own index plus `DELAY`. **`DELAY` is never below 8** — a floor fixed in the
-  image, because this buffer is what `RESEND` is answered from. A Bifrost writes 32 and holds 96
-  itself; an Argus told 32 holds 16 and writes 16 to its sondes; 128 on every path
-  (`blocks/nodbus.md`). **A card's buffer is 192 frames deep, a
-  Bifrost's and an Argus's alike**, so a frame that has left is still there and the card answers a
-  `RESEND` from above by itself.
+- **Every record reaches the head one second after it was measured, and the unit holds its part of
+  that second — house register `0xFF13 DELAY`**, in frames, written by its parent at floor-up and
+  persisted with the set. The unit's buffer is a two-gate FIFO: a frame is written when it is made
+  and sent at its own index plus `DELAY`. **`DELAY` is never below 8** — a floor fixed in the image,
+  so that a record that points back is finished before its frame leaves. A Bifrost writes 32 and
+  holds 96 itself; an Argus told 32 holds 16 and writes 16 to its sondes; 128 on every path
+  (`blocks/nodbus.md`). **Every buffer is 192 frames deep, a unit's, a sonde's and a card's alike**,
+  so a frame that has left is still there: a unit answers a `RESEND` from its own, and a card one
+  from above by itself.
 - **A measuring unit subtracts its own chain's latency, `LAT`, where it makes the record — from
   the datasheets, not from a bench.** A converter's digital filter and the analogue front end
   ahead of it delay the input by a constant: sample `n` describes the input as it was `LAT`

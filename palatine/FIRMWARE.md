@@ -103,7 +103,7 @@ route in ticks of 2²⁷, so the grid is the card's (`../core/PROTOCOL.md` §7).
 **The slot.** One TIM2 compare a round starts USART1's DMA transmit of the 40 B frame the
 block ring assembled (§7); `DE` up for the frame, down after the last stop bit by the USART's
 `DEAT`/`DEDT`; the echo on USART3 checked when it ends; a miss counted in `HEALTH` and the
-frame held in the circular buffer of `DELAY` frames.
+frame held in the 192-frame circular buffer it is sent from.
 
 **The gaps:** `GET`, `SET`, `RESEND` and `HARD_RESET` in the node's block, as §8; **`kind` 1
 TUNNEL** frames in the gaps are the arms' (§7). `TICK` ignored while running; the phase source
@@ -287,7 +287,7 @@ register on the node.
 | `TICK` | ignored while running; the phase source on a rejoin |
 | `END` | §4 |
 | `HARD_RESET` | the NUMBER to 15, the arm table, the roster and the schedule cleared, and the QC thresholds to their defaults; then a reset — the node comes up fresh at 38 400 with every arm dark |
-| `RESEND frame · unix.0` | the frame from the circular buffer, in the node's own slot |
+| `RESEND frame · unix.0` | the frame from the circular buffer, in the second frame-time of the slot's block, behind the data (`../core/blocks/nodbus.md`) |
 | `GET reg` | up to 24 bits under `GET`; a wider register as a DATA frame, `kind` 5, the register number first |
 | `SET reg · value` | up to 24 bits in `arg2` and the two reserve bytes; a wider register — an `ARM` row, a `ROSTER` entry — arrives as a `kind` 5 frame, the register number first; written, applied, `ACK`; a change to the arm table or the roster marks the first affected frame `status` 5 CHANGED |
 
@@ -315,7 +315,7 @@ register on the node.
 | `0xFF09 SENSORS` | r | the present list: per roster entry, present · missing · faulted — 64 × 2 bits, `kind` 5 |
 | `0xFF0B REPORT_INTERVAL` | r/w | seconds between `PORTS` frames, default 60; 0 disables |
 | `0xFF10 ID` | r | the eleven `ID` codes read at boot |
-| `0xFF13 DELAY` | r/w | the frames the unit holds before it sends — written by its parent at floor-up, 32 on a Bifrost port, and persisted; never below 8, the image's floor, because `RESEND` is answered from this buffer (`../core/PROTOCOL.md` §7) |
+| `0xFF13 DELAY` | r/w | the frames the unit holds before it sends — written by its parent at floor-up, 32 on a Bifrost port, and persisted; never below 8, the image's floor; the buffer is 192 frames deep whatever it says, and `RESEND` is answered from it (`../core/PROTOCOL.md` §7) |
 
 **Up the link unasked:** `ACK` after a critical command and the `PORTS` frame once a minute — and a
 tunnel reply, nothing else. `ERROR` only answers a command that failed; a fault is the header's
@@ -379,7 +379,7 @@ empty and the payload is a leading zero until then.
 | DMA | 11 — USART1 TX, USART3 RX, RX and TX per arm, ADC1 | 16 |
 | timers | TIM2 timebase (CH2 the capture) · TIM4 ranging · TIM6 the arms' microsecond clock | |
 | interrupts, by priority | 0 the RXD capture · 1 the slot compare · 2 `ALERT` · 3 the link's idle line · 4 the arms' idle lines · 5 TIM6 compares · 6 the three I²C controllers · 7 the ADC | |
-| SRAM | the block ring 64 × 32 B · four arm buffers 256 B · the roster 64 × 10 B · the schedule 4 arms × 3600 cells × 2 B, the read time in ms, ~28 kB · the circular buffer 32 × 40 B · ~2 kB of state | 272 KB |
+| SRAM | the block ring 64 × 32 B · four arm buffers 256 B · the roster 64 × 10 B · the schedule 4 arms × 3600 cells × 2 B, the read time in ms, ~28 kB · the circular buffer 192 × 40 B · ~2 kB of state | 272 KB |
 | flash | the image · the cells 8 KB | 512 KB |
 | CPU | < 1 %: a payload assembled and a frame sent 128 times a second, a few RTU transactions a second per arm; `WFI` otherwise | 2²⁷ |
 

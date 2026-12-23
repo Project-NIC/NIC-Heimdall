@@ -104,10 +104,10 @@ the card's (`../core/PROTOCOL.md` §7).
 **The slots.** Five TIM2 compares a round, one per slot, each starting USART1's DMA transmit of the
 next 40 B frame from the chunk queue (§7); `DE` (PE2, a GPIO) up for the frame, down on the USART's
 transmission-complete, after the last stop bit; the echo on USART3 checked when it ends; a miss
-counted in `HEALTH` and the frame held in the circular buffer it is sent from — **one buffer of
-`DELAY` rounds of five**, 160 frames at a Bifrost's 32. A `RESEND frame · unix.0` is answered from
-it in the node's own slot and displaces that slot's chunk, which is re-queued at the head of the
-queue; nothing is lost, the epoch arrives one chunk later.
+counted in `HEALTH` and the frame held in the circular buffer it is sent from — **one buffer of 192
+rounds of five**, 960 frames, 38.4 kB, sent `DELAY` rounds after they are made. A `RESEND frame ·
+unix.0` is answered from it in the second frame-time of that NUMBER's block, behind the data
+(`../core/blocks/nodbus.md`), so the chunk queue never waits for a repeat.
 
 **The gaps:** `GET`, `SET`, `RESEND` and `HARD_RESET` in the node's block, as §8; a CONTROL
 frame addressed to any of the five NUMBERs is the node's. `TICK` ignored while running; the
@@ -276,7 +276,7 @@ lock and health bits.
 | `TICK` | ignored while running; the phase source on a rejoin |
 | `END` | §4 |
 | `HARD_RESET` | the NUMBERs to 15, the rate, `TIER_C` and the signal group to their defaults; then a reset — the node comes up fresh at 38 400 |
-| `RESEND frame · unix.0` | the frame from the circular buffer, in the node's own slot |
+| `RESEND frame · unix.0` | the frame from the circular buffer, in the second frame-time of the slot's block, behind the data (`../core/blocks/nodbus.md`) |
 | `GET reg` | a byte under `GET`; a wider register as a DATA frame, `kind` 5, the register number first |
 | `SET reg · value` | written, applied, `ACK`; a setting that reaches the receiver rewrites its line of §6 and marks the first affected epoch's chunk `status` 5 CHANGED |
 
@@ -303,7 +303,7 @@ lock and health bits.
 | `0xFF0A VIN_WINDOW` | r/w | the supply window, the SUPPLY flag outside it — the house register (`../quake/FIRMWARE.md`) |
 | `0xFF0B REPORT_INTERVAL` | r/w | seconds between `REPORT` frames, default 60; 0 disables |
 | `0xFF10 ID` | r | the three `ID` codes read at boot |
-| `0xFF13 DELAY` | r/w | the frames the unit holds before it sends — written by its parent at floor-up, 32 on a Bifrost port, and persisted; never below 8, the image's floor, because `RESEND` is answered from this buffer (`../core/PROTOCOL.md` §7) |
+| `0xFF13 DELAY` | r/w | the frames the unit holds before it sends — written by its parent at floor-up, 32 on a Bifrost port, and persisted; never below 8, the image's floor; the buffer is 192 frames deep whatever it says, and `RESEND` is answered from it (`../core/PROTOCOL.md` §7) |
 
 **Up the link unasked:** `ACK` after a critical command and the `REPORT` frame once a minute —
 nothing else. `ERROR` only answers a command that failed; a fault is the header's `FAULT` flag, and
@@ -359,7 +359,7 @@ receiver holds its own almanac in its own memory and starts as fast as it starts
 | DMA | 8 — USART1 TX, USART3 RX, USART2 RX, UART4 RX, UART5 RX/TX, USART6 TX, ADC1 | 16 |
 | timers | TIM2 timebase (CH2 the capture, CH1 the PPS) · TIM4 the link's ranging · TIM3 the clock run's turnaround · TIM6 housekeeping | |
 | interrupts, by priority | 0 the RXD capture · 1 the five slot compares · 2 the USART idle lines (COM1 first) · 3 the PPS capture · 4 `ALERT` · 5 I2C1 · 6 the ADC · 7 TIM6 | |
-| SRAM | the COM1 ring 4 kB · the epoch buffer 3 kB · the chunk queue 256 × 32 B = 8 kB · the circular buffer 160 × 40 B · the arc table 64 × 3 × 16 B · ~2 kB of state | 272 KB |
+| SRAM | the COM1 ring 4 kB · the epoch buffer 3 kB · the chunk queue 256 × 32 B = 8 kB · the circular buffer 960 × 40 B = 38.4 kB · the arc table 64 × 3 × 16 B · ~2 kB of state | 272 KB |
 | flash | the image · the cells 8 KB | 512 KB |
 | CPU | < 3 %: one `OBSVMCMP` of 60 satellites parsed and differenced in under 1 ms, five times a second; five frames a round; `WFI` otherwise | 2²⁷ |
 
@@ -373,7 +373,7 @@ tag, and a late handler moves the lag field, not the epoch.
 recorded COM1 captures — a 61-satellite epoch, a message cut by an overrun, a cycle slip starting a
 new arc; the arc base and the differences round-tripped through a reader; the round-robin re-send of
 the arc and geometry records; the `SATSINFO` parser against recorded captures; the chunking and the
-reassembly by slot order with one chunk displaced by a `RESEND`; the queue at 5 and at 8 Hz with the
+reassembly by slot order with one chunk come late by a `RESEND`; the queue at 5 and at 8 Hz with the
 worst sky, and `SET RATE 10` refused; the register map; the cells.
 
 **On the bench, against `HARDWARE.md`:** the receiver configured from cold in under 5 s and

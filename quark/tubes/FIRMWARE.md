@@ -93,9 +93,9 @@ and **that compare is the bin boundary**.
 
 **The slot.** TIM2 CH4's compare fires the transmit of the 16 B frame: `DE` up, USART1's DMA, `DE`
 down after the last stop bit; the echo on USART3 checked; a miss counted in `HEALTH` and the frame
-held in the circular buffer of `DELAY` frames. **The gaps:** `GET`, `SET`, `RESEND`, `HARD_RESET` in
-the node's block, as §A7. **Ranging** on `SET RANGE` is TIM4 on the disciplined 2²⁷, the house
-turnaround at `CCR` = **256 ticks**, as on every H523 unit (`../../quake/FIRMWARE.md` §4).
+held in the 192-frame circular buffer it is sent from, 3 kB. **The gaps:** `GET`, `SET`, `RESEND`,
+`HARD_RESET` in the node's block, as §A7. **Ranging** on `SET RANGE` is TIM4 on the disciplined 2²⁷,
+the house turnaround at `CCR` = **256 ticks**, as on every H523 unit (`../../quake/FIRMWARE.md` §4).
 
 **The rejoin** after any reset: rung and a persisted set → TIM2 on the rung, the USART on the data
 rung, listen; the phase from a neighbour's frame or the Argus's `TICK`, captured on TIM2 CH2; the
@@ -183,7 +183,7 @@ the archive applies it from `TUBE`; the node ships what it counted.
 | `0xFF00`–`0xFF10` | r | `VERSION` · `IDENT` · `TAG` · `slots` 1 · `HEALTH` (echo/CRC misses, resends, rung losses, IWDG resets, HV excursions, merge windows opened) · `SENSORS` (bit 0–3 the four inputs' presence as configured, bit 4 a thermometer answered, bit 5 HV in window, **bit 8–11 which channel has a thermometer of its own**) · `ID` |
 | `0xFF0A VIN_WINDOW` | r/w | the supply window, the SUPPLY flag outside it — the house register (`../../quake/FIRMWARE.md`) |
 | `0xFF0B REPORT_INTERVAL` | r/w | seconds between `REPORT` frames, default 60; 0 disables |
-| `0xFF13 DELAY` | r/w | the frames the unit holds before it sends — written by its Argus at floor-up, 16, and persisted; never below 8, the image's floor, because `RESEND` is answered from this buffer (`../../core/PROTOCOL.md` §7) |
+| `0xFF13 DELAY` | r/w | the frames the unit holds before it sends — written by its Argus at floor-up, 16, and persisted; never below 8, the image's floor; the buffer is 192 frames deep whatever it says, and `RESEND` is answered from it (`../../core/PROTOCOL.md` §7) |
 
 **Up the link unasked:** `ACK` after a critical command and the `REPORT` frame once a minute —
 nothing else. `ERROR` only answers a command that failed; a fault is the header's `FAULT` flag, and

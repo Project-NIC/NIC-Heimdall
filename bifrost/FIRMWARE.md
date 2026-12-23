@@ -247,8 +247,9 @@ are 172 kB of the 272 KB; an Argus's four NUMBERs are 43 kB.
 misses an Argus's on its port, ask `RESEND frame · unix.0` under that unit's address, `SUB` 0. **The
 card answers it itself, from the buffer, and never relays it to the unit.** What goes up is the
 frame as it went the first time, the filler too: from a Bifrost through the FIFO, ahead of data;
-from an Argus in the NUMBER's own slot, as from any unit (`../core/PROTOCOL.md` §7). A frame that
-has left the buffer is not answered. It is asked once, and the second miss is a hole.
+from an Argus in the second frame-time of the NUMBER's block, behind the data, as from any unit
+(`../core/blocks/nodbus.md`). A frame that has left the buffer is not answered. It is asked once,
+and the second miss is a hole.
 
 **The filler.** A slot whose frame is not there at its instant goes up as a DATA frame under the
 unit's address, `kind` 3, the reason code in payload byte 0 — 1 *unit missing* (silent in its slot)

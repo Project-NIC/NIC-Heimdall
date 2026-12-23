@@ -187,7 +187,7 @@ flag** in the header says when the supply left `VIN_WINDOW` (`../core/PROTOCOL.m
 | `0xFF00`–`0xFF10` | r | `VERSION` · `IDENT` · `TAG` · `slots` 1 · `HEALTH` (echo/CRC misses, resends, rung losses, IWDG resets, missed `DRDY`s, clips, alarms) · `SENSORS` (bit 0 RM3100 · 1 the coil NTC · 2 the wall thermometer) · `ID` |
 | `0xFF0A VIN_WINDOW` | r/w | the supply window, the SUPPLY flag outside it — the house register (`../quake/FIRMWARE.md`) |
 | `0xFF0B REPORT_INTERVAL` | r/w | seconds between `REPORT` frames, default 60; 0 disables |
-| `0xFF13 DELAY` | r/w | the frames the unit holds before it sends — written by its Argus at floor-up, 16, and persisted; never below 8, the image's floor, because `RESEND` is answered from this buffer (`../core/PROTOCOL.md` §7) |
+| `0xFF13 DELAY` | r/w | the frames the unit holds before it sends — written by its Argus at floor-up, 16, and persisted; never below 8, the image's floor; the buffer is 192 frames deep whatever it says, and `RESEND` is answered from it (`../core/PROTOCOL.md` §7) |
 
 `HARD_RESET`: the NUMBER to 15, the baseline and the alarm cleared, the cycle count to 200; **the
 calibration and the coefficients are kept** — they are the pod's, potted with it.

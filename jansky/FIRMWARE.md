@@ -84,7 +84,7 @@ contract** (`../core/PROTOCOL.md` §7), as on every unit. What is Jansky's own:
 | type, slots | 14; **`GET slots` answers 5**, and the card gives four more NUMBERs and slots to the same tag |
 | the timebase | `TIM2` at 2²⁷, never reset; `CH2` captures the start edge on `RXD`; a round is 2²⁰ ticks |
 | sending | one compare a slot starts the DMA of `USART1`; `DE` up for the frame; the echo on `USART3` checked |
-| the buffer | `DELAY` rounds of five frames, 32 rounds and 6.4 kB behind a Bifrost; `RESEND` is answered from it in the slot of the frame that is asked for |
+| the buffer | 192 rounds of five frames, 38.4 kB, sent `DELAY` rounds after they are made; `RESEND` is answered from it in the second frame-time of the asked slot's block, behind the data |
 | the ranging | PB6 and PB7 go over to `TIM4`: the edge back after 256 ticks of 2²⁷, 1.91 µs |
 | Kronos's ranging | the same on PC6 and PC7 with `TIM3` |
 
@@ -393,7 +393,7 @@ service header (`HARDWARE.md` §5).
 | on the H523 | used | of |
 |---|---|---|
 | processor, an estimate | under 5 %: five frames and one exchange a round | 2²⁷ |
-| memory | the buffer 6.4 kB behind a Bifrost, the exchange's two blocks, the settings, the state: under 20 kB | 272 kB |
+| memory | the buffer 38.4 kB, the exchange's two blocks, the settings, the state: under 55 kB | 272 kB |
 | serial ports | `USART1` the bus · `USART3` the echo · `USART6` Kronos · `USART2` the module's console | |
 | interrupts, the first the highest | the slots · the module's supply · the SPI · the rest. No capture and no edge waits for one | |
 

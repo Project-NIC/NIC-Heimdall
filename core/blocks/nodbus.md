@@ -355,7 +355,8 @@ where a byte or two says everything, or in a **full 40 B frame** where the answe
 master asks in the gaps; nothing is scheduled for it, because the gaps are always there.
 
 **Nothing is sent back to back.** A frame leaves one per slot. **`RESEND`** is one buffered frame
-re-sent in the unit's own slot, by its index.
+re-sent by its index, in the second frame-time of the unit's own block: a unit with five slots has
+five such places a round, and a repeat takes nothing from the data however full the round is.
 
 ## Time in the frame
 
@@ -408,13 +409,14 @@ not there at its instant leaves as a filler. The delays add to 128 on every path
 | a sonde behind an Argus | 16 | 16 | 96 | **128** |
 
 **A unit holds `0xFF13 DELAY` frames**, written by its parent at floor-up and persisted
-(`../PROTOCOL.md` §7), **never fewer than 8** — a floor fixed in the image, because the unit's
-buffer is what `RESEND` is answered from; Tesla's backward offset, 8 frames at most, sits inside its
-32. **A Bifrost writes 32 to every unit on its ports and holds 96**; an Argus told 32 holds 16 and
-writes 16 to its sondes. **A card's buffer is 192 frames deep in both roles**, so that a frame which
-has left can be asked for again. Memory is nowhere the limit: 172 kB of the card's 272 KB, 32 × 40 B
-≈ 1.3 kB on a unit. **The head aligns nothing** — its frames arrive one second after the sample and
-it writes them; a second is complete at the head one second after it ends.
+(`../PROTOCOL.md` §7), **never fewer than 8** — a floor fixed in the image, so that a record that
+points back, Tesla's by 8 frames at most, is finished before its frame leaves. **A Bifrost writes 32
+to every unit on its ports and holds 96**; an Argus told 32 holds 16 and writes 16 to its sondes.
+**Every buffer is 192 frames deep, a card's in both roles, a unit's and a sonde's**, and only the
+delay differs, so that a frame which has left can be asked for again. Memory is nowhere the limit:
+172 kB of the card's 272 KB; 192 × 40 B = 7.7 kB a slot on a unit, 38.4 kB on one with five; 192 ×
+16 B = 3 kB on a sonde. **The head aligns nothing** — its frames arrive one second after the sample
+and it writes them; a second is complete at the head one second after it ends.
 
 ## The delay tables — every one, and who owns it
 
