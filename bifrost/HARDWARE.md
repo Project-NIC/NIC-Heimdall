@@ -567,7 +567,8 @@ the card's fault ladder (`FIRMWARE.md` §10, §11):
 
       the unit held it 32 before sending, so it reaches the head 128 frames,
       one second, after it was measured; a repair — RESEND after a CRC miss —
-      lands well inside the delay
+      lands well inside the delay; it stays as long again after it has left,
+      for the RESEND from above
 
       a frame not there at its instant leaves as a FILLER with a reason code,
       so absence is data, not silence

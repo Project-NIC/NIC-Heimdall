@@ -3,7 +3,9 @@
  * frame arrived for made a FILLER, *no data arrived*; each address's frames through its recording
  * rule into its buffer; a buffer a segment at 16 kB or 8 s after its first record, handed to the
  * writer the firmware gives (the MLF writer, on both cards). A frame repaired after its second
- * closed goes into its unit's buffer as a record with an older second, kept. */
+ * closed goes into its unit's buffer as a record with an older second, kept. A frame number passed
+ * over is asked for once, by RESEND, of the card, which holds what it sent three quarters of a
+ * second more. */
 #ifndef NIC_INGEST_H
 #define NIC_INGEST_H
 
@@ -39,6 +41,10 @@ typedef struct {
     uint32_t first_second;
 } nic_spool;
 
+/* RESEND frame · unix.0 for `addr`, to go out on its trunk in a gap */
+typedef void (*nic_ask_fn)(void *ctx, uint8_t addr, uint8_t frame, uint8_t unix0);
+#define NIC_ASK_MOST       16u      /* a longer gap is a trunk that was down, not a frame lost */
+
 typedef int (*nic_segment_fn)(void *ctx, uint8_t addr, const hnrc_record *recs, size_t n);
 
 typedef struct {
@@ -49,7 +55,10 @@ typedef struct {
     hmlf_selector sel[NIC_INGEST_UNITS];
     nic_spool spool[NIC_INGEST_UNITS];
     nic_segment_fn segment;
+        nic_ask_fn ask;                  /* set after init; NULL asks for nothing */
     void *ctx;
+    uint64_t next[NIC_INGEST_UNITS]; /* the period due after the newest heard; 0 none yet */
+    uint32_t asked;
     uint32_t dropped, repaired, holes, segments;
 } nic_ingest;
 

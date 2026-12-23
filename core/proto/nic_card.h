@@ -13,6 +13,8 @@
 
 #define NIC_BIFROST_DELAY 96u
 #define NIC_ARGUS_DELAY   16u
+#define NIC_BIFROST_DEPTH 192u  /* twice the delay: a frame stays its delay again after it leaves, */
+#define NIC_ARGUS_DEPTH   32u   /* and RESEND is answered from there */
 
 enum nic_filler {               /* a FILLER's reason, payload byte 0 */
     NIC_FILL_MISSING = 1,       /* silent in its slot */
@@ -29,7 +31,7 @@ int nic_slot_inside(uint32_t arrival, uint32_t round_start, uint8_t slot, uint32
 
 /* One period's place in a unit's buffer. */
 typedef struct {
-    uint32_t period;            /* second · rows + frame, the period it belongs to */
+    uint32_t period;            /* second · rows + frame, its low 32 bits: the period it belongs to */
     uint8_t state;              /* see nic_card.c */
     uint8_t buf[NIC_TRUNK_LEN]; /* the node's frame lands 3 B in, as the DMA lays it */
 } nic_cell;
@@ -52,15 +54,21 @@ enum nic_arrival {
     NIC_LADDER                  /* the third such in a row: the unit goes on the ladder */
 };
 
-/* A spur frame of `len` at buf + 3 for `period` — the period the slot's time says, or the one a
+/* A period is second · rows + frame, in 64 bits: a Unix second times 128 does not fit in 32.
+ *
+ * A spur frame of `len` at buf + 3 for `period` — the period the slot's time says, or the one a
  * RESEND asked for. `inside` is the slot check's verdict on its arrival. */
-enum nic_arrival nic_unitbuf_arrive(nic_unitbuf *u, uint32_t period, const uint8_t *frame,
+enum nic_arrival nic_unitbuf_arrive(nic_unitbuf *u, uint64_t period, const uint8_t *frame,
                                     size_t len, int inside);
 /* The slot was heard but held no data frame (a CONTROL, junk). */
-void nic_unitbuf_heard(nic_unitbuf *u, uint32_t period);
+void nic_unitbuf_heard(nic_unitbuf *u, uint64_t period);
 /* What leaves at period `now`: the frame of now − delay, stamped with its second, or a FILLER.
  * `labelled` 0 while the card has no second: every period leaves unlabelled. */
-void nic_unitbuf_release(nic_unitbuf *u, uint32_t now, int labelled, uint8_t out[NIC_TRUNK_LEN]);
+void nic_unitbuf_release(nic_unitbuf *u, uint64_t now, int labelled, uint8_t out[NIC_TRUNK_LEN]);
+/* RESEND frame · unix.0 from above, during period `now`: the same frame once more, byte for byte
+ * what release gave. 0 when `out` holds it, -1 when the buffer no longer does or it has not left. */
+int nic_unitbuf_repeat(nic_unitbuf *u, uint64_t now, uint8_t frame, uint8_t unix0, int labelled,
+                       uint8_t out[NIC_TRUNK_LEN]);
 
 /* ------------------------------------------------------------------ the card's own frames */
 

@@ -32,17 +32,17 @@ void nic_unitbuf_init(nic_unitbuf *u, nic_cell *cells, uint16_t depth, uint16_t 
     }
 }
 
-static nic_cell *cell_for(nic_unitbuf *u, uint32_t period)
+static nic_cell *cell_for(nic_unitbuf *u, uint64_t period)
 {
     nic_cell *c = &u->cells[period % u->depth];
-    if (c->period != period) {         /* a new period takes the place over */
-        c->period = period;
+    if (c->period != (uint32_t)period) {   /* a new period takes the place over */
+        c->period = (uint32_t)period;
         c->state = C_EMPTY;
     }
     return c;
 }
 
-enum nic_arrival nic_unitbuf_arrive(nic_unitbuf *u, uint32_t period, const uint8_t *frame,
+enum nic_arrival nic_unitbuf_arrive(nic_unitbuf *u, uint64_t period, const uint8_t *frame,
                                     size_t len, int inside)
 {
     nic_cell *c = cell_for(u, period);
@@ -69,7 +69,7 @@ enum nic_arrival nic_unitbuf_arrive(nic_unitbuf *u, uint32_t period, const uint8
         return ++u->wrong >= 3 ? NIC_LADDER : NIC_WRONG;
     }
     u->wrong = 0;
-    uint32_t second = period / u->rows;
+    uint32_t second = (uint32_t)(period / u->rows);
     if (h.unix0 != (uint8_t)second || h.frame != (uint8_t)(period % u->rows)) {
         c->state = C_SLIPPED;
         return NIC_WRONG;
@@ -79,18 +79,18 @@ enum nic_arrival nic_unitbuf_arrive(nic_unitbuf *u, uint32_t period, const uint8
     return NIC_STORED;
 }
 
-void nic_unitbuf_heard(nic_unitbuf *u, uint32_t period)
+void nic_unitbuf_heard(nic_unitbuf *u, uint64_t period)
 {
     nic_cell *c = cell_for(u, period);
     if (c->state == C_EMPTY)
         c->state = C_HEARD;
 }
 
-void nic_unitbuf_release(nic_unitbuf *u, uint32_t now, int labelled, uint8_t out[NIC_TRUNK_LEN])
+static void give(const nic_unitbuf *u, uint64_t period, int labelled, uint8_t out[NIC_TRUNK_LEN])
 {
-    uint32_t period = now - u->delay, second = period / u->rows;
-    nic_cell *c = &u->cells[period % u->depth];
-    int have = c->period == period;
+    uint32_t second = (uint32_t)(period / u->rows);
+        const nic_cell *c = &u->cells[period % u->depth];
+    int have = c->period == (uint32_t)period;
     uint8_t reason = !labelled ? NIC_FILL_UNLABELLED
                      : !have || c->state == C_EMPTY ? NIC_FILL_MISSING
                      : c->state == C_HEARD ? NIC_FILL_EMPTY
@@ -105,6 +105,25 @@ void nic_unitbuf_release(nic_unitbuf *u, uint32_t now, int labelled, uint8_t out
     nic_header h = {(uint8_t)second, (uint8_t)(period % u->rows), u->addr, u->slot, NIC_FILLER, 0};
     nic_data_build(&h, payload, NIC_PAYLOAD, out + 3);
     nic_trunk_complete(out, second);
+}
+
+void nic_unitbuf_release(nic_unitbuf *u, uint64_t now, int labelled, uint8_t out[NIC_TRUNK_LEN])
+{
+    give(u, now - u->delay, labelled, out);
+}
+
+int nic_unitbuf_repeat(nic_unitbuf *u, uint64_t now, uint8_t frame, uint8_t unix0, int labelled,
+                       uint8_t out[NIC_TRUNK_LEN])
+{
+    if (frame >= u->rows)
+        return -1;
+    uint32_t span = 256u * u->rows;                     /* what frame · unix.0 can name */
+    uint64_t last = now - u->delay;                     /* the newest that has left */
+    uint32_t back = ((uint32_t)(last % span) + span - (unix0 * (uint32_t)u->rows + frame)) % span;
+    if (back >= (uint32_t)(u->depth - u->delay))        /* its place is taken over */
+        return -1;
+    give(u, last - back, labelled, out);
+    return 0;
 }
 
 /* ------------------------------------------------------------------ the card's own frames */

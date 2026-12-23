@@ -54,6 +54,20 @@ static nic_bucket *bucket_for(nic_ingest *g, uint32_t second)
     return NULL;
 }
 
+/* The frame numbers passed over between the newest heard and this one, each asked for once. */
+static void look_for_gap(nic_ingest *g, uint8_t i, uint32_t second, uint8_t frame)
+{
+    const uint64_t rows = g->units[i].rows, q = second * rows + frame, due = g->next[i];
+    if (due && q < due && due - q <= 2 * rows)      /* a repeat, or a frame late */
+        return;
+    if (g->ask && due && q > due && q - due <= NIC_ASK_MOST)
+        for (uint64_t k = due; k < q; k++) {
+            g->ask(g->ctx, g->units[i].addr, (uint8_t)(k % rows), (uint8_t)(k / rows));
+            g->asked++;
+        }
+    g->next[i] = q + 1;
+}
+
 int nic_ingest_frame(nic_ingest *g, const uint8_t trunk[NIC_TRUNK_LEN])
 {
     uint32_t second;
@@ -68,6 +82,7 @@ int nic_ingest_frame(nic_ingest *g, const uint8_t trunk[NIC_TRUNK_LEN])
         g->dropped++;
         return NIC_IN_DROPPED;
     }
+        look_for_gap(g, i, second, h.frame);
     nic_bucket *b = bucket_for(g, second);
     if (!b) {
         uint32_t newest = 0;

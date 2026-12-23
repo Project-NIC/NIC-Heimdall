@@ -28,6 +28,60 @@ static int segment(void *ctx, uint8_t addr, const hnrc_record *recs, size_t n)
     return hmlf_writer_segment(&w[addr], recs, n);
 }
 
+static struct { uint8_t addr, frame, unix0; } asks[256];
+static unsigned nasks;
+
+static void ask(void *ctx, uint8_t addr, uint8_t frame, uint8_t unix0)
+{
+    (void)ctx;
+    if (nasks < 256) {
+        asks[nasks].addr = addr;
+        asks[nasks].frame = frame;
+        asks[nasks].unix0 = unix0;
+    }
+    nasks++;
+}
+
+static int noted(void *ctx, uint8_t addr, const hnrc_record *recs, size_t n)
+{
+    (void)ctx; (void)addr; (void)recs; (void)n;
+    return 0;
+}
+
+/* a frame lost on the trunk is asked for once and the repeat lands in its place */
+static void resend(void)
+{
+    static nic_ingest g;
+    const uint32_t T = 1790856000u;
+    uint8_t pl[32] = {7};
+    nic_ingest_unit q = {0x52, 128, 0, {HMLF_ALL, 0, 0, 0, {0}}};
+    nic_ingest_init(&g, noted, NULL);
+    g.ask = ask;
+    CHECK(!nic_ingest_add(&g, &q));
+    for (unsigned k = 0; k < 3 * 128; k++) {
+        uint32_t s = T + k / 128;
+        uint8_t f = (uint8_t)(k % 128);
+        if (k == 40 || k == 127 || k == 128 || (k >= 200 && k < 240))
+            continue;                          /* one, two across the second, a stall of forty */
+        send(&g, s, f, 0x52, pl);
+        if (k == 41) {
+            CHECK(nasks == 1 && asks[0].addr == 0x52 && asks[0].frame == 40 && asks[0].unix0 == (uint8_t)T);
+            send(&g, T, 40, 0x52, pl);         /* the repeat */
+            CHECK(nasks == 1);
+        }
+        if (k == 129) {
+            CHECK(nasks == 3 && asks[1].frame == 127 && asks[1].unix0 == (uint8_t)T
+                  && asks[2].frame == 0 && asks[2].unix0 == (uint8_t)(T + 1));
+            send(&g, T, 127, 0x52, pl);        /* 128's repeat is lost as well: a hole, asked once */
+        }
+        if (f == 127 && k > 128)
+            nic_ingest_close(&g, s - 1);
+    }
+    nic_ingest_close(&g, T + 2);
+    CHECK(nasks == 3 && g.asked == 3);         /* the stall is not asked for */
+    CHECK(g.holes == 1 + 40 && g.repaired == 0 && g.dropped == 0);
+}
+
 static void open_file(uint8_t addr, uint8_t type)
 {
     uint8_t sec[8 + 11] = {HMLF_UNIT, 0, 0, 0, 11, 0, 0, 0, 1, type, 1, 1, 1, 128, 0, 0, 0, 0, 0};
@@ -142,6 +196,7 @@ int main(void)
     /* Tesla under NONZERO: the first frame, then the burst */
     n = read_back(0x71, recs, pool);
     CHECK(n == 1 + 21 && recs[0].second == T0 && recs[1].second == T0 + 7 && recs[21].frame == 20);
+        resend();
     if (fails) {
         printf("%d checks failed\n", fails);
         return 1;

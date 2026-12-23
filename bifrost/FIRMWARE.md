@@ -203,7 +203,8 @@ point-to-point port takes its phase from it (§9).
                                 │  TYPE|NUM and slot against the port table
                                 ▼
                    THE CIRCULAR BUFFER — per unit, indexed by frame number, a two-gate FIFO:
-                   96 frames on a Bifrost, 16 on an Argus
+                   out after 96 frames on a Bifrost, 16 on an Argus, and held
+                   as long again for the RESEND from above
                                 │
                                 ▼  a slot leaves at its own index + the delay — as the frame, or as a FILLER
                                 │
@@ -237,9 +238,17 @@ is written when it arrives, in whatever order, and read at a fixed instant, **it
 the card's delay — 96 frames on a Bifrost, 16 on an Argus**. With the unit's own 32 (or a sonde's
 16 and its Argus's 16) every record reaches the head 128 frames, one second, after it was
 measured (`../core/blocks/nodbus.md`). A repair — `RESEND` after a CRC miss, a few frames — lands
-well inside the delay. The buffer is 16 × 96 × 48 B ≈ 74 kB, in SRAM1. **At every period the
-frame that leaves is read before that period's arrivals are written** — a depth equal to the
-delay puts period *p* and *p* + 96 in one place.
+well inside the delay. **The buffer is twice as deep as the delay, 192 frames on a Bifrost and 32
+on an Argus**, so a frame stays its delay again after it has left, three quarters of a second on a
+Bifrost and an eighth on an Argus: from there the card answers a `RESEND` from above. Sixteen units
+of 192 cells of 56 B, the frame and its state, are 172 kB of the 272 KB.
+
+**The `RESEND` from above.** The head that misses a unit's frame on the trunk, and the Bifrost that
+misses an Argus's on its port, ask `RESEND frame · unix.0` under that unit's address, `SUB` 0. **The
+card answers it itself, from the buffer, and never relays it to the unit.** What goes up is the
+frame as it went the first time, the filler too: from a Bifrost through the FIFO, ahead of data;
+from an Argus in the NUMBER's own slot, as from any unit (`../core/PROTOCOL.md` §7). A frame that
+has left the buffer is not answered. It is asked once, and the second miss is a hole.
 
 **The filler.** A slot whose frame is not there at its instant goes up as a DATA frame under the
 unit's address, `kind` 3, the reason code in payload byte 0 — 1 *unit missing* (silent in its slot)
@@ -375,14 +384,15 @@ Bifrost finds its clock on the ribbon when it looks for it.
 
 ## 10. The control plane
 
-**Down the link, CONTROL frames addressed to a unit are relayed, not interpreted.** The card looks
-`TYPE|NUM` up in its port table — **as a Bifrost it never reads `SUB`** — queues the 12 B frame (or
-the 40 B `TUNNEL` or `kind` 5 frame — a wide `SET`) for that port, and sends it in the unit's own
-block — its third frame-time, the master's asking slot — with `DE` raised for the frame. The unit's
-answer arrives in its fourth frame-time and goes up the FIFO ahead of data. A broadcast (0xFF) goes
-to every `SYNCED` port in the same round. An address the table does not hold is answered by the card
-with `ERROR`, code *no such unit*. **One request open per unit**: a second command to a unit whose
-answer is still owed waits in the queue; the timeout is the master's, not the card's.
+**Down the link, CONTROL frames addressed to a unit are relayed, not interpreted**, all but
+`RESEND`, which the card answers from its own buffer (§6). The card looks `TYPE|NUM` up in its port
+table — **as a Bifrost it never reads `SUB`** — queues the 12 B frame (or the 40 B `TUNNEL` or
+`kind` 5 frame — a wide `SET`) for that port, and sends it in the unit's own block — its third
+frame-time, the master's asking slot — with `DE` raised for the frame. The unit's answer arrives in
+its fourth frame-time and goes up the FIFO ahead of data. A broadcast (0xFF) goes to every `SYNCED`
+port in the same round. An address the table does not hold is answered by the card with `ERROR`,
+code *no such unit*. **One request open per unit**: a second command to a unit whose answer is still
+owed waits in the queue; the timeout is the master's, not the card's.
 
 **Addressed to the card itself** (TYPE 2 or 3, its NUMBER):
 
@@ -395,7 +405,7 @@ answer is still owed waits in the queue; the timeout is the master's, not the ca
 | `HARD_RESET` | the flash cells' port sets cleared; the card's own NUMBER back to default; then a reset. The units are not touched — they keep their own sets and are found by the next sweep |
 | `GET reg` | up to 24 bits answered under `GET`; a wider register as a DATA frame, `kind` 5, the register number first — and a wider register is written the same way, a `kind` 5 frame down, `ACK` back |
 | `SET reg · value` | written, then `ACK`; the registers below |
-| `RESEND frame · unix.0` | the card's own frames — the segment table, a `kind` 5 answer, a `PORTS` frame — re-sent from a hold — the table's two halves and the last two others; port frames are not held after they leave the FIFO, and the head does not ask for them |
+| `RESEND frame · unix.0` | the card's own frames — the segment table, a `kind` 5 answer, a `PORTS` frame — re-sent from a hold — the table's two halves and the last two others. Under a unit's address: the unit's frame from the circular buffer (§6) |
 
 **The card's registers.**
 
@@ -479,7 +489,7 @@ boots as fresh and waits for `FLOOR`. Nothing else is stored: no log, no history
 | DMA channels | 12 — RX and TX per port and per up link, plus the echo RX; one for the ADC | 16 (GPDMA1 + GPDMA2) |
 | timers | TIM2 timebase · TIM5 up-port turnaround · TIM4 · TIM15 · TIM8 · TIM3 ranging · TIM6 housekeeping; the port clock is `MCO1`, one output for all four ports, and no timer | |
 | interrupts, by priority | 0 PPS-K capture · 1 `ALERT` · 2 the idle line per port (a frame has arrived) · 3 the TIM2 compares (`SYNC`, `TICK`, an Argus's slots — the transmit is already started by the timer; the interrupt only queues the next) · 4 the up link's idle line · 5 the label's I2C1 and the power boards' I2C3, I3C1 and I3C2 · 6 the ADC · 7 TIM6. The ranging captures raise none — the timers turn the edge round alone | |
-| SRAM | circular buffer ~74 kB · buffers 8 × 48 B · FIFO 4 × 48 B · tables 2 × 512 B · ~4 kB of state | 272 KB |
+| SRAM | circular buffer 172 kB · buffers 8 × 48 B · FIFO 4 × 48 B · tables 2 × 512 B · ~4 kB of state | 272 KB |
 | flash | the image · the cells 8 KB | 512 KB |
 | CPU | < 10 % at sixteen slots — a CRC checked, one computed and eight bytes written per frame, two thousand frames a second; `WFI` between interrupts. A builder may run SYSCLK at ÷2 or ÷4 (`HARDWARE.md`, *Clock tree*) | 2²⁷ |
 
@@ -497,6 +507,7 @@ the `unix.0` check, the filler rules, the tiling, the ranging rule and the ladde
 still to write, compile on a PC with the pins replaced by callbacks and are tested there with
 recorded frames: a frame late by 7, a frame with a bad CRC twice, a label off by one, a PPS-K edge 3
 µs early, eight units on one port and a ninth answering `DISCOVER`, a card's seventeenth slot, an
-Argus with five sondes taking two NUMBERs and one with sixteen taking four, an `END` mid-round.
+`RESEND` from above answered for every frame still held and refused past them, an Argus with five
+sondes taking two NUMBERs and one with sixteen taking four, an `END` mid-round.
 
 **The board layer is tested on the bench against `HARDWARE.md`, *Bench criteria*.**

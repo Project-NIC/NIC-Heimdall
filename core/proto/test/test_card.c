@@ -1,5 +1,5 @@
 /* The card's data path on a PC: the slot window, a unit's circular buffer — the frame a second
- * late and stamped, every filler reason, one RESEND and no second, the ladder — the segment table,
+ * late and stamped, every filler reason, one RESEND and no second, the repeat given upward, the ladder — the segment table,
  * the PORTS frame, and an Argus's tiling. */
 #include "../nic_card.h"
 
@@ -12,7 +12,7 @@ static int fails;
 enum { ROWS = 128 };
 static const uint32_t SEC = 0x6AE12B00u;
 
-static size_t frame_for(uint32_t period, uint8_t addr, uint8_t slot, uint8_t fill, uint8_t *f)
+static size_t frame_for(uint64_t period, uint8_t addr, uint8_t slot, uint8_t fill, uint8_t *f)
 {
     uint8_t pl[32];
     memset(pl, fill, 32);
@@ -20,7 +20,7 @@ static size_t frame_for(uint32_t period, uint8_t addr, uint8_t slot, uint8_t fil
     return nic_data_build(&h, pl, 32, f);
 }
 
-static int released(nic_unitbuf *u, uint32_t now, int labelled, nic_header *h, const uint8_t **p, uint32_t *sec)
+static int released(nic_unitbuf *u, uint64_t now, int labelled, nic_header *h, const uint8_t **p, uint32_t *sec)
 {
     static uint8_t out[48];
     nic_unitbuf_release(u, now, labelled, out);
@@ -35,17 +35,18 @@ int main(void)
     CHECK(!nic_slot_inside(1600 + 21, 1000, 3, 300, 10) && !nic_slot_inside(1600 - 21, 1000, 3, 300, 10));
     CHECK(!nic_slot_inside(1000, 1000, 0, 300, 10));
 
-    static nic_cell cells[NIC_BIFROST_DELAY];
+    static nic_cell cells[NIC_BIFROST_DEPTH];
     nic_unitbuf u;
-    nic_unitbuf_init(&u, cells, NIC_BIFROST_DELAY, NIC_BIFROST_DELAY, ROWS, 0x52, 3);
+    nic_unitbuf_init(&u, cells, NIC_BIFROST_DEPTH, NIC_BIFROST_DELAY, ROWS, 0x52, 3);
     uint8_t f[48];
     nic_header h;
     const uint8_t *p;
-    uint32_t sec, p0 = SEC * ROWS + 100;
+    uint32_t sec;
+    const uint64_t p0 = (uint64_t)SEC * ROWS + 100;
     /* periods p0 … p0+9: 0 whole, 1 nothing, 2 heard only, 3 one miss then its RESEND, 4 two misses,
        5 slipped, 6 the wrong slot, 7..9 whole */
     for (uint32_t k = 0; k < 10; k++) {
-        uint32_t per = p0 + k;
+        uint64_t per = p0 + k;
         if (k == 1)
             continue;
         if (k == 2) {
@@ -88,6 +89,37 @@ int main(void)
         CHECK(nic_unitbuf_arrive(&u, p0 + k, f, 40, 1) == NIC_STORED);
         if (k >= NIC_BIFROST_DELAY + 10)
             CHECK(h.kind == NIC_DATA && p[0] == (uint8_t)(k - NIC_BIFROST_DELAY) && sec == (p0 + k - NIC_BIFROST_DELAY) / ROWS);
+    }
+    /* RESEND from above during p0 + 400: every frame that has left and is still held, byte for byte,
+       the oldest and the newest among them; one older, one not yet out and one unheard of refused */
+    {
+        const uint64_t now = p0 + 399;
+        unsigned given = 0;
+        for (uint64_t q = now - 250; q <= now; q++) {
+            uint8_t a[48];
+            int r = nic_unitbuf_repeat(&u, now, (uint8_t)(q % ROWS), (uint8_t)(q / ROWS), 1, a);
+            int held = q <= now - NIC_BIFROST_DELAY && q > now - NIC_BIFROST_DEPTH;
+            CHECK(r == (held ? 0 : -1));
+            if (held) {
+                CHECK(!nic_trunk_parse(a, &sec, &h, &p) && h.kind == NIC_DATA && h.addr == 0x52);
+                CHECK(sec == q / ROWS && h.frame == q % ROWS && p[0] == (uint8_t)(q - p0));
+                given++;
+            }
+        }
+        CHECK(given == NIC_BIFROST_DEPTH - NIC_BIFROST_DELAY);
+        CHECK(nic_unitbuf_repeat(&u, now, 200, (uint8_t)SEC, 1, f) == -1);
+        /* what leaves next is untouched by the asking, and an Argus's depth keeps sixteen */
+        static nic_cell ac[NIC_ARGUS_DEPTH];
+        nic_unitbuf ar;
+        nic_unitbuf_init(&ar, ac, NIC_ARGUS_DEPTH, NIC_ARGUS_DELAY, ROWS, 0xE1, 1);
+        for (uint32_t k = 0; k < 100; k++) {
+            frame_for(p0 + k, 0xE1, 1, (uint8_t)k, f);
+            CHECK(nic_unitbuf_arrive(&ar, p0 + k, f, 40, 1) == NIC_STORED);
+        }
+        uint64_t old = p0 + 99 - NIC_ARGUS_DEPTH + 1;
+        CHECK(!nic_unitbuf_repeat(&ar, p0 + 99, (uint8_t)(old % ROWS), (uint8_t)(old / ROWS), 1, f));
+        old--;
+        CHECK(nic_unitbuf_repeat(&ar, p0 + 99, (uint8_t)(old % ROWS), (uint8_t)(old / ROWS), 1, f) == -1);
     }
     CHECK(!released(&u, p0 + 400, 0, &h, &p, &sec) && h.kind == NIC_FILLER && p[0] == NIC_FILL_UNLABELLED);
     /* the wrong place three times in a row: the ladder; a good frame resets the count */
