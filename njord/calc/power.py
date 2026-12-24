@@ -66,7 +66,7 @@ for label, mcu in (("asleep between Palatine's polls", 0.01), ("the processor al
 # ---------------- Arke: 4S sodium-ion as LiFePO4, ~13 V, a 20–50 W panel ------------------------------
 print("\nARKE — a day at ~13 V")
 node_W = 0.01 * 3.3 / 0.8 / 1000                       # the processor asleep through the LMR43610
-radio_W = WAKES * radio_mAs(9, 125) * 3.3 / 0.8 / 3600 / 1000 * 24 / 24   # as an average power
+radio_W = WAKES * radio_mAs(9, 125) * 3.3 / 0.8 / 3600 / 1000 / 24   # a day's Wh as an average power
 # Arm A the wind: 0.3 W (Rika RK120-09) to 1.2 W (Dragino WSS-09), 0.6 W taken (Rika RK900-09). Arm B the rest, fed for its reads:
 # 0.05 W as an average, a minute in ten — GUESS, as are the MPPT's own draw and the BMS's. The weak pack: A a minute in ten as well.
 for label, probes_W, mppt_W, bms_W in (("A always 0.6 W, B for reads, quiet", 0.6 + 0.05, 0.10, 0.013),

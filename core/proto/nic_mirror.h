@@ -43,7 +43,7 @@ typedef struct {
     int (*program)(void *ctx, uint32_t addr, const uint8_t buf[16]);   /* one cell */
     int (*erase)(void *ctx, uint32_t addr);                            /* one sector */
     void *ctx;
-} nic_flash;
+} nic_mir_flash;
 
 typedef struct {
     uint32_t key;                  /* row | page«10 | ro«14 | reg«16 */
@@ -57,7 +57,7 @@ typedef struct {
 } nic_mir_pending;
 
 typedef struct {
-    nic_flash flash;
+    nic_mir_flash flash;
     uint8_t half;                  /* the half being appended to */
     uint32_t generation, next;     /* the cell index of the next append */
     nic_mir_cell live[NIC_MIR_CELLS];
@@ -67,7 +67,7 @@ typedef struct {
 } nic_mirror;
 
 /* At boot: the newer closed half replayed; an empty area made a fresh one. */
-int nic_mir_load(nic_mirror *m, const nic_flash *flash);
+int nic_mir_load(nic_mirror *m, const nic_mir_flash *flash);
 
 /* A confirmed value written: a row's own field, a measured row, a value read back, or what a
  * unit confirmed. ro marks what the station only reads. */

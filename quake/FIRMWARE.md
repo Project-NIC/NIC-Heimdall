@@ -394,8 +394,8 @@ source end's `ENABLE`, which is a cold restart of the whole node (`../galvani/RE
 
 The H523's own flash, in the fixed append-only cells of the node contract
 (`../core/PROTOCOL.md` §7): a cell is id, value, check; writes append; the reader keeps the last
-good cell per id; a full 8 KB sector erases and rewrites the live set; the live set is rewritten
-once a year on its own.
+good cell per id; from a full 8 KB sector the live set is copied to the second, and once a year
+on its own.
 
 | cell | content | written |
 |---|---|---|
@@ -420,7 +420,7 @@ that fails its check is no set.
 | timers | TIM2 timebase · TIM4 ranging · TIM1 `EXT_CLK` · TIM3 `SYNC` · TIM15 `CLKIN` · TIM6 housekeeping | |
 | interrupts, by priority | 0 the RXD capture (TIM2 CH2) · 1 the slot compare · 2 `INT_ADXL`, `INT_ICM` · 3 the SPI DMA completions · 4 the USART idle line · 5 I2C1, I3C1 · 6 TIM6 | |
 | SRAM | circular buffer 192 × 40 B = 7.7 kB · DMA buffers · STA/LTA state · ~2 kB | 272 KB |
-| flash | the image · the cells 8 KB | 512 KB |
+| flash | the image · the cells 2 × 8 KB | 512 KB |
 | CPU | < 3 % at 128 Hz; `WFI` between interrupts | 2²⁷ |
 
 **No interrupt sits in a timing path.** The frame's transmit starts on a timer compare, the

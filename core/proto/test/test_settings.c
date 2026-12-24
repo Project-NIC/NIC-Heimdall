@@ -14,10 +14,10 @@
 static int fails;
 #define CHECK(x) do { if (!(x)) { fails++; fprintf(stderr, "%s:%d: %s\n", __FILE__, __LINE__, #x); } } while (0)
 
-static uint8_t flash[NIC_CELLS * NIC_CELL];
+static uint8_t flash[2 * NIC_CELLS * NIC_CELL];
 static int rd(void *ctx, uint32_t off, uint8_t *b, size_t n) { (void)ctx; memcpy(b, flash + off, n); return 0; }
 static int prog(void *ctx, uint32_t off, const uint8_t cell[NIC_CELL]) { (void)ctx; memcpy(flash + off, cell, NIC_CELL); return 0; }
-static int er(void *ctx) { (void)ctx; memset(flash, 0xFF, sizeof flash); return 0; }
+static int er(void *ctx, unsigned s) { (void)ctx; memset(flash + s * sizeof flash / 2, 0xFF, sizeof flash / 2); return 0; }
 static nic_cells cells;
 static int put(void *ctx, uint16_t id, const uint8_t v[12]) { return nic_cells_put(ctx, id, v); }
 static int get(void *ctx, uint16_t id, uint8_t v[12]) { return nic_cells_get(ctx, id, v); }
@@ -27,7 +27,7 @@ static void unit(const nic_settings_def *d)
     uint8_t v[256], w[256], p[16];
     nic_settings_io io = {put, get, &cells};
     nic_cells_io fio = {rd, prog, er, 0};
-    er(0);
+    er(0, 0), er(0, 1);
     CHECK(!nic_cells_open(&cells, &fio));
 
     for (size_t i = 0; i < d->n; i++) {
@@ -69,7 +69,7 @@ static void unit(const nic_settings_def *d)
     c[1] = 200;                                          /* 65 of another table */
     CHECK(!put(&cells, NIC_SETTINGS_CELL + 8, c));
     CHECK(nic_settings_read(d, &io, w) == 1 && w[65] == 128 && w[84] == 100);
-    er(0);
+    er(0, 0), er(0, 1);
     CHECK(!nic_cells_open(&cells, &fio));
     CHECK(nic_settings_read(d, &io, w) > 0);             /* an empty sector: as delivered */
     nic_settings_fresh(d, v);

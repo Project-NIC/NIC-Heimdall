@@ -1082,19 +1082,20 @@ by the unit's next acknowledgement.
   value is always logged; the verdict rides the header's `status` code and its `FAULT` flag (§1),
   the detail waits in `HEALTH`; the measurement's trigger and the supply's edge are the header's
   flags the same way.
-- **Configuration lives in the MCU's own flash, in fixed append-only cells** — no memory part,
-  no filesystem. A cell = id + value + check — `id 2 B · value 12 B · CRC-16 2 B`, 16 B, the H5's
-  quad-word, one program operation; erased flash, all 0xFF, is a free cell and a torn one fails
-  its check; writes append, the reader keeps the last good
-  cell per id; a full 8 KB sector (512 cells) erases and rewrites the live set. No mirror
-  sector: the head holds the authority and re-seeds at boot — the flash copy makes a boot
-  silent, not possible. **The persisted set — number, slot, BUSCFG — carries one check over the
-  whole set, and a set that fails it is no set**: the unit boots as fresh (§3). The check is a cell
-  of its own, id `0xFFFE`: the set's count, then a CRC-32 over each member's id and value in order,
-  written after the members. **The live set is
-  rewritten once a year on its own**, erase and write, to refresh the charge in the cells — one
-  cycle a year against a ten-thousand-cycle part. A unit that loses its set twice has a failing
-  flash and is replaced, not debugged.
+- **Configuration lives in the MCU's own flash, in fixed append-only cells** — no memory part, no
+  filesystem. A cell = id + value + check — `id 2 B · value 12 B · CRC-16 2 B`, 16 B, the H5's
+  quad-word, one program operation; erased flash, all 0xFF, is a free cell and a torn one fails its
+  check; writes append, the reader keeps the last good cell per id. **Two sectors of 8 KB, 512 cells
+  each, take turns**: from a full one the live set is copied to the other, and that sector's head
+  cell — id `0xFFFD`, the copy's count — is written last and puts it in use. The old sector is
+  erased only when its turn comes again, so power lost at any point loses nothing — a potted sonde's
+  calibration cannot be made again on the site. The head holds the authority over what it sets and
+  re-seeds that at boot: the flash copy makes a boot silent, not possible. **The persisted set —
+  number, slot, BUSCFG — carries one check over the whole set, and a set that fails it is no set**:
+  the unit boots as fresh (§3). The check is a cell of its own, id `0xFFFE`: the set's count, then a
+  CRC-32 over each member's id and value in order, written after the members. **The live set is
+  rewritten once a year on its own**, copied to the other sector, to refresh the charge in the
+  cells. A unit that loses its set twice has a failing flash and is replaced, not debugged.
 - **Indicator LEDs:** the station-wide rule is `core/HARDWARE.md`'s (none standing anywhere;
   the head's one service LED lives only in the button-gated window).
 - **Station position is acquired, never typed**: Kronos's `POSITION` register carries what the
@@ -1207,7 +1208,7 @@ will not answer a clock restart gets the supply pulled.
 | op | when | carries |
 |---|---|---|
 | **`FAULT` in its own frames' header, and the table** | while a port is killed, lost or unknown | the segment table re-sent on the change, the slot's status saying which and why — 3 dead · 4 unknown board · 5 port faulted; the detail on `GET HEALTH`. Nothing unasked beyond the flag and the table |
-| **filler frames** | every round a proxied unit is absent | a DATA frame under the unit's address, `kind` 3, the reason code in the payload — *unit missing* · *no data arrived* · *arrived corrupt*. **The slot is never given up**, so absence is positive data rather than silence |
+| **filler frames** | every round a proxied unit is absent | a DATA frame under the unit's address, `kind` 3, the reason code in the payload — 1 *unit missing* · 2 *no data arrived* · 3 *arrived corrupt* · 4 *slipped* · 5 *card unlabelled* (`../bifrost/FIRMWARE.md` §6). **The slot is never given up**, so absence is positive data rather than silence |
 | **the segment table** | after FLOOR, and on any population change | from the card's own address, `kind` 4 — **eight rows of 4 B a frame: unit address · port · rung code · status** — the wiring the sweep built, delivered as data. **Sixteen rows in two frames, always both**, in port order and then in slot order: a Bifrost's header says which in its `slot` byte, 1 for rows 1–8, 2 for rows 9–16; an Argus sends rows 1–8 under its first NUMBER and rows 9–16 under its second, the `slot` byte that NUMBER's own as on every spur frame, and with one NUMBER it sends the first half alone. A unit's row is what the head calls it by in `ASSIGN_ADDR` and `0xFF4F + row`; the card puts the port's slot in its place. **The same table shape lives at every level**: a card reports its spurs' units, an Argus reports its positions' sondes, and each master knows only its own children; **the Mayak composes the reported tables into the station tree** and decodes by walking it — port → table → slot → unit → (a carrier's) table → position → sonde. The roster and the mirror are written from these, never typed |
 | **`PORTS`** | once a minute, and on `GET PORTS` | one 32 B payload from the card's own address, `kind` 7, in the card's map — `VBUS` · `CURRENT` per power socket as raw `INA237` registers, 4 B a socket, the up port first then down 1–4; the four down ports' leak-watch words; the card's temperature (§5) |
 | **`HEALTH`** | on `GET HEALTH` only | from the card's own address, `kind` 8, in the card's map — the link-error counts per port and the rest of the card's internals (§5) |

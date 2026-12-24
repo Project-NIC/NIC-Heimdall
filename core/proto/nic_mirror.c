@@ -296,7 +296,7 @@ static void replay(nic_mirror *m, uint32_t end)
     m->next = end;
 }
 
-int nic_mir_load(nic_mirror *m, const nic_flash *flash)
+int nic_mir_load(nic_mirror *m, const nic_mir_flash *flash)
 {
     memset(m, 0, sizeof *m);
     m->flash = *flash;

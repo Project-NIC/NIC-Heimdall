@@ -83,7 +83,10 @@ nic_answer nic_loader_load(nic_loader *l, const nic_ctrl *load, uint8_t payload)
         return answer(NIC_ERROR, NIC_E_VALUE);
     if ((payload != NIC_PAYLOAD && payload != NIC_MINI_PAYLOAD) || frames == 0)
         return answer(NIC_ERROR, NIC_E_LENGTH);
-    if (l->flash.erase(l->flash.ctx, slot, (uint32_t)frames * payload))
+    uint32_t body = frames * payload > NIC_PAYLOAD ? frames * payload - NIC_PAYLOAD : 0;
+    if (body > l->flash.slot_size[slot])       /* the last frame's padding, or a length refused below */
+        body = l->flash.slot_size[slot];
+    if (l->flash.erase(l->flash.ctx, slot, body))
         return answer(NIC_ERROR, NIC_E_FLASH);
     l->open = 1;
     l->slot = slot;

@@ -461,8 +461,8 @@ derives from `QUALITY`.
 ## 11. Persistence
 
 The H523's flash, in the node contract's append-only cells (`../core/PROTOCOL.md` §7): a cell
-is id, value, check; the last good cell per id wins; a full sector is rewritten; the live set
-rewritten once a year.
+is id, value, check; the last good cell per id wins; from a full sector the live set is
+copied to the second, and once a year on its own.
 
 | cell | content | default | written |
 |---|---|---|---|
@@ -474,7 +474,7 @@ rewritten once a year.
 | the leap offset | `LEAP` | 18 s, nothing pending | on write |
 | the code | (`c`, `d`) | 0, 0 | hourly while `LOCKED` |
 | Pip's offset | `PIP_OFFSET` | 0 | daily while both usable |
-| the temperature table | 250 bins of 0.5 °C, int16 in 2⁻¹⁰ ppm (§5) | empty | hourly, when something changed |
+| the temperature table | 250 bins of 0.5 °C, int16 in 2⁻¹⁰ ppm (§5) | empty | hourly, only the cells whose bins changed — six bins a cell, 42 cells in all; even all of them every hour fill a sector in half a day, one erase of each sector a day, 27 years of a ten-thousand-cycle part |
 | the position | `POSITION` as written by the head | none | on a head write that was accepted |
 | the ports | `PORT` per socket | off | on a write |
 
@@ -491,7 +491,7 @@ and a set that fails is no set: the board boots on the defaults.
 | timers | TIM5 capture (all four channels) · TIM2 PPS-K · TIM3 Pip's ranging · TIM6 the 2 ms dither | |
 | interrupts, by priority | 0 the CSS (NMI) · 1 TIM6 (the `FRACN` write) · 2 the idle line per socket · 3 I2C1 · 4 I2C3 · 5 the ADC. TIM5's captures raise none — the numbers are read in the idle-line handler | |
 | SRAM | two line buffers 2 × 128 B · the 64 s sums · the register map 256 B · ~2 kB of state | 272 KB |
-| flash | the image · the cells 8 KB | 512 KB |
+| flash | the image · the cells 2 × 8 KB | 512 KB |
 | CPU | < 1 %: one loop iteration of microseconds a second, 500 register writes a second, one NMEA parse a second per socket; `WFI` otherwise | 2²⁷ |
 
 **No interrupt sits in a timing path.** The source edge is a capture, PPS-K is a compare, the

@@ -11,9 +11,9 @@ int nic_slot_inside(uint32_t arrival, uint32_t round_start, uint8_t slot, uint32
 {
     if (slot == 0)
         return 0;
-    int64_t at = (int64_t)round_start + (int64_t)(slot - 1) * width;
-    int64_t d = (int64_t)arrival - at;
-    return d >= -2 * (int64_t)byte_time && d <= 2 * (int64_t)byte_time;
+    /* the timer turns over every 32 s: the difference is taken in its own 32 bits */
+    int32_t d = (int32_t)(arrival - (round_start + (uint32_t)(slot - 1) * width));
+    return d >= -2 * (int32_t)byte_time && d <= 2 * (int32_t)byte_time;
 }
 
 void nic_unitbuf_init(nic_unitbuf *u, nic_cell *cells, uint16_t depth, uint16_t delay,
@@ -68,7 +68,7 @@ enum nic_arrival nic_unitbuf_arrive(nic_unitbuf *u, uint64_t period, const uint8
             c->state = C_HEARD;
         return ++u->wrong >= 3 ? NIC_LADDER : NIC_WRONG;
     }
-        u->wrong = 0;
+    u->wrong = 0;
     if (h.kind != NIC_DATA && h.kind != NIC_FILLER)      /* an Argus's FILLER is its sample */
         return NIC_PASS;
     uint32_t second = (uint32_t)(period / u->rows);
@@ -107,7 +107,7 @@ void nic_unitbuf_heard(nic_unitbuf *u, uint64_t period)
 static void give(const nic_unitbuf *u, uint64_t period, int labelled, uint8_t out[NIC_TRUNK_LEN])
 {
     uint32_t second = (uint32_t)(period / u->rows);
-        const nic_cell *c = &u->cells[period % u->depth];
+    const nic_cell *c = &u->cells[period % u->depth];
     int have = c->period == (uint32_t)period;
     uint8_t reason = !labelled ? NIC_FILL_UNLABELLED
                      : !have || c->state == C_EMPTY ? NIC_FILL_MISSING
@@ -174,6 +174,14 @@ void nic_ports_payload(const uint16_t vbus[5], const uint16_t current[5], const 
 
 /* ------------------------------------------------------------------ an Argus's tiling */
 
+/* PROTOCOL §5's order, the least severe first: OK, a code with no meaning yet, CHANGED,
+ * DISTURBED, CLIPPED, WARMUP, RC, REJOINED, SENSOR. */
+static uint8_t severity(uint8_t code)
+{
+    static const uint8_t rank[8] = {0, 7, 8, 6, 5, 2, 4, 3};
+    return code < 8 ? rank[code] : 1;
+}
+
 void nic_tile_init(nic_tile *t)
 {
     memset(t, 0, sizeof *t);
@@ -186,14 +194,14 @@ void nic_tile_place(nic_tile *t, unsigned pos, uint8_t status, const uint8_t pay
     memcpy(t->payload + 8 * pos, payload, NIC_MINI_PAYLOAD);
     t->present |= (uint8_t)(1u << pos);
     t->flags |= status & (NIC_ALARM | NIC_SUPPLY | NIC_FAULT);
-    if ((status & 15) > t->worst)
+    if (severity(status & 15) > severity(t->worst))
         t->worst = status & 15;
 }
 
 uint8_t nic_tile_status(const nic_tile *t, uint8_t seated)
 {
     uint8_t worst = t->worst;
-    if ((seated & ~t->present) & 15 && worst < NIC_SENSOR)
+    if ((seated & ~t->present) & 15)
         worst = NIC_SENSOR;
     return (uint8_t)(t->flags | worst);
 }

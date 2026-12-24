@@ -12,7 +12,7 @@ A record is NRC's profile's: (second, frame, kind, status, form, data). An event
 from __future__ import annotations
 
 import struct
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Dict, Iterator, List, Optional, Sequence, Tuple
 
 import sdk  # noqa: F401
@@ -88,6 +88,34 @@ def station_section(name: bytes, latitude: int, longitude: int, elevation: int =
 
 def time_section(offset: int, pending: int = 0, at: int = 0) -> Section:
     return Section(TIME, struct.pack("<bbI", offset, pending, at))
+
+
+def named_layout(sections: Sequence[Section]) -> Tuple[int, List[LayoutField]]:
+    """(the revision, the declared fields) of the unit in force, numbered as `nrc_layout` numbers
+    them: on an Argus NUMBER the mini layouts at their positions, else its TYPE's own."""
+    layouts: Dict[Tuple[int, int], Tuple[int, List[LayoutField]]] = {}
+    unit = None
+    for s in sections:
+        if s.id == LAYOUT:
+            space, type_, rev, _, fs = parse_layout(s.body)
+            layouts.setdefault((space, type_), (rev, fs))
+        elif s.id == UNIT and unit is None:
+            unit = parse_unit(s.body)
+    if unit is None:
+        return 0, []
+    if not any(unit[6]):
+        return layouts.get((unit[0], unit[1]), (0, []))
+    rev, fields, nxt = 0, [], 0
+    for pos, a in enumerate(unit[6]):
+        if not a or (2, a >> 4) not in layouts:
+            continue
+        r, fs = layouts[(2, a >> 4)]
+        rev, base = max(rev, r), nxt
+        for f in fs:
+            fields.append(replace(f, offset=f.offset + 8 * pos, channel=base + f.channel,
+                                  ref=(base + f.ref) if f.ref else 0))
+        nxt = max((f.channel for f in fields), default=-1) + 1
+    return rev, fields
 
 
 def nrc_layout(sections: Sequence[Section]) -> List[Field]:

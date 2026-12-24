@@ -341,8 +341,8 @@ receiver and its PPS run on regardless.
 ## 11. Persistence
 
 The H523's flash, in the node contract's append-only cells (`../core/PROTOCOL.md` §7): a cell
-is id, value, check; the last good cell per id wins; a full sector is rewritten; the live set
-rewritten once a year.
+is id, value, check; the last good cell per id wins; from a full sector the live set is
+copied to the second, and once a year on its own.
 
 | cell | content | written |
 |---|---|---|
@@ -363,7 +363,7 @@ receiver holds its own almanac in its own memory and starts as fast as it starts
 | timers | TIM2 timebase (CH2 the capture, CH1 the PPS) · TIM4 the link's ranging · TIM3 the clock run's turnaround · TIM6 housekeeping | |
 | interrupts, by priority | 0 the RXD capture · 1 the five slot compares · 2 the USART idle lines (COM1 first) · 3 the PPS capture · 4 `ALERT` · 5 I2C1 · 6 the ADC · 7 TIM6 | |
 | SRAM | the COM1 ring 16 kB · the epoch buffer 3 kB · the chunk queue 256 × 32 B = 8 kB · the circular buffer 960 × 40 B = 38.4 kB · the arc table 64 × 3 × 16 B · ~2 kB of state | 272 KB |
-| flash | the image · the cells 8 KB | 512 KB |
+| flash | the image · the cells 2 × 8 KB | 512 KB |
 | CPU | < 3 %: one `OBSVMCMP` of 60 satellites parsed and differenced in under 1 ms, five times a second; five frames a round; `WFI` otherwise | 2²⁷ |
 
 **No interrupt sits in a timing path.** The PPS and the frame edge are captures; the slots are

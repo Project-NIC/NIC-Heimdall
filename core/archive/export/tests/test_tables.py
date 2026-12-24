@@ -62,6 +62,7 @@ def main():
         assert len(physical.splitlines()) == len(text.splitlines())
         db = sqlite3.connect(":memory:")
         tables.write_sql(db, [image])
+        tables.write_sql(db, [image])                              # read in twice: nothing doubled
         nseg = db.execute("SELECT COUNT(*) FROM segments").fetchone()[0]
         ncfg = db.execute("SELECT COUNT(*) FROM configs").fetchone()[0]
         assert (nseg, ncfg) == (segs, cfgs), (name, nseg, ncfg, segs, cfgs)

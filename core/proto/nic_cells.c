@@ -23,13 +23,45 @@ static int good(const uint8_t *b, uint16_t *id)
     return 1;
 }
 
+static int cell_at(nic_cells *c, unsigned sector, uint16_t i, uint8_t b[NIC_CELL])
+{
+    return c->io.read(c->io.ctx, (sector * NIC_CELLS + i) * NIC_CELL, b, NIC_CELL) ? -1 : 0;
+}
+
+static int program(nic_cells *c, unsigned sector, uint16_t i, uint16_t id,
+                   const uint8_t value[NIC_CELL_VALUE])
+{
+    uint8_t b[NIC_CELL];
+    b[0] = (uint8_t)id;
+    b[1] = (uint8_t)(id >> 8);
+    memcpy(b + 2, value, NIC_CELL_VALUE);
+    uint16_t crc = nic_crc16(b, 14);
+    b[14] = (uint8_t)crc;
+    b[15] = (uint8_t)(crc >> 8);
+    return c->io.program(c->io.ctx, (sector * NIC_CELLS + i) * NIC_CELL, b) ? -1 : 0;
+}
+
 int nic_cells_open(nic_cells *c, const nic_cells_io *io)
 {
     uint8_t b[NIC_CELL];
+    uint16_t id;
     c->io = *io;
+    c->count = 0;
+    c->sector = 1;                             /* the first write starts sector 0 */
     c->next = 0;
-    for (uint16_t i = 0; i < NIC_CELLS; i++) {
-        if (c->io.read(c->io.ctx, (uint32_t)i * NIC_CELL, b, NIC_CELL))
+    for (unsigned s = 0; s < 2; s++) {
+        if (cell_at(c, s, 0, b))
+            return -1;
+        if (!good(b, &id) || id != NIC_CELL_HEAD)
+            continue;                          /* a copy cut short, or never begun */
+        uint32_t n = (uint32_t)b[2] | (uint32_t)b[3] << 8 | (uint32_t)b[4] << 16 | (uint32_t)b[5] << 24;
+        if (n > c->count) {
+            c->count = n;
+            c->sector = (uint8_t)s;
+        }
+    }
+    for (uint16_t i = 0; c->count && i < NIC_CELLS; i++) {
+        if (cell_at(c, c->sector, i, b))
             return -1;
         if (!erased(b))
             c->next = (uint16_t)(i + 1);       /* past every cell written, a torn one too */
@@ -41,8 +73,8 @@ int nic_cells_get(nic_cells *c, uint16_t id, uint8_t value[NIC_CELL_VALUE])
 {
     uint8_t b[NIC_CELL];
     uint16_t k;
-    for (uint16_t i = c->next; i-- > 0;) {
-        if (c->io.read(c->io.ctx, (uint32_t)i * NIC_CELL, b, NIC_CELL))
+    for (uint16_t i = c->next; i-- > 1;) {
+        if (cell_at(c, c->sector, i, b))
             return -1;
         if (good(b, &k) && k == id) {
             memcpy(value, b + 2, NIC_CELL_VALUE);
@@ -52,55 +84,52 @@ int nic_cells_get(nic_cells *c, uint16_t id, uint8_t value[NIC_CELL_VALUE])
     return -1;
 }
 
-static int program(nic_cells *c, uint16_t id, const uint8_t value[NIC_CELL_VALUE])
-{
-    uint8_t b[NIC_CELL];
-    b[0] = (uint8_t)id;
-    b[1] = (uint8_t)(id >> 8);
-    memcpy(b + 2, value, NIC_CELL_VALUE);
-    uint16_t crc = nic_crc16(b, 14);
-    b[14] = (uint8_t)crc;
-    b[15] = (uint8_t)(crc >> 8);
-    if (c->io.program(c->io.ctx, (uint32_t)c->next * NIC_CELL, b))
-        return -1;
-    c->next++;
-    return 0;
-}
-
 int nic_cells_rewrite(nic_cells *c)
 {
-    uint8_t b[NIC_CELL];
-    uint16_t k;
-    c->live_n = 0;
-    for (uint16_t i = c->next; i-- > 0;) {     /* newest first: the first seen of an id is its last */
-        if (c->io.read(c->io.ctx, (uint32_t)i * NIC_CELL, b, NIC_CELL))
+    uint8_t b[NIC_CELL], head[NIC_CELL_VALUE] = {0};
+    unsigned to = c->sector ^ 1u;
+    uint32_t count = c->count + 1;
+    uint16_t k, live = 0, next = 1;
+    for (uint16_t i = c->next; i-- > 1;) {     /* newest first: the first seen of an id is its last */
+        if (cell_at(c, c->sector, i, b))
             return -1;
         if (!good(b, &k))
             continue;
         int seen = 0;
-        for (uint16_t j = 0; j < c->live_n && !seen; j++)
-            seen = c->live[j][0] == b[0] && c->live[j][1] == b[1];
-        if (!seen)
-            memcpy(c->live[c->live_n++], b, NIC_CELL);
+        for (uint16_t j = 0; j < live && !seen; j++)
+            seen = c->id[j] == k;
+        if (!seen) {
+            c->id[live] = k;
+            c->at[live++] = i;
+        }
     }
-    if (c->io.erase(c->io.ctx))
+    if (c->io.erase(c->io.ctx, to))
         return -1;
-    c->next = 0;
-    for (uint16_t j = c->live_n; j-- > 0;) {   /* written back oldest first, the order kept */
-        if (c->io.program(c->io.ctx, (uint32_t)c->next * NIC_CELL, c->live[j]))
+    for (uint16_t j = live; j-- > 0; next++)   /* copied oldest first, the order kept */
+        if (cell_at(c, c->sector, c->at[j], b) || program(c, to, next, c->id[j], b + 2))
             return -1;
-        c->next++;
-    }
+    head[0] = (uint8_t)count;
+    head[1] = (uint8_t)(count >> 8);
+    head[2] = (uint8_t)(count >> 16);
+    head[3] = (uint8_t)(count >> 24);
+    if (program(c, to, 0, NIC_CELL_HEAD, head))   /* the last: from here on the copy is in use */
+        return -1;
+    c->count = count;
+    c->sector = (uint8_t)to;
+    c->next = next;
     return 0;
 }
 
 int nic_cells_put(nic_cells *c, uint16_t id, const uint8_t value[NIC_CELL_VALUE])
 {
-    if (id == 0xFFFF)
+    if (id == 0xFFFF || id == NIC_CELL_HEAD)
         return -1;
-    if (c->next >= NIC_CELLS && (nic_cells_rewrite(c) || c->next >= NIC_CELLS))
+    if ((!c->count || c->next >= NIC_CELLS) && (nic_cells_rewrite(c) || c->next >= NIC_CELLS))
         return -1;
-    return program(c, id, value);
+    if (program(c, c->sector, c->next, id, value))
+        return -1;
+    c->next++;
+    return 0;
 }
 
 static uint32_t set_crc(const uint16_t *ids, const uint8_t (*values)[NIC_CELL_VALUE], size_t n)

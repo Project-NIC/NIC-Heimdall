@@ -272,6 +272,13 @@ and a narrower register only leaves its upper bytes 0, its width written in the 
 `ROUTE` alone as a `kind` 5 frame, 32 B and a path of its own for one number
 (`PROTOCOL.md` §1, §9).
 
+## One sector of configuration cells — superseded by two in turns
+
+A full sector was erased and its live set written back from RAM, the head re-seeding a unit that
+lost power in between. The head re-seeds what it sets; a levelling matrix, a tare or a sonde's
+calibration it only holds a copy of, and the unit would have run without it. The second sector is
+8 KB of a flash that has room.
+
 ## The recovery ladder's eight rounds — superseded by 4 s
 
 Step 2 waited 8 rounds, 62.5 ms, for a unit to reset and rejoin by itself. A rejoin takes up to a

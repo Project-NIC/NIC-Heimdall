@@ -51,14 +51,14 @@ enum nic_arrival {
     NIC_ASK_RESEND,             /* the first CRC miss: ask RESEND frame · unix.0 once */
     NIC_GIVEN_UP,               /* the second: the period leaves as a FILLER, arrived corrupt */
     NIC_WRONG,                  /* a whole frame in the wrong place or slot: dropped, counted */
-        NIC_LADDER,                 /* the third such in a row: the unit goes on the ladder */
+    NIC_LADDER,                 /* the third such in a row: the unit goes on the ladder */
     NIC_PASS                    /* a whole frame of a kind that is no sample: straight up, see below */
 };
 
 /* A period is second · rows + frame, in 64 bits: a Unix second times 128 does not fit in 32.
  *
  * A spur frame of `len` at buf + 3 for `period` — the period the slot's time says, or the one a
-  * RESEND asked for. `inside` is the slot check's verdict on its arrival. The buffer holds samples
+ * RESEND asked for. `inside` is the slot check's verdict on its arrival. The buffer holds samples
  * and an Argus's FILLERs, kinds 0 and 3: a frame of any other kind stands beside its unit's sample and never in its place, so it
  * leaves the buffer untouched and the firmware sends it up at once (nic_card_pass). */
 enum nic_arrival nic_unitbuf_arrive(nic_unitbuf *u, uint64_t period, const uint8_t *frame,

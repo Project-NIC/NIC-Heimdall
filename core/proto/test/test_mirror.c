@@ -6,6 +6,7 @@
  * one after the write it cut, nothing else moved; the three states, a reboot dropping what was not
  * confirmed; a row removed and its number free again. */
 #include "../nic_mirror.h"
+#include "../nic_load.h"                /* the head takes both */
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -59,7 +60,7 @@ static int fl_erase(void *ctx, uint32_t a)
     return 0;
 }
 
-static const nic_flash FL = {fl_read, fl_program, fl_erase, 0};
+static const nic_mir_flash FL = {fl_read, fl_program, fl_erase, 0};
 
 /* ------------------------------------------------------------------ the model */
 

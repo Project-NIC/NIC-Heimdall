@@ -94,7 +94,7 @@ Both on the pack's pair as ModBus slaves, read at every wake as Hermes reads the
 | the pack weak: A fed a minute in ten as well | ~5 Wh | 20 W |
 
 **The wind sensor sets the panel and the pack:** bought ones state 0.3 W (Rika `RK120-09`) to 1.2 W
-at the most (Dragino `WSS-09`). The node is ~1 mWh of the day, the radio ~116 mWh. **A pack of four
+at the most (Dragino `WSS-09`). The node is ~1 mWh of the day, the radio ~5 mWh. **A pack of four
 10 Ah cells, ~75–85 Wh in its window, carries the first line some four dark days** and the last some
 fifteen; seven days with the wind always fed want twice the cells. A snow radar is not in these
 figures: its draw is its maker's.

@@ -490,8 +490,8 @@ found on site by halving.
 
 The card keeps its state in the H523's own flash, in the fixed append-only cells the node
 contract defines (`../core/PROTOCOL.md` §7): a cell is id, value, check; writes append; the
-reader keeps the last good cell per id; a full 8 KB sector erases and rewrites the live set; the
-live set is rewritten once a year on its own.
+reader keeps the last good cell per id; from a full 8 KB sector the live set is copied to
+the second, and once a year on its own.
 
 | cell | content | written |
 |---|---|---|
@@ -511,7 +511,7 @@ boots as fresh and waits for `FLOOR`. Nothing else is stored: no log, no history
 | timers | TIM2 timebase · TIM5 up-port turnaround · TIM4 · TIM15 · TIM8 · TIM3 ranging · TIM6 housekeeping; the port clock is `MCO1`, one output for all four ports, and no timer | |
 | interrupts, by priority | 0 PPS-K capture · 1 `ALERT` · 2 the idle line per port (a frame has arrived) · 3 the TIM2 compares (`SYNC`, `TICK`, an Argus's slots — the transmit is already started by the timer; the interrupt only queues the next) · 4 the up link's idle line · 5 the label's I2C1 and the power boards' I2C3, I3C1 and I3C2 · 6 the ADC · 7 TIM6. The ranging captures raise none — the timers turn the edge round alone | |
 | SRAM | circular buffer 172 kB, 43 kB on an Argus · buffers 8 × 48 B · FIFO 4 × 48 B · tables 2 × 512 B · ~4 kB of state | 272 KB |
-| flash | the image · the cells 8 KB | 512 KB |
+| flash | the image · the cells 2 × 8 KB | 512 KB |
 | CPU | < 10 % at sixteen slots — a CRC checked, one computed and eight bytes written per frame, two thousand frames a second; `WFI` between interrupts. A builder may run SYSCLK at ÷2 or ÷4 (`HARDWARE.md`, *Clock tree*) | 2²⁷ |
 
 **No interrupt sits in a timing path.** Every instant the station's precision depends on — the

@@ -52,7 +52,8 @@ enum nic_k_action { NIC_K_NONE = 0, NIC_K_STEP = 1, NIC_K_PERSIST = 2 };
 
 /* A usable source's edge, paired: its capture and the delay table's sum `corr`, ticks. The
  * action's bits: STEP — the running period stretched by *step ticks (ARR = 2²⁷ − 1 + step),
- * K advanced by it; PERSIST — the code written to its cell, the hour's. */
+ * K advanced by it; PERSIST — the hour's: the code written to its cell, and
+ * the temperature table's cells that changed. */
 int nic_kronos_edge(nic_kronos *k, uint32_t capture, int32_t corr, int32_t *step);
 /* The source failed a check, or no edge came: a locked board goes to HOLDOVER. */
 void nic_kronos_lost(nic_kronos *k);

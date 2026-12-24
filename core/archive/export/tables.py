@@ -38,27 +38,7 @@ class Context:
 
 def _context(sections: Sequence[hmlf.Section]) -> Context:
     unit = next((hmlf.parse_unit(s.body) for s in sections if s.id == hmlf.UNIT), None)
-    layouts: Dict[Tuple[int, int], Tuple[int, List[LayoutField]]] = {}
-    for s in sections:
-        if s.id == hmlf.LAYOUT:
-            space, type_, rev, _, fs = hmlf.parse_layout(s.body)
-            layouts.setdefault((space, type_), (rev, fs))
-    fields, rev = [], 0
-    if unit and any(unit[6]):
-        nxt = 0
-        for pos, a in enumerate(unit[6]):
-            if not a or (2, a >> 4) not in layouts:
-                continue
-            r, fs = layouts[(2, a >> 4)]
-            rev = max(rev, r)
-            base = nxt
-            for f in fs:
-                fields.append(LayoutField(f.offset + 8 * pos, f.width, f.signed, f.big_endian,
-                                          base + f.channel, (base + f.ref) if f.ref else 0,
-                                          f.exp10, f.mantissa, f.add, f.name, f.unit))
-            nxt = max(f.channel for f in fields) + 1
-    elif unit and (unit[0], unit[1]) in layouts:
-        rev, fields = layouts[(unit[0], unit[1])]
+    rev, fields = hmlf.named_layout(sections)
     rule = "ALL"
     for s in sections:
         if s.id == hmlf.RULES:
@@ -214,7 +194,8 @@ CREATE TABLE IF NOT EXISTS segments (station INTEGER, address INTEGER, file TEXT
 
 def write_sql(db: sqlite3.Connection, images: Sequence[bytes]) -> None:
     """One address's files into the tables: rebuilt rows replace what they key — a late frame's
-    later record wins, as the reader takes it."""
+    later record wins, as the reader takes it — and an event line that is there already is not
+    written again, so a file read in twice changes nothing."""
     header, rows, catalogue = read_records(images)
     db.executescript(SCHEMA)
     sta, adr = header.station, header.address
@@ -226,7 +207,7 @@ def write_sql(db: sqlite3.Connection, images: Sequence[bytes]) -> None:
     unit = next((hmlf.parse_unit(s.body) for s in header.sections if s.id == hmlf.UNIT), None)
     db.execute("INSERT OR REPLACE INTO units VALUES (?,?,?,?,?)",
                (sta, adr, unit[1] if unit else None, unit[5] if unit else None, header.first_second))
-    seen = set()
+    seen, lines = set(), {}
     for row in rows:
         if id(row.ctx) not in seen:
             seen.add(id(row.ctx))
@@ -239,7 +220,12 @@ def write_sql(db: sqlite3.Connection, images: Sequence[bytes]) -> None:
                             f.unit.decode("ascii", "replace"), f.exp10, f.mantissa or 1, f.add))
         if row.form == 2:
             src, code, detail, value = struct.unpack("<BBHI", row.data)
-            n = db.execute("SELECT COUNT(*) FROM events WHERE station=? AND second=?", (sta, row.second)).fetchone()[0]
+            key = (sta, row.second, src, code, detail, value)
+            lines[key] = lines.get(key, 0) + 1
+            if db.execute("SELECT COUNT(*) FROM events WHERE station=? AND second=? AND source=? AND code=? "
+                          "AND detail=? AND value=?", key).fetchone()[0] >= lines[key]:
+                continue
+            n = db.execute("SELECT COUNT(*) FROM events WHERE station=? AND second=?", key[:2]).fetchone()[0]
             db.execute("INSERT INTO events VALUES (?,?,?,?,?,?,?,?)",
                        (sta, row.second, n, src, code, detail, value, iso(row.utc)))
             continue

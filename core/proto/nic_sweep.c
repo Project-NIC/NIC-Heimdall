@@ -54,7 +54,7 @@ void nic_sweep_unit_heard(nic_sweep_unit *u, uint32_t now)
 
 int nic_sweep_unit_due(nic_sweep_unit *u, uint32_t now, int bus_busy, uint8_t out[NIC_CTRL_LEN])
 {
-    if (!u->waiting || now < u->due)
+    if (!u->waiting || (int32_t)(now - u->due) < 0)
         return 0;
     if (bus_busy) {                       /* listen before talking: wait for quiet, then again */
         u->due = now + (uint32_t)u->delay * NIC_SWEEP_STEP_US;

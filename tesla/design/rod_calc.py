@@ -8,7 +8,7 @@ rod the exact value barely matters, see below), pick a winding, and this prints
 the effective rod permeability, inductance, sensitivity and the B-field noise
 floor. Then it says whether it hears lightning.
 
-Physics recorded so it never has to be re-derived (owner asked, 2026-07-22):
+The physics behind it:
 
   * mu_rod is DEMAGNETISATION-limited, set by SHAPE not volume. Slenderness
     m = length/diameter is the whole story: mu_rod ~ m^2 / ln(...) for large m.
@@ -17,7 +17,7 @@ Physics recorded so it never has to be re-derived (owner asked, 2026-07-22):
        mu_rod * area ~ length^2 (diameter cancels: area up, mu_rod down together).
 
   * Because mu_rod is shape-limited, the material's exact mu_i is SECONDARY for
-    sensitivity (mu_i 500 vs 2000 -> mu_rod ~128 vs ~154 at l/d 20). So a
+    sensitivity (mu_i 500 vs 2000 -> mu_rod ~127 vs ~157 at l/d 20). So a
     mystery vendor rod is fine if it is long and thin — measure it, don't chase a
     datasheet mu_i. Material matters for LOSS (Mn-Zn HF self-shield) and TEMPCO
     (drift), not for this thin-vs-fat question.
@@ -160,7 +160,7 @@ def winding_fits(turns, length_mm, span=1/3):
 if __name__ == "__main__":
     print("NIC-Tesla ferrite-rod antenna calculator — decide before building\n")
 
-    # Two eBay/AliExpress candidates (same material assumed, mu_i=800):
+    # Two candidate rods (same material assumed, mu_i=800):
     report("Candidate A  long/thin", 200, 10, 800, TURNS, rw_for(TURNS, 10), DESIGN)
     report("Candidate B  short/fat", 67, 30, 800, TURNS, rw_for(TURNS, 30), DESIGN)
 

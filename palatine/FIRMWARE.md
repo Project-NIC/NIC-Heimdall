@@ -361,8 +361,8 @@ back by itself when it recovers.
 ## 11. Persistence
 
 The H523's flash, in the node contract's append-only cells (`../core/PROTOCOL.md` §7): a cell
-is id, value, check; the last good cell per id wins; a full sector is rewritten; the live set
-rewritten once a year.
+is id, value, check; the last good cell per id wins; from a full sector the live set is
+copied to the second, and once a year on its own.
 
 | cell | content | written |
 |---|---|---|
@@ -385,7 +385,7 @@ empty and the payload is a leading zero until then.
 | timers | TIM2 timebase (CH2 the capture) · TIM4 ranging · TIM5 the arms' microsecond clock | |
 | interrupts, by priority | 0 the RXD capture · 1 the slot compare · 2 `ALERT` · 3 the link's idle line · 4 the arms' idle lines · 5 TIM5 compares · 6 the three I²C controllers · 7 the ADC | |
 | SRAM | the block ring 64 × 32 B · four arm buffers 256 B · the roster 64 × 12 B · the schedule 4 arms × 3600 cells × 2 B, the read time in ms, ~28 kB · the circular buffer 192 × 40 B · ~2 kB of state | 272 KB |
-| flash | the image · the cells 8 KB | 512 KB |
+| flash | the image · the cells 2 × 8 KB | 512 KB |
 | CPU | < 1 %: a payload assembled and a frame sent 128 times a second, a few RTU transactions a second per arm; `WFI` otherwise | 2²⁷ |
 
 **No interrupt sits in a timing path.** The frame edge is a capture and the slot is a compare;

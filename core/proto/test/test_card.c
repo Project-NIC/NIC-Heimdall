@@ -34,6 +34,9 @@ int main(void)
     CHECK(nic_slot_inside(1000 + 600 - 20, 1000, 3, 300, 10) && nic_slot_inside(1600 + 20, 1000, 3, 300, 10));
     CHECK(!nic_slot_inside(1600 + 21, 1000, 3, 300, 10) && !nic_slot_inside(1600 - 21, 1000, 3, 300, 10));
     CHECK(!nic_slot_inside(1000, 1000, 0, 300, 10));
+    /* the round that spans the timer's turn: slot 3 lands past zero, slot 1 a little early */
+    CHECK(nic_slot_inside(344, 0xFFFFFF00u, 3, 300, 10) && !nic_slot_inside(365, 0xFFFFFF00u, 3, 300, 10));
+    CHECK(nic_slot_inside(0xFFFFFFFBu, 0, 1, 300, 10));
 
     static nic_cell cells[NIC_CARD_DEPTH];
     nic_unitbuf u;
@@ -174,6 +177,15 @@ int main(void)
     nic_tile_place(&tl, 1, NIC_OK, m);
     CHECK(nic_tile_status(&tl, 0x03) == NIC_SENSOR);                   /* position 0 seated, silent */
     CHECK(nic_tile_status(&tl, 0x02) == NIC_OK);
+    static const uint8_t order[8] = {NIC_SENSOR, 1, 3, 4, 6, 7, 5, NIC_OK};   /* the most severe first */
+    for (int i = 0; i < 8; i++)
+        for (int j = 0; j < 8; j++) {
+            nic_tile_init(&tl);
+            nic_tile_place(&tl, 0, order[i], m);
+            nic_tile_place(&tl, 1, order[j], m);
+            CHECK(nic_tile_status(&tl, 0x03) == order[i < j ? i : j]);
+            CHECK(nic_tile_status(&tl, 0x07) == NIC_SENSOR);
+        }
     /* ranging: the route from a round trip, the median of three, the rules for writing it */
     CHECK(nic_route_of(2 * 1000 + 503, 500) == 1000 && nic_median3(7, 3, 5) == 5 && nic_median3(1, 9, 9) == 9);
     nic_ranger rg = {0};

@@ -389,8 +389,8 @@ Nothing on the node is switched to clear a fault; the source end's `ENABLE` is t
 ## 11. Persistence
 
 The H7A3's flash, in the node contract's append-only cells (`../core/PROTOCOL.md` §7): a cell
-is id, value, check; the last good cell per id wins; a full sector is rewritten; the live set
-rewritten once a year.
+is id, value, check; the last good cell per id wins; from a full sector the live set is
+copied to the second, and once a year on its own.
 
 | cell | content | written |
 |---|---|---|
@@ -420,7 +420,7 @@ PSRAM at boot; without them the rule set runs.
 | timers | TIM2 timebase — CH2 the capture, **CH3 the slot compare, one channel re-armed per slot whatever the NOD count**, CH1 Pip's only, CH4 the converter's `START` · TIM4 `NB IN` ranging · TIM6 the housekeeping second | |
 | interrupts, by priority | 0 the RXD capture · 1 the slot compares · 2 the SAI half/complete (the ring) · 3 the USART idle lines · 4 `ERROR` (EXTI2) and SPI1 · 5 `ALERT` · 6 ADC1 · 7 TIM6 | |
 | SRAM | the ring 3 × 2 × 5120 × 4 B = **120 kiB** in AXI SRAM · the ladder's state in DTCM · the strips' state · the event queue 256 × 16 B · the circular buffers, one per NOD, up to 3 × 192 × 40 B = 23 kB | 1.4 MB |
-| flash | the image · the cells 16 KB | 2 MB |
+| flash | the image · the cells 2 × 8 KB | 2 MB |
 | CPU | the ladder ~9 % integer, the strips ~3 %, the detector ~1.5 %, the CFD and classifier ~0.5 % at 100 events/s — **~18.5 % at the 1024 events/s ceiling**, of which the supplement's azimuth is 0.02 % | 2²⁸ |
 
 **No interrupt sits in a timing path.** An event's time is a sample index; a late handler

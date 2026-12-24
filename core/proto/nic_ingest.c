@@ -121,7 +121,7 @@ int nic_ingest_frame(nic_ingest *g, const uint8_t trunk[NIC_TRUNK_LEN])
         g->dropped++;
         return NIC_IN_DROPPED;
     }
-            look_for_gap(g, i, second, h.frame);
+    look_for_gap(g, i, second, h.frame);
     nic_bucket *b = bucket_for(g, second);
     if (!b) {
         uint32_t newest = 0;
