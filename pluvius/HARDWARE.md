@@ -322,7 +322,7 @@ the energy budget wants (*The switch*); and **the head turns only while Pluvius 
 dark Pluvius, a cut cable or a reset leaves the `RUN` LED off and the white at 0, whatever the 24 V
 does — the failure direction of the whole chain is off, at both hands. **So Pluvius runs its own
 drain**: it asks for the 24 V in the bit it always did, and with `HEAD` at 1 it starts and stops
-the head and runs it in reverse itself (`FIRMWARE.md` §4).
+the head and runs it in reverse itself (`FIRMWARE.md` §5).
 
 **A few seconds of reverse run empty the tube.** The outlet is a short hose that ends in the air
 above a wider open pipe, not a line to a vessel, so at the end of a cycle the head runs backward
@@ -515,17 +515,17 @@ carries no clock — a local 2²⁴ crystal, one RS-485 pair.
 **One LDO, and it is the analogue one.** The MCU takes the raw 3.3 V because it does not care; the
 converter's `DVDD` is a digital supply and takes the same rail through the station's shielded 2.2
 µH, `WPN252012H2R2MT`, into 10 µF + 100 nF — the position for a converter's digital supply
-(`../core/POWER.md`, *The filter parts*). The one inductor part on the board is the shielded 2.2 µH
-under the MCU's `VDDA`/`VREF+` (*Analogue and reference*). The 5.0 V sits on the 5.67 V — 0.67 V of
-headroom against the `LP2985`'s dropout, at most 148 mV at 10 mA over −40…+125 °C and 145 mV at 50
-mA (SNVS018AB), ~21 mA here. **Both bucks are the `LMR43610`**, one order code, because the 12 V
-node is behind the transils and they clamp at ~29 V: a 17 V part there dies on the first surge it
-was fitted to survive. The 5.67 V branch runs in PFM — its ~20 mA cannot fill a 2 MHz cycle with any
-inductor the part allows — and the `LP2985` behind it, with the π filter behind that, is the filter,
-so it takes the 3.3 V's 10 µH (a ripple of 0.12–0.18 A, one inductor part on the board); the 3.3 V
-branch at ~150 mA runs CCM on 10 µH — the house cell at 2.08 MHz with the inductor of a rail that
-feeds a measurement (`../galvani/HARDWARE.md`, *The buck cell*). Ranging does not apply to a MOD;
-the ModBus arm carries no clock.
+(`../core/POWER.md`, *The filter parts*). The same shielded 2.2 µH stands under the MCU's
+`VDDA`/`VREF+` (*Analogue and reference*). The 5.0 V sits on the 5.67 V — 0.67 V of headroom against
+the `LP2985`'s dropout, at most 148 mV at 10 mA over −40…+125 °C and 145 mV at 50 mA (SNVS018AB),
+~21 mA here. **Both bucks are the `LMR43610`**, one order code, because the 12 V node is behind the
+transils and they clamp at ~29 V: a 17 V part there dies on the first surge it was fitted to
+survive. The 5.67 V branch runs in PFM — its ~20 mA cannot fill a 2 MHz cycle with any inductor the
+part allows — and the `LP2985` behind it, with the π filter behind that, is the filter, so it takes
+the 3.3 V's 10 µH (a ripple of 0.12–0.18 A, one inductor part for both bucks); the 3.3 V branch at
+~150 mA runs CCM on 10 µH — the house cell at 2.08 MHz with the inductor of a rail that feeds a
+measurement (`../galvani/HARDWARE.md`, *The buck cell*). Ranging does not apply to a MOD; the ModBus
+arm carries no clock.
 
 **The LDO is a 20-cent part because the reading is a ratio.** `SIG` and `SENSE` stand on the
 same excitation, and the converter's reference is the bridge's own sensed voltage, so the

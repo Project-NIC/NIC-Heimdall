@@ -96,7 +96,7 @@ on the arm's Galvani boards, and what reaches this board is what the basic set t
 
 | peripheral | instance | pins | job | mode |
 |---|---|---|---|---|
-| the arm | **USART1** | PB6 `TXD` · PB7 `RXD` · PE2 `DE` | the `THVD1450`; one Modbus slave per fitted position on the one line | RTU, 19 200 8N1 (9 600 on `RATE`); `DE` by `DEAT`/`DEDT` |
+| the arm | **USART1** | PB6 `TXD` · PB7 `RXD` · PE2 `DE` | the `THVD1450`; one Modbus slave per fitted position on the one line | RTU, 19 200 8N1 (9 600 on `RATE`); `DE` a GPIO, down on transmission-complete |
 | sensor I²C | **I2C3** | PD6 · PD7 | the header | 100 or 400 kHz, the profile's |
 | sensor SPI | **SPI1** + `CS` PA4 | PA5 · PA6 · PA7 | the header | the profile's mode |
 | sensor UART | **USART2** | PA2 · PA3 | the header | the profile's rate |

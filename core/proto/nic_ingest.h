@@ -1,5 +1,5 @@
 /* The head's ingest above its pins, as mayak/FIRMWARE.md §6 describes it: every good trunk frame
- * into its second's bucket, two buckets open; a second closed one second after its end, a slot no
+ * into its second's bucket, two buckets open; a second closed 1.25 s after its end, a slot no
  * frame arrived for made a FILLER, *no data arrived*; each address's frames through its recording
  * rule into its buffer; a buffer a segment at 16 kB or 8 s after its first record, handed to the
  * writer the firmware gives (the MLF writer, on both cards). A frame repaired after its second
@@ -62,11 +62,11 @@ typedef struct {
     uint8_t nunits;
     nic_bucket b[2];
     hmlf_selector sel[NIC_INGEST_UNITS];
-        nic_spool spool[NIC_INGEST_UNITS];
+    nic_spool spool[NIC_INGEST_UNITS];
     nic_report reports[NIC_INGEST_REPORTS];
 
     nic_segment_fn segment;
-        nic_ask_fn ask;                  /* set after init; NULL asks for nothing */
+    nic_ask_fn ask;                  /* set after init; NULL asks for nothing */
     void *ctx;
     uint64_t next[NIC_INGEST_UNITS]; /* the period due after the newest heard; 0 none yet */
     uint32_t asked;
@@ -81,7 +81,7 @@ enum { NIC_IN_STORED = 0, NIC_IN_REPAIRED, NIC_IN_DROPPED, NIC_IN_APART };
  * that is no sample, the caller's to dispatch by it (§9) — a card's own among them; a unit's REPORT
  * or PORTS is kept here too, behind its second's samples. */
 int nic_ingest_frame(nic_ingest *g, const uint8_t trunk[NIC_TRUNK_LEN]);
-/* At one second past the end of `second`: its holes filled, its frames selected and spooled, the
+/* At 1.25 s past the end of `second`: its holes filled, its frames selected and spooled, the
  * buffers whose 8 s are up written. */
 void nic_ingest_close(nic_ingest *g, uint32_t second);
 /* The 12 V lost: every buffer written now. */

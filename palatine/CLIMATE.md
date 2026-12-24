@@ -38,13 +38,13 @@ podmínek definovaného období*, Rostlinná výroba 48 (2002) 4: 190–192.
 
 | class | exceedance probability | recurrence |
 |---|---|---|
-| extraordinary above normal | **< 2 %** | < 50 years |
-| very above normal | 2.0–9.9 % | < 10 years |
-| above normal | 10.0–24.9 % | < 4 years |
-| **normal** | **25.0–75.0 %** | > 2 years |
-| below normal | 75.1–90.0 % | < 4 years |
-| very below normal | 90.1–98.0 % | < 10 years |
-| extraordinary below normal | **> 98 %** | < 50 years |
+| extraordinary above normal | **< 2 %** | rarer than once in 50 years |
+| very above normal | 2.0–9.9 % | once in 10–50 years |
+| above normal | 10.0–24.9 % | once in 4–10 years |
+| **normal** | **25.0–75.0 %** | every other year |
+| below normal | 75.1–90.0 % | once in 4–10 years |
+| very below normal | 90.1–98.0 % | once in 10–50 years |
+| extraordinary below normal | **> 98 %** | rarer than once in 50 years |
 
 For temperature the same classes are named *extraordinary warm … extraordinary cold*; for
 precipitation *extraordinary wet … extraordinary dry*.

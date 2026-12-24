@@ -263,7 +263,7 @@ podle jména.
 
 **Přenositelná vrstva firmwaru je napsaná, vrstva u desek ne.** Firmware jednotky je popsán v jejím
 `FIRMWARE.md` — start, stavy, sběrnice, čas, registry, poruchy. Co leží nad piny — bajty, proud
-obrazu, datová cesta karty, archiv a **celá přenositelná vrstva hlavy** (0.4): příjem, odesílání na
+obrazu, datová cesta karty, archiv a **celá přenositelná vrstva hlavy**: příjem, odesílání na
 server s okny a živým paketem, obě karty v kruhu, zrcadlo konfigurace, tunel ModBus, rámec hodnot
 pro modem, strana GATT pro telefon, napájení a konzole — je přenositelné C, testované na počítači a
 přeložené pro Cortex-M33 v H523 a RISC-V hlavy; co sahá na piny, časovače a DMA, se píše, jakmile se

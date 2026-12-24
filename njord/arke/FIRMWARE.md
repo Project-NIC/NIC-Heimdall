@@ -17,8 +17,7 @@ log and `core/proto`'s portable C beneath: the packet, the tag, the acknowledgem
 ## 1 The wake, every ten minutes
 
 1. Arm B is fed for as long as the slowest sensor due at this wake needs.
-2. **A ModBus broadcast** — address 0, a write no slave answers, standard RTU — tells the house MODs
-   to start their measurement; the bought sensors measure from power-up.
+2. Every sensor, bought or a house MOD, measures from power-up; its warm-up is waited out.
 3. Arke reads every slave that is due as Palatine would, block by block, and cuts arm B.
 4. Arm A's ten minutes are closed: the wind's mean and its highest reading.
 5. The BMS and the MPPT read on the pack's pair.

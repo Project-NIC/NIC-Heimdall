@@ -285,7 +285,7 @@ Step 2 now waits the 4 s step 4 gives a rejoin after the cut (`PROTOCOL.md` §10
 Quake's byte 30 and Gauss's and Pascal's mini byte 6 carried the trigger — `nq-detect`, a field
 step, a pressure step — with Quake's QC errorflag. **The `status` byte already had the bits**,
 ALARM and SUPPLY among its four flags, at the slot's edge, free to the payload and dispatched
-unread; QC rides `status` 2. A state code 8 SUPPLY lived an hour: a flag coexists with CLIPPED or
+unread; QC rides `status` 2. A state code 8 SUPPLY was dropped: a flag coexists with CLIPPED or
 SENSOR, a code cannot.
 
 ## The 15-minute LoRa summary, and the "SOH stream" — superseded by an hourly heartbeat and a state
@@ -343,10 +343,10 @@ wire or pin.
 for 100 kHz-class module converters; no board carried it. Boards then used the 0603 bead
 `GZ1608D601TF` against clock edges, 2.2 µH against bucks, and 33 Ω + 10 µF + 100 nF on magnetometer
 rails. **The bead is 600 Ω at 100 MHz but a few ohms at the 1–2.7 MHz every rail carries first**,
-and the 1×9 module sheets ask ~1 µH, so every position became 2.2 µH into 10 µF + 100 nF. That
-lasted a day on fast converter interfaces, whose 17–44 MHz fundamentals and harmonics sit **above
-the inductor's 69 MHz self-resonance, where it is a capacitor**: they add a bead after the 10 µF,
-the 0805 `GZ2012D301TF` (300 Ω, 0.20 Ω, 500 mA; the 0603 has 0.45 Ω, 200 mA).
+and the 1×9 module sheets ask ~1 µH, so every position became 2.2 µH into 10 µF + 100 nF. That fails
+on fast converter interfaces, whose 17–44 MHz fundamentals and harmonics sit **above the inductor's
+69 MHz self-resonance, where it is a capacitor**: they add a bead after the 10 µF, the 0805
+`GZ2012D301TF` (300 Ω, 0.20 Ω, 500 mA; the 0603 has 0.45 Ω, 200 mA).
 
 ## Three equally good crystal values — superseded
 
@@ -423,7 +423,7 @@ for nothing. Kept: firmware right before potting, `BOOT0` on every H523.
 ## Bursting, the rung ladder and the 4–5× slot window — removed from `blocks/nodbus.md`
 
 Bursting — cancelled. It manufactured a gap on a slow half-duplex link; **the schedule already has
-the gap** (three of a unit's four frame-times), the turnaround is hardware `DE` in the guard bytes,
+the gap** (three of a unit's four frame-times), the turnaround is `DE` in the guard bytes,
 and full duplex saves nothing. No burst, no pipelining, no `N × 40` rule; `RESEND` is one frame in
 its own slot.
 

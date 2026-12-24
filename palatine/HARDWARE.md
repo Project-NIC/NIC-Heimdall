@@ -48,9 +48,10 @@ Every pin is assigned or listed free.
 | clock in | **HSE bypass** | PH0 | the data body's `CLK`, 2²² | PH1 unconnected |
 | debug | **SWD** | PA13 · PA14 | | no JTAG, no trace |
 
-Six of the seven UARTs; the LPUART is free. An arm's `DE` is a GPIO like every driver enable in
-the station, and an arm's kill is one GPIO into both of its bodies (*The rails*). No timer channel
-serves an arm: ModBus carries no clock and is never ranged, and TIM6 times the RTU gaps on all four.
+Six of the seven UARTs; the LPUART is free. An arm's `DE` is a GPIO like every driver enable in the
+station, and an arm's kill is one GPIO into both of its bodies (*The rails*). No timer channel
+serves an arm: ModBus carries no clock and is never ranged, and TIM5 times the RTU gaps on all four,
+a compare an arm.
 
 ### Pins
 
@@ -261,9 +262,9 @@ every arm is dark until the firmware feeds it. Four identical positions; per arm
 |---|---|---|---|---|
 | **TIM4** | 16 | 2²⁷ | CH1 → PB6, CH2 ← PB7 | the ranging turnaround: one-pulse, triggered by the capture on CH2, the return raised on CH1 after `CCR` ticks; PWM-input mode on CH2 measures the incoming pulse's width |
 | **TIM2** | 32 | 2²⁷ | CH2 capture ← PB3 | the free-running timebase; the capture of the card's frame start places the round on the grid |
-| TIM1 · TIM3 · TIM5 · TIM8 · TIM12 · TIM15 · LPTIM1 · LPTIM2 | | | | free — the arms' USARTs share pins with them and use none |
-| **TIM6** | 16 | 2²⁷ ÷ prescaler | none | the RTU frame gaps and the poll rounds on the four arms |
-| TIM7 | 16 | | | free |
+| TIM1 · TIM3 · TIM8 · TIM12 · TIM15 · LPTIM1 · LPTIM2 | | | | free — the arms' USARTs share pins with them and use none |
+| **TIM5** | 32 | 2²⁷ ÷ 128 | none | the RTU frame gaps and the reply timeouts of the four arms, a compare each |
+| TIM6 · TIM7 | 16 | | | free |
 
 ### Clock tree
 

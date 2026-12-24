@@ -119,8 +119,8 @@ exact from the first edge.
 1. The compare fires: the request `0xAC` over I2C3, 2 bytes, 50 µs. The gauge converts pressure and
    temperature together, 6 ms typical and **8 ms at the most** (Keller, *Communication Protocol
    4LD…9LD*, 01/2026, §4.1).
-2. A TIM6 compare 10 ms later: the status byte, the pressure and the temperature read, 6 bytes, 140
-   µs; the core in `WFI` between. The busy flag still up is a missed sample.
+2. TIM6, started once for 10 ms, runs out: the status byte, the pressure and the temperature read, 6
+   bytes, 140 µs; the core in `WFI` between. The busy flag still up is a missed sample.
 3. The gauge has compensated the pressure itself. What is left is a straight line: `(code − 16384) ×
    range / 32768 + zero`, the range and the zero from its own cells, and 1 bar added where its mode
    says *sealed gauge*; into 0.01 mbar. The temperature is the code without its last four bits, in

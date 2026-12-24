@@ -72,12 +72,12 @@ arm is cut at its power board and comes back as a boot.
 
 **Plain RTU, every slave on the one USART.** A frame ends when the line has been idle for 3.5
 characters — **1.82 ms at 19 200, 3.65 ms at 9 600**, on TIM6; the CRC-16 is checked; a frame
-addressed to one of this board's slaves is answered, any other is ignored; a broadcast (address
-0) write is executed by every slave and not answered. Functions served: **03** read holding,
-**04** read input (the same registers), **06** write one, **16** write many. A read across a
-block returns the contiguous run as it stands; a write to a read-only register, or to an address
-the block does not hold, returns exception **02**. `DE` high for the reply only, by the USART's
-`DEAT`/`DEDT`; the reply starts after the gap and never before.
+addressed to one of this board's slaves is answered, any other is ignored; a broadcast (address 0)
+write is executed by every slave and not answered. Functions served: **03** read holding, **04**
+read input (the same registers), **06** write one, **16** write many. A read across a block returns
+the contiguous run as it stands; a write to a read-only register, or to an address the block does
+not hold, returns exception **02**. `DE`, a GPIO, high for the reply only and down on the USART's
+transmission-complete; the reply starts after the gap and never before.
 
 **The sweep.** A slave at NUMBER **3** is what the host looks for (`../palatine/FIRMWARE.md` §6):
 a read of `0xFF01 IDENT` at `TYPE«2 | 3` answers, the host writes `0xFF05 NUMBER` with FC06,

@@ -44,10 +44,9 @@ CONTROL  unix.0 · frame · TYPE|NUM · SUB · op · arg0 · arg1 · arg2 · rsv
 | 30–31 | reserve | 0 | |
 
 **Every axis is int16, little-endian, levelled.** A sensor that is absent keeps its six bytes at
-zero; the head knows the population from the present-mask (`SENSORS`, `FIRMWARE.md` §8). The
-slow sensors — the SCL3300 and the RM3100 — ride every frame at their latest value; the
-repetition costs nothing on the bus and nothing at storage, and the head decimates them to their
-own rate.
+zero; the head knows the population from the present-mask (`SENSORS`, `FIRMWARE.md` §8). The slow
+sensors — the SCL3300 and the RM3100 — ride every frame at their latest value; the repetition costs
+nothing on the bus and one bit a frame at storage (*Sizes*, below).
 
 **No housekeeping rides the payload.** The trigger is the header's ALARM flag, the supply the
 SUPPLY flag, the QC verdict the `status` code and the `FAULT` flag (`../core/PROTOCOL.md` §1).

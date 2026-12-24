@@ -107,9 +107,9 @@ and one set of tooling (`core/WHY.md`, *A slave-class MCU*).
   - **Pascal** — the `Bar30XT` pressure gauge + a thermometer and nothing else.
   - **Hermes** — two faces: I²C slave to the Mayak, Modbus master to the BMS and the MPPT.
   - **Babel** — the protocol converter, one slave per fitted position.
-  - **Argus** — six serial ports in the job forced the bigger body before the tier merged;
-    now it is simply the house part. Argus's work is unchanged: it relays values that arrive a
-    sample a minute.
+  - **Argus** — six serial ports in the job forced the bigger body before the tier merged; now it is
+    simply the house part. Argus's work is unchanged: it relays its sondes' frames, 8 B each at the
+    rate of the clock.
   - **Gauss** — RM3100 over **SPI**, the thermometers on I²C and the ADC, and one serial port, the
     mini link behind an Argus. The pod does no analysis — a temperature correction and a baseline
     subtraction — and the one non-trivial thing on it, the grid interpolation, costs ~1 % of the
@@ -146,15 +146,13 @@ uses a corner of it.
 
 ## Temperature sensors — station-wide
 
-The station carries a **pool** of temperature sensors — above-ground and **buried** (e.g. the
-**SHT45**, ±0.1 °C, picked as the cheapest *clean* temp source that isn't bundled with extras;
-buried units sit at the soil depths). Internally the station holds **~3× more sensor values than it
-reports** externally, so temperatures are **selected from the pool** as needed, not duplicated.
+The station has many thermometers — in the air, in the soil and on its boards — and a temperature it
+reports is **taken from the one that stands in the right place**, not measured again.
 
 **Rule — add a local temperature sensor to a board only when the module needs it *locally* for its
 own internal compensation / power-up calibration to output a clean value** (a proper
 self-calibrating MOD; re-calibrating it externally would make it "botched", not clean). **Otherwise
-take temperature from the pool** — don't add a redundant sensor.
+the temperature comes from a sensor the station already has.**
 
 - **Two thermometer parts across the station, and where the sensor sits decides which.** On a board,
   or on a wall the board touches, a **digital part on I²C — `TMP117` or `STS35`, two makers, one

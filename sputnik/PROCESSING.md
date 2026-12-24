@@ -70,9 +70,9 @@ holds the raw, anyone can close that gap later.
 
 | | where the science is computed | uplink | server | best for |
 |---|---|---|---|---|
-| **A — central** | all on the server | raw — the widest | the largest | the science archive; the best absolute accuracy |
+| **A — central** | all on the server | raw — the widest | the largest | **the default**: the science archive; the best absolute accuracy |
 | **B — edge-assisted** | a district box near a backhaul reduces several stations' raw to observables; the server inverts | medium | small | clusters sharing one uplink |
-| **C — on the station** | **the Mayak** computes slant TEC per ray and PWV from its own GNSS and met; the server inverts | observables and met — thin | laptop-scale | **the default**: autonomous, low bandwidth, local detection in real time |
+| **C — on the station** | **the Mayak** would compute slant TEC per ray and PWV from its own GNSS and met; the server inverts | observables and met — thin | laptop-scale | an option, not in the head's firmware: autonomous, low bandwidth, local detection in real time |
 | **D — dedicated** | the station ships only the minimal reduced observables | the thinnest | the smallest | the most bandwidth-starved deployments |
 
 **Every point ends at the same observable**: a **slant TEC per ray** — PRN, pierce-point geometry,
@@ -84,9 +84,10 @@ method.**
 
 ## Two rules that follow
 
-1. **The combined product lives on the Mayak.** Slant TEC needs only GNSS, but PWV needs GNSS and
-   surface met together, and only the Mayak holds both — Sputnik's stream and Palatine's met on one
-   clock. Method C and D run there.
+1. **Where a station computes at all, the combined product is the Mayak's.** Slant TEC needs only
+   GNSS, but PWV needs GNSS and surface met together, and only the Mayak holds both — Sputnik's
+   stream and Palatine's met on one clock. Methods C and D would run there; the head as described
+   computes neither (`../mayak/FIRMWARE.md`).
 2. **Met travels with the observable on the uplink**, where the observable is shipped separately
    (A, B, or a C/D station that ships raw for reprocessing): ~once a minute —
 

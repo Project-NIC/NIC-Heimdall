@@ -38,13 +38,15 @@ hour and day (`WMO.md`). **The weather is Palatine's; what the air is made of is
 
 **The house MODs** — our own boards, one Modbus slave each, on the arm's 12 V:
 
-- **Pluvius** (`../pluvius/`) — the weighing rain gauge: a load cell under a shielded vessel,
+- **Pluvius** (`../pluvius/`) — the weighing rain gauge: a vessel on a load cell inside a shell,
   answers in grams, owns its drain; its head's 24 V comes from `PWR EXT`
 - **Ceres** (`../ceres/`) — soil moisture and soil temperature at one depth, one unit per depth; at
   −10 and −50 cm; a farm's profile −10 · −50 · −100 cm, −20 with them in a long patrona
 - **Sakura** (`../ceres/sakura/`) — leaf wetness
 - **Babel** (`../babel/`) — a sensor not sold as Modbus, converted at the sensor; one slave per
   fitted position
+- **Iris** (`../njord/iris/`) — the receiver of Njord's field units; each unit it hears is one entry
+  of the roster
 - **Chinook's air units** (`chinook/`) — the gas and particle set, bought, on an arm like the rest
 
 **The bought RS-485 sensors** — `SENSORS.md` gives the universal station and the farmers' build, a

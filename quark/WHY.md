@@ -199,8 +199,8 @@ NUMBER would have bought the evidence at a permanent slot of the eight on a card
 Sixteen or thirty-two slices of particle counts, or per-particle arrivals to the microsecond.
 **Counts do not survive the event**: the ~1.5 µs shaping is the pulse-pair resolution, and at 10⁷/s
 everything piles up and the SiPM exhausts its cells. The current-mode PIN resolves microseconds but
-has no particles to stamp. The slices carry PIN current-mode energy: sixteen fixed slices of 488.28
-µs every frame, no trigger.
+has no particles to stamp. The slices then carried PIN current-mode energy, sixteen fixed slices of
+488.28 µs every frame, no trigger.
 
 ## Helion as a NodBus type of its own — superseded
 

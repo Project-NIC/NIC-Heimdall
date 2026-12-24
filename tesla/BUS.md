@@ -231,9 +231,9 @@ a mains cycle, 100 a second, 300 when all three phase pairs go, until somebody r
 | three | the two, and NOD 1's + 7 | lightning records only | the source states and the floor record | the supplement, slot for slot with NOD 1 |
 
 With two NODs the board is a multi-slot unit like Sputnik (`../core/PROTOCOL.md` §2): the
-quarter-second states and the strokes stop competing for one payload and the priority has nothing
-to resolve. **The head condenses before it writes** — a value read every second may be written
-every ten minutes, by the convention of the country the station stands in.
+quarter-second states and the strokes stop competing for one payload and the priority has nothing to
+resolve. **The head writes what the recording rule selects**, by default a frame that is not zero
+and one at least every minute (`../mayak/FIRMWARE.md` §6); it averages nothing.
 
 ## Sizes
 

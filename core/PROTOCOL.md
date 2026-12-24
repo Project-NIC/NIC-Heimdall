@@ -530,11 +530,12 @@ What belongs to the protocol layer:
   count. Cold start writes UNSYNCED until the first fix.
 - **Settling is flagged, never dropped:** 30 min for any station with Quake, 5 min for a weather
   station. Settling and clock-unsynced (the SOH) are two independent "not ready" signals.
-- **The pipeline runs exactly one second behind; the stamps do not.** Every record reaches the
-  head 128 frames after its measurement, on every path (§7, *`DELAY`*; `blocks/nodbus.md`). A
-  stamp is the measurement instant by construction — anchor + index — so transit and buffering
-  never move it. **A second is complete at the head one second after it ends**: its last frame
-  has then arrived, and what missed its instant arrived as a filler.
+- **The pipeline runs exactly one second behind; the stamps do not.** Every record reaches the head
+  128 frames after its measurement, on every path (§7, *`DELAY`*; `blocks/nodbus.md`). A stamp is
+  the measurement instant by construction — anchor + index — so transit and buffering never move it.
+  **A second is complete at the head one second after it ends**: its last frame has then arrived,
+  and what missed its instant arrived as a filler. The head closes it a quarter of a second later,
+  so the repeat of a frame lost at its end still lands in it.
 
 ## 5. The data model
 

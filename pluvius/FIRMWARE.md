@@ -137,11 +137,13 @@ takes (`README.md`).
 
 ## 6. The periods, and what is published
 
-**The hour and the day are boundaries the unit is set to.** TIM6 counts seconds from boot; the
-host's `SET` of the boundary registers says on which second of the hour and which hour of the
-day a period closes — the unit has no clock and no time, so the host writes the phase once,
-from its own second, and the unit counts from there; a boot loses the phase and `RATE`'s
-settled bit says so until the host rewrites it.
+**The hour and the day are boundaries the host sets.** The unit has no clock and no time, only TIM6
+counting seconds, so the two registers say how long is left: the seconds to the close of this hour,
+and the whole hours after it to the close of the day. The unit counts both down and starts each
+again when it closes. **The head writes them once an hour, in the middle of the hour,** through the
+tunnel, both in one write: the crystal's ±20 ppm is under 0.1 s in that time, and a write in the
+middle moves no close. They are kept in RAM alone; a boot loses them and `RATE`'s settled bit says
+so until the next write, an hour at the most.
 
 | register | what is written into it |
 |---|---|
@@ -172,7 +174,7 @@ the `PUMP` request; the rest is read on demand through the tunnel, and the archi
 | `0x0011 DRAIN` | 1 starts, 0 aborts; reads 1 while running |
 | `0x0012 THRESH` · `0x0013 EMPTY` | the fill that starts a cycle and the base level it runs down to, g — counted from the dry vessel; about 250 g for `EMPTY` in the base build and a litre above it for `THRESH` are the kind of figures; persisted |
 | `0x0014 HEAD` | **written by the host**, 1 while the `PWR EXT` body is on — the dead-drain window and the revolution count run from it; a 0 mid-cycle ends the cycle |
-| `0x0020 CAL` | span, buoyancy, creep, the period boundaries, `DEAD_G` — the fall the 5 s window must show, 20 g default — the first ml per revolution — the bench and the host write them, plain holding registers, persisted |
+| `0x0020 CAL` | span, buoyancy, creep, the time to the hour's and the day's close, `DEAD_G` — the fall the 5 s window must show, 20 g default — the first ml per revolution — the bench and the host write them, plain holding registers, persisted but for the two times (§6) |
 | `0x0028 FLUSH_REV` | the revolutions run in reverse at the end of a cycle, §5 step 3; 0 on a head with two wires; persisted |
 | `0xFF00+` | the house block, as Babel's §6, type **5** |
 
@@ -193,10 +195,10 @@ A write to a read-only register returns the Modbus exception 02.
 
 The H523's cells (`../core/PROTOCOL.md` §7): the NUMBER on the sweep's write · the calibration —
 tare, span, buoyancy, creep, `DEAD_G`, the first ml per revolution — on `TARE` and on `CAL` writes ·
-`THRESH`, `EMPTY`, `FLUSH_REV`, the boundaries on write · the mark, the ml-per-revolution
+`THRESH`, `EMPTY`, `FLUSH_REV` on write · the mark, the ml-per-revolution
 coefficient after every dry cycle · `DRAINED` **once an hour and at every drain's end**, so a boot
 loses at most an hour of counted volume · the pickup flag. `HARD_RESET` through the tunnel: the
-NUMBER to 3, the thresholds and boundaries to their defaults; **the span, the buoyancy and the creep
+NUMBER to 3, the thresholds to their defaults; **the span, the buoyancy and the creep
 constant are kept** — they are the vessel's.
 
 ## 10. Budget and tests

@@ -310,17 +310,17 @@ sensor reads wrong, like a broken sensor in Palatine's polls.
 
 ## `G-I-M` → `G-M-S` — the rename that was only half done
 
-`G-M-S` came off the power board and for a day nobody wore it. The 485 arm board, still `G-I-M`,
+`G-M-S` came off the power board and was free. The 485 arm board, still `G-I-M`,
 took it for its one end — the far side of a ModBus arm is never a Galvani board — and `S` says there
 is no `G-M-U`. (Renamed again, *`G-M-S` → `G-I-M-005`*.)
 
-## The two growth pins on the power body — retired the day after
+## The two growth pins on the power body — retired
 
 A 2×5 power body with two unassigned pins went to 2×4: a growth pin costs footprint, ribbon and an
 open pin everywhere for a signal nobody could name, and with nothing drawn a later pin is a sheet
 edit. (Corrected below: the odd one is reserve.)
 
-## `G-12-S` measuring on the host's own ground — withdrawn the day after
+## `G-12-S` measuring on the host's own ground — withdrawn
 
 The `INA238` on the primary saved an `ISO1641` and an `EL357ND` but missed its failure: **the
 drooping arm is a secondary voltage**, the primary's 12 V never moves, and a primary shunt mixes in
@@ -444,10 +444,10 @@ room for a body.
 The arm carries a `G-12-S`'s unregulated ~12 V at 0.4 A: 500 m of 2.5 mm² drops 2.8 V, **under the
 10 V floor of half the sensors**; 50 m drops 0.28 V. Further out is a fed run.
 
-## A MOD with a data body on `G-I-M` at both ends — one day
+## A MOD with a data body on `G-I-M` at both ends — dropped
 
 No MOD carries a data body. Pluvius sits behind the arm's `G-I-M-005` with its own `THVD1450` and
-takes a 48 V feed on a power body. (For an afternoon it carried a `G-I-N-025`, which bound the unit
+takes a 48 V feed on a power body. (It once carried a `G-I-N-025`, which bound the unit
 to one port, `../pluvius/WHY.md`.)
 
 ## The Phoenix plug-in pair on the 12 V — `CCA 2.5/ 2-G-5.08 P26THR` + `FKC 2.5/ 2-ST-5.08`
@@ -602,7 +602,7 @@ classic ModBus stays on copper inside an arm's 50 m.
 
 ## The measuring side fed "from the measured feed through its own small supply" — never a part
 
-A linear regulator from 48 V and a depletion-FET source from 300 V were rejected the same day: every
+A linear regulator from 48 V and a depletion-FET source from 300 V were rejected: every
 power board carries the communication board's always-on island (`SN6505B` + `750313734` + 2×
 `PMEG10020ELR`), a milliamp-class supply that reads a dark port too. `760390011` at 2.5 kV left with
 it: one 5 kV winding on every island.
@@ -712,7 +712,7 @@ inside the sheet's ±5 % board-to-board and re-trimmed on the first build; the `
 of a small correction; `R_IREG` 75 k (4.14 A, 124 % of the declared), `R_LIM` 33 k (~0.74 A,
 further above the switches' 0.5 A), `R_CLK` 7.5 k (~1.32 MHz, further above the 1.0 MHz floor),
 `R_FB2` 91 k and the compensation's 24 k. Two Basic parts in series for one E96
-value was tried the same day and dropped: a second part is not worth it where the value need not
+value was tried and dropped: a second part is not worth it where the value need not
 hold. The 2512 clamps and the 1206 `VBUS` and leak-watch legs have no Basic part at their values
 and stay.
 

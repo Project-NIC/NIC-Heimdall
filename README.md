@@ -268,8 +268,8 @@ station-wide numbering; a board is found under its project by its name.
 **The firmware's portable layer is written; the boards' own layer is not.** A unit's firmware is
 described in its `FIRMWARE.md` — boot, states, the bus, time, registers, faults. What sits above the
 pins — the bytes, the stream, a card's data path, the archive, and **the head's whole portable
-layer** (0.4): its ingest, the uplink with its windows and live packet, the two cards in a circle,
-the mirror, the ModBus tunnel, the modem's values frame, the handset's GATT side, the power and the
+layer**: its ingest, the uplink with its windows and live packet, the two cards in a circle, the
+mirror, the ModBus tunnel, the modem's values frame, the handset's GATT side, the power and the
 console — is portable C, unit-tested on a PC and built for the H523's Cortex-M33 and the head's
 RISC-V; what touches pins, timers and DMA is written once a board's `HARDWARE.md` has settled: the
 board first, that layer second.

@@ -103,7 +103,7 @@ its own. The `BG95-M1` stands on the same pads, LTE-M only.
 | the head | through | the modem |
 |---|---|---|
 | `GPIO14`, `TXD` | `U5` channel 1, `DIR1` to 3.3 V | `MAIN_RXD` (34) |
-| `GPIO36`, `RXD` | `U5` channel 2, `DIR2` to ground | `MAIN_TXD` (35) |
+| `GPIO50`, `RXD` | `U5` channel 2, `DIR2` to ground | `MAIN_TXD` (35) |
 | `GPIO3`, `BUSY` | `U5` channel 3, `DIR3` to ground | `STATUS` (20) — high while the module runs |
 | `GPIO4`, `DIO1` | `U5` `OE`, 10 kΩ to 3.3 V | — : low opens the translator |
 | `GPIO2`, `NRESET` | `Q1`, 4.7 kΩ in the gate, 47 kΩ gate to ground | `PWRKEY` (15), pulled down only |
@@ -115,10 +115,8 @@ its own. The `BG95-M1` stands on the same pads, LTE-M only.
   and with either supply under 100 mV every line is open, so nothing feeds a dead module. Channel 4
   is free, `DIR4` to ground, its pins open: the part holds its own lines down by 71 kΩ. 100 nF at
   each supply.
-- **`OE` is what keeps `GPIO36` clean at reset.** That pin straps the voltage of the head's flash
-  and must read low; a modem already running would hold it high through an open translator. The
-  10 kΩ keeps `U5` closed while the head is in reset, its 71 kΩ then hold the pin low, and the head
-  opens it after boot.
+- **`OE` keeps the two apart while the head is in reset:** the 10 kΩ holds `U5` closed, a modem
+  already running drives nothing of the head's, and the head opens it after boot.
 - **`Q1` — `AO3400A`**, its on-resistance given at 2.5 V on the gate. **On:** `PWRKEY` low for
   500–1000 ms, at least 30 ms after the rail stands; the UART answers 2.5 s later. **Off:** low for
   650–1500 ms, or `AT+QPOWD`; done when `STATUS` falls, and **before the head lets the backup cell

@@ -144,16 +144,15 @@ socket, never an inline connector outside.
   The `ISO145x` runs at a fixed baud up to 50 Mb/s with no rate-select pin and regenerates edges,
   so the 2²² clock passes the whole run. The plugged board says its medium on its `ID` resistor,
   and the firmware never guesses.
-- **`DE` is populated everywhere, and it is the driver's power gate.** An enabled 485 driver
-  burns ~48 mA into its termination whether it says anything or not; gated to the slot, the line
-  side drops by the idle fraction — four fifths of it at a full segment's ~20 % occupancy,
-  nearly all of it on a one-unit spur. Across sixteen spurs that is the difference between ~0.77 A
-  of line-side drive held on and a small fraction of it. On the shared TX pair the UART's hardware
-  `DE` (`DEAT`/`DEDT`, in bit times) turns the direction **inside the slot's guard bytes** —
-  assert early, drop late, no firmware on the data path — and keeps the one-talker rule; the
-  fail-safe termination holds the idle line while every driver sleeps. Full duplex removes the
-  *turnaround*, not the gate: the master is never waiting on that pair. The clock drivers (~54 mA
-  each) run continuously by definition.
+- **`DE` is populated everywhere, and it is the driver's power gate.** An enabled 485 driver burns
+  ~48 mA into its termination whether it says anything or not; gated to the slot, the line side
+  drops by the idle fraction — four fifths of it at a full segment's ~20 % occupancy, nearly all of
+  it on a one-unit spur. Across sixteen spurs that is the difference between ~0.77 A of line-side
+  drive held on and a small fraction of it. On the shared TX pair `DE` is a GPIO the firmware raises
+  ahead of the slot and drops on the USART's transmission-complete, both **inside the slot's guard
+  bytes**, and it keeps the one-talker rule; the fail-safe termination holds the idle line while
+  every driver sleeps. Full duplex removes the *turnaround*, not the gate: the master is never
+  waiting on that pair. The clock drivers (~54 mA each) run continuously by definition.
 - **`RE#` is not a pin.** The receiver is held active on the board, because every node hears its
   own transmission.
 - **The echo check — every unit runs it, alone on its link or not.** The node reads back what it
@@ -295,10 +294,11 @@ sixteen streams at 128 frames/s it forwards and completes the time of, with noth
 ## The slot schedule
 
 **A slot is a frame plus guard bytes.** The dialogue lives in the ×4 between frames, never inside
-one; the hardware `DE` turns inside the guard bytes; and the nodes cannot drift against each other
-at all — one wire clock — so nothing pads for loose oscillators. A full segment of eight occupies
-**~20 % of the line including guards**. A builder who wants a byte of idle between frames budgets
-41 B instead of 40 — 2.5 %, never enough to move the rung.
+one; `DE` turns inside the guard bytes; and the nodes cannot drift against each other at all — one
+wire clock — so nothing pads for loose oscillators. A full segment of eight occupies **~20 % of the
+line including guards**. A builder who wants a byte of idle between frames budgets 41 B instead of
+40, 2.5 %: it moves the rung only of a five-slot unit alone on its port, whose 1 049 600 Bd is a
+hair over 2²⁰.
 
 ```
 ONE PERIOD AT MAXIMUM POPULATION — eight units at 128 frames/s, on the 2²¹ rung
@@ -416,7 +416,8 @@ to every unit on its ports and holds 96**; an Argus told 32 holds 16 and writes 
 delay differs, so that a frame which has left can be asked for again. Memory is nowhere the limit:
 172 kB of the card's 272 KB; 192 × 40 B = 7.7 kB a slot on a unit, 38.4 kB on one with five; 192 ×
 16 B = 3 kB on a sonde. **The head aligns nothing** — its frames arrive one second after the sample
-and it writes them; a second is complete at the head one second after it ends.
+and it writes them; a second is complete at the head one second after it ends, and is closed a
+quarter of a second later, the time a `RESEND` needs.
 
 ## The delay tables — every one, and who owns it
 

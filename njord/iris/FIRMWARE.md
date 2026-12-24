@@ -39,7 +39,7 @@ set-up page again.
   `DIO1` or a ModBus frame.
 - **A packet:** the tag checked under the unit's key, the counter against the last (a replay
   refused, a duplicate dropped), the record copied into the unit's window, the acknowledgement sent
-  with the milliseconds to the unit's next wake and any setting waiting in the window.
+  with the time to the unit's next wake, in steps of 10 ms, and any setting waiting in the window.
 - **Palatine's read:** a window's age register is computed at the read — the time since arrival plus
   the unit's own age — so the record's time is Palatine's stamp less it.
 
@@ -89,7 +89,7 @@ acknowledged, dropped and counted.
 
 **Palatine reads a window as one run**, at most fifteen registers, a block of 30 B in its payload;
 which unit it is comes from register 0, since every window has the same length. **Each window is one
-entry of Palatine's roster** — address `0x20`, the window's start, fifteen registers, every 600 s,
+entry of Palatine's roster** — address `0x20`, the window's start, fifteen registers, every 300 s,
 on an ungated arm, the radio listening between polls — and the roster holds 64 entries for all four
 arms (`../../palatine/FIRMWARE.md` §6): **on a full weather base an Iris carries some fifty units**,
 not the 255 its numbers allow; more is a second Palatine. A window read again before its unit's next

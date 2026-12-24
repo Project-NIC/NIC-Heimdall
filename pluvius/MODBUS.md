@@ -36,7 +36,7 @@ register, the arm carries no time. Only the block below is Pluvius's.
 | 0x0012 | THRESH rw | **uint16**, the fill that starts a drain, 1 g — set low, so the cell carries little: a litre above `EMPTY` is the kind of figure (`HARDWARE.md`, *Detecting a dead drain*) |
 | 0x0013 | EMPTY rw | **uint16**, the base level a drain runs down to, 1 g — all the water left standing, counted from the dry vessel, so the tubes stay submerged; about 250 g is the kind of figure (`FIRMWARE.md` §5) |
 | 0x0014 | HEAD rw | **written by the host**: 1 while the `EXT` body is on and the head runs, 0 when off — the unit's dead-drain window runs from 1, and a 0 mid-cycle ends the cycle. A slave cannot speak first, so the request is bit 1 in a register the host reads anyway and this is the host's answer (`../palatine/FIRMWARE.md` §6) |
-| 0x0020–0x0027 | CAL rw | **span** (2⁻²⁴ g per count, uint32) · **buoyancy multiplier** (2⁻¹⁶, uint16) · **creep constant** (2⁻¹⁶ per decade, uint16) · **the hour boundary** (the second of the hour a period closes on, uint16) · **the day boundary** (the hour of the day, uint16) · **`DEAD_G`** (the fall the 5 s dead-drain window must show, g, 20 default) · **ml per revolution** (0.001 ml, uint16) — the coefficient's first value, 0 where no pickup is fitted — plain holding registers, written from the bench and by the host, persisted (`FIRMWARE.md` §6, §9) |
+| 0x0020–0x0027 | CAL rw | **span** (2⁻²⁴ g per count, uint32) · **buoyancy multiplier** (2⁻¹⁶, uint16) · **creep constant** (2⁻¹⁶ per decade, uint16) · **the hour's close** (the seconds left to it, uint16) · **the day's close** (the whole hours after that, 0–23, uint16) · **`DEAD_G`** (the fall the 5 s dead-drain window must show, g, 20 default) · **ml per revolution** (0.001 ml, uint16) — the coefficient's first value, 0 where no pickup is fitted — plain holding registers, written from the bench and by the host, persisted but for the two closes, which count down and are written every hour (`FIRMWARE.md` §6, §9) |
 | 0x0028 | FLUSH_REV rw | **uint16, revolutions** the head runs in reverse at the end of a cycle, a few seconds, to empty the tube — set at commissioning; 0 on a head with two wires, which leaves its hose full (`HARDWARE.md`, *The head's tail*) |
 
 **`RATE` sits at `0x0000` because it is the reading** — the house map puts the reading first on
@@ -70,11 +70,10 @@ went into the vessel minus what was pumped out, done once, here.
 | **0x0005** | **DAY** | the **last complete day**. Rewritten at the configured day boundary |
 | **0x0006** | **DAY_PREV** | the day before it |
 
-**The current hour and the current day are not published**: a partial total is not a
-measurement. **The hour and the day are boundaries the unit is set to**, not periods anything
-mandates — which second of the hour and which hour of the day a period closes on are configured
-per unit like every other interval on this bus (`../core/blocks/modbus.md`). Two registers deep is
-what the board holds; the rest of the history is the archive's.
+**The current hour and the current day are not published**: a partial total is not a measurement.
+**The hour and the day are boundaries the unit is set to**, not periods anything mandates — where a
+period closes is the head's setting, and the unit is told how long is left (`FIRMWARE.md` §6). Two
+registers deep is what the board holds; the rest of the history is the archive's.
 
 **The `_PREV` pair is history, not insurance.** `HOUR` already holds the hour that finished and
 keeps holding it until the next one closes, so a master polling at any sane rate cannot miss it.

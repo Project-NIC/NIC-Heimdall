@@ -277,7 +277,7 @@ node. One **8-pin power body** for Hermes on the LP I²C, its 3.3 V behind a 0.1
 | **the button** | BLE gate — **1** | |
 | **the status LED** | the station-wide blink in normal running (`../core/HARDWARE.md`), lit through the service window (`FIRMWARE.md` §10) — **1** | |
 | **USB, 1×4 pin header** | `USB_DP` · `USB_DM`, the dedicated pair, not GPIO; `VBUS` sense — **1** (`GPIO49`, ADC) | |
-| **the backup cell** | hold · charge · on the cell · the cell's current (`GPIO50` · `51` · `52` · `53`, the last an ADC) — **4** | |
+| **the backup cell** | hold · charge · on the cell · the cell's current (`GPIO36` · `51` · `52` · `53`, the last an ADC) — **4** | |
 | **total** | **38 of the 48 GPIO**, of which **7 ADC-capable** (the four port `ID`s, Hermes's, the `VBUS` sense, the cell's current), plus the six `SD_*` pins | |
 
 ### `MNB OUT 1`…`4` — the card data bodies
@@ -332,7 +332,7 @@ anyway and costs nothing at 2 Mb/s (the UARTs run to 5 MBaud); the modem's SPI s
 IOMUX pins and the SD on the `SD_*` pins. **The rule of the assignment: the LP domain first** — the
 survival loop needs Hermes, `ALERT` and the button, and those three take the LP pins first —
 `GPIO0`, `1`, `6` and `7`; then the non-ADC pins for everything digital, the ADC block for the five
-`ID` reads, and the straps left alone.
+`ID` reads, and on a strap only a line that stands at its level through a reset.
 
 | GPIO | job | why this pin |
 |---|---|---|
@@ -357,15 +357,15 @@ survival loop needs Hermes, `ALERT` and the button, and those three take the LP 
 | `GPIO33` · `GPIO34` | **time bus `SDA` · `SCL`** — HP I²C 0, multi-master | |
 | `GPIO35` · `GPIO39` · `GPIO40` | **microSD slot 1, 1-bit — the mirror**: `D0` · `CLK` · `CMD` | `SD2_CDATA0` · `SD2_CCLK` · `SD2_CCMD`, slot 1's own IOMUX pins. 1-bit like slot 0, and it leaves `GPIO36`/`37` untouched |
 | `GPIO38` | **the time bus `CLK`**, 2²², behind its `THVD1450` receiver — **wired and unused by the firmware**: the head's time is PPS-K and the label, and the clock is there for a build that wants to count it | `SD2_CDATA3`, no strap; any MCPWM capture or PCNT unit reaches it through the matrix |
-| `GPIO36` | **port 2 `RXD`** — UART1 through the matrix | an input with no pull, so the `VDD_SPI` strap it carries reads its own weak level at reset |
+| `GPIO36` | **backup hold** — the `TPS259474LRPW`'s `EN/UVLO` through 91 kΩ, 56 kΩ to ground | high after boot, released after the last report; the 56 kΩ keeps the part off while the head is in reset, and the two resistors hold the `VDD_SPI` strap low there |
 | `GPIO37` | **PHY reset**, on a board with Ethernet; unconnected here | |
-| `GPIO36` · `GPIO37` | **the two straps** — `SD2_CDATA1`–`2`, kept off the second SD slot | `GPIO36` straps `VDD_SPI`, the module's internal flash/PSRAM rail, which on the `-N16R16V` **must be 1.8 V** (the `V` is the 1.8 V octal PSRAM) — a pull-up reading high at reset would put 3.3 V on it unless the module's `EFUSE_PMU_FLASH_POWER_SEL_EN` is burnt, which the module datasheet does not say; `GPIO37` straps the JTAG source, harmless either way. **Every IO is 3.3 V regardless** — the strap never touches the IO rail — and SD at 3.3 V signalling is what allows two cards at all (the host's one-card limit is for 1.8 V UHS-I signalling, sheet §5.2.2.10) |
+| `GPIO36` · `GPIO37` | **the two straps** — `SD2_CDATA1`–`2`, kept off the second SD slot and off every line another board drives | `GPIO36` straps `VDD_SPI`, the module's internal flash/PSRAM rail, which on the `-N16R16V` **must be 1.8 V** (the `V` is the 1.8 V octal PSRAM) — a line standing high at reset, a UART's idle for one, would put 3.3 V on it unless the module's `EFUSE_PMU_FLASH_POWER_SEL_EN` is burnt, which the module datasheet does not say; `GPIO37` straps the JTAG source, harmless either way. **Every IO is 3.3 V regardless** — the strap never touches the IO rail — and SD at 3.3 V signalling is what allows two cards at all (the host's one-card limit is for 1.8 V UHS-I signalling, sheet §5.2.2.10) |
 | `GPIO42` · `GPIO43` · `GPIO44` · `GPIO45` | **port 1–4 `ID`** | `ADC1_CH0_N` · `CH0_P` · `CH1_N` · `CH1_P` |
 | `GPIO46` | **Hermes `ID`** | `ADC1_CH2_N` |
 | `GPIO47` | **`PPS_K` capture** — MCPWM capture through the matrix, behind the head's `THVD1450` receiver | the matrix adds a fixed few ns, and the head's PPS-K is a second mark, not a ranging edge |
 | `GPIO48` | **the status LED** | one 50 ms blink a minute in normal running, two on a fault; lit through the button-gated service window |
 | `GPIO49` | **`VBUS` sense** — a divider off the USB header | ADC; tells the firmware it is on USB power: service mode, radios off |
-| `GPIO50` | **backup hold** — the `TPS259474LRPW`'s `EN/UVLO` through 91 kΩ, 56 kΩ to ground | high after boot, released after the last report; the 56 kΩ keeps the part off while the head is in reset |
+| `GPIO50` | **port 2 `RXD`** — UART1 through the matrix | no strap: a card's `TXD` idles high through a reset of the head |
 | `GPIO51` | **backup charge** — the `TPS22917` on the cell's path in | off below −20 °C on the `SHT45` and while on the cell |
 | `GPIO52` | **on the cell** — the `TPS259474LRPW`'s `PG`, 100 kΩ up | high when the cell carries the rail; an interrupt |
 | `GPIO53` | **the cell's current** — the `TPS259474LRPW`'s `ILM` | ADC; 0.601 V/A across the 3.3 kΩ, ~0 while the buck runs |
@@ -463,14 +463,14 @@ nothing.**
   - **The path out: cell → `TPS259474LRPW` → the 3.3 V rail — one eFuse is the hold, the
     takeover and the breaker.** `IN` on the cell, `OUT` on the rail. Its two FETs stand back to
     back, so no current flows from the rail into the cell in any state, on or off.
-  - **The hold, and the undervoltage cut — `EN/UVLO` from `GPIO50` through 91 kΩ, 56 kΩ to ground.**
-    The head raises `GPIO50` after boot; while the head is in reset the 56 kΩ holds `EN` low and the
+  - **The hold, and the undervoltage cut — `EN/UVLO` from `GPIO36` through 91 kΩ, 56 kΩ to ground.**
+    The head raises `GPIO36` after boot; while the head is in reset the 56 kΩ holds `EN` low and the
     part is off, drawing **4.4 µA** from the cell (28.7 max). The divider is also the cut that needs
-    no processor: `GPIO50` sits at the rail, so `EN` follows the rail at 0.381 of it, and the part
+    no processor: `GPIO36` sits at the rail, so `EN` follows the rail at 0.381 of it, and the part
     turns off when the rail falls to **2.82–2.93 V** (its 1.076–1.116 V falling threshold) and on
     from **3.11–3.21 V** (1.183–1.223 V rising) — below the 3.44 V the rail stands at when the head
     raises the hold. A LiFePO4 cell is nearly empty at the cut, and every chemistry here is far
-    above its damage floor. A head that browns out first lets `GPIO50` go high-impedance and the 56
+    above its damage floor. A head that browns out first lets `GPIO36` go high-impedance and the 56
     kΩ turns the part off just the same, so a hung or dying head cannot drain the cell.
   - **The takeover — the part's own ideal diode.** While the buck runs the rail stands above the
     cell and the part blocks: it enters reverse blocking when the rail rises **22–36 mV** above
@@ -483,7 +483,7 @@ nothing.**
     so how slowly the wire decays does not matter.
   - **The breaker — `ILM` 3.3 kΩ: 1.0 A, 0.86–1.16 A.** Above it the part passes the current for
     the `ITIMER` blanking — **100 nF, 51–145 ms, 84 typical** — and above twice it trips in
-    500 ns; either way it turns off and, being the `L` variant, **stays off** until `GPIO50` takes
+    500 ns; either way it turns off and, being the `L` variant, **stays off** until `GPIO36` takes
     `EN` below 0.45 V. A short on the rail while it runs on the cell costs the part its conduction,
     not the board the cell's current. The head's load on the cell — Wi-Fi off, both cards writing,
     Hermes, then the modem sending — stays under the 0.85 A floor, because the two never overlap
@@ -519,7 +519,7 @@ nothing.**
     current the cell accepts below 0 °C is not on the maker's page and is asked of the maker with
     the full sheet; the float asks ≤ 0.03 C. Off, the `TPS22917` blocks the reverse current, so the
     cell never leaks into a dead rail.
-  - **The off is real.** When the head releases `GPIO50`, `EN` falls, the part turns off, the rail
+  - **The off is real.** When the head releases `GPIO36`, `EN` falls, the part turns off, the rail
     goes, and the 56 kΩ keeps it off; the board stays dark until the 12 V returns and boots it.
     A discharged buck input takes nothing from the cell — the `PMEG10020ELR` stops the 12 V wire
     behind it.
@@ -549,7 +549,7 @@ nothing.**
 | **47 µF 50 V hybrid polymer** | **3** | the rail's bulk at the module |
 | `TPS259474LRPW` | 1 | the backup cell's path out — hold, takeover, breaker, cut |
 | 3.3 kΩ 1 % | 1 | its `ILM`: 1.0 A, and the current read on `GPIO53`; JLCPCB Basic `C22978` |
-| 91 kΩ 1 % · 56 kΩ 1 % | 1 · 1 | its `EN/UVLO` divider from `GPIO50`; JLCPCB Preferred `C23265` · Basic `C23206` |
+| 91 kΩ 1 % · 56 kΩ 1 % | 1 · 1 | its `EN/UVLO` divider from `GPIO36`; JLCPCB Preferred `C23265` · Basic `C23206` |
 | 100 nF 50 V | 1 | its `ITIMER`, 84 ms |
 | 100 kΩ | 1 | its `PG` up to the rail, into `GPIO52` |
 | `TPS22917` | 1 | the backup cell's path in, `EN` on `GPIO51` |

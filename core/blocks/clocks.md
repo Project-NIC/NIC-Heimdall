@@ -27,6 +27,7 @@ measures it.**
 | **NodBus mini** — **Gauss, Pascal, `Quark-Tubes`** | **none** | **HSI into the PLL, the rung steering `FRACN`** — one clock tree across the tier |
 | **ModBus MODs** — Pluvius, Babel, Sakura, Ceres | **the house crystal**, 2²⁴ `SWXBEABVF0-16.777216` | HSE → PLL, M 2 · N 32; a polled arm carries no clock at all |
 | **Hermes** | **the house crystal**, 2²⁴ | HSE into SYSCLK, no PLL but for the FDCAN's 2²⁶ |
+| **Njord** — the field units, Arke, Iris, Huginn | **their modules' own crystals**, 32.768 kHz the beat | not on the station's time: the receiver keeps the beat and the arrival is stamped (`../../njord/LINK.md` §5) |
 | the Linux modules on Jansky and Marconi | **the module's own crystal** | they only compute; no time of the station is taken from them |
 | sensor clocks, detector heads, `RM3100` | **none** | derived on `MCO` or a timer; the `RM3100`'s timebase is a resistor |
 

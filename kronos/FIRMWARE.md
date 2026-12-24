@@ -99,10 +99,11 @@ the cards were unlabelled until then and take it. `LOCKED → HOLDOVER` is silen
 edge keeps coming — and the quality byte changes, which is a label write of its own. `HOLDOVER →
 LOCKED` is a slew, never a step: the phase error accumulated in holdover is pulled in at the slew
 ceiling (§5) and the state stays `HOLDOVER` until the error is under ±1 µs. `SEEDED → LOCKED` is a
-step, because a seeded second was never precise: the cards hold a seeded label, the new one
-disagrees by more than one and they take it (`../bifrost/FIRMWARE.md` §5). **A step is allowed only
-while the board has not been `LOCKED` since it booted.** Once it has, only slews — every index
-downstream counts on the edge, and a step would break them all at once (§6).
+step, because a seeded second was never precise: the cards hold a seeded label, the new one carries
+the step bit, and they take it and start their ports' rounds again on the new second
+(`../bifrost/FIRMWARE.md` §5). **A step is allowed only while the board has not been `LOCKED` since
+it booted.** Once it has, only slews — every index downstream counts on the edge, and a step would
+break them all at once (§6).
 
 **`COLD` is the station's kill.** The head writes `GATE` = 0 (§8): `DE_PPS` goes low, then
 `DE_CLK`, and every card sees its clock drop and goes to RC (`../core/blocks/nodbus.md`, *How a
@@ -179,7 +180,7 @@ being usable on the first failure:
 
 | # | check | on what | catches |
 |---|---|---|---|
-| 1 | interval | two captures a second apart read 2²⁷ ± 268 ticks (±2 ppm: the TCXO's own budget, doubled) | a missing, doubled or jumped pulse |
+| 1 | interval | two captures a second apart, less the correction the loop had applied over that second (§5), read 2²⁷ ± 268 ticks (±2 ppm: the TCXO's own budget, doubled) — a slew at the ceiling, ~2 050 ticks a second, is the loop's own and is no fault of the source | a missing, doubled or jumped pulse |
 | 2 | fix-valid | `RMC` status `A` and `GGA` quality > 0 for the second the last edge marked | a free-running PPS with no fix |
 | 3 | increment | the `RMC` time and date advance by exactly one second per pulse — at a `NAV_RATE` above 1 Hz the whole-second sentence, fraction .00, is the one paired with the pulse and the others are read for position only | a rollover, a frozen date, a serial-versus-pulse mismatch |
 
@@ -216,9 +217,9 @@ later takes the station to `LOCKED` by the step rule of §3.
 the steering socket, after the sentence has been paired with its edge; it is not a timing path
 (the capture already holds the number) and it takes microseconds.
 
-1. **The raw interval.** `Δ = capture[n] − capture[n−1]`, 32-bit unsigned subtraction, wrap
-   ignored. Nominal 2²⁷ = 134 217 728 ticks. `Δ − 2²⁷` in ticks is the frequency error in units
-   of 7.45 × 10⁻⁹ — 134 ticks is one part per million.
+1. **The raw interval.** `Δ = capture[n] − capture[n−1]`, 32-bit unsigned subtraction, wrap ignored.
+   Nominal 2²⁷ = 134 217 728 ticks. `Δ − 2²⁷`, less the correction applied over that second, is the
+   TCXO's own frequency error in units of 7.45 × 10⁻⁹ — 134 ticks is one part per million.
 2. **The gate.** The error is averaged over the last **64 seconds** by a moving sum, or over
    what it has since the source became usable — 8 edges already resolve 0.001 ppm, 64 resolve
    **0.0001 ppm**, far past what a ±1 ppm TCXO does. A

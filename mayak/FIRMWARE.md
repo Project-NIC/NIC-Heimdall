@@ -25,15 +25,15 @@
 
 **A listener with four ears, one archive and two radios.** The head brings four Bifrost floors up
 with one verb each, then receives what the cards hand it — finished, stamped 48 B records — checks
-their CRCs, closes each second at T+1 s, keeps of each unit what its recording rule selects and
-writes it into that unit's own files on two microSD cards. It composes the station tree from the
-tables the cards report, holds the configuration mirror, and is the one door between the station and
-the world: the modem's values frame out, the Wi-Fi session to the server, the phone over BLE at the
-open box. It reads the pack through Hermes once a minute and is the one thing in the station that
-puts units down in order before a deficit takes them. **It interprets no front's payload**: a Quake
-sample and a Sputnik chunk are bytes under a TYPE, kept or dropped by a rule that compares bytes,
-and the server reads them — but for Jansky's and Marconi's records, which it reads for their hourly
-map (§6).
+their CRCs, closes each second a second and a quarter after its end, keeps of each unit what its
+recording rule selects and writes it into that unit's own files on two microSD cards. It composes
+the station tree from the tables the cards report, holds the configuration mirror, and is the one
+door between the station and the world: the modem's values frame out, the Wi-Fi session to the
+server, the phone over BLE at the open box. It reads the pack through Hermes once a minute and is
+the one thing in the station that puts units down in order before a deficit takes them. **It
+interprets no front's payload**: a Quake sample and a Sputnik chunk are bytes under a TYPE, kept or
+dropped by a rule that compares bytes, and the server reads them — but for Jansky's and Marconi's
+records, which it reads for their hourly map (§6).
 
 **Three processors, three jobs.** Core A captures and stores; core B talks — Wi-Fi, the modem, BLE,
 Hermes, the mirror; the LP core alone survives a deficit. Nothing time-critical crosses a core
@@ -165,8 +165,9 @@ never a record of its own (`../core/PROTOCOL.md` §4).
 the best second it has, in this order: NTP over Wi-Fi or an LTE-M modem's session if one is up, or
 the network time an LTE-M modem reports; the archive's last timestamp plus one — a floor, never a
 guess from a counter. It writes `POSITION` from its configuration where the station has no receiver.
-A later `LOCKED` from Kronos is a change of quality and the head marks the boundary in the archive's
-event log.
+A later `LOCKED` from Kronos is a step: the cards start their ports again on the new second
+(`../bifrost/FIRMWARE.md` §5), the units are silent for a few seconds, and the head marks the
+boundary in the archive's event log.
 
 **The leap offset rides into the archive.** With the label once a minute the head reads Kronos's
 `0x65 LEAP` — the GPS − UTC offset, a pending leap and its boundary (`../kronos/FIRMWARE.md`) —
@@ -181,12 +182,13 @@ card whose seconds run away from the head's by more than 2 s for a minute is `FL
 
 ## 6. Ingest, the second, and the archive
 
-**The reassembly horizon is T+1 s.** Every good sample lands in the open second's bucket by its 4 B
-second — a bucket per second, two buckets open at any moment, 32 × 128 = 4096 slots of 40 B each per
-bucket, 160 kB a bucket in PSRAM. **Thirty-two units are the station's ceiling, in any mix over the
-cards**: a unit past it is told to the phone and not recorded. A second is **closed one second after
-its end**: late frames and the answers to `RESEND` fold in until then; after it a late frame is a
-record with an older second in the unit's next segment, kept whatever the rule, never the live
+**The reassembly horizon is a second and a quarter.** Every good sample lands in the open second's
+bucket by its 4 B second — a bucket per second, two buckets open at any moment, 32 × 128 = 4096
+slots of 40 B each per bucket, 160 kB a bucket in PSRAM. **Thirty-two units are the station's
+ceiling, in any mix over the cards**: a unit past it is told to the phone and not recorded. A second
+is **closed 1.25 s after its end**: its last frame is due one second after it, and the quarter is
+for late frames and the answers to `RESEND`, those for its last frames too; after it a late frame is
+a record with an older second in the unit's next segment, kept whatever the rule, never the live
 packet (`../core/PROTOCOL.md` §5). A slot no frame arrived for by the close is a hole, and the
 archive carries the card's filler for it, or a head-made filler with reason *no data arrived* where
 the card sent nothing at all.
@@ -269,7 +271,7 @@ modem's bursts never draw on the cell together, which keeps it under the eFuse's
 (`HARDWARE.md`, *Backup cell*), and a head that browns out at a burst in the cold has lost the
 report, never the data. Core B reads Hermes for the cause, the head sends it on the modem with the
 charge the cell has given so far — `ILM` on `GPIO53`, 0.601 V/A, sampled from the interrupt on and
-summed — and releases the hold on `GPIO50` — the board goes dark and boots again when the 12 V
+summed — and releases the hold on `GPIO36` — the board goes dark and boots again when the 12 V
 returns (§11). If the 12 V comes back before the release, `PG` falls and the head carries on. A
 short on the rail while on the cell trips the eFuse, which stays off until the hold is released; the
 cut in its `EN` divider turns it off at a rail of 2.82–2.93 V if the head never releases it. The
@@ -363,7 +365,7 @@ a command, and they are replaced wholesale when a country or a normal period cha
 | `GET HEALTH` | every card, every unit in turn | — | once a minute, one unit per gap, round-robin; the counters land in the SOH |
 | `GET` a register | a unit | the register the phone or the server asked for | on request |
 | `SET` a register | a unit | the mirror's edited value | on a mirror change; `ACK` confirms it |
-| `TUNNEL` | Palatine | a whole RTU package — Pluvius's `DRAIN`, a sensor's offsets, a provisioning write | on the phone's or the server's word; one open package per Palatine; the reply validated by its RTU CRC here, retried once |
+| `TUNNEL` | Palatine | a whole RTU package — Pluvius's `DRAIN`, once an hour the time left to its hour's and day's close (`../pluvius/FIRMWARE.md` §6), a sensor's offsets, a provisioning write | on the phone's or the server's word; one open package per Palatine; the reply validated by its RTU CRC here, retried once |
 | `END` | a unit, or every unit | — | the operator; the ordered shutdown |
 | `HARD_RESET` | a unit | — | the operator, through the phone, after the ladder's step 5 |
 | `PORT_PWR` · `PORT_CLK` | a card | port, on/off | the operator; the survival loop (`PORT_PWR 0 off` on every card is the shedding's third step) |

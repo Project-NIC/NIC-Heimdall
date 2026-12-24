@@ -153,7 +153,7 @@ needs is in the first sixteen; the rest is detail.
 | 0x08 | `BMS_FAULT` | uint16 — the vendor's fault bits packed by the map: over-voltage, under-voltage, over-current, over-temperature, under-temperature (the charge cut-off), imbalance, MOS fault |
 | 0x0A | `BMS_STATE` | bit 0 charge MOS · 1 discharge MOS · 2 charger present · 3 load present · 4 balancing |
 | 0x0B | `CHG_STATE` | 0 not charging · 1 float · 2 boost · 3 equalise · 4 fault |
-| 0x0C | `PV_V` | mV, uint16 |
+| 0x0C | `PV_V` | 10 mV, uint16 — to 655 V |
 | 0x0E | `PV_I` | mA, uint16 |
 | 0x10 | `CHG_I` | 10 mA, int16 |
 | 0x12 | `MPPT_FAULT` | uint16 — the charger's fault bits packed by the map: PV over-voltage, battery over-voltage, over-temperature, charge fault, the rest vendor's |
@@ -192,7 +192,7 @@ a crossing on a fresh poll sets its bit in `ALERT_CAUSE` and drives `ALERT` high
 | `0x24 SOC_LOW` | `BAT_SOC` below, 0.1 % | 200 — the station's 20 % lockdown |
 | `0x26 T_LOW` | `BAT_T_MIN` below, °C | 0 |
 | `0x27 T_HIGH` | `BAT_T_MAX` above, °C | 50 |
-| `0x28 PV_LOST` | `PV_V` below, mV, for longer than `0x2A` minutes | 5 000 · 60 |
+| `0x28 PV_LOST` | `PV_V` below, 10 mV, for longer than `0x2A` minutes | 500 · 60 |
 | `0x2C FAULT_MASK` | any bit of `BMS_FAULT` or `MPPT_FAULT` under this mask set | all |
 
 A threshold at 0 is off. The head decides what a crossing means (`../mayak/FIRMWARE.md` §11);

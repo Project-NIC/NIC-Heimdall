@@ -22,7 +22,8 @@ swallows a complete card with all four ports fitted — two of them, in fact.
 **A port is two boards and two ribbons; the 12 V reaches the power board on the wire.** For a fed
 copper spur that is `G-48-S`, the source power board, and `G-I-N-025`, the 485 communication board.
 
-Wiring is snap-and-done, and **nothing is screwed to a Galvani board**:
+Wiring is snap-and-done, and **the one thing screwed to a Galvani board is the earth strap on its
+stud**:
 
 - **the ribbons** — a 12-pin data cable and an 8-pin power cable per port: the card's sockets, the
   communication board, the power board. No splice. It carries the data, `CLK`/`PPS`, `LINE_EN` and

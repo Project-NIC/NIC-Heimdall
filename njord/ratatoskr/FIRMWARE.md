@@ -27,7 +27,7 @@ draws ~7 µA in all: the processor, the nPM1300's 0.8 µA, the radio's 1.62 µA,
 1. The two load switches on; the `SHT45`s and the `BMP585` read — milliseconds.
 2. The switches off.
 3. The packet built and sent in the slot; the acknowledgement awaited; a setting applied if one
-   came.
+   came. With a packet in the ring, one more wake five minutes later sends it (`../LINK.md` §2).
 4. Back to sleep.
 
 The tips of Imber, where fitted, wake it for microseconds and are counted.

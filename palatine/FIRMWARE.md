@@ -52,7 +52,7 @@ a roster at boot, sweeps the house MODs, and runs a provisioning session when th
 | 3 | the rail | `PGOOD` (PD14) read | low: `HEALTH` *rail*, `FAULT` up, the node runs |
 | 4 | IDs | ADC1 reads the eleven `ID` inputs once, 16× oversampled, ratiometric: the up port's two bodies, each arm's two and `PWR EXT`'s one — on an arm a ModBus communication board and an arm power board, or 1.00 empty, or 0.00 shorted | an arm whose data body reads 1.00 is *unfitted* and never fed; a shorted `ID` is *shorted* and never fed; a ratio in no window is *unknown board*, not fed |
 | 5 | the power bodies | I2C1, I2C3 and I3C1, **two sockets to a controller at 0x40 and 0x41 — the socket's `A_SEL` strap decides which**: each `INA237` present configured — the thresholds from the arm table's current limit, the arm's load measured at commissioning with margin, `APOL` = 1 so the alarm is the high level, `ALERT` latched; a pin per socket: `ALERT_P` (PC8) · `ALERT_1`–`ALERT_4` (PC9 · PD10 · PD11 · PC12) · `ALERT_X` (PD2), EXTI 8 · 9 · 10 · 11 · 12 · 2 | an `INA237` silent where `ID` names an arm power board: `HEALTH` *no telemetry*, `FAULT` up, the arm still fed |
-| 6 | the arms | for each arm in the arm table: `EN` high, **200 ms apart in arm order**; the USART at the arm's rate, 8N1, DMA RX into a 256 B buffer, the RTU gap timed on TIM6; **2 s** of warm-up | — |
+| 6 | the arms | for each arm in the arm table: `EN` high, **200 ms apart in arm order**; the USART at the arm's rate, 8N1, DMA RX into a 256 B buffer, the RTU gap timed on TIM5; **2 s** of warm-up | — |
 | 7 | verify | every roster entry read once (§6); the reply's presence and, for a house MOD, its `0xFF01 IDENT` and `0xFF02 TAG`, compared with the roster | a mismatch — a sensor missing, a tag changed, a house MOD at a default address — is a population change: `HEALTH`, `FAULT` up per entry, and the node announces at RC as a fresh unit does (`../core/PROTOCOL.md` §7) |
 | 8 | the sweep | the house MODs' default addresses read (§6); a MOD found at a default is given the lowest free NUMBER of its type | two MODs of one type at the default collide and neither answers cleanly: `HEALTH` *collision on arm n*, `FAULT` up, the operator plugs them one at a time |
 | 9 | enrol | §4 | — |
@@ -100,9 +100,9 @@ rung; the deadline is `round start + (slot − 1) × width`. `SYNC`, on a second
 captured on TIM2 CH2 (PB3) and loads `unix.0 · frame` at that edge less `ROUTE`, the written
 route in ticks of 2²⁷, so the grid is the card's (`../core/PROTOCOL.md` §7).
 
-**The slot.** One TIM2 compare a round starts USART1's DMA transmit of the 40 B frame the
-block ring assembled (§7); `DE` up for the frame, down after the last stop bit by the USART's
-`DEAT`/`DEDT`; the echo on USART3 checked when it ends; a miss counted in `HEALTH` and the
+**The slot.** One TIM2 compare a round starts USART1's DMA transmit of the 40 B frame the block ring
+assembled (§7); `DE` up for the frame, down after the last stop bit, on the USART's
+transmission-complete; the echo on USART3 checked when it ends; a miss counted in `HEALTH` and the
 frame held in the 192-frame circular buffer it is sent from.
 
 **The gaps:** `GET`, `SET`, `RESEND` and `HARD_RESET` in the node's block, as §8; **`kind` 1
@@ -137,11 +137,11 @@ clock, a reply arrives when the sensor answers, and the value is a quantity movi
 (`../core/blocks/gps-pps.md`, *The precision contract*). A block's time is the frame's; the head's
 recording rule — `CHANGE` per block by default — selects what is kept of it.
 
-**TIM6 is the arms' clock**: at 2²⁷ ÷ 128 it counts 2⁻²⁰ s; the RTU inter-frame gap of
-3.5 characters (**1.82 ms at 19 200**, scaled per arm's rate), the reply timeout and the four
-arms' poll schedules are all its compares. The node holds no wall clock: the schedule's second
-is the count of `frame` = 0 boundaries since `SYNC`, modulo 3600, and the head sees the hour of
-the schedule land wherever it lands.
+**TIM5 is the arms' clock**, 32 bits: at 2²⁷ ÷ 128 it counts 2⁻²⁰ s, and each arm has one of its
+four compares, set to whichever the arm waits for — the RTU inter-frame gap of 3.5 characters
+(**1.82 ms at 19 200**, scaled per arm's rate) or the reply timeout. The poll schedules run on the
+second. The node holds no wall clock: the schedule's second is the count of `frame` = 0 boundaries
+since `SYNC`, modulo 3600, and the head sees the hour of the schedule land wherever it lands.
 
 ## 6. The arms — the roster, the sweep, the poll
 
@@ -170,7 +170,7 @@ the schedule land wherever it lands.
 **The poll.** Each arm runs its own state machine on its own USART and DMA, all four
 concurrently: take the next due entry of this arm; `DE` up; the 8 B request (address, function,
 start, count, CRC-16) by DMA; `DE` down after the last stop bit; wait for the reply — a frame
-ends when the line is idle for the RTU gap on TIM6 — with a **timeout of 100 ms** for a bought
+ends when the line is idle for the RTU gap on TIM5 — with a **timeout of 100 ms** for a bought
 sensor and 20 ms for a house MOD; check the CRC; on a good reply write the block into the ring
 (§7) under the entry's address; on a bad CRC or a timeout retry **once**, then mark the entry
 *missed* this round and count it in `HEALTH`; the RTU gap; the next entry. An entry is due in
@@ -204,11 +204,13 @@ reads `0xFF01 IDENT` at the **default address of every house type**, `TYPE«2 | 
 58 reads, **~1.5 s an arm** at 19 200, the four arms in parallel. A MOD answering at a default is
 given **the lowest NUMBER of its type not in the roster**, written into its house register `0xFF05
 NUMBER` (FC06), read back at the new address, and added to the roster under its type's profile with
-the tag it reports; the head is told by `FAULT` and `HEALTH` and reads the roster. A Babel presents
-each fitted position as its own slave on its quantity's type; each takes a NUMBER of that type, and
-the shared `IDENT` is what the head uses to know they are one board (`../babel/MODBUS.md`). **A
-bought sensor is never swept for and never written to by this firmware**: its address is written in
-the learning session, by the head, through the tunnel.
+the tag it reports; the head is told by `FAULT` and `HEALTH` and reads the roster. **The numbers
+stay the head's**: this node sees its own arms only, so a NUMBER already taken elsewhere in the
+station the head changes with the same write, through the tunnel. A Babel presents each fitted
+position as its own slave on its quantity's type; each takes a NUMBER of that type, and the shared
+`IDENT` is what the head uses to know they are one board (`../babel/MODBUS.md`). **A bought sensor
+is never swept for and never written to by this firmware**: its address is written in the learning
+session, by the head, through the tunnel.
 
 **The learning session** (`SET PROV arm · rate`): the arm's polling pauses, its USART takes the
 commanded rate, and the arm becomes tunnel passthrough only; the head tunnels the type's FC06
@@ -380,8 +382,8 @@ empty and the payload is a leading zero until then.
 | UARTs | 6 — USART1 the link, USART3 the echo, USART2 · USART6 · UART4 · UART5 the arms; the LPUART is free | 7 |
 | I²C | 3 — the six power bodies, two to a controller: I2C1 the up port's and `PWR EXT`, I2C3 arms 1 and 2, I3C1 (I²C legacy) arms 3 and 4 | 3 + 2 I3C |
 | DMA | 11 — USART1 TX, USART3 RX, RX and TX per arm, ADC1 | 16 |
-| timers | TIM2 timebase (CH2 the capture) · TIM4 ranging · TIM6 the arms' microsecond clock | |
-| interrupts, by priority | 0 the RXD capture · 1 the slot compare · 2 `ALERT` · 3 the link's idle line · 4 the arms' idle lines · 5 TIM6 compares · 6 the three I²C controllers · 7 the ADC | |
+| timers | TIM2 timebase (CH2 the capture) · TIM4 ranging · TIM5 the arms' microsecond clock | |
+| interrupts, by priority | 0 the RXD capture · 1 the slot compare · 2 `ALERT` · 3 the link's idle line · 4 the arms' idle lines · 5 TIM5 compares · 6 the three I²C controllers · 7 the ADC | |
 | SRAM | the block ring 64 × 32 B · four arm buffers 256 B · the roster 64 × 12 B · the schedule 4 arms × 3600 cells × 2 B, the read time in ms, ~28 kB · the circular buffer 192 × 40 B · ~2 kB of state | 272 KB |
 | flash | the image · the cells 8 KB | 512 KB |
 | CPU | < 1 %: a payload assembled and a frame sent 128 times a second, a few RTU transactions a second per arm; `WFI` otherwise | 2²⁷ |

@@ -170,17 +170,17 @@ with the bench value and reported in `MUON`, never applied.
 **The dose duty, on `Quark-Photon`.** The PIN channel's baseline — the mean of the every-16th
 samples per microsecond, two or three of them — is a current-mode reading at 1 µs resolution and
 runs always; a running 100 ms mean of it is the leakage baseline and is subtracted. When the SiPM
-channel reports **more than 50 events in a frame, or any pile-up in three frames running**, the
-node is *in a burst*: the current-mode waveform from **10 ms before to 50 ms after** the
-onset — 60 000 × int16 at 1 µs, stamped by the onset's index — is the **burst record**. It is
-assembled in a **120 kB staging block in SRAM1/2/4** (the 10 ms before it from a 20 kB
-pre-trigger ring of the baseline stream, the 50 ms after as it comes) while the front measures,
-and **copied to the PSRAM by MDMA only after the burst closes** — under a millisecond on the
-octal bus, so the OCTOSPI carries no edges during a measurement. The PSRAM holds the records as a
-ring of **256** (30 MB) for `GET`; two bursts under 60 ms apart are one record, by the same rule
-that opened it. **Without the PSRAM fitted the staging block is the record and one more beside
-it — two records, the newest kept** (`HARDWARE.md`, *The PSRAM*). The frames meanwhile carry
-the counts as they come. Nothing on the wire changes shape.
+channel reports **more than 50 events in a frame, or any pile-up in three frames running**, the node
+is *in a burst*: the current-mode waveform from **10 ms before to 50 ms after** the onset — 60 000 ×
+int16 at 1 µs, stamped by the onset's index — is the **burst record**. It is assembled in a **120 kB
+staging block in SRAM1/2/4** (the 10 ms before it from a 20 kB pre-trigger ring of the baseline
+stream, the 50 ms after as it comes) while the front measures, and **copied to the PSRAM by MDMA
+only after the burst closes** — under a millisecond on the octal bus, so the OCTOSPI carries no
+edges during a measurement. The PSRAM holds the records as a ring of **256** (30 MB) for `GET`; two
+bursts under 60 ms apart are one record, by the same rule that opened it. **Without the PSRAM fitted
+the staging block is the record and a second 120 kB in the DTCM, copied there by MDMA, holds the one
+before — two records, the newest kept** (`HARDWARE.md`, *The PSRAM*). The frames meanwhile carry the
+counts as they come. Nothing on the wire changes shape.
 
 **The capture window, on `Quark-Photon`.** The burst that starts the dose duty also opens a
 **photonuclear window**: the event stream from **10 ms to 60 ms** after the onset is histogrammed
@@ -337,7 +337,7 @@ PSRAM holds the burst records and nothing persistent.
 | DMA | 4 — the PSSI into the ring, double-buffered; USART1 TX, USART3 RX, ADC1 | 16 |
 | timers | TIM2 timebase (CH2 the capture; one slot compare) · TIM4 ranging · TIM6 the housekeeping second | |
 | interrupts, by priority | 0 the RXD capture · 1 the slot compares · 2 the ring's block change · 3 the USART idle lines · 4 SPI3 · 5 ADC1 · 6 TIM6 | |
-| SRAM | the ring 1 MB in AXI SRAM · **the burst staging block 120 kB and the 20 kB pre-trigger ring in SRAM1/2/4** · the pulse state and the ladders in DTCM · the event queues 2 × 256 × 8 B · the histograms 2 × 256 × 4 B · the circular buffer 192 × 40 B = 7.7 kB, in SRAM1/2/4 beside the burst block, where the link's DMA reaches it | 1.4 MB |
+| SRAM | the ring 1 MB in AXI SRAM · **the burst staging block 120 kB and the 20 kB pre-trigger ring in SRAM1/2/4** · the pulse state and the ladders in DTCM, and the second burst record there on a board without the PSRAM · the event queues 2 × 256 × 8 B · the histograms 2 × 256 × 4 B · the circular buffer 192 × 40 B = 7.7 kB, in SRAM1/2/4 beside the burst block, where the link's DMA reaches it | 1.4 MB |
 | PSRAM | the burst ring, 256 × 120 kB, written only after a burst | 32 MB |
 | flash | the image · the cells 16 KB | 2 MB |
 | CPU | the scan ~5 % (2.75 M compares a second per channel); the pulses ~2 % at 10³ events/s (a 160-sample integration each); the screen channel's every-4th scan, ~4 %, and its peak sort, a compare an event; the ladder ~1 %; the servo, the ratio and the summary under 1 %; the burst copy in a burst only | 2²⁸ |

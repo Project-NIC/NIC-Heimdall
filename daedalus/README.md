@@ -17,7 +17,8 @@ vault and the finish — **everything a station has that is not a board and not 
 The rule throughout: **classic, cheap, off-the-shelf, adapted by the builder.**
 
 **It holds only what every station shares.** A seat, a sonde or a sensor tube belongs to the unit
-that uses it, and a board belongs to its own project — nothing here names a board or a part.
+that uses it, and a board belongs to its own project — a page here may name one it houses and never
+describes it.
 
 ## The block
 

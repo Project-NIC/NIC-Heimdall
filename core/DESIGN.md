@@ -63,7 +63,7 @@ space and are indexed below with the rest; a number is never issued twice.
 | D34 | Node intelligence: a constrained-but-capable worker (the power budget) | `PROTOCOL.md` §7 |
 | D35 | Head-end uplink batching: spool the record stream, store-and-forward | `PROTOCOL.md` §6 |
 | D36 | Data-priority tiers: what streams, what is queried, what never leaves the node | `PROTOCOL.md` §5 |
-| D37 | Subcommutation: mux slow channels on the wire, demux to per-channel storage | `PROTOCOL.md` §5 |
+| D37 | withdrawn: no subcommutation, on the wire or in storage — a slow channel rides at its latest value or as a record of its own | `WHY.md`, *Subcommutation — cancelled* |
 | D38 | Universal per-NODE_TYPE wire schema | `PROTOCOL.md` §5 |
 | D39 | Master-side storage: a recording rule per unit selects by bytes; a send rule per unit and link | `archive/MLF.md` · `PROTOCOL.md` §5 |
 | D40 | Master split: ESP32 data head + a separate STM32 clock board | `../kronos/README.md` · `../mayak/README.md` |
@@ -80,7 +80,7 @@ space and are indexed below with the rest; a number is never issued twice.
 | D51 | Settling / cold-start flag: mark warm-up data, don't drop it | `PROTOCOL.md` §4 |
 | D52 | Sensor self-test: the node checks its own sensors in quiet periods | `PROTOCOL.md` §7 |
 | D53 | Universal per-sensor diagnostics → master: report WHICH sensor is failing | `PROTOCOL.md` §7 |
-| D54 | Mux is an available OPTION per front, not a mandate; seismo runs FULL-RATE | `PROTOCOL.md` §5 |
+| D54 | withdrawn as an option too: no front has a mux; seismo runs FULL-RATE | `WHY.md`, *Subcommutation — cancelled* |
 | D55 | Value-plausibility QC + a per-frame errorflag byte | `PROTOCOL.md` §7 |
 | D56 | Link-aware uplink: markers always, full windows on demand | `PROTOCOL.md` §6 |
 | D57 | The format is the contract, not the component | `PROTOCOL.md` §6 |

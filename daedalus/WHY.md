@@ -32,7 +32,7 @@ is `../core/COMMS.md`.
 
 `ELECTRICAL.md` carried a table of board numbers, `README.md` the construction, numbering and file
 index together. **A board list in Daedalus goes stale the first time a board moves**, and a builder
-reading about a board is already in its project. Daedalus names no board and no part.
+reading about a board is already in its project. Daedalus keeps no list of boards.
 
 ## One mast carrying everything — superseded
 

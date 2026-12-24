@@ -51,9 +51,11 @@ times these, 2.9 / 8.1 / 12.5 km in the open, and the pole is the site's tallest
 ## 2 The cadence
 
 **A unit measures and sends every ten minutes; each packet is acknowledged.** No acknowledgement:
-one retry after a random few seconds, then the packet is kept in a ring and sent again after the
-next one. A ten-minute value is a sample, not a mean, but for the wind on
-Arke, which is averaged between the wakes, and for Imber's tips, which are counted.
+one retry after a random few seconds, then the packet is kept in a ring and sent again **five
+minutes after the next one**, one from the ring every ten minutes until it is empty: a receiver
+holds a unit's latest packet only, and Palatine reads it every five minutes, so each is read before
+the next covers it. A ten-minute value is a sample, not a mean, but for the wind on Arke, which is
+averaged between the wakes, and for Imber's tips, which are counted.
 
 ## 3 The packets
 
@@ -146,8 +148,9 @@ the handset at the station, wrapped under the station's K0 (`../core/PROTOCOL.md
 **The receiver keeps the beat.** Each acknowledgement gives the time to the unit's next wake in
 steps of 10 ms, counted on the receiver's 32.768 kHz crystal, so every unit measures at the same
 instant — an orchard's temperatures taken together — and sends in a slot of its own by its number,
-600 s divided among the units, so packets do not meet. Thirty-two units take ~0.3 % of the air at
-SF7 each way.
+the first five minutes divided among the units and the second five left to the packets from the
+rings in the same order, so packets do not meet. Thirty-two units take ~0.3 % of the air at SF7 each
+way.
 
 **The time of a value is stamped where it arrives.** Iris has no clock of the station — a ModBus arm
 carries none — so its window gives the record's age when Palatine reads it, and Palatine's frame

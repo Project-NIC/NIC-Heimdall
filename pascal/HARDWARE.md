@@ -231,7 +231,7 @@ PD0–PD3 · PD5 · PD8 · PD10–PD13 · PD15 · PE0 · PE3 · PE5–PE15 · PH
 | **TIM2** | 32 | the rung on `ETR` (PA15), external clock mode 2 | CH2 capture ← PB3; CH3/CH4 compares, no pin | **the grid**: the counter runs on the segment's rung — this board has no crystal at all — and a compare every 2ⁿ ticks is the sample instant — at 2¹⁹, 4096 ticks is 128 Hz; the capture of Argus's frame start anchors the slot |
 | **TIM5** | 32 | 2²⁷ | no pin — latched by `TIM2`'s frame compare over the internal trigger | **the discipline loop's gate**: the core counted against the rung, 1 048 576 counts a frame at 0.95 ppm each, or a second's worth at 0.0075 ppm (*The rung disciplines the core*) |
 | TIM1 · TIM3 · TIM8 · TIM12 · TIM15 · LPTIM1 · LPTIM2 | | | | free |
-| **TIM6** | 16 | 2²⁷ | no pin | **the conversion timing**: the compare 10 ms after each command that reads the gauge's result (`FIRMWARE.md` §5) |
+| **TIM6** | 16 | 2²⁷ ÷ prescaler | no pin | **the conversion timing**: started once for 10 ms by each command, its update reads the gauge's result (`FIRMWARE.md` §5) |
 | TIM7 | 16 | | | free |
 
 The burst is a compare train on TIM2: the gauge's conversions are started at 2ⁿ-tick intervals

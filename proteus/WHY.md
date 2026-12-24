@@ -30,9 +30,9 @@ out**.
 The board stands where a vehicle's LTE router or a site's Wi-Fi reaches; **the LoRa heartbeat adds
 nothing**.
 
-## Hermes dropped with it — reversed the same day
+## Hermes dropped with it — reversed
 
-For an hour the board had no Hermes, since a vehicle has no BMS. **It is also the base of a solar
+The board was to have no Hermes, since a vehicle has no BMS. **It is also the base of a solar
 site with a pack**, so Hermes stays — a section on the PCB, not a card on a power body — idling at
 milliwatts where nothing answers its faces.
 

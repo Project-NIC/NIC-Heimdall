@@ -45,8 +45,11 @@ nothing. A stacking build solders four 0603s on the pads.
 ## Port 1, port 4, port 2's `RXD` and the LoRa clock on the RMII pins — moved
 
 Ports 1, 2 and 4 and the LoRa's `SCK`/`MISO` sat on `GPIO8`–`19`, **the S31's IOMUX-fixed RMII
-pins**. Through the matrix they moved to the free JTAG pads, `TX0`/`RX0` and `GPIO36`; `MDC`/`MDIO`
-took the boot straps. One pin table serves the Mayak, Proteus and Mimir.
+pins**. Through the matrix they moved to the free JTAG pads, `TX0`/`RX0` and `GPIO50`; `MDC`/`MDIO`
+took the boot straps. Port 2's `RXD` stood on `GPIO36`, the `VDD_SPI` strap: a card's `TXD` idles
+high, and a head reset beside a running card would have put 3.3 V on the 1.8 V memory. The backup
+hold, two resistors to ground, sits there instead. One pin table serves the Mayak, Proteus and
+Mimir.
 
 ## The multipoint pull-up on the head's `TXD` — wrong side, corrected
 

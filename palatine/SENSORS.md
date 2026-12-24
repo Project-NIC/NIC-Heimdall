@@ -13,10 +13,10 @@
 **Every sensor of Palatine's is a ModBus RTU slave on one of its arms** — Palatine has no other
 input. **Palatine is the weather; what the air is made of is Chinook's** (`chinook/`), on the same
 arms. Most units are bought; the house MODs are **Pluvius** (the weighing rain gauge), **Ceres**
-(soil moisture and temperature), **Sakura** (leaf wetness) and **Babel** (a sensor not sold as
-ModBus, converted at the sensor), built because the market does not sell them in a form that lasts
-in the dirt. Every unit hands over a finished, compensated value, so Palatine's logic is one and
-the same for every sensor.
+(soil moisture and temperature), **Sakura** (leaf wetness), **Iris** (the receiver of Njord's field
+units, `../njord/`) and **Babel** (a sensor not sold as ModBus, converted at the sensor), built
+because the market does not sell them in a form that lasts in the dirt. Every unit hands over a
+finished, compensated value, so Palatine's logic is one and the same for every sensor.
 
 **Two builds, and the types are examples.** A bought sensor is named by a recommended type and an
 approximate price: what counts is the row it must meet, and a builder buys what the country sells.

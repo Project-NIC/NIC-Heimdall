@@ -158,12 +158,17 @@ it — is rejected, the second still increments on the predicted edge, and the e
 `HEALTH`; three in a row and the card re-anchors on the next accepted edge and reports `GLITCH`.
 
 **The label is a check, not a source.** Once a minute Kronos writes the full Unix second the last
-PPS-K edge marked; the card compares it with its own count. Equal: nothing. Off by one: the
-card's count is corrected and `HEALTH` counts a slip. Off by more, or the quality byte says
-`UNSYNCED`: the card takes the label, stamps, and marks every frame `TIME_UNSYNCED` in the
-status it forwards — the head decides what that is worth. **No label for 62 s** marks the time
-`STALE`; **no label ever since boot** means the card does not stamp, holds the buffer and lets
-frames leave as fillers with reason *card unlabelled*.
+PPS-K edge marked; the card compares it with its own count. Equal: nothing. Off by one: the card's
+count is corrected and `HEALTH` counts a slip. Off by more: the card takes the label, reports
+`GLITCH` and counts it in `HEALTH`; no frame is marked for it — the head has Kronos's quality from
+the same label. **The label with the step bit, the first after Kronos has moved the second**
+(`../kronos/FIRMWARE.md` §3): the card takes its last captured edge and the label at once, without
+the three rejections above, and takes every port's round down and through steps 4 to 11 again (§4),
+so that the units count on the new second; an Argus does the same to its sondes once its own `SYNC`
+has come. A few seconds missing, once, and only on a station that ran on a seed. Kronos writes no
+label while it is `UNSYNCED`. **No label for 62 s** marks the time `STALE`; **no label ever since
+boot** means the card does not stamp, holds the buffer and lets frames leave as fillers with reason
+*card unlabelled*.
 
 **The stamp.** A port frame's `unix.0 · frame` names the instant the unit's sample was taken, on
 the unit's own grid, which is the card's grid delayed by the route. The card:
