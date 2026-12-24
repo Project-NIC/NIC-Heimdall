@@ -490,12 +490,13 @@ pushed on connect, on every change, and on `refresh`. The commands: `refresh` ·
 (every floor run again, the sweep results put to the human as *new* / *missing* / *replaced?*) ·
 `provision node` (a Palatine learning session, §6 of its document, driven by the phone one sensor at
 a time) · `corr set` (a typed term written to the corrections table, Kronos's copy updated; a ranged
-term refused) · `card` (a slot's card written up, closed and let out, §6) · `set`, a mirror edit,
-and `mirror`, one unit's whole mirror (`handset/README.md`, *The mirror*). **Every write is MAC'd as
-in §8**; the phone holds the station's work key and neither K0 nor K1 — it receives it from the
-operator's server, for the stations the technician is assigned and for a bounded time, and loads it
-before leaving where it will work offline; it reads the station's command counter over BLE before
-its first write.
+term refused) · `card` (a slot's card written up, closed and let out, §6) · `fieldkey`, a Njord
+unit's key unwrapped, its tag checked, and written into its Iris through the tunnel
+(`../core/PROTOCOL.md` §6) · `set`, a mirror edit, and `mirror`, one unit's whole mirror
+(`handset/README.md`, *The mirror*). **Every write is MAC'd as in §8**; the phone holds the
+station's work key and neither K0 nor K1 — it receives it from the operator's server, for the
+stations the technician is assigned and for a bounded time, and loads it before leaving where it
+will work offline; it reads the station's command counter over BLE before its first write.
 
 **GO / NO-GO** is computed here: GO when every roster row is present and every fitted sensor
 reads OK, and the corrections table has no missing `route` on a remoted receiver

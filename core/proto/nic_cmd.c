@@ -75,6 +75,25 @@ void nic_cmd_pad(const nic_cmd_keys *s, uint32_t counter, uint8_t pad[8])
     memcpy(pad, mac, 8);
 }
 
+int nic_cmd_field_key(const nic_cmd_keys *s, uint8_t iris, uint8_t unit, const uint8_t k[NIC_FIELD_KEY],
+                      uint8_t key[16])
+{
+    uint8_t d[5 + 24], mac[32], diff = 0;
+    station_3b(s->station, d);
+    d[3] = iris;
+    d[4] = unit;
+    memcpy(d + 5, k, 24);
+    ses_hmac_sha256(s->k0, 8, d, sizeof d, mac);
+    for (int i = 0; i < 8; i++)
+        diff |= (uint8_t)(mac[i] ^ k[24 + i]);
+    if (diff)
+        return -1;
+    ses_hmac_sha256(s->k0, 8, d, 5 + 8, mac);
+    for (int i = 0; i < 16; i++)
+        key[i] = (uint8_t)(k[8 + i] ^ mac[i]);
+    return 0;
+}
+
 enum nic_cmd_result nic_cmd_take(nic_cmd_keys *s, const uint8_t *msg, size_t n)
 {
     if (n < 1 + 4 + 8)

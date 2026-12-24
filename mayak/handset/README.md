@@ -171,7 +171,7 @@ server's `SET_K1`, never the app's.
 {"cmd":"refresh"} // push a fresh status snapshot now
 {"cmd":"recommission"} // re-run the whole commissioning pass
 {"cmd":"provision","node":1} // (re)provision one node's sensors
-{"cmd":"fieldkey","unit":7,"k":"…"} // a Njord unit's key into Iris: 16 B wrapped by the server under K0, never in clear
+{"cmd":"fieldkey","n":0,"unit":7,"k":"…"} // a Njord unit's key into Iris n: 32 B in hex, wrapped by the server under K0
 {"cmd":"corr","set":[{"id":"cab","m":25}]}     // write one TYPED term; the station recomputes ns
                                                // a ranged term is read-only and a write is refused
 {"cmd":"card","out":1}                         // write up and close slot 1's card; it may come out

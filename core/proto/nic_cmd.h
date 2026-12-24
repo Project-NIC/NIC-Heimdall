@@ -41,6 +41,13 @@ void nic_cmd_sign(const uint8_t *key, size_t klen, uint32_t station, uint8_t *ms
 void nic_cmd_rekey(nic_cmd_keys *s, const uint8_t k1[8]);
 /* The wrap for a counter: XOR'd with K1 both ways. */
 void nic_cmd_pad(const nic_cmd_keys *s, uint32_t counter, uint8_t pad[8]);
+/* A Njord unit's key as the handset's `fieldkey` brings it: nonce 8 B · the key XOR'd with the first
+ * 16 B of HMAC-SHA-256 under K0 over the station, the Iris's ModBus address, the unit's number and
+ * the nonce · tag 8 B, the same over the wrapped key too. 0 with the key, -1 when the tag fails:
+ * another station's, Iris's or unit's, or changed on the way. */
+#define NIC_FIELD_KEY 32u
+int nic_cmd_field_key(const nic_cmd_keys *s, uint8_t iris, uint8_t unit, const uint8_t k[NIC_FIELD_KEY],
+                      uint8_t key[16]);
 /* A message as the uplink or the handset delivers it, unframed: checked by its type, a SET_K1's
  * new key unwrapped and taken. */
 enum nic_cmd_result nic_cmd_take(nic_cmd_keys *s, const uint8_t *msg, size_t n);

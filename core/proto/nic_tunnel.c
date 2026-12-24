@@ -54,6 +54,14 @@ size_t nic_mb_writen(uint8_t slave, uint16_t start, const uint16_t *values, uint
     return close_pkg(out, 7u + 2u * count);
 }
 
+size_t nic_mb_field_key(uint8_t iris, uint8_t unit, const uint8_t key[16], uint8_t out[NIC_TUN_MAX])
+{
+    uint16_t v[9] = {unit};
+    for (int i = 0; i < 8; i++)
+        v[1 + i] = (uint16_t)(key[2 * i] << 8 | key[2 * i + 1]);
+    return unit ? nic_mb_writen(iris, NIC_IRIS_KEY, v, 9, out) : 0;
+}
+
 void nic_tun_init(nic_tunnel *t)
 {
     memset(t, 0, sizeof *t);

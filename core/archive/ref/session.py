@@ -223,6 +223,26 @@ def parse_set_k1(k0: bytes, station: int, stored_counter: int, body: bytes) -> d
     return {"counter": counter, "k1": k1}
 
 
+def _field_mac(k0: bytes, station: int, iris: int, unit: int, rest: bytes) -> bytes:
+    return hmac.new(k0, station.to_bytes(3, "little") + bytes([iris, unit]) + rest, hashlib.sha256).digest()
+
+
+def wrap_field_key(k0: bytes, station: int, iris: int, unit: int, nonce: bytes, key: bytes) -> bytes:
+    """A Njord unit's key on its way to its Iris, a `fieldkey` command's `k`: the server's random
+    nonce, 8 B · the key XOR'd with the wrap, 16 B · the tag under K0, 8 B. No command counter is in
+    it, so it is made ahead and waits in the handset."""
+    if len(nonce) != 8 or len(key) != 16:
+        raise ValueError("session: a field key is 16 B under a nonce of 8")
+    raw = nonce + bytes(a ^ b for a, b in zip(key, _field_mac(k0, station, iris, unit, nonce)))
+    return raw + _field_mac(k0, station, iris, unit, raw)[:8]
+
+
+def unwrap_field_key(k0: bytes, station: int, iris: int, unit: int, k: bytes) -> bytes:
+    if len(k) != 32 or not hmac.compare_digest(_field_mac(k0, station, iris, unit, k[:24])[:8], k[24:]):
+        raise ValueError("session: a field key's tag fails")
+    return bytes(a ^ b for a, b in zip(k[8:24], _field_mac(k0, station, iris, unit, k[:8])))
+
+
 # ---------------------------------------------------------------- the files
 
 def file_objects(image: bytes) -> Tuple[hmlf.Header, List[Tuple[int, bytes, bytes, Tuple]]]:

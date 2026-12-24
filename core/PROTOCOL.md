@@ -930,12 +930,17 @@ carries its own place — latitude, longitude, the ground's height — and its s
 exporters give it its own position, never the station's.
 
 **A unit's key** — the 16 B HMAC-SHA-256 key its 8 B tags are made under — is made by the operator's
-server and written into the unit at the bench; **into Iris it goes from the handset at the station,
-wrapped as `SET_K1` wraps K1** — XOR'd with the first 16 B of HMAC-SHA-256 under K0 over the
-`station` and the command's counter — in a `fieldkey` command; the head unwraps it and writes it
-through the tunnel into Iris's key register. It crosses the air of neither the radio nor the BLE in
-clear. **A setting for a field unit** is a write through the tunnel
-into its window at Iris, carried by the unit's next acknowledgement.
+server and written into the unit at the bench; **into Iris it goes from the handset at the
+station**, wrapped by the server under K0, in a `fieldkey` command. The wrapped key is 32 B: `nonce
+8 B`, random, a new one each time · the key XOR'd with the first 16 B of HMAC-SHA-256 under K0 over
+the `station 3 B`, `the Iris's ModBus address 1 B`, `the unit's number 1 B` and the nonce · `tag 8
+B`, HMAC-SHA-256 under K0 over the same five bytes, the nonce and the wrapped key. **No command
+counter is in it**, so the server makes it ahead and it waits in the handset where there is no
+network. The head checks the tag — another station's, Iris's or unit's key fails it — unwraps the
+key and writes it through the tunnel into Iris's key register; it is not kept in the mirror, and a
+replaced Iris is given its units' keys again. It crosses the air of neither the radio nor the BLE in
+clear. **A setting for a field unit** is a write through the tunnel into its window at Iris, carried
+by the unit's next acknowledgement.
 
 ## 7. The node's contract
 

@@ -39,7 +39,6 @@ parts, values, pins and the arithmetic behind them. How a station works is in
   part,
 - Njord's cells, Arke's pack, BMS and MPPT, and the working temperature and approvals of the module
   with Wi-Fi on Iris and Huginn ([`njord/`](njord/README.md)),
-- a field unit's key wrapped under K0 for the BLE, `fieldkey`, in `core/proto/`,
 - the station's pack on sodium-ion: the rule is written, 4S and no other count
   ([`core/POWER.md`](core/POWER.md)); a cell's table of voltage against charge is missing,
 - Jansky's and Marconi's Linux modules: their draw, what starts Marconi's camera input, how a new

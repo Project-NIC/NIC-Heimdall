@@ -138,7 +138,7 @@ receiver taking the high half from the last packet it accepted, so the 16 bits o
 into a replay (LoRaWAN's frame counter is kept so). A field unit's packet is written into the
 station's archive, and the archive admits no stranger's writing. Nothing is encrypted. **The key**,
 16 B as the station's own pair, is written into the unit at the bench, and into its receiver from
-the handset at the station, wrapped under the station's K0 as a new K1 is (`../core/PROTOCOL.md` §6)
+the handset at the station, wrapped under the station's K0 (`../core/PROTOCOL.md` §6)
 — Iris — or on its own set-up page — Huginn; never in clear on any air.
 
 ## 5 The slots and the time

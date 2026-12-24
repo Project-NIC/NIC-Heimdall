@@ -580,6 +580,12 @@ A handset was to sign with both keys and to hold only K1, so it could have signe
 in it, a lost phone would have cost a visit to the station. One key made from the two serves both:
 the phone signs with it, and a new K1 ends it.
 
+## A field unit's key wrapped over the command's counter — superseded by a nonce
+
+The server would have had to know the counter the handset would use, and one command more on the
+site, or a phone with no network, made the wrapped key unreadable with nothing to say so. A nonce
+of its own lets the key be made ahead, and a tag says when it is another's.
+
 ## The archive sent oldest second first across every address — weighed, not taken
 
 Sending by time across the station would put a full 64 MB Quake file between a Palatine and

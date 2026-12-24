@@ -87,12 +87,13 @@ size_t nic_notify_next(nic_notify *n, size_t mtu, uint8_t *out);
 #define NIC_GATT_VALUE 157u        /* a mirror value's bytes */
 
 enum nic_gatt_kind { NIC_GC_NONE = 0, NIC_GC_REFRESH, NIC_GC_RECOMMISSION, NIC_GC_PROVISION, NIC_GC_CORR,
-                     NIC_GC_CARD, NIC_GC_SET, NIC_GC_MIRROR };
+                     NIC_GC_CARD, NIC_GC_SET, NIC_GC_MIRROR, NIC_GC_FIELDKEY };
 
 typedef struct {
     enum nic_gatt_kind kind;
     int node;                      /* provision */
     int slot;                      /* card */
+    uint8_t iris, unit;            /* fieldkey: the Iris's ModBus address, the unit's number; v its 32 B */
     uint8_t nterms;                /* corr */
     struct { char id[8]; int32_t m; } terms[NIC_GATT_TERMS];
     uint8_t bus, type, n;          /* set, mirror: the unit */

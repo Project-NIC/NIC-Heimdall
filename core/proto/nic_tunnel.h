@@ -28,6 +28,11 @@ size_t nic_mb_write1(uint8_t slave, uint16_t reg, uint16_t value, uint8_t out[NI
 size_t nic_mb_writen(uint8_t slave, uint16_t start, const uint16_t *values, uint8_t count,
                      uint8_t out[NIC_TUN_MAX]);
 
+/* A field unit's key into its Iris: FC16 of nine registers at 0x0080, the unit's number and the
+ * 16 B in their order (../../njord/iris/FIRMWARE.md §3). */
+#define NIC_IRIS_KEY 0x0080u
+size_t nic_mb_field_key(uint8_t iris, uint8_t unit, const uint8_t key[16], uint8_t out[NIC_TUN_MAX]);
+
 enum nic_tun_result {
     NIC_TUN_WAIT = 0,                /* nothing yet, or the package sent again */
     NIC_TUN_OK,                      /* the answer, whole */

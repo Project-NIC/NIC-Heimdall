@@ -327,12 +327,29 @@ static int terms(in_t *r, nic_gatt_cmd *c)
     return eat(r, ']') ? 0 : -1;
 }
 
+/* Hex digits into bytes: 0 when every one is a digit and they are even in number. */
+static int unhex(const char *v, uint8_t *out)
+{
+    size_t h = strlen(v);
+    if (h % 2)
+        return -1;
+    for (size_t i = 0; i < h; i++) {
+        char x = v[i];
+        int d = x >= '0' && x <= '9' ? x - '0' : x >= 'a' && x <= 'f' ? x - 'a' + 10
+              : x >= 'A' && x <= 'F' ? x - 'A' + 10 : -1;
+        if (d < 0)
+            return -1;
+        out[i / 2] = (uint8_t)(i % 2 ? out[i / 2] | d : d << 4);
+    }
+    return 0;
+}
+
 int nic_gatt_parse(const char *json, size_t n, nic_gatt_cmd *c)
 {
     in_t r = {json, json + n};
     char cmd[16] = "", bus[8] = "";
     char v[2 * NIC_GATT_VALUE + 2];
-    int32_t node = -1, out = -1, type = -1, n_ = -1, reg = -1;
+    int32_t node = -1, out = -1, type = -1, n_ = -1, reg = -1, unit = -1;
     int have_set = 0, have_v = 0;
     memset(c, 0, sizeof *c);
     if (!eat(&r, '{'))
@@ -367,11 +384,14 @@ int nic_gatt_parse(const char *json, size_t n, nic_gatt_cmd *c)
             } else if (!strcmp(k, "reg")) {
                 if (rnum(&r, &reg))
                     return -1;
-            } else if (!strcmp(k, "v")) {
+            } else if (!strcmp(k, "unit")) {
+                if (rnum(&r, &unit))
+                    return -1;
+            } else if (!strcmp(k, "v") || !strcmp(k, "k")) {
                 v[sizeof v - 1] = 0;
                 if (rstr(&r, v, sizeof v) || strlen(v) >= sizeof v - 1)
                     return -1;
-                have_v = 1;
+                have_v = *k;
             } else if (skip(&r, 0)) {
                 return -1;
             }
@@ -391,7 +411,15 @@ int nic_gatt_parse(const char *json, size_t n, nic_gatt_cmd *c)
         c->kind = NIC_GC_CORR;
     else if (!strcmp(cmd, "card") && (out == 0 || out == 1))
         c->kind = NIC_GC_CARD, c->slot = out;
-    else if (!strcmp(cmd, "set") || !strcmp(cmd, "mirror")) {
+    else if (!strcmp(cmd, "fieldkey")) {
+        if (n_ < 0 || n_ > 3 || unit < 1 || unit > 255 || have_v != 'k' || strlen(v) != 2 * NIC_FIELD_KEY
+            || unhex(v, c->v))
+            return -1;
+        c->iris = (uint8_t)(8 << 2 | n_);               /* ModBus type 8, Iris */
+        c->unit = (uint8_t)unit;
+        c->vlen = NIC_FIELD_KEY;
+        c->kind = NIC_GC_FIELDKEY;
+    } else if (!strcmp(cmd, "set") || !strcmp(cmd, "mirror")) {
         int b = !strcmp(bus, "nodbus") ? 0 : !strcmp(bus, "mini") ? 1 : !strcmp(bus, "modbus") ? 2 : -1;
         if (b < 0 || type < 1 || type > 61 || n_ < 0 || n_ > 15)
             return -1;
@@ -400,18 +428,9 @@ int nic_gatt_parse(const char *json, size_t n, nic_gatt_cmd *c)
         c->n = (uint8_t)n_;
         c->kind = NIC_GC_MIRROR;
         if (!strcmp(cmd, "set")) {
-            size_t h = have_v ? strlen(v) : 1;
-            if (reg < 0 || reg > 0xFFFF || h % 2 || h / 2 > NIC_GATT_VALUE)
+            if (reg < 0 || reg > 0xFFFF || have_v != 'v' || strlen(v) / 2 > NIC_GATT_VALUE || unhex(v, c->v))
                 return -1;
-            for (size_t i = 0; i < h; i++) {
-                char x = v[i];
-                int d = x >= '0' && x <= '9' ? x - '0' : x >= 'a' && x <= 'f' ? x - 'a' + 10
-                      : x >= 'A' && x <= 'F' ? x - 'A' + 10 : -1;
-                if (d < 0)
-                    return -1;
-                c->v[i / 2] = (uint8_t)(i % 2 ? c->v[i / 2] | d : d << 4);
-            }
-            c->vlen = (uint8_t)(h / 2);
+            c->vlen = (uint8_t)(strlen(v) / 2);
             c->reg = (uint16_t)reg;
             c->kind = NIC_GC_SET;
         }

@@ -7,6 +7,7 @@
  * each refused; two commands in one write; the mirror's `set` and `mirror`, a bad value refused;
  * the pending values in the status document; one unit's whole mirror as its line. */
 #include "../nic_gatt.h"
+#include "../nic_tunnel.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -190,6 +191,41 @@ int main(void)
     strcat(longv, "aa\"}");
     n = command(61, longv, 0, NIC_MSG_COMMAND, w);
     CHECK(write_all(w, n, &c, &why) == NIC_GW_BAD);                              /* 158 B */
+
+    /* a field unit's key: the server's bytes (../archive/ref/session.py) unwrapped, and the write
+     * that puts it into Iris 0x20, unit 7 */
+#define FK "01020304050607086618d5486511cf52da20155ee82d9993d1182865507a0c0d"
+    n = command(62, "{\"cmd\":\"fieldkey\",\"n\":0,\"unit\":7,\"k\":\"" FK "\"}", 0, NIC_MSG_COMMAND, w);
+    CHECK(write_all(w, n, &c, &why) == NIC_GW_TAKEN && c.kind == NIC_GC_FIELDKEY && c.iris == 0x20 && c.unit == 7);
+    uint8_t fk[16] = {0}, pkg[NIC_TUN_MAX];
+    CHECK(nic_cmd_field_key(&head, c.iris, c.unit, c.v, fk) == 0);
+    for (int i = 0; i < 16; i++) CHECK(fk[i] == 0xC0 + i);
+    CHECK(nic_mb_field_key(c.iris, c.unit, fk, pkg) == 27);
+    CHECK(!memcmp(pkg, "\x20\x10\x00\x80\x00\x09\x12\x00\x07", 9) && !memcmp(pkg + 9, fk, 16));
+    CHECK(nic_mb_field_key(c.iris, 0, fk, pkg) == 0);
+    memset(fk, 0, 16);
+    CHECK(nic_cmd_field_key(&head, 0x21, 7, c.v, fk) == -1 && nic_cmd_field_key(&head, 0x20, 8, c.v, fk) == -1);
+    head.k0[0] ^= 1;                                   /* another station's K0 */
+    CHECK(nic_cmd_field_key(&head, 0x20, 7, c.v, fk) == -1);
+    head.k0[0] ^= 1;
+    for (int i = 0; i < 32; i++) {
+        c.v[i] ^= 0x10;
+        CHECK(nic_cmd_field_key(&head, 0x20, 7, c.v, fk) == -1);
+        c.v[i] ^= 0x10;
+    }
+    for (int i = 0; i < 16; i++) CHECK(!fk[i]);        /* a refusal gives no key */
+    static const char *badk[] = {
+        "{\"cmd\":\"fieldkey\",\"unit\":7,\"k\":\"" FK "\"}",
+        "{\"cmd\":\"fieldkey\",\"n\":4,\"unit\":7,\"k\":\"" FK "\"}",
+        "{\"cmd\":\"fieldkey\",\"n\":0,\"unit\":0,\"k\":\"" FK "\"}",
+        "{\"cmd\":\"fieldkey\",\"n\":0,\"unit\":256,\"k\":\"" FK "\"}",
+        "{\"cmd\":\"fieldkey\",\"n\":0,\"unit\":7,\"v\":\"" FK "\"}",
+        "{\"cmd\":\"fieldkey\",\"n\":0,\"unit\":7,\"k\":\"" FK "00\"}",
+        "{\"cmd\":\"fieldkey\",\"n\":0,\"unit\":7}"};
+    for (int i = 0; i < 7; i++) {
+        n = command((uint32_t)(63 + i), badk[i], 0, NIC_MSG_COMMAND, w);
+        CHECK(write_all(w, n, &c, &why) == NIC_GW_BAD);
+    }
 
     /* the pending values, and a unit's line */
     static const uint8_t v19[2] = {0x02, 0x00}, v16[3] = {0xAB, 0xCD, 0xEF};

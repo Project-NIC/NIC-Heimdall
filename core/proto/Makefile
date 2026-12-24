@@ -57,8 +57,8 @@ test/test_tunnel: nic_tunnel.c nic_tunnel.h test/test_tunnel.c
 test/test_values: nic_values.c nic_values.h test/test_values.c
 	$(CC) $(CFLAGS) -o $@ nic_values.c test/test_values.c
 
-test/test_gatt: nic_gatt.c nic_gatt.h nic_cmd.c test/test_gatt.c $(ARCH)/session.c
-	$(CC) $(CFLAGS) -ffp-contract=off -I$(ARCH) -I$(NIC_SDK)/mlf -I$(NIC_SDK)/nrc -o $@ nic_gatt.c nic_cmd.c $(ARCH)/session.c $(ARCH)/hmlf.c $(ARCH)/hnrc.c $(CORE) test/test_gatt.c -lm
+test/test_gatt: nic_gatt.c nic_gatt.h nic_cmd.c nic_tunnel.c nic_tunnel.h test/test_gatt.c $(ARCH)/session.c
+	$(CC) $(CFLAGS) -ffp-contract=off -I$(ARCH) -I$(NIC_SDK)/mlf -I$(NIC_SDK)/nrc -o $@ nic_gatt.c nic_cmd.c nic_tunnel.c $(ARCH)/session.c $(ARCH)/hmlf.c $(ARCH)/hnrc.c $(CORE) test/test_gatt.c -lm
 
 test/test_power: nic_power.c nic_power.h test/test_power.c
 	$(CC) $(CFLAGS) -o $@ nic_power.c test/test_power.c

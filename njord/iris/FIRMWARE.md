@@ -52,7 +52,7 @@ The house map and the house block (`../../core/blocks/modbus.md`), and Iris's ow
 | `0x0000` | `VALUE` ro | units heard in the last ten minutes |
 | `0x0002` | `STATUS` ro | the house bits |
 | `0x0004`+ | Iris's own ro | packets received, refused by the tag, met in the air |
-| `0x0080` | the key register, wo | a unit's number and its 16 B key, written by the head after unwrapping it; never read back |
+| `0x0080`–`0x0088` | the key register, wo | a unit's number, then its 16 B key in eight registers, the first byte high; taken only as one write of all nine, stored before the write is answered; never read back |
 | `0x0090` | `BOOT_ASK` rw | the boot record wanted (§5): the high byte the unit, 0 the board itself; the low byte the record, 0 the newest to 63 |
 | `0x0091` | `BOOT_STATE` ro | 0 none asked · 1 waiting for the unit's two packets · 2 the record asked lies below · 3 no such record, or its CRC failed |
 | `0x0092`–`0x00B1` | the boot record, ro | NIC-SDK's 64 B in 32 registers, the record's bytes in their order on the wire |
@@ -97,11 +97,11 @@ packet gives the same counter, and **the head keeps a field record once per coun
 
 ## 4 Keys and settings
 
-A unit's key comes from the handset at the station wrapped under the station's K0; the head unwraps
-it and writes it through the tunnel into Iris's key register — never in clear on any air. A setting
-written by the head into a window's registers through the tunnel rides the next acknowledgement; the
-unit's next packet says it applied it, and Iris clears the registers. A link setting is on trial
-(`LINK.md` §6).
+A unit's key comes from the handset at the station wrapped under the station's K0
+(`../../core/PROTOCOL.md` §6); the head unwraps it and writes it through the tunnel into Iris's key
+register — never in clear on any air. A setting written by the head into a window's registers
+through the tunnel rides the next acknowledgement; the unit's next packet says it applied it, and
+Iris clears the registers. A link setting is on trial (`LINK.md` §6).
 
 ## 5 The start and the boot log
 

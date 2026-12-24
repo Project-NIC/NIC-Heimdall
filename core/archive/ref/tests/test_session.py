@@ -115,6 +115,16 @@ def main():
                 raise AssertionError("a stale or forged SET_K1 passed")
             except ValueError:
                 pass
+        fk = session.wrap_field_key(K0, STATION, 0x20, 7, bytes(8), KEY)
+        assert KEY not in fk and session.unwrap_field_key(K0, STATION, 0x20, 7, fk) == KEY
+        for k0, st, iris, unit, k in ((K1, STATION, 0x20, 7, fk), (K0, STATION + 1, 0x20, 7, fk),
+                                      (K0, STATION, 0x21, 7, fk), (K0, STATION, 0x20, 8, fk),
+                                      (K0, STATION, 0x20, 7, fk[:9] + bytes([fk[9] ^ 1]) + fk[10:])):
+            try:
+                session.unwrap_field_key(k0, st, iris, unit, k)
+            except ValueError:
+                continue
+            raise AssertionError("another's field key, or a changed one, passed")
         stream = msg + packets[0][:7] + b"\x00" + lv + wm
         got = session.split(stream)                     # the cut packet unframes, but does not parse
         assert [t for t, _ in got if t != session.ARCHIVE] == [session.HELLO, session.LIVE, session.WINDOW], name

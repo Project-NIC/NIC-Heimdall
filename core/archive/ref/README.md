@@ -22,7 +22,7 @@ this repository or where `NIC_SDK` points; NIC-SDK's own `tests/test_mlf.py` hol
 |---|---|
 | `hnrc.py` | NRC coder and decoder: the bit stream, the five modes, Rice partitions, the reference channel, a layout composed from fields and the bytes none covers, an Argus NUMBER's layout from its positions |
 | `hmlf.py` | MLF in memory: the header and its sections, `LAYOUT` and `UNIT` read into the layout NRC codes with, segments coded raw and by NRC and the shorter kept, configs, the COBS framing, the description's entries and their binary search, the event log, the path, the recording and send rules over frames and ModBus blocks; a reader that recovers a file's objects from the zeros when its description is lost |
-| `session.py` | the uplink session's messages as `../../PROTOCOL.md` §6 fixes them — HELLO, CURSOR, ARCHIVE with its chained tag, ACK, LIVE, WINDOW — the head's cut of a file forward from a cursor and for a window, and the server's file rebuilt from the packets |
+| `session.py` | the uplink session's messages as `../../PROTOCOL.md` §6 fixes them — HELLO, CURSOR, ARCHIVE with its chained tag, ACK, LIVE, WINDOW, COMMAND, SET_K1 — and the wrap of a field unit's key; the head's cut of a file forward from a cursor and for a window, and the server's file rebuilt from the packets |
 | `hmap.py` | the hourly maps of Jansky and Marconi read from the series of address `01`: the maps, the values that moved, the records sent one by one; run on a file, it prints its maps |
 | `sdk.py` | where NIC-SDK's cores are found — beside this repository or at `NIC_SDK`; imported first by `hnrc.py` and `hmlf.py` |
 | `tests/test_hnrc.py` | the cases `NRC.md` lists, on synthetic records; every one round-trips byte for byte |
