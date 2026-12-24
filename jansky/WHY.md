@@ -61,6 +61,19 @@ module's own crystal, and a restart takes tens of seconds. The bus wants a frame
 the network's time to a microsecond. The H523 is small, always ready, and is the same on several
 units.
 
+## The module's system
+
+**Debian or Alpine.** Both stand on packages and loadable modules, for a computer whose use changes.
+Here one program runs for years.
+
+**Yocto.** It builds the same small system, with far more to learn and to keep, for a few boards.
+
+**The kernel of the module's maker,** a 6.1. The mainline one knows the chip and the port, and is
+mended for years without waiting for the maker.
+
+**A system on a partition of the eMMC.** One file in the memory cannot be harmed by a cut supply,
+and an update is one file written.
+
 ## The way of the samples into the module
 
 **Through the H523.** It has no port for three serial lines at 33.6 MHz with one clock, and it would

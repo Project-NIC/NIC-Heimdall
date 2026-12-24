@@ -48,7 +48,7 @@ samples.
 
 | # | step | what happens |
 |---|---|---|
-| 1 | the boot loader and Linux | from the eMMC; the graphics and what is not used stay off; two copies of the program, the older one taken when the newer fails three starts |
+| 1 | the boot loader and Linux | from the eMMC; the graphics and what is not used stay off; the system is one file, kept twice, the older one taken when the newer fails three starts (*The module's system*, below) |
 | 2 | the settings | the table (§8), the stations' table and the learned values read from the eMMC |
 | 3 | the port | `McASP1` with its DMA set up and waiting for the converter's clock |
 | 4 | the first block to the H523 | *I am up*, with the program's version; the H523 answers with the time and the settings |
@@ -58,6 +58,26 @@ samples.
 **The boot log.** The H523 keeps NIC-SDK's boot log (`BOOTLOG.md` there), 64 B a start, the last 64
 starts. The module's own steps go into it over the SPI as one step with its result. **Open, as for
 every unit of the station:** where it lies in the flash and how it is read out.
+
+### The module's system
+
+**One file holds all of it:** the kernel, and packed in it (an initramfs) BusyBox, the C library
+musl and our program. The boot loader reads it from the eMMC and it unpacks into the memory. There
+is no system on a partition of its own and nothing writes into the file while it runs, so a cut
+supply does not harm it. It is built by [Buildroot](https://buildroot.org).
+
+| on the eMMC | |
+|---|---|
+| the boot loader | on its own |
+| the system | two files, the newer and the older; an update writes one of them |
+| the data | what §11 lists |
+
+- **The kernel is the mainline one,** the long-term 6.18, with the drivers the board needs built in
+  and loadable modules switched off (`CONFIG_MODULES=n`). It knows the AM62x and its `McASP1`
+  (`k3-am62-main.dtsi`).
+- **Ours to add:** the board's device tree and the port's rate (§6). The module's own part of the
+  tree comes from MYIR's kernel, a 6.1.
+- **The size,** an estimate: 10–15 MB.
 
 ## 3. The states
 
@@ -125,8 +145,8 @@ to spare.
 ```
 
 **The port and Linux.** 16.8 MB and 128 interrupts a second. TI's driver for the port is written for
-sound: it declares 8 to 192 kHz and has to be extended to 2²⁰, with the clock and the frame taken
-from outside. That is the one change in the kernel.
+sound: it declares 8 to 192 kHz (`davinci-mcasp.c`) and has to be extended to 2²⁰, with the clock
+and the frame taken from outside. That is the one change in the kernel's drivers.
 
 ### A. The impulses
 
@@ -379,7 +399,7 @@ Linux's own watchdog watches the program.
 |---|---|---|
 | the H523's cells | the five NUMBERs and slots, `BUSCFG`; the settings' table; the crosstalk matrix, `LAT`, the thermometers' curves | at enrolment, on a change |
 | the H523's flash | the boot log | at every start |
-| the module's eMMC | the stations' table, the paths learned for each hour, two copies of the program | hourly and at `END` |
+| the module's eMMC | the stations' table, the paths learned for each hour, two copies of the system's file | hourly and at `END` |
 | nowhere | samples | never |
 
 **The eMMC loses nothing by a cut supply:** each file is written anew beside the old one and then

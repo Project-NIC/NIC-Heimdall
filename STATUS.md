@@ -41,9 +41,9 @@ parts, values, pins and the arithmetic behind them. How a station works is in
   with Wi-Fi on Iris and Huginn ([`njord/`](njord/README.md)),
 - the station's pack on sodium-ion: the rule is written, 4S and no other count
   ([`core/POWER.md`](core/POWER.md)); a cell's table of voltage against charge is missing,
-- Jansky's and Marconi's Linux modules: their draw, what starts Marconi's camera input, how a new
-  program reaches them, and how much of a module the work takes ([`jansky/`](jansky/README.md),
-  [`marconi/`](marconi/README.md)),
+- Jansky's and Marconi's Linux modules: their draw, what starts Marconi's camera input and
+  its debug mode in the kernel's driver, how a new program reaches them, and how much of a module
+  the work takes ([`jansky/`](jansky/README.md), [`marconi/`](marconi/README.md)),
 - figures whose sheet is not at hand, marked in place: the UM980's signal list, the SI-22G's dead
   time, the RM3100 coils' length, the draw and the pads of Kronos's TCXO,
 - the firmware against each unit's `FIRMWARE.md`, the board first: the card's and Argus's masters,

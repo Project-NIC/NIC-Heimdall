@@ -69,6 +69,16 @@ second. It would cost three times the work.
 **Channels of 16 kHz in place of 65.5.** A broadcast is 5 kHz from the next, so such a channel
 still holds three. A fifth more arithmetic and four times the memory for nothing.
 
+## The module's system
+
+What was weighed for the system itself is Jansky's
+([there](../jansky/WHY.md#the-modules-system)).
+
+**The mainline kernel.** On the RK3576 its camera driver takes only MIPI; the parallel input, by
+which the samples come, would be written anew. Rockchip's has it.
+
+**Rockchip's newer kernel, 6.12.** It has the same drivers, but the module's maker gives the 6.1.
+
 ## The converter
 
 **Its 16-bit sister `AD9269-80`,** on the same pads, 3 dB quieter for five to eight times the

@@ -48,7 +48,7 @@ for the converter, the relays and `TIME OUT`, which is not here.
 
 | # | step | what happens |
 |---|---|---|
-| 1 | the boot loader and Linux | from the eMMC; the graphics, the accelerator and the unused cores off; two copies of the program, the older one taken when the newer fails three starts |
+| 1 | the boot loader and Linux | from the eMMC; the graphics, the accelerator and the unused cores off; the system is one file, kept twice, the older one taken when the newer fails three starts (*The module's system*, below) |
 | 2 | the settings | the table (§8), the stations' table, the sounders' table and the calibration read from the eMMC |
 | 3 | the camera input | set to BT.1120, debug mode, a line of 8192 words and 2048 lines: a block of 32 MB, 1/8 s; four of them given to it in turn |
 | 4 | the first block to the H523 | *I am up*, with the program's version; the H523 answers with the time and the settings |
@@ -59,6 +59,22 @@ for the converter, the relays and `TIME OUT`, which is not here.
 **The boot log.** The H523 keeps NIC-SDK's boot log (`BOOTLOG.md` there), 64 B a start, the last 64
 starts; the module's own steps go into it as one step with its result. **Open, as for every unit of
 the station:** where it lies in the flash and how it is read out.
+
+### The module's system
+
+**It is Jansky's** ([§2 there](../jansky/FIRMWARE.md#the-modules-system)): one file with the kernel,
+BusyBox, musl and our program, built by Buildroot, kept twice on the eMMC, unpacked into the memory;
+the drivers built in, no loadable modules. The accelerator is not used, so its library, which wants
+glibc, is not there. What is Marconi's own:
+
+- **The kernel is Rockchip's 6.1**
+  ([`develop-6.1`](https://github.com/rockchip-linux/kernel/tree/develop-6.1)), the line MYIR
+  gives with the module. The mainline kernel, read at 7.4, takes only MIPI cameras on the RK3576;
+  the parallel input is missing there (`rkcif-dev.c`).
+- **Open: the camera input's debug mode** (`HARDWARE.md` §5). No name of it was found in the
+  registers of Rockchip's driver (`cif/regs.h`), so it is likely ours to add. What starts the input
+  waits on MYIR's answer.
+- **The boot loader holds one closed part,** Rockchip's program that sets up the memory.
 
 ## 3. The states
 
