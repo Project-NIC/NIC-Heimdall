@@ -191,10 +191,10 @@ No route is subtracted anywhere on the path: the unit applied it once, at `SYNC`
 `UNRANGED` holds no route, runs on the delayed grid, and the segment table carries its state; the
 second check tolerates its late arrival within the guard.
 
-**TICK.** Once a second, in the gap after the last slot of the round, the card sends `TICK` on
-every `SYNCED` port: a 12 B CONTROL frame with nothing but its header, its start-bit edge placed
-by a TIM2 compare on the exact second. A running unit ignores it; a unit coming back on a
-point-to-point port takes its phase from it (§9).
+**TICK.** Once a second, in the gap after the last slot of the round, the card sends `TICK` on every
+`SYNCED` port: a 12 B CONTROL frame with nothing but its header, its start-bit edge placed by a TIM2
+compare at the gap's fixed place on the grid, where the header's time holds. A running unit ignores
+it; a unit coming back on a point-to-point port takes its phase from it (§9).
 
 ## 6. The data path
 
@@ -366,9 +366,9 @@ hops, no subtraction.
 This is the unit contract (`../core/PROTOCOL.md` §3, §7), restated for the one card that has to
 run it:
 
-- **No clock on the up port:** RC, 38 400, silent; the segments stay fed and running if they
-  were — their sondes are not the Bifrost's business — and their frames age out into fillers
-  the Argus holds, so a returning up link gets nothing stale.
+- **No clock on the up port:** RC, 38 400, silent; every port stays fed and its clock gate shuts, so
+  the units below fall silent too and rejoin by themselves when the clock is back (§3); what was in
+  the buffer ages out into fillers, so a returning up link gets nothing stale.
 - **A `DISCOVER` at 38 400** is answered with the tag after `tag × 10 µs`, listening first on
   `RXD_ECHO` (PD9), backing off on a bad echo.
 - **Clock and a persisted set:** HSE locked, the USART on the persisted rung, listen; a

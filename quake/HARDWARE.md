@@ -444,12 +444,12 @@ No 12 V rides either body.
 | 680 kΩ · 150 kΩ, 1 % | 1 each | the buck's divider |
 | 100 kΩ | 1 | `PG` up |
 | 2.2 µH `WPN252012H2R2MT` (`C98350`) | 7 | the buck's inductor · `L_MCU` · `L_VDDA` · `L_ANA` · `L_IO` · `L_RM_A` · `L_RM_D` |
-| 10 µF + 100 nF | 8 sets | behind each branch, and at the RM3100 chipset's `AVDD` and `DVDD` |
+| 10 µF + 100 nF | 14 sets | before and behind each branch's inductor, π, and at the RM3100 chipset's `AVDD` and `DVDD` |
 | 100 nF | one a supply pin | every sensor and processor supply pin |
 | 3× 10 µF 1206 + 100 nF · 1 µF · 100 nF | 1 set | the buck's `C_OUT` · `VCC` · `BOOT` |
 | 33 Ω | one a SPI line | |
 | 10 kΩ 1 % | 2 | the `ID` pull-ups to `VREF+` |
-| 4.7 kΩ | 2 | I2C1 |
+| 4.7 kΩ | 4 | I2C1 · the wall thermometer's I3C1 |
 | 100 kΩ | 2 | `SD` and `ALERT` to ground |
 | 10 kΩ | 2 | `LINE_EN` to 3.3 V · BOOT0 to ground |
 | 47 µF 50 V hybrid polymer + 2× 10 µF 50 V 1206 + 100 nF | 1 set | the 12 V input |

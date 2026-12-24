@@ -64,18 +64,18 @@ below one LSB. **The constant is three LSB of surviving noise, not four bits**:
 
 | bits dropped | LSB at ±2 g | noise in LSB | |
 |---|---|---|---|
-| 0 | 3.9 µg | 51 | |
-| **4** | **62.5 µg** | **3.2** | **the setting** |
-| 5 | 125 µg | 1.6 | marginal |
-| 6 | 250 µg | 0.8 | the dither gone |
+| 0 | 3.9 µg | 36 | |
+| **4** | **62.5 µg** | **2.3** | **the setting** |
+| 5 | 125 µg | 1.1 | marginal |
+| 6 | 250 µg | 0.6 | the dither gone |
 
-The sensor's noise is 25 µg/√Hz × √64 Hz ≈ 200 µg RMS at this rate; the cut adds `LSB/√12` =
-18 µg in quadrature, **0.4 % more noise**. A part ten times quieter would sit at 0.32 LSB of 62.5
-µg, and the row is re-derived with any change of accelerometer.
+The sensor's noise is 25 µg/√Hz × √32 Hz ≈ 141 µg RMS behind its ~32 Hz filter; the cut adds
+`LSB/√12` = 18 µg in quadrature, **0.8 % more noise**. A part ten times quieter would sit at 0.23
+LSB of 62.5 µg, and the row is re-derived with any change of accelerometer.
 
-**The band carried is wider than the signal's, and it stays so.** 64 Hz carried for content below
-20 Hz is √(64/20) = 1.8× the necessary noise, 0.84 bit — two orders more than the four dropped
-bits. It is filtered downstream and never on the node, because 20–64 Hz holds the sharp part of
+**The band carried is wider than the signal's, and it stays so.** 32 Hz carried for content below
+20 Hz is √(32/20) = 1.3× the necessary noise, 0.34 bit — some thirty times what the four dropped
+bits add. It is filtered downstream and never on the node, because 20–32 Hz holds the sharp part of
 an onset.
 
 The ICM-42688-P is natively 16 bits and drops nothing.

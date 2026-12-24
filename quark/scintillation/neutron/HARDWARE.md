@@ -156,7 +156,9 @@ what that buys is a few alphas an hour into the second screen — a baseline, no
 below) — and `K-40`'s betas, which are single-photoelectron dark counts under every window. Lime
 glass is on the Photonis sheet, n 1.54. **What decides is the site's winter against what is written
 down**: a head that must run below −30 °C takes the `R1307-01` and its unquoted pulsed linearity is
-a bench measurement; one that does not takes the `XP3462`.
+a bench measurement; one that does not takes the `XP3462`. **Heat is open for both**: each is rated
+to +50 °C continuous, and the station's exposed heads are asked to stand +60 °C
+(`../../../core/POWER.md` §4); what keeps the tube under its limit in full sun is not settled.
 
 **`XP3462` already carries two things this section otherwise has to build.** Its envelope has a
 **conductive coating at photocathode potential** under a **black paint** — the first is the answer
@@ -218,14 +220,15 @@ each, so 10 × 1M2 at 1200 V gives 120 V a stage and the same ~100 µA.)*
 current is:
 
 ```
-Dy8 100 nF · Dy7 47 nF · Dy6 22 nF · Dy5 10 nF · Dy4 4.7 nF      1 kV parts, 183.7 nF, 18.4 µC
+Dy8 100 nF · Dy7 47 nF · Dy6 22 nF · Dy5 10 nF · Dy4 4.7 nF      1 kV parts, 183.7 nF, 33 µC
 ```
 
 **To ground, not across the resistors** — the pulse current loop is `Dy8 → anode → amplifier →
 ground → capacitor → Dy8`, and to ground is the short way round; through the resistors the loop's
 own inductance smears the envelope this channel measures. **X7R, and its loss under DC bias is
-accepted**: the BOM states the value *at the gap's bias*, not the marked one, and the last dynode
-needs 53 pF against 100 nF fitted — 1900× over, so half the marked value lost changes nothing.
+accepted**: each part stands at its dynode's whole voltage, 102 V on `Dy8` to 510 V on `Dy4`, and
+the BOM states the value *at that bias*, not the marked one, and the last dynode needs 53 pF against
+100 nF fitted — 1900× over, so half the marked value lost changes nothing.
 
 **Where the ready-made base is bought instead of drawn**, `9390B`'s are `C647G` (hardpin), `C636K`
 (capped) and `C655G` (flying lead) — the **`H` and `J` suffixes taper the last four gaps

@@ -166,7 +166,7 @@ temperature comes with every conversion and only the last one is sent.
 | `0x0021 RANGE` | w | the ranging turnaround, the value the width in ticks |
 | `0x0038 REPORT` | r | answers with the `REPORT` frame itself, `kind` 6 |
 | `0x003A HEALTH` | r | answers with the `HEALTH` frame, `kind` 8, 8 B: `FRACN`, 2 B · the two raw readings of the die's temperature, 2 B each · `HSITRIM`, 1 B · 1 B with the present-mask in the low four bits and the verdicts in the high four: rail · sensor · thermometer · `ALERT` |
-| `0xFF00`–`0xFF10` | r | `VERSION` · `IDENT` · `TAG` · `slots` 1 · `HEALTH` (echo/CRC misses, resends, rung losses, IWDG resets, gauge misses: a byte each, held at 255) · `SENSORS` (bit 0 the gauge) · `ID` |
+| `0xFF00`–`0xFF10` | r | `VERSION` · `IDENT` · `TAG` · `slots` 1 · `HEALTH` (echo/CRC misses, resends, rung losses, IWDG resets, gauge misses: a byte each, held at 255) · `SENSORS` (bit 0 the gauge · 1 the wall thermometer) · `ID` |
 | `0xFF0A VIN_WINDOW` | r/w | the supply window, the SUPPLY flag outside it — the house register |
 | `0xFF0B REPORT_INTERVAL` | r/w | seconds between `REPORT` frames, default 60; 0 disables |
 | `0xFF11 ROUTE` | r/w | the run's delay in ticks of 2²⁷, signed, ranged and written by the card, persisted (`../core/PROTOCOL.md` §7) |

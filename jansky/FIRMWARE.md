@@ -178,7 +178,7 @@ averaged over 60 s and a tone 12 dB over its surroundings is a candidate.
 | step | |
 |---|---|
 | **in** | seen in 10 averages running, ±1 Hz, or keyed at a steady rate. One on twice or three times a strong station's frequency, or on a mix of two, whose level follows theirs, is the unit's own distortion and stays out |
-| **its own noise** | the harmonics of the board's three converters are a family that drifts together; the unit marks them and does not list them |
+| **its own noise** | what the board's four converters leave in the band is a family that drifts together; the unit marks them and does not list them |
 | **what it is** | by its signal: a time code by its seconds, `NAVTEX` by two tones at 100 Bd, a teletype by two tones and its rate, Morse by its keying, a broadcast by its sidebands. Where the code has a check of its own, reading it confirms the station |
 | **out** | not heard for 30 days |
 | **when 1024 are full** | the weakest unknown one makes room for a stronger |

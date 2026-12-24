@@ -474,6 +474,7 @@ rewritten once a year.
 | the leap offset | `LEAP` | 18 s, nothing pending | on write |
 | the code | (`c`, `d`) | 0, 0 | hourly while `LOCKED` |
 | Pip's offset | `PIP_OFFSET` | 0 | daily while both usable |
+| the temperature table | 250 bins of 0.5 °C, int16 in 2⁻¹⁰ ppm (§5) | empty | hourly, when something changed |
 | the position | `POSITION` as written by the head | none | on a head write that was accepted |
 | the ports | `PORT` per socket | off | on a write |
 

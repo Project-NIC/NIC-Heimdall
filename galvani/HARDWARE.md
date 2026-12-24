@@ -1271,24 +1271,24 @@ current limit is ~3 A and an inductor below it saturates before the limit acts. 
 2 A part costs 2–3 points of efficiency (~20 mW) for its bigger gates; at 1 A it is the better part.
 
 **The small cell — `TPS629206`, 600 mA — is the card's processor rail and its up-port rail, a unit
-whose whole board fits it — Quake — and both rails of every H7A3 board**: on the card's 12 V, whose
-16.2 V corner is inside the part's 17 V recommended input, and behind the input's `5.0SMDJ14A`,
-which breaks down at 15.6–17.2 V at 10 mA, under the part's 18 V absolute maximum, and clamps at
-23.2 V at its full 216 A (Littelfuse 5.0SMDJ, revised 08/26/20). **It reaches the 18 V only at
-~29 A** — an estimate, a straight line between those two points, ~28 mΩ, as the sheet gives no curve
-— and nothing on the card's 12 V drives that current above 15.6 V: the pack holds the node at 14.4 V
-at most, the MPPT charges the pack ahead of the BMS and never reaches the fuse field without it
-(`../daedalus/CONSTRUCTION.md`), and a remote Argus's 12 V is a unit power board's, limited to
-3.33 A. **Only a pack of the wrong voltage is left**: a 24 V one holds the node near 23 V until the
-fast fuse clears, and the `TPS629206` may not survive it; at a unit, on the unit power board's
-regulated 12 V, whose one `5.0SMDJ12A`, breaking down at 13.3–14.7 V, holds the rail under the
-part's 17 V should the load fall below the cell's minimum. **It stands on no MOD**: a MOD's 12 V is
-behind the basic set's transils, which clamp at ~29 V, so every buck there is the `LMR43610` —
-Ceres, Sakura and Babel to 3.3 V, Pluvius twice, 3.3 V and the 5.67 V that feeds its `LP2985`. 3–17
-V in (the 10–15 V rail with margin), **`V_OUT` 0.6–5.5 V** by external divider against 0.6 V, 2.5 or
-1 MHz and FPWM or auto by one resistor on `MODE/S-CONF`, **40 ns minimum on-time**, **1.1–1.7 A
-high-side current limit**, 4 µA quiescent, `PG`, SOT-5X3 (SLVSGE2 and the `TPS629206` sheet; the
-family is pin-to-pin, 300 mA / 600 mA / 1 A).
+whose whole board fits it — Quake — and both rails of every H7A3 board**: on the card's 12 V, 11–15
+V on the battery wire and 16.2 V at the corner of a `G-12-S`'s output, both inside the part's 17 V
+recommended input, and behind the input's `5.0SMDJ14A`, which breaks down at 15.6–17.2 V at 10 mA,
+under the part's 18 V absolute maximum, and clamps at 23.2 V at its full 216 A (Littelfuse 5.0SMDJ,
+revised 08/26/20). **It reaches the 18 V only at ~29 A** — an estimate, a straight line between
+those two points, ~28 mΩ, as the sheet gives no curve — and nothing on the card's 12 V drives that
+current above 15.6 V: the pack holds the node at 14.4 V at most, the MPPT charges the pack ahead of
+the BMS and never reaches the fuse field without it (`../daedalus/CONSTRUCTION.md`), and a remote
+Argus's 12 V is a unit power board's, limited to 3.33 A. **Only a pack of the wrong voltage is
+left**: a 24 V one holds the node near 23 V until the fast fuse clears, and the `TPS629206` may not
+survive it; at a unit, on the unit power board's regulated 12 V, whose one `5.0SMDJ12A`, breaking
+down at 13.3–14.7 V, holds the rail under the part's 17 V should the load fall below the cell's
+minimum. **It stands on no MOD**: a MOD's 12 V is behind the basic set's transils, which clamp at
+~29 V, so every buck there is the `LMR43610` — Ceres, Sakura and Babel to 3.3 V, Pluvius twice, 3.3
+V and the 5.67 V that feeds its `LP2985`. 3–17 V in (the 10–15 V rail with margin), **`V_OUT`
+0.6–5.5 V** by external divider against 0.6 V, 2.5 or 1 MHz and FPWM or auto by one resistor on
+`MODE/S-CONF`, **40 ns minimum on-time**, **1.1–1.7 A high-side current limit**, 4 µA quiescent,
+`PG`, SOT-5X3 (SLVSGE2 and the `TPS629206` sheet; the family is pin-to-pin, 300 mA / 600 mA / 1 A).
 
 | position | value |
 |---|---|

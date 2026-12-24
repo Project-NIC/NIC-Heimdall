@@ -55,10 +55,10 @@ pulled the main fuse.
 
 1. **The pack returns.** The BMS switches itself back on at its own recharge threshold
    (`POWER.md`) — nothing commands it and nothing needs to be alive for it to happen.
-2. **Only the main enclosure comes up.** The battery lands on the Mayak and on the cards, so
-   those are what have voltage: the head, the clock, the cards and whatever sits on their
-   in-box cables. **Every fed unit outside stays dark**, because its feed is made by a station
-   power board whose `ENABLE` is a GPIO that has just booted low.
+2. **Only the main enclosure comes up.** The battery lands on the Mayak, on Kronos and on the cards,
+   so those are what have voltage: the head, the clock, the cards and whatever sits on their in-box
+   cables. **Every fed unit outside stays dark**, because its feed is made by a station power board
+   whose `ENABLE` is a GPIO that has just booted low.
 3. **The Mayak works out what happened before it turns anything on.** Boot counter, the BMS's
    own log read through Hermes, the last state in its store — a return from a flat pack
    and a return from a power cut are different events and reach the server as different ones.

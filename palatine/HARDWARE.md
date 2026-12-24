@@ -23,8 +23,8 @@
 | LED on PD4, button on PD5 | the status blink; the commissioning button |
 
 **The rain gauge is not on this board.** Pluvius is a ModBus module on an arm with its own cell,
-vessel and pump (`../pluvius/`); Palatine polls it and gets grams and a status word like any
-bought sensor.
+vessel and pump (`../pluvius/`); Palatine polls it and gets the rain in 0.1 mm and a status word,
+like any bought sensor.
 
 ## The processor — pins, timers, clock tree
 

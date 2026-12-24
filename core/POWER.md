@@ -240,10 +240,10 @@ rather than trusting the BMS, since cheap modules differ in whether they track i
 minute and integrates, and the station's steady draw is what makes that good enough. **The Hermes
 link is never gated**, and in the deepest deficit the loop runs on the head's LP core alone
 (`../mayak/FIRMWARE.md` §11). A deficit is not an outage — under cloud the panel still gives a few
-watts, which holds the head — and what the head sends meanwhile is a low-rate distress frame with a
-**reason code** (low irradiance, pack depleted), so a silent station and a station saying why it
-went quiet are different events at the server. **The BMS is a single point of failure and stays
-one**: no second BMS, no second pack tap.
+watts, which holds the head — and what the head sends before it takes the station down is a distress
+marker with a **reason code** (low irradiance, pack depleted), so a silent station and a station
+saying why it went quiet are different events at the server. **The BMS is a single point of failure
+and stays one**: no second BMS, no second pack tap.
 
 ### The lockdown — what is still running when the pack is nearly gone
 
@@ -256,16 +256,24 @@ running.
 **In the lockdown nothing is being recorded, and the spine goes too.** At 20 % the head takes the
 station down in this order:
 
-1. **The writes end hard.** Everything in the buffers is committed, overwriting if it comes to that
+1. **The distress marker goes out first**, with its reason code, while the modem and everything
+   behind it still stand.
+2. **Every unit is ended**, branch by branch, the highest-drawing first, and its last frames are
+   taken in.
+3. **Everything behind a port goes off** — the port's clock, then `ENABLE` down.
+4. **The writes end hard.** Everything in the buffers is committed, overwriting if it comes to that
    — a lost sector is cheaper than a lost hour, and a store cut mid-write is worse than both.
-2. **Everything behind a port goes off** — `ENABLE` down, branch by branch, Sputnik and Polaris with
-   the rest. There is nothing being timed.
-3. **Everything in the enclosure goes into its deep sleep** — Kronos and every card, on the Mayak's
-   command, since a board on the battery wire has no `ENABLE` above it; each wakes on the link it
-   already has (`PROTOCOL.md` §7).
-4. **What is left is the Mayak's LP core and Hermes.** Big cores down, the HP domain gated, the LP
-   core reading Hermes's block about once a minute and waiting on the state-of-charge threshold
-   (`../mayak/FIRMWARE.md` §11). A distress frame with its reason code is the last thing out.
+5. **Everything in the enclosure goes into its deep sleep** — every card, then Kronos, for there is
+   nothing being timed — on the Mayak's command, since a board on the battery wire has no `ENABLE`
+   above it; each wakes on the link it already has (`PROTOCOL.md` §7).
+6. **What is left is the Mayak's LP core and Hermes.** Big cores down, the HP domain gated, the LP
+   core reading Hermes's block about once a minute, sending nothing and waiting on the
+   state-of-charge threshold (`../mayak/FIRMWARE.md` §11, which holds the steps).
+
+**Open: how three units go off that no `ENABLE` reaches.** Polaris takes its 3.3 V off Kronos's data
+body, and a Palatine or a Sputnik inside the enclosure sits on the battery wire. A Sputnik out on a
+run goes off with its port. Until it is settled, their draw counts among what the lockdown leaves
+on.
 
 **What the enclosure still draws is not the processors.** Stop takes an H523 to **0.15–0.27 mA
 typical at 25 °C** — LDO, SRAMs retained, by the voltage scale (DS14540 Rev 3, Table 33; 0.10 mA
@@ -288,8 +296,9 @@ station's.
 end of the station — it stops reporting and somebody drives out. Nothing is redundant and nothing
 votes: a second head is a second thing to keep in step, against a failure a technician resolves in
 an afternoon. **So the survival argument rests on the head's firmware** — the ordered shutdown, the
-sleeps, the coulomb estimate, the distress frame — with no hardware fallback but the BMS's drop, and
-**the firmware is debugged before a station is left alone**: no untested path, no unhandled state.
+sleeps, the coulomb estimate, the distress marker — with no hardware fallback but the BMS's drop,
+and **the firmware is debugged before a station is left alone**: no untested path, no unhandled
+state.
 
 ## 4. Bury the electronics, expose the sensors — the answer to −40 and +60
 

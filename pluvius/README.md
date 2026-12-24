@@ -14,7 +14,7 @@
 
 **Pluvius weighs precipitation: ModBus type 5, a MOD on a Palatine arm.** A 200 cm² catch pours
 into a vessel that **hangs from a load cell**; the cell is read ratiometrically by a weigh-scale
-converter and the unit answers **in grams** — 1 mm of rain is 20 g. A counted peristaltic head
+converter and the unit answers **in 0.1 mm of rain** — 1 mm is 20 g. A counted peristaltic head
 drains the vessel and every drain hands back a fresh mark, so the reading is an increment against
 a mark refreshed every cycle and the cell's absolute accuracy never enters it. **Snow is not
 weighed** — the radar on Palatine's arm measures it; hail falls in, melts and is weighed.

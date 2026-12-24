@@ -64,8 +64,9 @@ boot.
 ## 4. The weight
 
 Every conversion, 19 a second: the 24-bit count → `grams = (count − tare) × span`, the span in 2⁻²⁴
-g per count from the bench, then the **buoyancy multiplier** — the vessel's displacement against the
-air, a constant of the vessel geometry in the cells — and the **creep correction**: the cell's
+g per count from the bench, then the **buoyancy multiplier** — what the walls of the two tubes
+displace in the vessel's water, a constant of the geometry in the cells, and 1 where the span was
+taken with water poured in, which already holds it — and the **creep correction**: the cell's
 specified creep as a fraction per decade of time under the standing load, applied against the time
 since the last mark. **`tare` is the dry vessel's count**, taken once at commissioning and again at
 a service that dries the vessel, so `WEIGHT` is all the water that stands in it. The result,
@@ -79,8 +80,8 @@ rise of `WEIGHT` — on 200 cm², 500 ml must read **25 mm**, 500 g. It is done 
 at every service, over as much of the span as the bottle allows; a disagreement past 1 % is a span
 to recalibrate, and a bottle poured in on a dry day is also the drain's own test.
 
-**The accumulation.** `total = (WEIGHT − mark) + (DRAINED − DRAINED_at_mark) × ml_per_rev` in
-grams — 1 ml is 1 g — runs continuously. `DRAINED` free-runs and never resets (`MODBUS.md`).
+**The accumulation.** `total = (WEIGHT − mark) + (DRAINED − DRAINED_at_mark)` in grams — `DRAINED`
+is in ml, and 1 ml is 1 g — runs continuously. `DRAINED` free-runs and never resets (`MODBUS.md`).
 
 **The rain is what it rises by, and it is never taken back.** A base follows the total down —
 evaporation, and on the plain fit the drain — and counts nothing; when the total stands 2 g over the
@@ -170,7 +171,7 @@ the `PUMP` request; the rest is read on demand through the tunnel, and the archi
 | `0x0004`–`0x0006 HOUR_PREV · DAY · DAY_PREV` | the totals of §6 |
 | `0x0007`–`0x0008 DRAINED` | ml, free-running |
 | `0x0009 PUMP_REV` | this cycle's count |
-| `0x000A`–`0x000B TEMP1/2` | `TEMP1` the `TMP117` on the cell body, `TEMP2` an NTC in the vessel on a lead — where fitted, `0x8000` absent |
+| `0x000A`–`0x000B TEMP1/2` | `TEMP1` the `TMP117` on the board beside the cell, `TEMP2` an NTC in the vessel on a lead — where fitted, `0x8000` absent |
 | `0x000C`–`0x000D COUNT` | the last converter count |
 | `0x0010 TARE` | a write ≠ 0 takes the zero now — the vessel dry, at commissioning and at a service |
 | `0x0011 DRAIN` | 1 starts, 0 aborts; reads 1 while running |

@@ -123,13 +123,14 @@ neighbour's frame or the card's `TICK`, captured on TIM2 CH2; the node fires in 
 with `status` 1 REJOINED on its first frame. The epoch in progress is dropped and the next one
 starts the stream. No clock → RC, silent. No set → 38 400, silent, a sweep.
 
-**`END`**: `UNLOG COM1` to the receiver, the queue emptied and answered, the USART listening;
-if the node is brought back the observables are re-logged and the stream resumes at the next
-epoch. **The receiver is not reset and the relay is not stopped** — **`END` ends Sputnik's
-measuring side and never its clock relay**, because Kronos is what that relay feeds
-(`../core/POWER.md`, *The lockdown*). **Taking the relay away is taking the station's time
-source away, and only the lockdown does it** — there `ENABLE` goes and the whole unit with it.
-No rail on the board is switched (`../galvani/README.md`, *Three states*).
+**`END`**: `UNLOG COM1` to the receiver, the queue emptied and answered, the USART listening; if the
+node is brought back the observables are re-logged and the stream resumes at the next epoch. **The
+receiver is not reset and the relay is not stopped** — **`END` ends Sputnik's measuring side and
+never its clock relay**, because Kronos is what that relay feeds (`../core/POWER.md`, *The
+lockdown*). **Taking the relay away is taking the station's time source away, and only the lockdown
+does it** — on a run there `ENABLE` goes and the whole unit with it; inside the enclosure no
+`ENABLE` stands above it, and how it goes off is open (`../core/POWER.md`). No rail on the board is
+switched (`../galvani/README.md`, *Three states*).
 
 ## 5. Time on the node
 

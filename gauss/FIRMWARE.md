@@ -208,7 +208,7 @@ on a spur (`../core/PROTOCOL.md` §1, §5, §7).
 
 | trigger | action | reported |
 |---|---|---|
-| no `DRDY` within 50 ms of a `POLL` | the sample skipped, the last value held, the chip re-initialised after three misses | `HEALTH`; `HEALTH` DEGRADED after ten in a minute |
+| no `DRDY` within 20 ms of a `POLL` | the sample skipped, the last value held, the chip re-initialised after three misses | `HEALTH`; `HEALTH` DEGRADED after ten in a minute |
 | a raw count at full scale on an axis | the sample marked, `status` 6 CLIPPED | `HEALTH` |
 | the rung lost | mute; the rejoin | `status` 1 REJOINED |
 | `ALERT` high on PC8 | latched into `HEALTH` | `FAULT` up |

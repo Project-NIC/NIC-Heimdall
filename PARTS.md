@@ -11,9 +11,9 @@
 ---
 
 **Part numbers on our own boards are worked reference points, not a mandate.** The documents fix the
-topology and the target values; the exact vendor part is whoever builds it's choice. **Bought
-sensors are never named by type at all** — a named part is the one a builder in another country
-cannot get. Every bought unit is specified by what it must meet (below).
+topology and the target values; the exact vendor part is the builder's choice. **A bought sensor is
+specified by what it must meet** (below); a type named beside it is a place to start, for a builder
+in another country may not get it.
 
 ## The rule
 

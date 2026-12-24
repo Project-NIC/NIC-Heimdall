@@ -64,7 +64,7 @@ graphite reflector           (encapsulated — conductive dust vs. the 400 V)
 | central core Ø | **~95–100 mm** | hosts 1+12 tubes + does the bulk moderation |
 | outer moderator | **~25–30 mm** poly | pre-thermalise + feed inward |
 | graphite reflector | **~50–70 mm** | albedo (returns leakage) vs. weight |
-| whole can | ≈ **Ø250–290 × ~300 mm** | — |
+| whole can | ≈ **Ø250–290 × ~350–390 mm** | — |
 
 Note: a *thin* outer moderator alone can't thermalise a MeV neutron (needs ~5–10 cm of hydrogen) —
 the **bulk of the moderation happens in the central core** the neutron drifts through, so keep the
@@ -84,10 +84,11 @@ is symmetric.)
 ## 3. Tubes — 13× SI-22G, one tube for both variants
 
 **SI-22G** (СИ-22Г, **Ø19 × 215 mm, 40 g**, a **stainless** cathode, 380–480 V, plateau 100 V at
-0.125 %/V, 540 counts per µR, −40…+50 °C), **1 central + 12 in a ring**. *(SI-22G is the large ~20
-cm tube; **SBM-20** — ~108 × 11 mm — is the small one, a stainless wall of ~40 mg/cm². They differ
-in size and in wall thickness, not in wall material — the same steel-wall family as the Photon
-energy-band tubes.)*
+0.125 %/V, 540 counts per µR, −40…+50 °C), **1 central + 12 in a ring**. **The upper limit is
+open**: the station's exposed heads are asked to stand +60 °C, ten above the tube's sheet. *(SI-22G
+is the large ~20 cm tube; **SBM-20** — ~108 × 11 mm — is the small one, a stainless wall of ~40
+mg/cm². They differ in size and in wall thickness, not in wall material — the same steel-wall family
+as the Photon energy-band tubes.)*
 
 **The wall is ~0.25 mm, ~200 mg/cm² — not the 50 µm of a thin-wall counter.** The sheet gives no
 thickness; the handbook class is 0.05–0.3 mm for a stainless cylinder, and the figure comes from

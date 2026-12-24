@@ -249,7 +249,7 @@ ADXL355's 20-bit values go through the multiply at full width; the FMAC does thr
 per period in a few hundred cycles.
 
 **The packing** (`BUS.md`): each axis to **int16** — the ADXL355 by dividing off its low 4 bits
-toward zero (`drop_bits` 4, the surviving noise ~3.3 LSB — the dither that keeps averaging
+toward zero (`drop_bits` 4, the surviving noise ~2.3 LSB — the dither that keeps averaging
 honest), the others as they are — then **saturated** to ±32767, so a railed axis clips and
 never wraps. Field order: ADXL X/Y/Z · ICM accel X/Y/Z · ICM gyro X/Y/Z · SCL3300 X/Y/Z · RM3100
 X/Y/Z · bytes 30–31 reserve, 0. An absent sensor's six bytes are zeros. Little-endian

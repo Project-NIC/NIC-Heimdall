@@ -80,11 +80,11 @@ own loop.
   | 75 cm | 67 Hz | 10.5 Hz | ≥ ~400 Hz |
   | 100 cm | 38 Hz | 6 Hz | ≥ ~400 Hz |
 
-  In contact, the tube is a beam on an elastic foundation and the ground's stiffness sets the
-  mode, not the length: ~10 MPa of loose sand puts it at ~400 Hz, ~100 MPa of grout or compacted
-  backfill at ~1.3 kHz. **So every body is in contact with the ground along its whole length** —
-  grouted, driven, or in compacted backfill — **and only a Barrel may hang free**, its 95 Hz above
-  the 64 Hz of the band carried; from 50 cm up a hanging tube rings inside the seismic band.
+  In contact, the tube is a beam on an elastic foundation and the ground's stiffness sets the mode,
+  not the length: ~10 MPa of loose sand puts it at ~400 Hz, ~100 MPa of grout or compacted backfill
+  at ~1.3 kHz. **So every body is in contact with the ground along its whole length** — grouted,
+  driven, or in compacted backfill — **and only a Barrel may hang free**, its 95 Hz above the ~32 Hz
+  of the band carried; from 50 cm up a hanging tube rings inside the seismic band.
 - **The seismic sensors sit at the deep end**, where the coupling is best and the cable with the
   surface's noise is furthest away.
 - **The seismic sensors are hard-mounted to the tube**, screwed to an insert or bulkhead. A sensor

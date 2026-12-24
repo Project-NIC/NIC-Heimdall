@@ -524,10 +524,10 @@ the trunk — but service does.
 | | boards |
 |---|---|
 | logic — Mayak · Kronos · 4× Bifrost · Argus · Palatine · Sputnik · Hermes | **10** |
-| Galvani — 4 cards × 4 ports, a communication and a power board a port | **32** |
+| Galvani — the 13 card ports that leave the box, a communication and a power board a port; Argus, Palatine and Sputnik take the other three by in-box cable | **26** |
 | Galvani — Argus's 4 mini segments, two boards a segment | **8** |
 | Galvani — Palatine's 4 ModBus arms, two boards an arm, and `PWR EXT` | **9** |
-| | **59** |
+| | **53** |
 
 Quark-Tubes is outside and does not count; nor do the units themselves.
 
@@ -539,7 +539,7 @@ the cards. Nothing is fastened board by board and a card is pulled by hand.
 what holds it at 20 mm is the **1×9 optical module** on the glass boards, and a pitch that varies
 by card position is a build error waiting to happen.
 
-**An 800 × 600 plate holds it with room.** 800 mm at 20 mm pitch is **40 slots a row**, so 59 boards
+**An 800 × 600 plate holds it with room.** 800 mm at 20 mm pitch is **40 slots a row**, so 53 boards
 is **one row and a stub of a second**. Board height sets the row spacing; at the family's ~100 mm
 that is ~250 mm of the 600, leaving the rest for the glands and the cable loops; the pack stands in
 its own vented box.
@@ -550,7 +550,7 @@ fill the rest and the second row. Every logic-to-logic link is then a short cabl
 (`../galvani/README.md`).
 
 **A real station is nowhere near this.** Most sites run a handful of spurs, so the plate is mostly
-empty and a smaller box does. The 59 is what the enclosure must not *preclude*, not what it carries.
+empty and a smaller box does. The 53 is what the enclosure must not *preclude*, not what it carries.
 **A vault holds the normal station; the full cabinet stands above ground.** A concrete ring takes
 three IP68 boxes, not an 800 × 600 plate — a station that fills the plate is built under a roof
 (*Above-ground*).

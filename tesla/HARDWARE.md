@@ -1361,12 +1361,12 @@ The figures are AP Memory's rev. 1.2 sheet.
 **The counts come from `stm32h7a3xx.h`, so they are the part's, not an estimate.** The H7A3 carries
 **16 `DMA1`/`DMA2` streams**, 16 BDMA channels (`BDMA` + `BDMA2`), 16 MDMA channels and both
 `DMAMUX1` and `DMAMUX2` — and the mux is why no stream is reserved to a peripheral by wiring. **The
-BOARD spends eight to nine of the sixteen and Tesla's own image spends six** — three SAI blocks, two
-for the spur UART (transmit and the echo receiver) and one for the internal ADC that reads the four
-temperature sensors; **`TIME OUT`'s two are Pip's image and the config SPI's one is spent only if it
-is not polled**, which is where eight to nine comes from. **The NOD count adds none of them**: three
-NODs are three frames out of the one USART on the one transmit stream. The budget closes with most
-of a controller spare.
+BOARD spends nine to ten of the sixteen and Tesla's own image spends seven** — three SAI blocks, two
+for the spur UART (transmit and the echo receiver), one for the internal ADC that reads the four
+temperature sensors and one for the word that raises the converter's `START`; **`TIME OUT`'s two are
+Pip's image and the config SPI's one is spent only if it is not polled**, which is where nine to ten
+comes from. **The NOD count adds none of them**: three NODs are three frames out of the one USART on
+the one transmit stream. The budget closes with six streams spare.
 
 **The buffers cannot sit in DTCM, and that is a bus-matrix fact rather than a preference.**
 `DMA1`/`DMA2` are D2-domain masters and reach neither ITCM nor DTCM; only MDMA reaches them. So the

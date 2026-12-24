@@ -14,7 +14,7 @@
 
 | part | job |
 |---|---|
-| **`STM32H523VE`**, LQFP100 | the ModBus slave; reads the bridge over SPI, answers in grams |
+| **`STM32H523VE`**, LQFP100 | the ModBus slave; reads the bridge over SPI, answers in 0.1 mm of rain |
 | **`ADS1235`** | the 24-bit weigh-scale converter — ratiometric reference, PGA 64, AC excitation sequenced by its own GPIO |
 | **`LP2985-5.0`** at 5.0 V behind an **`LMR43610`** at 5.67 V, into the house π filter | the one LDO — the converter's `AVDD` and the bridge's excitation, one node |
 | **`LMR43610`** at 3.3 V | the MOD's buck, 36 V in so it outlives the transil clamp: the MCU, the `THVD1450`, the converter's `DVDD` through the shielded 2.2 µH |
@@ -443,8 +443,9 @@ The winter consequence is written below, not avoided.
 **Both tubes reach to 5 mm above the bottom, as close to the centre as the weighing arm allows** —
 off-axis is side-force, the one thing a cell cannot tell from load. The funnel's is wide
 thin-walled stainless, blanked at the end with holes around the circumference, so a shower does
-not arrive as an impulse; the other is the head's hose. **Buoyancy is one exact multiplier and the
-span calibration already applies it.** The water fills the annulus between vessel and tubes, the
+not arrive as an impulse; the other is the head's hose. **Buoyancy is one exact multiplier, and
+a span taken with poured water already holds it**; a span taken with dry weights needs it applied
+(`FIRMWARE.md` §4). The water fills the annulus between vessel and tubes, the
 level cancels, and `R = m·A_v/(A_v − A_t)` — linear in mass, so `m = R·(1 − A_t/A_v)`. Both tubes
 stand open to the vessel's water, so only their *wall* displaces: **~0.8 cm² against ~300 cm², a
 multiplier near 0.997** where solid rods would have cost 0.98. The head mounts to the shell
@@ -485,8 +486,8 @@ since its level is the vessel's level.
 
 ## The board
 
-A plain ModBus slave: the MCU reads the bridge ratiometrically and answers in grams. A polled arm
-carries no clock — a local 2²⁴ crystal, one RS-485 pair.
+A plain ModBus slave: the MCU reads the bridge ratiometrically, weighs in grams and answers in 0.1
+mm of rain. A polled arm carries no clock — a local 2²⁴ crystal, one RS-485 pair.
 
 ```
    four wires ── A · B · 12 V · GND        the arm's isolated 12 V
@@ -632,7 +633,7 @@ assigned or listed free — nothing is left to guess.*
 
 | peripheral | instance | pins | job | mode |
 |---|---|---|---|---|
-| the arm | **USART1** | PB6 `TXD` · PB7 `RXD` · PE2 `DE` | the `THVD1450` — a ModBus slave, answering in grams | RTU, 19 200 8N1; `RE#` tied low |
+| the arm | **USART1** | PB6 `TXD` · PB7 `RXD` · PE2 `DE` | the `THVD1450` — a ModBus slave, answering in 0.1 mm of rain | RTU, 19 200 8N1; `RE#` tied low |
 | the converter | **SPI1** + `CS` PA4 | PA5 `SCLK` · PA6 `DOUT` · PA7 `DIN` | the ADS1235 | mode 1, ≤ 8 MHz; `DRDY#` on PC4, `START` PC5, `RESET#` PB0, `PWDN#` PB1 |
 | the drain count | **TIM3** CH1 | PB4 `PULSE` | the pulse — the head's feedback wire through the optocoupler, or the glued magnet's switch | capture |
 | the head's run | GPIO | PB3 `RUN` | the `RUN` coupler's LED — high, the head turns | out |

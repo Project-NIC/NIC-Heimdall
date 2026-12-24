@@ -136,7 +136,7 @@ answer sent. The USART keeps listening until the clock goes, so a CONTROL frame 
 node brings it back if the shutdown is called off; otherwise the node stops on its watchdog when the
 clock drops and **the returning feed is a boot**. No rail on the board is switched
 (`../galvani/README.md`, *Three states*). If the node is brought back instead, the converter
-restarts on the next `TICK`.
+restarts at the next frame boundary.
 
 ## 5. Time on the node
 
@@ -375,7 +375,7 @@ DMA is a hang; the CSS on HSE loss.
 | the converter absent or wrong | `HEALTH` NO_RESPONSE; the node enrols and answers `GET REPORT` and `GET HEALTH` for the thermometers; no records |
 | `REG_ERR` | full reconfiguration; `FAULT` up; the block's records dropped |
 | `ALV_FLAG` | the block's frames `status` 2; the supply behind the 5 V is the station's to look at, in the `REPORT` frame |
-| `POR_FLAG` in operation | the converter reset itself: reconfigure, restart at the next `TICK` edge, `FAULT` up |
+| `POR_FLAG` in operation | the converter reset itself: reconfigure, restart at the next frame boundary (§4), `FAULT` up |
 | `CLK_CNT` disagrees | `HEALTH` *converter clock*, `FAULT` up; the node keeps running, the head decides |
 | a rod's NTC open or shorted | its µ(T) correction frozen at the last value; `HEALTH`, `FAULT` up |
 | the ring overruns (a half not processed in 5 ms) | counted; the half is dropped whole, so no record carries a torn edge |
@@ -403,8 +403,9 @@ rewritten once a year.
 | the notch list | up to 8 frequencies | on `SET` |
 | the µ(T) curves | three × (a, b, c), one a rod, of a second-order fit in 2⁻¹⁶ | at characterisation, over `SET`; `HARD_RESET` keeps them |
 
-The PSRAM holds nothing persistent — the classifier's model and training records are loaded
-from the head at boot over the tunnel-free path of `SET` blocks, or the rule set runs.
+The PSRAM holds nothing persistent — the classifier's model and training records come down
+from the head by `LOAD`, a table into slot 1 (`../core/PROTOCOL.md` §7), and are copied into the
+PSRAM at boot; without them the rule set runs.
 
 ## 12. The processor's budget
 

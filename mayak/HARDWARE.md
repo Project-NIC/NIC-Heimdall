@@ -48,10 +48,10 @@ it is the single talker on its line however many cards hang off it, and it drive
 `TXD` from push-pull to open-drain — **and a different cable.** The existing wiring survives
 unaltered: every card's `RXD` on the head's `TXD`, every card's `TXD` on the head's `RXD`.
 
-**What the pull-ups cost in the base build**: they load a point-to-point line that does not need
-them and they draw 10 mA per line while a card holds it low, 40 mA with all four down — **and only
-while a card is talking**, because a UART idles high and a released open drain lets the resistor
-hold the line with no current in it. That is paid so the board never has to be redrawn.
+**Why the base build leaves them off**: a point-to-point line does not need them, and fitted they
+would draw 10 mA per line while a card holds it low, 40 mA with all four down — only while a card is
+talking, because a UART idles high and a released open drain lets the resistor hold the line with no
+current in it. The pads are there so the board never has to be redrawn.
 
 **The cable is short, and the rung on this link may be raised.** In the multipoint build the cable
 is **40 cm at most**; the resistor against the cards' input capacitance is what sets it and nothing
@@ -359,7 +359,7 @@ survival loop needs Hermes, `ALERT` and the button, and those three take the LP 
 | `GPIO38` | **the time bus `CLK`**, 2²², behind its `THVD1450` receiver — **wired and unused by the firmware**: the head's time is PPS-K and the label, and the clock is there for a build that wants to count it | `SD2_CDATA3`, no strap; any MCPWM capture or PCNT unit reaches it through the matrix |
 | `GPIO36` | **backup hold** — the `TPS259474LRPW`'s `EN/UVLO` through 91 kΩ, 56 kΩ to ground | high after boot, released after the last report; the 56 kΩ keeps the part off while the head is in reset, and the two resistors hold the `VDD_SPI` strap low there |
 | `GPIO37` | **PHY reset**, on a board with Ethernet; unconnected here | |
-| `GPIO36` · `GPIO37` | **the two straps** — `SD2_CDATA1`–`2`, kept off the second SD slot and off every line another board drives | `GPIO36` straps `VDD_SPI`, the module's internal flash/PSRAM rail, which on the `-N16R16V` **must be 1.8 V** (the `V` is the 1.8 V octal PSRAM) — a line standing high at reset, a UART's idle for one, would put 3.3 V on it unless the module's `EFUSE_PMU_FLASH_POWER_SEL_EN` is burnt, which the module datasheet does not say; `GPIO37` straps the JTAG source, harmless either way. **Every IO is 3.3 V regardless** — the strap never touches the IO rail — and SD at 3.3 V signalling is what allows two cards at all (the host's one-card limit is for 1.8 V UHS-I signalling, sheet §5.2.2.10) |
+| the same two at reset | **`GPIO36` and `GPIO37` are straps** — `SD2_CDATA1`–`2`, kept off the second SD slot and off every line another board drives | `GPIO36` straps `VDD_SPI`, the module's internal flash/PSRAM rail, which on the `-N16R16V` **must be 1.8 V** (the `V` is the 1.8 V octal PSRAM) — a line standing high at reset, a UART's idle for one, would put 3.3 V on it unless the module's `EFUSE_PMU_FLASH_POWER_SEL_EN` is burnt, which the module datasheet does not say; `GPIO37` straps the JTAG source, harmless either way. **Every IO is 3.3 V regardless** — the strap never touches the IO rail — and SD at 3.3 V signalling is what allows two cards at all (the host's one-card limit is for 1.8 V UHS-I signalling, sheet §5.2.2.10) |
 | `GPIO42` · `GPIO43` · `GPIO44` · `GPIO45` | **port 1–4 `ID`** | `ADC1_CH0_N` · `CH0_P` · `CH1_N` · `CH1_P` |
 | `GPIO46` | **Hermes `ID`** | `ADC1_CH2_N` |
 | `GPIO47` | **`PPS_K` capture** — MCPWM capture through the matrix, behind the head's `THVD1450` receiver | the matrix adds a fixed few ns, and the head's PPS-K is a second mark, not a ranging edge |
