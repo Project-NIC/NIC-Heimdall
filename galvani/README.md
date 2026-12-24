@@ -720,7 +720,7 @@ are a bigger cross-section, then 300 V, then a battery on site — never a bigge
 | a ModBus arm — bought sensors, a MOD | `G-I-M-005` at the source end; the sensor brings its own 485 | the arm's 12 V: `G-12-S` at the station, a unit board's tap on a fed run |
 | a load that is not a sensor (a pump) | none — it is a load, not a unit | `G-24-S` on the host's dedicated power socket, up to ~33 W |
 | a remote Argus, its segments optical | `G-O-10-10` | 300 V — the loadout asks for it, not the distance |
-| a clock run to Kronos — a remote Sputnik, Pip | a communication board with channel B at each end, inward at Kronos | none — the far end is fed by its own NodBus run |
+| a clock run to Kronos — a remote Sputnik, Pip, Jansky | a communication board with channel B at each end, inward at Kronos | none — the far end is fed by its own NodBus run |
 | a pod under water, near — to 1 km | `G-I-N-025`, a unit end and so no tube — the pressure build — the pairs in the sea cable | 48 V on two conductors, `G-48-U`; 300 V, `G-300-U-6`, on a sea return — *Under water* |
 | a pod under water, far | `G-O-2-100`, the pressure module | 300 V, `G-300-U-6` — *Under water* |
 

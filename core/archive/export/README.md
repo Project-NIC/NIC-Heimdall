@@ -19,10 +19,10 @@ write the same bytes. **miniSEED with StationXML and IAGA-2002 are NIC-SDK's** (
 
 | file | what |
 |---|---|
-| `glue.py` | Heimdall's glue for NIC-SDK's exporters: a channel of the `LAYOUT` by its name or as `#c`, a sonde's under an Argus by its position, `X@0`, at n · rows a second; the station from `STATION`; GPS − UTC from `TIME`; a segment's samples through the reference library, CLIPPED and DISTURBED as SEED's quality bits; SEED's orientation by the name, else the channel's number |
+| `glue.py` | Heimdall's glue for NIC-SDK's exporters: a channel of the `LAYOUT` by its name or as `#c`, a sonde's under an Argus by its position, `X@0`, at n · rows a second; the station from `STATION`; GPS − UTC from `TIME`; a segment's samples through the reference library, a frame under WARMUP no sample, CLIPPED and DISTURBED as SEED's quality bits; SEED's orientation by the name, else the channel's number |
 | `tables.py` | every record of an address with the layout, the rule and GPS − UTC in force at it; one CSV file an address; SQLite tables PostgreSQL takes as they are, the files' catalogue beside them |
 | `tests/test_mseed.py` | a synthetic Quake's file through NIC-SDK and the glue, read back by ObsPy sample for sample, a gap and the quality bits where they belong, the three axes' codes, the StationXML valid against the FDSN schema |
-| `tests/test_iaga.py` | a synthetic 32 Hz magnetometer's day through NIC-SDK and the glue, read back by its fixed columns: the station, the gap's minute, a minute where the filters say; an Argus's two sondes each by its position, a missing one a gap |
+| `tests/test_iaga.py` | a synthetic 32 Hz magnetometer's day through NIC-SDK and the glue, read back by its fixed columns: the station, the gap's minute, a minute where the filters say; an Argus's two sondes each by its position, a missing one a gap, and so a sensor under WARMUP |
 | `tests/test_tables.py` | CSV and SQL value for value against the reference library's own reading of every test file, a late frame's later record kept, the catalogue one row a segment and a config |
 
 ```

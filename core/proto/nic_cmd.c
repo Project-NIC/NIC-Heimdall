@@ -25,16 +25,17 @@ void nic_cmd_work(const uint8_t k0[8], const uint8_t k1[8], uint32_t station, ui
 static void tag_of(const uint8_t *key, size_t klen, uint32_t station, const uint8_t *msg, size_t n,
                    uint8_t t[8])
 {
-    uint8_t mac[32], buf[3 + NIC_CMD_MAX];
-    station_3b(station, buf);
-    memcpy(buf + 3, msg, n);
-    ses_hmac_sha256(key, klen, buf, 3 + n, mac);
-    memcpy(t, mac, 8);
+    uint8_t k[16] = {0}, st[3];          /* HMAC fills a short key with zeros: K0's 8 B alike */
+    const uint8_t *parts[2] = {st, msg};
+    size_t lens[2] = {3, n};
+    memcpy(k, key, klen);
+    station_3b(station, st);
+    ses_tag(k, parts, lens, 2, t);
 }
 
 enum nic_cmd_result nic_cmd_check(nic_cmd_keys *s, const uint8_t *msg, size_t n, int k0_alone)
 {
-    if (n < 1 + 4 + 8 || n > NIC_CMD_MAX + 8)
+    if (n < 1 + 4 + 8 || n > (msg[0] == NIC_MSG_IMAGE ? NIC_IMAGE_HEAD + NIC_IMAGE_PIECE : NIC_CMD_MAX) + 8)
         return NIC_CMD_SIZE;
     uint32_t c = (uint32_t)msg[1] | (uint32_t)msg[2] << 8 | (uint32_t)msg[3] << 16
                  | (uint32_t)msg[4] << 24;
@@ -105,6 +106,8 @@ enum nic_cmd_result nic_cmd_take(nic_cmd_keys *s, const uint8_t *msg, size_t n)
         return nic_cmd_check(s, msg, n, 0);
     case NIC_MSG_WINDOW:
         return n == 22 ? nic_cmd_check(s, msg, n, 0) : NIC_CMD_SIZE;
+    case NIC_MSG_IMAGE:
+        return n > NIC_IMAGE_HEAD + 8 ? nic_cmd_check(s, msg, n, 0) : NIC_CMD_SIZE;
     case NIC_MSG_SET_K1: {
         if (n != 21)
             return NIC_CMD_SIZE;

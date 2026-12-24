@@ -19,7 +19,7 @@
      PPS ───────────────▶ TIM5 CH3 (PA2)               TIM2 CH1 (PA5) ──▶ DS91C176 ──▶ PPS pair,
      PPS_K
 
-   TIME IN 2, Pip — a data body                        I2C1 (PB8/PB9) ◀─▶ SDA · SCL, the label,
+   TIME IN 2, Pip or Jansky — a data body              I2C1 (PB8/PB9) ◀─▶ SDA · SCL, the label,
      TXD / RXD ─────────▶ USART6 (PC6/PC7)                                  multi-master
      PPS ───────────────▶ TIM5 CH4 (PA3)               3V3 ──▶ ATTN
 
@@ -206,8 +206,8 @@ Nothing of that sums on one rail: each board pays for its own parts.
 
 **Two receiver sockets, each a data body and nothing else — the station's RX/TX + PPS sockets.**
 `TIME IN 1` takes the GNSS receiver — Polaris in the box, or the in-box cable from a Sputnik;
-`TIME IN 2` takes Pip, where one is fitted. **Both are the same circuit**: an NMEA stream on a UART
-at 115 200 8N1 and a PPS on a capture channel of the one timer.
+`TIME IN 2` takes Pip or Jansky, where one is fitted. **Both are the same circuit**: an NMEA stream
+on a UART at 115 200 8N1 and a PPS on a capture channel of the one timer.
 
 **The socket sets the direction, and the direction is inward.** `B_DIR` is **tied to ground** in
 both sockets, so channel B carries the far end's PPS in; no processor pin reads it. A receiver
@@ -215,9 +215,9 @@ cannot be plugged into a clock port and work the wrong way round, and the state 
 drive the channel does not exist.
 
 **Both sockets present `GNSS`, 0.35: 5.6 kΩ from `ID_RET` to ground** — the interface, on both ends
-of the link. Polaris, a Sputnik's clock run and a Pip's `TIME OUT` put the same code on their own
-`ID`. Which receiver is out there is typed into `0x5C SRC_TYPE` and confirmed by the NMEA that
-arrives.
+of the link. Polaris, a Sputnik's clock run and a Pip's or a Jansky's `TIME OUT` put the same code
+on their own `ID`. Which receiver is out there is typed into `0x5C SRC_TYPE` and confirmed by the
+NMEA that arrives.
 
 **The data body, per socket:**
 
@@ -237,7 +237,7 @@ arrives.
 | 12 | `3.3 V` | the board's 3.3 V |
 
 **No power body.** Nothing on a `TIME IN` is fed from here: Polaris takes its 3.3 V off the data
-body, and a Pip, or a Sputnik on a run, is fed by its own NodBus run.
+body, and a Pip, a Jansky, or a Sputnik on a run, is fed by its own NodBus run.
 
 **Ranging.** Where the receiver is remoted on a Galvani link, Kronos ranges the run the way a
 card ranges a spur: the socket's pins switch from UART to timer for the measuring instant, the

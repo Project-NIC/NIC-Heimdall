@@ -22,7 +22,7 @@
 > [`../scintillation/photon/FIRMWARE.md`](../scintillation/photon/FIRMWARE.md).
 
 **One firmware.** `Quark-Tubes` is an H523 mini-NOD that counts pulses on timers and EXTI and
-ships four `uint16` a frame.
+ships four 16-bit values a frame.
 
 ---
 
@@ -34,7 +34,7 @@ thirteen tubes of a Gadolin/Rhodion ring raise thirteen EXTI interrupts whose ha
 one particle counts once. At every frame boundary — a compare on TIM2, which counts the segment's
 rung — the firmware reads the counters — cleared on the second's boundary only, so every value is
 the running total since the second began (`BUS.md`) — subtracts filtered from less-filtered where
-the payload mode says so, corrects for temperature, and puts four `uint16` into the 8 B mini
+the payload mode says so, corrects for temperature, and puts four 16-bit values into the 8 B mini
 payload. It also holds the ~400 V module on and watches it. Nothing else: no energy, no status byte,
 no spectrum (`BUS.md`).
 

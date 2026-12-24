@@ -177,6 +177,53 @@ void nic_stream(const nic_image_header *h, const uint8_t *body, uint8_t addr, ui
     }
 }
 
+/* ------------------------------------------------------------------ the head's side */
+
+#define MAYAK_TYPE 1u
+
+void nic_image_init(nic_image_in *d, uint8_t *buf, uint32_t size)
+{
+    memset(d, 0, sizeof *d);
+    d->buf = buf;
+    d->size = size;
+}
+
+static int refuse(nic_image_in *d)
+{
+    d->got = 0;
+    return NIC_IMAGE_REFUSED;
+}
+
+int nic_image_take(nic_image_in *d, const uint8_t *body, size_t n)
+{
+    if (n <= 6)
+        return refuse(d);
+    uint8_t bus = body[0], addr = body[1];
+    uint32_t off = get32(body + 2);
+    const uint8_t *b = body + 6;
+    n -= 6;
+    if (off == 0) {
+        d->got = 0;
+        d->bus = bus;
+        d->addr = addr;
+        if (n < NIC_PAYLOAD || d->size < NIC_PAYLOAD || nic_image_header_parse(b, &d->h)
+            || bus > (addr ? NIC_MINI : 0) || d->h.type != (addr ? addr >> 4 : MAYAK_TYPE)
+            || d->h.length > d->size - NIC_PAYLOAD)
+            return refuse(d);
+    }
+    if (off != d->got || (off && (bus != d->bus || addr != d->addr))
+        || n > NIC_PAYLOAD + d->h.length - off)
+        return refuse(d);
+    memcpy(d->buf + off, b, n);
+    d->got += (uint32_t)n;
+    if (d->got < NIC_PAYLOAD + d->h.length)
+        return NIC_IMAGE_MORE;
+    if (nic_crc32(0, d->buf + NIC_PAYLOAD, d->h.length) != d->h.crc)
+        return refuse(d);
+    d->got = 0;                          /* the next piece begins another */
+    return NIC_IMAGE_WHOLE;
+}
+
 /* ------------------------------------------------------------------ the trial boot */
 
 void nic_boot_apply(nic_boot *b)

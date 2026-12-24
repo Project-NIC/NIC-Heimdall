@@ -48,8 +48,9 @@ zero; the head knows the population from the present-mask (`SENSORS`, `FIRMWARE.
 sensors — the SCL3300 and the RM3100 — ride every frame at their latest value; the repetition costs
 nothing on the bus and one bit a frame at storage (*Sizes*, below).
 
-**No housekeeping rides the payload.** The trigger is the header's ALARM flag, the supply the
-SUPPLY flag, the QC verdict the `status` code and the `FAULT` flag (`../core/PROTOCOL.md` §1).
+**No housekeeping rides the payload.** The trigger is the header's ALARM flag, the supply the SUPPLY
+flag, an axis at its range `status` 6, the QC verdict `status` 2 and the `FAULT` flag
+(`../core/PROTOCOL.md` §1).
 
 ## 16 bits an axis
 

@@ -13,14 +13,14 @@
 ---
 
 **A board of its own on an STM32H523, carrying the one precise part in the station: a 2²⁴ TCXO
-disciplined to a received pulse.** Kronos takes PPS and NMEA from a GNSS receiver, or from Pip,
-on two sockets. It steers its PLL to the pulse, subtracts the receiving chain's delay once, and
-hands the station a clock and a named second on one time bus. Every other board counts that clock
-and none keeps its own time.
+disciplined to a received pulse.** Kronos takes PPS and NMEA from a GNSS receiver, or from Pip or
+Jansky, on two sockets. It steers its PLL to the pulse, subtracts the receiving chain's delay once,
+and hands the station a clock and a named second on one time bus. Every other board counts that
+clock and none keeps its own time.
 
 ```
    POLARIS or SPUTNIK ──NMEA + PPS, a data body──▶ ┌────────────────────────────┐
-   PIP, where fitted  ──NMEA + PPS, a data body──▶ │ KRONOS — STM32H523         │
+   PIP or JANSKY      ──NMEA + PPS, a data body──▶ │ KRONOS — STM32H523         │
                                                    │ TCXO 2²⁴ · PLL1, FRACN     │
                                                    │ steered to the pulse       │
                                                    │ the delay table, once      │
@@ -41,7 +41,7 @@ every change of quality. The received pulse steers the loop and never leaves the
 
 **What it takes.** A GNSS receiver of one of two named types, typed and never detected — `M8N` on
 Polaris, which Kronos checks and configures at every boot, or `UM980` on a Sputnik — on the first
-socket; Pip on the second.
+socket; Pip, or Jansky in its place, on the second.
 With neither, the Mayak seeds a coarse second over the bus and the time is reported as seeded.
 When the source goes, the TCXO carries the station — 1 ppm is 86 ms a day — and the quality says
 holdover.

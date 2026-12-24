@@ -54,7 +54,8 @@ a record is read in the context of the host that carried it.
 | 3 | Argus | 3 | Pascal | 6 | Ceres |
 | 4 | **Marconi** | | | 7 | Sakura |
 | 5 | Quake | | | 8 | **Iris** — the radio gateway (`njord/iris/`) |
-| | | | | 9..61 | **free — one per quantity at a position** |
+| | | | | 9..25 | a quantity at a position each (`core/PROTOCOL.md` §2) |
+| | | | | 26..61 | **free — one per quantity at a position** |
 | 6 | Palatine | | | | |
 | 7 | Tesla | | | | |
 | 8 | Sputnik | | | | |

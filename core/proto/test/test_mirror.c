@@ -1,4 +1,4 @@
-/* The head's mirror on a PC, on a simulated NOR flash of two 128 kB halves: a full station — 16
+/* The head's mirror on a PC, on a simulated NOR flash of two 128 kB halves: a full station — 8
  * cards with their per-port registers, 128 units, 32 Argus NUMBERs, 247 ModBus sensors, four
  * Palatine rosters of 64, Marconi's curve and sounders — written and read back, and again from the
  * flash after a reboot; a base station's size; thirty thousand changes turning the halves over;
@@ -171,7 +171,7 @@ int main(void)
     /* a full station */
     fresh();
     nkeys = 0;
-    station(16, 128, 32, 247, 4, 64);
+    station(8, 128, 32, 247, 4, 64);
     for (int k = 0; k < nkeys; k++) CHECK(!put(&m, k));
     CHECK(matches(&m, model));
     printf("a full station: %d values, %u cells, %u kB of a %u kB half\n", nkeys, m.n, m.n * 16 / 1024,

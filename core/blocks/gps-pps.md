@@ -132,8 +132,8 @@ mast cannot see the sky is sited wrong**, and the answer is to move the station,
   an in-box cable — the same data body Polaris plugs into (`TXD` · `RXD` · `CLK/PPS` · `ID` ·
   3.3 V · `GND`). **Kronos tells the two apart by the typed setting, not by the wire.** At ~20 cm
   only basic protection is needed; it is the board's.
-- **Pip is the one exception**: its antennas are ferrite and cannot be in the box, so it stands
-  where the band is quiet, on `TIME IN 2`, and **its run is ranged**.
+- **Pip and Jansky are the exception**: their antennas are ferrite and cannot be in the box, so
+  either stands where the band is quiet, on `TIME IN 2`, and **its run is ranged**.
 
 **The coax stays short — ≤ 7 m is the target**, the antenna's own 5 m and a short run to the
 receiver (a low mast and a shallow vault): its delay is ~35 ns, typed once as `CAB`, and the active
@@ -198,12 +198,12 @@ GNSS work — RAW, corrections, satellite filtering — stays on Sputnik.
   between corrections, an order and a half better than a plain crystal's ±50 ppm. A headline "1 ppm"
   is usually one line of the sheet; the real figure — initial, temperature, ageing, load pull,
   supply — is often two or three times it.
-- **One 32-bit timer on the post-PLL clock, PPS-GNSS (or Pip's pulse) on input capture.** Ticks
-  between two edges are the frequency error → the loop → `FRACN`. **The gate sets the resolution,
-  not the tick**: one edge a second may be averaged as long as the loop likes, and a minute of it
-  resolves far finer than the oscillator drifts. The capture's position is the **phase offset**,
-  measured — the edge is never forced onto the PPS. **Measuring after the PLL steers what is
-  actually distributed**, and needs no second timer.
+- **One 32-bit timer on the post-PLL clock, PPS-GNSS (or Pip's or Jansky's pulse) on input
+  capture.** Ticks between two edges are the frequency error → the loop → `FRACN`. **The gate sets
+  the resolution, not the tick**: one edge a second may be averaged as long as the loop likes, and a
+  minute of it resolves far finer than the oscillator drifts. The capture's position is the **phase
+  offset**, measured — the edge is never forced onto the PPS. **Measuring after the PLL steers what
+  is actually distributed**, and needs no second timer.
 - **The receiver's checks run on Kronos**, where the stream lands and the holdover decision lives —
   the station's one NMEA parser: ① the **interval**, PPS to PPS ≈ 1.000 s within the oscillator's
   ppm (a missing, extra or jumped pulse); ② **fix valid**, `GGA` quality > 0 or `RMC` status `A` (a
@@ -246,7 +246,7 @@ THE THREE NAMED SECONDS, AND WHICH WAY EACH ONE POINTS
   IN, to Kronos ─────────────────────────────────────────────────────────────────────
     GNSS receiver ─ lean NMEA ─▶ UART 1 ┐  the station's ONE parser lives here
                    └ PPS-GNSS ─────────▶│ capture ch 1 ┐ both edges land on ONE 32-bit
-    Pip, where fitted ─ NMEA ──▶ UART 2 ┤              ├ timer, so ranking the sources
+    Pip or Jansky ───── NMEA ──▶ UART 2 ┤              ├ timer, so ranking the sources
                        └ its PPS ──────▶│ capture ch 2 ┘ is a subtraction
                                         KRONOS
 
@@ -286,17 +286,17 @@ clock's parent. The answer to a dead Kronos is the spare board in the drawer.
 
 ## Without a receiver
 
-**Seeded over the bus, never by a pulse.** A station with no GNSS and no Pip but coarse time — NTP
-over the head's Wi-Fi or an LTE-M modem's session, or the network time an LTE-M modem reports — is
-seeded by **a write on the time bus**: the head writes the coarse second, Kronos labels by it, holds
-its frequency on the TCXO alone and **tags the time seeded**, a lower trust tier than either
-receiver. **The seed comes from something that was itself synchronised**, never a free-running
-counter, or the label is a guess wearing a timestamp. Kronos always keeps the frequency; a seed
-labels and never steers. No pulse crosses from the head: an edge the head derived from NTP is not
-one to discipline a TCXO against. A station with nothing at all runs relative-only — the shared
-clock still gives sub-µs between units, and only the absolute anchor is missing. **A dead time bus
-link and a head reboot leave no label source until one returns**, and the station is UNSYNCED and
-says so.
+**Seeded over the bus, never by a pulse.** A station with no GNSS and no longwave source but coarse
+time — NTP over the head's Wi-Fi or an LTE-M modem's session, or the network time an LTE-M modem
+reports — is seeded by **a write on the time bus**: the head writes the coarse second, Kronos labels
+by it, holds its frequency on the TCXO alone and **tags the time seeded**, a lower trust tier than
+either receiver. **The seed comes from something that was itself synchronised**, never a
+free-running counter, or the label is a guess wearing a timestamp. Kronos always keeps the
+frequency; a seed labels and never steers. No pulse crosses from the head: an edge the head derived
+from NTP is not one to discipline a TCXO against. A station with nothing at all runs relative-only —
+the shared clock still gives sub-µs between units, and only the absolute anchor is missing. **A dead
+time bus link and a head reboot leave no label source until one returns**, and the station is
+UNSYNCED and says so.
 
 **A unit's absolute time rides the clock, never a PPS run of its own**: the distributed clock plus
 the second the card completes. Its one distance term is the run's propagation and the barrier — a
@@ -309,8 +309,8 @@ spur would sit ~0.5 µs off.
 
 **There is no battery-backed real-time clock in the station, and no external clock part in any bill
 of materials.** The absolute second arrives from a synchronised source — GNSS on Kronos, or the
-longwave time where Pip is fitted — and until one is available the station is **UNSYNCED and says
-so**.
+longwave time where Pip or Jansky is fitted — and until one is available the station is **UNSYNCED
+and says so**.
 
 A stopped clock is obvious; a drifted one is not. The station stands dead for some days, restarts
 in winter on weak charging, and reports data stamped with a time that has quietly wandered, in

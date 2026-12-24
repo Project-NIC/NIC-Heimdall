@@ -255,14 +255,15 @@ does not go over the modem; what is merely OK is shown, not sent.
 
 **The event log is what changes, and it is a record.** A line is written when something happens — a
 change of the clock's quality, a `FAULT` edge with the `HEALTH` the head pulled on it, a SUPPLY edge
-with its value, a change of Hermes's fault bits, a card reboot, a MAC failure, a shed, a wake — and
-never on a schedule. Each line goes into the archive as one record of the series of address 0: **the
-head's second · the source address (0 for the head, the card's or the unit's otherwise, Hermes as
-its `ID`) · a code · a detail · a 32-bit value**, 12 B, so it travels to the server with the archive
-and is searched like any record. The last 4096 lines are kept in the module's flash as well (§14),
-the tail that survives a reboot and what the console shows. A line whose code is in the **marker
-set** — a strong ALARM, a `FAULT` whose `HEALTH` is in the set, a SUPPLY edge, `NO_CLOCK`,
-`NO_STORE`, `NO_BMS`, a shed, a wake — also goes out on the modem at once (§9).
+with its value, a change of Hermes's fault bits, a card reboot, a MAC failure, a new program —
+whole, refused, or taken by its board —, a shed, a wake — and never on a schedule. Each line goes
+into the archive as one record of the series of address 0: **the head's second · the source address
+(0 for the head, the card's or the unit's otherwise, Hermes as its `ID`) · a code · a detail · a
+32-bit value**, 12 B, so it travels to the server with the archive and is searched like any record.
+The last 4096 lines are kept in the module's flash as well (§14), the tail that survives a reboot
+and what the console shows. A line whose code is in the **marker set** — a strong ALARM, a `FAULT`
+whose `HEALTH` is in the set, a SUPPLY edge, `NO_CLOCK`, `NO_STORE`, `NO_BMS`, a shed, a wake — also
+goes out on the modem at once (§9).
 
 **Loss of the 12 V.** The backup cell takes the rail, the rail staying above 3.1 V, and `PG` on
 `GPIO52` raises the highest interrupt on core A: the Wi-Fi off, the charge path (`GPIO51`) off,
@@ -307,12 +308,13 @@ and its tag. The head, which alone sees the whole station:
 | a roster row whose tag did not answer any sweep | *missing*: the row kept, the phone asked *replaced?*; a fresh unit of the same TYPE answering `yes` takes the old number and the series continues |
 
 **A box of several slots** — an Argus, a Sputnik, a split Tesla — is one tag on several rows, and
-the mirror holds as many rows under it; they are matched number by number, the rows left over
-taken as new. **A missing row is offered once**: the first fresh unit of its TYPE is put to the
-human as its replacement, the next ones as new. In the service sweep a fresh unit is numbered
-only on the human's word; a moved unit, a collision and a stranger are renumbered at once and the
-phone is told. A TYPE with no NUMBER left is put to the phone and nothing is sent. Written in
-`../core/proto/nic_tree.c`.
+the mirror holds as many rows under it; they are matched number by number, the rows left over taken
+as new. A Tesla's and a Steinmetz's third is numbered from the first, its NUMBER + 7, and the first
+two have 1 to 7 for it (`../tesla/BUS.md`). **A missing row is offered once**: the first fresh unit
+of its TYPE is put to the human as its replacement, the next ones as new. In the service sweep a
+fresh unit is numbered only on the human's word; a moved unit, a collision and a stranger are
+renumbered at once and the phone is told. A TYPE with no NUMBER left is put to the phone and nothing
+is sent. Written in `../core/proto/nic_tree.c`.
 
 **The mirror** is the station's configuration — everything the head knows of how each unit is set.
 The roster — who is enrolled,
@@ -370,6 +372,7 @@ a command, and they are replaced wholesale when a country or a normal period cha
 | `HARD_RESET` | a unit | — | the operator, through the phone, after the ladder's step 5 |
 | `PORT_PWR` · `PORT_CLK` | a card | port, on/off | the operator; the survival loop (`PORT_PWR 0 off` on every card is the shedding's third step) |
 | `FLOOR` | a card | — | boot; a card that reset (its table arriving after silence); a card whose seconds ran away |
+| `LOAD` · the `kind` 9 stream · `APPLY` | a card, a unit, a sonde | the image or the table the server sent, whole in PSRAM (§9), paced to the slowest line on its way (`../core/PROTOCOL.md` §7), one board at a time; after `APPLY` a `GET VERSION`, which confirms the trial | when the server's `IMAGE` is whole |
 | `RANGE` on the corrections page | Kronos's register | — | commissioning; the phone's *range now* |
 | `GET 0xFF4F + row` | a card | the row whose route-change count moved in the card's `HEALTH` | on that count, and once a day; the route is shown on the phone as diagnostics — the head applies nothing, the unit already placed its grid on it |
 | `SET 0xFF70 + port` · `0xFF80 + port` | a card | `RANGE_INTERVAL` · `RANGE_WIDTH` | the operator, from the mirror; the defaults need no write |
@@ -396,16 +399,16 @@ the phone's — and goes where that asking says, never to the archive as a frame
 the archive and the alive mask; a `kind` 4 table → the tree. **`ACK` closes the open command and
 moves the mirror's value to confirmed.**
 
-**The command channel from outside** — the phone's writes and the server's group commands and window
-requests — is authenticated: an HMAC over the command with the work key made from K0 and K1, the
-nonce the 3-byte station identity and the station's **32-bit command counter** — monotonic,
-persisted in the configuration cells (§14), reported in `HELLO` and as a register over BLE; a
-command whose counter is not above the stored one is dropped before the MAC is checked, a failed MAC
-is logged and dropped — the messages `COMMAND`, `WINDOW` and `SET_K1` of `../core/PROTOCOL.md` §6, a
-`COMMAND` under counter 0 a read. **`SET K1` alone is MAC'd with K0, its new key wrapped under K0**
-— K0 roots the re-key; K0 itself was made by the TRNG at the first boot, lives in the encrypted
-flash behind the Key Manager, left the board once over the service USB into the operator's key
-store, and is never sent anywhere.
+**The command channel from outside** — the phone's writes and the server's group commands, window
+requests and new programs — is authenticated: an HMAC over the command with the work key made from
+K0 and K1, the nonce the 3-byte station identity and the station's **32-bit command counter** —
+monotonic, persisted in the configuration cells (§14), reported in `HELLO` and as a register over
+BLE; a command whose counter is not above the stored one is dropped before the MAC is checked, a
+failed MAC is logged and dropped — the messages `COMMAND`, `WINDOW`, `IMAGE` and `SET_K1` of
+`../core/PROTOCOL.md` §6, a `COMMAND` under counter 0 a read. **`SET K1` alone is MAC'd with K0, its
+new key wrapped under K0** — K0 roots the re-key; K0 itself was made by the TRNG at the first boot,
+lives in the encrypted flash behind the Key Manager, left the board once over the service USB into
+the operator's key store, and is never sent anywhere.
 
 ## 9. The uplink
 
@@ -461,12 +464,14 @@ the modem — a mode-B Palatine's `HOUR` row, and its `DAY` row once a day (`../
 B each, every other address `NONE` — and keeps the rest on its cards until they are read. **On the
 modem the live packet is a frame of its own beside the 32 B values frame**, sent after the hour's
 heartbeat and counted in the same duty-cycle cap. **Nothing of another station comes down**: what
-the server sends a head is commands — a reading asked of a sensor, a pre-drain, a setting — and
-windows, on the authenticated channel. **Nothing is encrypted** but a key, wrapped under K0: a new
-K1 in `SET_K1`, a Njord unit's key in the handset's `fieldkey`. OTA is head-only and lands in the
-second app partition, verified by the secure-boot signature before the switch, the old image kept
-for a rollback on a failed boot. The session ends at the window's end or when the pack says so
-(§11); the archive is complete either way.
+the server sends a head is commands — a reading asked of a sensor, a pre-drain, a setting —, windows
+and new programs, on the authenticated channel. **Nothing is encrypted** but a key, wrapped under
+K0: a new K1 in `SET_K1`, a Njord unit's key in the handset's `fieldkey`. **New programs come in
+this session too, the head's own and every board's**: the pieces of `IMAGE` are put together in
+PSRAM and checked. The head's own is written into its second app partition and verified by the
+secure-boot signature before the switch, the old image kept for a rollback on a failed boot; a
+board's goes on to it over the trunk (§8). The session ends at the window's end or when the pack
+says so (§11); the archive is complete either way.
 
 **Interop is the server's** — the exporters of `../core/archive/EXPORTERS.md` are readers of the
 archive (`../core/INTEROP.md`); the head emits MLF and nothing else.
@@ -627,8 +632,8 @@ archive itself is the two cards.
 | core A | the four idle-line handlers, the reassembly, the transcode, the spool — ~15 % at full traffic | one RISC-V core |
 | core B | the Wi-Fi and BLE stacks, the modem, Hermes, the mirror, the control plane, the assessment | one RISC-V core |
 | the LP core | the survival loop, 40 MHz, under 100 µs a minute | |
-| PSRAM | two buckets 2 × 160 kB · the ring 8 s of traffic, 1.6 MB · the assessment window 1 MB · the hourly maps 265 kB · the Wi-Fi stack | 16 MB |
-| flash | the two app partitions · the blocks of §14 | 16 MB |
+| PSRAM | two buckets 2 × 160 kB · the ring 8 s of traffic, 1.6 MB · the assessment window 1 MB · the hourly maps 265 kB · an image on its way, 4 MB at most · the Wi-Fi stack | 16 MB |
+| flash | the two app partitions, 4 MB each at most · the blocks of §14 | 16 MB |
 
 **No interrupt sits in a timing path.** The PPS-K edge is a hardware capture; a record's
 time is the card's stamp; a late handler moves nothing but the moment a block is written.
@@ -636,20 +641,21 @@ time is the card's stamp; a late handler moves nothing but the moment a block is
 ## 16. What is tested, and where
 
 **Written so far** — the buckets, the close and its fillers, the rules, the spool into MLF and a
-late repair (`../core/proto/nic_ingest.c`, `test/test_ingest.c`); the MLF/NRC library, the rules
-and the session (`../core/archive/ref/`); the command check — the counter, the tag, `SET K1` under
-K0 (`../core/proto/nic_cmd.c`, `test/test_cmd.c`); the tree composed and the numbers decided
-(`../core/proto/nic_tree.c`, `test/test_tree.c`); the uplink — `HELLO`, the `CURSOR`, the
-archive forward, `WINDOW`'s answer, `ACK` — and the live packet (`../core/proto/nic_uplink.c`,
-`nic_live.c`, `test/test_uplink.c`, `test/test_live.c`); the cards' circle, a card let out and
-brought level (`../core/proto/nic_cards.c`, `test/test_cards.c`); the mirror's rows and cells, its
-halves and a lost supply (`../core/proto/nic_mirror.c`, `test/test_mirror.c`); the ModBus tunnel's
-packages, pairing and retry (`../core/proto/nic_tunnel.c`, `test/test_tunnel.c`); the values
-frame, its hour, its markers and the duty cap (`../core/proto/nic_values.c`, `test/test_values.c`);
-the handset's status document and commands (`../core/proto/nic_gatt.c`, `test/test_gatt.c`); the
-coulomb count, the shed, the ordered shutdown and the survival loop's wake
-(`../core/proto/nic_power.c`, `test/test_power.c`); the console and K0's one read
-(`../core/proto/nic_console.c`, `test/test_console.c`).
+late repair (`../core/proto/nic_ingest.c`, `test/test_ingest.c`); the MLF/NRC library, the rules and
+the session (`../core/archive/ref/`); the command check — the counter, the tag, `SET K1` under K0
+(`../core/proto/nic_cmd.c`, `test/test_cmd.c`); the server's pieces of an image put together and
+sent on to a unit (`../core/proto/nic_load.c`, `test/test_load.c`); the tree composed and the
+numbers decided (`../core/proto/nic_tree.c`, `test/test_tree.c`); the uplink — `HELLO`, the
+`CURSOR`, the archive forward, `WINDOW`'s answer, `ACK` — and the live packet
+(`../core/proto/nic_uplink.c`, `nic_live.c`, `test/test_uplink.c`, `test/test_live.c`); the cards'
+circle, a card let out and brought level (`../core/proto/nic_cards.c`, `test/test_cards.c`); the
+mirror's rows and cells, its halves and a lost supply (`../core/proto/nic_mirror.c`,
+`test/test_mirror.c`); the ModBus tunnel's packages, pairing and retry
+(`../core/proto/nic_tunnel.c`, `test/test_tunnel.c`); the values frame, its hour, its markers and
+the duty cap (`../core/proto/nic_values.c`, `test/test_values.c`); the handset's status document and
+commands (`../core/proto/nic_gatt.c`, `test/test_gatt.c`); the coulomb count, the shed, the ordered
+shutdown and the survival loop's wake (`../core/proto/nic_power.c`, `test/test_power.c`); the
+console and K0's one read (`../core/proto/nic_console.c`, `test/test_console.c`).
 
 **On a PC, with the pins replaced by callbacks:** the trunk parser against recorded traffic — a 48 B
 record cut by a stall, a 12 B `ERROR` between two records, a CRC miss, its `RESEND` and the repeat;

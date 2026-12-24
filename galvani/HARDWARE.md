@@ -1924,7 +1924,7 @@ both sides move it by at most ±0.005, so the worst is 0.014 inside the 0.025; a
 | data, on `ID_RET` | **a card** — Bifrost or Argus, one code for both | **1.8 kΩ** | 0.15 |
 | data, on `ID_RET` | **Palatine** | **2.4 kΩ** | 0.20 |
 | data, on `ID_RET` | **Sputnik** | **3.3 kΩ** | 0.25 |
-| data, **on `ID` AND on `ID_RET`** | **`GNSS`** — every port carrying the NMEA time stream, at both ends: Kronos's two RX/TX + PPS sockets, and Polaris, a Sputnik's clock run or a Pip's `TIME OUT` facing them | **5.6 kΩ** | 0.35 |
+| data, **on `ID` AND on `ID_RET`** | **`GNSS`** — every port carrying the NMEA time stream, at both ends: Kronos's two RX/TX + PPS sockets, and Polaris, a Sputnik's clock run or a Pip's or a Jansky's `TIME OUT` facing them | **5.6 kΩ** | 0.35 |
 | data | `G-I-N-025`, two pairs | **6.8 kΩ** | 0.40 |
 | data | **`G-I-M-005`** | **8.2 kΩ** | 0.45 |
 | data | `G-O-10-10` | **10.0 kΩ** | 0.50 |

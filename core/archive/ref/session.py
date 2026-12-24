@@ -1,6 +1,6 @@
 """The uplink session's messages, the Python reference, as `core/PROTOCOL.md` §6 fixes them:
-HELLO, CURSOR, ARCHIVE with its chained tag, ACK, LIVE, WINDOW, COMMAND and SET_K1; the head's cut of a file
-for a cursor or a window, and the server's rebuilding of the file from the packets. The C
+HELLO, CURSOR, ARCHIVE with its chained tag, ACK, LIVE, WINDOW, COMMAND, SET_K1 and IMAGE; the head's cut
+of a file for a cursor or a window, and the server's rebuilding of the file from the packets. The C
 (`c/session.c`) writes the same bytes, and `tests/test_c.py` compares them."""
 
 from __future__ import annotations
@@ -8,11 +8,12 @@ from __future__ import annotations
 import hashlib
 import hmac
 import struct
+import zlib
 from typing import Dict, List, Optional, Sequence, Tuple
 
 import hmlf
 
-HELLO, CURSOR, ARCHIVE, ACK, LIVE, WINDOW, RETIRED_7, COMMAND, SET_K1 = range(1, 10)   # 7 was BOARD
+HELLO, CURSOR, ARCHIVE, ACK, LIVE, WINDOW, RETIRED_7, COMMAND, SET_K1, IMAGE = range(1, 11)   # 7 was BOARD
 NONE_ENTRY = 0xFFFFFFFF
 
 
@@ -196,6 +197,33 @@ def parse_command(key: bytes, station: int, stored_counter: int, body: bytes) ->
     if not hmac.compare_digest(tag(key, station.to_bytes(3, "little") + raw), body[-8:]):
         raise ValueError("session: COMMAND's tag fails")
     return {"counter": counter, "command": text}
+
+
+def image_stream(type_: int, slot: int, version: int, body: bytes) -> bytes:
+    """What a board takes (`core/PROTOCOL.md` §7): the image header, 32 B, then the body."""
+    return struct.pack("<BB2xIIH18x", type_, slot, len(body), zlib.crc32(body), version) + body
+
+
+def image(key: bytes, station: int, counter: int, bus: int, address: int, stream: bytes,
+          piece: int = 16384) -> List[bytes]:
+    """The stream to one board in pieces, each a command: the counters from `counter` on."""
+    out = []
+    for i, off in enumerate(range(0, len(stream), piece)):
+        raw = bytes([IMAGE]) + struct.pack("<IBBI", counter + i, bus, address, off) + stream[off:off + piece]
+        out.append(message(raw + tag(key, station.to_bytes(3, "little") + raw)))
+    return out
+
+
+def parse_image(key: bytes, station: int, stored_counter: int, body: bytes) -> dict:
+    if len(body) < 19:
+        raise ValueError("session: not an IMAGE")
+    counter, bus, address, offset = struct.unpack_from("<IBBI", body)
+    if counter <= stored_counter:
+        raise ValueError("session: IMAGE's counter is not above the stored one")
+    raw = bytes([IMAGE]) + body[:-8]
+    if not hmac.compare_digest(tag(key, station.to_bytes(3, "little") + raw), body[-8:]):
+        raise ValueError("session: IMAGE's tag fails")
+    return {"counter": counter, "bus": bus, "address": address, "offset": offset, "bytes": body[10:-8]}
 
 
 def k1_pad(k0: bytes, station: int, counter: int) -> bytes:

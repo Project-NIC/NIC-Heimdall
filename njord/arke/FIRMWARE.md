@@ -51,12 +51,14 @@ weak pack.
 
 **Heimdall's own discipline loop, `core/proto/nic_kronos.c`, on the GNSS's PPS** — a fix a day, the
 32.768 kHz crystal between. Arke's records carry their own time in its own block, with Iris or
-without it; its position is taken by itself at installation and written into its description.
+without it.
 
 ## 3 The description
 
-At commissioning Arke reports what hangs on its arms — each block's sensor and its profile — through
-the tunnel into the head's mirror, beside its place and its sensors' heights.
+What hangs on Arke is written into the head's mirror from the handset at commissioning, as
+Ratatoskr's description is (`../ratatoskr/FIRMWARE.md` §6): each sensor's address on Arke with its
+profile, Arke's place — latitude, longitude, the ground's height, from the handset's GNSS or typed —
+and its sensors' heights. The radio link carries none of it.
 
 ## 4 The start and the boot log
 

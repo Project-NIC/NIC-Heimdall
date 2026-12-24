@@ -170,10 +170,10 @@ A server reads a row as `>BBbb`.
 - **They range, they do not classify.** A sferic at 1000 km and an arc at 20 km both give tens of
   µs with the same sign; the mains lock says which it is (`DETECTION.md`), the deltas say how far.
 - **The strips' frequencies are not in the record.** As a feature the delay is monotonic in
-  distance whatever the strips are; as a number the conversion wants the frequencies, and the
-  archive table's header carries them — a placement change rolls the table (`status` 5 CHANGED,
-  `../core/PROTOCOL.md` §5). The inversion is the server's, because it needs the waveguide's
-  cutoff and only the server has the ionosphere (Marconi's sounders, Pip's SID).
+  distance whatever the strips are; as a number the conversion wants the frequencies, and
+  the unit's configuration in the archive carries them — a changed placement writes a new one
+  (`status` 5 CHANGED, `../core/PROTOCOL.md` §5). The inversion is the server's, because it needs
+  the waveguide's cutoff and only the server has the ionosphere (Marconi's sounders, Pip's SID).
 - **The azimuth is the one new computation** — a Clarke transform and one `atan2` from the three
   rods' µ(T)-corrected peaks, ~55 cycles an event, 0.02 % of the core at 1024 events/s. The rise
   time and the three strip edges are already computed for the classifier.

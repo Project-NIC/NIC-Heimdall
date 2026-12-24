@@ -30,9 +30,9 @@ order the station comes together in and the two gates that belong to no one boar
 ## 1. The boards, in the build order
 
 The feed cell first, then Kronos, the card, the Mayak, then the units — each on its own bench
-criteria, the card and the Mayak against Kronos's time bus, each unit against a card's port. A
-board is never judged on noise inside its first 30 minutes: the settle window is flagged in the
-data, not waited out by eye.
+criteria, the card and the Mayak against Kronos's time bus, each unit against a card's port. A board
+is never judged on noise inside its first 30 minutes: the time is counted from the unit's first
+frame after its start, not waited out by eye.
 
 ## 2. Station (integration)
 

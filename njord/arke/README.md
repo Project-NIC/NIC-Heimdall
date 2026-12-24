@@ -14,7 +14,7 @@
 on its own 12 V pack and panel, reporting to Iris or Huginn — a small Heimdall that knows only slow
 things. On its arms hang the bought RS-485 sensors of Palatine's list and the house MODs — **Ceres**
 for the soil, **Sakura** for the leaf — the wind fed always, the rest only while they are read. A
-cheap GNSS keeps its time and gives its place.
+cheap GNSS keeps its time.
 
 **What it adds to Ratatoskr's set** (`../README.md`): the wind's speed and direction at 2 m, the
 global radiation, the soil's moisture and temperature, the leaf's wetness measured — with them the

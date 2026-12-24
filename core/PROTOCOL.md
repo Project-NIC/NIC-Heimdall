@@ -99,24 +99,24 @@ says (§3), and an `ERROR` or `EVENT` from a unit carries its instant without an
   high nibble four flags**, independent of it and of each other. The code: **0 OK** · **1 REJOINED**
   the first frame after a rejoin · **2 SENSOR** a sensor is faulty — the zeros in the payload say
   which, `HEALTH` says how · **3 RC** the frame was captured on RC and is delivered from the buffer
-  · **4 WARMUP** a sensor was soft-reset and is settling · **5 CHANGED** a setting took effect with
-  this frame, the head writes the unit's new configuration into its archive from this second (§5) ·
-  **6 CLIPPED** a value hit its range · **7 DISTURBED** the value did not clip, but the input was
-  not the signal — the unit's own running background says so and the unit never names the source
-  (`README.md`, *The second load-bearing principle*); 8..15 free. The flags: **bit 4 ALARM** — the
-  measurement's own trigger, a departure from the unit's running normal by more than its threshold
-  (a shake, a pressure step, a field step; the threshold is the unit's register), set while the
-  condition lasts — the unit holds no window and sends no event, the head decides what it is worth
-  (§9, `EVENT`) · **bit 5 SUPPLY** — the arrived supply is outside the unit's window, under-voltage
-  or over-current where the board measures it, held while it lasts; the value rides the unit's
-  `REPORT` frame once a minute and one `GET REPORT` away at once, and the head logs the edge · **bit
-  6 FAULT** — the board holds something in its `HEALTH` other than OK: a sensor's verdict, a latched
-  `ALERT`, a rail's `PGOOD` low, a lost discipline; held while it lasts, and the head pulls `GET
-  HEALTH` once per edge, as it pulls `GET REPORT` on SUPPLY. **Nothing about a fault is sent unasked
-  beyond this bit** · bit 7 reserve. **No unit carries an alarm or a supply byte in its DATA
-  payload** — the header says it, every frame, at the slot's own edge, and the value rides the
-  `REPORT` frame (§5). The head writes the byte into the record and dispatches on the flags; the
-  card passes it through.
+  · **4 WARMUP** a sensor is settling after a reset, or in its self-test: its values are no
+  measurement · **5 CHANGED** a setting took effect with this frame, the head writes the unit's new
+  configuration into its archive from this second (§5) · **6 CLIPPED** a value hit its range · **7
+  DISTURBED** the value did not clip, but the input was not the signal — the unit's own running
+  background says so and the unit never names the source (`README.md`, *The second load-bearing
+  principle*); 8..15 free. The flags: **bit 4 ALARM** — the measurement's own trigger, a departure
+  from the unit's running normal by more than its threshold (a shake, a pressure step, a field step;
+  the threshold is the unit's register), set while the condition lasts — the unit holds no window
+  and sends no event, the head decides what it is worth (§9, `EVENT`) · **bit 5 SUPPLY** — the
+  arrived supply is outside the unit's window, under-voltage or over-current where the board
+  measures it, held while it lasts; the value rides the unit's `REPORT` frame once a minute and one
+  `GET REPORT` away at once, and the head logs the edge · **bit 6 FAULT** — the board holds
+  something in its `HEALTH` other than OK: a sensor's verdict, a latched `ALERT`, a rail's `PGOOD`
+  low, a lost discipline; held while it lasts, and the head pulls `GET HEALTH` once per edge, as it
+  pulls `GET REPORT` on SUPPLY. **Nothing about a fault is sent unasked beyond this bit** · bit 7
+  reserve. **No unit carries an alarm or a supply byte in its DATA payload** — the header says it,
+  every frame, at the slot's own edge, and the value rides the `REPORT` frame (§5). The head writes
+  the byte into the record and dispatches on the flags; the card passes it through.
 - **`SUB`** — the one hop the wire does not name. A CONTROL frame travels on a trunk that IS a
   card and a port that IS a segment, so the path needs no byte — except the last hop, where four
   sondes share one slot under one address. **`SUB` 0: the frame is for `TYPE|NUM` itself** — a
@@ -381,18 +381,20 @@ its segments, Palatine for its arms — runs the sweep at bring-up (`FLOOR`), in
   **about 4 s with the two silent windows, 5 s at worst** — forty rounds simulated on a shared
   segment (`proto/test/test_sweep.c`) — once, at bring-up.
 - **`ASSIGN_ADDR` is addressed by tag**: `tag.0 · tag.1 · TYPE|NUM · 0 · op · address · slot · 0 ·
-  tag2.0 · tag2.1 · CRC`, and only the unit whose two tags match takes it, rewrites itself and
-  keeps both. **In the RC dialogue the tag IS the address, because `TYPE|NUM` is not one yet**: a
-  segment of fresh units all stand on the same default byte — eight thermometers all arriving as
-  the same type and the same number — and nothing in that byte tells them apart. The tag does, and
-  only because it is the whole UID hashed. `TYPE|NUM` becomes an address the moment `ASSIGN_ADDR`
-  has been taken and not before. The host asks what needs asking **after** that, addressed and
+  tag2.0 · tag2.1 · CRC`, and only the unit whose two tags match takes it, rewrites itself and keeps
+  both. **In the RC dialogue the tag IS the address, because `TYPE|NUM` is not one yet**: a segment
+  of fresh units all stand on the same default byte — eight thermometers all arriving as the same
+  type and the same number — and nothing in that byte tells them apart. The tag does, and only
+  because it is the whole UID hashed. `TYPE|NUM` becomes an address the moment `ASSIGN_ADDR` has
+  been taken and not before. The host asks what needs asking **after** that, addressed and
   unambiguous: a Sputnik and a Jansky take five slots by their type, a Marconi four; where the type
   does not say — Tesla one to three where it splits, Steinmetz three, Argus ⌈minis/4⌉ — the host
   reads the `slots` register with `GET` and hands the following numbers and slots to the same tag
-  with further `ASSIGN_ADDR`s. A unit is one box on the wire whatever it counts as in the round, so
-  **the physical count of a segment is the count of `DISCOVER` replies**, which is what the card's
-  table holds; the rung follows the units on the port, 2²⁰ for one alone and 2²¹ for two to eight.
+  with further `ASSIGN_ADDR`s. **A Tesla's and a Steinmetz's first two take NUMBERs of 1 to 7 and
+  the third is the first's + 7**, so a supplement names its base by itself (`../tesla/BUS.md`). A
+  unit is one box on the wire whatever it counts as in the round, so **the physical count of a
+  segment is the count of `DISCOVER` replies**, which is what the card's table holds; the rung
+  follows the units on the port, 2²⁰ for one alone and 2²¹ for two to eight.
 - **The Mayak owns the numbers, the card only carries them.** A NUMBER is unique across the station,
   and only the head sees the station: the card sends what it found up as its table — TYPE|NUM as
   each unit said it, and the tag — the head keeps what is valid, renumbers what collides or came
@@ -528,8 +530,9 @@ What belongs to the protocol layer:
   record** — and a change of it is a line in the event log: bits [1:0] UNSYNCED 0 / HOLDOVER 1 /
   LOCKED 2 / SEEDED 3 (`blocks/gps-pps.md`, *Without a receiver*) · [3:2] leap-pending · [7:4] sat
   count. Cold start writes UNSYNCED until the first fix.
-- **Settling is flagged, never dropped:** 30 min for any station with Quake, 5 min for a weather
-  station. Settling and clock-unsynced (the SOH) are two independent "not ready" signals.
+- **Settling is recorded, never dropped:** 30 min for a Quake, 5 min for a weather station, counted
+  by the archive's reader from the unit's first frame after its start. Settling and clock-unsynced
+  (the SOH) are two independent "not ready" states.
 - **The pipeline runs exactly one second behind; the stamps do not.** Every record reaches the head
   128 frames after its measurement, on every path (§7, *`DELAY`*; `blocks/nodbus.md`). A stamp is
   the measurement instant by construction — anchor + index — so transit and buffering never move it.
@@ -766,18 +769,18 @@ frame (§5). The SUPPLY flag says when the reading leaves its window. The same g
 ## 6. Storage & uplink
 
 - **The modem carries what the modem can** — on every modem a fixed 32-byte values frame (id,
-  second, voltage, temperature, event count, a unit-alive mask of 128 bits, flags, last peak;
-  CRC-16 — the layout in `../mayak/FIRMWARE.md` §9), sent **as a
-  heartbeat once an hour and immediately on a marker, every marker restarting the hour**; markers
-  are rate-limited. Nothing that is merely OK is sent — the heartbeat exists because silence cannot
-  be told from death, and it carries the two numbers that predict a fault before it is one, the pack
-  and the alive mask (`../mayak/FIRMWARE.md` §9). **On LoRa and a satellite module the modem is
-  out-only**: the one downlink is a resend request — a radio link able to reconfigure a buried node
-  is an attack surface for almost no benefit. **An LTE-M / NB-IoT modem is a link like Wi-Fi** and
-  carries the authenticated session below — `HELLO`, the `CURSOR`, the command channel under its
-  MAC — within the tariff's volume, never the archive's. **Wi-Fi, the rich uplink,
-  is optional and fully decoupled:** bulk archive upload, NTP, a small API, the head's own OTA; the
-  station records and runs without it (`UPLINK_TRANSPORT.md`).
+  second, voltage, temperature, event count, a unit-alive mask of 128 bits, flags, last peak; CRC-16
+  — the layout in `../mayak/FIRMWARE.md` §9), sent **as a heartbeat once an hour and immediately on
+  a marker, every marker restarting the hour**; markers are rate-limited. Nothing that is merely OK
+  is sent — the heartbeat exists because silence cannot be told from death, and it carries the two
+  numbers that predict a fault before it is one, the pack and the alive mask (`../mayak/FIRMWARE.md`
+  §9). **On LoRa and a satellite module the modem is out-only**: the one downlink is a resend
+  request — a radio link able to reconfigure a buried node is an attack surface for almost no
+  benefit. **An LTE-M / NB-IoT modem is a link like Wi-Fi** and carries the authenticated session
+  below — `HELLO`, the `CURSOR`, the command channel under its MAC — within the tariff's volume,
+  never the archive's. **Wi-Fi, the rich uplink, is optional and fully decoupled:** bulk archive
+  upload, NTP, a small API, new programs for the head and its boards; the station records and runs
+  without it (`UPLINK_TRANSPORT.md`).
 - **Two packets go up, and each unit's send rule decides the second** (`archive/MLF.md`, *The
   uplink*). **The archive packet** is a file's segments as they lie on the card; the server writes
   them into the same files, and reads them with the same library as a pulled card — it goes where a
@@ -814,8 +817,8 @@ frame (§5). The SUPPLY flag says when the reading leaves its window. The same g
   lost 12 V costs nothing, the backup cell writes them.
 - **SD integrity, three layers, FAT kept** (exFAT as the base — big cards and files, still
   drops into any PC): CRC-framed
-  segments in files allocated whole when they open — 1 MB × 2^size, 64 MB under `ALL`, 1 MB
-  otherwise — the data growing from the front and 16 B description
+  segments in files allocated whole when they open — 1 MB × 2^size, 64 MB under `ALL`, 16 MB for the
+  head's products, 1 MB otherwise — the data growing from the front and 16 B description
   entries from the back, the data written before its entry (a torn write costs at most the last
   segment, and the last good entry is found by binary search at boot — nothing is repaired);
   pre-allocation so steady writes never touch FAT metadata; the head's backup cell, which carries
@@ -867,9 +870,9 @@ frame (§5). The SUPPLY flag says when the reading leaves its window. The same g
   station's. Markers and the live packet go up; **nothing of another station comes back down** — a
   station has no use for another's readings, which are on the server and on that station's own
   cards. The server correlates across stations and vehicles and sends back only what it needs —
-  group commands (a regional pre-drain before a storm, a config push) and the bounded window
-  requests — all over the authenticated command channel. The server's own brains (correlation,
-  spatial QC, maps, targeting) are a separate project, never the station's.
+  group commands (a regional pre-drain before a storm, a config push), the bounded window requests
+  and new programs for the boards — all over the authenticated command channel. The server's own
+  brains (correlation, spatial QC, maps, targeting) are a separate project, never the station's.
 
 ### The session's messages
 
@@ -890,6 +893,7 @@ signs and covers every byte before it, the type included.
 | 7 | — | | retired — it was `BOARD`, another head's `LIVE` fanned out; never used again |
 | 8 | `COMMAND` | down | `counter 4 B` · the command — the handset's JSON command, UTF-8, no newline, at most 1 kB · `tag` |
 | 9 | `SET_K1` | down | `counter 4 B · K1 8 B`, wrapped · `tag` under K0 alone |
+| 10 | `IMAGE` | down | `counter 4 B · bus 1 B · address 1 B`, the board · `offset 4 B` · a piece of the board's stream, at most 16 kB · `tag` |
 
 **`ARCHIVE`'s tag is chained**: the tag of packet *i* covers the session's `nonce`, then packet *i*
 − 1's tag — `HELLO`'s for the first — then the packet, so a packet forged, dropped, reordered or
@@ -906,16 +910,28 @@ record, so nothing later holds the window. `CURSOR`, `ACK`, and `LIVE` carry no 
 `CURSOR` or `ACK` costs a resend at most, since the head forgets nothing, and a reading is open by
 doctrine.
 
-**`COMMAND` carries every command from outside but the window and the re-key**, the server's and the
-handset's alike: the handset writes the same bytes, framed the same way, to its command
-characteristic (`../mayak/handset/README.md`), and the head checks one form. Its tag is over the
-`station`, the counter and the message, as `WINDOW`'s. **A `COMMAND` under counter 0 is a read** — a
-`refresh` — taken without a check, its tag zeros, moving no counter; anything else under 0 is
+**`COMMAND` carries every command from outside but the window, the image and the re-key**, the
+server's and the handset's alike: the handset writes the same bytes, framed the same way, to its
+command characteristic (`../mayak/handset/README.md`), and the head checks one form. Its tag is over
+the `station`, the counter and the message, as `WINDOW`'s. **A `COMMAND` under counter 0 is a read**
+— a `refresh` — taken without a check, its tag zeros, moving no counter; anything else under 0 is
 dropped. **`SET_K1` carries the new K1 wrapped under K0**: XOR'd with the first 8 B of HMAC-SHA-256
 under K0 over the `station` and the counter, so the new key never travels in clear and no counter
 gives the same wrap twice; its tag is HMAC-SHA-256 under K0 alone, over the `station` and the
 message. The wrap is the protocol's one cipher, and it hides a key, never a reading. Every command's
 counter is checked before its tag.
+
+**`IMAGE` brings a board a new program or a table** — the head's own, a card's, a unit's and a
+sonde's alike — over Wi-Fi or Ethernet, never over a modem nor over the handset's link. What it
+brings is the stream as the board takes it, the image header and the body (§7), so the message has
+no field for what it is or how long. The board is named by its bus — 0 NodBus, 1 mini — and its
+`TYPE|NUMBER`; 0 and 0 is the head itself. Each piece is a command, its tag as `WINDOW`'s. **One
+image is on its way at a time and its pieces go in order**: offset 0 begins an image, a piece out of
+its place drops what has come, and after a broken session `HELLO`'s counter says which piece was
+taken last. The head checks the header's TYPE against the address at the first piece, and the
+CRC-32 when the header's length is in. Its own image goes into its second app partition and starts
+only under a valid secure-boot signature; a board's goes on to it by `LOAD`, the stream and `APPLY`.
+How it ended is a line in the event log, and the server reads it there.
 
 ### Njord's records — the field units behind Iris
 
@@ -973,11 +989,12 @@ by the unit's next acknowledgement.
     master's `GET VERSION` — it is on the bus and talking — and an untried image that resets
     before that, by watchdog or fault, hands the next boot back to the old slot. A table in slot 1
     needs no `APPLY`: the unit takes it at its next boot.
-  - **Who loads whom**: a Bifrost loads its units, an Argus its mini-NODs, the Mayak its cards over
-    the trunk — the same link. Kronos and Hermes stand in the enclosure on I²C and keep the H523's
-    `BOOT0` path; the head's own image comes over Wi-Fi. `BOOT0` stays on every H523 as the
-    zero-firmware factory path. Sensors carry no NV config — the node reconfigures them at every
-    boot; calibration matrices persist in MCU flash.
+  - **Who loads whom**: the Mayak loads every board, and every image comes to it from the server
+    (§6), its own too. A card takes the stream on its trunk; a unit through its Bifrost, which
+    passes it on and holds none of it; a sonde through its Argus, which cuts each frame into four.
+    Kronos and Hermes stand in the enclosure on I²C and keep the H523's `BOOT0` path. `BOOT0` stays
+    on every H523 as the zero-firmware factory path. Sensors carry no NV config — the node
+    reconfigures them at every boot; calibration matrices persist in MCU flash.
 - **"Dumb" means: owns no global state** — no wall-clock, no storage, no orchestration. Inside
   its box the node is a capable worker: auto-detects its population, assembles its own packet,
   manages its own power, recovers from clock loss, resends from its buffer. The constraint is

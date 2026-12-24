@@ -1,13 +1,14 @@
 /* The head's station tree, as ../../mayak/FIRMWARE.md §7 and ../PROTOCOL.md §2 and §10 fix it.
  * Each card's `kind` 4 table — sixteen rows in two frames of eight, `unit address · port · rung ·
  * status`, the frame's `slot` byte saying which half — and each Argus's of the same shape,
- * the first half from its first NUMBER and the second from its second, its rows by four the positions
- * under its NUMBERs in the order of their slots, are composed into one list: card → row → unit → position → sonde. The head names a card's unit
- * by its row, and the card knows the row's port and slot. The tags, read once per row with `GET`,
- * name the boxes; a box of several slots has one tag on
- * several rows. Against the mirror the head then decides each row's NUMBER — confirmed, moved
- * back, renumbered, a stranger, new, or put to the human as a replacement — and the decisions go
- * down as `ASSIGN_ADDR` by tag through the card. The roster is written from the tree, never typed. */
+ * the first half from its first NUMBER and the second from its second, its rows by four the
+ * positions under its NUMBERs in the order of their slots, are composed into one list: card → row →
+ * unit → position → sonde. The head names a card's unit by its row, and the card knows the row's
+ * port and slot. The tags, read once per row with `GET`, name the boxes; a box of several slots has
+ * one tag on several rows. Against the mirror the head then decides each row's NUMBER — confirmed,
+ * moved back, renumbered, a stranger, new, or put to the human as a replacement; the third of a
+ * Tesla or a Steinmetz takes its first's NUMBER + 7 — and the decisions go down as `ASSIGN_ADDR` by
+ * tag through the card. The roster is written from the tree, never typed. */
 #ifndef NIC_TREE_H
 #define NIC_TREE_H
 

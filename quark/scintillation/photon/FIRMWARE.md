@@ -338,7 +338,7 @@ persistent.
 | MDMA | 1 — the burst copy to the PSRAM, memory to memory, after a burst | 16 |
 | OCTOSPI | 1 — port 2, the PSRAM, 2²⁶ octal DDR, idle while the front measures | 2 |
 | DMA | 4 — the PSSI into the ring, double-buffered; USART1 TX, USART3 RX, ADC1 | 16 |
-| timers | TIM2 timebase (CH2 the capture; one slot compare) · TIM4 ranging · TIM6 the housekeeping second | |
+| timers | TIM2 timebase (CH2 the capture; one slot compare) · TIM3 `HV_CLK`, on the board with the photomultiplier · TIM4 ranging · TIM6 the housekeeping second | |
 | interrupts, by priority | 0 the RXD capture · 1 the slot compares · 2 the ring's block change · 3 the USART idle lines · 4 SPI3 · 5 ADC1 · 6 TIM6 | |
 | SRAM | the ring 1 MB in AXI SRAM · **the burst staging block 120 kB and the 20 kB pre-trigger ring in SRAM1/2/4** · the pulse state and the ladders in DTCM, and the second burst record there on a board without the PSRAM · the event queues 2 × 256 × 8 B · the histograms 2 × 256 × 4 B · the circular buffer 192 × 40 B = 7.7 kB, in SRAM1/2/4 beside the burst block, where the link's DMA reaches it | 1.4 MB |
 | PSRAM | the burst ring, 256 × 120 kB, written only after a burst | 32 MB |

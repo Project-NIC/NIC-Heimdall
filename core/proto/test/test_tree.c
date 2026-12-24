@@ -26,6 +26,62 @@ static const nic_decision *of(const nic_tree *t, const nic_decision *d, uint8_t 
     return NULL;
 }
 
+/* card 0x21 with its rows on `addr`, each of the box `tag` */
+static void boxes(nic_tree *t, int n, const uint8_t *addr, const uint16_t *tag)
+{
+    uint8_t c[32] = {0};
+    for (int i = 0; i < n; i++)
+        row(c, i, addr[i], 1);
+    nic_tree_init(t);
+    CHECK(nic_tree_card(t, 0x21, 1, c) == 0);
+    for (int i = 0; i < n; i++)
+        CHECK(nic_tree_tags(t, 0x21, 0, (uint8_t)(i + 1), tag[i], tag[i]) == 0);
+}
+
+/* a Tesla and a Steinmetz: the third NUMBER of a box is its first + 7, the first two are 1..7 */
+static void supplements(void)
+{
+    nic_tree t;
+    nic_decision d[NIC_TREE_MAX];
+    uint8_t missing[NIC_TREE_MAX];
+    /* the first sweep: two fresh Teslas of three slots and one of two */
+    static const uint8_t fresh[8] = {0x7F, 0x7F, 0x7F, 0x7F, 0x7F, 0x7F, 0x7F, 0x7F};
+    static const uint16_t three[8] = {1, 1, 1, 2, 2, 2, 3, 3};
+    static const uint8_t want[8] = {0x71, 0x72, 0x78, 0x73, 0x74, 0x7A, 0x75, 0x76};
+    boxes(&t, 8, fresh, three);
+    CHECK(nic_tree_number(&t, NULL, 0, 0, d, missing) == 8);
+    for (int i = 0; i < 8; i++)
+        CHECK(d[i].verdict == NIC_V_NEW && d[i].to == want[i] && !d[i].ask);
+    /* a Steinmetz its card numbered from the bottom */
+    static const uint8_t steinmetz[3] = {0xD1, 0xD2, 0xD3};
+    boxes(&t, 3, steinmetz, three);
+    CHECK(nic_tree_number(&t, NULL, 0, 0, d, missing) == 3);
+    CHECK(d[0].to == 0xD1 && d[1].to == 0xD2 && d[2].to == 0xD8);
+    /* in service: Tesla #2 grown from one slot to three, #1 beside it */
+    nic_mirror_row m[] = {{NIC_NODBUS, 0x71, 1, 1}, {NIC_NODBUS, 0x72, 2, 2}, {NIC_NODBUS, 0x78, 1, 1}};
+    static const uint8_t grown[4] = {0x71, 0x72, 0x7F, 0x7F};
+    static const uint16_t second[4] = {1, 2, 2, 2};
+    boxes(&t, 4, grown, second);
+    CHECK(nic_tree_number(&t, m, 2, 1, d, missing) == 4);
+    CHECK(d[0].verdict == NIC_V_CONFIRMED && d[1].verdict == NIC_V_CONFIRMED);
+    CHECK(d[2].verdict == NIC_V_NEW && d[2].to == 0x73 && d[3].verdict == NIC_V_NEW && d[3].to == 0x79);
+    /* a fresh box offered a missing one's three NUMBERs, each its own */
+    static const uint16_t other[3] = {8, 8, 8};
+    m[1].tag = m[1].tag2 = 1;
+    boxes(&t, 3, fresh, other);
+    CHECK(nic_tree_number(&t, m, 3, 1, d, missing) == 3 && missing[0] && missing[1] && missing[2]);
+    for (int i = 0; i < 3; i++)
+        CHECK(d[i].verdict == NIC_V_REPLACED && d[i].to == m[i].addr && d[i].ask);
+    /* 1 to 7 for the first two, and no more: the eighth stays without */
+    nic_mirror_row six[6];
+    for (int i = 0; i < 6; i++)
+        six[i] = (nic_mirror_row){NIC_NODBUS, (uint8_t)(0x71 + i), (uint16_t)(20 + i), 0};
+    static const uint8_t strange[3] = {0x73, 0x73, 0x73};
+    boxes(&t, 3, strange, other);
+    CHECK(nic_tree_number(&t, six, 6, 1, d, missing) == 3);
+    CHECK(d[0].to == 0x77 && d[1].verdict == NIC_V_FULL && d[2].to == 0x7E);
+}
+
 int main(void)
 {
     /* card 0x21: Quake #1, Tesla #5, an Argus on #1 and #2 (six sondes); card 0x22: a Tesla #5
@@ -133,12 +189,13 @@ int main(void)
     uint8_t c5[32] = {0};
     nic_mirror_row full[14];
     for (int i = 0; i < 14; i++)
-        full[i] = (nic_mirror_row){NIC_NODBUS, (uint8_t)(0x71 + i), (uint16_t)i, 0};
-    row(c5, 0, 0x75, 1);                                               /* a stranger */
+        full[i] = (nic_mirror_row){NIC_NODBUS, (uint8_t)(0x51 + i), (uint16_t)i, 0};
+    row(c5, 0, 0x55, 1);                                               /* a stranger */
     nic_tree_init(&t3);
     nic_tree_card(&t3, 0x21, 1, c5);
     nic_tree_tags(&t3, 0x21, 0, 1, 0xEEEE, 0xEEEE);
     CHECK(nic_tree_number(&t3, full, 14, 1, d, missing) == 1 && d[0].verdict == NIC_V_FULL);
+    supplements();
     /* a card's sixteen rows: the halves come one by one and replace only themselves; the sondes
      * go with the half that holds their Argus's first NUMBER */
     nic_tree t4;

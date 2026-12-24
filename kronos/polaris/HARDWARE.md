@@ -110,7 +110,7 @@ back; Kronos's end sits in its `TIME IN 1` socket.
 | **2** | `GND` | the return; the module's `GND` |
 | **3** | `TXD` | host → module: onto the module's `RX` — Kronos's configuration dialogue, 3.3 V logic |
 | **4** | `RXD` | module → host: from the module's `TX` — the NMEA stream, 3.3 V logic |
-| **5** | `ID` | **`GNSS`, `R_ID` 5.6 kΩ to ground — 0.35**, the same code Kronos presents on `ID_RET` at the other end. It names the **interface**, not this carrier, so Sputnik's clock run and a Pip's `TIME OUT` carry it too. Presence is still proven by the NMEA arriving; the resistor only says what kind of port this is |
+| **5** | `ID` | **`GNSS`, `R_ID` 5.6 kΩ to ground — 0.35**, the same code Kronos presents on `ID_RET` at the other end. It names the **interface**, not this carrier, so Sputnik's clock run and a Pip's or a Jansky's `TIME OUT` carry it too. Presence is still proven by the NMEA arriving; the resistor only says what kind of port this is |
 | 6 | `ID_RET` | unpopulated — a host's pin, and this carrier is not a host |
 | 7 | `RXD_ECHO` | unpopulated — no barrier, no echo receiver |
 | 8 | `DE` | unpopulated — no driver to gate |
@@ -119,9 +119,9 @@ back; Kronos's end sits in its `TIME IN 1` socket.
 | 11 | `SD` | unpopulated — no light to lose |
 | **12** | `3.3 V` | **the whole supply, off Kronos over the connector**, onto the module's `VCC` — the module, and the antenna through the module's bias tee. No buck, no terminal, no 12 V and **no power connector** |
 
-**Why no code of its own.** Sputnik, Pip and this carrier all hang on the same two Kronos sockets,
-and the code names the **interface**, not the unit. A code apiece would repeat what `GNSS` already
-says, and the one thing Kronos still needs — which receiver is out there — is the typed
+**Why no code of its own.** Sputnik, Pip, Jansky and this carrier all hang on the same two Kronos
+sockets, and the code names the **interface**, not the unit. A code apiece would repeat what `GNSS`
+already says, and the one thing Kronos still needs — which receiver is out there — is the typed
 `0x5C SRC_TYPE` and the NMEA that arrives. **A unit somebody invents later needs no new code**: it
 presents `GNSS`, it is served, and it says what it is in the dialogue.
 

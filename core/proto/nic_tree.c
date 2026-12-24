@@ -6,6 +6,9 @@
 #include "nic_sweep.h"
 
 #define ARGUS_TYPE 3u
+#define TESLA_TYPE 7u
+#define STEINMETZ_TYPE 13u
+#define SUPPLEMENT 7u           /* a supplement's NUMBER over its box's first (../../tesla/BUS.md) */
 
 void nic_tree_init(nic_tree *t)
 {
@@ -148,12 +151,48 @@ const nic_seen *nic_tree_sonde(const nic_tree *t, uint8_t card, uint8_t number, 
 static unsigned type_of(uint8_t bus, uint8_t addr) { return bus == NIC_MODBUS ? addr >> 2 : addr >> 4; }
 static unsigned num_of(uint8_t bus, uint8_t addr) { return bus == NIC_MODBUS ? addr & 3u : addr & 15u; }
 static unsigned dflt(uint8_t bus) { return bus == NIC_MODBUS ? 3u : 15u; }
+static int is_fresh(const nic_seen *s) { return num_of(s->bus, s->addr) == dflt(s->bus); }
+
+/* a Tesla and a Steinmetz: two NUMBERs of 1..7, the third, the supplement, the first's + 7 */
+static int splits(uint8_t bus, unsigned type)
+{
+    return bus == NIC_NODBUS && (type == TESLA_TYPE || type == STEINMETZ_TYPE);
+}
+
+/* row i a supplement: its box's first row, else -1 */
+static int supplement_of(const nic_tree *t, uint16_t i)
+{
+    const nic_seen *s = &t->u[i];
+    uint8_t first;
+    if (s->argus || !splits(s->bus, type_of(s->bus, s->addr)) || rank_of(t, s, &first) != 2)
+        return -1;
+    for (uint16_t k = 0; k < t->n; k++) {
+        const nic_seen *b = &t->u[k];
+        if (b->card == s->card && !b->argus && b->tagged && b->tag == s->tag && b->tag2 == s->tag2
+            && rank_of(t, b, &first) == 0)
+            return k;
+    }
+    return -1;
+}
+
+/* an unknown tag, by the number it stands on */
+static uint8_t unknown(const nic_tree *t, uint16_t i, int service)
+{
+    const nic_seen *s = &t->u[i];
+    if (!service || is_fresh(s))
+        return NIC_V_NEW;
+    for (uint16_t k = 0; k < t->n; k++)
+        if (k != i && t->u[k].bus == s->bus && t->u[k].addr == s->addr)
+            return NIC_V_RENUMBERED;
+    return NIC_V_STRANGER;
+}
 
 /* the lowest number of the type that no mirror row and no decision so far holds */
 static int lowest_free(uint8_t bus, unsigned type, const nic_mirror_row *m, size_t nm,
                        uint8_t taken[3][256], uint8_t *addr)
 {
-    for (unsigned n = bus == NIC_MODBUS ? 0 : 1; n < dflt(bus); n++) {
+    unsigned end = splits(bus, type) ? SUPPLEMENT + 1 : dflt(bus);
+    for (unsigned n = bus == NIC_MODBUS ? 0 : 1; n < end; n++) {
         uint8_t a;
         if (nic_addr_pack((enum nic_bus)bus, type, n, &a))
             return -1;
@@ -212,16 +251,15 @@ size_t nic_tree_number(const nic_tree *t, const nic_mirror_row *m, size_t nm, in
     /* the rest: unknown tags, and a known box grown by a slot */
     for (uint16_t i = 0; i < t->n; i++) {
         const nic_seen *s = &t->u[i];
-        if (out[i].verdict != 0xFF)
+        if (out[i].verdict != 0xFF || supplement_of(t, i) >= 0)
             continue;
         unsigned type = type_of(s->bus, s->addr);
-        int fresh = num_of(s->bus, s->addr) == dflt(s->bus), shared = 0;
-        for (uint16_t k = 0; k < t->n; k++)
-            shared |= k != i && t->u[k].bus == s->bus && t->u[k].addr == s->addr;
+        int fresh = is_fresh(s);
         if (service && fresh) {
             size_t j;
             for (j = 0; j < nm; j++)
-                if (missing[j] && !offered[j] && m[j].bus == s->bus && type_of(m[j].bus, m[j].addr) == type)
+                if (missing[j] && !offered[j] && m[j].bus == s->bus && type_of(m[j].bus, m[j].addr) == type
+                    && (!splits(s->bus, type) || num_of(m[j].bus, m[j].addr) <= SUPPLEMENT))
                     break;
             if (j < nm) {                   /* the human answers: the old number, the series on */
                 offered[j] = 1;
@@ -238,8 +276,24 @@ size_t nic_tree_number(const nic_tree *t, const nic_mirror_row *m, size_t nm, in
         }
         taken[s->bus][a] = 1;
         out[i].to = a;
-        out[i].verdict = !service || fresh ? NIC_V_NEW : shared ? NIC_V_RENUMBERED : NIC_V_STRANGER;
+        out[i].verdict = unknown(t, i, service);
         out[i].ask = (uint8_t)(service && fresh);  /* in service nothing fresh is numbered unasked */
+    }
+    /* the supplements, each after its box's first */
+    for (uint16_t i = 0; i < t->n; i++) {
+        int first = supplement_of(t, i);
+        if (out[i].verdict != 0xFF)
+            continue;
+        if (out[first].verdict == NIC_V_FULL) {
+            out[i].verdict = NIC_V_FULL;
+            continue;
+        }
+        out[i].to = (uint8_t)(out[first].to + SUPPLEMENT);
+        out[i].verdict = unknown(t, i, service);
+        out[i].ask = (uint8_t)(service && is_fresh(&t->u[i]));
+        for (size_t j = 0; j < nm && out[i].ask; j++)
+            if (missing[j] && m[j].bus == NIC_NODBUS && m[j].addr == out[i].to)
+                out[i].verdict = NIC_V_REPLACED;
     }
     return t->n;
 }

@@ -617,12 +617,12 @@ packet, 1.8 s at SF12 against 1.3 s (`../mayak/FIRMWARE.md` §9).
 
 ## The live board — removed
 
-The server fanned every head's live packet and markers out to every head that subscribed, and a
-head showed and archived another station's readings while acting on none of them. A station has
-no use for another's readings — they are on the server and on that station's own cards — and
-archiving them needed a series of its own, since `0x52` is a Quake on every station. What the
-server sends a head is commands and windows. `BOARD`, type 7, is retired and never used again;
-`HELLO`'s byte that subscribed is reserved, 0, so the message keeps its layout (`PROTOCOL.md` §6).
+The server fanned every head's live packet and markers out to every head that subscribed, and a head
+showed and archived another station's readings while acting on none of them. A station has no use
+for another's readings — they are on the server and on that station's own cards — and archiving them
+needed a series of its own, since `0x52` is a Quake on every station. What the server sends a head
+is commands, windows and new programs. `BOARD`, type 7, is retired and never used again; `HELLO`'s
+byte that subscribed is reserved, 0, so the message keeps its layout (`PROTOCOL.md` §6).
 
 ## No wireless units — reopened for slow ones: Njord
 

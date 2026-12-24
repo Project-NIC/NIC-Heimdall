@@ -1,6 +1,7 @@
 /* A stream down and a trial boot on a PC: an image through LOAD and its frames into a slot, on a
- * spur and cut for an Argus; every way a stream fails; the trial confirmed, and the trial that
- * resets before it confirms handing the boot back. */
+ * spur and cut for an Argus; every way a stream fails; the server's pieces put together at the head
+ * and sent on, and every piece it refuses; the trial confirmed, and the trial that resets before it
+ * confirms handing the boot back. */
 #include "../nic_load.h"
 
 #include <stdio.h>
@@ -67,8 +68,67 @@ static nic_answer run(nic_loader *l, wire *w, uint32_t frames, uint8_t slot, uin
     return a;
 }
 
+/* an IMAGE's body after its counter: bus, address, offset and n bytes of the stream from there */
+static int piece(nic_image_in *d, uint8_t bus, uint8_t addr, const uint8_t *stream, uint32_t off, size_t n)
+{
+    static uint8_t m[6 + 4096];
+    m[0] = bus;
+    m[1] = addr;
+    for (int i = 0; i < 4; i++)
+        m[2 + i] = (uint8_t)(off >> 8 * i);
+    memcpy(m + 6, stream + off, n);
+    return nic_image_take(d, m, 6 + n);
+}
+
+/* the server's pieces at the head, and the image sent on to the unit */
+static void image_in(void)
+{
+    static uint8_t body[5000], stream[32 + 5000], buf[8192];
+    static wire w;
+    for (size_t i = 0; i < sizeof body; i++)
+        body[i] = (uint8_t)(i * 7 + 3);
+    nic_image_header h = {5, 0, sizeof body, nic_crc32(0, body, sizeof body), 7};
+    nic_image_header_build(&h, stream);
+    memcpy(stream + 32, body, sizeof body);
+    nic_image_in d;
+    nic_image_init(&d, buf, sizeof buf);
+    for (int again = 0; again < 2; again++) {               /* and a second one right behind it */
+        CHECK(piece(&d, NIC_NODBUS, 0x52, stream, 0, 2048) == NIC_IMAGE_MORE);
+        CHECK(piece(&d, NIC_NODBUS, 0x52, stream, 2048, 2048) == NIC_IMAGE_MORE);
+        CHECK(piece(&d, NIC_NODBUS, 0x52, stream, 4096, sizeof stream - 4096) == NIC_IMAGE_WHOLE);
+    }
+    CHECK(d.addr == 0x52 && d.h.version == 7 && !memcmp(buf, stream, sizeof stream));
+    nic_flash fl = {erase, write_, NULL, {sizeof slots[0], 1024}};
+    nic_loader l;
+    nic_loader_init(&l, &fl, 5);
+    nic_stream(&d.h, d.buf + NIC_PAYLOAD, d.addr, 9, 32, emit, &w);
+    nic_answer a = run(&l, &w, nic_stream_frames(d.h.length, 32), 0, 32, -1, -1);
+    CHECK(a.op == NIC_ACK && !memcmp(slots[0], body, sizeof body));
+    /* a piece out of its place, or for another board, drops what had come */
+    CHECK(piece(&d, NIC_NODBUS, 0x52, stream, 0, 2048) == NIC_IMAGE_MORE);
+    CHECK(piece(&d, NIC_NODBUS, 0x52, stream, 4096, 100) == NIC_IMAGE_REFUSED);
+    CHECK(piece(&d, NIC_NODBUS, 0x52, stream, 2048, 2048) == NIC_IMAGE_REFUSED);
+    CHECK(piece(&d, NIC_NODBUS, 0x52, stream, 0, 2048) == NIC_IMAGE_MORE);
+    CHECK(piece(&d, NIC_NODBUS, 0x53, stream, 2048, 2048) == NIC_IMAGE_REFUSED);
+    /* another TYPE's, a ModBus module's, the header cut, longer than the buffer */
+    CHECK(piece(&d, NIC_NODBUS, 0x71, stream, 0, 2048) == NIC_IMAGE_REFUSED);
+    CHECK(piece(&d, NIC_MODBUS, 0x52, stream, 0, 2048) == NIC_IMAGE_REFUSED);
+    CHECK(piece(&d, NIC_NODBUS, 0x52, stream, 0, 31) == NIC_IMAGE_REFUSED);
+    nic_image_init(&d, buf, 5000);
+    CHECK(piece(&d, NIC_NODBUS, 0x52, stream, 0, 2048) == NIC_IMAGE_REFUSED);
+    /* the head's own, and one with a byte changed on the server */
+    nic_image_init(&d, buf, sizeof buf);
+    stream[0] = 1;
+    CHECK(piece(&d, 0, 0, stream, 0, 4096) == NIC_IMAGE_MORE);
+    CHECK(piece(&d, 0, 0, stream, 4096, sizeof stream - 4096) == NIC_IMAGE_WHOLE && d.addr == 0);
+    stream[100] ^= 1;
+    CHECK(piece(&d, 0, 0, stream, 0, 4096) == NIC_IMAGE_MORE);
+    CHECK(piece(&d, 0, 0, stream, 4096, sizeof stream - 4096) == NIC_IMAGE_REFUSED);
+}
+
 int main(void)
 {
+    image_in();
     static uint8_t body[3000];
     static wire w;
     nic_loader l;

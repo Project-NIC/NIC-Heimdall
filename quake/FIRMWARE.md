@@ -19,9 +19,9 @@ same bus contract with one sensor or five. No configuration switch, no recompila
 **The node is dumb on purpose.** It owns no wall clock, no storage, no policy. What it does is
 bounded and small: it locks to the wire clock, samples five sensors on that clock, levels the
 seismic axes through one matrix, packs 32 B, and fires one frame per period in its slot. The one
-piece of arithmetic on the node is the 3×3 matrix multiply per sample; everything else — the
-tilt angle, the trigger's assessment, temperature correction, decimation, compression — is the
-head's or the server's.
+piece of arithmetic on the node is the 3×3 matrix multiply per sample; the trigger's assessment, the
+recording rule and the compression are the head's; the tilt angle, the temperature correction and
+the joining of the two accelerometers are the server's.
 
 | | |
 |---|---|
@@ -51,8 +51,8 @@ the last 64 starts kept through power-off, the steps of this table its steps. **
 station's units are settled:** where it lies in the flash and how it is read out, which the node's
 contract (`../core/PROTOCOL.md` §7) will carry.
 
-The 30-minute thermal settling is not the node's: it streams from `SYNC` and the head flags the
-settling (`../core/PROTOCOL.md` §4).
+The 30-minute thermal settling is not the node's: it streams from `SYNC`, and whoever reads the
+archive counts the 30 minutes from its first frame after the start (`../core/PROTOCOL.md` §4).
 
 ## 3. The states
 
@@ -211,14 +211,16 @@ Every period is the same sequence, driven by two interrupts and one timer compar
 processor asleep in `WFI` between them.
 
 ```
-   t = 0        TIM3 SYNC edge ─▶ the ADXL355 samples; the ICM samples on its own CLKIN phase
-   t ≈ 0.1 ms   INT_ADXL (PB0, EXTI0) ─▶ SPI1 DMA: 9 B, X/Y/Z 20-bit
-   t ≈ 0.1 ms   INT_ICM  (PB2, EXTI2) ─▶ SPI2 DMA: 12 B, accel X/Y/Z + gyro X/Y/Z 16-bit
+   t = 0        the frame boundary; the sensors' phases from it are §5's
+   t ≈ 2.4 ms   INT_ICM  (PB2, EXTI2) ─▶ SPI2 DMA: 12 B, accel X/Y/Z + gyro X/Y/Z 16-bit
+   t = 4.2 ms   TIM3 SYNC edge ─▶ the ADXL355 samples
+   t ≈ 4.3 ms   INT_ADXL (PB0, EXTI0) ─▶ SPI1 DMA: 9 B, X/Y/Z 20-bit
    after both   the levelling: three axis sets × R_level (FMAC, 3×3) ─▶ pack ─▶ the DMA buffer
    every 16th   SPI3: the SCL3300 (read-latest, 4 × 32-bit pipelined frames, CRC-8 checked)
    every 4th    SPI3: the RM3100 — POLL written on the compare, DRDY (PD10) timestamped, 9 B read; interpolated to g − 4 frames (§5)
    every 128th  I2C1: the INA237 voltage and current ─▶ VIN, the SUPPLY flag outside the window; I3C1: the TMP117 (2 B) ─▶ the REPORT frame
-   every period nq-detect on the seismic source ─▶ the ALARM flag; the QC verdict ─▶ status 2 + FAULT, the detail in HEALTH
+   every period nq-detect on the seismic source ─▶ the ALARM flag; an axis at its range ─▶ status 6
+   every 128th  the QC verdict ─▶ status 2 + FAULT, the detail in HEALTH
    at the slot  TIM2 compare ─▶ DE up ─▶ USART1 DMA, 40 B ─▶ DE down ─▶ the echo checked
 ```
 
@@ -249,11 +251,11 @@ ADXL355's 20-bit values go through the multiply at full width; the FMAC does thr
 per period in a few hundred cycles.
 
 **The packing** (`BUS.md`): each axis to **int16** — the ADXL355 by dividing off its low 4 bits
-toward zero (`drop_bits` 4, the surviving noise ~2.3 LSB — the dither that keeps averaging
-honest), the others as they are — then **saturated** to ±32767, so a railed axis clips and
-never wraps. Field order: ADXL X/Y/Z · ICM accel X/Y/Z · ICM gyro X/Y/Z · SCL3300 X/Y/Z · RM3100
-X/Y/Z · bytes 30–31 reserve, 0. An absent sensor's six bytes are zeros. Little-endian
-throughout.
+toward zero (`drop_bits` 4, the surviving noise ~2.3 LSB — the dither that keeps averaging honest),
+the others as they are — then **saturated** to ±32767, so an axis at its range clips and never
+wraps, and the frame says so in its `status`, 6 CLIPPED (§9). Field order: ADXL X/Y/Z · ICM accel
+X/Y/Z · ICM gyro X/Y/Z · SCL3300 X/Y/Z · RM3100 X/Y/Z · bytes 30–31 reserve, 0. An absent sensor's
+six bytes are zeros. Little-endian throughout.
 
 **The supply** is the `INA237`'s voltage and current on the power body, read once a second over
 I2C1 into `VIN`; outside `VIN_WINDOW` the node sets the **SUPPLY flag** in its own header and
@@ -291,8 +293,8 @@ the board's orientation. The SCL3300's mode is a hardware range chosen here once
 formula.
 
 The matrix persists across resets and is applied from boot; `HARD_RESET` puts it back to the
-identity. Recalibration is needed only if the node has moved. The reported tilt angle is not
-computed here — the head takes the arctangent of the SCL3300 vector.
+identity. Recalibration is needed only if the node has moved. The tilt angle is not
+computed here — the server takes the arctangent of the SCL3300 vector.
 
 ## 8. The control plane
 
@@ -350,19 +352,24 @@ present-mask — read on `GET HEALTH`; every entry other than OK raises the head
 until it clears. Held for every position from boot — *not fitted* is `NO_RESPONSE` with the
 present-mask bit clear, never indistinguishable from a fitted sensor reading zero.
 
-**Self-test, in quiet windows.** When the head asks (`SET SELFTEST`) and `nq-detect` is quiet:
-the ADXL355's and the ICM's built-in self-test — a known internal force, the datasheet-bounded
-delta on each axis — and the SCL3300's `STO` self-test output; a delta outside the bound is
-`SELFTEST_FAIL`. The stream carries the disturbed samples with `status` 4 WARMUP for the test's
-duration and the head drops them.
+**Self-test, in quiet windows.** When the head asks (`SET SELFTEST`) and `nq-detect` is quiet: the
+ADXL355's and the ICM's built-in self-test — a known internal force, the datasheet-bounded delta on
+each axis — and the SCL3300's `STO` self-test output; a delta outside the bound is `SELFTEST_FAIL`.
+The stream carries the disturbed samples with `status` 4 WARMUP for the test's duration; they are
+recorded like any other, and the server leaves them out by that code.
 
-**Value QC, at the write cadence (once a second), never per sample:** a railed axis (±32767 on two
-consecutive reads) → bit 1 *saturated*; a seismic axis without its ±LSB noise floor for a second (a
-stuck sensor reads a constant) → bit 2 *dead*; a cross-sensor disagreement — the ICM accelerometer's
-levelled vertical against the ADXL355's, more than 5 % of g apart for a second — → bit 3
-*inconsistent*. A sensor flagged dead is soft-reset once, reconfigured, and its next frames carry
-`status` 4 WARMUP; a second failure within a minute is `DEGRADED` in `HEALTH`, `FAULT` up. **Flag,
-never fake**: the raw value always goes up.
+**An axis at its range is no fault.** A strong shake takes the ADXL355 past ±2 g by design, and the
+ICM carries the peak. A frame with an axis at the end of its scale — the sensor's own reading there,
+or the levelled value at ±32767 — carries `status` 6 CLIPPED and raises nothing.
+
+**Value QC looks for a sensor that fails, once a second and never per sample.** *Dead*: a seismic
+axis that reads one constant for a second, at the end of its scale or anywhere on it — its noise
+moves it by a step or two, and no ground holds an axis past its range for a second. *Inconsistent*:
+the ICM accelerometer's levelled vertical more than 5 % of g from the ADXL355's for a second, with
+neither at its range. Either is `status` 2 SENSOR and the header's `FAULT`, the detail in `HEALTH`.
+A sensor found dead is soft-reset once, reconfigured, and its next frames carry `status` 4 WARMUP; a
+second failure within a minute is `DEGRADED` in `HEALTH`, `FAULT` up. **Flag, never fake**: the raw
+value always goes up.
 
 **Watchdogs.** The IWDG at 1 s, fed from the main loop after each period's packing; a hang is a
 reset and a rejoin (§4), counted in `HEALTH`. The CSS on HSE loss: NMI, HSI, mute, sensor clocks
@@ -430,10 +437,11 @@ timer alone.
 ## 13. What is tested, and where
 
 **On a PC, with the pins replaced by callbacks:** the enrolment state machine against a recorded
-sweep; the deadline arithmetic for every rung and slot; the packing at every range with railed
-and negative inputs; the levelling matrix against a synthetic gravity at 20 orientations; the
-STA/LTA on a recorded event and on quiet noise; the QC rules on a stuck axis, a railed axis and a
-diverging pair; the cells with a torn write and a full sector; the rejoin from a `TICK`.
+sweep; the deadline arithmetic for every rung and slot; the packing at every range with railed and
+negative inputs; the levelling matrix against a synthetic gravity at 20 orientations; the STA/LTA on
+a recorded event and on quiet noise; an axis at its range sent as CLIPPED and no fault, the QC on a
+stuck axis and on a diverging pair; the cells with a torn write and a full sector; the rejoin from a
+`TICK`.
 
 **On the bench, against `HARDWARE.md`:** `EXT_CLK` at 2²⁰ ± 0 and `CLKIN` at 41.94304 kHz on a
 counter; the ADXL355's `DRDY` within one `EXT_CLK` cycle of the `SYNC` edge; ICM and ADXL355

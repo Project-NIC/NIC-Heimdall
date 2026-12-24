@@ -6,7 +6,8 @@ A channel is the unit's LAYOUT channel: its fields in offset order, the k-th of 
 (frame · n + k) / (n · rows) in the second, so its rate is n · rows. It is named by its fields'
 name when one channel bears it, or as `#c` — channel c — always. On an Argus NUMBER the layout is
 its sondes' mini layouts at their positions, and a name takes the position: `X@0`, the X of the
-sonde at position 0; a position of zeros under state SENSOR is a sonde that is missing, no sample. The time is the record's second
+sonde at position 0; a position of zeros under state SENSOR is a sonde that is missing, no sample. A frame under state
+WARMUP — a sensor settling, or in its self-test — is no sample either. The time is the record's second
 less GPS − UTC from the `TIME` in force; a `CLIPPED` frame is SEED's clipping bit, a `DISTURBED`
 one its glitches bit; a later record of one frame replaces an earlier one (the SDK keeps the later).
 SEED's orientation is the name's last letter — Z, N, E; X 1, Y 2 — else the channel's number.
@@ -22,7 +23,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 import hmlf  # noqa: E402  (it puts NIC-SDK's tools on the path)
 
 LETTER = hmlf.LETTER
-SENSOR, CLIPPED, DISTURBED = 2, 6, 7
+SENSOR, WARMUP, CLIPPED, DISTURBED = 2, 4, 6, 7
 QUALITY = {CLIPPED: 0x02, DISTURBED: 0x08}
 
 
@@ -93,8 +94,8 @@ def samples(sections, seg, name):
     if recs is None:
         raise ValueError("H: a segment not read")
     for sec, fr, kind, st, form, data in recs:
-        if form or kind:
-            continue                    # a FILLER, an event line: no sample
+        if form or kind or st == WARMUP:
+            continue                    # a FILLER, an event line, a sensor settling: no sample
         at = fs[0].offset // 8 * 8
         if argus and st == SENSOR and not any(data[at:at + 8]):
             continue                    # the sonde is missing: a hole

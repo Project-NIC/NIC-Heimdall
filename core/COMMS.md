@@ -38,7 +38,7 @@ those win on any question of content.
 | link | between | medium | carries | owned by |
 |---|---|---|---|---|
 | GNSS in | receiver → Kronos | UART + PPS wire | lean NMEA, PPS-GNSS. The station's one NMEA parser is here; the ESP carries no GPS code | `blocks/gps-pps.md` |
-| Pip in | Pip → Kronos | UART + PPS wire on Kronos's second RX/TX + PPS socket — a crossed in-box cable, or a communication board on a remote Pip | second time source where fitted: NMEA and `$PNIC` in, PPS on the wire; Kronos's `$PNIC,HELLO` every second is what keeps the socket served. **Pip is also a NodBus unit, type 12, on its other body** — the SID channel goes up the spur | `../tesla/pip/FIRMWARE.md` §8 · `blocks/gps-pps.md` |
+| longwave in | Pip or Jansky → Kronos | UART + PPS wire on Kronos's second RX/TX + PPS socket — a crossed in-box cable, or a communication board on a remote one | second time source where fitted: NMEA and `$PNIC` in, PPS on the wire; Kronos's `$PNIC,HELLO` every second is what keeps the socket served. **Each is also a NodBus unit, type 12 or 14, on its other body** — its records go up the spur | `../tesla/pip/FIRMWARE.md` §8 · `../jansky/FIRMWARE.md` §7 · `blocks/gps-pps.md` |
 | PPS-K | Kronos → Mayak + every Bifrost | the PPS pair of the M-LVDS time bus (`DS91C176` drivers, `THVD1450` receivers), one ribbon | the precise second edge. Never software-forwarded | `blocks/gps-pps.md` |
 | network clock | Kronos → every Bifrost and the Mayak | the CLK pair of the M-LVDS time bus (`DS91C176` driver, `THVD1450` receivers) | 2²², the spur's own rate — a Bifrost passes it to its spurs undivided, 2²³ on-board. Kronos is the only source; the Mayak receives it and its firmware does not use it | `blocks/nodbus.md` |
 | time bus | Kronos ↔ Mayak ↔ every Bifrost | I²C, one bus in a star, multi-master | Kronos, once a minute and on a change of quality, to all: the label naming the second PPS-K just marked, the date in it; the receiver counts the seconds in between on PPS-K, and PPS-K is the liveness. The Mayak, when it has something: the coarse seed, the position, a change; quality is a register it reads. Cards only listen | `blocks/gps-pps.md` |
@@ -73,10 +73,10 @@ NUMBER` on ModBus, and means the same thing always** — the path is never in a 
 
 | direction | what lives here |
 |---|---|
-| M→N | DISCOVER (broadcast, RC only; the reply carries the unit's tag) · ASSIGN_ADDR (by tag) · TICK · RESEND · SET |
+| M→N | DISCOVER (broadcast, RC only; the reply carries the unit's tag) · ASSIGN_ADDR (by tag) · TICK · RESEND · SET · LOAD · APPLY |
 | N→M | ACK · ERROR, only as the answer to a command · `REPORT` once a minute; a fault is the header's `FAULT` flag, its detail `HEALTH` on `GET` |
 | M↔N | GET — everything read or set is a register; the reply comes under the same op |
-| M→C | **FLOOR · PORT_PWR · PORT_CLK** — the card holds no policy; it drives a pin and reports |
+| M→C | **FLOOR · PORT_PWR · PORT_CLK** — the card holds no policy; it drives a pin and reports · LOAD · APPLY, its own image |
 | bcast | SYNC · BUSCFG · END · HARD_RESET · EVENT |
 
 ## The tunnels
@@ -85,9 +85,9 @@ NUMBER` on ModBus, and means the same thing always** — the path is never in a 
   data, its RTU CRC) and sends it down as a DATA frame, `kind` TUNNEL, in the gaps; the bridge node
   (Palatine) is a **byte pipe** — unwrap, stream onto the arm verbatim, wrap the whole reply as
   `kind` TUNNEL_REPLY. One question open per bridge, one answer. The first payload byte is the
-  length, 31 B at most, nothing is fragmented and no node retries — timeout is an `ERR`, end-to-end
-  retry is the Mayak's. **The head never speaks Modbus onto a spur** and **the mini bus has no
-  tunnel** (`PROTOCOL.md` §1 · §9).
+  length, 31 B at most, nothing is fragmented and no node retries — timeout is an `ERROR`,
+  end-to-end retry is the Mayak's. **The head never speaks Modbus onto a spur** and **the mini bus
+  has no tunnel** (`PROTOCOL.md` §1 · §9).
 - **Kronos emulates a GPS to the station.** PPS-K plus the label are exactly what a receiver
   gives, so the Mayak's GPS-handling path is unchanged (`blocks/gps-pps.md`).
 - **A card is addressed like a unit.** `TYPE«4 | NUMBER` with TYPE 2, the same 12 B CONTROL frame,

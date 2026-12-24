@@ -104,6 +104,19 @@ def main():
         assert cd == {"counter": 44, "command": '{"cmd":"recommission"}'}
         rf = session.command(KEY, STATION, 0, '{"cmd":"refresh"}')
         assert session.parse_command(bytes(16), STATION, 44, session.unframe(rf[:-1])[1])["counter"] == 0
+        img = session.image_stream(5, 0, 0x0102, bytes(range(256)) * 80)
+        held, stored = b"", 44
+        for m in session.image(KEY, STATION, 45, 0, 0x52, img, 8192):
+            p = session.parse_image(KEY, STATION, stored, session.unframe(m[:-1])[1])
+            assert (p["bus"], p["address"], p["offset"]) == (0, 0x52, len(held))
+            held, stored = held + p["bytes"], p["counter"]
+        assert held == img and stored == 47
+        for st, key in ((47, KEY), (44, bytes(16))):
+            try:
+                session.parse_image(key, STATION, st, session.unframe(m[:-1])[1])
+                raise AssertionError("a stale or forged IMAGE passed")
+            except ValueError:
+                pass
         new_k1 = bytes(range(0xA1, 0xA9))
         sk = session.set_k1(K0, STATION, 45, new_k1)
         assert new_k1 not in sk

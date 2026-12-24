@@ -88,7 +88,7 @@ the ODR is derived from the network timebase, not disciplined toward it.
 | supply | 1.71–3.6 V, 0.88 mA (6-axis, low-noise) |
 | package | LGA-14, 2.5 × 3.0 × 0.91 mm |
 
-**The two accelerometers run together at different ranges and the head stitches them**: the
+**The two accelerometers run together at different ranges and the server joins them**: the
 ADXL355 while in range, the ICM for the peaks the ADXL355 clipped — at those amplitudes the ICM's
 coarser step is a negligible fraction of the signal. **±8 g is twice the strongest ground
 acceleration on the instrumental record** (≈ 4.1 g, Iwate-Miyagi 2008); ±16 g doubles it for

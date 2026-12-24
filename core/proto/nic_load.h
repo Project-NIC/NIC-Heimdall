@@ -1,6 +1,7 @@
 /* A stream down and a trial boot, as core/PROTOCOL.md §7 fixes them: LOAD, the kind 9 frames —
  * the image header first, the body after, the last frame padded — and APPLY, the new image booted
- * untried and confirmed by its first answered GET VERSION. The flash and the persisted cells are
+ * untried and confirmed by its first answered GET VERSION; and before them the server's pieces of an
+ * image put together at the head (§6). The flash and the persisted cells are
  * the firmware's, reached through callbacks; this is the logic, on a PC as on the MCU. */
 #ifndef NIC_LOAD_H
 #define NIC_LOAD_H
@@ -74,6 +75,27 @@ uint32_t nic_stream_frames(uint32_t length, uint8_t payload);
 void nic_stream(const nic_image_header *h, const uint8_t *body, uint8_t addr, uint8_t unix0,
                 uint8_t payload, void (*emit)(void *ctx, const uint8_t *frame, size_t len),
                 void *ctx);
+
+/* ------------------------------------------------------------------ the head's side */
+
+/* An image on its way down: the pieces of the server's `IMAGE` messages put together in the
+ * firmware's buffer as the stream's own bytes, the header and the body. One at a time. */
+typedef struct {
+    uint8_t *buf;
+    uint32_t size;
+    uint8_t bus, addr;       /* the board it is for; 0 · 0 the head itself */
+    uint32_t got;            /* the bytes in, from offset 0 */
+    nic_image_header h;
+} nic_image_in;
+
+enum { NIC_IMAGE_MORE = 0, NIC_IMAGE_WHOLE, NIC_IMAGE_REFUSED };
+
+void nic_image_init(nic_image_in *d, uint8_t *buf, uint32_t size);
+/* A piece whose counter and tag nic_cmd.c has checked: its message's body after the counter — bus,
+ * address, offset 4 B, the bytes. Offset 0 begins anew. Whole when the header's length is in and its
+ * CRC-32 right; refused — and what had come dropped — out of its place, for a board with no `LOAD`,
+ * for another TYPE than the address's, or longer than the buffer. The body is at buf + NIC_PAYLOAD. */
+int nic_image_take(nic_image_in *d, const uint8_t *body, size_t n);
 
 /* ------------------------------------------------------------------ the trial boot */
 

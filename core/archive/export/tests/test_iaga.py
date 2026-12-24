@@ -78,7 +78,7 @@ def main():
 
 def argus():
     """Two sondes under one Argus NUMBER: each its own series by name and position, a missing one's
-    zeros no sample."""
+    zeros no sample, nor a frame under WARMUP."""
     mini = [LayoutField(2 * c, 2, True, False, c, 0, -2, 1, 0, b"XYZ"[c:c + 1], b"nT") for c in range(3)]
     w = hmlf.Writer(Header(0x30, 1, T0, 0x123456, 0, [
         hmlf.unit_section(1, 3, 1, 1, 1, 32, (0x11, 0x12, 0, 0)), hmlf.layout_section(2, 1, 1, 0, mini),
@@ -86,18 +86,20 @@ def argus():
     recs = []
     for i in range(320):
         gone = 64 <= i < 96                                       # the second sonde silent a second
+        warm = 128 <= i < 144                                     # a sensor settling half of one
         pl = b"".join(v.to_bytes(2, "little", signed=True) for v in (i, -i, 7)) + bytes(2)
         pl += bytes(8) if gone else b"".join(v.to_bytes(2, "little", signed=True) for v in (1000 + i, i, 8)) + bytes(2)
-        recs.append((T0 + 18 + i // 32, i % 32, 0, 2 if gone else 0, 0, pl + bytes(16)))
+        recs.append((T0 + 18 + i // 32, i % 32, 0, 2 if gone else 4 if warm else 0, 0, pl + bytes(16)))
     assert w.segment(recs)
     path = os.path.join(tempfile.mkdtemp(), "argus.mlf")
     open(path, "wb").write(bytes(w.image))
     g = mlfseries.load_glue(os.path.join(HERE, "..", "glue.py"))
     ch, _, v = mlfseries.series([path], g, "Y@0")
     assert ch["name"] == "Y" and ch["rate_num"] == 32
-    assert [(x[0], x[1]) for x in v] == [(T0 * 32 + i, -i) for i in range(320)]
+    assert [(x[0], x[1]) for x in v] == [(T0 * 32 + i, -i) for i in range(320) if not 128 <= i < 144]
     _, _, v = mlfseries.series([path], g, "X@1")
-    assert [(x[0], x[1]) for x in v] == [(T0 * 32 + i, 1000 + i) for i in range(320) if not 64 <= i < 96]
+    assert [(x[0], x[1]) for x in v] == [(T0 * 32 + i, 1000 + i) for i in range(320)
+                                         if not 64 <= i < 96 and not 128 <= i < 144]
     assert mlfseries.series([path], g, "#3")[2] == v
     sec = hmlf.Reader(bytes(w.image)).header.sections
     assert g.channel(sec, "X") is None and g.channel(sec, "X@2") is None

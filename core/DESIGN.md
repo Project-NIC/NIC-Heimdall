@@ -32,7 +32,7 @@ space and are indexed below with the rest; a number is never issued twice.
 | D15 | Quake: the SCL3300 as a second, independent tilt reading | `../quake/HARDWARE.md` |
 | D16 | Quake: the ranges, and the ICM as the seismic fallback | `../quake/HARDWARE.md` |
 | D17 | Quake: the SCL3300 read slowly; ranges are deployment settings | `../quake/FIRMWARE.md` §6 |
-| D18 | Quake: the tilt angle on the head; compression at storage | `../quake/FIRMWARE.md` §7 · `../quake/BUS.md` |
+| D18 | Quake: the tilt angle on the server; compression at storage | `../quake/FIRMWARE.md` §7 · `../quake/BUS.md` |
 | D21 | Quake: only the ranges are tunable at run time | `../quake/FIRMWARE.md` §8 |
 | D22 | Quake: the supply and the temperatures off the payload | `../quake/BUS.md` · `../quake/WHY.md` |
 
@@ -48,7 +48,7 @@ space and are indexed below with the rest; a number is never issued twice.
 | D12 | A unit's image is loaded over its own link as a stream and booted as a trial; `BOOT0` the factory path | `PROTOCOL.md` §7 |
 | D13 | The comm library is a universal frame bridge; semantics live in the application | `PROTOCOL.md` §1 |
 | D19 | Final framing: two lean frames | `PROTOCOL.md` §1 |
-| D20 | Runtime setting changes roll over to a new storage table | `PROTOCOL.md` §5 |
+| D20 | A setting changed at run time opens a new configuration in the same file | `PROTOCOL.md` §5 |
 | D23 | Node identity is the board's TYPE plus the NUMBER the sweep assigned — not a label on a box and not the MCU UID | `PROTOCOL.md` §2 |
 | D24 | Self-running TDMA slots + per-sample status byte | `PROTOCOL.md` §3 |
 | D25 | Master uplink: the modem by what it can — LoRa and satellite out-only (+ resend), LTE-M the authenticated session; Wi-Fi optional & rich | `PROTOCOL.md` §6 |
@@ -77,7 +77,7 @@ space and are indexed below with the rest; a number is never issued twice.
 | D48 | microSD power-loss integrity: FAT kept, self-healing archive, flush on brownout | `PROTOCOL.md` §6 |
 | D49 | Clock state-of-health: a low-rate channel, not a bit in every record | `PROTOCOL.md` §4 |
 | D50 | Instrument-response gain is a USER setting (mantissa × 10^exp10) | `PROTOCOL.md` §5 |
-| D51 | Settling / cold-start flag: mark warm-up data, don't drop it | `PROTOCOL.md` §4 |
+| D51 | Settling after a cold start: the data are kept, the archive's reader counts the time | `PROTOCOL.md` §4 |
 | D52 | Sensor self-test: the node checks its own sensors in quiet periods | `PROTOCOL.md` §7 |
 | D53 | Universal per-sensor diagnostics → master: report WHICH sensor is failing | `PROTOCOL.md` §7 |
 | D54 | withdrawn as an option too: no front has a mux; seismo runs FULL-RATE | `WHY.md`, *Subcommutation — cancelled* |
