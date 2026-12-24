@@ -29,7 +29,7 @@ four kinds in all, and the same bits mean something else on each board. A first 
 room for 255 kinds and one meaning for each.
 
 **Eight slots.** The bus at 2²⁰ gives a slot four frame-times, and five of them fit it. Eight want
-2²¹, which the glass boards do not carry.
+2²¹, and a unit alone on its port runs at 2²⁰, on copper and on glass alike.
 
 **The samples kept, or sent, for an unknown impulse.** The unit measures; it keeps no recordings. An
 unknown impulse goes out with its time, strength and direction like every other, under its own code.

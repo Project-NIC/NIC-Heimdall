@@ -104,8 +104,9 @@ fused.
 ## The 3×3 grid, the line and the sector fan — superseded
 
 A 3×3 grid at 0.5–1 km or a line along the cable route, ~4 to ~16 sondes; on a one-arc island a
-4–5-sonde fan facing the source. Now a ring of 4, 8 or 12, Pascal's rule too; **every sonde is a
-laid cable, so twelve is the ceiling**.
+4–5-sonde fan facing the source. Now a ring of 4, 8 or 12 in the shallow water, Pascal's rule too,
+and the fan only in Atlantis's shelved deep tier; **every sonde is a laid cable, so twelve is the
+ceiling**.
 
 ## The PLL reference — 16, 4 and 2 MHz refused
 

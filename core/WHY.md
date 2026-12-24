@@ -107,7 +107,7 @@ for, took a seed pulse from the head (PPS-SEED), ran two I²C buses (labels; an 
 link with an ATTN interrupt), and a card's role came from firmware and socket. Replaced by one
 time-socket pinout for cards and head, with `ATTN` tied to 3V3 on Kronos against a card pull-down:
 **the presence level makes the role, so one firmware serves both** and no Argus jumper is needed.
-The seed went: a head with only Wi-Fi NTP or a LoRa beacon has no edge worth disciplining a 0.3 ppm
+The seed went: a head with only Wi-Fi NTP or a LoRa beacon has no edge worth disciplining a ±1 ppm
 oscillator against, so it writes the coarse second and Kronos tags the time seeded.
 
 ## A unit asking for a repeat of what it received badly — declined
@@ -243,10 +243,10 @@ CONTROL was `unix.0 · frame · TYPE|NUM · op · arg0 · arg1 · CRC16`, a sond
 by address hop by hop. **The mini and NodBus type spaces share the byte**, mini types landing on
 host numbers — Gauss 0x1n on the Mayak's, Quark 0x2n on the Bifrosts', Pascal 0x3n on the Arguses' —
 so a `GET` to Pascal 1 reads as Argus 1 on a trunk, and a Bifrost knows only its children. `SUB`
-names the last hop, and only an Argus acts on it. Merging the spaces was refused: three NodBus codes
-and three mini types are left. 12 B, not 16, because **16 B is the mini DATA frame and length alone
-tells frames apart**; `arg2` gave `SET` and a byte-wide `GET` 16 bits (Pascal's `ALARM`, default
-1000).
+names the last hop, and only an Argus acts on it. Merging the spaces was refused: NodBus has given
+out all its codes but the one reserved for `Neutron`, so the three mini types would find none. 12 B,
+not 16, because **16 B is the mini DATA frame and length alone tells frames apart**; `arg2` gave
+`SET` and a byte-wide `GET` 16 bits (Pascal's `ALARM`, default 1000).
 
 Dropped: a `TUNNEL` frame to the Argus — 40 B for a 12 B question; a second address byte in DATA —
 position carries identity and the 40 B frame had no byte spare; the whole path in the frame — the
@@ -344,8 +344,8 @@ for 100 kHz-class module converters; no board carried it. Boards then used the 0
 `GZ1608D601TF` against clock edges, 2.2 µH against bucks, and 33 Ω + 10 µF + 100 nF on magnetometer
 rails. **The bead is 600 Ω at 100 MHz but a few ohms at the 1–2.7 MHz every rail carries first**,
 and the 1×9 module sheets ask ~1 µH, so every position became 2.2 µH into 10 µF + 100 nF. That fails
-on fast converter interfaces, whose 17–44 MHz fundamentals and harmonics sit **above the inductor's
-69 MHz self-resonance, where it is a capacitor**: they add a bead after the 10 µF, the 0805
+on fast converter interfaces, whose 17–44 MHz fundamentals have harmonics **above the inductor's 69
+MHz self-resonance, where it is a capacitor**: they add a bead after the 10 µF, the 0805
 `GZ2012D301TF` (300 Ω, 0.20 Ω, 500 mA; the 0603 has 0.45 Ω, 200 mA).
 
 ## Three equally good crystal values — superseded

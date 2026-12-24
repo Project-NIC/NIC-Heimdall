@@ -191,8 +191,8 @@ frame still carries the total.
 SiPM and PIN as two records, so the archive held their ratio at frame resolution and showed the SiPM
 saturating. **Two instruments with overlapping windows are one measurement**: the handover joins
 them per event (SiPM below 500 keV, PIN above 700, a blend between). The watch survives as a
-verdict: their area ratio against a persisted constant, over 10 % out `DIAG DEGRADED`. The second
-NUMBER would have bought the evidence at a permanent slot of the eight on a card.
+verdict: their area ratio against a persisted constant, over 10 % out `HEALTH` DEGRADED. The second
+NUMBER would have bought the evidence at a permanent slot of the sixteen on a card.
 
 ## The burst channel as counts per time slice, or as per-particle timestamps — dropped
 
@@ -206,9 +206,9 @@ has no particles to stamp. The slices then carried PIN current-mode energy, sixt
 
 Helion held type 10, `Quark-Neutron/Positron` answering as two NODs under *one quantity per NOD*, a
 rule from when the neutron channel was to carry energy. A `⁶LiF/ZnS(Ag)` screen and a discriminator
-give a two-byte count: **its own address bought a 32 B payload for two bytes** and a card slot — and
-`Quark-Tubes` already put four channels in one 8 B payload. The count is now the last word of
-`Positron`'s record; type 10 is reserved for `Neutron`.
+gave a two-byte count: **its own address bought a 32 B payload for two bytes** and a card slot — and
+`Quark-Tubes` already put four channels in one 8 B payload. `Neutron`'s two counts, thermal and
+epithermal, now ride in `Positron`'s record; type 10 is reserved for `Neutron`.
 
 ## Flags in the payload — superseded by the frame header
 

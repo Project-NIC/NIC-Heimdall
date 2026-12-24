@@ -92,7 +92,7 @@ failsafe-high never read.
 ## The up port's `LINE_EN` on a GPIO, `FAULT` on the bodies, its power-body `ID` unread — superseded
 
 No processor pin switches a Galvani board at a unit end: `LINE_EN` is held in the socket, freeing
-PD0. No board drove `FAULT`. A power board is known by its resistor, `INA238` or not, so its `ID`
+PD0. No board drove `FAULT`. A power board is known by its resistor, `INA237` or not, so its `ID`
 is read — ten channels.
 
 ## A buffer as deep as its delay — superseded by 192 frames

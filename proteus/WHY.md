@@ -45,7 +45,7 @@ The second port had nothing to carry.
 ## A buck per section — superseded by one buck
 
 The separate boards keep a buck per section so a shorted port browns out only its branch. Here the
-one port is an isolated island and the one plug-in carries its own `INA238`, so **the isolation
+one port is an isolated island and the one plug-in carries its own `INA237`, so **the isolation
 buys nothing**; one `LMR43620` carries the board.
 
 ## The isolated block as a bought box in the cabin — superseded by a brick on the PCB

@@ -59,7 +59,7 @@ The board gets a regulated 12 V; every low-rail part is rated 50 V.
 ## The in-box Quake, the segment and the 3 W budget — superseded
 
 An in-box Quake; up to eight nodes on one ≤ 3 W converter, a plug in the last free `OUT`. **A
-measuring unit is never in the box**: one node per run, an 80.6 Ω jumper, the `INA238` trip at
+measuring unit is never in the box**: one node per run, an 80.6 Ω jumper, the `INA237` trip at
 that node's commissioned load.
 
 ## The half/full-duplex strap, the USART's hardware `DE`, `LINE_EN` on PE3 — superseded
