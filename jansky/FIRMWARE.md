@@ -144,9 +144,16 @@ to spare.
         └──▶ D. the narrow places: a carrier with its sidebands, on its own ─▶ time codes · texts
 ```
 
-**The port and Linux.** 16.8 MB and 128 interrupts a second. TI's driver for the port is written for
+**The port and Linux.** 16.8 MB and 256 interrupts a second. TI's driver for the port is written for
 sound: it declares 8 to 192 kHz (`davinci-mcasp.c`) and has to be extended to 2²⁰, with the clock
-and the frame taken from outside. That is the one change in the kernel's drivers.
+and the frame taken from outside. That is the one change in the kernel's drivers. One period of its
+DMA is 64 KB at the most (`udma-pcm.c`), so a round is two periods.
+
+**The samples are never copied.** The DMA writes them into the ring by itself, and our program reads
+the same memory, mapped to it (`mmap`, which TI's driver offers). The kernel only says that a round
+is full. The program's thread that takes the rounds goes before everything else on the module. It
+may come late by almost the whole ring, 0.5 s, so the kernel needs no real-time patch. All the
+computing is in the program, none of it in the kernel ([`WHY.md`](WHY.md#the-modules-system)).
 
 ### A. The impulses
 

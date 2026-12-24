@@ -128,6 +128,20 @@ block of memory 8 388 608, 16 rounds.
 **Only the first step has to keep up with the samples.** All the others work from its channels,
 which stay in the memory for one second.
 
+**The samples are never copied,** 268 MB a second of them. The camera input writes them into the
+four blocks by itself, and our program reads the same memory, mapped to it (`mmap`, which Rockchip's
+driver offers). The kernel's driver only gives the input the next empty block and says which one is
+full.
+
+- **The blocks lie in cached memory,** and the driver clears a block from the cache before it hands
+  it over; read uncached, they would slow the first step. Rockchip's driver lets the program ask
+  for such blocks (`allow_cache_hints` in `cif/capture.c`).
+- **The cores are divided:** three A53 have the coarse look and nothing else, the fourth the system,
+  its interrupts, the storage and the search, the A72 the rest (§12).
+- **No real-time patch is needed:** three blocks wait while one is worked through, 3/8 s.
+- **All the computing is in the program,** none of it in the kernel
+  ([why](../jansky/WHY.md#the-modules-system)).
+
 ### 1. The coarse look
 
 - Loop A is taken as the real part and loop B as the imaginary one of the same transform; the two

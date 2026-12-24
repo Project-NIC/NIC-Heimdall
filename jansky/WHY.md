@@ -74,6 +74,10 @@ mended for years without waiting for the maker.
 **A system on a partition of the eMMC.** One file in the memory cannot be harmed by a cut supply,
 and an update is one file written.
 
+**The filters and the transforms in the kernel.** The program reads the very memory the DMA writes,
+so nothing would be faster. A mistake in the kernel stops the whole module; a mistake in the program
+only starts the program again.
+
 ## The way of the samples into the module
 
 **Through the H523.** It has no port for three serial lines at 33.6 MHz with one clock, and it would
