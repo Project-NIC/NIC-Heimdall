@@ -100,7 +100,7 @@ on the arm's Galvani boards, and what reaches this board is what the basic set t
 | sensor I²C | **I2C3** | PD6 · PD7 | the header | 100 or 400 kHz, the profile's |
 | sensor SPI | **SPI1** + `CS` PA4 | PA5 · PA6 · PA7 | the header | the profile's mode |
 | sensor UART | **USART2** | PA2 · PA3 | the header | the profile's rate |
-| 1-Wire | GPIO, open drain | PD3 | the header | bit-banged on TIM6 |
+| 1-Wire | GPIO, open drain | PD3 | the header | bit-banged on TIM7 |
 | general | GPIO | PE5 · PE6 | the header | the profile's |
 | a clock out | **MCO1** | PA8 | the header | 2²⁰…2²⁴ off the PLL |
 | clock | **HSE crystal** | PH0 · PH1 | 2²⁴ | |
@@ -220,7 +220,8 @@ PD0–PD2 · PD5 · PD8–PD13 · PD15 · PE0 · PE3 · PE4 · PE7–PE15).
 
 | timer | bits | kernel | pins | job |
 |---|---|---|---|---|
-| **TIM6** | 16 | 2²⁷ ÷ prescaler | none | the RTU frame gap, the 1-Wire bit timing, the profiles' conversion waits |
+| **TIM6** | 16 | 2²⁷ ÷ prescaler | none | the RTU frame gap |
+| **TIM7** | 16 | 2²⁷ ÷ prescaler | none | the 1-Wire bit timing, the profiles' conversion waits |
 | all others | | | | free — nothing on this board is timed to a grid; a polled arm carries no clock and the host stamps the value when it polls |
 
 ### Clock tree

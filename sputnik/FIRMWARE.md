@@ -56,7 +56,7 @@ in every record says which constellation it was (`BUS.md`, *The five slots are o
 | 3 | the rail | `PGOOD` (PD14) read | low: `HEALTH` *rail*, `FAULT` up, the node runs |
 | 4 | IDs | ADC1 reads `ID_D` (PC0), `ID_P` (PC1), `ID_T` (PC2) once, 16× oversampled, ratiometric: the boards on the NodBus socket's two bodies and on the clock-run socket, or 1.00 empty, or 0.00 shorted. **`ID_T` = 1.00 means no clock run: the relay of step 7 is not started** | a ratio in no window is *unknown board*; the node runs |
 | 5 | the receiver | `GNSS_RST` released; UART5 (COM3) at 115 200 waits for the receiver's boot banner, **3 s** at most; then the configuration of §6 is sent line by line, each answered `$command,…,response: OK` before the next — the first line, `CONFIG SIGNALGROUP 2`, reboots a receiver whose group differed, so after it the node waits for the banner once more, 3 s at most, before line 2 | no banner, or a line refused: `GNSS_RST` pulsed and the sequence repeated once; then `HEALTH` NO_RESPONSE for the receiver and the node enrols anyway, sending empty epochs |
-| 6 | the streams | USART2 (COM1) at 921 600, circular DMA into a 4 kB ring, idle-line interrupt; UART4 (COM2) at 115 200, circular DMA into 256 B | — |
+| 6 | the streams | USART2 (COM1) at 921 600, circular DMA into a 16 kB ring — an epoch of 60 satellites at four to five signals is 6–7.5 kB without a gap — read at the half, at the end and on the idle line; UART4 (COM2) at 115 200, circular DMA into 256 B | — |
 | 7 | the relay | if `ID_T` names a board: USART6 at 115 200 listening, `DE_T` low, until Kronos's heartbeat `$PNIC,HELLO*hh` arrives (`../kronos/FIRMWARE.md` §4) — every second from a live Kronos; then `DE_T` high — the heartbeat gates the stream on `DE_T` alone — and the idle-line handler of UART4 queues what arrived as one USART6 DMA transmit. Nothing within **30 s**: the socket stays off, `HEALTH` *clock run unanswered*, `FAULT` up; a heartbeat arriving later serves it | — |
 | 8 | the timebase | TIM2 free-running at 2²⁷ once locked (step 10); CH1 captures the PPS on PA15, CH2 the start-bit edges on PB3 | — |
 | 9 | the power body | I2C1: the `INA237` on `ID_P`'s board configured; `ALERT` (PC8) an EXTI | no answer where `ID_P` names a power board: `HEALTH` *no telemetry*, `FAULT` up |
@@ -224,7 +224,7 @@ message the node builds the epoch in a 3 kB buffer:
 | part | content | size |
 |---|---|---|
 | the lag | two bytes: how far back the epoch belongs, in units of **2⁻¹⁰ s**, measured from the frame the first chunk is numbered with to the receiver's epoch tag | 2 B |
-| Tier B, per satellite | PRN · elevation · flags · slot count, then three 9 B frequency slots in the backbone order of `BUS.md`; pseudorange and carrier phase relative to the satellite's arc base, SNR as `(C/N₀ − 20) × 4` | 31 B × N |
+| Tier B, per satellite | PRN · elevation · flags · slot count, then three 9 B frequency slots in the backbone order of `BUS.md`, the older signal where the satellite has no newer one, told in the flags; pseudorange and carrier phase relative to the satellite's arc base, SNR as `(C/N₀ − 20) × 4` | 31 B × N |
 | a geometry record | one satellite an epoch, round-robin: `PRN · 0xFE · azimuth` (uint16, 0.01° — the receiver gives whole degrees, so the value is a multiple of 100), the latest `SATSINFO` value | 4 B |
 | Tier C | the decoded augmentation pages that changed since the last epoch, each as `source · length · page` | as they come |
 | padding | zeros to the chunk boundary — the reader walks records until a zero at a PRN position; **an epoch that would end exactly on a chunk boundary is followed by one chunk of zeros**, so an epoch's first chunk is always the first non-zero chunk after padding | ≤ 32 B |
@@ -361,7 +361,7 @@ receiver holds its own almanac in its own memory and starts as fast as it starts
 | DMA | 8 — USART1 TX, USART3 RX, USART2 RX, UART4 RX, UART5 RX/TX, USART6 TX, ADC1 | 16 |
 | timers | TIM2 timebase (CH2 the capture, CH1 the PPS) · TIM4 the link's ranging · TIM3 the clock run's turnaround · TIM6 housekeeping | |
 | interrupts, by priority | 0 the RXD capture · 1 the five slot compares · 2 the USART idle lines (COM1 first) · 3 the PPS capture · 4 `ALERT` · 5 I2C1 · 6 the ADC · 7 TIM6 | |
-| SRAM | the COM1 ring 4 kB · the epoch buffer 3 kB · the chunk queue 256 × 32 B = 8 kB · the circular buffer 960 × 40 B = 38.4 kB · the arc table 64 × 3 × 16 B · ~2 kB of state | 272 KB |
+| SRAM | the COM1 ring 16 kB · the epoch buffer 3 kB · the chunk queue 256 × 32 B = 8 kB · the circular buffer 960 × 40 B = 38.4 kB · the arc table 64 × 3 × 16 B · ~2 kB of state | 272 KB |
 | flash | the image · the cells 8 KB | 512 KB |
 | CPU | < 3 %: one `OBSVMCMP` of 60 satellites parsed and differenced in under 1 ms, five times a second; five frames a round; `WFI` otherwise | 2²⁷ |
 

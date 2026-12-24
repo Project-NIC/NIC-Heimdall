@@ -653,12 +653,12 @@ coulomb count, the shed, the ordered shutdown and the survival loop's wake
 
 **On a PC, with the pins replaced by callbacks:** the trunk parser against recorded traffic — a 48 B
 record cut by a stall, a 12 B `ERROR` between two records, a CRC miss, its `RESEND` and the repeat;
-the reassembly with frames arriving 0.9 s and 1.1 s late; every recording rule against recorded
-traffic, its edges kept; the spool's segments, entries and file change against the MLF reader, and
-every NRC stream round-tripped; the boot's binary search on a file cut mid-segment; the tree
-composed from three cards' tables and an Argus's; the renumbering cases of §7 one by one; the
-mirror's three states; the MAC with a replayed nonce; the values frame's fields and the rate limit;
-the session's resume from a `CURSOR` in the middle of a file; the coulomb estimate against a
+the reassembly with frames arriving 1.2 s and 1.3 s after their second's end; every recording rule
+against recorded traffic, its edges kept; the spool's segments, entries and file change against the
+MLF reader, and every NRC stream round-tripped; the boot's binary search on a file cut mid-segment;
+the tree composed from three cards' tables and an Argus's; the renumbering cases of §7 one by one;
+the mirror's three states; the MAC with a replayed nonce; the values frame's fields and the rate
+limit; the session's resume from a `CURSOR` in the middle of a file; the coulomb estimate against a
 recorded week of Hermes blocks; the ordered shutdown's sequence and the survival loop's wake; the GO
 / NO-GO from a recorded set of `HEALTH` frames; the console's command set.
 

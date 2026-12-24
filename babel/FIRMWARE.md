@@ -96,7 +96,7 @@ round.
 
 ## 5. The reads
 
-Each profile runs its own read on TIM6's schedule — a conversion started, its wait, the result
+Each profile runs its own read on TIM7's schedule — a conversion started, its wait, the result
 read and converted, the block updated under one interrupt-free copy so a poll never sees half a
 value. A profile that needs the sensor clocked runs MCO1 at the power of two it asks for, 2²⁰…2²⁴,
 while the position is fitted. **Cadences are the profile's constants, 1 s to 1 h**; a value polled
@@ -134,8 +134,8 @@ tunnel: the NUMBERs to 3, the settings to their defaults, the rate to 19 200.
 
 ## 9. Budget and tests
 
-USART1; the header's I2C3, SPI1, USART2, PD3, PE5/PE6, MCO1; TIM6 — under 1 % of the core at 2²⁷;
-the engine ~8 kB of flash, a profile a few kB.
+USART1; the header's I2C3, SPI1, USART2, PD3, PE5/PE6, MCO1; TIM6 and TIM7 — under 1 % of the core
+at 2²⁷; the engine ~8 kB of flash, a profile a few kB.
 
 **On a PC, the engine with the pins as callbacks:** four slaves on one line; a read across a
 block; a write to a read-only register; a broadcast write; the sweep's renumbering; the rate

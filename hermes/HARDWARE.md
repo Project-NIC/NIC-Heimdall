@@ -176,7 +176,8 @@ PC9–PC15 · PD2 · PD3 · PD5 · PD8–PD15 · PE0 · PE4 · PE6–PE15).
 
 | timer | width | clock | channels used | role |
 |---|---|---|---|---|
-| **TIM6** | 16 | the core clock | none | the Modbus RTU frame gap (3.5 characters) and the poll cadence |
+| **TIM6** | 16 | the core clock | none | the Modbus RTU frame gap (3.5 characters) |
+| **TIM7** | 16 | the core clock | none | the poll cadence |
 | all others | | | | free — nothing on this board is timed to a grid |
 
 ### Clock tree

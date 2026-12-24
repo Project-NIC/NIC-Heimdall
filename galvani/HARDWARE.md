@@ -104,7 +104,7 @@ temperature and with how close the part runs to its rating, and on an island it 
 same small budget as the island's own load. Buying more volts than the position needs buys the
 leakage down, and the extra drop is paid at a current these positions never reach.
 
-**Four order codes cover all six positions:**
+**Four order codes cover the positions below** — `G-12-S` and `G-24-S` in their own sections:
 
 | position | reverse stress | average current | the part |
 |---|---|---|---|
@@ -238,11 +238,10 @@ across an impedance instead, so the transil only has to hold the remainder. Whic
 the chokes are pointless on their own — without a crowbar outside them there is nothing to
 decouple from.
 
-**Two Bourns SMD families cover every position in the project, and the family is the electrode
-count:** **`2036-xx-SM`** (Mini-TRIGARD) is the **three-electrode** part and goes **through the
-common earthing point**, and it is the only gas tube in the station. What changes between positions
-is the voltage code, and what sets it is that **each gap of the three-electrode tube sees half the
-rail**. The whole ladder is SMD (*The surge path*).
+**One Bourns SMD family covers every position in the project:** **`2036-xx-SM`** (Mini-TRIGARD), the
+**three-electrode** part, goes **through the common earthing point**, and it is the only gas tube in
+the station. What changes between positions is the voltage code, and what sets it is that **each gap
+of the three-electrode tube sees half the rail**. The whole ladder is SMD (*The surge path*).
 
 **Two numbers qualify a tube for a DC feed, and they are not the same one** — the figures below are
 `2036-07-SM`, which carries every 48 V and data position:
@@ -1598,7 +1597,14 @@ saved, not a trim.
 
 **Idle must map to laser-dark.** A DC-coupled TTL module puts the idle level straight on the laser
 and a UART idles HIGH, so the wrong polarity leaves the laser burning continuously and bursting
-saves nothing. One inversion decides half the far end's optical budget.
+saves nothing. **So channel A passes an inverter each way: a triple `74LVC3G04` class on the
+board**, its three gates on `TXD` → `TD`, `RD` → `RXD` and the module's `SD` → the body's `SD`. The
+host sees an idle line high and `SD` high on loss, as on every body; a dark fibre reads as idle.
+Both ends are the same board, so data and a ranging pulse are inverted twice and arrive as sent. The
+gate adds at most 4.1 ns at 3.3 V to +85 °C (TI `SN74LVC3G04`, SCES363L, switching characteristics),
+and its output drives 24 mA. 100 kΩ to 3.3 V on its `TXD` input keeps the laser dark while the host
+is in reset. Channel B needs none: its clock is sent only while it runs, and the PPS and a stopped
+clock rest low.
 
 **The land module: Optcore `OPT10-3110xxxR`.** 1310 nm, 10 km, single-mode, TTL in and out,
 `SD` low when there is no light. **Read from the sheet:**
@@ -2222,6 +2228,8 @@ barrier, the same isolated supply, the same ladder on the one pair.
                                             on B_DIR, tied in the socket: high feeds and connects the
                                             transmitter, low the receiver; 100 kΩ to ground on TD
                                             and on the 125's input
+                                            channel A through a triple 74LVC3G04: TXD → TD, RD → RXD,
+                                            SD → SD, so idle is dark and SD is high on loss
 
   NO barrier and NO isolated line-side supply — the fibre isolates by construction.
   NO buck and NO LDO — the module's own π filter, and the receiver's own limiting amplifier.
@@ -2419,7 +2427,7 @@ that needs them; a board's own drawing then carries only what is its own:
 | **the 12 V output** — the island's output onto the two-pole terminal, the only place 12 V leaves the board; no buck, nothing to switch | `G-48-U` · `G-300-U-6` · `G-300-U-40` |
 | **the measuring-side island** — `SN6505B` + `750313734` + 2× `PMEG10020ELR`, `EN` tied on | every power board |
 | **the telemetry front** — `INA237` + the 1210 shunt + the `VBUS` divider and its 10 nF + `ISO1642` (the I²C both ways, `A_SEL` down on channel A to the `INA237`'s `A0`, `ALERT` up on channel B, high = alarm with `APOL` = 1; `ENABLE` needs no channel, it never crosses the barrier); the host side on the host's 3.3 V; the measuring side on the board's island; on `G-12-S` the VBUS series resistor is not needed | every power board |
-| **the isolated line-side supply** — `SN6505B` + `750313734` + `PMEG10020ELR`, `LINE_EN` on its `EN` with 100 kΩ to ground | `G-I-N-025` · `G-I-M-005` |
+| **the isolated line-side supply** — `SN6505B` + `750313734` + 2× `PMEG10020ELR`, `LINE_EN` on its `EN` with 100 kΩ to ground | `G-I-N-025` · `G-I-M-005` |
 | **the protection ladder** | every board that meets a cable |
 | **the connectors** — the data connector and the power connector, and what each board takes and gives on them | every board |
 

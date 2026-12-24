@@ -68,7 +68,7 @@ The house map and the house block (`../../core/blocks/modbus.md`), and Iris's ow
 | 0 | the unit's number | kind and flags |
 | 1 | counter | |
 | 2 | age at the read, in the link's own steps (`../LINK.md` §3) | |
-| 3–7 | the values as they flew — Ratatoskr: T 2 m · RH 2 m · T 5 cm · RH 5 cm · pressure | |
+| 3–7 | the values as they flew — Ratatoskr: T 2 m · RH 2 m · T 5 cm · RH 5 cm · pressure; Arke, from its own block: the UTC second, two registers · the box's T · RH · pressure | |
 | 8 | the cell, mV | |
 | 9 | the cell's temperature | 0 |
 | 10 | RSSI, dBm | SNR |

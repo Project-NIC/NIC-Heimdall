@@ -21,7 +21,10 @@ log and `core/proto`'s portable C beneath: the packet, the tag, the acknowledgem
 3. Arke reads every slave that is due as Palatine would, block by block, and cuts arm B.
 4. Arm A's ten minutes are closed: the wind's mean and its highest reading.
 5. The BMS and the MPPT read on the pack's pair.
-6. The blocks packed into packets of at most 51 B, sent in Arke's slot, acknowledged per part.
+6. Arke's own block — the second, the box's climate and the pressure (`../LINK.md` §3) — and the
+   sensors' packed into packets of at most 51 B, seven at the most, sent in Arke's slot,
+   acknowledged per part. Seven hold 252 B of blocks; what does not fit waits for the next wake,
+   first in its order.
 
 **The wind between the wakes** is read every 10 s on arm A: its speed's mean, its direction's mean
 taken as a vector, and the highest speed read, which goes as one register more in its block.
@@ -38,7 +41,7 @@ By the BMS's own state of charge, the two limits settings:
 |---|---|---|
 | over 40 % | always fed | for its reads |
 | 20–40 % | **fed for its reads as B is**: a minute's wind in ten, without the mean and the gusts | for its reads |
-| under 20 % | off | off: Arke sends its pack's state alone |
+| under 20 % | off | off: Arke sends its own block and its pack's state alone |
 
 Back up each step 10 % higher, so it does not flutter. The packet's weak-cell flag stands from the
 first step, so whoever reads the wind knows which it is. A BMS that gives no answer is taken as a
@@ -47,8 +50,8 @@ weak pack.
 ## 2 The clock
 
 **Heimdall's own discipline loop, `core/proto/nic_kronos.c`, on the GNSS's PPS** — a fix a day, the
-32.768 kHz crystal between. Arke's records carry their own time, with Iris or without it; its
-position is taken by itself at installation and written into its description.
+32.768 kHz crystal between. Arke's records carry their own time in its own block, with Iris or
+without it; its position is taken by itself at installation and written into its description.
 
 ## 3 The description
 

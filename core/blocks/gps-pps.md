@@ -227,12 +227,13 @@ jumper:
   Kronos's. The pulses are named by source: **PPS-GNSS** into Kronos, **PPS-K** out of it.
 - **The clock, 2²²**, on the CLK pair — into every card's `OSC_IN` and out on a Bifrost's spurs
   undivided; the Mayak receives it and its firmware does not use it.
-- **The label** — the full Unix second with its date, on the **I²C time bus**, multi-master, one
-  bus along the ribbon. Kronos writes it to all once a minute and on a change of quality; a receiver
-  counts the seconds in between on PPS-K, and a label that disagrees with the count is reported,
-  not applied. The head writes when it has something — the coarse seed, the position, a change —
-  and reads quality (locked · holdover · seeded) as a register. The cards only listen. Nothing
-  time-critical rides it.
+- **The label** — the full Unix second with its date, on the **I²C time bus**, multi-master, one bus
+  along the ribbon. Kronos writes it to all once a minute and on a change of quality; a receiver
+  counts the seconds in between on PPS-K, and a label that disagrees with the count is taken and
+  counted: a receiver off by one second is corrected, off by more takes the label
+  (`../../bifrost/FIRMWARE.md` §5, `../../mayak/FIRMWARE.md` §5). The head writes when it has
+  something — the coarse seed, the position, a change — and reads quality (locked · holdover ·
+  seeded) as a register. The cards only listen. Nothing time-critical rides it.
 
 **`ATTN`**, tied to 3.3 V on Kronos and pulled down on a card, makes a card on the ribbon a Bifrost
 and one off it an Argus. The in-box distances are ≤ ~0.5 m, so their delays are constants from the

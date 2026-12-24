@@ -94,14 +94,17 @@ SF so one table serves — **and 255 B on channel B**; a wake with more sends se
 |---|---|---|---|
 | 0 | the unit's number | 1 | |
 | 1 | kind and flags | 1 | |
-| 2–3 | counter | 2 | one for all the wake's packets |
+| 2–3 | counter | 2 | one for all the wake's packets, at most seven |
 | 4–5 | age | 2 | the same steps |
-| 6 | part | 1 | high nibble this packet's index, low nibble how many |
+| 6 | part | 1 | high nibble this packet's index, low nibble how many, 1–7: the acknowledgement has seven bits for them |
 | 7 … | blocks | ≤ 36, on B ≤ 240 | Palatine's shape (`../core/PROTOCOL.md` §5): address · length · registers, ≤ 12 registers a block |
 | last 8 | tag | 8 | |
 
 Arke's sensors keep their own ModBus addresses, unique on that Arke; the receiver names each by
-Arke's number and the address. Its BMS and MPPT ride as their blocks.
+Arke's number and the address. Its BMS and MPPT ride as their blocks. **The block with address 0 is
+Arke itself**, first in the wake's first packet: five registers — the UTC second of the measurement,
+high half first, 0 while the GNSS has given none since the start · the box's T · its RH · the
+pressure. No slave has address 0, the bus's broadcast.
 
 **The acknowledgement, receiver → unit, 14 B, 17 B with a setting**
 
@@ -155,7 +158,8 @@ way.
 **The time of a value is stamped where it arrives.** Iris has no clock of the station — a ModBus arm
 carries none — so its window gives the record's age when Palatine reads it, and Palatine's frame
 gives the second. Huginn stamps the arrival from NTP. Either way the time measured is the stamp less
-the ages: tens of milliseconds, enough for slow quantities. Arke carries a GNSS and stamps its own.
+the ages: tens of milliseconds, enough for slow quantities. Arke carries a GNSS and its own block
+gives the second it measured (§3); where that is not 0 the archive's reader takes it before the age.
 
 ## 6 Back to the unit
 

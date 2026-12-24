@@ -364,8 +364,9 @@ knows the 24 V is on and starts its dead-drain window from there; **with a head 
 wires the 24 V alone turns nothing — this board drives `RUN` from `HEAD` = 1, releases it at `EMPTY`
 and runs a few seconds in reverse** (*The head's tail*); then the board clears `PUMP`, Palatine
 drops `ENABLE` and writes `HEAD` 0. One poll period of latency at each edge — Palatine reads this
-unit every 10 s — which a vessel that is a buffer never notices (`../palatine/FIRMWARE.md` §6, *The
-`PWR EXT` body*).
+unit every 10 s. At the start a vessel that is a buffer never notices; at the stop a two-wire head
+pumps on for it, so its `EMPTY` stands ~150 g higher (`FIRMWARE.md` §5; `../palatine/FIRMWARE.md`
+§6, *The `PWR EXT` body*).
 
 ```
    this board ── STATUS bit 1 PUMP ──▶ Palatine's poll ──▶ EN_X ──▶ ENABLE ══ BARRIER ══▶ 24 V ─▶ 2-core ─▶ the head
@@ -492,8 +493,8 @@ carries no clock — a local 2²⁴ crystal, one RS-485 pair.
        │
        ├── A/B ──▶ 2× 10 Ω series + SM712 ──▶ THVD1450 ──▶ the MCU's USART   (any arm)
        │
-       ├── 12 V ─▶ 2× 5.0SMDJ18A ─▶ LMR43610 ─▶ 3.3 V ──┬─▶ the MCU and the THVD1450 — they do not care
-       │                                             └─▶ 2.2 µH + 10 µF + 100 nF ─▶ ADS1235 DVDD — a converter's digital supply, no LDO
+       ├── 12 V ─▶ 2× 5.0SMDJ18A, bulk ─▶ LMR43610 ─▶ 3.3 V ──┬─▶ the MCU and the THVD1450 — they do not care
+       │                                                   └─▶ 2.2 µH + 10 µF + 100 nF ─▶ ADS1235 DVDD — a converter's digital supply, no LDO
        │
        └── 12 V ─▶ LMR43610 ─▶ 5.67 V ─▶ LP2985-5.0 ─▶ π, 2.2 µH ─▶ 5.0 V ─┬─▶ ADS1235 AVDD
                                                                            └─▶ the excitation bridge — EXC+ / EXC−
@@ -760,7 +761,8 @@ and `DIR` drive it through the tail board's couplers (*The switch*, *The head's 
 | timer | width | clock | channels used | role |
 |---|---|---|---|---|
 | **TIM3** | 16 | 2²⁷ ÷ prescaler | CH1 capture ← PB4 | the pulse — a pulse per revolution from the head's wire or the Hall switch, the counted drain |
-| **TIM6** | 16 | 2²⁷ ÷ prescaler | none | the RTU frame gap; the drain's duration |
+| **TIM6** | 16 | 2²⁷ ÷ prescaler | none | the RTU frame gap |
+| **TIM7** | 16 | 2²⁷ ÷ prescaler | none | the second; the drain's duration |
 | all others | | | | free |
 
 ### Clock tree
@@ -818,6 +820,7 @@ and the converter's C0G, which its sheet asks for on the inputs and across `CAPP
 | 3× 10 µF 50 V 1206 + 100 nF · 4.7 µF 50 V + 100 nF · 1 µF · 100 nF | 2 sets | each buck's `C_OUT` · `C_IN` · `VCC` · `BOOT` | `C13585` · `C29823` · `C28323` · `C14663` Basic |
 | 100 kΩ | 1 | the 3.3 V buck's `PG` up, to PD14 | `C25803` Basic |
 | `5.0SMDJ18A` | 2 | the 12 V input | `C284071` |
+| 47 µF 50 V hybrid polymer + 2× 10 µF 50 V 1206 + 100 nF | 1 set | the 12 V input, behind the transils — the bulk of every MOD | `EEHZA1H470P` · `C13585` · `C14663` Basic |
 | `THVD1450` · 2× 10 Ω · `SM712` | 1 set | the line front | `THVD1450` · `C22859` Basic · `PSM712-LF-T7` `C32677` Basic |
 | `TMP117` or `STS35` + 2× 4.7 kΩ | 1 | `TEMP1`, I2C1, by population | the sensor · `C23162` Basic |
 | NTC 10 kΩ + 10 kΩ | 1 | `TEMP2`, the divider switched from PE3 | the NTC on its lead · `C25804` Basic |

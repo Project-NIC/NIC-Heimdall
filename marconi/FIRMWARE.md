@@ -302,9 +302,9 @@ refused whole. **A number both units have means the same on both.** What is off 
 | `0x0010 SETTINGS` · `0x0012 STATIONS` · `0x0015 FOUND` · `0x0024 MODULE` | r/w | as on Jansky |
 | `0x0013 SOUNDERS` | r/w | a line of the sounders' table: pace, start within the hour, first and last frequency, place |
 | `0x0014 PLACES` | r/w | the place of a station: its latitude and longitude |
-| `0x0019 GAIN` | r/w | value 1 of the table under its old name |
+| `0x0019 LAT` | r/w | the board's delay, in 2⁻²⁷ s |
 | `0x001A LOOPS` | r/w | the calibration of the direction: the turn, the ratio, the angle between the loops |
-| `0x001B LAT` | r/w | the board's delay, in 2⁻²⁷ s |
+| `0x001C GAIN` | r/w | value 1 of the table under its old name |
 | `0x0020 CALIBRATE` | w | begins the calibration of the direction on the station named by its number |
 | `0x0023 SELFTEST` | w | §9 |
 | `0x0025 HEADROOM` | r | how near to full the converter came in the last hour, day and week, dB |

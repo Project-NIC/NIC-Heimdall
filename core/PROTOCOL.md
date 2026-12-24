@@ -696,10 +696,11 @@ four-register sensor is 10 B. The address is the module's own, so **a decoder ca
 it has never seen** — no schema to send up first, nothing to agree, which is the same
 table-free property the addressing has, one floor down.
 
-**There is no age field, and the round's own length is what replaces it.** A block carries no
-stamp of its own: its time is the frame's, and what bounds the error is **how long a full sweep
-of the arms takes — about a second**, four arms in parallel at 9 600 with sixteen units each.
-Against a set of quantities whose fastest is a **one-minute average** (WMO CIMO gives 1–10 min
+**There is no age field, and the round's own length is what replaces it.** A block carries no stamp
+of its own: its time is the frame's, and what bounds the error is **how long a read block waits to
+go up** — each unit is read on its own interval, a second to an hour, and its block leaves in the
+ring's next pass, half a second at the most, 64 blocks at one a frame (`../palatine/FIRMWARE.md`
+§7). Against a set of quantities whose fastest is a **one-minute average** (WMO CIMO gives 1–10 min
 for pressure, temperature and humidity, 2 or 10 min for wind), a second is not an error worth
 carrying bytes to describe — the reported value is an average over a minute and has no single
 instant to be late against.

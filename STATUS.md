@@ -58,7 +58,8 @@ parts, values, pins and the arithmetic behind them. How a station works is in
 What only a built board can tell:
 
 - Tesla: the loop's self-resonance on the first wound rod; `Rf1` and the clip radius against the
-  wound rod's measured `N·A_eff`; the `ADS127L14`'s 39-clock pipeline,
+  wound rod's measured `N·A_eff`; the `ADS127L14`'s 39-clock pipeline; the latency of `START`'s
+  rise behind its compare,
 - the island beside a receiver: `G-48-U`'s light-load end, and how much of the cell's comb couples
   into Tesla's chain input,
 - Tesla's board: S1's step in both positions of the range relay,

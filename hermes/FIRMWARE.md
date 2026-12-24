@@ -227,8 +227,8 @@ No value and no time is stored.
 | USARTs | 2 — USART1 the 485, USART2 the TTL | 7 |
 | I²C | 2 — I2C1 the head, I2C3 the I²C out | 3 |
 | FDCAN | 1 | 2 |
-| timers | TIM6 — the RTU gap and the 10 s cadence | |
-| interrupts | 0 I2C1 (the head) · 1 the USARTs' idle lines · 2 the FDCAN FIFO · 3 TIM6 | |
+| timers | 2 — TIM6 the RTU gap, TIM7 the 10 s cadence | |
+| interrupts | 0 I2C1 (the head) · 1 the USARTs' idle lines · 2 the FDCAN FIFO · 3 TIM6 · 4 TIM7 | |
 | SRAM | two block copies · a 64 B buffer per face · ~1 kB of state | 272 KB |
 | CPU | under 1 % at 16.8 MHz; `WFI` between polls | 16.8 MHz |
 | draw | **≤ 100 mA** on the 3.3 V pin, every face fitted and polling (`HARDWARE.md`, *Bench criteria*) | |

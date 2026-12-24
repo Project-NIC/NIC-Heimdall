@@ -481,7 +481,8 @@ are independent*). There is no class to declare; the ceiling is the iron:
 | an arm power board, one arm | 0.4 A at ~12 V, **~5 W**; the `SN6507`'s `R_LIM` sits at ~0.7 A, the 0.4 A ceiling is the `INA237`'s |
 | four arms at 0.4 A | **~19 W** |
 | the node itself, through its buck | ~1.5 W |
-| **four arms on their limit and the node** | **~21 W**, inside the 48 V unit power board's ~25 W on a fed run |
+| the four arm power boards' own loss, at ~85 % | ~3.3 W |
+| **four arms on their limit and the node** | **~24 W**, inside the 48 V unit power board's ~25 W on a fed run |
 
 An arm asked for more than its cell gives **droops**: the `SN6507` shortens its pulses, the arm's
 12 V sags with the current on the limit, and the arm's own `INA237` sees the sag

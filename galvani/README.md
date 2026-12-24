@@ -967,7 +967,7 @@ and `LINE_EN` strapped or driven there — and a source end fits the tube and it
 - **draw, on the host's 3.3 V:** ~75 mA at a source end, ~18 mA at a unit end, ~130 mA mid-burst;
   the line side alone 57 / 5 mA
 - **at a source end:** the tube and its earth strap fitted; at a unit end left off — the same board
-- **parts:** `SN6505B` · `750313734` · `PMEG10020ELR` · 3× `ISO1450` · 3× `SM712` · 6× 10 Ω · 3×
+- **parts:** `SN6505B` · `750313734` · 2× `PMEG10020ELR` · 3× `ISO1450` · 3× `SM712` · 6× 10 Ω · 3×
   80.6 Ω with their headers and jumpers · `2036-07-SM` · `DGPS2.5R-5.0` × 4
 - **`ID`:** 6.8 kΩ, 0.40
 
@@ -991,8 +991,8 @@ of an arm there is no board at all: a bought sensor and a MOD bring their own 48
 - **in:** 3.3 V and logic from the host · **out:** the arm's pair on eight poles, `DGPS2.5R-5.0` × 4
   — four positions, 4× `A` and 4× `B`
 - **draw, on the host's 3.3 V:** ~9 mA listening, ~60 mA asking
-- **parts:** `SN6505B` · `750313734` · `PMEG10020ELR` · `ISO1450` · `SM712` · 2× 10 Ω · 80.6 Ω with
-  its header and jumper · `2036-07-SM` · `DGPS2.5R-5.0` × 4
+- **parts:** `SN6505B` · `750313734` · 2× `PMEG10020ELR` · `ISO1450` · `SM712` · 2× 10 Ω · 80.6 Ω
+  with its header and jumper · `2036-07-SM` · `DGPS2.5R-5.0` × 4
 - **`ID`:** 8.2 kΩ, 0.45
 
 ### `G-O-10-10` — communication, glass, 10 Mb/s
@@ -1005,6 +1005,7 @@ Carries the NodBus over fibre to 10 km with the 10 Mb/s module — the 2²² clo
                                                                                                                               VccR at the receiving end
                                                                           74AUP1G126 pin → TD, 74AUP1G125 RD → pin; their OEs and the two
                                                                           load switches on B_DIR
+                                                                          channel A's TXD, RXD and SD each through a gate of a 74LVC3G04
  local bulk at each seat · the ID resistor · NO barrier, NO ladder — the fibre isolates by construction
 ```
 
@@ -1012,10 +1013,11 @@ Carries the NodBus over fibre to 10 km with the 10 Mb/s module — the 2²² clo
 - **draw:** ~105 mA at a source end and ~55 mA at a unit end on average, 175 and 125 mA at most;
   every module this project fits reads 100 mA, the receiver ~25 and the laser ~75 of it
 - **module:** `OPT10-31103STR` / `-PTR` — 10 Mb/s, 10 km, duplex only. DC-coupled, TTL, idle mapped
-  to laser-dark; `DE` has no laser to gate. Reach 0–10 km, no attenuator at any length
-- **parts:** the two modules · `74AUP1G126` · `74AUP1G125` · `TPS22917` on `VccT` and `TPS22917L` on
-  `VccR` · 2× 100 kΩ · the π filters and the bulk — `B_DIR` a static select from the socket, not a
-  switch
+  to laser-dark by the inverter on channel A; `DE` has no laser to gate. Reach 0–10 km, no
+  attenuator at any length
+- **parts:** the two modules · `74LVC3G04` · `74AUP1G126` · `74AUP1G125` · `TPS22917` on `VccT` and
+  `TPS22917L` on `VccR` · 3× 100 kΩ · the π filters and the bulk — `B_DIR` a static select from the
+  socket, not a switch
 - **`ID`:** 10.0 kΩ, 0.50
 
 ### `G-O-2-100` — communication, glass, 2 Mb/s

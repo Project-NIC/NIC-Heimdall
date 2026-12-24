@@ -892,8 +892,9 @@ at `f_CLK / 32` or faster** — SPI1 runs at 2 MHz or more for the read, against
 in `CLKIN`, so the reset is released and the registers written with `CLKIN` running, never before it
 (`FIRMWARE.md` §2). **A write to any register from 08h to 50h restarts every channel and loses the
 alignment to `START`**, so configuration happens before `START` and a reconfiguration in service is
-a restart, `START` low and high again at the phase edge. **The configuration port is SPI mode 1** —
-`CPOL` 0, `CPHA` 1, `SCLK` idle low, data launched on the rising edge and read on the falling.
+a restart, `START` low and high again at the next frame boundary, by a TIM2 CH4 compare through DMA
+(`FIRMWARE.md` §4). **The configuration port is SPI mode 1** — `CPOL` 0, `CPHA` 1, `SCLK` idle low,
+data launched on the rising edge and read on the falling.
 
 ---
 
@@ -1838,7 +1839,7 @@ PF6–PF11 · PF13–PF15 · PG2–PG9 · PG13–PG15 · PH2–PH15 · PI0–PI1
 | timer | bits | kernel | pins | job |
 |---|---|---|---|---|
 | **TIM4** | 16 | 2²⁸ | CH1 → PB6, CH2 ← PB7 | the ranging turnaround: one-pulse, triggered by the capture on CH2, the return raised on CH1 after `CCR` ticks; PWM-input mode on CH2 measures the incoming pulse's width. 244 µs of range at 2²⁸ — a port past 24 km runs it at ÷4 |
-| **TIM2** | 32 | 2²⁸ | CH2 capture ← PB3 · **CH3 the slot compare, internal** · CH1 compare → PA15 | the free-running timebase; the card's frame start places the round on the grid. **CH3 fires the transmit slots and is ONE channel re-armed per slot** — slots never overlap inside a round, so the NOD count costs no channels and three NODs are three compare events on the one channel, not three of them. **CH1 is Pip's PPS** on Pip's image, one edge a second on the same counter, and idle on Tesla's, where `TIME OUT` is closed. **CH4 free.** |
+| **TIM2** | 32 | 2²⁸ | CH2 capture ← PB3 · **CH3 the slot compare, internal** · CH1 compare → PA15 | the free-running timebase; the card's frame start places the round on the grid. **CH3 fires the transmit slots and is ONE channel re-armed per slot** — slots never overlap inside a round, so the NOD count costs no channels and three NODs are three compare events on the one channel, not three of them. **CH1 is Pip's PPS** on Pip's image, one edge a second on the same counter, and idle on Tesla's, where `TIME OUT` is closed. **CH4 raises the converter's `START`** on a frame boundary, its compare asking a DMA write of GPIOD's `BSRR`; no pin of the timer's own. |
 | **TIM15** | 16 | 2²⁸ | CH1 → PA2, CH2 ← PA3 | `TIME OUT`'s turnaround — Kronos fires, this board returns the edge after `CCR` ticks |
 | the strike captures | | | none — the CFD is digital on the sampled stream | no timer channel is spent on a strike; how many captures the firmware runs is its own business |
 | **TIM6** | 16 | | | the housekeeping second (`FIRMWARE.md` §12) |

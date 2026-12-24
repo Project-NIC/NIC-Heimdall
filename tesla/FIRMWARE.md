@@ -81,11 +81,12 @@ contract (`../core/PROTOCOL.md` §7) will carry.
 `LOCKED` — `BUSCFG` taken, PLL1 at 2²⁸, MCO1 driving `CLKIN` at 2²⁵, the converter out of reset,
 found and configured (steps 4–5 of §2, every register written before `START`, because a write to
 08h–50h restarts the channels), then started (`START` high) and streaming into the ring, the
-detector running on it, no frame sent yet. `RUNNING` — `SYNC` loaded the index; events go up.
-`ENDED` — on `END`: the converter in standby (`START` low), the SAI stopped, the ring flushed and
-answered, the rung and `CLKIN` kept, the USART listening for as long as the clock lasts. **Clock
-lost** is a fault: the CSS raises an NMI, the node drops to the HSI, mutes, stops `CLKIN` (`START`
-low first, so the converter is not clocked by a dying PLL), and comes back through the rejoin (§4).
+detector running on it, no frame sent yet. `RUNNING` — `SYNC` loaded the grid and the converter
+restarted on it (§4); events go up. `ENDED` — on `END`: the converter in standby (`START` low), the
+SAI stopped, the ring flushed and answered, the rung and `CLKIN` kept, the USART listening for as
+long as the clock lasts. **Clock lost** is a fault: the CSS raises an NMI, the node drops to the
+HSI, mutes, stops `CLKIN` (`START` low first, so the converter is not clocked by a dying PLL), and
+comes back through the rejoin (§4).
 
 ## 4. The bus — the unit's side
 
@@ -99,9 +100,16 @@ the arithmetic. `BUSCFG` (count, rate code 7, rung) locks HSE onto the wire, PLL
 to the rung, MCO1 on, the converter started; the deadline is `round start + (slot − 1) × width` for
 each slot the node holds. `SYNC`, on a second's boundary, is captured on TIM2 CH2 (PB3) and loads
 `unix.0 · frame` at that edge **less `ROUTE`** — 2 × the written route in ticks of 2²⁸ before it, so
-the grid is the card's and not the delayed one (`../core/PROTOCOL.md` §7) — and **the converter's
-sample counter is zeroed there**: from that edge every sample has an index `n` on the node's grid,
-8192 samples to the frame, 2²⁰ to the second.
+the grid is the card's and not the delayed one (`../core/PROTOCOL.md` §7) — and **the converter is
+restarted on that grid**: `START` goes low at `SYNC` and high again on the node's next frame
+boundary, where the index `n` is loaded with frame × 8192. From there every sample has its index on
+the node's grid, 8192 samples to the frame, 2²⁰ to the second.
+
+**`START`'s rise is the timer's, never the program's.** The converter runs from `LOCKED` at whatever
+phase it was started, up to a sample, 0.95 µs, off the grid, so it is restarted at every `SYNC`,
+rejoin and reconfiguration alike: a TIM2 CH4 compare at the frame boundary asks one DMA transfer,
+which writes PD0's set bit into GPIOD's `BSRR`. The transfer's latency is some tens of nanoseconds;
+it and its spread are measured on the first board, and the constant part goes into `LAT`.
 
 **The slot.** A TIM2 compare starts USART1's DMA transmit of the 40 B frame the emission stage
 assembled (§7); `DE` up for the frame, down after the last stop bit; the echo on USART3 checked when
@@ -118,10 +126,10 @@ the pins go back. No interrupt in the path.
 
 **The rejoin** after any reset: clock and a persisted set → HSE locked, the USART on the rung,
 listen; a good CRC proves the rung, a second of nothing tries the other; the phase from a
-neighbour's frame or the card's `TICK`, captured on TIM2 CH2; the node fires in the next round
-with `status` 1 REJOINED. **The converter is restarted at the phase edge**, `START` low then
-high, so its sample counter and the frame counter share one origin again. No clock → RC, silent.
-No set → 38 400, silent, a sweep.
+neighbour's frame or the card's `TICK`, captured on TIM2 CH2; the node fires in the next round with
+`status` 1 REJOINED. **The converter is restarted at the next frame boundary** as after `SYNC`,
+`START` low then high, so its sample counter and the frame counter share one origin again. No clock
+→ RC, silent. No set → 38 400, silent, a sweep.
 
 **`END`**: `START` low, the SAI stopped, the detector idle, what is in the ring flushed and the
 answer sent. The USART keeps listening until the clock goes, so a CONTROL frame addressed to the
@@ -133,10 +141,10 @@ restarts on the next `TICK`.
 ## 5. Time on the node
 
 **One counter and one index.** TIM2 at 2²⁸ (3.7 ns a tick) is never reset; CH2 captures every
-start-bit edge on `RXD`, compares fire the slots and advance `frame`. The converter's samples
-carry no time of their own — their time is their **index `n` since `SYNC`**, because `CLKIN` is
-2²⁸ ÷ 8 off the same PLL and `f_DATA` = `CLKIN` / (2 · 16) = 2²⁰ exactly; sample `n` was taken
-at `n · 2⁻²⁰ s` after the `SYNC` edge, and the frame it belongs to is `n >> 13`.
+start-bit edge on `RXD`, compares fire the slots and advance `frame`. The converter's samples carry
+no time of their own — their time is their **index `n` on the grid `SYNC` set**, because `CLKIN` is
+2²⁸ ÷ 8 off the same PLL and `f_DATA` = `CLKIN` / (2 · 16) = 2²⁰ exactly; sample `n` was taken at `n
+· 2⁻²⁰ s` after the `SYNC` edge, and the frame it belongs to is `n >> 13`.
 
 **An event's time is a backward offset**, not a stamp: the CFD gives the event's position as a
 sample index plus a sub-sample fraction (§6); the emission stage converts it to **ticks of 2⁻²⁰ s
@@ -231,7 +239,7 @@ data: the board's rides the `REPORT` frame, the rods' the `HEALTH` frame.
 read over SPI1 and cleared; the flag marks every record of the ring half the DMA is writing —
 `ALV_FLAG` and `ADC_ERR` set `status` 2 SENSOR on the frame, `REG_ERR` triggers a full
 reconfiguration (step 5) — which restarts the channels, so `START` goes low for it and high again at
-the next phase edge — and `HEALTH` *converter registers*, `FAULT` up.
+the next frame boundary (§4) — and `HEALTH` *converter registers*, `FAULT` up.
 
 ## 7. Emission — what goes on the wire, and in which slot
 
@@ -393,7 +401,7 @@ rewritten once a year.
 | the range | `GAIN` | on `SET` |
 | the crosstalk matrix | 9 × int16 | on `SET` after the head confirms it |
 | the notch list | up to 8 frequencies | on `SET` |
-| the µ(T) curves | four × (a, b, c) of a second-order fit in 2⁻¹⁶ | at characterisation, over `SET`; `HARD_RESET` keeps them |
+| the µ(T) curves | three × (a, b, c), one a rod, of a second-order fit in 2⁻¹⁶ | at characterisation, over `SET`; `HARD_RESET` keeps them |
 
 The PSRAM holds nothing persistent — the classifier's model and training records are loaded
 from the head at boot over the tunnel-free path of `SET` blocks, or the rule set runs.
@@ -406,9 +414,9 @@ from the head at boot over the tunnel-free path of `SET` blocks, or the rule set
 | SAI | 3 blocks — SAI2 A, SAI1 A, SAI1 B (synchronous to A) | 4 |
 | SPI | 1 — SPI1 the converter's configuration port | 6 |
 | OCTOSPI | 1 — port 2, the PSRAM | 2 |
-| DMA | 6 — three SAI RX, USART1 TX, USART3 RX, ADC1 | 16 DMA1/DMA2 streams |
+| DMA | 7 — three SAI RX, USART1 TX, USART3 RX, ADC1, `START`'s one word on TIM2 CH4 | 16 DMA1/DMA2 streams |
 | MDMA | 1 — the PSRAM's model load | 16 |
-| timers | TIM2 timebase — CH2 the capture, **CH3 the slot compare, one channel re-armed per slot whatever the NOD count**, CH1 Pip's only, CH4 free · TIM4 `NB IN` ranging · TIM6 the housekeeping second | |
+| timers | TIM2 timebase — CH2 the capture, **CH3 the slot compare, one channel re-armed per slot whatever the NOD count**, CH1 Pip's only, CH4 the converter's `START` · TIM4 `NB IN` ranging · TIM6 the housekeeping second | |
 | interrupts, by priority | 0 the RXD capture · 1 the slot compares · 2 the SAI half/complete (the ring) · 3 the USART idle lines · 4 `ERROR` (EXTI2) and SPI1 · 5 `ALERT` · 6 ADC1 · 7 TIM6 | |
 | SRAM | the ring 3 × 2 × 5120 × 4 B = **120 kiB** in AXI SRAM · the ladder's state in DTCM · the strips' state · the event queue 256 × 16 B · the circular buffers, one per NOD, up to 3 × 192 × 40 B = 23 kB | 1.4 MB |
 | flash | the image · the cells 16 KB | 2 MB |

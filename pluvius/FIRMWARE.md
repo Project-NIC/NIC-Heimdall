@@ -25,7 +25,7 @@ tare, span, buoyancy, creep, the counted volume — is applied here and never up
 | blinks the LED | PD4, 1 kΩ | one 50 ms blink a minute while healthy, two on a fault — the house code (`../core/HARDWARE.md`) |
 | reads the bridge | SPI1, the ADS1235, `DRDY#` on PC4 | **20 SPS** nominal, the FIR filter, chopped: a result every 52.23 ms, **19 a second** |
 | asks for the drain | `STATUS` bit 1 `PUMP` — Palatine reads it and switches `PWR EXT`, and writes `HEAD` (`0x0014`) back while the head runs; the pickup on TIM3 CH1 (PB4) | on the threshold or on `DRAIN` |
-| closes the periods | TIM6's second | the hour and the day boundaries |
+| closes the periods | TIM7's second | the hour and the day boundaries |
 | reads the thermometers | `TEMP1` on I2C1; `TEMP2` the NTC on ADC1, the divider switched on for the conversion | every 10 s |
 | answers the host | USART1, `THVD1450`, 19 200 8N1 | when polled |
 
@@ -111,19 +111,21 @@ evaporation shows in `WEIGHT` alone.
    ceiling — ends the cycle the same way, `DRAIN_TIMEOUT` set.
 3. **Stop**: the median at or below `EMPTY`: `RUN` released. **`EMPTY` is the base the vessel is
    never pumped under**: ~100 ml of water over the intake in the base build — some 250 g in all, for
-   ~150 ml stand under the tubes' ends, 5 mm over ~300 cm² — and where oil is
-   floated on the vessel, the oil's volume plus 10 mm of water over the intake, so the intake stays
-   in water and the oil stays on top (`HARDWARE.md`, *The vessel, the shell and the tubes*). **Where
-   `FLUSH_REV` is set, `DIR` high and `RUN` high again for `FLUSH_REV` revolutions on TIM3,
-   subtracted from `DRAINED`, then both low** — the hose empty. Then `PUMP` cleared; Palatine drops
-   the body and writes `HEAD` 0. The weight that left, divided by the revolutions that turned, is
-   the cycle's **ml per revolution** — taken into the running coefficient only if no rain fell
-   during the cycle (the accumulation's inflow term under 2 g over the cycle), a step from the last
-   value logged in `HEALTH` as a slipped tube, a collapse toward zero as air. Its first value is
-   written to `CAL` at commissioning — the tube's figure, or a measured one: a set number of
-   revolutions into a measuring cylinder, or a known volume poured in and counted out
-   (`HARDWARE.md`, *The pickup*). Where no pickup is fitted `DRAINED` and `PUMP_REV` stay at zero
-   and the accumulation is weight alone.
+   ~150 ml stand under the tubes' ends, 5 mm over ~300 cm² — and where oil is floated on the vessel,
+   the oil's volume plus 10 mm of water over the intake, so the intake stays in water and the oil
+   stays on top (`HARDWARE.md`, *The vessel, the shell and the tubes*). **A head with two wires has
+   no `RUN`** and stops only when Palatine, reading every 10 s, drops the 24 V: up to ~130 g more
+   leaves at 13 g/s, so there `EMPTY` is set ~150 g higher, about 400 g. **Where `FLUSH_REV` is set,
+   `DIR` high and `RUN` high again for `FLUSH_REV` revolutions on TIM3, subtracted from `DRAINED`,
+   then both low** — the hose empty. Then `PUMP` cleared; Palatine drops the body and writes `HEAD`
+   0. The weight that left, divided by the revolutions that turned, is the cycle's **ml per
+   revolution** — taken into the running coefficient only if no rain fell during the cycle (the
+   accumulation's inflow term under 2 g over the cycle), a step from the last value logged in
+   `HEALTH` as a slipped tube, a collapse toward zero as air. Its first value is written to `CAL` at
+   commissioning — the tube's figure, or a measured one: a set number of revolutions into a
+   measuring cylinder, or a known volume poured in and counted out (`HARDWARE.md`, *The pickup*).
+   Where no pickup is fitted `DRAINED` and `PUMP_REV` stay at zero and the accumulation is weight
+   alone.
 4. **The mark**: 2 s after the head stops, the median is the new `mark`, `DRAINED_at_mark` is
    recorded beside it, the rain's base starts from there and the creep clock is restarted — so the
    zero's thermal drift up to now never enters the next rain (`HARDWARE.md`, *The vessel, the shell
@@ -137,7 +139,7 @@ takes (`README.md`).
 
 ## 6. The periods, and what is published
 
-**The hour and the day are boundaries the host sets.** The unit has no clock and no time, only TIM6
+**The hour and the day are boundaries the host sets.** The unit has no clock and no time, only TIM7
 counting seconds, so the two registers say how long is left: the seconds to the close of this hour,
 and the whole hours after it to the close of the day. The unit counts both down and starts each
 again when it closes. **The head writes them once an hour, in the middle of the hour,** through the
@@ -172,7 +174,7 @@ the `PUMP` request; the rest is read on demand through the tunnel, and the archi
 | `0x000C`–`0x000D COUNT` | the last converter count |
 | `0x0010 TARE` | a write ≠ 0 takes the zero now — the vessel dry, at commissioning and at a service |
 | `0x0011 DRAIN` | 1 starts, 0 aborts; reads 1 while running |
-| `0x0012 THRESH` · `0x0013 EMPTY` | the fill that starts a cycle and the base level it runs down to, g — counted from the dry vessel; about 250 g for `EMPTY` in the base build and a litre above it for `THRESH` are the kind of figures; persisted |
+| `0x0012 THRESH` · `0x0013 EMPTY` | the fill that starts a cycle and the base level it runs down to, g — counted from the dry vessel; about 250 g for `EMPTY` in the base build, 400 g with a two-wire head, and a litre above it for `THRESH` are the kind of figures; persisted |
 | `0x0014 HEAD` | **written by the host**, 1 while the `PWR EXT` body is on — the dead-drain window and the revolution count run from it; a 0 mid-cycle ends the cycle |
 | `0x0020 CAL` | span, buoyancy, creep, the time to the hour's and the day's close, `DEAD_G` — the fall the 5 s window must show, 20 g default — the first ml per revolution — the bench and the host write them, plain holding registers, persisted but for the two times (§6) |
 | `0x0028 FLUSH_REV` | the revolutions run in reverse at the end of a cycle, §5 step 3; 0 on a head with two wires; persisted |
@@ -203,8 +205,8 @@ constant are kept** — they are the vessel's.
 
 ## 10. Budget and tests
 
-USART1; SPI1; I2C1; ADC1 for the NTC; TIM3 the pickup; TIM6 the second and the RTU gap; eleven GPIO
-— under 1 % of the core at 2²⁷. **On a PC, with the pins as callbacks:** the conversion and the
+USART1; SPI1; I2C1; ADC1 for the NTC; TIM3 the pickup; TIM6 the RTU gap; TIM7 the second; eleven
+GPIO — under 1 % of the core at 2²⁷. **On a PC, with the pins as callbacks:** the conversion and the
 median against a recorded count stream; a drain cycle with a synthetic falling weight and pulses,
 ml/rev computed; the dead-drain window on a weight that does not fall; a boundary landing mid-drain
 and its settled bit; the accumulation across three cycles; a dry day's evaporation adding nothing

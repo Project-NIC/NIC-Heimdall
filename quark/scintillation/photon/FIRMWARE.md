@@ -23,8 +23,10 @@
 
 **One image, two boards.** `Quark-Photon` and `Quark-Neutron/Positron` run one H7A3 image: the
 converter streams both channels into a ring, every pulse is integrated digitally, the energy scale
-is a ratio against the single-photoelectron ladder, and the board answers as one NOD on either
-board — Photon, or Positron with the neutron count in its record.
+is a ratio against the single-photoelectron ladder, and the board answers as one NOD on either board
+— Photon, or Positron with the neutron count in its record. **Which board it is, and whether the
+PSRAM is loaded, stands in the cells**, written at the bench when the image goes in (§B11); nothing
+on the board is read for it.
 
 ---
 
@@ -63,7 +65,7 @@ in sieverts and no spectrum leaves unasked.
 | 6 | the clock | the data body's `CLK` on `OSC_IN` validated at 2²² and not taken until `BUSCFG`; `ENC` never off the HSI; on the board with the photomultiplier TIM3 starts with it, 2¹⁷ Hz on `HV_CLK` (PC6) to the kV source, which runs in Burst Mode until then | no clock: RC, silent |
 | 7 | the amplifiers, the bias | `PD` high; `BIAS_EN` high with the DAC at the persisted setpoint; `IBIAS_MON` read every 100 ms until it is inside the persisted window, **2 s** | out of window: `BIAS_EN` low, `HEALTH` NO_RESPONSE *SiPM n*; the other channel runs |
 | 8 | the ring | the PSSI through one `DMA1` stream into the 1 MB ring — 524 288 half-words, moved as 262 144 words, **5.95 ms**. A stream counts 65 535 transfers at most, so it runs double-buffered over eight blocks of 32 768 words, 744 µs each: at every change of block the handler writes the address of the next but one, and at every fourth, every 2.98 ms, half the ring goes to the scan; **the A/B parity read from the first words** — positive full scale is channel A, negative is B, and the DMA's start is asynchronous to the converter, so this and not the `SYNC` is what fixes it; the test patterns cleared (`0x0D` = 0 on both); the two spare lines checked to read zero | the pattern not seen, or a spare line at one: `HEALTH` DEGRADED *bus* |
-| 9 | the PSRAM | a pattern written and read back through OCTOSPI1 at 2²⁶ — the part answers or it does not | absent or wrong: `HEALTH` DEGRADED *PSRAM*; the two-record fallback runs |
+| 9 | the PSRAM | where the cells say it is loaded: a pattern written and read back through OCTOSPI1 at 2²⁶ — the part answers or it does not | no answer, or a wrong one: `HEALTH` DEGRADED *PSRAM*; the two-record fallback runs. Not loaded is no fault: the fallback is that board's own way |
 | 10 | the thermometers | ADC1: `NTC_EN` high, the NTC dividers read once against `VREF+`, low again; the crystal's reading through the B-curve. I2C1: the `INA237` through the `TCA9800` configured; `ALERT` (PC8) an EXTI on the rising edge — high is the alarm, the 100 kΩ holds it low | a divider at either rail — open or shorted: `HEALTH` NO_RESPONSE *thermometer*; the tempco correction held at 1 |
 | 11 | the ladder | 1 s of the dark stream read (§B6) before the first energy is believed; until then events ship with `status` 4 WARMUP | no ladder in 10 s (a third cumulant at zero: no dark counts, a dead SiPM or no bias): `HEALTH` DEGRADED *ladder* for that channel |
 | 12 | enrol | §B4 | — |
@@ -322,9 +324,10 @@ validity, the handover ratio, the bias windows.
 The H7A3's flash, in the node contract's cells: the set (one NUMBER, its slot, `BUSCFG`, one check)
 at enrolment · `ROUTE`, `DELAY`, `MODE`, `THRESH`, `HANDOVER` on `SET` · **the bench set — `K`,
 `RATIO`, `TEMPCO`, the bias targets and windows, the muon bench value, the delay constant per
-channel, the screen channel's threshold and height-window edge, in ladder units — on `SET` at
-characterisation, kept by `HARD_RESET`** · the last settled DAC setpoint per SiPM, once a day. The
-PSRAM holds the burst records and nothing persistent.
+channel, the board's kind and its PSRAM loaded or not, the screen channel's threshold and
+height-window edge, in ladder units — on `SET` at characterisation, kept by `HARD_RESET`** · the
+last settled DAC setpoint per SiPM, once a day. The PSRAM holds the burst records and nothing
+persistent.
 
 ## B12. The processor's budget
 

@@ -218,7 +218,7 @@ int main(void)
             send(&g, T0 + s, (uint8_t)f, 0x71, z);
         }
         if (s >= 1)
-            nic_ingest_close(&g, T0 + s - 1);               /* one second after its end */
+            nic_ingest_close(&g, T0 + s - 1);               /* once the next second is in */
         if (s == 5)
             send(&g, T0 + 3, 11, 0x52, late);               /* a repair after its second closed */
     }

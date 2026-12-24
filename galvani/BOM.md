@@ -436,8 +436,10 @@ No barrier, no ladder, no island, no buck — the fibre isolates by construction
 | L1 … L4 · C_π | **`WPN252012H2R2MT`** ×4, the station's shielded 2.2 µH · **100 nF** on the host side and **10 µF 50 V X5R 1206 + 100 nF** at the pin, per `Vcc` | code / class | the module sheet's π filter on each `VccT` and `VccR` — the sheets ask a coil of ~1 µH, not a bead, where the supply is not quiet, and every host rail here is a buck at 2–2.7 MHz; the 10 µF is the local bulk for the keyed laser's step |
 | U2 | **`74AUP1G126`** | code | from the `CLK/PPS` pin to channel B's `TD`, `OE` on `B_DIR` — active high |
 | U5 | **`74AUP1G125`** | code | from channel B's `RD` to the pin, `OE` on `B_DIR` — active low |
+| U6 | **`74LVC3G04`** class, VSSOP-8 | code | channel A's three lines inverted: `TXD` → `TD`, `RD` → `RXD`, the module's `SD` → the body's; 100 nF at its supply |
 | U3 · U4 | **`TPS22917`** on `VccT` · **`TPS22917L`** on `VccR` | code | both `ON` from `B_DIR` — a static select, not a switch |
 | R_TD · R_RD | **100 kΩ 0603** ×2 | value | `TD` and the `125`'s input to ground, so neither floats behind a shut gate; `B_DIR` itself is tied in the socket |
+| R_TX | **100 kΩ 0603** | value | U6's `TXD` input to 3.3 V — the laser dark while the host is in reset |
 
 ---
 
@@ -452,5 +454,5 @@ pressure-tolerant form.
 |---|---|---|---|
 | `DATA` · R_ID | **`BX2.54-2x6NA`** · **12 kΩ** (0.55) | code / value | |
 | M1, M2 | **`OPT2-55A03STR`** ×2, or the BiDi pair **`OTB2-35A03STR` + `OTB2-53A03STR`** | code | 1550 nm DFB, 33 dB budget; the BiDi pair is matched and its ends are not interchangeable |
-| L1 … L4 · C_π · U2 … U5 · R_TD · R_RD | as `G-O-10-10` | code / class | |
+| L1 … L4 · C_π · U2 … U6 · R_TD · R_RD · R_TX | as `G-O-10-10` | code / class | |
 | — | a fixed optical attenuator in the connector on a run much shorter than the module's rating | — | a stocking note, not a board part: every 2 Mb/s module sits on its overload ceiling with no fibre in front of it |

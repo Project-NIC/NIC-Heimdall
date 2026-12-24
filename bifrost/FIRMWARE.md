@@ -179,11 +179,12 @@ the unit's own grid, which is the card's grid delayed by the route. The card:
 2. checks the edge against the slot's compare — the unit placed its grid its route early and
    the run put the frame back onto the card's grid, so the arrival is the nominal slot time
    within the guard; an edge outside the guard is a slipped unit;
-3. computes which second that slot falls in and checks that the second's low byte equals the
-   frame's `unix.0`. **A match is the only arithmetic the card does on a frame**: `unix.3..1` are
-   the high bytes of that second, written in front. **A mismatch is a slipped unit**: the frame is
-   not corrected — it goes up as a filler under the unit's address with reason *slipped*, and
-   the unit is put on the ladder (§11).
+3. takes the second that `unix.0` names nearest to that slot — the frame is the unit's `DELAY` old,
+   so its second may be the one before — and checks that `unix.0 · frame` is the period due in the
+   slot less that `DELAY`. **A match is the only arithmetic the card does on a frame**: `unix.3..1`
+   are the high bytes of that second, written in front. **A mismatch is a slipped unit**: the frame
+   is not corrected — it goes up as a filler under the unit's address with reason *slipped*, and the
+   unit is put on the ladder (§11).
 
 No route is subtracted anywhere on the path: the unit applied it once, at `SYNC`
 (`../core/PROTOCOL.md` §7); the card and the head do no delay arithmetic. A unit marked

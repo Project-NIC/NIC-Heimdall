@@ -88,20 +88,20 @@ feed.
 
 The node contract as on every H7A3 unit (`../FIRMWARE.md` §4): `DISCOVER` at 38 400 with the tag,
 `ASSIGN_ADDR`, `GET slots` **1**, `BUSCFG` locking HSE onto the wire and PLL1 to 2²⁸, `SYNC` on TIM2
-CH2 zeroing the sample index `ROUTE` early, the slot on a TIM2 compare, the echo on USART3, the
-gaps, ranging on TIM4 at `CCR` = 512 ticks of 2²⁸, the rejoin. Pip's own `TIME OUT` is ranged by
-Kronos: `$PNIC,RANGE` on USART2 arms TIM15 on PA2/PA3 for 500 ms in one-pulse mode, the return at
-512 ticks (`../../kronos/FIRMWARE.md` §7).
+CH2 setting the grid `ROUTE` early and the converter restarted on it as Tesla's, the slot on a TIM2
+compare, the echo on USART3, the gaps, ranging on TIM4 at `CCR` = 512 ticks of 2²⁸, the rejoin.
+Pip's own `TIME OUT` is ranged by Kronos: `$PNIC,RANGE` on USART2 arms TIM15 on PA2/PA3 for 500 ms
+in one-pulse mode, the return at 512 ticks (`../../kronos/FIRMWARE.md` §7).
 
 ## 5. Time on the node
 
-**The grid is the wire.** TIM2 at 2²⁸ counts the station's clock; every sample has an index
-since `SYNC`; a carrier's phase is measured against that index. While Kronos is `LOCKED` the
-grid is GNSS-true to the station's ±1 µs, and a carrier's phase against it is the path's phase
-plus nothing. While Kronos is in `HOLDOVER` the grid drifts at the TCXO's rate, and the same
-measurement is the grid's error against the carrier — which is exactly what Pip hands back as
-PPS. The head writes Kronos's quality byte into `QUALITY` (§8) on every change, so Pip knows
-which of the two it is doing.
+**The grid is the wire.** TIM2 at 2²⁸ counts the station's clock; every sample has an index on the
+grid `SYNC` set; a carrier's phase is measured against that index. While Kronos is `LOCKED` the grid
+is GNSS-true to the station's ±1 µs, and a carrier's phase against it is the path's phase plus
+nothing. While Kronos is in `HOLDOVER` the grid drifts at the TCXO's rate, and the same measurement
+is the grid's error against the carrier — which is exactly what Pip hands back as PPS. The head
+writes Kronos's quality byte into `QUALITY` (§8) on every change, so Pip knows which of the two it
+is doing.
 
 **The second on `TIME OUT` is a compare on TIM2 CH1 (PA15)**, one rising edge a second, 100 ms wide,
 its position computed by §7 — never a GPIO write.
@@ -308,6 +308,6 @@ sentences and the heartbeat's 30 s; the register map; the cells.
 over a day after a day of learning; the same with GNSS pulled from Kronos, the station's second held
 inside the path's wander for 24 h; with nothing on `TIME OUT`, `DE_PIP` low for 24 h; a Kronos
 plugged in after boot served within 2 s of its first heartbeat; `TIME OUT` dropped 30 s after
-Kronos's cable is pulled, the NodBus frames unbroken through it, and served again 10 s after it is
-back; eight carrier records, their phases and the floor a second on the spur for 24 h with zero
-fillers.
+Kronos's cable is pulled, the NodBus frames unbroken through it, and served again within 2 s of the
+first heartbeat once it is back; eight carrier records, their phases and the floor a second on the
+spur for 24 h with zero fillers.

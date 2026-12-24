@@ -291,7 +291,7 @@ cable does not carry, or that only a Galvani board would drive, lands on nothing
 | 1 | `CLK/PPS` | not connected — the head drives no clock and takes none off a card; its second is `PPS_K` off the time bus |
 | 2 | `GND` | ground |
 | 3 | `TXD` | the port's UART TX (`GPIO54` · `14` · `16` · `56`), **push-pull, no resistor** — the one talker on its line |
-| 4 | `RXD` | the port's UART RX (`GPIO55` · `36` · `17` · `57`), **an unfitted pad for 330 Ω to 3.3 V** — the wire the cards' outputs share |
+| 4 | `RXD` | the port's UART RX (`GPIO55` · `50` · `17` · `57`), **an unfitted pad for 330 Ω to 3.3 V** — the wire the cards' outputs share |
 | 5 | `ID` | ADC (`GPIO42` · `43` · `44` · `45`), **10 kΩ 1 % to the 3.3 V rail**; reads the card's `ID_RET`, 0.15 |
 | 6 | `ID_RET` | **1.1 kΩ to ground** — the Mayak, 0.10, landing on the card's `ID` |
 | 7 | `RXD_ECHO` | not connected — a master never echo-checks |
@@ -597,4 +597,4 @@ The firmware serves the port as it serves Wi-Fi: the archive session, NTP, the c
 
 Where a board puts a receptacle on its edge instead of this board's 1×4 header: a 16-pin USB-C
 receptacle, **5.1 kΩ to ground on `CC1` and `CC2`** (a device), **`TPD4E05U06`** on `D+` · `D−` ·
-`CC1` · `CC2`, and the same `PMEG10020ELR` from `VBUS` into the 3.3 V path as here.
+`CC1` · `CC2`, and the same `PMEG10020ELR` from `VBUS` into the buck's input as here.

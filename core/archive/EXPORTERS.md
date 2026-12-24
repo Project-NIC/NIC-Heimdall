@@ -102,7 +102,7 @@ values, the metadata, the gaps and flags, and what it is checked with.
 | **takes** | Sputnik's Tier B, decoded as `../../sputnik/BUS.md` defines it: the epochs, the arc bases, the geometry records |
 | **writes** | a RINEX 3 observation file — pseudorange, carrier phase and SNR on the three slots of each system; navigation is taken from the broadcast products, not written here |
 | **time** | the epoch is the receiver's tag, in GNSS time as RINEX wants it; the station's second only orders the records |
-| **values** | each pseudorange and phase restored by its arc base to the full value; the observation codes from Sputnik's slot table |
+| **values** | each pseudorange and phase restored by its arc base to the full value; the observation codes from Sputnik's slot table and the flags' signal bits; a zero slot is a blank |
 | **metadata** | the header from `STATION` — the approximate position — and the receiver, antenna and site from the server's site log |
 | **gaps and flags** | an epoch never received is absent; a cycle slip in the flags byte is RINEX's loss-of-lock indicator; an arc whose base was not yet seen is not written |
 | **checked with** | RTKLIB and georinex read the file; a PPP solution from it lands on the station's surveyed position |

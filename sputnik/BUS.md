@@ -36,11 +36,11 @@ from Tier B.
 
 | system | Tier B, three bands | Tier C, once per system |
 |---|---|---|
-| GPS | L1C + L5 + L2C | — |
+| GPS | L1C or L1 C/A + L5 + L2C or L2P(Y) | — |
 | GLONASS | L1 + L3 + L2 | — |
 | Galileo | E1 + E5a + E5b | E6-HAS — global PPP and a VTEC grid |
-| BeiDou | B1C + B2a + B3I | B2b-PPP |
-| QZSS | L1C + L5 + L2C | — |
+| BeiDou | B1C or B1I + B2a + B3I | B2b-PPP |
+| QZSS | L1C or L1 C/A + L5 + L2C | — |
 | NavIC | L5 + S — its only two civil bands | — |
 
 Each band carries **pseudorange, carrier phase and SNR**. **Galileo is a full ranging constellation
@@ -93,7 +93,7 @@ never collide.
 Header (4 B):
  0 1B PRN — its range encodes the constellation
  1 1B Elevation (1° / LSB)
- 2 1B Flags — lock, cycle slip, health, GLONASS k[3:0] (k + 7, 0–13)
+ 2 1B Flags — lock, cycle slip, health, 4 b: GLONASS k + 7 (0–13); elsewhere which signal (below)
  3 1B Number of frequency slots present (3; 2 for NavIC)
 
 Per frequency slot (9 B, ×3), in the fixed order slot 1 (L1-class) · slot 2 (L5-class) · slot 3 (mid):
@@ -104,7 +104,7 @@ Per frequency slot (9 B, ×3), in the fixed order slot 1 (L1-class) · slot 2 (L
 
 **The frequency is not on the wire**: (constellation × slot position) → frequency, by the table
 below, as RINEX declares observation types per system in its header. GLONASS's FDMA channel `k`
-rides the flags byte.
+rides the flags byte, and on the other systems the signal taken.
 
 **The backbone — three bands a constellation**: an L1-class, an L5-class and a mid band. L1 and L5
 are the widest spread and so the best TEC sensitivity, and L5/E5a/B2a share one frequency across
@@ -113,12 +113,19 @@ geometry-free combination for the differential code bias and slip checks.
 
 | system | slot 1 (L1-class) | slot 2 (L5-class) | slot 3 (mid) |
 |---|---|---|---|
-| GPS | L1C 1575.42 | L5 1176.45 | L2C 1227.60 |
+| GPS | L1C, else L1 C/A, 1575.42 | L5 1176.45 | L2C, else L2P(Y), 1227.60 |
 | GLONASS | L1 FDMA ~1602 | L3 CDMA 1202.025 | L2 FDMA ~1246 |
 | Galileo | E1 1575.42 | E5a 1176.45 | E5b 1207.14 |
-| BeiDou | B1C 1575.42 | B2a 1176.45 | B3I 1268.52 |
-| QZSS | L1C 1575.42 | L5 1176.45 | L2C 1227.60 |
+| BeiDou | B1C 1575.42, else B1I 1561.098 | B2a 1176.45 | B3I 1268.52 |
+| QZSS | L1C, else L1 C/A, 1575.42 | L5 1176.45 | L2C 1227.60 |
 | NavIC | L5 1176.45 | S 2492.028 | — two slots |
+
+**Not every satellite sends the newer signal, so the older one takes its slot.** GPS sends L1C only
+from GPS III on, L5 from block IIF, L2C from block IIR-M (gps.gov, *New Civil Signals*); BeiDou-2
+sends B1I and neither B1C nor B2a (BeiDou's ICDs: B1I v3.0, B1C and B2a v1.0). The node takes the
+signal in the table's order and says which in the flags' low four bits, on every system but GLONASS:
+bit 0 the older signal in slot 1, bit 1 the older in slot 3. The choice holds for the arc; a change
+of it starts a new one. A band the satellite does not send leaves its slot zero.
 
 **NavIC has no L1-class band**, so its own two slots are L5 and S; the S band's offset from L5
 gives it exceptional TEC leverage. **The UM980 tracks NavIC on L5 alone**, so the S slot stays

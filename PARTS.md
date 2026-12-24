@@ -50,7 +50,7 @@ in one housing with a cable:
 | GNSS receiver, TEC + time | Sputnik | `UM980`, multi-band |
 | battery | the enclosure | LiFePO4, 2P4S of 314 Ah, 8.0 kWh — the ceiling; charged between 20 and 80 %, ~5 days of the full load — the station does not save power |
 | BMS and MPPT | behind Hermes | any pair that speaks 485 Modbus RTU, TTL, I²C or CAN; the BMS must switch itself back on when the pack recharges |
-| solar panel | the mast | sized by the site (`gaia/`) |
+| solar panel | its own low frame, ≥ 10 m from the shield | sized by the site (`gaia/`) |
 | data cable | every fed run | outdoor UTP Cat 6, all four pairs: data TX · clock · ground · data RX — full duplex |
 | power cable | every fed run | 2-core, 2× 1.5 or 2.5 mm², 300/500 V class, on its own on land — a hybrid cable the option, the data cable's own jacket under water |
 | optical modules | `G-O-10-10` · `G-O-2-100` | the 10 Mb/s DC-coupled class to 10 km; `OPT2-55A03STR` (1550 nm, 1 m to 100 km) on the 2 Mb/s board |
