@@ -105,17 +105,20 @@ the gaps. Every frame is 48 B (a record — `unix.3 · unix.2 · unix.1` ahead o
 five reserve bytes zeroed, one CRC) or 12 B (CONTROL); length tells them apart and nothing else
 does (`../core/PROTOCOL.md` §1).
 
-**Reception.** Each UART's DMA fills a 4 kB ring; the idle-line interrupt on core A walks the
-ring for whole frames, checks the CRC-16, and hands each good frame to the reassembly of §6
-with the port number it arrived on. A frame with a bad CRC is dropped and counted. **What is
-missing is told by its number**: a unit's frames come in order, so a number passed over is a frame
-lost, and the head asks the card `RESEND frame · unix.0` under the unit's address in the next gap.
-The card answers from its own buffer, where a frame stays three quarters of a second after it was
-sent (`../bifrost/FIRMWARE.md` §6), and the repeat lands in its place while the second is still open
-(§6). **The head never asks twice for one frame**: a second miss is a hole, and the archive carries
-the head's filler for it. More than 16 numbers passed over at once are a trunk that was down and
-not a frame lost; they are holes, and nothing is asked. A miss on a spur is the card's to ask for
-(`../bifrost/FIRMWARE.md` §6).
+**Reception.** Each UART's DMA fills a 4 kB ring; the idle-line interrupt on core A walks the ring
+for whole frames, checks the CRC-16, and hands each good frame to the reassembly of §6 with the port
+number it arrived on. A frame with a bad CRC is dropped and counted. **What is missing is told by
+its number**: a unit's samples, `kind` 0 and their filler 3, come in order, so a number passed over
+is a frame lost, and the head asks the card `RESEND frame · unix.0` under the unit's address in the
+next gap. The card answers from its own buffer, where a frame stays three quarters of a second after
+it was sent (`../bifrost/FIRMWARE.md` §6), and the repeat lands in its place while the second is
+still open (§6). **The head never asks twice for one frame**: a second miss is a hole, and the
+archive carries the head's filler for it. More than 16 numbers passed over at once are a trunk that
+was down and not a frame lost; they are holes, and nothing is asked. A miss on a spur is the card's
+to ask for (`../bifrost/FIRMWARE.md` §6). **A frame of any other kind is not numbered**: it bears
+the number of the sample it rode behind and comes ahead of it, past the card's buffer. It is
+dispatched by its `kind` (§9), opens no gap and takes no sample's place; one that is lost is asked
+for again by what wanted it.
 
 **The gaps.** A CONTROL frame from the head goes out between the card's frames — the card's round
 has a gap after its last slot every period, 7.8 ms of which the head uses a fraction. One command is
@@ -178,7 +181,7 @@ card whose seconds run away from the head's by more than 2 s for a minute is `FL
 
 ## 6. Ingest, the second, and the archive
 
-**The reassembly horizon is T+1 s.** Every good frame lands in the open second's bucket by its 4 B
+**The reassembly horizon is T+1 s.** Every good sample lands in the open second's bucket by its 4 B
 second — a bucket per second, two buckets open at any moment, 32 × 128 = 4096 slots of 40 B each per
 bucket, 160 kB a bucket in PSRAM. **Thirty-two units are the station's ceiling, in any mix over the
 cards**: a unit past it is told to the phone and not recorded. A second is **closed one second after

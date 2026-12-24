@@ -3,7 +3,9 @@
  * frame arrived for made a FILLER, *no data arrived*; each address's frames through its recording
  * rule into its buffer; a buffer a segment at 16 kB or 8 s after its first record, handed to the
  * writer the firmware gives (the MLF writer, on both cards). A frame repaired after its second
- * closed goes into its unit's buffer as a record with an older second, kept. A frame number passed
+  * closed goes into its unit's buffer as a record with an older second, kept. Only samples and their
+ * FILLERs, kinds 0 and 3, are numbered and have a place in a second: a frame of another kind stands
+ * beside the sample of its number, asks for nothing and takes no place. A frame number passed
  * over is asked for once, by RESEND, of the card, which holds what it sent three quarters of a
  * second more. */
 #ifndef NIC_INGEST_H
@@ -20,6 +22,8 @@
 #define NIC_INGEST_ROWS    256u
 #define NIC_SPOOL_BYTES    16384u
 #define NIC_SPOOL_SECONDS  8u
+#define NIC_INGEST_REPORTS 64u      /* REPORT and PORTS frames waiting for their second's close */
+
 
 typedef struct {
     uint8_t addr, rows, blocks;     /* blocks: a ModBus payload, kept per block */
@@ -33,6 +37,11 @@ typedef struct {
     uint8_t head[NIC_INGEST_UNITS][NIC_INGEST_ROWS][2];      /* kind, status */
     uint8_t data[NIC_INGEST_UNITS][NIC_INGEST_ROWS][NIC_PAYLOAD];
 } nic_bucket;
+
+typedef struct {
+    uint32_t second;
+    uint8_t used, unit, frame, kind, status, data[NIC_PAYLOAD];
+} nic_report;
 
 typedef struct {
     uint8_t bytes[NIC_SPOOL_BYTES + 512];
@@ -53,7 +62,9 @@ typedef struct {
     uint8_t nunits;
     nic_bucket b[2];
     hmlf_selector sel[NIC_INGEST_UNITS];
-    nic_spool spool[NIC_INGEST_UNITS];
+        nic_spool spool[NIC_INGEST_UNITS];
+    nic_report reports[NIC_INGEST_REPORTS];
+
     nic_segment_fn segment;
         nic_ask_fn ask;                  /* set after init; NULL asks for nothing */
     void *ctx;
@@ -65,8 +76,10 @@ typedef struct {
 void nic_ingest_init(nic_ingest *g, nic_segment_fn segment, void *ctx);
 int nic_ingest_add(nic_ingest *g, const nic_ingest_unit *u);
 
-enum { NIC_IN_STORED = 0, NIC_IN_REPAIRED, NIC_IN_DROPPED };
-/* A trunk frame as it arrived: its CRC, its address, its second. */
+enum { NIC_IN_STORED = 0, NIC_IN_REPAIRED, NIC_IN_DROPPED, NIC_IN_APART };
+/* A trunk frame as it arrived: its CRC, its address, its second. NIC_IN_APART: a frame of a kind
+ * that is no sample, the caller's to dispatch by it (§9) — a card's own among them; a unit's REPORT
+ * or PORTS is kept here too, behind its second's samples. */
 int nic_ingest_frame(nic_ingest *g, const uint8_t trunk[NIC_TRUNK_LEN]);
 /* At one second past the end of `second`: its holes filled, its frames selected and spooled, the
  * buffers whose 8 s are up written. */

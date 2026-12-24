@@ -49,7 +49,7 @@ header carries the address and the slot carries the time (`../../core/PROTOCOL.m
 follows: frame 127 carries the whole second, the difference of two neighbouring frames carries one
 frame, and a lost frame costs nothing because the next one still holds the running total. **No extra
 frame is sent to close a second** — the second is already there. A GM tube's ~190 µs dead time caps
-it near 5 000 CPS, so `uint16` never fills.
+it near 5 000 CPS, so neither `uint16` nor a difference's `int16` ever fills.
 
 **Four detectors, four channels, and two ways to fill them — both kept in the concept.** The
 assembly carries three GM tubes of one type at one height, 0.5–1 m over the plastic deposition plate
@@ -57,12 +57,14 @@ assembly carries three GM tubes of one type at one height, 0.5–1 m over the pl
 Gadolin/Rhodion's thirteen merged on EXTI, or a He³/BF₃ proportional tube. **Raw** sends each
 detector's count per second and leaves the arithmetic to whoever reads it. **Derived** does it on
 the unit: **beta = K1 − K2, soft γ = K2 − K3, hard γ = K3, neutron = K4**, the filtered tube
-subtracted from the less-filtered one. Same frame, same four `uint16`; **which one a unit sends is
-the `MODE` register** — the default per build, read with `GET` after the `DISCOVER` reply, written
-with `SET`, and a change is a config in the archive from that frame, like any runtime setting
-(`../../core/PROTOCOL.md` §5). **The tube type is a register too**, so the reader knows what a count
-is worth. **Counts only, no energy: a tube delivers none.** X-ray is not a separate channel — it is
-the soft end of the photon spectrum and rides the soft γ band.
+subtracted from the less-filtered one. **`beta` and `soft γ` are `int16`**: two counts near each
+other differ below zero as often as above it, and the sign keeps their mean true. Same frame, same
+four 16-bit fields; **which one a unit sends is the `MODE` register** — the default per build, read
+with `GET` after the `DISCOVER` reply, written with `SET`, and a change is a config in the archive
+from that frame, like any runtime setting (`../../core/PROTOCOL.md` §5). **The tube type is a
+register too**, so the reader knows what a count is worth. **Counts only, no energy: a tube delivers
+none.** X-ray is not a separate channel — it is the soft end of the photon spectrum and rides the
+soft γ band.
 
 **Two bytes per channel keeps the format uniform with the scintillation units, and the ceiling is
 not a limit anyone will meet** — a GM tube's dead time caps it near 5 000 CPS whatever the field

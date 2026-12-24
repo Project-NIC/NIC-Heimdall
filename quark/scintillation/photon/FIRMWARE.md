@@ -285,6 +285,8 @@ The house table of every unit (`../../../tesla/FIRMWARE.md` §8), with these reg
 | `0xFF00`–`0xFF10` | r | `VERSION` · `IDENT` · `TAG` · `slots` 1 · `HEALTH` (echo/CRC misses, resends, clock losses, IWDG resets; events, pile-ups, list drops, bursts, ladder resets, bias excursions) · `SENSORS` (bit 0 the converter · 1 channel A's amplifier · 2 channel B's · 3 the thermometer · 4 SiPM A biased · 5 SiPM B biased · 6 the PSRAM) · `ID` |
 | `0xFF0A VIN_WINDOW` | r/w | the supply window, the SUPPLY flag outside it — the house register (`../../../quake/FIRMWARE.md`) |
 | `0xFF0B REPORT_INTERVAL` | r/w | seconds between `REPORT` frames, default 60; 0 disables |
+| `0xFF11 ROUTE` | r/w | the run's delay in ticks of 2²⁷, signed, ranged and written by the card, persisted (`../../../core/PROTOCOL.md` §7) |
+| `0xFF12 SKEW` | r | the board's own delays in the unit's ticks, an image constant (`../../../core/PROTOCOL.md` §7) |
 | `0xFF13 DELAY` | r/w | the frames the unit holds before it sends — written by its parent at floor-up, 32 on a Bifrost port, and persisted; never below 8, the image's floor; the buffer is 192 frames deep whatever it says, and `RESEND` is answered from it (`../../../core/PROTOCOL.md` §7) |
 
 **Up the link unasked:** `ACK` after a critical command and the `REPORT` frame once a minute —
@@ -318,11 +320,11 @@ validity, the handover ratio, the bias windows.
 ## B11. Persistence
 
 The H7A3's flash, in the node contract's cells: the set (one NUMBER, its slot, `BUSCFG`, one check)
-at enrolment · `MODE`, `THRESH`, `HANDOVER` on `SET` · **the bench set — `K`, `RATIO`, `TEMPCO`, the
-bias targets and windows, the muon bench value, the delay constant per channel, **the screen
-channel's threshold and height-window edge, in ladder units** — on `SET` at characterisation, kept
-by `HARD_RESET`** · the last settled DAC setpoint per SiPM, once a day. The PSRAM holds the burst
-records and nothing persistent.
+at enrolment · `ROUTE`, `DELAY`, `MODE`, `THRESH`, `HANDOVER` on `SET` · **the bench set — `K`,
+`RATIO`, `TEMPCO`, the bias targets and windows, the muon bench value, the delay constant per
+channel, the screen channel's threshold and height-window edge, in ladder units — on `SET` at
+characterisation, kept by `HARD_RESET`** · the last settled DAC setpoint per SiPM, once a day. The
+PSRAM holds the burst records and nothing persistent.
 
 ## B12. The processor's budget
 

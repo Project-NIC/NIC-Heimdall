@@ -259,6 +259,8 @@ The house table of every unit (`../FIRMWARE.md` §8), with these registers:
 | `0x0039 FLOOR` | r | the background, 14-bit log |
 | `0xFF00`–`0xFF10` | r | `VERSION` · `IDENT` · `TAG` · `slots` 1 · `HEALTH` (echo/CRC misses, resends, clock losses, IWDG resets, converter faults; carriers promoted and dropped, dissenters, minutes decoded and rejected, heartbeats missed, `TIME OUT` drops) · `SENSORS` (as Tesla's, plus bit 9 `TIME OUT` served) · `ID` (the three codes) |
 | `0xFF0A VIN_WINDOW` · `0xFF0B REPORT_INTERVAL` | r/w | the house registers — the supply window, and seconds between `REPORT` frames, default 60 |
+| `0xFF11 ROUTE` | r/w | the run's delay in ticks of 2²⁷, signed, ranged and written by the card, persisted (`../../core/PROTOCOL.md` §7) |
+| `0xFF12 SKEW` | r | the board's own delays in the unit's ticks, an image constant (`../../core/PROTOCOL.md` §7) |
 | `0xFF13 DELAY` | r/w | the frames the unit holds before it sends — written by its parent at floor-up, 32 on a Bifrost port, and persisted; never below 8, the image's floor; the buffer is 192 frames deep whatever it says, and `RESEND` is answered from it (`../../core/PROTOCOL.md` §7) |
 
 `HARD_RESET`: the NUMBER to 15, the carrier list and the learning cleared, `SOURCES` to auto, `GAIN`
@@ -279,10 +281,10 @@ HEALTH` (`../../core/PROTOCOL.md` §1, §5, §7). The entries: the converter, th
 
 ## 11. Persistence
 
-The H7A3's cells: the set at enrolment · `CARRIERS`, `SWEEP`, `SOURCES`, `POSITION`, `GAIN` on `SET`
-· the learning — per carrier the mean and the 24 hourly residuals — once a day while `LOCKED` · the
-crosstalk matrix and the µ(T) curves as Tesla's, kept by `HARD_RESET`. No time is stored: a boot
-decodes the date again.
+The H7A3's cells: the set at enrolment · `ROUTE`, `DELAY`, `CARRIERS`, `SWEEP`, `SOURCES`,
+`POSITION`, `GAIN` on `SET` · the learning — per carrier the mean and the 24 hourly residuals — once
+a day while `LOCKED` · the crosstalk matrix and the µ(T) curves as Tesla's, kept by `HARD_RESET`. No
+time is stored: a boot decodes the date again.
 
 ## 12. The processor's budget
 

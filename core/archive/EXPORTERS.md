@@ -206,10 +206,10 @@ segments (station, address, file, file_offset, length, first_second, last_second
 ```
 
 `samples` is keyed by station, address, second, frame, channel and `sample` — the field's place
-among its channel's fields in a payload, 0 where a channel has one; a record kept twice — a late
-frame repaired — keeps the later written, as the reader does. The names are SQL's own words
-avoided: `values`, `offset` and `add` are keywords. The event log, address `00`, fills `events`.
-`utc` is ISO 8601 text in SQLite and a `timestamptz` in PostgreSQL.
+among its channel's fields in a payload, 0 where a channel has one; it holds samples only, `kind` 0;
+a record kept twice — a late frame repaired — keeps the later written, as the reader does. The names
+are SQL's own words avoided: `values`, `offset` and `add` are keywords. The event log, address `00`,
+fills `events`. `utc` is ISO 8601 text in SQLite and a `timestamptz` in PostgreSQL.
 
 ## The viewer
 

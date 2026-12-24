@@ -131,6 +131,23 @@ int main(void)
     CHECK(nic_unitbuf_arrive(&u, p0 + 501, f, 12, 1) == NIC_WRONG);   /* a CONTROL length: heard */
     CHECK(!released(&u, p0 + 501 + NIC_BIFROST_DELAY, 1, &h, &p, &sec) && p[0] == NIC_FILL_EMPTY);
 
+        /* a report beside its sample, same number: straight up, and the sample still leaves */
+    frame_for(p0 + 520, 0x52, 3, 9, f);
+    CHECK(nic_unitbuf_arrive(&u, p0 + 520, f, 40, 1) == NIC_STORED);
+    {
+        uint8_t rf[40], up[48], pl[32] = {0x77};
+        nic_header rh = {(uint8_t)((p0 + 520) / ROWS), (uint8_t)((p0 + 520) % ROWS), 0x52, 3, NIC_REPORT, 0};
+        nic_data_build(&rh, pl, 32, rf);
+        CHECK(nic_unitbuf_arrive(&u, p0 + 520, rf, 40, 1) == NIC_PASS);
+        CHECK(nic_card_pass(&u, p0 + 520 + 32, rf, 40, up) == NIC_PASS);
+        CHECK(!nic_trunk_parse(up, &sec, &h, &p) && h.kind == NIC_REPORT && p[0] == 0x77
+              && sec == (uint32_t)((p0 + 520) / ROWS) && h.frame == (p0 + 520) % ROWS);
+        CHECK(nic_card_pass(&u, p0 + 520, f, 40, up) == NIC_WRONG);      /* a sample is no reply */
+        rf[20] ^= 1;
+        CHECK(nic_card_pass(&u, p0 + 520, rf, 40, up) == NIC_WRONG);     /* nor a CRC miss */
+    }
+    CHECK(!released(&u, p0 + 520 + NIC_BIFROST_DELAY, 1, &h, &p, &sec) && h.kind == NIC_DATA && p[0] == 9);
+
     /* the segment table and the PORTS frame */
     nic_seg_row rows[NIC_CARD_UNITS] = {{0x52, 1, 2, 0}, {0}, {0x31, 3, 1, 2}};
     uint8_t t[32];

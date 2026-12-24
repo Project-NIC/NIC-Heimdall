@@ -158,17 +158,19 @@ temperature comes with every conversion and only the last one is sent.
 | register | r/w | what |
 |---|---|---|
 | `0x0002 STATUS` | r | the node state, the rung state, the gauge state, the ranging width |
-
 | `0x0011 WINDOW` | r/w | the averaging window in samples, 16–256, default **256** |
 | `0x0012 ALARM` | r/w | the threshold in 0.01 mbar, default 1000 |
-| `0x0014 RAW` | r | the last status, pressure and temperature codes, the five scaling cells, `kind` 5 |
+| `0x0014 RAW` | r | the last conversion's status, pressure code and temperature code, 5 B |
+| `0x0040`–`0x0044 CELLS` | r | the gauge's five scaling cells `0x12`–`0x16`, a register a cell |
 | `0x0015 HOUR` | r | the 1 h mean, uint32 in 0.01 mbar |
 | `0x0021 RANGE` | w | the ranging turnaround, the value the width in ticks |
 | `0x0038 REPORT` | r | answers with the `REPORT` frame itself, `kind` 6 |
-| `0x003A HEALTH` | r | answers with the `HEALTH` frame, `kind` 8: the MCU die temperature, the discipline loop's `FRACN` and `HSITRIM` and its two raw sensor readings, the gauge's last two codes, the error counters |
-| `0xFF00`–`0xFF10` | r | `VERSION` · `IDENT` · `TAG` · `slots` 1 · `HEALTH` (echo/CRC misses, resends, rung losses, IWDG resets, gauge misses, alarms) · `SENSORS` (bit 0 the gauge) · `ID` |
+| `0x003A HEALTH` | r | answers with the `HEALTH` frame, `kind` 8, 8 B: `FRACN`, 2 B · the two raw readings of the die's temperature, 2 B each · `HSITRIM`, 1 B · 1 B with the present-mask in the low four bits and the verdicts in the high four: rail · sensor · thermometer · `ALERT` |
+| `0xFF00`–`0xFF10` | r | `VERSION` · `IDENT` · `TAG` · `slots` 1 · `HEALTH` (echo/CRC misses, resends, rung losses, IWDG resets, gauge misses: a byte each, held at 255) · `SENSORS` (bit 0 the gauge) · `ID` |
 | `0xFF0A VIN_WINDOW` | r/w | the supply window, the SUPPLY flag outside it — the house register |
 | `0xFF0B REPORT_INTERVAL` | r/w | seconds between `REPORT` frames, default 60; 0 disables |
+| `0xFF11 ROUTE` | r/w | the run's delay in ticks of 2²⁷, signed, ranged and written by the card, persisted (`../core/PROTOCOL.md` §7) |
+| `0xFF12 SKEW` | r | the board's own delays in the unit's ticks, an image constant (`../core/PROTOCOL.md` §7) |
 | `0xFF13 DELAY` | r/w | the frames the unit holds before it sends — written by its Argus at floor-up, 16, and persisted; never below 8, the image's floor; the buffer is 192 frames deep whatever it says, and `RESEND` is answered from it (`../core/PROTOCOL.md` §7) |
 
 `HARD_RESET`: the NUMBER to 15, the settings to their defaults; the gauge's scaling is in its own
@@ -193,8 +195,8 @@ unit on a spur (`../core/PROTOCOL.md` §1, §5, §7).
 
 ## 9. Persistence
 
-The H523's cells (`../core/PROTOCOL.md` §7): the set at enrolment · `WINDOW`, `ALARM`,
-`VIN_WINDOW`, `REPORT_INTERVAL` on `SET`. No value and no time is stored.
+The H523's cells (`../core/PROTOCOL.md` §7): the set at enrolment · `ROUTE`, `DELAY`, `WINDOW`,
+`ALARM`, `VIN_WINDOW`, `REPORT_INTERVAL` on `SET`. No value and no time is stored.
 
 ## 10. Budget and tests
 

@@ -103,7 +103,8 @@ that fits another receiver types it and brings its dialogue.
   and a station with no ionosphere tier does not pay for it.
 - **A station with Sputnik takes the UM980's time and adds nothing.** The UM980 has three COM ports,
   each with its own message configuration: COM1 serves Sputnik's own GNSS processing, **COM2 feeds
-  Kronos a lean time stream** (`RMC`/`GGA`), COM3 is spare. Its PPS reaches Kronos's socket off the
+  Kronos a lean time stream** (`RMC`/`GGA`), COM3 carries the receiver's
+  configuration. Its PPS reaches Kronos's socket off the
   net Sputnik's H523 captures, **through a buffer and never through the processor**, and COM2 is
   relayed by that H523 — which gives the H523 the run's `RXD`/`TXD` and with them the ranging
   turnaround.

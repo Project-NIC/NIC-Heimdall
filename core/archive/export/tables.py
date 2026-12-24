@@ -85,9 +85,9 @@ class Row:
 
 def read_records(images: Sequence[bytes]) -> Tuple[hmlf.Header, List[Row], List[dict]]:
     """Every record of one address, its files in sequence order: (the first header, the records
-    ordered by second and frame — of two for one frame the later written — and the catalogue's
+    ordered by second and frame — of two for one frame and kind the later written — and the catalogue's
     rows: one a segment and one a config)."""
-    kept: Dict[Tuple[int, int, int, bytes], Row] = {}
+    kept: Dict[Tuple[int, int, int, int, bytes], Row] = {}
     order: Dict[Tuple, int] = {}
     catalogue, first, n = [], None, 0
     for image in images:
@@ -114,13 +114,14 @@ def read_records(images: Sequence[bytes]) -> Tuple[hmlf.Header, List[Row], List[
             for rec in recs:
                 if r.header.address == 0:
                     sec, src, code, detail, value = rec
-                    key = (sec, n, 0, b"")
+                    key = (sec, n, 0, 0, b"")
                     kept[key] = Row(sec, 0, 0, 0, 2, struct.pack("<BBHI", src, code, detail, value),
                                     Fraction(sec - ctx.offset), ctx)
                     n += 1
                     continue
                 sec, fr, kind, st, form, data = rec
-                key = (sec, fr, form, data[:2] if form == 1 else b"")
+                stands = 0 if kind == 3 else kind                    # a FILLER stands for its sample
+                key = (sec, fr, stands, form, data[:2] if form == 1 else b"")
                 kept[key] = Row(sec, fr, kind, st, form, data,
                                 Fraction(sec - ctx.offset) + Fraction(fr, ctx.rows), ctx)
     rows = sorted(kept.values(), key=lambda x: (x.utc, x.frame))

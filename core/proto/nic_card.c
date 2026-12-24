@@ -68,7 +68,9 @@ enum nic_arrival nic_unitbuf_arrive(nic_unitbuf *u, uint64_t period, const uint8
             c->state = C_HEARD;
         return ++u->wrong >= 3 ? NIC_LADDER : NIC_WRONG;
     }
-    u->wrong = 0;
+        u->wrong = 0;
+    if (h.kind != NIC_DATA && h.kind != NIC_FILLER)      /* an Argus's FILLER is its sample */
+        return NIC_PASS;
     uint32_t second = (uint32_t)(period / u->rows);
     if (h.unix0 != (uint8_t)second || h.frame != (uint8_t)(period % u->rows)) {
         c->state = C_SLIPPED;
@@ -77,6 +79,22 @@ enum nic_arrival nic_unitbuf_arrive(nic_unitbuf *u, uint64_t period, const uint8
     memcpy(c->buf + 3, frame, len);
     c->state = C_FRAME;
     return NIC_STORED;
+}
+
+enum nic_arrival nic_card_pass(const nic_unitbuf *u, uint64_t period, const uint8_t *frame,
+                               size_t len, uint8_t out[NIC_TRUNK_LEN])
+{
+    nic_header h;
+    const uint8_t *p;
+    size_t plen;
+    if (len != NIC_SPUR_LEN || nic_data_parse(frame, len, &h, &p, &plen) || h.addr != u->addr
+        || h.slot != u->slot || h.kind == NIC_DATA || h.kind == NIC_FILLER)
+        return NIC_WRONG;
+    uint32_t second = (uint32_t)(period / u->rows);
+    second += (uint32_t)(int32_t)(int8_t)(uint8_t)(h.unix0 - (uint8_t)second);
+    memcpy(out + 3, frame, len);
+    nic_trunk_complete(out, second);
+    return NIC_PASS;
 }
 
 void nic_unitbuf_heard(nic_unitbuf *u, uint64_t period)

@@ -40,15 +40,15 @@ no 12 V terminal, no pump silicon here.
 | the converter | **ADS1235**, 24-bit ΔΣ for weigh scales: ratiometric reference, PGA 64×, SPI |
 | the thermometers | populations, `TEMP1`/`TEMP2`: a **`TMP117`/`STS35`** on the board beside the cell, on **I2C1** (PB8/PB9) — the span's temperature covariate; an **NTC** in the vessel on a lead, 10 kΩ against 10 kΩ switched from PE3, on **ADC1** (PC0), ratiometric — the water's. Neither corrects anything on the node: the zero is tared at every drain and the span drift is the archive's to see |
 
-**The cell is worked at a few percent of its span, on purpose.** A drain hands the firmware a
-fresh zero, so the temperature drift of zero — the one error specified against the cell's full
-scale and independent of what is on it — never enters the reading. What remains — non-linearity
-and hysteresis over the arc used, creep under the standing load, the span's temperature drift —
-scales with the *load*, not the capacity, so a lightly loaded cell is the better one here. What
-light loading costs is signal-to-noise, and 2 g on 30 kg is 1/15 000, nothing for an `ADS1235` at
-PGA 64. Nothing here reads a displacement, which is why the vessel may hang. **The one place 70 %
-appears is the ceiling**: the full vessel may reach 70 % of the cell, so an overflow does not run
-into the mechanical stop.
+**The cell is worked at a few percent of its span, on purpose.** A drain hands the firmware a fresh
+mark to measure the rain from, so the temperature drift of zero — the one error specified against
+the cell's full scale and independent of what is on it — never enters the reading. What remains —
+non-linearity and hysteresis over the arc used, creep under the standing load, the span's
+temperature drift — scales with the *load*, not the capacity, so a lightly loaded cell is the better
+one here. What light loading costs is signal-to-noise, and 2 g on 30 kg is 1/15 000, nothing for an
+`ADS1235` at PGA 64. Nothing here reads a displacement, which is why the vessel may hang. **The one
+place 70 % appears is the ceiling**: the full vessel may reach 70 % of the cell, so an overflow does
+not run into the mechanical stop.
 
 ### Sizing — the vessel, the cell and what the reserve costs
 
@@ -90,7 +90,7 @@ A site with road access should be built on the 5 kg row and will resolve six tim
 
 **`v` is a bound on accuracy, not the noise floor and not the reported step.** `WEIGHT` reports
 1 g and the converter resolves far below that; what `v` bounds is how far the reading may be from
-the truth. Because the zero is refreshed every drain, the practical error inside one fill is
+the truth. Because the rain's mark is refreshed every drain, the practical error inside one fill is
 better than `v` — **so the table is a ceiling to design against, never a figure to publish.**
 
 **The rate limit is the head's, not the vessel's.** The drain runs while it rains, so 600 ml/min
@@ -212,22 +212,23 @@ in all three.
 flag either way, and `THRESH`, `EMPTY`, `DEAD_G`, `RAW` and `DRAINED` are already there
 ([`MODBUS.md`](MODBUS.md)). **The firmware chooses; the board does not.**
 
-**The drain runs between two levels, both settings, in runs of a minute.** `EMPTY` is the base
-level a cycle runs down to — water left standing so the tubes stay submerged and the head never
-sucks air; about 100 ml is the kind of figure, and it may evaporate for days before the next
-cycle re-takes the zero below it. `THRESH` is the fill that starts a drain; the cell wants it
-low, so the vessel is emptied often and the cell carries little — a litre above `EMPTY`, 50 mm of
-rain, is the kind of figure. **A run is a minute at most**: after a minute the weight decides —
-at or below `EMPTY`, the cycle ends and the zero is taken; still above it and fallen, another
-minute; not fallen, the fault above. So a vessel fuller than one minute drains — after a dead
-head, after a pre-drain written from the server — is emptied in runs of a minute, and the head is
-never told a duration; the 10 minute ceiling on a cycle here and Palatine's 12 behind it catch a
-stuck bit and nothing else (*The switch*). **A stone in the vessel is the case the two levels and
-the fault exist for**: the weight stands above `THRESH` for good, the head pumps the water down
-to the real level and then air, the weight stops falling and the fault ends the drain; `FAULT`
-holds until `DRAIN` is rewritten, so the head is not run dry again and again, and the fault is
-reported. Both levels are read against the tared zero, so the absolute term never enters the
-reading.
+**The drain runs between two levels, both settings, in runs of a minute.** `EMPTY` is the base level
+a cycle runs down to — water left standing so the tubes stay submerged and the head never sucks air;
+about 100 ml over the intake, some 250 g in the vessel, is the kind of figure, and it may evaporate
+for days before the next cycle. `THRESH` is the fill that starts a drain; the cell wants it low, so
+the vessel is emptied often and the cell carries little — a litre above `EMPTY`, 50 mm of rain, is
+the kind of figure. **A run is a minute at most**: after a minute the weight decides — at or below
+`EMPTY`, the cycle ends and the mark is taken; still above it and fallen, another minute; not
+fallen, the fault above. So a vessel fuller than one minute drains — after a dead head, after a
+pre-drain written from the server — is emptied in runs of a minute, and the head is never told a
+duration; the 10 minute ceiling on a cycle here and Palatine's 12 behind it catch a stuck bit and
+nothing else (*The switch*). **A stone in the vessel is the case the two levels and the fault exist
+for**: the weight stands above `THRESH` for good, the head pumps the water down to the real level
+and then air, the weight stops falling and the fault ends the drain; `FAULT` holds until `DRAIN` is
+rewritten, so the head is not run dry again and again, and the fault is reported. **Both levels are
+read against the dry vessel's zero**, a few grams out by the cell's bound `v`, which a level of
+hundreds does not feel; the rain is read against the mark the last cycle left, so the absolute term
+never enters it.
 
 ### The head — 24 V; a size and a motor
 
@@ -452,7 +453,7 @@ permanently.
 **Drain often, and the reason is the cell, not overflow.** A strain gauge's parameters drift with
 the load it has carried and for how long — the lighter it sits, the more slowly its zero and span
 move. Creep is the short-term version of the same thing, and every cycle down to the base level
-hands back a fresh zero that compensates thermal drift and creep together.
+hands back a fresh mark that compensates thermal drift and creep together.
 
 **The hose.** A head with control wires empties its tube after every cycle with `FLUSH_REV`
 revolutions of reverse run, counted and subtracted, and the next cycle refills it and adds them

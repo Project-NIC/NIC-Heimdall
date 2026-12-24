@@ -48,6 +48,21 @@ static int noted(void *ctx, uint8_t addr, const hnrc_record *recs, size_t n)
     return 0;
 }
 
+static int send_kind(nic_ingest *g, uint32_t sec, uint8_t frame, uint8_t addr, uint8_t kind,
+                     const uint8_t *pl)
+{
+    uint8_t t[48];
+    nic_header h = {(uint8_t)sec, frame, addr, 1, kind, 0};
+    nic_data_build(&h, pl, 32, t + 3);
+    CHECK(!nic_trunk_complete(t, sec));
+    return nic_ingest_frame(g, t);
+}
+
+static void send(nic_ingest *g, uint32_t sec, uint8_t frame, uint8_t addr, const uint8_t *pl)
+{
+    send_kind(g, sec, frame, addr, NIC_DATA, pl);
+}
+
 /* a frame lost on the trunk is asked for once and the repeat lands in its place */
 static void resend(void)
 {
@@ -89,14 +104,6 @@ static void open_file(uint8_t addr, uint8_t type)
     CHECK(!hmlf_writer_open(&w[addr], &h));
 }
 
-static void send(nic_ingest *g, uint32_t sec, uint8_t frame, uint8_t addr, const uint8_t *pl)
-{
-    uint8_t t[48];
-    nic_header h = {(uint8_t)sec, frame, addr, 1, NIC_DATA, 0};
-    nic_data_build(&h, pl, 32, t + 3);
-    CHECK(!nic_trunk_complete(t, sec));
-    nic_ingest_frame(g, t);
-}
 
 /* every record an address's file holds, in the order written */
 static size_t read_back(uint8_t addr, hnrc_record *out, uint8_t *pool)
@@ -127,6 +134,53 @@ static size_t read_back(uint8_t addr, hnrc_record *out, uint8_t *pool)
     }
     mlf_sections_free(&force);
     return n;
+}
+
+static hnrc_record seen[1024];
+static uint8_t first_byte[1024];
+static size_t nseen;
+
+static int remembered(void *ctx, uint8_t addr, const hnrc_record *recs, size_t n)
+{
+    (void)ctx; (void)addr;
+    for (size_t i = 0; i < n && nseen < 1024; i++, nseen++) {
+        seen[nseen] = recs[i];
+        first_byte[nseen] = recs[i].data[0];
+    }
+    return 0;
+}
+
+/* a report of the number a sample bears comes 96 frames ahead of it: no gap, no place taken */
+static void reports(void)
+{
+    static nic_ingest g;
+    const uint32_t T = 1790856000u;
+    uint8_t pl[32] = {7}, rep[32] = {0x66};
+    nic_ingest_unit q = {0x52, 128, 0, {HMLF_ALL, 0, 0, 0, {0}}};
+    nic_ingest_init(&g, remembered, NULL);
+    g.ask = ask;
+    nasks = 0;
+    CHECK(!nic_ingest_add(&g, &q));
+    for (unsigned k = 0; k < 3 * 128; k++) {
+        send(&g, T + k / 128, (uint8_t)(k % 128), 0x52, pl);
+        if (k == 60) {
+            CHECK(send_kind(&g, T + 1, 28, 0x52, NIC_REPORT, rep) == NIC_IN_APART);
+            CHECK(send_kind(&g, T + 1, 29, 0x52, NIC_REGISTER, rep) == NIC_IN_APART);
+            CHECK(send_kind(&g, T + 1, 29, 0x21, NIC_PORTS, rep) == NIC_IN_APART);
+        }
+        if (k % 128 == 127 && k > 128)
+            nic_ingest_close(&g, T + k / 128 - 1);
+    }
+    nic_ingest_close(&g, T + 2);
+    nic_ingest_flush(&g);
+    CHECK(nasks == 0 && g.holes == 0 && g.dropped == 0 && g.repaired == 0);
+    CHECK(nseen == 3 * 128 + 1);
+    unsigned both = 0;
+    for (size_t i = 0; i < nseen; i++)
+        if (seen[i].second == T + 1 && seen[i].frame == 28)
+            both |= seen[i].kind == NIC_REPORT && first_byte[i] == 0x66 ? 2u
+                    : seen[i].kind == NIC_DATA && first_byte[i] == 7 ? 1u : 4u;
+    CHECK(both == 3);
 }
 
 int main(void)
@@ -196,7 +250,8 @@ int main(void)
     /* Tesla under NONZERO: the first frame, then the burst */
     n = read_back(0x71, recs, pool);
     CHECK(n == 1 + 21 && recs[0].second == T0 && recs[1].second == T0 + 7 && recs[21].frame == 20);
-        resend();
+            resend();
+    reports();
     if (fails) {
         printf("%d checks failed\n", fails);
         return 1;

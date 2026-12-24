@@ -304,6 +304,7 @@ computed here — the head takes the arctangent of the SCL3300 vector.
 | `SYNC` | loads the index at the captured edge, starts the sensor phase, starts streaming |
 | `TICK` | ignored while running; the phase source on a rejoin |
 | `END` | §4 |
+| `LOAD` · `APPLY` | an image or a table into the second flash slot, and its trial boot (`../core/PROTOCOL.md` §7) |
 | `HARD_RESET` | the NUMBER to 15, the matrix to the identity, the ranges and the mode to the defaults, the present-mask cleared; then a reset — the node comes up fresh at 38 400 |
 | `RESEND frame · unix.0` | the frame from the circular buffer, in the second frame-time of the slot's block, behind the data (`../core/blocks/nodbus.md`) |
 | `GET reg` | up to 24 bits under `GET`; a wider register as a DATA frame, `kind` 5, the register number first |
@@ -327,13 +328,15 @@ computed here — the head takes the arctangent of the SCL3300 vector.
 | `0x003A HEALTH` | r | answers with the `HEALTH` frame, `kind` 8: the ADXL355 · ICM · SCL3300 · MCU die temperatures, int16 0.01 °C, then the error counters |
 | `0xFF00 VERSION` | r | firmware version |
 | `0xFF01 IDENT` | r | the house code |
-| `0xFF02 TAG` | r | CRC-16 of the UID |
+| `0xFF02 TAG` | r | the CRC-16 of the UID, then the second tag, 4 B, `kind` 5 |
 | `0xFF03 slots` | r | 1 |
 | `0xFF04 HEALTH` | r | echo/CRC misses, resends served, clock losses, IWDG resets, I²C recoveries |
 | `0xFF09 SENSORS` | r | the present-mask: bit 0 ADXL355 · 1 ICM · 2 SCL3300 · 3 RM3100 · 4 TMP117 · 5 the coil NTC |
 | `0xFF0A VIN_WINDOW` | r/w | the supply window — minimum and maximum voltage in 0.1 V, maximum current in 10 mA; the SUPPLY flag outside it. The house register every unit with a power body carries; defaults 10.0 · 20.0 V and the run's measured load with margin |
 | `0xFF0B REPORT_INTERVAL` | r/w | seconds between `REPORT` frames, default 60; 0 disables. The house register every unit carries |
 | `0xFF10 ID` | r | the two `ID` codes read at boot |
+| `0xFF11 ROUTE` | r/w | the run's delay in ticks of 2²⁷, signed, ranged and written by the card, persisted (`../core/PROTOCOL.md` §7) |
+| `0xFF12 SKEW` | r | the board's own delays in the unit's ticks, an image constant (`../core/PROTOCOL.md` §7) |
 | `0xFF13 DELAY` | r/w | the frames the unit holds before it sends — written by its parent at floor-up, 32 on a Bifrost port, and persisted; never below 8, the image's floor; the buffer is 192 frames deep whatever it says, and `RESEND` is answered from it (`../core/PROTOCOL.md` §7) |
 
 **Up the link unasked:** `ACK` after a critical command and the `REPORT` frame once a minute —
@@ -396,7 +399,7 @@ once a year on its own.
 
 | cell | content | written |
 |---|---|---|
-| the set | NUMBER, slot, `BUSCFG` (count, rate code, rung), one check over all | at enrolment |
+| the set | NUMBER, slot, `BUSCFG` (count, rate code, rung), one check over all; `ROUTE`, `DELAY` | at enrolment; on `SET` |
 | the matrix | `R_level`, nine floats | at calibration |
 | the ranges | `CFG` 0..3 | on `SET` |
 | the mask | the present-mask | at every boot where it changed |

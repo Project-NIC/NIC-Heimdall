@@ -34,8 +34,8 @@ CONTROL  unix.0 · frame · TYPE|NUM · SUB · op · arg0 · arg1 · arg2 · rsv
 crosses one or more 7.8125 ms frames — so the record carries how long ago, not a stamp:
 
 - a **16-bit backward offset in project ticks**, 2⁻²⁰ s ≈ 0.954 µs, the tick
-  `../core/blocks/nodbus.md` names. The field spans 62.5 ms = **8 frames**, the most
-  lateness it can express; the unit's own buffer of 32 frames holds it with room. **Two bytes and
+  `../core/blocks/nodbus.md` names. The field spans 62.5 ms = **8 frames**, the most lateness it can
+  express; the unit's own delay of 32 frames, `0xFF13 DELAY`, covers it with room. **Two bytes and
   eight frames of reach are what set the tick**, and the field is one whole 16-bit word.
 - the receiver reconstructs **`T_event = the transmitting frame's start − offset`** — the frame
   *start*, fixed by the frame's own index, not the transmit moment. The index survives the card's

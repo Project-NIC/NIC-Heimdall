@@ -56,8 +56,9 @@ The house map and the house block (`../../core/blocks/modbus.md`), and Iris's ow
 | `0x0090` | `BOOT_ASK` rw | the boot record wanted (§5): the high byte the unit, 0 the board itself; the low byte the record, 0 the newest to 63 |
 | `0x0091` | `BOOT_STATE` ro | 0 none asked · 1 waiting for the unit's two packets · 2 the record asked lies below · 3 no such record, or its CRC failed |
 | `0x0092`–`0x00B1` | the boot record, ro | NIC-SDK's 64 B in 32 registers, the record's bytes in their order on the wire |
+| `0x00C0`–`0x00FF` | `BLOCKS` rw | **which sensor each block window holds**, windows 0–63: an Arke's number in the high byte, the sensor's address on that Arke in the low, 0 free; written by the head at commissioning, persisted |
 | `0x0100 + 16·n` | **unit n's window**, n 1–255 | below |
-| `0x1100 + 16·a` | **an Arke block's window**, a its sensor's station-unique address | below |
+| `0x1100 + 16·w` | **an Arke block's window**, w its place in `BLOCKS` | below |
 | `0xFF00`+ | the house block | |
 
 **A unit's window:**
@@ -76,8 +77,15 @@ The house map and the house block (`../../core/blocks/modbus.md`), and Iris's ow
 | 14 | Imber's tip count, where fitted | |
 | 15 | spare | |
 
-**An Arke block's window:** 0 Arke's number and flags · 1 the counter · 2 the age · 3–14 the block's
-registers, at most twelve; a longer run of a sensor is read in two.
+**An Arke block's window:** 0 the sensor's name, Arke's number in the high byte and the sensor's
+address in the low · 1 the counter · 2 the age · 3–14 the block's registers, at most twelve; a
+longer run of a sensor is two blocks and has two windows, in the packet's order. Arke's flags stand
+in its own window.
+
+**The addresses behind an Arke are its own.** Each Arke's arms number their sensors as if there were
+no other, so two Arkes with the same sensors never meet, and none takes a number from the station's
+arms; `BLOCKS` is where the pair becomes a window. A block whose pair `BLOCKS` does not hold is
+acknowledged, dropped and counted.
 
 **Palatine reads a window as one run**, at most fifteen registers, a block of 30 B in its payload;
 which unit it is comes from register 0, since every window has the same length. **Each window is one

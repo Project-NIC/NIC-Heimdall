@@ -159,10 +159,12 @@ registers 1 B` and per register `flags 1 B` (bit 0 signed · bit 1 low half of a
 2 high half) `· exp10 1 B · mantissa 2 B · add 4 B · name 8 B · unit 8 B`.
 
 **`FIELD`** — a Njord field unit (`../../njord/`): `iris 1 B` (the Iris's ModBus address) · `unit 1
-B` (its number under that Iris) · `kind 1 B` (1 Arke · 2 Ratatoskr) · `latitude 4 B · longitude 4 B`
-(int32, 10⁻⁷ degree) · `elevation 2 B` (int16, metres, the ground) · `heights 1 B`, then per sensor
-`height 2 B` (int16, cm above the ground) · `name 8 B` · then its runs as `PROFILE`'s body — `runs 1
-B` and on. A window at Iris is read by the `FIELD` whose `unit` its first register names.
+B` (its number under that Iris) · `kind 1 B` (1 Arke · 2 Ratatoskr · 3 a sensor on an Arke) ·
+`sensor 1 B` (its address there, else 0) · `latitude 4 B · longitude 4 B` (int32, 10⁻⁷ degree) ·
+`elevation 2 B` (int16, metres, the ground) · `heights 1 B`, then per sensor `height 2 B` (int16, cm
+above the ground) · `name 8 B` · then its runs as `PROFILE`'s body — `runs 1 B` and on. A window at
+Iris is read by the `FIELD` whose `unit`, and `sensor` in a block's window, its first register
+names.
 
 **`SETTINGS`** — per unit or sonde: `SUB 1 B` (0 the unit itself) `· count 1 B`, then `register
 2 B · length 1 B · value`, as the unit holds it.
@@ -176,9 +178,9 @@ A block's data is at most 253 B, so its record's length fits its byte. Codec 0 (
 records back to back; codec 1 is NRC, read as [`NRC.md`](NRC.md) says. **A segment is one write of
 one address's kept records.**
 
-**A late frame is just a record.** A frame repaired after its second was written arrives as a
-record with an older second; the reader places every record by its second and frame, and of two
-records for one frame the later written is the one.
+**A late frame is just a record.** A frame repaired after its second was written arrives as a record
+with an older second; the reader places every record by its second and frame, and of two records for
+one frame and `kind` the later written is the one, a filler counting as its sample's kind.
 
 **A config** (MLF §4) is written when a section of the header changes — a setting, a rule, a layout,
 a seat on an Argus. **A setting change does not close the file**: the unit's `CHANGED` state code

@@ -85,6 +85,11 @@ the slave persists it and answers at the new address from the next frame. Each p
 and numbered on its own type. Two boards with the same quantity at the default collide and
 neither answers cleanly; the operator plugs them in one at a time, as with any bought sensor.
 
+**Two positions of one quantity on one board are numbered one after the other**, for they cannot be
+plugged in singly: the second is silent while the first stands at 3, and answers there once the
+first has its number. The host's sweep repeats until nothing answers at 3, so both are found in one
+round.
+
 **The rate.** 19 200 from the bench. Where the arm runs at 9 600, the learning session writes
 `0xFF08 RATE`; the board persists it and boots at that rate ever after
 (`../core/blocks/modbus.md`, *Two rates, one protocol*).

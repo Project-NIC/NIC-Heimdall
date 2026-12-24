@@ -572,6 +572,8 @@ the card's fault ladder (`FIRMWARE.md` §10, §11):
 
       a frame not there at its instant leaves as a FILLER with a reason code,
       so absence is data, not silence
+
+      samples only: a report or an answer goes past the buffer, straight up
                                      │
                                      ▼
 

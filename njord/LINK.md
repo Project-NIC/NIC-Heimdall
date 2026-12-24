@@ -98,8 +98,8 @@ SF so one table serves — **and 255 B on channel B**; a wake with more sends se
 | 7 … | blocks | ≤ 36, on B ≤ 240 | Palatine's shape (`../core/PROTOCOL.md` §5): address · length · registers, ≤ 12 registers a block |
 | last 8 | tag | 8 | |
 
-Arke's sensors keep their own ModBus addresses, unique across the station; its BMS and MPPT ride as
-their blocks.
+Arke's sensors keep their own ModBus addresses, unique on that Arke; the receiver names each by
+Arke's number and the address. Its BMS and MPPT ride as their blocks.
 
 **The acknowledgement, receiver → unit, 14 B, 17 B with a setting**
 

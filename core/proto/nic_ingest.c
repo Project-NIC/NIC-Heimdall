@@ -68,21 +68,60 @@ static void look_for_gap(nic_ingest *g, uint8_t i, uint32_t second, uint8_t fram
     g->next[i] = q + 1;
 }
 
+static void hold_report(nic_ingest *g, uint8_t i, uint32_t second, const nic_header *h,
+                        const uint8_t *p)
+{
+    for (unsigned k = 0; k < NIC_INGEST_REPORTS; k++) {
+        nic_report *r = &g->reports[k];
+        if (r->used)
+            continue;
+        *r = (nic_report){second, 1, i, h->frame, h->kind, h->status, {0}};
+        memcpy(r->data, p, NIC_PAYLOAD);
+        return;
+    }
+    g->dropped++;
+}
+
+/* the reports of `second` and before, through their units' rules, in the order they came */
+static void keep_reports(nic_ingest *g, uint32_t second, int all)
+{
+    for (unsigned k = 0; k < NIC_INGEST_REPORTS; k++) {
+        nic_report *r = &g->reports[k];
+        if (!r->used || (!all && r->second > second))
+            continue;
+        hnrc_record kept[16];
+        size_t n = hmlf_select_frame(&g->sel[r->unit], r->second, r->frame, r->kind, r->status,
+                                     r->data, kept);
+        for (size_t j = 0; j < n; j++)
+            spool_add(g, r->unit, &kept[j]);
+        r->used = 0;
+    }
+}
+
 int nic_ingest_frame(nic_ingest *g, const uint8_t trunk[NIC_TRUNK_LEN])
 {
     uint32_t second;
     nic_header h;
     const uint8_t *p;
-    if (nic_trunk_parse(trunk, &second, &h, &p) || g->idx[h.addr] == 0xFF) {
+        if (nic_trunk_parse(trunk, &second, &h, &p)) {
         g->dropped++;
         return NIC_IN_DROPPED;
     }
     uint8_t i = g->idx[h.addr];
+    if (h.kind != NIC_DATA && h.kind != NIC_FILLER) {
+        if (i != 0xFF && (h.kind == NIC_REPORT || h.kind == NIC_PORTS))
+            hold_report(g, i, second, &h, p);
+        return NIC_IN_APART;
+    }
+    if (i == 0xFF) {
+        g->dropped++;
+        return NIC_IN_DROPPED;
+    }
     if (h.frame >= g->units[i].rows) {
         g->dropped++;
         return NIC_IN_DROPPED;
     }
-        look_for_gap(g, i, second, h.frame);
+            look_for_gap(g, i, second, h.frame);
     nic_bucket *b = bucket_for(g, second);
     if (!b) {
         uint32_t newest = 0;
@@ -137,6 +176,7 @@ void nic_ingest_close(nic_ingest *g, uint32_t second)
         }
         b->open = 0;
     }
+        keep_reports(g, second, 0);
     for (uint8_t i = 0; i < g->nunits; i++)       /* 8 s after a buffer's first record */
         if (g->spool[i].n && second >= g->spool[i].first_second + NIC_SPOOL_SECONDS - 1)
             spool_out(g, i);
@@ -144,6 +184,7 @@ void nic_ingest_close(nic_ingest *g, uint32_t second)
 
 void nic_ingest_flush(nic_ingest *g)
 {
+    keep_reports(g, 0, 1);
     for (uint8_t i = 0; i < g->nunits; i++)
         spool_out(g, i);
 }

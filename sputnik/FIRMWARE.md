@@ -223,7 +223,7 @@ message the node builds the epoch in a 3 kB buffer:
 
 | part | content | size |
 |---|---|---|
-| the lag | two bytes: how far back the epoch belongs, in units of **2⁻¹⁰ s**, measured from the frame the first chunk leaves in to the receiver's epoch tag | 2 B |
+| the lag | two bytes: how far back the epoch belongs, in units of **2⁻¹⁰ s**, measured from the frame the first chunk is numbered with to the receiver's epoch tag | 2 B |
 | Tier B, per satellite | PRN · elevation · flags · slot count, then three 9 B frequency slots in the backbone order of `BUS.md`; pseudorange and carrier phase relative to the satellite's arc base, SNR as `(C/N₀ − 20) × 4` | 31 B × N |
 | a geometry record | one satellite an epoch, round-robin: `PRN · 0xFE · azimuth` (uint16, 0.01° — the receiver gives whole degrees, so the value is a multiple of 100), the latest `SATSINFO` value | 4 B |
 | Tier C | the decoded augmentation pages that changed since the last epoch, each as `source · length · page` | as they come |
@@ -251,15 +251,14 @@ seconds are GPS time, so a reader adds the GPS − UTC offset of the archive's `
 second's PPS edge on the grid. That is the one place the node writes an absolute time and it is
 the receiver's, not the card's; the card stamps the frame's own second as on every unit.
 
-**The chunk queue.** The epoch buffer is cut into 32 B chunks and appended to a queue of 256
-chunks; each slot compare takes the next one; `kind` is 0 on every chunk — the payload is the
-unit's own data and the epoch boundary is in the bytes. A chunk sent is kept in the resend
-ring (§4). **The queue never fills at 5 Hz**: an epoch of 60 satellites is 60 × 31 B + one arc
-record + Tier C, under 2.3 kB, **70 chunks**, against the 128 chunks the five slots carry in
-200 ms — 55 %, the worst sky on Earth (`BUS.md`, *Rate and bandwidth*). At 8 Hz it is 80 chunks an
-epoch, 87 %; **at 10 Hz it is 64 and the worst epoch does not fit, so `SET RATE 10` is
-refused**. An epoch that would overflow the queue is dropped whole and counted — never sent in
-part.
+**The chunk queue.** The epoch buffer is cut into 32 B chunks and appended to a queue of 256 chunks;
+each slot compare takes the next one; `kind` is 0 on every chunk — the payload is the unit's own
+data and the epoch boundary is in the bytes. A chunk sent is kept in the resend ring (§4). **The
+queue never fills at 5 Hz**: an epoch of 60 satellites is 60 × 31 B + one arc record + Tier C, under
+2.3 kB, **70 chunks**, against the 128 chunks the five slots carry in 200 ms — 55 %, the worst sky
+on Earth (`BUS.md`, *Rate and bandwidth*). The receiver's next rate above is 10 Hz; **at 10 Hz it is
+64 and the worst epoch does not fit, so `SET RATE 10` is refused**. An epoch that would overflow the
+queue is dropped whole and counted — never sent in part.
 
 **Nothing is computed on the observables.** No TEC, no geometry-free combination, no smoothing,
 no elevation gate: every tracked satellite goes up, the low ones flagged by the receiver's own
@@ -275,6 +274,7 @@ lock and health bits.
 | `SYNC` | loads the index at the captured edge, starts the stream |
 | `TICK` | ignored while running; the phase source on a rejoin |
 | `END` | §4 |
+| `LOAD` · `APPLY` | an image or a table into the second flash slot, and its trial boot (`../core/PROTOCOL.md` §7) |
 | `HARD_RESET` | the NUMBERs to 15, the rate, `TIER_C` and the signal group to their defaults; then a reset — the node comes up fresh at 38 400 |
 | `RESEND frame · unix.0` | the frame from the circular buffer, in the second frame-time of the slot's block, behind the data (`../core/blocks/nodbus.md`) |
 | `GET reg` | a byte under `GET`; a wider register as a DATA frame, `kind` 5, the register number first |
@@ -286,7 +286,7 @@ lock and health bits.
 | register | r/w | what |
 |---|---|---|
 | `0x0002 STATUS` | r | the node state (§3), the clock state, the receiver state (booting · configured · no response · no fix · fix), the ranging width last measured |
-| `0x0010 RATE` | r/w | the epoch rate in Hz: 1 · 2 · **5** · 8; 10 refused |
+| `0x0010 RATE` | r/w | the epoch rate in Hz: 1 · 2 · **5**; another is refused |
 | `0x0011 TIER_C` | r/w | the augmentation pages on the wire, default 1 |
 | `0x0012 SIGNALGROUP` | r/w | the receiver's signal group, **2** |
 | `0x0021 RANGE` | w | arms the ranging turnaround for the next block, the value the width in ticks |
@@ -296,13 +296,15 @@ lock and health bits.
 | `0x003A HEALTH` | r | answers with the `HEALTH` frame, `kind` 8: the MCU die temperature, the receiver's state, the error counters |
 | `0xFF00 VERSION` | r | firmware version |
 | `0xFF01 IDENT` | r | the house code |
-| `0xFF02 TAG` | r | CRC-16 of the UID |
+| `0xFF02 TAG` | r | the CRC-16 of the UID, then the second tag, 4 B, `kind` 5 |
 | `0xFF03 slots` | r | **5** |
 | `0xFF04 HEALTH` | r | echo/CRC misses, resends served, clock losses, IWDG resets, COM1 CRC failures, COM1 overruns, receiver resets, epochs dropped, PPS misses |
 | `0xFF09 SENSORS` | r | the present-mask: bit 0 the UM980 |
 | `0xFF0A VIN_WINDOW` | r/w | the supply window, the SUPPLY flag outside it — the house register (`../quake/FIRMWARE.md`) |
 | `0xFF0B REPORT_INTERVAL` | r/w | seconds between `REPORT` frames, default 60; 0 disables |
 | `0xFF10 ID` | r | the three `ID` codes read at boot |
+| `0xFF11 ROUTE` | r/w | the run's delay in ticks of 2²⁷, signed, ranged and written by the card, persisted (`../core/PROTOCOL.md` §7) |
+| `0xFF12 SKEW` | r | the board's own delays in the unit's ticks, an image constant (`../core/PROTOCOL.md` §7) |
 | `0xFF13 DELAY` | r/w | the frames the unit holds before it sends — written by its parent at floor-up, 32 on a Bifrost port, and persisted; never below 8, the image's floor; the buffer is 192 frames deep whatever it says, and `RESEND` is answered from it (`../core/PROTOCOL.md` §7) |
 
 **Up the link unasked:** `ACK` after a critical command and the `REPORT` frame once a minute —
@@ -343,7 +345,7 @@ rewritten once a year.
 
 | cell | content | written |
 |---|---|---|
-| the set | five NUMBERs, five slots, `BUSCFG`, one check | at enrolment |
+| the set | five NUMBERs, five slots, `BUSCFG`, one check; `ROUTE`, `DELAY` | at enrolment; on `SET` |
 | the rate | `RATE` | on `SET` |
 | Tier C | `TIER_C` | on `SET` |
 | the signal group | `SIGNALGROUP` | on `SET` |
@@ -373,8 +375,8 @@ tag, and a late handler moves the lag field, not the epoch.
 recorded COM1 captures — a 61-satellite epoch, a message cut by an overrun, a cycle slip starting a
 new arc; the arc base and the differences round-tripped through a reader; the round-robin re-send of
 the arc and geometry records; the `SATSINFO` parser against recorded captures; the chunking and the
-reassembly by slot order with one chunk come late by a `RESEND`; the queue at 5 and at 8 Hz with the
-worst sky, and `SET RATE 10` refused; the register map; the cells.
+reassembly by slot order with one chunk come late by a `RESEND`; the queue at 5 Hz with the worst
+sky, and `SET RATE 10` refused; the register map; the cells.
 
 **On the bench, against `HARDWARE.md`:** the receiver configured from cold in under 5 s and
 `OBSVMCMP` arriving at 5.00 Hz; the relay passing `RMC`/`GGA` with no byte lost for 24 h while

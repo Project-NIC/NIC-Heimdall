@@ -286,6 +286,7 @@ register on the node.
 | `SYNC` | loads the index at the captured edge, starts firing |
 | `TICK` | ignored while running; the phase source on a rejoin |
 | `END` | §4 |
+| `LOAD` · `APPLY` | an image or a table into the second flash slot, and its trial boot (`../core/PROTOCOL.md` §7) |
 | `HARD_RESET` | the NUMBER to 15, the arm table, the roster and the schedule cleared, and the QC thresholds to their defaults; then a reset — the node comes up fresh at 38 400 with every arm dark |
 | `RESEND frame · unix.0` | the frame from the circular buffer, in the second frame-time of the slot's block, behind the data (`../core/blocks/nodbus.md`) |
 | `GET reg` | up to 24 bits under `GET`; a wider register as a DATA frame, `kind` 5, the register number first |
@@ -297,7 +298,7 @@ register on the node.
 |---|---|---|
 | `0x0002 STATUS` | r | the node state (§3), the clock state, per arm: fed · gated-off · session · faulted, the ranging width last measured |
 | `0x0010 ARM 1..4` | r/w | the arm table row: fitted · rate code · gating · warm-up seconds · current limit — 6 B, `kind` 5 |
-| `0x0014 ROSTER` | r/w | the roster, one entry per `SET`: index · arm · address · function · start · count · interval · tag · quirk — 10 B, `kind` 5; read back with the phase the node gave it; index 0xFF with a zero address clears the roster |
+| `0x0014 ROSTER` | r/w | the roster, one entry per `SET`: index · arm · address · function · start · count · interval · tag · quirk — 12 B, `start`, `interval` and `tag` two each, `kind` 5; read back with the phase the node gave it; index 0xFF with a zero address clears the roster |
 | `0x0015 PROV` | w | `arm · rate code` opens a learning session on that arm; `0 · 0` closes it |
 | `0x0016 SWEEP` | w | 1 runs the house sweep on every fitted arm now |
 | `0x0017 QC` | r/w | 2 B: the low byte the CRC-miss rate that faults an arm, in misses per hundred transactions, default **20**; the high byte the cool-off in minutes, default 10 — one `SET` |
@@ -309,12 +310,14 @@ register on the node.
 | `0x003A HEALTH` | r | answers with the `HEALTH` frame, `kind` 8: the H523's die temperature, per arm the `EN` state and the transactions and misses in the last minute |
 | `0xFF00 VERSION` | r | firmware version |
 | `0xFF01 IDENT` | r | the house code |
-| `0xFF02 TAG` | r | CRC-16 of the UID |
+| `0xFF02 TAG` | r | the CRC-16 of the UID, then the second tag, 4 B, `kind` 5 |
 | `0xFF03 slots` | r | 1 |
 | `0xFF04 HEALTH` | r | echo/CRC misses, resends served, clock losses, IWDG resets, I²C recoveries; per arm: CRC misses, timeouts, retries, arm faults, sweeps run |
 | `0xFF09 SENSORS` | r | the present list: per roster entry, present · missing · faulted — 64 × 2 bits, `kind` 5 |
 | `0xFF0B REPORT_INTERVAL` | r/w | seconds between `PORTS` frames, default 60; 0 disables |
 | `0xFF10 ID` | r | the eleven `ID` codes read at boot |
+| `0xFF11 ROUTE` | r/w | the run's delay in ticks of 2²⁷, signed, ranged and written by the card, persisted (`../core/PROTOCOL.md` §7) |
+| `0xFF12 SKEW` | r | the board's own delays in the unit's ticks, an image constant (`../core/PROTOCOL.md` §7) |
 | `0xFF13 DELAY` | r/w | the frames the unit holds before it sends — written by its parent at floor-up, 32 on a Bifrost port, and persisted; never below 8, the image's floor; the buffer is 192 frames deep whatever it says, and `RESEND` is answered from it (`../core/PROTOCOL.md` §7) |
 
 **Up the link unasked:** `ACK` after a critical command and the `PORTS` frame once a minute — and a
@@ -361,7 +364,7 @@ rewritten once a year.
 
 | cell | content | written |
 |---|---|---|
-| the set | NUMBER, slot, `BUSCFG`, one check | at enrolment |
+| the set | NUMBER, slot, `BUSCFG`, one check; `ROUTE`, `DELAY` | at enrolment; on `SET` |
 | the arm table | four rows | on `SET ARM` |
 | the roster | up to 64 entries with their phases, and the present-mask as last verified | on `SET ROSTER`, after a sweep assigned a MOD |
 | the QC thresholds | `QC` | on `SET` |
@@ -379,7 +382,7 @@ empty and the payload is a leading zero until then.
 | DMA | 11 — USART1 TX, USART3 RX, RX and TX per arm, ADC1 | 16 |
 | timers | TIM2 timebase (CH2 the capture) · TIM4 ranging · TIM6 the arms' microsecond clock | |
 | interrupts, by priority | 0 the RXD capture · 1 the slot compare · 2 `ALERT` · 3 the link's idle line · 4 the arms' idle lines · 5 TIM6 compares · 6 the three I²C controllers · 7 the ADC | |
-| SRAM | the block ring 64 × 32 B · four arm buffers 256 B · the roster 64 × 10 B · the schedule 4 arms × 3600 cells × 2 B, the read time in ms, ~28 kB · the circular buffer 192 × 40 B · ~2 kB of state | 272 KB |
+| SRAM | the block ring 64 × 32 B · four arm buffers 256 B · the roster 64 × 12 B · the schedule 4 arms × 3600 cells × 2 B, the read time in ms, ~28 kB · the circular buffer 192 × 40 B · ~2 kB of state | 272 KB |
 | flash | the image · the cells 8 KB | 512 KB |
 | CPU | < 1 %: a payload assembled and a frame sent 128 times a second, a few RTU transactions a second per arm; `WFI` otherwise | 2²⁷ |
 

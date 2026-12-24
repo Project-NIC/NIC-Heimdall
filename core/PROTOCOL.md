@@ -75,8 +75,8 @@ says (§3), and an `ERROR` or `EVENT` from a unit carries its instant without an
   one (§3), and the echo receiver reads it to check that the round runs in order. The card
   carries it through unchanged.
 - **`kind`** — what the payload is. **0 DATA** the unit's own samples · **1 TUNNEL** a ModBus
-  package going down (§9) · **2 TUNNEL_REPLY** the ModBus arm's answer going up, verbatim — both
-  its length 1 B first, the package after it, zeros to 32 B · **3 FILLER** the card's frame for an
+  package going down (§9) · **2 TUNNEL_REPLY** the ModBus arm's answer going up, verbatim — both its
+  length 1 B first, the package after it, zeros to 32 B · **3 FILLER** the card's frame for an
   absent unit, the reason code in the payload (§10) · **4 TABLE** the card's segment table, eight
   rows of 4 B a frame, a Bifrost's sixteen in two (§10) · **5 REGISTER** a register too wide for
   CONTROL, **either direction** — up as a `GET`'s answer, down as a wide `SET`'s value — the
@@ -85,11 +85,16 @@ says (§3), and an `ERROR` or `EVENT` from a unit carries its instant without an
   about its power sockets — `VBUS` and `CURRENT` per socket, the leak watch and the host's
   temperature, in the host's TYPE map, from the host's own address, once a minute (§5) · **8
   HEALTH** a board's internals in its TYPE map, **on `GET HEALTH` only**, never unasked (§5) · **9
-  STREAM** a `LOAD`'s frames going down, an image or a table (§7). A unit's DATA frame writes 0.
-  The head dispatches on this byte and nothing else: 0 to the archive by TYPE, 2 to the open
-  question, 3 marks the absence, 4 rebuilds the roster, 6–8 to the report tables. **A frame of kind
-  5–8 never stands where the DATA frame stands**: it rides a later frame-time of the sender's own
-  block, behind the data (`blocks/nodbus.md`), and a reply owed goes first.
+  STREAM** a `LOAD`'s frames going down, an image or a table (§7). A unit's DATA frame writes 0. The
+  head dispatches on this byte and nothing else: 0 to the archive by TYPE, 2 to the open question, 3
+  marks the absence, 4 rebuilds the roster, 6–8 to the report tables. **A frame of kind 5–8 never
+  stands where the DATA frame stands**: it rides a later frame-time of the sender's own block,
+  behind the data (`blocks/nodbus.md`), and a reply owed goes first. It bears that sample's number,
+  so **`kind` 0 and its filler 3 are the numbered stream and every other kind stands beside it**:
+  the card sends it past its circular buffer, and the head finds no gap by it. **On mini a `kind` 5
+  frame has 6 B behind the register's number, so no mini register is wider than 6 B**: a larger set
+  of values is several registers, an axis or a channel each; `REPORT` and `HEALTH`, which bear no
+  number, have the whole 8 B.
 - **`status`** — the unit's state at the instant of the frame: **the low nibble one state code, the
   high nibble four flags**, independent of it and of each other. The code: **0 OK** · **1 REJOINED**
   the first frame after a rejoin · **2 SENSOR** a sensor is faulty — the zeros in the payload say
@@ -387,7 +392,7 @@ its segments, Palatine for its arms — runs the sweep at bring-up (`FLOOR`), in
   reads the `slots` register with `GET` and hands the following numbers and slots to the same tag
   with further `ASSIGN_ADDR`s. A unit is one box on the wire whatever it counts as in the round, so
   **the physical count of a segment is the count of `DISCOVER` replies**, which is what the card's
-  table holds; the rung follows the slots.
+  table holds; the rung follows the units on the port, 2²⁰ for one alone and 2²¹ for two to eight.
 - **The Mayak owns the numbers, the card only carries them.** A NUMBER is unique across the station,
   and only the head sees the station: the card sends what it found up as its table — TYPE|NUM as
   each unit said it, and the tag — the head keeps what is valid, renumbers what collides or came
@@ -913,13 +918,14 @@ reading. Every command's counter is checked before its tag.
 **Njord's units reach the station through Iris, ModBus type 8, on a Palatine arm** (`../njord/`).
 Their own link — the packet, the acknowledgement, the slots — is `../njord/LINK.md`'s; what arrives
 here is ordinary: Palatine reads each unit's window at Iris as a run and ships it as a block, and
-the head archives it verbatim. **The block's first register is the unit's number, and the unit's
-profile in the mirror — its `FIELD` section (`archive/MLF.md`) — is keyed by Iris's address and that
-number**; its third register is the record's age at the read, so the time measured is the frame's
-second less it. **A record is archived once per counter**: Palatine reads a window on its roster's
-interval whether a packet came or not, and a window read twice carries the same counter. Each field
-unit's description in the mirror carries its own place — latitude, longitude, the ground's height —
-and its sensors' heights, so the exporters give it its own position, never the station's.
+the head archives it verbatim. **The block's first register names the unit — its number, and for a
+sensor on an Arke its address there beside it — and the unit's profile in the mirror, its `FIELD`
+section (`archive/MLF.md`), is keyed by Iris's address and that name**; its third register is the
+record's age at the read, so the time measured is the frame's second less it. **A record is archived
+once per counter**: Palatine reads a window on its roster's interval whether a packet came or not,
+and a window read twice carries the same counter. Each field unit's description in the mirror
+carries its own place — latitude, longitude, the ground's height — and its sensors' heights, so the
+exporters give it its own position, never the station's.
 
 **A unit's key** — the 16 B HMAC-SHA-256 key its 8 B tags are made under — is made by the operator's
 server and written into the unit at the bench; **into Iris it goes from the handset at the station,
@@ -946,11 +952,13 @@ into its window at Iris, carried by the unit's next acknowledgement.
     follows, **the last frame padded with zeros to 32 B**. The `frame` field counts the stream; a
     CRC miss or a gap aborts it, the unit answers ERROR and the master starts the stream again from
     `LOAD` — no per-frame resend, because a restart costs seconds: at 2²¹ the line carries ~160 kB/s
-    of payload, a 512 kB image in under four seconds. **Through an Argus the card cuts each 32 B
-    into four 8 B mini payloads**, its own `LOAD` to the sonde announcing four times the frames, at
-    its segment's data rung, 2²⁰ alone or 2²¹ chained — 2²⁰ ÷ 10 bits × 8 B / 16 B ≈ 52 kB/s, ~105
-    kB/s at 2²¹ — a mini-NOD's image in under a minute. At the end the unit checks the CRC-32
-    against the whole body and answers ACK, or ERROR with the reason.
+    of payload, a 512 kB image in under four seconds. **The sender paces the stream to the slowest
+    line on its way**, for no card between holds an image: the port's own rung from a Bifrost's port
+    table, 2²⁰ for a lone unit, and through an Argus its segment's — the numbers below. **Through an
+    Argus the card cuts each 32 B into four 8 B mini payloads**, its own `LOAD` to the sonde
+    announcing four times the frames, at its segment's data rung, 2²⁰ alone or 2²¹ chained — 2²⁰ ÷
+    10 bits × 8 B / 16 B ≈ 52 kB/s, ~105 kB/s at 2²¹ — a mini-NOD's image in under a minute. At the
+    end the unit checks the CRC-32 against the whole body and answers ACK, or ERROR with the reason.
   - **`APPLY`** (op 19, M→N or M→C): boot the loaded slot **as a trial**. The bootloader marks the
     new image untried and starts it; the image confirms itself the first time it answers the
     master's `GET VERSION` — it is on the bus and talking — and an untried image that resets

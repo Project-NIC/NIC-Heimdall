@@ -25,7 +25,7 @@ module (`../core/PROTOCOL.md` §2).
 |---|---|
 | type | **none** — the type belongs to the quantity at each position. **A board with no position fitted answers once on type 4, bare**: the house block, `SENSORS` 0, `VALUE` 0 with VALID clear |
 | addresses | **one per fitted position**, up to four |
-| NUMBER | 0..3, unique across the station; **3** from the bench, written by the host's sweep at `0xFF05` |
+| NUMBER | 0..3, unique across the station; **3** from the bench, written by the host's sweep at `0xFF05`; the second position of one quantity on a board is silent until the first is numbered |
 | one board | **`0xFF01 IDENT`** — every slave a Babel presents reports the same house code, and the host knows the four are one box behind one connector and one feed position |
 
 **The board declares itself at boot by what is populated.** A two-sensor board comes up as two

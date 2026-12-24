@@ -299,6 +299,7 @@ behind its data: `VBUS` · `CURRENT` raw from the `INA237` · `NTC_PCB`, int16 i
 |---|---|
 | `DISCOVER` · `ASSIGN_ADDR` · `BUSCFG` · `SYNC` · `TICK` | §4 |
 | `END` | §4 |
+| `LOAD` · `APPLY` | an image or a table into the second flash slot, and its trial boot (`../core/PROTOCOL.md` §7) |
 | `HARD_RESET` | NUMBER to 15, the strips to their defaults, the notch list and the source table cleared, the crosstalk matrix to the identity, the task bits to *emission on, one NOD, no supplement*, `GAIN` to the image's own; the µ(T) curves stay — they are characterisation; then a reset |
 | `RESEND frame · unix.0` | from the circular buffer, in the second frame-time of the slot's block, behind the data (`../core/blocks/nodbus.md`) |
 | `GET reg` | a byte under `GET`; wider as `kind` 5 |
@@ -329,6 +330,8 @@ behind its data: `VBUS` · `CURRENT` raw from the `INA237` · `NTC_PCB`, int16 i
 | `0xFF00 VERSION` · `0xFF01 IDENT` · `0xFF02 TAG` · `0xFF03 slots` · `0xFF04 HEALTH` · `0xFF09 SENSORS` · `0xFF10 ID` | r | as every unit: version, house code, tag, **1, 2 or 3**, the counters (echo misses, resends, clock losses, IWDG resets, converter faults by flag, dropped records, unslotted sources), the present-mask (bit 0 the converter, 1..3 rods, 4..7 NTCs, 8 PSRAM), the three `ID` codes |
 | `0xFF0A VIN_WINDOW` | r/w | the supply window, the SUPPLY flag outside it — the house register (`../quake/FIRMWARE.md`) |
 | `0xFF0B REPORT_INTERVAL` | r/w | seconds between `REPORT` frames, default 60; 0 disables |
+| `0xFF11 ROUTE` | r/w | the run's delay in ticks of 2²⁷, signed, ranged and written by the card, persisted (`../core/PROTOCOL.md` §7) |
+| `0xFF12 SKEW` | r | the board's own delays in the unit's ticks, an image constant (`../core/PROTOCOL.md` §7) |
 | `0xFF13 DELAY` | r/w | the frames the unit holds before it sends — written by its parent at floor-up, 32 on a Bifrost port, and persisted; never below 8, the image's floor; the buffer is 192 frames deep whatever it says, and `RESEND` is answered from it (`../core/PROTOCOL.md` §7) |
 
 **Up the link unasked:** `ACK` after a critical command and the `REPORT` frame once a minute —
@@ -383,7 +386,7 @@ rewritten once a year.
 
 | cell | content | written |
 |---|---|---|
-| the set | NUMBER(s), slot(s), `BUSCFG`, one check | at enrolment |
+| the set | NUMBER(s), slot(s), `BUSCFG`, one check; `ROUTE`, `DELAY` | at enrolment; on `SET` |
 | the strips | three centres | on `SET` |
 | the thresholds | `DET_MULT`, `DET_REL`, `SRC_MULT`, `SRC_FMIN` | on `SET` |
 | the tasks | the three bits | on `SET` |

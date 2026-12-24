@@ -176,17 +176,21 @@ flag** in the header says when the supply left `VIN_WINDOW` (`../core/PROTOCOL.m
 |---|---|---|
 | `0x0002 STATUS` | r | the node state, the rung state, the sensor state, the ranging width |
 | `0x0010 CYCLE` | r/w | the cycle count per axis, 50–400, default **200**; the poll rate follows: 32 Hz to 200, 16 Hz above |
-| `0x0011 CAL` | r/w | `M` 9 × int16 in 2⁻¹⁴ and `offset` 3 × int32 in raw counts, 30 B, `kind` 5 both ways — written from the tumble as a `kind` 5 frame down |
-| `0x0012 BASELINE` | r/w | 3 × int32 in nT; a write of 0 takes a minute's mean as the new baseline |
-| `0x0013 TEMPCO` | r/w | 6 × int16, `kind` 5: the offset's drift `b` per axis in 2⁻⁸ nT/K, then the gain's `γ` per axis in 2⁻¹⁶/K; 0 until fitted |
+| `0x0012 BASELINE` | w | 0 takes a minute's mean as the new baseline |
 | `0x0014 ALARM` | r/w | the trigger threshold in nT, default 200 |
-| `0x0016 RAW` | r | the last sample's raw counts and its instant, `kind` 5 |
 | `0x0021 RANGE` | w | the ranging turnaround, the value the width in ticks |
+| `0x0040`–`0x0042 CAL` | r/w | `M`, a register an axis — the matrix's row for X, Y, Z, 3 × int16 in 2⁻¹⁴, 6 B |
+| `0x0043`–`0x0045 OFFSET` | r/w | `offset`, a register an axis, int32 in raw counts. **The tumble writes the six in order and the pod applies them together when the last, Z's, is in** |
+| `0x0046`–`0x0048 BASE` | r/w | the baseline, a register an axis, int32 in nT |
+| `0x0049 DRIFT` · `0x004A GAIN_TC` | r/w | the temperature coefficients, 3 × int16 each, X · Y · Z: the offset's drift `b` in 2⁻⁸ nT/K, the gain's `γ` in 2⁻¹⁶/K; 0 until fitted |
+| `0x004B`–`0x004D RAW` | r | a sample's raw counts, a register an axis, int32; the read of X's holds the sample for Y's and Z's |
 | `0x0038 REPORT` | r | answers with the `REPORT` frame itself, `kind` 6 |
-| `0x003A HEALTH` | r | answers with the `HEALTH` frame, `kind` 8: the MCU die temperature, the discipline loop's `FRACN` and `HSITRIM` and its two raw sensor readings, the error counters |
-| `0xFF00`–`0xFF10` | r | `VERSION` · `IDENT` · `TAG` · `slots` 1 · `HEALTH` (echo/CRC misses, resends, rung losses, IWDG resets, missed `DRDY`s, clips, alarms) · `SENSORS` (bit 0 RM3100 · 1 the coil NTC · 2 the wall thermometer) · `ID` |
+| `0x003A HEALTH` | r | answers with the `HEALTH` frame, `kind` 8, 8 B: `FRACN`, 2 B · the two raw readings of the die's temperature, 2 B each · `HSITRIM`, 1 B · 1 B with the present-mask in the low four bits and the verdicts in the high four: rail · sensor · thermometer · `ALERT` |
+| `0xFF00`–`0xFF10` | r | `VERSION` · `IDENT` · `TAG` · `slots` 1 · `HEALTH` (echo/CRC misses, resends, rung losses, IWDG resets, missed `DRDY`s, clips: a byte each, held at 255) · `SENSORS` (bit 0 RM3100 · 1 the coil NTC · 2 the wall thermometer) · `ID` |
 | `0xFF0A VIN_WINDOW` | r/w | the supply window, the SUPPLY flag outside it — the house register (`../quake/FIRMWARE.md`) |
 | `0xFF0B REPORT_INTERVAL` | r/w | seconds between `REPORT` frames, default 60; 0 disables |
+| `0xFF11 ROUTE` | r/w | the run's delay in ticks of 2²⁷, signed, ranged and written by the card, persisted (`../core/PROTOCOL.md` §7) |
+| `0xFF12 SKEW` | r | the board's own delays in the unit's ticks, an image constant (`../core/PROTOCOL.md` §7) |
 | `0xFF13 DELAY` | r/w | the frames the unit holds before it sends — written by its Argus at floor-up, 16, and persisted; never below 8, the image's floor; the buffer is 192 frames deep whatever it says, and `RESEND` is answered from it (`../core/PROTOCOL.md` §7) |
 
 `HARD_RESET`: the NUMBER to 15, the baseline and the alarm cleared, the cycle count to 200; **the
@@ -211,9 +215,9 @@ on a spur (`../core/PROTOCOL.md` §1, §5, §7).
 
 ## 9. Persistence
 
-The H523's cells (`../core/PROTOCOL.md` §7): the set at enrolment · `CYCLE`, `ALARM`, `VIN_WINDOW`,
-`REPORT_INTERVAL` on `SET` · the baseline on `SET BASELINE` · **the calibration and the coefficients
-at the tumble, kept by `HARD_RESET`**.
+The H523's cells (`../core/PROTOCOL.md` §7): the set at enrolment · `ROUTE`, `DELAY`, `CYCLE`,
+`ALARM`, `VIN_WINDOW`, `REPORT_INTERVAL` on `SET` · the baseline on `BASELINE` or `BASE` · **the
+calibration and the coefficients at the tumble, kept by `HARD_RESET`**.
 
 ## 10. Budget and tests
 

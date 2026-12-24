@@ -39,10 +39,12 @@ UNIVERSAL — any station, town or field, alongside a national network
   soil moisture + temperature  −10 and −50 cm                   Ceres ×2, ~$30–40 of parts each
 
 FOR FARMERS — the universal station, and
-  the soil profile             −10 · −20 · −50 · −100 cm        Ceres ×4 in one patrona, ~$30–40 each:
-                                                                where the water is along the roots, how deep
-                                                                a rain soaks, when the subsoil dries
-  another field                where the soil changes           another patrona of four
+  the soil profile             −10 · −50 · −100 cm              Ceres ×3 in a patrona, ~$30–40 each:
+                                                                where the water is along the roots,
+                                                                how deep a rain soaks, when the
+                                                                subsoil dries
+    — or the long patrona      −10 · −20 · −50 · −100 cm        Ceres ×4, the most a station takes
+  another field                where the soil changes           an Arke with its own Ceres
   leaf wetness                 at the top of the canopy         Sakura, ~$30–40 of parts — vineyard,
                                                                 orchard, potatoes, cereals, sunflower;
                                                                 raised with the crop
@@ -91,7 +93,7 @@ boundary with its `UNSETTLED` bit, the last complete hour, and the status word t
 drain's request, an 8 B block. The drain itself is the unit's own, and its commands and counts ride
 the tunnel as registers, never the payload; the gauge, its cell and its drain are `../pluvius/`, its
 registers `../pluvius/MODBUS.md`. Pluvius is built rather than bought because it owns its drain
-pump, and each drain records a fresh zero that takes out the cell's drift and creep. Its pump's 24 V
+pump, and each drain records a fresh mark that takes out the cell's drift and creep. Its pump's 24 V
 is `PWR EXT` (`FIRMWARE.md` §6).
 
 ## Snow — an 80 GHz radar level sensor, bought

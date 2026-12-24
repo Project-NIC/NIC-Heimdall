@@ -15,8 +15,8 @@
 **Pluvius weighs precipitation: ModBus type 5, a MOD on a Palatine arm.** A 200 cm² catch pours
 into a vessel that **hangs from a load cell**; the cell is read ratiometrically by a weigh-scale
 converter and the unit answers **in grams** — 1 mm of rain is 20 g. A counted peristaltic head
-drains the vessel and every drain hands back a fresh zero, so the reading is an increment against
-a zero refreshed every cycle and the cell's absolute accuracy never enters it. **Snow is not
+drains the vessel and every drain hands back a fresh mark, so the reading is an increment against
+a mark refreshed every cycle and the cell's absolute accuracy never enters it. **Snow is not
 weighed** — the radar on Palatine's arm measures it; hail falls in, melts and is weighed.
 
 **Weight is the one measure every phase of precipitation arrives in.** Ice weighs what its water
@@ -47,7 +47,7 @@ drops dominate the sampling.
   on the switched 24 V at the station on a 2-core of its own. A slave cannot speak first, so the
   request rides in the poll: this unit sets `STATUS` bit 1 `PUMP`, Palatine raises the board's
   `ENABLE` and writes `HEAD` back; the unit runs the head, watches the weight fall, stops at the
-  base level and takes the zero. `ENABLE` is pulled down at both ends, so a reset, a cut ribbon or
+  base level and takes the mark. `ENABLE` is pulled down at both ends, so a reset, a cut ribbon or
   a dark port leaves the head off (`HARDWARE.md`, *The switch*).
 - **The volume is counted and the dead drain is caught by the weight**; the count and the source
   board's ammeter say what failed (`HARDWARE.md`, *The pickup*, *Detecting a dead drain*).
@@ -79,7 +79,7 @@ tubes*.
 | file | contents |
 |---|---|
 | [`HARDWARE.md`](HARDWARE.md) | the board, the cell and its sizing, the vessel and the shell, the head and its tail board, the pickup, the dead-drain rule, the switch, every pin, the parts |
-| [`FIRMWARE.md`](FIRMWARE.md) | the firmware, described — the weight, the drain state machine, the tare, the periods and the totals, the registers, what is tested |
+| [`FIRMWARE.md`](FIRMWARE.md) | the firmware, described — the weight, the drain state machine, the mark, the periods and the totals, the registers, what is tested |
 | [`MODBUS.md`](MODBUS.md) | the ModBus contract |
 | [`WHY.md`](WHY.md) | the graveyard |
 

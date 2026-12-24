@@ -90,3 +90,10 @@ Meteor-burst (as the US snow network SNOTEL reported its mountain stations on ~4
 data modems carry a few dozen bytes an hour over hundreds of km without a satellite — on licensed
 frequencies with a master station's antennas; the licence-free bands near give ~10 mW. Islands keep
 the Mayak's satellite IoT (`LR1121`, Kinéis).
+
+## One address space for the station's arms and the field's
+
+Every sensor on every Arke at an address no other sensor of the station has. A house type has four
+numbers, so an Arke's Ceres would take them from the station's own, and bought sensors would need a
+common plan. Left for addresses that are each Arke's own and a table at Iris that names a sensor by
+Arke's number and its address.

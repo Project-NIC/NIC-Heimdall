@@ -144,9 +144,11 @@ Once a frame, in the TIM2 CH3 compare interrupt, within 1 µs of the boundary:
    is believed only if it is plausible**: inside −45…+90 °C and within 1 °C of the previous one —
    a block of steel does not move faster — else it is dropped and the last one held; three drops
    in a row is `HEALTH` DEGRADED *thermometer n* and the channel falls back to the board's sensor;
-3. the payload by mode — **raw**: `K1 · K2 · K3 · K4`; **derived**: `beta = K1 − K2`, `soft γ =
-   K2 − K3`, `hard γ = K3`, `neutron = K4`, a negative difference clipped to 0;
-4. four `uint16`, little-endian, into the 8 B payload; an unfitted tube's channel reads 0.
+3. the payload by mode — **raw**: `K1 · K2 · K3 · K4`; **derived**: `beta = K1 − K2`, `soft γ = K2 −
+   K3`, `hard γ = K3`, `neutron = K4`, a difference kept with its sign: at background counts it is
+   below zero as often as chance makes it, and a zero in its place would raise every mean;
+4. four 16-bit fields, little-endian — counts `uint16`, `beta` and `soft γ` `int16` — into the 8 B
+   payload; an unfitted tube's channel reads 0.
 
 **The He³ threshold is watched, not moved.** With a tube on `K4`, the ratio `K4 / K4A` over the last
 hour is where the neutron threshold stands on the tube's spectrum; a ratio that moves by more than
@@ -163,6 +165,7 @@ the archive applies it from `TUBE`; the node ships what it counted.
 |---|---|
 | `DISCOVER` · `ASSIGN_ADDR` · `BUSCFG` · `SYNC` · `TICK` · `RESEND` | as §A4 |
 | `END` | §A4 |
+| `LOAD` · `APPLY` | an image or a table into the second flash slot, and its trial boot (`../../core/PROTOCOL.md` §7) |
 | `HARD_RESET` | the NUMBER to 15, the mode and the tube type to the defaults, the coefficients cleared; then a reset |
 | `GET reg` | a byte under `GET`; wider as `kind` 5 |
 | `SET reg · value` | written, applied, `ACK`; a change of mode marks the first affected frame `status` 5 CHANGED |
@@ -172,17 +175,20 @@ the archive applies it from `TUBE`; the node ships what it counted.
 | `0x0002 STATUS` | r | the node state, the rung state, the HV state, the ranging width last measured |
 | `0x0010 MODE` | r/w | 0 raw · **1 derived** |
 | `0x0011 TUBE` | r/w | the GM tube type code for K1–K3; the K4 detector: 0 none · 1 He³ · 2 BF₃ · 3 Gadolin ring · 4 Rhodion ring |
-| `0x0012 ALPHA` | r/w | four × int16, the temperature coefficients in 2⁻¹⁶/K, `kind` 5 |
+| `0x0040`–`0x0043 ALPHA` | r/w | the temperature coefficients of `K1`–`K4`, a register a channel, int16 in 2⁻¹⁶/K |
 | `0x0013 HV` | r/w | bit 0 on/off; the monitor window, two × uint16 in raw ADC counts |
 | `0x0014 WINDOW` | r/w | the merge window in rung ticks, default the value of 16 µs at the learned rung |
 | `0x0021 RANGE` | w | arms the ranging turnaround, the value the width in ticks |
 | `0x0031 HV_MON` | r | the module's monitor, raw ADC counts |
-| `0x0032 HE3` | r/w | with a tube on `K4`: the last second's `K4A` and `K4`, the hour's ratio, and the bench ratio it is held against — the bench writes that one; `kind` 5 |
+| `0x0032 HE3` | r | with a tube on `K4`: the last second's `K4A` and `K4` and the hour's ratio, uint16 each, 6 B |
+| `0x0033 HE3_REF` | r/w | the bench ratio the hour's is held against, uint16; the bench writes it |
 | `0x0038 REPORT` | r | answers with the `REPORT` frame itself, `kind` 6: `VBUS` · `CURRENT` raw · `NTC_B`, the board's NTC, int16 in 0.01 °C · 0 |
-| `0x003A HEALTH` | r | answers with the `HEALTH` frame, `kind` 8: the MCU die temperature, the thermometer in use per channel — a channel on the board's sensor reading it — the HV monitor, the error counters |
-| `0xFF00`–`0xFF10` | r | `VERSION` · `IDENT` · `TAG` · `slots` 1 · `HEALTH` (echo/CRC misses, resends, rung losses, IWDG resets, HV excursions, merge windows opened) · `SENSORS` (bit 0–3 the four inputs' presence as configured, bit 4 a thermometer answered, bit 5 HV in window, **bit 8–11 which channel has a thermometer of its own**) · `ID` |
+| `0x003A HEALTH` | r | answers with the `HEALTH` frame, `kind` 8, 8 B: the MCU die temperature, int16 in 0.01 °C · `HV_MON`, uint16 raw · the present-mask, 2 B, as `0xFF09 SENSORS` · 1 B with the channels that read the board's thermometer in the low four bits and the verdicts in the high four: rail · HV · thermometer · `ALERT` · 1 B reserve |
+| `0xFF00`–`0xFF10` | r | `VERSION` · `IDENT` · `TAG` · `slots` 1 · `HEALTH` (echo/CRC misses, resends, rung losses, IWDG resets, HV excursions, merge windows opened: a byte each, held at 255) · `SENSORS` (bit 0–3 the four inputs' presence as configured, bit 4 a thermometer answered, bit 5 HV in window, **bit 8–11 which channel has a thermometer of its own**) · `ID` |
 | `0xFF0A VIN_WINDOW` | r/w | the supply window, the SUPPLY flag outside it — the house register (`../../quake/FIRMWARE.md`) |
 | `0xFF0B REPORT_INTERVAL` | r/w | seconds between `REPORT` frames, default 60; 0 disables |
+| `0xFF11 ROUTE` | r/w | the run's delay in ticks of 2²⁷, signed, ranged and written by the card, persisted (`../../core/PROTOCOL.md` §7) |
+| `0xFF12 SKEW` | r | the board's own delays in the unit's ticks, an image constant (`../../core/PROTOCOL.md` §7) |
 | `0xFF13 DELAY` | r/w | the frames the unit holds before it sends — written by its Argus at floor-up, 16, and persisted; never below 8, the image's floor; the buffer is 192 frames deep whatever it says, and `RESEND` is answered from it (`../../core/PROTOCOL.md` §7) |
 
 **Up the link unasked:** `ACK` after a critical command and the `REPORT` frame once a minute —
@@ -207,9 +213,9 @@ The H523's flash, in the node contract's append-only cells (`../../core/PROTOCOL
 
 | cell | content | written |
 |---|---|---|
-| the set | NUMBER, slot, `BUSCFG`, one check | at enrolment |
+| the set | NUMBER, slot, `BUSCFG`, one check; `ROUTE`, `DELAY` | at enrolment; on `SET` |
 | the mode, the tube type | `MODE`, `TUBE` | on `SET` |
-| the coefficients | `ALPHA`, `WINDOW`, the bench ratio in `HE3` | on `SET` |
+| the coefficients | `ALPHA`, `WINDOW`, `HE3_REF` | on `SET` |
 | the HV window | `HV` | on `SET`; `HARD_RESET` keeps it — it is the module's, not the site's |
 
 ## A10. Budget and tests
@@ -218,9 +224,9 @@ USART1 · USART3; TIM2 on the rung; TIM3 · TIM8 · TIM1 · TIM15 · TIM12 count
 the rung watchdog; fourteen EXTI; I2C1; ADC1 — under 2 % of the core at the ring's worst rate, a few
 thousand interrupts a second; `WFI` otherwise. **On a PC:** the merge against a synthetic ring
 pattern — thirteen edges within 10 µs counting once, two particles 20 µs apart counting twice; the
-derived arithmetic and the clip; the bin read at the compare; the register map; the cells. **On the
-bench:** a pulse generator into each timer input counted to the pulse over 10⁶ pulses; the merge on
-a ring with a source; HV in window within 2 s of enable; the node in its slot at 128 Hz for 24 h
-with zero fillers on a bench segment; an `END` and return.
+derived arithmetic, a negative difference among it; the bin read at the compare; the register map;
+the cells. **On the bench:** a pulse generator into each timer input counted to the pulse over 10⁶
+pulses; the merge on a ring with a source; HV in window within 2 s of enable; the node in its slot
+at 128 Hz for 24 h with zero fillers on a bench segment; an `END` and return.
 
 ---

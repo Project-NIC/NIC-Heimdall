@@ -300,7 +300,7 @@ a TGF — could load it for the instant the neutrons arrive, and that instant is
 
 ## 6. The K channels, and where this head's count lands
 
-The counts ride Quark-Tubes' mini frame as **four `uint16` channels — beta · soft γ · hard γ ·
+The counts ride Quark-Tubes' mini frame as **four 16-bit channels — beta · soft γ · hard γ ·
 neutron** — and [`../BUS.md`](../BUS.md) owns the layout. **Three GM tubes, K1..K3, feed the gamma
 and beta channels and K4 the neutron channel; this head fills `K4`, and `K4A` beside it.**
 Gadolin/Rhodion's thirteen tubes, merged, fill the same `K4` on a build that carries the ring

@@ -12,14 +12,13 @@
 
 ## 1. What the firmware is
 
-**It weighs, it drains, and it publishes totals.** The firmware reads the load cell through
-the ADS1235 continuously, converts to grams against the calibration in its cells, runs the
-drain state machine — start on a fill threshold or a command, count the revolutions, watch the
-weight fall, stop at the baseline, take the zero — and keeps the accumulation `weight + Δ
-DRAINED` across every cycle. What the host reads is `RATE`, `HOUR`, `DAY` and their previous
-periods, each one register with its settled bit; the ingredients answer only when asked
-(`MODBUS.md`, *What is actually read*). Every correction — tare, span, buoyancy, creep, the
-counted volume — is applied here and never upstream.
+**It weighs, it drains, and it publishes totals.** The firmware reads the load cell through the
+ADS1235 continuously, converts to grams against the calibration in its cells, runs the drain state
+machine — start on a fill threshold or a command, count the revolutions, watch the weight fall, stop
+at the baseline — and keeps the accumulation `weight + Δ DRAINED` across every cycle. What the host
+reads is `RATE`, `HOUR`, `DAY` and their previous periods, each one register with its settled bit;
+the ingredients answer only when asked (`MODBUS.md`, *What is actually read*). Every correction —
+tare, span, buoyancy, creep, the counted volume — is applied here and never upstream.
 
 | the firmware does | on | how often |
 |---|---|---|
@@ -49,29 +48,30 @@ contract (`../core/PROTOCOL.md` §7) will carry.
 ## 3. The states
 
 ```
-   IDLE (weighing) ──▶ DRAINING (PUMP set, HEAD 1 from the host, runs of a minute, weight falling, revolutions counted) ──▶ TARING (2 s at the baseline) ──▶ IDLE
+   IDLE (weighing) ──▶ DRAINING (PUMP set, HEAD 1 from the host, runs of a minute, weight falling, revolutions counted) ──▶ MARKING (2 s at the baseline) ──▶ IDLE
       ▲                        │
       │                        └──▶ FAULT: HEAD 1 and less than DEAD_G gone in 5 s → PUMP cleared, DRAIN_TIMEOUT set
       └── a command or a boot clears FAULT
 ```
 
-`IDLE` weighs and accumulates. `DRAINING` starts when `WEIGHT` passes `THRESH`, or on a write
-to `DRAIN`, and holds `PUMP` until `WEIGHT` reaches `EMPTY` — the head itself is Palatine's to
-switch (`HARDWARE.md`, *The switch*). `TARING` takes the zero. `FAULT`
-holds `PUMP` clear, `DRAIN_TIMEOUT` set, until `DRAIN` is written 0 then 1, or a boot; the
-weighing continues throughout. There is no sleep: the converter runs, the head is off, and a
-cut arm is a boot.
+`IDLE` weighs and accumulates. `DRAINING` starts when `WEIGHT` passes `THRESH`, or on a write to
+`DRAIN`, and holds `PUMP` until `WEIGHT` reaches `EMPTY` — the head itself is Palatine's to switch
+(`HARDWARE.md`, *The switch*). `MARKING` takes the mark the next rain is measured from. `FAULT`
+holds `PUMP` clear, `DRAIN_TIMEOUT` set, until `DRAIN` is written 0 then 1, or a boot; the weighing
+continues throughout. There is no sleep: the converter runs, the head is off, and a cut arm is a
+boot.
 
 ## 4. The weight
 
-Every conversion, 19 a second: the 24-bit count → `grams = (count − tare) × span`, the span
-in 2⁻²⁴ g per count from the bench, then the **buoyancy multiplier** — the vessel's
-displacement against the air, a constant of the vessel geometry in the cells — and the **creep
-correction**: the cell's specified creep as a fraction per decade of time under the standing
-load, applied against the time since the last tare. The result, unsigned, **1 g/LSB**, is
-`WEIGHT`; the count itself is `COUNT`. A **3 s median** of it, 57 samples, is what the drain and
-the thresholds read, so a splash does not start a cycle. Noise at the bench criterion is under
-a gram (`HARDWARE.md`, *The load cell*).
+Every conversion, 19 a second: the 24-bit count → `grams = (count − tare) × span`, the span in 2⁻²⁴
+g per count from the bench, then the **buoyancy multiplier** — the vessel's displacement against the
+air, a constant of the vessel geometry in the cells — and the **creep correction**: the cell's
+specified creep as a fraction per decade of time under the standing load, applied against the time
+since the last mark. **`tare` is the dry vessel's count**, taken once at commissioning and again at
+a service that dries the vessel, so `WEIGHT` is all the water that stands in it. The result,
+unsigned, **1 g/LSB**, is `WEIGHT`; the count itself is `COUNT`. A **3 s median** of it, 57 samples,
+is what the drain and the thresholds read, so a splash does not start a cycle. Noise at the bench
+criterion is under a gram (`HARDWARE.md`, *The load cell*).
 
 **The field check is WMO's** (Vol. I, chapter 6, §6.2.2.2): a bottle of water weighed full and
 empty, poured in without splashing, and `C = (W_f − W_e) / A × 10` millimetres compared with the
@@ -79,7 +79,7 @@ rise of `WEIGHT` — on 200 cm², 500 ml must read **25 mm**, 500 g. It is done 
 at every service, over as much of the span as the bottle allows; a disagreement past 1 % is a span
 to recalibrate, and a bottle poured in on a dry day is also the drain's own test.
 
-**The accumulation.** `total = WEIGHT + (DRAINED − DRAINED_at_last_tare) × ml_per_rev` in
+**The accumulation.** `total = (WEIGHT − mark) + (DRAINED − DRAINED_at_mark) × ml_per_rev` in
 grams — 1 ml is 1 g — runs continuously. `DRAINED` free-runs and never resets (`MODBUS.md`).
 
 **The rain is what it rises by, and it is never taken back.** A base follows the total down —
@@ -110,7 +110,8 @@ evaporation shows in `WEIGHT` alone.
    `HEAD` written 0 by the host mid-cycle — its `INA237` saw a stall or a dry run, or its own
    ceiling — ends the cycle the same way, `DRAIN_TIMEOUT` set.
 3. **Stop**: the median at or below `EMPTY`: `RUN` released. **`EMPTY` is the base the vessel is
-   never pumped under**: ~100 ml of water over the intake in the base build, and where oil is
+   never pumped under**: ~100 ml of water over the intake in the base build — some 250 g in all, for
+   ~150 ml stand under the tubes' ends, 5 mm over ~300 cm² — and where oil is
    floated on the vessel, the oil's volume plus 10 mm of water over the intake, so the intake stays
    in water and the oil stays on top (`HARDWARE.md`, *The vessel, the shell and the tubes*). **Where
    `FLUSH_REV` is set, `DIR` high and `RUN` high again for `FLUSH_REV` revolutions on TIM3,
@@ -123,10 +124,12 @@ evaporation shows in `WEIGHT` alone.
    revolutions into a measuring cylinder, or a known volume poured in and counted out
    (`HARDWARE.md`, *The pickup*). Where no pickup is fitted `DRAINED` and `PUMP_REV` stay at zero
    and the accumulation is weight alone.
-4. **The tare**: 2 s after the head stops, the median's value is the new `tare` for the calibration
-   — the zero's thermal drift removed, and nothing else (`HARDWARE.md`, *The vessel, the shell and
-   the tubes*); `DRAINED_at_last_tare` recorded; the creep clock restarted. `TARE` written by the
-   host does the same at any instant without a drain.
+4. **The mark**: 2 s after the head stops, the median is the new `mark`, `DRAINED_at_mark` is
+   recorded beside it, the rain's base starts from there and the creep clock is restarted — so the
+   zero's thermal drift up to now never enters the next rain (`HARDWARE.md`, *The vessel, the shell
+   and the tubes*). **`tare` does not move**: `THRESH` and `EMPTY` are read against the dry vessel,
+   and a zero taken over standing water would leave that water in the vessel, more of it each cycle.
+   `TARE` is written by the host with the vessel dry, never on its own.
 
 **The head is never told a duration and never a speed.** The volume is what the pickup counted
 and the weight confirmed; the supply's wander with the battery changes only how long a cycle
@@ -165,9 +168,9 @@ the `PUMP` request; the rest is read on demand through the tunnel, and the archi
 | `0x0009 PUMP_REV` | this cycle's count |
 | `0x000A`–`0x000B TEMP1/2` | `TEMP1` the `TMP117` on the cell body, `TEMP2` an NTC in the vessel on a lead — where fitted, `0x8000` absent |
 | `0x000C`–`0x000D COUNT` | the last converter count |
-| `0x0010 TARE` | a write ≠ 0 takes the zero now |
+| `0x0010 TARE` | a write ≠ 0 takes the zero now — the vessel dry, at commissioning and at a service |
 | `0x0011 DRAIN` | 1 starts, 0 aborts; reads 1 while running |
-| `0x0012 THRESH` · `0x0013 EMPTY` | the fill that starts a cycle and the base level it runs down to, g — about a litre above the base and about 100 ml standing are the kind of figures; persisted |
+| `0x0012 THRESH` · `0x0013 EMPTY` | the fill that starts a cycle and the base level it runs down to, g — counted from the dry vessel; about 250 g for `EMPTY` in the base build and a litre above it for `THRESH` are the kind of figures; persisted |
 | `0x0014 HEAD` | **written by the host**, 1 while the `PWR EXT` body is on — the dead-drain window and the revolution count run from it; a 0 mid-cycle ends the cycle |
 | `0x0020 CAL` | span, buoyancy, creep, the period boundaries, `DEAD_G` — the fall the 5 s window must show, 20 g default — the first ml per revolution — the bench and the host write them, plain holding registers, persisted |
 | `0x0028 FLUSH_REV` | the revolutions run in reverse at the end of a cycle, §5 step 3; 0 on a head with two wires; persisted |
@@ -190,11 +193,11 @@ A write to a read-only register returns the Modbus exception 02.
 
 The H523's cells (`../core/PROTOCOL.md` §7): the NUMBER on the sweep's write · the calibration —
 tare, span, buoyancy, creep, `DEAD_G`, the first ml per revolution — on `TARE` and on `CAL` writes ·
-`THRESH`, `EMPTY`, `FLUSH_REV`, the boundaries on write · the ml-per-revolution coefficient after
-every dry cycle · `DRAINED` **once an hour and at every drain's end**, so a boot loses at most an
-hour of counted volume · the pickup flag. `HARD_RESET` through the tunnel: the NUMBER to 3, the
-thresholds and boundaries to their defaults; **the span, the buoyancy and the creep constant are
-kept** — they are the vessel's.
+`THRESH`, `EMPTY`, `FLUSH_REV`, the boundaries on write · the mark, the ml-per-revolution
+coefficient after every dry cycle · `DRAINED` **once an hour and at every drain's end**, so a boot
+loses at most an hour of counted volume · the pickup flag. `HARD_RESET` through the tunnel: the
+NUMBER to 3, the thresholds and boundaries to their defaults; **the span, the buoyancy and the creep
+constant are kept** — they are the vessel's.
 
 ## 10. Budget and tests
 
@@ -202,9 +205,10 @@ USART1; SPI1; I2C1; ADC1 for the NTC; TIM3 the pickup; TIM6 the second and the R
 — under 1 % of the core at 2²⁷. **On a PC, with the pins as callbacks:** the conversion and the
 median against a recorded count stream; a drain cycle with a synthetic falling weight and pulses,
 ml/rev computed; the dead-drain window on a weight that does not fall; a boundary landing mid-drain
-and its settled bit; the accumulation across three cycles; a dry day's evaporation adding
-nothing and the shower after it counted whole; the tare; the registers and the
-exceptions. **On the bench, against `HARDWARE.md`:** the chain's noise under a gram at 20 SPS, FIR,
-with chop; a litre drained and counted within 2 % of the weight that left; a slipped tube detected
-inside 5 s; a stone in the vessel: one fault and no second run; the head stopping on a cut command
-wire; 24 h of polling with the totals adding up to a metered inflow within 1 %.
+and its settled bit; the accumulation across three cycles; a dry day's evaporation adding nothing
+and the shower after it counted whole; ten cycles that end at the same water; the mark; the
+registers and the exceptions. **On the bench, against `HARDWARE.md`:** the chain's noise under a
+gram at 20 SPS, FIR, with chop; a litre drained and counted within 2 % of the weight that left; a
+slipped tube detected inside 5 s; a stone in the vessel: one fault and no second run; the head
+stopping on a cut command wire; 24 h of polling with the totals adding up to a metered inflow within
+1 %.

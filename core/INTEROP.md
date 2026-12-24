@@ -75,7 +75,7 @@ calibration buys nothing:
   place; where the element itself has degraded, the unit is replaced.
 - **The rain gauge is precise by construction, not by a fitted curve**: a ratiometric 24-bit
   converter and a cell worked at a few percent of its span. What it measures is the change from a
-  zero re-established at every drain; acceptance is a go/no-go check with known weights. A
+  mark re-established at every drain; acceptance is a go/no-go check with known weights. A
   damaged cell is replaced — its error is path-dependent, and no static table corrects it.
 - **The seismic MEMS are flat across the band**: one factory sensitivity, no poles or zeros to fit.
 

@@ -103,7 +103,8 @@ figures: its draw is its maker's.
 
 The bought RS-485 sensors of Palatine's list (`../../palatine/SENSORS.md`) and the house MODs —
 Ceres at a soil depth, Sakura in the canopy; each sensor's supply range checked against the pack's
-14.4 V; their ModBus addresses unique across the station. **A sensor hangs where its feeding fits:**
+14.4 V; their ModBus addresses unique on this Arke, for Iris names a sensor by Arke's number and its
+address (`../iris/FIRMWARE.md` §3). **A sensor hangs where its feeding fits:**
 
 | arm | what hangs there | its 12 V |
 |---|---|---|

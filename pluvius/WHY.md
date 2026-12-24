@@ -37,7 +37,7 @@ head, not running.
 
 ## "A modest cell grade is admissible" — half true
 
-The drain's fresh zero removes **only the zero's thermal drift**; non-linearity, hysteresis, creep
+The drain's fresh mark removes **only the zero's thermal drift**; non-linearity, hysteresis, creep
 and span drift stay. The class is bought: `C4` floor, `C5` working, `C6` where available.
 
 ## Loading the cell to ~70 % of capacity — a rule from another instrument
@@ -231,3 +231,10 @@ ended.
 That wiring is the sheet's two-wire mode (`CHOP` 10, complementary switches), and a half with
 tied gates conducts through both transistors while a gate passes its thresholds. Now the sheet's
 four-wire circuit (SBAS824, Figure 82): each gate on its own drive, non-overlapping.
+
+## The zero taken at every drain's end
+
+The scale's own zero set to what it read when the pump stopped. The pump stops with `EMPTY` still in
+the vessel, so each cycle took that water for nothing and the next one left as much again on top.
+Left for one zero, the dry vessel's, and a mark at the end of each cycle that only the rain is
+measured from.

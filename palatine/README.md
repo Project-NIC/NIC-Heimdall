@@ -41,7 +41,7 @@ hour and day (`WMO.md`). **The weather is Palatine's; what the air is made of is
 - **Pluvius** (`../pluvius/`) — the weighing rain gauge: a load cell under a shielded vessel,
   answers in grams, owns its drain; its head's 24 V comes from `PWR EXT`
 - **Ceres** (`../ceres/`) — soil moisture and soil temperature at one depth, one unit per depth; at
-  −10 and −50 cm; a farm's profile −10 · −20 · −50 · −100 cm
+  −10 and −50 cm; a farm's profile −10 · −50 · −100 cm, −20 with them in a long patrona
 - **Sakura** (`../ceres/sakura/`) — leaf wetness
 - **Babel** (`../babel/`) — a sensor not sold as Modbus, converted at the sensor; one slave per
   fitted position

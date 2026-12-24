@@ -55,7 +55,7 @@ epoch boundary in the bytes:
 | part | content | size |
 |---|---|---|
 | **the time reference** | ahead of the first epoch to begin in each station second (the reader sees `unix.0` change): the Unix second the receiver's last `RMC` named — UTC, the archive's `TIME` offset turning it to the station's GPS scale · `pps_tick`, uint32 — the receiver's PPS edge on the node's grid, in 2²⁷ ticks after the frame-0 boundary | 8 B, once a second |
-| **the lag** | how far back the epoch belongs, in units of 2⁻¹⁰ s, from the frame the first chunk leaves in to the receiver's epoch tag — a fixed offset, not jitter, carried as a number so it survives any cadence | 2 B |
+| **the lag** | how far back the epoch belongs, in units of 2⁻¹⁰ s, from the frame the first chunk is numbered with to the receiver's epoch tag — a fixed offset, not jitter, carried as a number so it survives any cadence | 2 B |
 | **arc records** | where a satellite's arc begins, ahead of its Tier B record: `PRN · 0xFF · flags · slot count`, then `base pseudorange (int64, mm) · base phase (int64, 0.001 cycle)` per slot | 52 B |
 | **Tier B**, per satellite | below | 31 B × N |
 | **geometry records** | ahead of a satellite's Tier B record, round-robin: `PRN · 0xFE · azimuth (uint16, 0.01°)` | 4 B |
@@ -154,7 +154,8 @@ per-constellation grouping is the archive's, not the wire's.
 | the worst sky on Earth — 60 satellites × 31 B, one arc record, one geometry record, Tier C | under 2.3 kB = **70 chunks, 55 %** |
 | a typical sky, ~35 satellites | ~30 % |
 
-**8 Hz fits at 87 %; at 10 Hz the worst epoch does not fit, so `SET RATE 10` is refused**, and an
+**The receiver's rates are 1 · 2 · 5 · 10 · 20 · 50 Hz (Unicore, N4 commands, R1.6); at 10 Hz the
+worst epoch does not fit, so `SET RATE 10` is refused**, and an
 epoch that would overflow the queue is dropped whole, never sent in part. **5 Hz is chosen for the
 science, not the wire**: TEC is a 1 Hz discipline (IGS and IONEX run 1 s or 30 s), so 5 Hz already
 oversamples it fivefold, and the one thing that needs a high rate — scintillation, 50–100 Hz — is

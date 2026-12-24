@@ -556,7 +556,7 @@ glass alphas are a continuum under the capture's 4.78 MeV and the height windows
 them. Shape does not help either: alpha and the capture products are both heavily ionising and give
 the same slow `ZnS` pulse. **What settles it is the rate.** At 100 ppb `U` and 250 ppb `Th` the
 window's surface emits ~0.1 alpha per cm² an hour — **a few counts an hour from a 38 cm²
-photocathode, into the second screen**, against ~120 thermal captures an hour of cosmic background
+photocathode, into the second screen**, against ~73 thermal captures an hour of cosmic background
 and hundreds in 100 ms from a stroke. It is a constant of the tube for the instrument's life, a flat
 baseline of a few percent of the background, and the baseline is removed downstream where every
 baseline is. The tube head's two thresholds (`../../tubes/helion/HARDWARE.md` §4) are a different
