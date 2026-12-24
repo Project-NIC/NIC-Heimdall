@@ -17,7 +17,7 @@ enum { SES_HELLO = 1, SES_CURSOR, SES_ARCHIVE, SES_ACK, SES_LIVE, SES_WINDOW, SE
 
 void ses_sha256(const uint8_t *d, size_t n, uint8_t out[32]);
 void ses_hmac_sha256(const uint8_t *key, size_t klen, const uint8_t *d, size_t n, uint8_t out[32]);
-/* A tag: HMAC-SHA-256 under the 16 B K0‖K1 over the parts in order, its first 8 B. */
+/* A tag: HMAC-SHA-256 under the 16 B work key over the parts in order, its first 8 B. */
 void ses_tag(const uint8_t key[16], const uint8_t *const *parts, const size_t *lens, size_t nparts,
              uint8_t out[8]);
 

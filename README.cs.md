@@ -71,7 +71,7 @@ Stránky jsou psané pro zkušené stavitele: dávají topologii a zdůvodnění
 | | | MCU |
 |---|---|---|
 | **[Mayak](mayak/)** | centrála — datalogger, uplink (modem · Wi-Fi · BLE k Handsetu), čtyři kmenová spojení, na kterých visí každá karta; žádné vlastní sběrnicové porty | ESP32-S31 |
-| **[Kronos](kronos/)** | strážce času — TCXO disciplinovaný na GNSS, síťové hodiny na 2²³ Hz, PPS a sekunda ke každé kartě po jednom plochém kabelu M-LVDS | STM32H523 |
+| **[Kronos](kronos/)** | strážce času — TCXO disciplinovaný na GNSS, síťové hodiny na 2²² Hz, PPS a sekunda ke každé kartě po jednom plochém kabelu M-LVDS | STM32H523 |
 | **[Polaris](kronos/polaris/)** | GNSS frontend Kronosu, kupovaný — modul přijímače jen pro čas a aktivní anténa na nosné desce s jedním konektorem a dvěma rezistory; žádný procesor. Osazuje se, když stanice nemá Sputnik | — |
 | **[Bifrost](bifrost/)** · **[Argus](bifrost/argus/)** | **jedna karta, jeden firmware**: na plochém kabelu Kronosu je to Bifrost a formátuje odbočky NodBus s rámcem 40 B s absolutní sekundou; mimo něj je to Argus nesoucí čtyři segmenty mini s rámcem 16 B | STM32H523 |
 | **[Hermes](hermes/)** | převodník BMS/MPPT — dotazuje akumulátor a panel na jakékoli sběrnici, se kterou přijdou (485 Modbus RTU, TTL, I²C, CAN), a centrále předává jeden blok registrů po I²C | STM32H523 |
@@ -214,7 +214,7 @@ existujícímu agregátoru je na jeho straně triviální vložení, ne nová pi
 | **celá Eurasie** | 65 535 | ~29 km | **~$0,26–0,52 B** | **~0,8–1,7 hodiny** |
 | celá planeta, mezoměřítko | ~178 000 | ~29 km | ~$0,7–1,4 B celkem | ~2,3–4,6 hodiny |
 
-Ten řádek pro Eurasii není překlep: 2bajtová doména stanic s rozestupem v mezoměřítku pokryje
+Ten řádek pro Eurasii není překlep: 65 535 stanic s rozestupem v mezoměřítku pokryje
 v podstatě celou pevninu a pošle atmosférou naráz **~2,7 milionu současných paprsků**.
 Celoplanetární civilní geofyzikální přístroj je **jeden velký infrastrukturní projekt** — linka
 metra, dlouhý most — ne let na Měsíc. *(Světové vojenské výdaje ≈ $2,7 T/rok, veřejná čísla SIPRI.

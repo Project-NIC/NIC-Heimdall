@@ -574,6 +574,12 @@ One signed message for both, `COMMAND`, gives the head one check. `SET K1` was M
 and carried the new key as it was, so anyone listening to a re-key had the working key; the key
 now travels XOR'd with an HMAC of K0 over the station and the counter (`PROTOCOL.md` §6).
 
+## Commands signed with K0‖K1 — superseded by a work key
+
+A handset was to sign with both keys and to hold only K1, so it could have signed nothing; with K0
+in it, a lost phone would have cost a visit to the station. One key made from the two serves both:
+the phone signs with it, and a new K1 ends it.
+
 ## The archive sent oldest second first across every address — weighed, not taken
 
 Sending by time across the station would put a full 64 MB Quake file between a Palatine and

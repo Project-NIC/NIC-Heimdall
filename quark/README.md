@@ -56,7 +56,7 @@ reserved for `Neutron`** — standing on **two** boards whose physics and front 
 | MCU | **STM32H523** | **STM32H7A3IIT6**, the ordinary **−40…+85 °C** grade — and it is the **converter**, not the compute or the memory, that asks for it |
 | converter | none — pulses land on timer inputs and EXTI | **`AD9251-80`** — dual 14-bit, 80 Msps, interleaved on the PSSI: **88.080384 MHz on the pins, 21 × 2²¹ = 44.040192 MSPS a channel** |
 | yields | **counts** — four derived channels: beta · soft γ · hard γ · neutron | **counts and energy** — the pulse area is the deposited energy, so a real dose follows |
-| payload | the 8 B mini payload: 4× `uint16`, **accumulators reset on the second boundary** ([`tubes/BUS.md`](tubes/BUS.md)) | the one 32 B scintillation record every frame — count · energy sum · largest event · 12 energy bands on Photon, 10 and the two neutron counts on Positron, no flags — every field an accumulator reset on the second ([`scintillation/photon/BUS.md`](scintillation/photon/BUS.md)) |
+| payload | the 8 B mini payload: four 16-bit fields, the counts `uint16`, `beta` and `soft γ` `int16`, **accumulators reset on the second boundary** ([`tubes/BUS.md`](tubes/BUS.md)) | the one 32 B scintillation record every frame — count · energy sum · largest event · 12 energy bands on Photon, 10 and the two neutron counts on Positron, no flags — every field an accumulator reset on the second ([`scintillation/photon/BUS.md`](scintillation/photon/BUS.md)) |
 | cost | low | high; the crystal assembly is ~60 % of a head's BOM |
 
 **The spectrum stays local either way** — the scintillation units compute their histograms on the

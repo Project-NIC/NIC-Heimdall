@@ -112,22 +112,25 @@ reader comparing stations needs them as much as the values.
 | global radiation and UV | the mast top, equatorward arm, nothing above them | rule 5; the Modbus arm |
 | snow radar | **an arm ≥ 1 m from the mast**, looking down on a level white target the size of its footprint: snow around a pole drifts and scours, and a reading under the pipe is the pipe's | the Modbus arm (`../palatine/CONSTRUCTION.md`, *The snow radar's shroud*) |
 | the modem position's antenna | the mast or a post, at the height the link wants — a buried vault cannot radiate | coax + DC-short arrester at the entry; the whip is sacrificial |
-| Iris's antenna, Njord's 868 MHz | the mast top, ~3 m — its height is the field units' reach (`../njord/LINK.md`); a taller pole is the builder's own structure, as a 10 m wind mast is; omni, ~3 dBi | coax + DC-short arrester at the entry, on an insulating bracket, as the modem's |
+| Iris's two antennas, Njord's 868 MHz | the mast top, ~3 m, at least 12 dB apart (`../njord/iris/HARDWARE.md`) — their height is the field units' reach (`../njord/LINK.md`); a taller pole is the builder's own structure, as a 10 m wind mast is; omni, ~3 dBi | a coax + DC-short arrester at the entry each, on an insulating bracket, as the modem's |
 | the Wi-Fi antenna, directional | the mast or its own post, aimed at the partner access point, line of sight | coax + DC-short arrester at the entry, on an insulating bracket like every antenna (`../core/UPLINK_TRANSPORT.md`) |
 | solar panel | its own low frame, ≥ 10 m from the shield (rule 1), its top below 2 m (rule 2) | the string travels at string voltage to the vault, arresters ahead of the MPPT (`../core/POWER.md`); the 12 V never leaves the vault |
 | rain gauge | on the ground, rule 3 | a ModBus arm: its four-wire cable, and the head's 24 V on a 2-core of its own from `G-24-S`, both buried (`../pluvius/HARDWARE.md`) |
-| Tesla | ground level, own frustum, away from the mast | one plastic box, the spur its only penetration (`../tesla/CONSTRUCTION.md`) |
+| Tesla, Pip, Jansky | ground level, own frustum, away from the mast | one plastic box, the spur its only penetration (`../tesla/CONSTRUCTION.md`) |
+| Marconi | its own mast, not metal in its first half metre, the loops 3 m or more over the ground or a roof and as far from switched supplies as the cable allows | the board in the box under the loops, the spur straight down (`../marconi/CONSTRUCTION.md`) |
 | radiation heads | **own ~1 m post beside the station** | below |
 
-**The radiation heads get a post of their own, not the mast.** The dose-rate norm asks for
-~1 m above ground — **a height, not a structure** — and the mast is the strike terminal: at
-1 m up the pipe sits at ~200 kV during the stroke, and against ~500 kV/m of impulse air
-strength a head bolted to it is inside side-flash range (~0.4 m). Instead: a **~1 m
-non-conductive post** (GRP tube — the same material as the hail shell — or any plastic/wood
-stake; the head weighs nothing), **1–2 m clear of the mast**, with the **leads buried** to the
-enclosure. The norm gets its metre, the pulse lines become ordinary short outside runs owing
-only their entry transils, and one metre of clearance clears the flash-over arithmetic. In
-snow country the post clears the seasonal pack — a buried head reads the snow, not the sky.
+**The radiation heads get a post of their own, not the mast.** The dose-rate norm asks for ~1 m
+above ground — **a height, not a structure** — and the mast is the strike terminal: at 1 m up the
+pipe sits at ~200 kV during the stroke, and against ~500 kV/m of impulse air strength a head bolted
+to it is inside side-flash range (~0.4 m). Instead: a **~1 m non-conductive post** (GRP tube — the
+same material as the hail shell — or any plastic/wood stake) for the GM head, which weighs little; a
+neutron assembly of kilograms of polyethylene and graphite takes a stand to match, **1–2 m clear of
+the mast**, with **the counting board on the post beside its tubes** (`../quark/tubes/HEADS.md`):
+the pulse leads stay inside the assembly, and what runs **buried** to the enclosure is the unit's
+bus and feed, an ordinary run behind ordinary Galvani boards. The norm gets its metre and one metre
+of clearance clears the flash-over arithmetic. In snow country the post clears the seasonal pack — a
+buried head reads the snow, not the sky.
 
 ```
 THE STATION IN SECTION — the mast takes the strike, the plastic keeps it out of the copper
@@ -536,10 +539,10 @@ the cards. Nothing is fastened board by board and a card is pulled by hand.
 what holds it at 20 mm is the **1×9 optical module** on the glass boards, and a pitch that varies
 by card position is a build error waiting to happen.
 
-**An 800 × 600 plate holds it with room.** 800 mm at 20 mm pitch is **40 slots a row**, so 58
-boards is **one row and a stub of a second**. Board height sets the row spacing; at the
-family's ~100 mm that is ~250 mm of the 600, leaving the rest for the battery, the glands and the
-cable loops.
+**An 800 × 600 plate holds it with room.** 800 mm at 20 mm pitch is **40 slots a row**, so 58 boards
+is **one row and a stub of a second**. Board height sets the row spacing; at the family's ~100 mm
+that is ~250 mm of the 600, leaving the rest for the glands and the cable loops; the pack stands in
+its own vented box.
 
 **Order the rows by what plugs into what:** Mayak at one edge, the four Bifrosts beside it, then
 Kronos, Argus, Palatine and Sputnik — about 18 cm of the first row — and the Galvani boards fill

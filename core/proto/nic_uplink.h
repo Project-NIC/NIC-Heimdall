@@ -87,6 +87,7 @@ typedef struct {
     uint8_t pkt[NIC_UP_PACKET];
 } nic_uplink;
 
+/* key: the work key, nic_cmd.h's nic_cmd_work */
 void nic_up_init(nic_uplink *u, const nic_store *store, const uint8_t key[16]);
 /* An address with files on the cards, first to live; called again when a new file opens. */
 int nic_up_files(nic_uplink *u, uint8_t addr, uint16_t first, uint16_t live);

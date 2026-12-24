@@ -51,12 +51,14 @@
    - **Reinforced concrete is a Faraday cage** — the rebar mesh attenuates LF hard; brick, timber
      and old masonry are transparent by comparison.
    - **The ferrite rod is directional** — a figure-8 with a deep null, responding to the magnetic
-     component, which is horizontal and **perpendicular** to the direction of travel. The rod is
-     laid **across** the bearing to the transmitter, and a wrong orientation can cost everything.
+     component, which is horizontal and **perpendicular** to the direction of travel. A single rod
+     laid wrong can hear nothing; **Pip carries three at 120°, so every bearing has a rod that hears
+     it** and nothing is turned towards a transmitter.
    - **Night beats day** — atmospheric noise falls after dark and the code needs a run of clean
      minutes, so a site is judged by its overnight behaviour, not by a daytime attempt.
 
-   Pip stands outside, its rods oriented at commissioning — decided before the mast is up.
+   Pip stands outside, its place decided before the mast is up; the rods' bearing is only written
+   down at commissioning.
 
 ## Two deployment roles
 

@@ -832,27 +832,29 @@ frame (§5). The SUPPLY flag says when the reading leaves its window. The same g
   description on every card, `MLF.txt`). **Reading is unrestricted** — open, unencrypted, no key,
   and **nothing the station sends is encrypted**; **writing and control are authenticated** — the
   command MAC uses the two-tier station secret: **factory K0 · software K1, 64 bits each, K0‖K1 =
-  the 128-bit base**.
+  the 128-bit base, and the work key made from the two**.
   - **K0 is made on the board and leaves it once.** The head's TRNG generates it at the first
     boot in the factory; it lives in the module's encrypted flash behind the Key Manager, read
     protected, and the provisioning tool reads it **once** over the service USB into the
     operator's key store. It never travels by air and never reaches a handset. A station whose
     K0 is lost to the operator is re-flashed over `BOOT0`/USB and makes a new one.
-  - **K1 is the working key and K0 roots its change.** Every command is MAC'd with K0‖K1 —
-    except **`SET K1`, which is MAC'd with K0 alone and carries the new K1 wrapped under K0**: the
-    key store always holds K0, so a lost, leaked or forgotten K1 is overwritten from the server
-    without a visit. A handset receives a
-    station's K1 from the operator's server — a signed-in technician, the stations assigned, a
-    bounded validity — and loads it before leaving where it will work offline; a handset never
-    holds K0, so a lost handset costs one re-key.
+  - **Every command is MAC'd with the work key** — the first 16 B of HMAC-SHA-256 under K0‖K1, K0's
+    8 B first, over the station's 3 B, low byte first; the head works it out for itself and the
+    server for itself, and neither K0 nor K1 can be had from it. **K1 is the part that changes and
+    K0 roots its change**: the exception is **`SET K1`, MAC'd with K0 alone and carrying the new K1
+    wrapped under K0**. The key store always holds K0, so a lost, leaked or forgotten K1 is
+    overwritten from the server without a visit. A handset receives a station's work key from the
+    operator's server — a signed-in technician, the stations assigned, a bounded validity — and
+    loads it before leaving where it will work offline; **a handset holds neither K0 nor K1**, so a
+    lost handset costs one re-key: a new K1 makes a new work key and the old one signs nothing.
   - **The nonce is a counter, not the frame index.** Each station keeps a **32-bit command
     counter**, monotonic, persisted in the head's append-only configuration cells so it survives a
     reboot; a command whose counter is not above the stored one is dropped. The station reports
     the counter in `HELLO` and as a register over BLE, and the server and the handset — one
     counter space between them — send stored + 1. The MAC covers the 3-byte station identity,
     the counter and the command.
-  - **The archive session is authenticated, the data is not.** `HELLO` is MAC'd with K0‖K1 and
-    carries the counter, and **every archive packet carries an 8 B truncated HMAC chained to its
+  - **The archive session is authenticated, the data is not.** `HELLO` is MAC'd with the work key
+    and carries the counter, and **every archive packet carries an 8 B truncated HMAC chained to its
     session**, so nobody writes segments into a station's files but the station — 8 B on a packet of
     ~16 kB segments. The live packet and the markers on the modem carry no MAC: a false marker fails
     to correlate, and a reading is open by doctrine. **Nothing is encrypted but a key on its way
@@ -872,7 +874,7 @@ frame (§5). The SUPPLY flag says when the reading leaves its window. The same g
 **A message is `type 1 B · body`, COBS-framed and followed by a zero, as the archive's objects
 are** (MLF's core, NIC-SDK, §5), on a byte stream — TCP over Wi-Fi or an LTE-M / NB-IoT
 modem; a reader cut off mid-message skips to the next zero. Everything is little-endian. **A tag is
-HMAC-SHA-256 under K0‖K1, K0's 8 B first, truncated to its first 8 B**; it closes the message it
+HMAC-SHA-256 under the work key, truncated to its first 8 B**; it closes the message it
 signs and covers every byte before it, the type included.
 
 | type | message | way | body |
@@ -902,16 +904,16 @@ record, so nothing later holds the window. `CURSOR`, `ACK`, and `LIVE` carry no 
 `CURSOR` or `ACK` costs a resend at most, since the head forgets nothing, and a reading is open by
 doctrine.
 
-**`COMMAND` carries every command from outside but the window and the re-key**, the server's and
-the handset's alike: the handset writes the same bytes, framed the same way, to its command
+**`COMMAND` carries every command from outside but the window and the re-key**, the server's and the
+handset's alike: the handset writes the same bytes, framed the same way, to its command
 characteristic (`../mayak/handset/README.md`), and the head checks one form. Its tag is over the
-`station`, the counter and the message, as `WINDOW`'s. **A `COMMAND` under counter 0 is a read** —
-a `refresh` — taken without a check, its tag zeros, moving no counter; anything else under 0 is
-dropped. **`SET_K1` carries the new K1 wrapped under K0**: XOR'd with the first 8 B of
-HMAC-SHA-256 under K0 over the `station` and the counter, so the working key never travels in
-clear and no counter gives the same wrap twice; its tag is HMAC-SHA-256 under K0 alone, over the
-`station` and the message. The wrap is the protocol's one cipher, and it hides a key, never a
-reading. Every command's counter is checked before its tag.
+`station`, the counter and the message, as `WINDOW`'s. **A `COMMAND` under counter 0 is a read** — a
+`refresh` — taken without a check, its tag zeros, moving no counter; anything else under 0 is
+dropped. **`SET_K1` carries the new K1 wrapped under K0**: XOR'd with the first 8 B of HMAC-SHA-256
+under K0 over the `station` and the counter, so the new key never travels in clear and no counter
+gives the same wrap twice; its tag is HMAC-SHA-256 under K0 alone, over the `station` and the
+message. The wrap is the protocol's one cipher, and it hides a key, never a reading. Every command's
+counter is checked before its tag.
 
 ### Njord's records — the field units behind Iris
 

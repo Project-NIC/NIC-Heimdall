@@ -16,8 +16,14 @@ HELLO, CURSOR, ARCHIVE, ACK, LIVE, WINDOW, RETIRED_7, COMMAND, SET_K1 = range(1,
 NONE_ENTRY = 0xFFFFFFFF
 
 
+def work_key(k0: bytes, k1: bytes, station: int) -> bytes:
+    """The key every tag but SET_K1's is made under: the first 16 B of HMAC-SHA-256 under K0‖K1
+    over the station. A handset is given this one and neither of the two."""
+    return hmac.new(k0 + k1, station.to_bytes(3, "little"), hashlib.sha256).digest()[:16]
+
+
 def tag(key: bytes, data: bytes) -> bytes:
-    """HMAC-SHA-256 under K0‖K1, its first 8 B."""
+    """HMAC-SHA-256 under the work key, or K0 alone for SET_K1; its first 8 B."""
     return hmac.new(key, data, hashlib.sha256).digest()[:8]
 
 

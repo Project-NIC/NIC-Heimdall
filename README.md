@@ -75,7 +75,7 @@ tutorial.
 | | | MCU |
 |---|---|---|
 | **[Mayak](mayak/)** | the head — datalogger, uplink (the modem · Wi-Fi · BLE to the handset), the four trunk links every card hangs off; no bus ports of its own | ESP32-S31 |
-| **[Kronos](kronos/)** | the timekeeper — TCXO disciplined to GNSS, the network clock at 2²³ Hz, PPS and the second to every card on one M-LVDS ribbon | STM32H523 |
+| **[Kronos](kronos/)** | the timekeeper — TCXO disciplined to GNSS, the network clock at 2²² Hz, PPS and the second to every card on one M-LVDS ribbon | STM32H523 |
 | **[Polaris](kronos/polaris/)** | Kronos's GNSS front, bought — a time-only receiver module and an active antenna on a carrier with one connector and two resistors; no processor. Fitted when the station has no Sputnik | — |
 | **[Bifrost](bifrost/)** · **[Argus](bifrost/argus/)** | **one card, one firmware**: on Kronos's ribbon it is a Bifrost and formats 40 B NodBus spurs with the absolute second; off it, an Argus carrying four 16 B mini segments | STM32H523 |
 | **[Hermes](hermes/)** | the BMS/MPPT converter — polls the pack and the panel on whatever bus they come with (485 Modbus RTU, TTL, I²C, CAN), hands the head one register block on I²C | STM32H523 |
@@ -218,11 +218,11 @@ joining an existing aggregator is a trivial insertion on their side, not a new p
 | **all of Eurasia** | 65 535 | ~29 km | **~$0.26–0.52 B** | **~0.8–1.7 hours** |
 | whole planet, mesoscale | ~178 000 | ~29 km | ~$0.7–1.4 B all-in | ~2.3–4.6 hours |
 
-That Eurasia row is not a typo: a 2-byte station domain at mesoscale spacing blankets essentially
-the whole landmass, putting **~2.7 million simultaneous rays** through the atmosphere at once. A
-planet-wide civil geophysical instrument is **one large infrastructure project** — a metro line, a
-long bridge — not a moonshot. *(Global military spending ≈ $2.7 T/year, SIPRI public figures.
-A yardstick, not a political position.)*
+That Eurasia row is not a typo: 65 535 stations at mesoscale spacing blanket essentially the whole
+landmass, putting **~2.7 million simultaneous rays** through the atmosphere at once. A planet-wide
+civil geophysical instrument is **one large infrastructure project** — a metro line, a long bridge —
+not a moonshot. *(Global military spending ≈ $2.7 T/year, SIPRI public figures. A yardstick, not a
+political position.)*
 
 **Not money, and not physics.** At continental scale the binding constraint is **cross-border
 coordination**. NIC is architected to grow bottom-up: every station is autonomous, the network

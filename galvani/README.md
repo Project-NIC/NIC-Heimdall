@@ -691,7 +691,9 @@ On 48 V the copper 485 caps the run at 500 m long before the feed does, so the r
 an all-glass build. **One hop ends at 100 km, and the laser is what ends it**: `G-O-2-100`'s long
 module is a 100 km catalogue part, and there is no longer one. The feed has margin past that point
 and it is not used; the ranging never binds, a down port's timer counting 2 ms, about 200 km of
-round trip. Past 100 km the answer is a remote Argus re-transforming.
+round trip. That hop is a mini segment's; a NodBus spur ends at `G-O-10-10`'s 10 km. **So the
+furthest unit of a station stands about 110 km away**: a remote Argus at 10 km, its segment 100 km
+on. Past that it is another station.
 
 **Where the watts go.** Two fractions hold at every voltage and cross-section: at the maximum
 distance (`V_end` = 75 % `V₀`) the cable drops 25 % of `V₀` and burns 33 % of what the far end gets;

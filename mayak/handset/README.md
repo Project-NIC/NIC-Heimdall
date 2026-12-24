@@ -149,10 +149,10 @@ by the mirror's own row, and a value is its bytes as the unit takes them, in hex
 - **An edit** is the `set` command: the register, decimal, and its value. The Mayak sends it to the
   unit — a ModBus sensor's through the tunnel — and commits it when the unit confirms it.
 - **What is not yet confirmed rides the status document**, as `"mirror":[{"bus":"nodbus","type":5,
-  "n":1,"reg":19,"v":"0384","state":"sent"}]` — `state` `edited` or `sent`, a confirmed value gone
+  "n":1,"reg":19,"v":"0200","state":"sent"}]` — `state` `edited` or `sent`, a confirmed value gone
   from the list. A reboot drops both, and the phone shows the confirmed value again.
 - **One unit's whole mirror** comes on the `mirror` command, as one line of its own:
-  `{"unit":{"bus":"nodbus","type":5,"n":1},"regs":[{"reg":19,"v":"0384","ro":false},…]}` — every
+  `{"unit":{"bus":"nodbus","type":5,"n":1},"regs":[{"reg":19,"v":"0200","ro":false},…]}` — every
   register the mirror holds for it, its own fields (`0xFE00`–`0xFE03`) and the read-only ones
   among them, `ro` marking what the station only reads. The whole mirror at once would be up to
   85 kB on BLE; a unit at a time is what a screen shows.
@@ -160,11 +160,12 @@ by the mirror's own row, and a value is its bytes as the unit takes them, in hex
 ### Command (write) — JSON in a signed message
 
 The command is JSON; the write carries it as the session's `COMMAND` message
-(`../../core/PROTOCOL.md` §6): `08 · counter 4 B, little-endian · the JSON, UTF-8, no newline ·
-tag 8 B`, COBS-framed and closed by a zero, the bytes the server sends. The tag is the first 8 B of
-HMAC-SHA-256 under the station's K0‖K1 — the app holds K1 from the operator's server and K0 never
-— over the station's 3 B identity and every byte before the tag. **`refresh` goes under counter
-0 with a tag of zeros**: a read moves nothing. A re-key is the server's `SET_K1`, never the app's.
+(`../../core/PROTOCOL.md` §6): `08 · counter 4 B, little-endian · the JSON, UTF-8, no newline · tag
+8 B`, COBS-framed and closed by a zero, the bytes the server sends. The tag is the first 8 B of
+HMAC-SHA-256 under the station's work key — the one key the app holds, given by the operator's
+server, which makes it from K0 and K1 — over the station's 3 B identity and every byte before the
+tag. **`refresh` goes under counter 0 with a tag of zeros**: a read moves nothing. A re-key is the
+server's `SET_K1`, never the app's.
 
 ```json
 {"cmd":"refresh"} // push a fresh status snapshot now
@@ -174,7 +175,7 @@ HMAC-SHA-256 under the station's K0‖K1 — the app holds K1 from the operator'
 {"cmd":"corr","set":[{"id":"cab","m":25}]}     // write one TYPED term; the station recomputes ns
                                                // a ranged term is read-only and a write is refused
 {"cmd":"card","out":1}                         // write up and close slot 1's card; it may come out
-{"cmd":"set","bus":"nodbus","type":5,"n":1,"reg":19,"v":"0384"} // a register of a unit, edited: sent to it, confirmed by it
+{"cmd":"set","bus":"nodbus","type":5,"n":1,"reg":19,"v":"0200"} // a register of a unit, edited: sent to it, confirmed by it
 {"cmd":"mirror","bus":"nodbus","type":5,"n":1} // one unit's whole mirror, as one line
 ```
 

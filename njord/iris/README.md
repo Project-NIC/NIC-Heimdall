@@ -14,9 +14,10 @@
 gateway.** It receives every Njord unit within reach, acknowledges each, keeps the beat of their
 slots, and holds each unit's latest record in a window of registers that Palatine reads like any
 sensor. **Each field unit is a multi-sensor behind Iris's address** — as Palatine already reads a
-bought box of many values in one block (Chinook's gases): the block's first register is the unit's
-number, the rest its values, and the unit's profile — keyed by Iris's type and that number — says
-what each register is.
+bought box of many values in one block (Chinook's gases): the block's first register names the unit
+— its number, and for a sensor on an Arke that Arke's number with the sensor's address beside it
+(`FIRMWARE.md` §3) — the rest its values, and the profile, keyed by Iris's address and that name,
+says what each register is.
 
 **One board, two boxes.** The same board, fitted the same, in a plain box indoors is
 **[Huginn](../huginn/)**, the gateway where no station stands. It is Iris as soon as Palatine speaks

@@ -8,8 +8,9 @@ import hmlf, session
 from session import Chain, Server, NONE_ENTRY
 import test_hmlf
 
-KEY = bytes(range(16))
+K0, K1 = bytes(range(8)), bytes(range(8, 16))
 STATION = 0x123456
+KEY = session.work_key(K0, K1, STATION)
 
 
 def send(image, held, nonce, hello_tag):
@@ -104,11 +105,11 @@ def main():
         rf = session.command(KEY, STATION, 0, '{"cmd":"refresh"}')
         assert session.parse_command(bytes(16), STATION, 44, session.unframe(rf[:-1])[1])["counter"] == 0
         new_k1 = bytes(range(0xA1, 0xA9))
-        sk = session.set_k1(KEY[:8], STATION, 45, new_k1)
+        sk = session.set_k1(K0, STATION, 45, new_k1)
         assert new_k1 not in sk
-        sd = session.parse_set_k1(KEY[:8], STATION, 44, session.unframe(sk[:-1])[1])
+        sd = session.parse_set_k1(K0, STATION, 44, session.unframe(sk[:-1])[1])
         assert sd == {"counter": 45, "k1": new_k1}
-        for stored, k0 in ((45, KEY[:8]), (44, bytes(8))):
+        for stored, k0 in ((45, K0), (44, bytes(8))):
             try:
                 session.parse_set_k1(k0, STATION, stored, session.unframe(sk[:-1])[1])
                 raise AssertionError("a stale or forged SET_K1 passed")

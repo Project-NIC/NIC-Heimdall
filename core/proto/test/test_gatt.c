@@ -31,7 +31,7 @@ static size_t cobs(const uint8_t *in, size_t n, uint8_t *out)
     return o;
 }
 
-static nic_cmd_keys phone;           /* the phone's copy: K1 from the server, K0 never — signs with both */
+static uint8_t phone[16];            /* all the phone holds: the work key, from the server */
 
 /* a COMMAND as the phone writes it: framed, closed by a zero */
 static size_t command(uint32_t counter, const char *json, int zero_tag, uint8_t type, uint8_t *out)
@@ -42,7 +42,7 @@ static size_t command(uint32_t counter, const char *json, int zero_tag, uint8_t 
     for (int i = 0; i < 4; i++) m[1 + i] = (uint8_t)(counter >> (8 * i));
     memcpy(m + 5, json, j);
     if (zero_tag) memset(m + 5 + j, 0, 8);
-    else nic_cmd_sign(&phone, m, 5 + j, 0);
+    else nic_cmd_sign(phone, 16, 0x123456, m, 5 + j);
     return cobs(m, 5 + j + 8, out);
 }
 
@@ -118,7 +118,7 @@ int main(void)
     /* the commands */
     memcpy(head.k0, "K0K0K0K0", 8); memcpy(head.k1, "k1k1k1k1", 8);
     head.station = 0x123456; head.counter = 41;
-    phone = head;
+    nic_cmd_work(head.k0, head.k1, head.station, phone);
     nic_gatt_rx_init(&rx);
     uint8_t w[1200];
     nic_gatt_cmd c;
@@ -166,16 +166,16 @@ int main(void)
           && c.kind == NIC_GC_CARD && c.slot == 0 && head.counter == 52);
 
     /* the mirror: set, its value read; mirror; a value that is not hex, odd or too long refused */
-    n = command(53, "{\"cmd\":\"set\",\"bus\":\"modbus\",\"type\":5,\"n\":0,\"reg\":18,\"v\":\"0384\"}", 0, NIC_MSG_COMMAND, w);
+    n = command(53, "{\"cmd\":\"set\",\"bus\":\"modbus\",\"type\":5,\"n\":0,\"reg\":18,\"v\":\"0200\"}", 0, NIC_MSG_COMMAND, w);
     CHECK(write_all(w, n, &c, &why) == NIC_GW_TAKEN && c.kind == NIC_GC_SET && c.bus == NIC_BUS_MODBUS && c.type == 5
-          && c.n == 0 && c.reg == 18 && c.vlen == 2 && c.v[0] == 0x03 && c.v[1] == 0x84);
+          && c.n == 0 && c.reg == 18 && c.vlen == 2 && c.v[0] == 0x02 && c.v[1] == 0x00);
     n = command(54, "{\"cmd\":\"mirror\",\"bus\":\"nodbus\",\"type\":5,\"n\":1}", 0, NIC_MSG_COMMAND, w);
     CHECK(write_all(w, n, &c, &why) == NIC_GW_TAKEN && c.kind == NIC_GC_MIRROR && c.bus == NIC_BUS_NODBUS && c.n == 1);
     static const char *bad[] = {
         "{\"cmd\":\"set\",\"bus\":\"nodbus\",\"type\":5,\"n\":1,\"reg\":19,\"v\":\"03G4\"}",
         "{\"cmd\":\"set\",\"bus\":\"nodbus\",\"type\":5,\"n\":1,\"reg\":19,\"v\":\"038\"}",
-        "{\"cmd\":\"set\",\"bus\":\"can\",\"type\":5,\"n\":1,\"reg\":19,\"v\":\"0384\"}",
-        "{\"cmd\":\"set\",\"bus\":\"nodbus\",\"type\":5,\"n\":1,\"v\":\"0384\"}",
+        "{\"cmd\":\"set\",\"bus\":\"can\",\"type\":5,\"n\":1,\"reg\":19,\"v\":\"0200\"}",
+        "{\"cmd\":\"set\",\"bus\":\"nodbus\",\"type\":5,\"n\":1,\"v\":\"0200\"}",
         "{\"cmd\":\"mirror\",\"bus\":\"nodbus\",\"type\":5}"};
     for (int i = 0; i < 5; i++) {
         n = command((uint32_t)(55 + i), bad[i], 0, NIC_MSG_COMMAND, w);
@@ -192,19 +192,19 @@ int main(void)
     CHECK(write_all(w, n, &c, &why) == NIC_GW_BAD);                              /* 158 B */
 
     /* the pending values, and a unit's line */
-    static const uint8_t v19[2] = {0x03, 0x84}, v16[3] = {0xAB, 0xCD, 0xEF};
+    static const uint8_t v19[2] = {0x02, 0x00}, v16[3] = {0xAB, 0xCD, 0xEF};
     static const nic_st_pending pend[2] = {{NIC_BUS_NODBUS, 5, 1, 19, 2, 3, v19}, {NIC_BUS_MODBUS, 5, 0, 18, 2, 2, v19}};
     nic_status st3 = {1, 7, 0, 0, 0, 0, 0, pend, 2};
     len = nic_status_write(&st3, doc, sizeof doc);
     doc[len] = 0;
     CHECK(!strcmp(doc, "{\"go\":true,\"counter\":7,\"nodes\":[],\"mirror\":["
-                       "{\"bus\":\"nodbus\",\"type\":5,\"n\":1,\"reg\":19,\"v\":\"0384\",\"state\":\"sent\"},"
-                       "{\"bus\":\"modbus\",\"type\":5,\"n\":0,\"reg\":18,\"v\":\"0384\",\"state\":\"edited\"}]}\n"));
+                       "{\"bus\":\"nodbus\",\"type\":5,\"n\":1,\"reg\":19,\"v\":\"0200\",\"state\":\"sent\"},"
+                       "{\"bus\":\"modbus\",\"type\":5,\"n\":0,\"reg\":18,\"v\":\"0200\",\"state\":\"edited\"}]}\n"));
     static const nic_st_reg regs[2] = {{19, 2, 0, v19}, {0xFE03, 3, 1, v16}};
     len = nic_mirror_line(NIC_BUS_NODBUS, 5, 1, regs, 2, doc, sizeof doc);
     doc[len] = 0;
     CHECK(!strcmp(doc, "{\"unit\":{\"bus\":\"nodbus\",\"type\":5,\"n\":1},\"regs\":["
-                       "{\"reg\":19,\"v\":\"0384\",\"ro\":false},{\"reg\":65027,\"v\":\"abcdef\",\"ro\":true}]}\n"));
+                       "{\"reg\":19,\"v\":\"0200\",\"ro\":false},{\"reg\":65027,\"v\":\"abcdef\",\"ro\":true}]}\n"));
     CHECK(nic_mirror_line(NIC_BUS_NODBUS, 5, 1, regs, 2, doc, len - 1) == 0);
 
     if (fails) {

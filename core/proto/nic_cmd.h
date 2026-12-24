@@ -2,10 +2,11 @@
  * fix it: `WINDOW`, `COMMAND` (the handset's JSON command, the server's alike) and `SET_K1`, each
  * `type 1 B · counter 4 B · body · tag 8 B`. The counter must be above the stored one — checked
  * first, so a replay costs no MAC — and the tag is HMAC-SHA-256 over the station's 3 B and every
- * byte of the message before the tag, under K0‖K1, or under K0 alone for `SET_K1`, its first
- * 8 B. A `COMMAND` under counter 0 is a read, taken unchecked. `SET_K1`'s new key comes wrapped:
- * XOR'd with the first 8 B of HMAC-SHA-256 under K0 over the station and the counter. The SHA is the head's engine; here it is
- * the archive's reference (../archive/ref/c/session.c). */
+ * byte of the message before the tag, under the work key, or under K0 alone for `SET_K1`, its
+ * first 8 B. The work key is derived from K0‖K1; a handset holds it and neither of the two. A
+ * `COMMAND` under counter 0 is a read, taken unchecked. `SET_K1`'s new key comes wrapped: XOR'd
+ * with the first 8 B of HMAC-SHA-256 under K0 over the station and the counter. The SHA is the
+ * head's engine; here it is the archive's reference (../archive/ref/c/session.c). */
 #ifndef NIC_CMD_H
 #define NIC_CMD_H
 
@@ -30,10 +31,13 @@ enum { NIC_MSG_WINDOW = 6, NIC_MSG_COMMAND = 8, NIC_MSG_SET_K1 = 9 };
 /* The message without its COBS framing. On OK the counter is taken: the caller persists it
  * before it acts on the command, so a reboot cannot open a replay. */
 enum nic_cmd_result nic_cmd_check(nic_cmd_keys *s, const uint8_t *msg, size_t n, int k0_alone);
+/* The work key: the first 16 B of HMAC-SHA-256 under K0‖K1 over the station's 3 B. The server
+ * works it out for a handset, the head for itself. */
+void nic_cmd_work(const uint8_t k0[8], const uint8_t k1[8], uint32_t station, uint8_t work[16]);
 /* The server's or the handset's side: the tag written behind the message's first n bytes,
- * n ≤ NIC_CMD_MAX. */
-void nic_cmd_sign(const nic_cmd_keys *s, uint8_t *msg, size_t n, int k0_alone);
-/* SET K1 accepted: the new working key. */
+ * n ≤ NIC_CMD_MAX, under the work key's 16 B, or K0's 8 B for `SET_K1`. */
+void nic_cmd_sign(const uint8_t *key, size_t klen, uint32_t station, uint8_t *msg, size_t n);
+/* SET K1 accepted: the new K1, and with it a new work key. */
 void nic_cmd_rekey(nic_cmd_keys *s, const uint8_t k1[8]);
 /* The wrap for a counter: XOR'd with K1 both ways. */
 void nic_cmd_pad(const nic_cmd_keys *s, uint32_t counter, uint8_t pad[8]);

@@ -394,17 +394,16 @@ the phone's — and goes where that asking says, never to the archive as a frame
 the archive and the alive mask; a `kind` 4 table → the tree. **`ACK` closes the open command and
 moves the mirror's value to confirmed.**
 
-**The command channel from outside** — the phone's writes and the server's group commands and
-window requests — is authenticated: an HMAC over the command with K0‖K1, the nonce the 3-byte
-station identity and the station's **32-bit command counter** — monotonic, persisted in the
-configuration cells (§14), reported in `HELLO` and as a register over BLE; a command whose
-counter is not above the stored one is dropped before the MAC is checked, a failed MAC is logged
-and dropped — the messages `COMMAND`, `WINDOW` and `SET_K1` of `../core/PROTOCOL.md` §6, a
-`COMMAND` under counter 0 a read. **`SET K1` alone is MAC'd with K0, its new key wrapped under
-K0** — K0 roots the
-re-key; K0 itself was made by the TRNG at the first boot, lives in the encrypted flash behind
-the Key Manager, left the board once over the service USB into the operator's key store, and
-is never sent anywhere.
+**The command channel from outside** — the phone's writes and the server's group commands and window
+requests — is authenticated: an HMAC over the command with the work key made from K0 and K1, the
+nonce the 3-byte station identity and the station's **32-bit command counter** — monotonic,
+persisted in the configuration cells (§14), reported in `HELLO` and as a register over BLE; a
+command whose counter is not above the stored one is dropped before the MAC is checked, a failed MAC
+is logged and dropped — the messages `COMMAND`, `WINDOW` and `SET_K1` of `../core/PROTOCOL.md` §6, a
+`COMMAND` under counter 0 a read. **`SET K1` alone is MAC'd with K0, its new key wrapped under K0**
+— K0 roots the re-key; K0 itself was made by the TRNG at the first boot, lives in the encrypted
+flash behind the Key Manager, left the board once over the service USB into the operator's key
+store, and is never sent anywhere.
 
 ## 9. The uplink
 
@@ -431,24 +430,24 @@ LTE-M / NB-IoT modem runs the session of Wi-Fi below** — `HELLO`, the `CURSOR`
 under its MAC — within its tariff's volume. Duty cycle is a configured cap per hour and the summary
 cadence stretches to meet it.
 
-**Wi-Fi — the rich channel, when the site has it.** In a configured window the head joins the
-site's network, takes NTP once, and runs the session of `../core/PROTOCOL.md` §6 — `HELLO` MAC'd
-with K0‖K1 carrying the command counter, every archive packet with its 8 B truncated HMAC chained
-to the session, the live packet and the values frames bare: `HELLO` with the station identity, the
+**Wi-Fi — the rich channel, when the site has it.** In a configured window the head joins the site's
+network, takes NTP once, and runs the session of `../core/PROTOCOL.md` §6 — `HELLO` MAC'd with the
+work key carrying the command counter, every archive packet with its 8 B truncated HMAC chained to
+the session, the live packet and the values frames bare: `HELLO` with the station identity, the
 server's `CURSOR` per address — the file and the last description entry it holds — and the head
 sends **archive packets** forward from each — the named file on from the entry after, then the
 address's later files, each with its header; an address the cursor leaves out from its oldest file;
 the event log first, the hourly maps next, the others a packet each in turn, a unit held back on
 this link not at all (`../core/archive/MLF.md`, *The uplink*); caught up, the live files' segments
-as they are written (`../core/PROTOCOL.md` §6) — and cumulative `ACK`s, which trim nothing: the
-head forgets nothing, the cards are the store, and the last `ACK` is how far behind the server is,
-shown on the handset and the console. **Ethernet, on Proteus and Mimir**: a link that is up carries
-the same session all the time — `HELLO`, the archive forward, the live packet, the commands — and
-the Wi-Fi window is not opened while it holds; the router behind it dies with the 12 V, so the
-modem keeps its frame and the last report. **Bounded windows on demand**: the server asks `(ts,
-±window)` and the head cuts the segments that touch it out of the files, answered before the
-forward stream, eight waiting at most, each file searched to a minute past the window's end
-(`../core/PROTOCOL.md` §6).
+as they are written (`../core/PROTOCOL.md` §6) — and cumulative `ACK`s, which trim nothing: the head
+forgets nothing, the cards are the store, and the last `ACK` is how far behind the server is, shown
+on the handset and the console. **Ethernet, on Proteus and Mimir**: a link that is up carries the
+same session all the time — `HELLO`, the archive forward, the live packet, the commands — and the
+Wi-Fi window is not opened while it holds; the router behind it dies with the 12 V, so the modem
+keeps its frame and the last report. **Bounded windows on demand**: the server asks `(ts, ±window)`
+and the head cuts the segments that touch it out of the files, answered before the forward stream,
+eight waiting at most, each file searched to a minute past the window's end (`../core/PROTOCOL.md`
+§6).
 
 **The live packet** goes on every link given a cadence — Wi-Fi, cellular, a satellite module on a
 freed trunk UART: what each address's **send rule** for that link selects from what was recorded
@@ -493,9 +492,10 @@ pushed on connect, on every change, and on `refresh`. The commands: `refresh` ·
 a time) · `corr set` (a typed term written to the corrections table, Kronos's copy updated; a ranged
 term refused) · `card` (a slot's card written up, closed and let out, §6) · `set`, a mirror edit,
 and `mirror`, one unit's whole mirror (`handset/README.md`, *The mirror*). **Every write is MAC'd as
-in §8**; the phone holds K1 and never K0 — it receives a station's K1 from the operator's server,
-for the stations the technician is assigned and for a bounded time, and loads it before leaving
-where it will work offline; it reads the station's command counter over BLE before its first write.
+in §8**; the phone holds the station's work key and neither K0 nor K1 — it receives it from the
+operator's server, for the stations the technician is assigned and for a bounded time, and loads it
+before leaving where it will work offline; it reads the station's command counter over BLE before
+its first write.
 
 **GO / NO-GO** is computed here: GO when every roster row is present and every fitted sensor
 reads OK, and the corrections table has no missing `route` on a remoted receiver

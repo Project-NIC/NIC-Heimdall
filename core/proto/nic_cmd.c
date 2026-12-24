@@ -5,16 +5,30 @@
 
 #include "session.h"
 
-static void tag_of(const nic_cmd_keys *s, const uint8_t *msg, size_t n, int k0_alone, uint8_t t[8])
+static void station_3b(uint32_t station, uint8_t b[3])
 {
-    uint8_t key[16], mac[32], buf[3 + NIC_CMD_MAX];
-    memcpy(key, s->k0, 8);
-    memcpy(key + 8, s->k1, 8);
-    buf[0] = (uint8_t)s->station;
-    buf[1] = (uint8_t)(s->station >> 8);
-    buf[2] = (uint8_t)(s->station >> 16);
+    b[0] = (uint8_t)station;
+    b[1] = (uint8_t)(station >> 8);
+    b[2] = (uint8_t)(station >> 16);
+}
+
+void nic_cmd_work(const uint8_t k0[8], const uint8_t k1[8], uint32_t station, uint8_t work[16])
+{
+    uint8_t key[16], mac[32], st[3];
+    memcpy(key, k0, 8);
+    memcpy(key + 8, k1, 8);
+    station_3b(station, st);
+    ses_hmac_sha256(key, 16, st, 3, mac);
+    memcpy(work, mac, 16);
+}
+
+static void tag_of(const uint8_t *key, size_t klen, uint32_t station, const uint8_t *msg, size_t n,
+                   uint8_t t[8])
+{
+    uint8_t mac[32], buf[3 + NIC_CMD_MAX];
+    station_3b(station, buf);
     memcpy(buf + 3, msg, n);
-    ses_hmac_sha256(key, k0_alone ? 8 : 16, buf, 3 + n, mac);
+    ses_hmac_sha256(key, klen, buf, 3 + n, mac);
     memcpy(t, mac, 8);
 }
 
@@ -28,8 +42,10 @@ enum nic_cmd_result nic_cmd_check(nic_cmd_keys *s, const uint8_t *msg, size_t n,
         s->stale++;
         return NIC_CMD_STALE;
     }
-    uint8_t t[8], d = 0;
-    tag_of(s, msg, n - 8, k0_alone, t);
+    uint8_t work[16], t[8], d = 0;
+    if (!k0_alone)
+        nic_cmd_work(s->k0, s->k1, s->station, work);
+    tag_of(k0_alone ? s->k0 : work, k0_alone ? 8 : 16, s->station, msg, n - 8, t);
     for (int i = 0; i < 8; i++)          /* compared in constant time */
         d |= (uint8_t)(t[i] ^ msg[n - 8 + i]);
     if (d) {
@@ -40,9 +56,9 @@ enum nic_cmd_result nic_cmd_check(nic_cmd_keys *s, const uint8_t *msg, size_t n,
     return NIC_CMD_OK;
 }
 
-void nic_cmd_sign(const nic_cmd_keys *s, uint8_t *msg, size_t n, int k0_alone)
+void nic_cmd_sign(const uint8_t *key, size_t klen, uint32_t station, uint8_t *msg, size_t n)
 {
-    tag_of(s, msg, n, k0_alone, msg + n);
+    tag_of(key, klen, station, msg, n, msg + n);
 }
 
 void nic_cmd_rekey(nic_cmd_keys *s, const uint8_t k1[8])

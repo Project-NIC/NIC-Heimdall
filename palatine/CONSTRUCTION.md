@@ -53,12 +53,12 @@ Depths are picked from how far each thermal cycle actually reaches. Amplitude fa
 
 Moist soil, α ≈ 0.5×10⁻⁶ m²/s; dry sand damps shallower, saturated clay deeper. That is the
 background; **the depths themselves are from the standard series 5 · 10 · 20 · 50 · 100 cm — −10 and
-−50 cm, and a farm's profile −10 · −20 · −50 · −100 cm — and the tube runs about 30 cm below its
-deepest sensor for its footing.** A sensor wanted deeper (three metres, say) is a longer tube in an
-augered hole, backfilled and tamped — an option, not a roster. A centimetre of seating error is
-nothing against what roots and settling do to the surface in two seasons; the tube is set against
-the terrain as well as a collar allows. The tube material is the **builder's call**; this is the
-concept, not a parts list.
+−50 cm, and a farm's profile −10 · −50 · −100 cm, −20 with them in a long patrona — and the tube
+runs about 30 cm below its deepest sensor for its footing.** A sensor wanted deeper (three metres,
+say) is a longer tube in an augered hole, backfilled and tamped — an option, not a roster. A
+centimetre of seating error is nothing against what roots and settling do to the surface in two
+seasons; the tube is set against the terrain as well as a collar allows. The tube material is the
+**builder's call**; this is the concept, not a parts list.
 
 ## The snow radar's shroud
 

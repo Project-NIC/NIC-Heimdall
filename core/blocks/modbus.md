@@ -196,10 +196,11 @@ packs eight gases into one transfer is demultiplexed by the host, and we do not 
 
 **The one exception is Iris, ModBus type 8, Njord's radio gateway** (`../../njord/iris/`). It
 carries the field units beyond a cable's reach, so it answers as one slave whose windows hold their
-records — a window a unit, the first register the unit's number, the rest its values at the house
-scale — and Palatine reads a window as a run, a block in its payload like any other. **Each field
-unit is a multi-sensor, as a bought box of many values already is**, and its profile is keyed by
-Iris's type and the unit's number, so the decoder reads every window by its own unit's row.
+records — a window a unit, the first register the unit's name, its number or, for a sensor on an
+Arke, the Arke's number and the sensor's address, the rest its values at the house scale — and
+Palatine reads a window as a run, a block in its payload like any other. **Each field unit is a
+multi-sensor, as a bought box of many values already is**, and its profile is keyed by Iris's
+address and that name, so the decoder reads every window by its own unit's row.
 
 ## Two rates, one protocol — and no burst
 

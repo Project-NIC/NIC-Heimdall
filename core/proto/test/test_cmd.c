@@ -25,8 +25,7 @@ int main(void)
     nic_cmd_keys s = {{1, 2, 3, 4, 5, 6, 7, 8}, {9, 10, 11, 12, 13, 14, 15, 16}, 0x123456, 41, 0, 0};
     uint8_t key[16], *msg, *raw;
     size_t len, rawlen;
-    memcpy(key, s.k0, 8);
-    memcpy(key + 8, s.k1, 8);
+    nic_cmd_work(s.k0, s.k1, s.station, key);
     /* a WINDOW from the session's code is a command the check takes */
     CHECK(ses_window(key, s.station, 42, 0xFF, 1700000000u, 600, &msg, &len) == MLF_OK);
     CHECK(ses_unframe(msg, len - 1, &raw, &rawlen) == MLF_OK && rawlen == 22);
@@ -34,10 +33,10 @@ int main(void)
     CHECK(nic_cmd_check(&s, raw, rawlen, 0) == NIC_CMD_STALE && s.stale == 1);      /* a replay */
     /* signed here, checked by the session's parser */
     raw[1] = 43;
-    nic_cmd_sign(&s, raw, 14, 0);
+    nic_cmd_sign(key, 16, s.station, raw, 14);       /* the signer holds the work key alone */
     ses_window_t w;
     CHECK(ses_window_parse(key, s.station, 42, raw + 1, 21, &w) == MLF_OK && w.counter == 43);
-    /* a byte changed, another station, K0 alone where K0‖K1 signed: forged, the counter kept */
+    /* a byte changed, another station, K0 alone where the work key signed: forged, the counter kept */
     raw[6] ^= 1;
     CHECK(nic_cmd_check(&s, raw, rawlen, 0) == NIC_CMD_FORGED && s.counter == 42);
     raw[6] ^= 1;
@@ -48,20 +47,22 @@ int main(void)
     /* a stale counter is dropped before its tag is looked at */
     raw[1] = 40;
     CHECK(nic_cmd_check(&s, raw, rawlen, 0) == NIC_CMD_STALE);
-    /* SET K1 under K0 alone; after it the old K1 signs nothing */
+    /* SET K1 under K0 alone; after it the old work key signs nothing */
     uint8_t set[1 + 4 + 8 + 8] = {9, 50, 0, 0, 0, 0xA1, 0xA2, 0xA3, 0xA4, 0xA5, 0xA6, 0xA7, 0xA8};
-    nic_cmd_sign(&s, set, 13, 1);
+    nic_cmd_sign(s.k0, 8, s.station, set, 13);
     CHECK(nic_cmd_check(&s, set, 21, 0) == NIC_CMD_FORGED);
     CHECK(nic_cmd_check(&s, set, 21, 1) == NIC_CMD_OK && s.counter == 50);
     nic_cmd_rekey(&s, set + 5);
     raw[1] = 51;
+    nic_cmd_sign(key, 16, s.station, raw, 14);
     CHECK(nic_cmd_check(&s, raw, rawlen, 0) == NIC_CMD_FORGED);
-    nic_cmd_sign(&s, raw, 14, 0);
+    nic_cmd_work(s.k0, s.k1, s.station, key);
+    nic_cmd_sign(key, 16, s.station, raw, 14);
     CHECK(nic_cmd_check(&s, raw, rawlen, 0) == NIC_CMD_OK && s.counter == 51);
-    /* the Python reference's bytes (../archive/ref/session.py): a COMMAND under K0‖K1 and a
+    /* the Python reference's bytes (../archive/ref/session.py): a COMMAND under the work key and a
      * SET_K1 under K0, its new key unwrapped */
     static const char *const cmd_hex = "082b0000007b22636d64223a227265636f6d6d697373696f6e227d"
-                                       "bac25fff569a5421";
+                                       "47dbf84618a92bd0";
     static const char *const set_hex = "0932000000fad346f5fbf21835636febd97c85a32a";
     uint8_t v[64];
     size_t vn = unhex(cmd_hex, v);
