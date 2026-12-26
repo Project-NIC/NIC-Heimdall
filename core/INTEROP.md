@@ -65,7 +65,7 @@ is a *view*, re-derivable forever with a better model.
 
 ### No field calibration — precision by selection, zero by reference
 
-**The station stores no calibration curves and no instrument-response tables; the one
+**The station stores no calibration curves and one instrument response, the geophones'; the one
 reference it ever establishes is zero.** The sensors are chosen so a field or laboratory
 calibration buys nothing:
 
@@ -78,11 +78,15 @@ calibration buys nothing:
   mark re-established at every drain; acceptance is a go/no-go check with known weights. A
   damaged cell is replaced — its error is path-dependent, and no static table corrects it.
 - **The seismic MEMS are flat across the band**: one factory sensitivity, no poles or zeros to fit.
+- **The geophones of Quake's plate are not flat, and nothing is fitted there either**: their
+  response, a zero at the origin and two poles, comes out of the maker's numbers and the load they
+  work into (`../quake/HARDWARE.md`, *The geophones*).
 
-**So the StationXML response is flat — `InstrumentSensitivity` only** — which is correct for this
-sensor set and is what the miniSEED exporter emits. A sensor that one day needs a response is
-given a write-once calibration block per unit, carried to the head as one out-of-band packet
-and into the MLF header's `RESPONSE` section, from which StationXML takes poles and zeros.
+**So the StationXML response is flat, `InstrumentSensitivity` only, for every channel but a
+geophone's**, and that is what the miniSEED exporter emits. A sensor that needs a response — the
+plate's geophones are the only ones (`../quake/FIRMWARE.md` §8, `RESPONSE`) — is given a write-once
+calibration block per unit, carried to the head as one out-of-band packet and into the MLF header's
+`RESPONSE` section, from which StationXML takes poles and zeros.
 
 ## Why INTERMAGNET is a "no" — and why that costs nothing
 

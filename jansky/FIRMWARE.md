@@ -123,7 +123,7 @@ a round has exactly 8192 samples and a second 2²⁰.
 
 **An event's time** is the light board's arithmetic ([§5
 there](../tesla/FIRMWARE.md#5-time-on-the-node)): the position in quarters of a sample, less
-**`LAT`**, the delay of the converter and the front end, 14 quarter-ticks from the datasheet and
+**`LAT`**, the delay of the converter and the front end, 15 quarter-ticks from the datasheet and
 the calculation, rounded once at the end. The converter and the front end are the same, so the
 number is the same. The record gives the time backward from the start of its frame, up to 16 s.
 

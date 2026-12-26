@@ -69,27 +69,26 @@ contract (`../../core/PROTOCOL.md` §7) will carry.
 
 `RC` — the HSI clocks the core, the USART at 38 400, transmitting nothing; the tubes count into
 their counters and the counts are discarded. `ENROLLED` — NUMBER and slot held. `LOCKED` — `BUSCFG`
-taken, TIM2 counting the rung, the USART on the data rung, no frame sent. `RUNNING` — `SYNC` loaded
-the index; a bin every frame. `ENDED` — on `END`: `HV_EN` low (the tubes are the draw), the counters
-stopped and the last bin answered, the USART listening; if the node is brought back HV comes back
-through step 7 of §A2. **Rung lost** is a fault: TIM2's `ETR` stops advancing — detected by the
-core-clocked TIM6 seeing no frame compare for 2 periods — the node mutes and comes back through the
-rejoin (§A4).
+taken, TIM2 counting the rung, the USART still at 38 400 for `SYNC`, no frame sent. `RUNNING` —
+`SYNC` loaded the index and put the USART on the data rung; a bin every frame. `ENDED` — on `END`:
+`HV_EN` low (the tubes are the draw), the counters stopped and the last bin answered, the USART
+listening; if the node is brought back HV comes back through step 7 of §A2. **Rung lost** is a
+fault: TIM2's `ETR` stops advancing — detected by the core-clocked TIM6 seeing no frame compare for
+2 periods — the node mutes and comes back through the rejoin (§A4).
 
 ## A4. The bus — the unit's side, on mini
 
 **The enrolment** is the node contract on a mini segment: `DISCOVER` at 38 400 from the Argus
-answered once with the tag in the time bytes after `tag × 10 µs`, listening first on
-`RXD_ECHO`, backing off on a bad echo; `ASSIGN_ADDR` by tag gives NUMBER and slot, `ACK`;
-`GET slots` answers **1**. `BUSCFG` (count, rate code 7, rung) — the **data rung** 2²⁰ alone or
-2²¹ chained goes to the USART; the **sync rung** already on `ETR` is what TIM2 counts, and the
-frame period is that rung ÷ 128 — **4096 ticks at 2¹⁹**. The deadline is `round
-start + (slot − 1) × width`, the width `4 × 16 B × 10 bits / data rung` — 610 µs at 2²⁰, 305 µs
-at 2²¹ — in rung ticks. `SYNC`, on a second's boundary, is captured on TIM2 CH2 (PB3) and loads
-`unix.0 · frame` at that edge less `ROUTE` — the written route, 2²⁷ ticks scaled to the rung by
-a shift — so the grid is the Argus's (`../../core/PROTOCOL.md` §7); TIM2 CH3's compare train starts
-from that origin, one compare per frame,
-and **that compare is the bin boundary**.
+answered once with the tag in the time bytes after `tag × 10 µs`, listening first on `RXD_ECHO`,
+backing off on a bad echo; `ASSIGN_ADDR` by tag gives NUMBER and slot, `ACK`; `GET slots` answers
+**1**. `BUSCFG` (count, rate code 7, rung) names the **data rung**, 2²⁰ alone or 2²¹ chained, which
+the USART takes once `SYNC` is in; the **sync rung** already on `ETR` is what TIM2 counts, and the
+frame period is that rung ÷ 128 — **4096 ticks at 2¹⁹**. The deadline is `round start + (slot − 1) ×
+width`, the width `4 × 16 B × 10 bits / data rung` — 610 µs at 2²⁰, 305 µs at 2²¹ — in rung ticks.
+`SYNC`, on a second's boundary, is captured on TIM2 CH2 (PB3) and loads `unix.0 · frame` at that
+edge less `ROUTE` — the written route, 2²⁷ ticks scaled to the rung by a shift — so the grid is the
+Argus's (`../../core/PROTOCOL.md` §7); TIM2 CH3's compare train starts from that origin, one compare
+per frame, and **that compare is the bin boundary**.
 
 **The slot.** TIM2 CH4's compare fires the transmit of the 16 B frame: `DE` up, USART1's DMA, `DE`
 down after the last stop bit; the echo on USART3 checked; a miss counted in `HEALTH` and the frame

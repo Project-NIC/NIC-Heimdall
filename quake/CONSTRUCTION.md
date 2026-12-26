@@ -33,10 +33,10 @@
 ## The strip — a tube in a drilled hole
 
 ```
-  the hole, 35 mm ┌───────────────────────────────────────────────────────────────┐
-     two cables ══╡ cap │ feed · line │ processor │ ADXL355 · SCH16T │ …… │ RM3100 │ cap
-                  └───────────────────────────────────────────────────────────────┘
-                    0        100          130            160          265      300 mm
+  the hole, 35 mm ┌──────────────────────────────────────────────────────────────────────┐
+     two cables ══╡ cap │ feed · line │ processor │ ADXL355 · SCH16T ├────┤ RM3100 │ cap │
+                  └──────────────────────────────────────────────────────────────────────┘
+                        0            100         130                160  265      300 mm
 ```
 
 - **The hole**: 35 mm, ~40 cm deep — a masonry bit of 35 × 520 mm in a hammer drill — into rock, a
@@ -49,10 +49,15 @@
   cement grout, or the injection mortar sold for rebar, pushed in from the bottom; the tube's
   outside is roughened first. Where there is nothing to drill, the tube stands in a block of
   concrete like the plate's.
-- **The board rests in plastic discs**, 28.5 mm across with a slot for it, every 10 cm. Between two
-  of them it bends at ~185 Hz, over its whole length it would at ~21, inside the band. **The disc at
-  the sensors is glued to the board and to the tube**, so they move with the ground and not with the
-  gel; every disc has notches for the gel to pass.
+- **The board rests in three plastic discs**, 28.5 mm across, at its ends and in the middle. Where
+  it lies a disc is no wider than the board, so each is two pieces, one under the board and one over
+  it. Between two discs the board bends at ~290 Hz; held at its ends alone it would at ~72, at the
+  edge of the band. **The disc at the sensors is glued to the board and to the tube**, so they move
+  with the ground and not with the gel; every disc has notches for the gel to pass.
+- **The magnetometer's board has a disc of its own**, glued the same way. While the glue sets, the
+  two boards are turned into one plane, each seen from its open end of the tube; the far cap goes on
+  after. What is left between them turns the field and nothing else: the shaking and the tilt are
+  read on the first board.
 - **The cable is soldered on**, no connector: the Cat 6 for the data and two wires of 1.5–2.5 mm²
   for the feed, both let through the head cap and tied to the first disc, so a pull never reaches
   the pads. They end where the builder likes: run on unbroken to the station, or in a buried joint
@@ -64,7 +69,8 @@
   the head with the tube upright, up to the cap. It keeps water and air off the board and holds
   nothing; it peels, but the board does not come out of its glued disc whole — **a finished strip is
   replaced, not mended**, so it runs for a day on the bench before it is closed.
-- **The axes** are printed on the board, and the same cross is scribed on the head cap.
+- **The axes** are printed on the board, and the same cross is scribed on the head cap. In a level
+  hole the tube is turned so that the one across the board lies level.
 
 **What the tube leaves for parts.** The board, 25 mm wide, lies 6.5 mm under the middle of the bore;
 over it a part 10 mm wide may be 18 mm high, 13 mm wide 17, 20 mm wide 15.
@@ -85,7 +91,7 @@ corners rounded.
 | **ordinary steel, zinc or paint** — the base | 10 mm | 1.4 kg | 1.1 kHz | 1.7 µm |
 | **glass laminate, G10 or FR-4** — the other | 20 mm | 0.7 kg | 1.1 kHz | 3.4 µm |
 | stainless A2 | 10 mm | 1.4 kg | 1.1 kHz | 5.1 µm |
-| aluminium | 15 mm | 0.8 kg | 1.4 kHz | 11 µm |
+| aluminium | 15 mm | 0.7 kg | 1.4 kHz | 11 µm |
 
 All four are stiff enough, the band ends at 64 Hz. Steel moves with the concrete and is cut
 anywhere; laminate never rusts and takes the earthing away. **No PVC, nylon or polyethylene**: they
@@ -112,7 +118,8 @@ are tightened last and the level read once more.
    on a 48 V run `G-48-U`. Over the disc a board may be 80 × 55 mm; under it, between the posts, 68
    × 67 or 80 × 44.
 
-~120 mm in all, and on its posts it rings at ~540 Hz.
+~120 mm in all, and on its posts it rings at ~540 Hz. **Open until the boards are drawn:** whether
+the sensor board stands over the geophones, as here, or beside them on the plate.
 
 **The plate is earthed, the electronics float.** The anchors tie a metal plate to the ground, while
 the unit's circuits hang free of it at the end of their run (`../galvani/README.md`, *The cable, the

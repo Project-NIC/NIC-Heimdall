@@ -43,16 +43,17 @@ box: nothing in it is sealed, because sealing is each unit's own.
 | **the mouth** | a **mesh of 1–2 mm**, stainless or polyamide, across it against insects and spiders — **nothing finer**: a fine mesh clogs with dust, holds a water film and takes the coarse particles before the counter does. A **baffle disc Ø 150 mm, 30 mm below the mouth** on the feet of the cap's rods, so driven rain and splash do not go up the bore; the gap over it is twice the cap's |
 | **no membrane across the bore** | a hydrophobic membrane there would stop the particles and slow every cell's response. **The membrane is the unit's**: every gas unit's diffusion opening carries an ePTFE membrane under its grille, and a unit sold without one gets an ePTFE vent patch over its opening — the class the station's enclosure vents use. **The particle counter carries none**; its inlet is a short tube, **Ø 6–8 mm, cut square, pointing straight down** below the counter, its outlet beside it, both in the bore's air |
 | **water** | there is no horizontal surface inside and nothing to seal: rain that reaches the mouth falls out of it. The arm's cable comes up the bore from below; a unit's connector is the unit's own IP rating, which is why `SENSORS.md` buys the housing with the sensor |
-| **condensation** | the units run continuously and dissipate, so the air in the tube stands a degree over the ambient and its relative humidity under it; a unit that is never switched off is never colder than the air around it. The one exception is a cold front after a cold night, which every outdoor sensor meets alike |
+| **condensation** | the electrochemical cells' arm is fed always and its units dissipate, so the air in the tube stands a degree over the ambient and its relative humidity under it, and a unit that is never switched off is never colder than the air around it. A tube of gated units alone — a counter, an NDIR, a PID (`SENSORS.md`) — has that warmth only while they are on; and a cold front after a cold night every outdoor sensor meets alike |
 
 ## Where it stands
 
-- **The inlet 2–3 m above the ground** — above splash, and the ambient-monitoring height (EU
-  Directive 2008/50/EC, Annex III: 1.5–4 m) — on **a non-conductive post of its own**: the
-  thermometer's post is 2 m tall and its shield sits at the top; **never on the mast**, which is the
-  strike terminal and carries the wind sensor's wake.
-- **In free air, ≥ 1 m from the thermometer shield**: both want an undisturbed flow, and the shield
-  must not stand in the units' warm plume.
+- **The inlet 2–3 m above the ground** — above splash, and inside the ambient-monitoring height
+  (Directive (EU) 2024/2881, Annex IV, C (b): 0.5–4 m) — on **a non-conductive post of its own**:
+  the thermometer's post is 2 m tall and its shield sits at the top; **never on the mast**, which is
+  the strike terminal and carries the wind sensor's wake.
+- **In free air, ≥ 1 m from the thermometer shield and on its poleward side**, or 8× the height by
+  which the tube stands over it (`../../daedalus/CONSTRUCTION.md`, rule 2): both want an undisturbed
+  flow, and the shield must stand neither in the units' warm plume nor in the tube's shade.
 - **≥ 2 m from the battery box vent and the vault hatch** — the station's own gases are not the
   site's.
 - **Away from the station's own dust**: not over the bare soil patch, not downwind of the access

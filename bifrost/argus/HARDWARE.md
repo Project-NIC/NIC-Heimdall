@@ -101,8 +101,8 @@ sleeping card keeps the up port listening while each down port is dark by its ow
 card's supply*). **The two terminals are Degson `DGPS2.5R-5.0`**, two-pole, 5 mm, 0.75–2.5 mm² — the
 input and the tap, the same node.
 
-**The card draws 3.2 W at 12 V** in the all-optical worst case — 2.92 W on 3.3 V through the buck
-— and well under a watt where its ports are copper. A communication board has no terminal and no
+**The card draws 3.5 W at 12 V** in the all-optical worst case — 3.19 W on 3.3 V through the buck
+— and ~1.7 W where its ports are copper. A communication board has no terminal and no
 buck; the 3.3 V and the logic cross the connector together, and a source power board on a port
 taps the 12 V wire on its own terminals.
 
@@ -141,7 +141,8 @@ sized on the ceiling: both sections of the data module and the one section of th
 | **a segment end** — data module + clock TX | ~105 · 175 mA | 578 mW |
 | **the upstream end** — data module + clock RX | ~55 · 125 mA | 413 mW |
 | **the card** — H523 and its two `THVD1450` time-bus receivers, on its own 3.3 V | 61 mA | ~203 mW |
-| **five ends and the card** | **~536 · 886 mA** | **2.92 W** |
+| **five power boards' ammeters** (`../../galvani/HARDWARE.md`, *The measuring-side island*) | 16 mA each | 264 mW |
+| **five ends, their power boards and the card** | **~616 · 966 mA** | **3.19 W** |
 
 **How a remote Argus is fed — the cell, the 300 V pair where the modules run hungrier, the 12 V wire
 on site — is the Galvani boards' business** (`../../galvani/README.md`, *A remote Argus*).

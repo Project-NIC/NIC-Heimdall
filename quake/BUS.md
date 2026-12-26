@@ -43,8 +43,8 @@ plate's geophones.
 | 0–5 | ADXL355 X/Y/Z, the precise accelerometer | 3 × int16 | 62.5 µg | ±2 g; ±4 and ±8 g by `CFG` 0, the step 2 and 4 times larger |
 | 6–11 | SCH16T accelerometer X/Y/Z, the clip-free one | 3 × int16 | 2.5 mm/s² | ±81.9 m/s², 8.4 g |
 | 12–17 | SCH16T gyroscope X/Y/Z | 3 × int16 | 0.625 mdps | ±20.5 °/s |
-| 18–19 | the still zero: tilt about X since the calibration | int16 | 0.0005° | ±16°; 0x8000 none yet |
-| 20–21 | tilt about Y | int16 | 0.0005° | ±16°; 0x8000 none yet |
+| 18–19 | the still zero: how far the X axis has leaned since the calibration, its end up positive | int16 | 0.0005° | ±16°; 0x8000 none yet |
+| 20–21 | the same of the Y axis | int16 | 0.0005° | ±16°; 0x8000 none yet |
 | 22 | how far the two accelerometers have drifted apart | uint8 | 0.125 mg | 254 for 31.75 mg and more; 0xFF none yet |
 | **the strip** 23–28 | RM3100 X/Y/Z, the magnetic field | 3 × int16 | 13 nT, one count | ±430 µT |
 | 29–31 | reserve | 0 | | |
@@ -53,7 +53,8 @@ plate's geophones.
 - **Every motion axis and the field are levelled** (`FIRMWARE.md` §7), little-endian.
 - **Every field of a frame describes one instant**, the start of the frame four before it
   (`FIRMWARE.md` §5). The still zero is the last quiet 64 s and changes once a window; the field
-  is polled at 32 Hz and interpolated onto that instant.
+  is polled at 32 Hz and interpolated onto that instant; a geophone's coil adds its own response,
+  which the server takes out (`HARDWARE.md`, *The geophones*).
 - **An absent sensor's bytes are zeros.** The present-mask (`SENSORS`, `FIRMWARE.md` §8) tells the
   head what is fitted, and with it whose the last nine bytes are: bit 2, the geophones' converter,
   is the plate's. In the archive the strip's map is `LAYOUT` revision 1, the plate's revision 2
@@ -73,18 +74,18 @@ lands between steps and recovers resolution below one LSB.
 
 **The ADXL355 reads 20 bits and drops four for the wire.** The levelling runs at full width; the
 packing divides off the low four bits toward zero and saturates to ±32767, so a railed axis clips
-and never wraps. **The constant is some two to three LSB of surviving noise, not four bits**:
+and never wraps. **The constant is some two LSB of surviving noise, not four bits**:
 
 | bits dropped | LSB at ±2 g | noise in LSB | |
 |---|---|---|---|
-| 0 | 3.9 µg | 36 | |
-| **4** | **62.5 µg** | **2.3** | **the setting** |
-| 5 | 125 µg | 1.1 | marginal |
-| 6 | 250 µg | 0.6 | the dither gone |
+| 0 | 3.9 µg | 33 | |
+| **4** | **62.5 µg** | **2.0** | **the setting** |
+| 5 | 125 µg | 1.0 | marginal |
+| 6 | 250 µg | 0.5 | the dither gone |
 
-The sensor's noise is 25 µg/√Hz × √32 Hz ≈ 141 µg RMS behind its ~32 Hz filter; the cut adds
-`LSB/√12` = 18 µg in quadrature, **0.8 % more noise**. A part ten times quieter would sit at 0.23
-LSB of 62.5 µg, and the row is re-derived with any change of accelerometer.
+The sensor's noise is 22.5 µg/√Hz × √32 Hz ≈ 127 µg RMS behind its ~32 Hz filter; the cut adds
+`LSB/√12` = 18 µg in quadrature, **1 % more noise**. A part ten times quieter would sit at 0.2 LSB
+of 62.5 µg, and the row is re-derived with any change of accelerometer.
 
 **The other two by the same rule**, behind the node's filter, whose noise band is 57 Hz:
 
@@ -97,10 +98,10 @@ LSB of 62.5 µg, and the row is re-derived with any change of accelerometer.
 **The geophones need the third byte**: their channel spans 0.2 g down to 25 ng, and in two bytes a
 step would be 6.4 µg — hundreds of times their noise, with nothing to average on.
 
-**The band carried is wider than the signal's, and it stays so.** 32 Hz carried for content below
-20 Hz is √(32/20) = 1.3× the necessary noise, 0.34 bit — some thirty times what the four dropped
-bits add. It is filtered downstream and never on the node, because 20–32 Hz holds the sharp part of
-an onset.
+**The band carried is wider than the signal's, and it stays so.** 32 Hz carried for content below 20
+Hz is √(32/20) = 1.3× the necessary noise, 0.34 bit — over twenty times what the four dropped bits
+add. It is filtered downstream and never on the node, because 20–32 Hz holds the sharp part of an
+onset.
 
 ## The report frame and `HEALTH`
 
@@ -111,10 +112,18 @@ Positions 1–3 are zeros. On the plate, leaving `VIN_WINDOW` raises the SUPPLY 
 and the head logs the edge (`../core/PROTOCOL.md` §5); on the strip the source end of the run
 watches it.
 
-**`HEALTH`, `kind` 8**, on `GET HEALTH` only: the ADXL355, SCH16T and MCU die temperatures as int16
-in 0.01 °C at bytes 0–5, zero at 6–7, then the error counters. The sensors compensate their own
-dies, so these are a technician's covariate and not a channel; the node corrects nothing for
-temperature.
+**`HEALTH`, `kind` 8**, on `GET HEALTH` only:
+
+| bytes | |
+|---|---|
+| 0–5 | the ADXL355, SCH16T and MCU die temperatures, int16 in 0.01 °C |
+| 6 | the present-mask, as `SENSORS` |
+| 7 | the board: bit 0 the 3.3 V out of its window · 1 the plate's 5.4 V · 2 `ALERT` · 3 an unknown Galvani board · 4 the `INA237` silent |
+| 8–9 | the six sensors' verdicts, two bits each in the mask's order: 0 OK · 1 SELFTEST_FAIL · 2 NO_RESPONSE · 3 DEGRADED |
+| 10–15 | the counters, a byte each, held at 255: echo/CRC misses · resends served · clock losses · IWDG resets · I²C recoveries · the converter's slots out of order |
+
+The sensors compensate their own dies, so the temperatures are a technician's covariate and not a
+channel; the node corrects nothing for temperature.
 
 **The supply is measured at the input only** — no per-rail monitoring. What hangs is the MCU, and
 the IWDG and the source end's `ENABLE` are what clear it.

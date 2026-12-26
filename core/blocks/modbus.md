@@ -160,7 +160,7 @@ ModBus alike (`../PROTOCOL.md` §9); a unit answers the ones its bus has and an 
 | `0xFF01` | `IDENT` ro | both | 2 B | the house code — the station's, the same on all of its units |
 | `0xFF02` | `TAG` ro | both | 4 B | CRC-16-CCITT of the 96-bit UID, then the second tag (`../PROTOCOL.md` §2) — the same on every slave one board presents, which is how the host knows they are one |
 | `0xFF03` | `slots` ro | NodBus | 1 B | the NUMBERs and slots the unit takes, 1 to 5 |
-| `0xFF04` | `HEALTH` ro | both | `kind` 5 | the counters — the unit's own list in its profile. On ModBus one register, from the boot: bits 0–4 frames with a bad CRC · 5–9 exceptions returned · 10–14 sensor reads failed, each stopping at 31 · bit 15 a rail's `PGOOD` seen low |
+| `0xFF04` | `HEALTH` ro | both | `kind` 5 | the counters — the unit's own list in its profile. On ModBus one register, from the boot: bits 0–4 frames with a bad CRC · 5–9 exceptions returned · 10–14 sensor reads failed, each stopping at 31 · bit 15 a rail's `PGOOD` seen low; what more a unit knows of itself has a register of the unit's own, as Pluvius's `DIAG` |
 | `0xFF05` | `NUMBER` rw | ModBus | — | the slave's NUMBER, written by the sweep; on NodBus `ASSIGN_ADDR` does it |
 | `0xFF06` | `BOOT_COUNT` ro | ModBus | — | boots since the cells were last written |
 | `0xFF07` | `STATUS` ro | ModBus | — | the engine's state |
@@ -274,8 +274,8 @@ whole cable, and the power it expects is a 12/24 V-class rail. **`G-I-M-005` and
 give it both**: an isolated 485 line side and an isolated feed that follows the battery.
 
 **Every other class fails it on the supply, not on the data.** a NodBus spur carries 48 V or 300 V
-on its own cable, glass carries no copper at all, and a unit power board hands the unit 12 V on its
-two-pole terminal — a run that is already fed answers a bought sensor with that terminal. Inside the
+on its own cable and glass carries no copper at all. On a run that is already fed the arm's `G-12-S`
+taps the unit power board's 12 V, and the sensor hangs on it as at the station. Inside the
 enclosure the leaf takes an **in-box cable** and there is no 485 to have a class about.
 
 ## Long haul — not this bus

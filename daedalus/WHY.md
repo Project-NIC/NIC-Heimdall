@@ -55,7 +55,7 @@ correction, and the station fits inside the 10 m panel-to-thermometer distance.
 A drilled plastic tube in the steel pipe's bore held the conduits, its holes adding an air gap to
 the ~10 kV standoff. **Plastic inside steel traps water and the pipe rusts from inside, unseen.**
 Conduit wall and jacket carry the standoff alone (PVC ~20 kV/mm, creepage along the conduit).
-Replaced by a double-wall conduit or thick-walled hose and a drain hole at the tube's foot.
+Replaced by a double-wall conduit or thick-walled hose in a tube that ends open on gravel.
 
 ## Over-sealing the battery box — superseded for that one box
 

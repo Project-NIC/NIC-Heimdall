@@ -101,7 +101,7 @@ full-wave ladder would be parts without a job. What the ladder's parts must do:
 | **diodes** | HV fast rectifier, **5 kV**, `2CL` class | 5 kV against the stage's 400 V; fast because the ladder runs at the converter's frequency. Two figures matter here that do not in a converter with µF behind the diode: **reverse leakage** — at µA of load a leaky diode takes the voltage, and `I_R` doubles every 10 °C — and **junction capacitance**, 1 pF on a `2CL69A` (HVGT, at 0 V): nothing against the ladder's 47 nF, but 400 pF each at the primary, through 1:20 squared |
 | **ladder capacitors** | **47 nF · 2 kV · polypropylene film** (`MMKP82` / `C82` class), one value at every position | film holds its value at full voltage; an HV ceramic loses most of its marked value under DC bias and the ladder with it. One value because at µA of load nothing tapers; 47 nF because it swamps the diodes' capacitance and holds the output through the quarter-cycle a half-wave ladder on a flyback conducts. Through-hole on a generic footprint by pitch |
 | **output reservoir** | **22 nF · 3 kV film** | across the whole output, where a 2 kV part at 2000 V has no margin |
-| **output clamp** | **`SMAJ400CA`** (`C132232`) in series across the output, **one a stage** | the one protection against an open `FBX` string, which runs the converter at its current limit, under a watt, and the output over whatever hangs on it. Three conduct at 1 341–1 482 V, under the `R1307-01`'s 1 500 V, four at 1 788–1 976 V, five at 2 235–2 470 V; they stand 400 V each with 1 µA at the most, and hold the fault for as long as it lasts |
+| **output clamp** | **`SMAJ400CA`** (`C132232`) in series across the output, **one a stage** | the one protection against an open `FBX` string, which runs the converter at its current limit, under a watt, and the output over whatever hangs on it. Three conduct at 1 341–1 482 V, under the `R1307-01`'s 1 500 V, four at 1 788–1 976 V, five at 2 235–2 470 V; they stand 400 V each with 1 µA at the most, are still under their 447 V with a trimmer at its far end, 428 V each, and hold the fault for as long as it lasts |
 | **bleeder** | none — the `FBX` string is the bleeder | below |
 
 **What is stored is 0.04–0.09 J in the source and with the head's 100 nF (§1) 0.12–0.19 J at
@@ -126,7 +126,7 @@ photomultiplier's own divider, 11.8 MΩ, empties its build in seconds.
 | `RDC` | 0.22 Ω primary, 28.5 Ω per secondary | 0.05 V at the divider's current |
 | temperature | −40 … +125 °C | |
 
-**Both secondaries in series, 1:20.** The flyback pulse is what a stage has over its 240 V, 85–190 V
+**Both secondaries in series, 1:20.** The flyback pulse is what a stage has over its 240 V, 80–190 V
 over all the builds and their trimmers, and reflects to the primary as 4–9 V: the drain sits at
 16–21 V and is clamped at 74 V against a switch rated 140 V, and `BZX55C62`'s 62 V stands 6.6× above
 the reflection, so the clamp conducts only on the leakage spike. On one secondary, 1:10,

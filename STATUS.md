@@ -44,11 +44,12 @@ parts, values, pins and the arithmetic behind them. How a station works is in
 - Jansky's and Marconi's Linux modules: their draw, what starts Marconi's camera input and
   its debug mode in the kernel's driver, how a new program reaches them, and how much of a module
   the work takes ([`jansky/`](jansky/README.md), [`marconi/`](marconi/README.md)),
-- Quake's geophones: how far a lying one may lean, and what a steel plate under it does to its
-  sensitivity, which its sheet does not say; and which coating the `SCH16T-K01` allows
+- Quake: which boards stand in the strip's tube and where the plate's sensor board stands, settled
+  when they are drawn; how far a lying geophone may lean, and what a steel plate under it does to
+  its sensitivity, which its sheet does not say; and which coating the `SCH16T-K01` allows
   ([`quake/`](quake/README.md)),
-- figures whose sheet is not at hand, marked in place: the UM980's signal list, the SI-22G's dead
-  time, the RM3100 coils' length, the draw and the pads of Kronos's TCXO,
+- figures no sheet settles, marked in place: the SI-22G's dead time, and pad 2 of Kronos's TCXO,
+  which its sheet draws two ways,
 - the firmware against each unit's `FIRMWARE.md`, the board first: the card's and Argus's masters,
   Kronos's receiver dialogue, the head's drivers and radios, the mini units' timing, the units'
   sensor drivers, self-tests and classifiers; the other exporters, the viewer and the server's

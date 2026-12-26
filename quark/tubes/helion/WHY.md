@@ -20,7 +20,7 @@ What went: a 5 V rail on two `TPS7A4701` carried up the cable — the head runs 
 a `TLV3512` comparator, `74LVC1G17` stretchers, `BAS416` clamps and `SMF3.3A` transils on two
 counting outputs — a `TLV7032` on the head drives the timer pins straight, the pulse being long
 enough; `Rf` 10 MΩ with a 0.5 pF trim as the whole `Cf` — `Rf` follows the tube's leakage (below); a
-13× 47 MΩ divider — the string is 625 MΩ / 500 kΩ.
+13× 47 MΩ divider — the string is 625 MΩ over each build's own leg.
 
 ## `Rf` at 4.7–10 MΩ with `C47` 1 nF — superseded by 22–47 MΩ and 4.7 nF
 

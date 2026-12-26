@@ -82,7 +82,7 @@ the `R1307-01`, the `9390B` — takes the stack flat.
 **Why the second screen is `ZnS` too, and not a transparent film.** A transparent `⁶Li` film with
 enough lithium to capture does not exist as a part: the transparent `⁶Li` plastics are laboratory
 materials at 0.4–3 % `⁶Li` by weight, where half a millimetre captures 2 % of the thermal neutrons
-at the lower loading and 12 % at the higher, and nothing epithermal; the one transparent `⁶Li`
+at the lower loading and 14 % at the higher, and nothing epithermal; the one transparent `⁶Li`
 material sold is glass (`WHY.md`). A `ZnS` layer is opaque above ~0.3 mm and translucent below it,
 so a thin second screen passes the outer screen's light attenuated by a fixed factor — which the
 height windows absorb, and which is one more thing that separates the two screens' heights. **On a
@@ -247,7 +247,7 @@ the BOM states the value *at that bias*, not the marked one, and the last dynode
                       GND
                                          the divider, above
                                               │
-          anode at 0 V ──[ 1 k ]──┬───────────┴──────────▶  THS4551 charge stage, Cf ‖ Rf, τ 100 ns
+        anode at 0.9 V ──[ 1 k ]──┬───────────┴──────────▶  THS4551 charge stage, Cf ‖ Rf, τ 100 ns
                                   │                         then the AD9251
                            clamp diodes
                           to the rails, and

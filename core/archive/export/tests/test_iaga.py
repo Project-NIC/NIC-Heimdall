@@ -89,7 +89,7 @@ def argus():
         warm = 128 <= i < 144                                     # a sensor settling half of one
         pl = b"".join(v.to_bytes(2, "little", signed=True) for v in (i, -i, 7)) + bytes(2)
         pl += bytes(8) if gone else b"".join(v.to_bytes(2, "little", signed=True) for v in (1000 + i, i, 8)) + bytes(2)
-        recs.append((T0 + 18 + i // 32, i % 32, 0, 2 if gone else 4 if warm else 0, 0, pl + bytes(16)))
+        recs.append((T0 + 18 + i // 32, i % 32, 0, 0x42 if gone else 4 if warm else 0, 0, pl + bytes(16)))
     assert w.segment(recs)
     path = os.path.join(tempfile.mkdtemp(), "argus.mlf")
     open(path, "wb").write(bytes(w.image))
@@ -107,8 +107,9 @@ def argus():
 
 
 def faulty():
-    """A unit with one of its two sensors dead for two seconds: its zeros are no samples, and a zero
-    the other one measured in the same frames is."""
+    """A unit with one of its two sensors dead for two seconds, `FAULT` up as it is then: its zeros are no
+    samples, and a zero the other one measured in the same frames is; a clipped frame keeps its bit under
+    `ALARM`."""
     fields = [LayoutField(2 * c, 2, True, False, c, 0, 0, 1, 0, b"AB"[c:c + 1], b"") for c in range(2)]
     w = hmlf.Writer(Header(0x11, 1, T0, 0x123456, 0, [
         hmlf.unit_section(1, 1, 1, 1, 1, 32), hmlf.layout_section(1, 1, 1, 0, fields), hmlf.time_section(18)]))
@@ -116,7 +117,7 @@ def faulty():
     for i in range(320):
         dead = 64 <= i < 128
         a, b = 0 if dead else 500 + i, i % 3 - 1                  # B crosses zero every third sample
-        recs.append((T0 + 18 + i // 32, i % 32, 0, 2 if dead else 0, 0,
+        recs.append((T0 + 18 + i // 32, i % 32, 0, 0x42 if dead else 0x16 if i == 200 else 0, 0,
                      a.to_bytes(2, "little", signed=True) + b.to_bytes(2, "little", signed=True) + bytes(28)))
     assert w.segment(recs)
     path = os.path.join(tempfile.mkdtemp(), "faulty.mlf")
@@ -124,7 +125,9 @@ def faulty():
     g = mlfseries.load_glue(os.path.join(HERE, "..", "glue.py"))
     assert [(x[0], x[1]) for x in mlfseries.series([path], g, "A")[2]] == [
         (T0 * 32 + i, 500 + i) for i in range(320) if not 64 <= i < 128]
-    assert [x[1] for x in mlfseries.series([path], g, "B")[2]] == [i % 3 - 1 for i in range(320)]
+    b = mlfseries.series([path], g, "B")[2]
+    assert [x[1] for x in b] == [i % 3 - 1 for i in range(320)]
+    assert [x[0] - T0 * 32 for x in b if x[2]] == [200] and b[200][2] == 0x02
     print("a faulty sensor's zeros a gap, the other sensor's zeros its values")
 
 

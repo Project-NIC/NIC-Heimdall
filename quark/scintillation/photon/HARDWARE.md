@@ -102,9 +102,9 @@ and the charge divides with the chip's own 3.4 nF.
 
 - **`Rs` and the parts at the node are the loop's margin**, not a filter. Without them the chip's
   3.4 nF and the amplifier's own 8 Ω of output turn the loop past 180°. TI's sheet asks for 10–15 Ω
-  in series with a feedback capacitor over 100 pF and draws the same pair at the input (SBOS778D,
-  §10.1.3 and Figure 10-14). [`calc/charge_stage.py`](calc/charge_stage.py) computes the margins and
-  the noise over the spread of the chip's wiring.
+  in series with a feedback capacitor over 100 pF, and with one puts a capacitor across the inputs
+  too (SBOS778D, §10.1.3 and Figure 10-14). [`calc/charge_stage.py`](calc/charge_stage.py) computes
+  the margins and the noise over the spread of the chip's wiring.
 - **What one path costs is noise**: the amplifier's 15 nV/√Hz of output common mode, which two equal
   arms would cancel, shows in the signal. It is in the table; with the converter's own 1.1 LSB the
   floor is 1.9 LSB.
@@ -549,7 +549,7 @@ resistors: no processor pin switches anything on either body. Every logic line c
 | PLL2 | M 1 · N 84 · **P 4** → VCO 352.321536 MHz — inside the wide VCO's 128–560 MHz, the only range a 4.19 MHz input may drive — `P` **21 × 2²² = 88.080384 MHz**, out on `MCO2` (PC9) as the converter's clock and the PSSI's `PDCK`. Integer, off the same 2²² reference; no fractional divider |
 | the converter's clock | **88.080384 MHz** on PC9 `MCO2` to the converter's `CLK+` and to `PSSI_PDCK` alike; the converter's ÷2 makes the **44.040192 MSPS** encode — the grid; nothing comes back from the converter |
 | OCTOSPI kernel | 2²⁸ ÷ 8 = **2²⁵** — the PSRAM's clock, octal DDR |
-| the clock gone | HSI fallback and the degraded flag; the off sequence drops the clock the same way and the returning feed is the wake (`../../../core/PROTOCOL.md` §7) |
+| the clock gone | the CSS puts the core on the HSI and the node mutes until the clock is back (`FIRMWARE.md` §B4); the off sequence drops the clock the same way and the returning feed is the wake (`../../../core/PROTOCOL.md` §7) |
 
 Two integer PLLs off the one 2²² reference and no fractional divider anywhere. The encode is not a
 power of two: **2²⁸ / fs = 128/21 exactly**, so a time in 2²⁸ ticks becomes a sample index by one
@@ -587,9 +587,9 @@ nF; `VSSA` to the ground plane at one point — the LQFP176 bonds `VREF−` to `
 itself, so the reading is a ratio and the rail's tolerance drops out; the data body's 3.3 V is not
 used for the `ID` on this board. **The DAC asks for 1.80 V on both at the least** (DS13195, Tables
 22 and 96), which is why the 1.8 V rail stands at 1.86 V (*The rails*). The arrived 12 V and the
-input current are the power body's `INA237`, over I2C1. The bias current monitor on PC3 and the DAC
-on PA4 are inside the servo loop, so neither the reference's value nor its drift reaches the
-measurement.
+input current are the power body's `INA237`, over I2C1. The DAC on PA4 is inside the servo loop, so
+neither the reference's value nor its drift reaches the measurement; the bias current monitor on PC3
+carries both and is telemetry.
 
 ## The rails — one tree for the two boards
 
@@ -599,7 +599,7 @@ board 12 V and nothing lower**, so every rail below that is made here.
 
 | rail | part | off | what stands on it |
 |---|---|---|---|
-| **4.0 V** | **`TPS629206`**, forced PWM at 2.5 MHz, `MODE/S-CONF` 9.1 kΩ, `R1` 390 kΩ / `R2` 68 kΩ → 4.041 V; never switched | the 12 V | the two 3.3 V LDOs and the `LT3571` — ~300 mA at the ceiling with four `LTC6268`s and an optical board, half of the part |
+| **4.0 V** | **`TPS629206`**, forced PWM at 2.5 MHz, `MODE/S-CONF` 9.1 kΩ, `R1` 390 kΩ / `R2` 68 kΩ → 4.041 V; never switched | the 12 V | the two 3.3 V LDOs and the `LT3571` — ~320 mA at the ceiling with four `LTC6268`s, an optical board and the power board's ammeter, 53 % of the part |
 | **clean 3.3 V** | **`TPS7A2033`** | the 4.0 V | the `THS4551`s, the `LTC6268`s — 16 mA each, 23 mA at most, so four are the largest share — and the converter's analogue side, ~62 mA through the `TPS7A2018`: ≤ 160 mA of the part's 300. **Each amplifier takes it through the bead `GZ2012D601TF`, 100 nF on either side of it — the first beside the LDO's output capacitor, the second at its supply pin**: the LDO rejects 45 dB at 1 MHz and less above, and the bead holds what the LDO passes in the tens of MHz where the front works |
 | **3.3 V, ordinary** | a second **`TPS7A2033`** | the 4.0 V | the station interface and the plugged communication board |
 | **1.8 V** | **`TPS629206`**, forced PWM at 1 MHz, `MODE/S-CONF` 22 kΩ, `R1` 300 kΩ / `R2` **143 kΩ** → **1.86 V**, 1.82 V at the low corner, over the 1.80 V the processor's DAC asks for; every load on it takes 1.98 V — ~205 mA at the ceiling, 34 % of the part | the 12 V | **the H7A3 entire** — `VDDA`/`VREF+` behind the shielded 2.2 µH `WPN252012H2R2MT` into 10 µF + 100 nF, the buck-noise inductor of `../../../core/POWER.md`; 12 → 1.8 V at 1 MHz is 150 ns of on-time against the part's 40 ns |
@@ -638,7 +638,7 @@ amplifier is the filter and the distance — the family rule — and not the cho
 | `VREF` · `SYNC` | 10 nF to ground · to ground | the sheet's least on the reference pin; no outside clock |
 | `R1` / `R2` (feedback) | **390 kΩ / 10 kΩ** | `V_OUT = V_CTRL × (1 + R1/R2)` = `V_CTRL × 40`. 82 µA of divider current at 33 V, against a 100 nA `FB` bias — 0.12 %, so the divider owns the node |
 | `MONIN` · `APD` | `MONIN` to `V_OUT`, **the chip's cathode to `APD`** through the filter below | the current monitor stands between the two and drops a fixed **5 V**, 4.8–5.2 V: what flows to the chip is what it reads, and `V_OUT` stands 5 V over the bias |
-| `MON` | **150 kΩ + 330 kΩ** in series to ground, PC3 between them with 10 nF, a **`BAV199`** from `MON` to the 1.8 V | the pin sources a fifth of the chip's current: at +60 °C, ~17 µA, it is 1.6 V, 1.1 V at the processor. At every start the monitor fills the reservoir at its 30 mA limit and `MON` pushes 6 mA toward a clamp of its own at 11.5 V; the diode takes that and PC3 stays under 2.0 V |
+| `MON` | **150 kΩ + 330 kΩ** in series to ground, PC3 between them with 10 nF, a **`BAV199`** from `MON` to the 1.8 V | the pin sources a fifth of the chip's current: at +60 °C, ~9 µA, it is 0.9 V, 0.6 V at the processor; a chip at the sheet's maximum, ~26 µA, makes 2.5 V and 1.7 V, where the diode begins. At every start the monitor fills the reservoir at its 30 mA limit and `MON` pushes 6 mA toward a clamp of its own at 11.5 V; the diode takes that and PC3 stays under 2.0 V |
 | `C_OUT` at the `VOUT` pin | **0.22 µF X7R 100 V** | the datasheet's rule: *less* capacitance above 25 V out, for loop stability |
 | filter to the SiPM | **2 × 49R9** | **two independent jobs** — switching noise out, and the monitor's loop separated from the reservoir below; the sheet asks for a resistor there |
 | reservoir at the SiPM | **4.7 µF X7R 100 V ∥ 100 nF C0G 100 V** | the charge economy's number. **100 V rated at 28 V applied** — a 50 V part loses ~40 % of its value to DC bias derating and that is directly a gain error |
@@ -660,8 +660,9 @@ under one kelvin of that tempco, which is what lets the servo step one code a mi
 (`FIRMWARE.md`, *The bias servo*).
 
 **`IBIAS_MON` is telemetry and its bands are the part's**: ±7.5 % from 250 nA to 10 µA, ±3 % from
-there to 2.5 mA; the second asks for `V_MONIN` over 20 V and has 30–36 V. The chip's dark current
-doubles every 10 K — ~17 nA at −40 °C, ~1.5 µA at 25 °C, ~17 µA at +60 °C — so below about 0 °C the
+there to 2.5 mA; the second asks for `V_MONIN` over 20 V and has 30–36 V. The chip's dark current is
+0.62 µA at 21 °C, 1.75 at the most (onsemi, MICROC-SERIES/D Rev. 10, Table 1), and doubles every
+10 K — ~9 nA at −40 °C, ~0.8 µA at 25 °C, ~9 µA at +60 °C — so below about +8 °C the
 reading is under the part's floor and says only that nothing leaks; the window the firmware holds it
 to moves with the chip's own thermometer (`FIRMWARE.md` B2). **It is not the servo's sensor** — the
 servo reads `N`, the one-cell step, out of the converter's own ring, and this pin answers the

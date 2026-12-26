@@ -31,6 +31,7 @@ register, the arm carries no time. Only the block below is Pluvius's.
 | 0x000A | TEMP1 ro | 0.1 °C signed; `0x8000` = absent |
 | 0x000B | TEMP2 ro | 0.1 °C signed; `0x8000` = absent |
 | 0x000C–D | COUNT ro | signed 24-bit ADC count — bench and calibration diagnostics |
+| 0x000E | DIAG ro | **what the last drains said**, a bit a cause: bit0 pickup pulses with the drive off · bit1 the head waited for past 60 s · bit2 a dead drain, the head still · bit3 a dead drain, the head turning · bit4 a slipped tube · bit5 air (`FIRMWARE.md` §5) |
 | 0x0010 | TARE rw | write ≠ 0 = take the zero now, **the vessel dry** — at commissioning and at a service |
 | 0x0011 | DRAIN rw | write 1 start / 0 abort; reads 1 while a cycle runs. **The remote pre-drain writes here** — server → master → Palatine → the tunnel — to empty the vessel ahead of a large incoming front ([`README.md`](README.md)) |
 | 0x0012 | THRESH rw | **uint16**, the fill that starts a drain, 1 g — set low, so the cell carries little: a litre above `EMPTY` is the kind of figure (`HARDWARE.md`, *Detecting a dead drain*) |

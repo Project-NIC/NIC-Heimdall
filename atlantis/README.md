@@ -75,7 +75,8 @@ cable, not information.
 ## The pod body — small, monolithic, oil-filled
 
 On land a classic box is fine. **In the water pressure is the whole constraint**, and the build
-goes the other way: **small, monolithic, one oil-filled board**. The magnetometer is coils, not
+goes the other way: **small, monolithic, oil-filled** — the Galvani boards, the pod's own and the
+magnetometer potted in one tube (`../gauss/CONSTRUCTION.md`). The magnetometer is coils, not
 MEMS, so it takes pressure directly — the oil transmits it and there is no vessel to crush. **The
 whole pod is potted, the optical transceiver included, and the fibre is led straight out,
 fusion-spliced, sealed inside the fill.**
@@ -173,15 +174,16 @@ between bursts:
 | data module, both sections, TX bursting | ~80–100 mA |
 | clock module, receive section only | ~20 mA |
 | `STM32H523`, one UART and SPI | ~30–60 mA |
-| `RM3100`, `INA237` + `ISO1642`, the rest | ~10 mA |
-| **on the 3.3 V** | **~0.5–0.6 W** |
-| **at the cable**, through the buck and the unit power board, 0.39 W of it the board's leakage clamp | **~1.0–1.1 W** |
+| the power board's ammeter (`../galvani/HARDWARE.md`, *The measuring-side island*) | ~16 mA |
+| `RM3100`, the rest | ~5 mA |
+| **on the 3.3 V** | **~0.5–0.7 W** |
+| **at the cable**, through the buck and the unit power board, 0.38 W of it the board's leakage clamp | **~1.0–1.2 W** |
 
 **`VccT` and `VccR` are separate supplies with separate grounds**, so the one-way clock link needs
 no one-way part: the pod populates `VccR` only and the head `VccT` only. The clock link cannot be
 burst — a clock is continuous — so that module draws its full current always.
 
-**The feed is 300 V because 48 V does not carry it**: at 105 km even 1 W needs ~130 V on 2× 1.5 mm²,
+**The feed is 300 V because 48 V does not carry it**: at 105 km even 1 W needs ~116 V on 2× 1.5 mm²,
 and 48 V delivers ~0.17 W.
 
 **The bulk at the pod is sized by the burst, and the burst by the protocol.** The cable delivers a
@@ -210,9 +212,9 @@ permits.
 ## The link
 
 **Two transfers, not alike.** The **data** link is one module run **full duplex** — BiDi on one
-strand or a duplex part on two, the builder's choice — so there is no direction to switch and no
-`DE` on the optical side. The **clock** is one-way: a transmitter at the head, the receive section
-at the pod. **Two fibres with the BiDi pair, four with duplex parts.**
+strand to 80 km, a duplex part on two beyond it (`../galvani/HARDWARE.md`) — so there is no
+direction to switch and no `DE` on the optical side. The **clock** is one-way: a transmitter at the
+head, the receive section at the pod. **Two fibres with the BiDi pair, three with the duplex part.**
 
 **The pod is a mini-NOD, so its segment runs the mini rung**, and there the market has parts:
 **DC-coupled TTL 1×9 transceivers specified from zero to 2 Mb/s at 100 km**, single-mode 1550 nm,
@@ -281,7 +283,7 @@ or soil data.
 
 | | the radar | the sondes — magnetometer on the bottom, seismometer in the rock |
 |---|---|---|
-| lives | above water, in the surf zone | in the quiet, on the deep bottom or down a bored pipe |
+| lives | above water, in the surf zone | in the quiet, on the deep bottom or grouted into a drilled hole |
 | needs | a rigid structure that survives breaking waves, spray and impact | to be lowered and coupled — no surf-zone structure |
 | **seating cost** | **the expensive half** | **the cheap half** |
 

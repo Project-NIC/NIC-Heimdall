@@ -587,10 +587,10 @@ rules and nothing else is invented.
   `WHY.md`.)*
   **C — never transmitted:** anything used only
   for on-node correction.
-- **No front multiplexes its payload.** Quake runs full rate — every axis every frame, the slow
-  tilt and field riding at their latest value on fixed offsets — Palatine, Jansky and Marconi use
-  records, and Sputnik's epoch spreading is "big and slow spreads", parsed to the zeros with no
-  schedule agreed.
+- **No front multiplexes its payload.** Quake runs full rate — every axis every frame, the still
+  zero at its latest value and the field brought onto the frame's instant, on fixed offsets —
+  Palatine, Jansky and Marconi use records, and Sputnik's epoch spreading is "big and slow spreads",
+  parsed to the zeros with no schedule agreed.
 - **A per-TYPE layout** — per field its offset, width, byte order, channel, scale, unit and name —
   held in the head's mirror and written into the archive's header (`archive/MLF.md`). One frame
   format; a TYPE with no layout is archived with none, its bytes kept and the TYPE unknown to the

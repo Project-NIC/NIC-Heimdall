@@ -31,7 +31,7 @@ are the server's.
 | clock | the spur's 2²² on `OSC_IN`, PLL to 2²⁷; every sensor clock a division of it |
 | sensors | both boards: ADXL355 (SPI1) · SCH16T-K01 (SPI2) · TMP117/STS35 (I3C1 in I²C legacy, option). The strip: RM3100 (SPI3) and an NTC between its coils (ADC), option. The plate: three geophones on an ADS127L14 (SPI3 its registers, SPI4 its samples) |
 | payload | 32 B, fixed, one map a board (`BUS.md`), zeros where a sensor is absent; the trigger and the supply are the header's flags |
-| report frame | `kind` 6, once a `REPORT_INTERVAL` (60 s), in the fourth frame-time of its own block behind the data: `VBUS` · `CURRENT` raw, 0 on the strip, which has no meter · the TMP117 · the coil NTC, int16 in 0.01 °C, positions 1–3 zeros; a reply owed goes first. `GET HEALTH` answers a `kind` 8 frame — the die temperatures, then the error counters (`../core/PROTOCOL.md` §5) |
+| report frame | `kind` 6, once a `REPORT_INTERVAL` (60 s), in the fourth frame-time of its own block behind the data: `VBUS` · `CURRENT` raw, 0 on the strip, which has no meter · the TMP117 · the coil NTC, int16 in 0.01 °C, positions 1–3 zeros; a reply owed goes first. `GET HEALTH` answers a `kind` 8 frame — the die temperatures, the sensors' verdicts, the error counters (`BUS.md`) |
 | rates | the ADXL355 at 128 Hz, phase-locked; the SCH16T read 1024 times a second on the node's pulse and brought down 8:1; the geophones 8192 a second, 64:1; the RM3100 polled at 32 Hz and interpolated onto the grid as Gauss's is; the still zero once in 64 s; the supply and the board's temperatures in the `REPORT` frame once a minute, the dies' on `GET HEALTH` |
 | load | under 5 % of the M33 at 2²⁷: the SCH16T's seven answers 1024 times a second, ~230 000 products a second in the two filters, one matrix per axis set, one CRC, one DMA transmit per period |
 
@@ -40,11 +40,11 @@ are the server's.
 | # | step | what happens | if it fails |
 |---|---|---|---|
 | 1 | reset | every `CS` high, `DE` low, `START_ADC` and `RST_ADC` low; IWDG started at **1 s** and fed from the main loop only | — |
-| 2 | RC | HSI; the flash cells read (§11): the persisted set (NUMBER, slot, `BUSCFG`), the levelling matrix, the geophones' matrix, the range, the present-mask; the tag computed — CRC-16-CCITT over the whole 96-bit UID | a set that fails its check is no set: the node boots as fresh |
+| 2 | RC | HSI; the flash cells read (§11): the persisted set (NUMBER, slot, `BUSCFG`), the levelling matrix, the geophones' matrix and poles, the settings, the present-mask; the two tags computed — CRC-16-CCITT over the whole 96-bit UID, as it is and turned (§4) | a set that fails its check is no set: the node boots as fresh |
 | 3 | probe | 250 ms after the reset, the SCH16T's turn-on time. SPI1: ADXL355 `DEVID_AD` = 0xAD, `PARTID` = 0xED · SPI2: SCH16T `ASIC_ID` = 0x21, `COMP_ID` = 0x23, the K01 · SPI3, `CS_ADC`, `RST_ADC` raised before it: ADS127L14 `DEV_ID` = 0x04, answered off its own oscillator, its state after a reset · SPI3, `CS_RM`: RM3100 `REVID` = 0x22 · I3C1 in I²C legacy: TMP117 at 0x48, `DEVICE_ID` = 0x117, or the STS35 at 0x4A · the coil NTC: a divider reading off the rails. What answers is present; what does not is absent and skipped for the whole run | **a present-mask that differs from the persisted one forces a fresh enrolment** — population is identity; the node stays on 38 400 and waits for a sweep |
 | 4 | seismic source | ADXL355 present → it is the seismic and the levelling source; absent → the SCH16T's accelerometer is both | neither present: the node enrols and streams the slow sensors alone, `HEALTH`, `FAULT` up says why |
 | 5 | configure | every sensor written from scratch — no sensor keeps NV state (§6): ADXL355 its range, `DRDY`→`INT1`, external clock and sync; SCH16T reset on `EXTRESN`, its filters, its outputs on, its status read clean and its start-up closed; ADS127L14 its `STATUS` cleared, the filter, the buffers, the port; RM3100 its cycle counts and continuous-measurement off; TMP117 continuous, 1 s | a sensor that does not take its configuration (read-back mismatch) is reset once and then marked `NO_RESPONSE` |
-| 6 | which board, and IDs | `STRIP` (PE3) low is the strip: no `ID` is read and no `INA237` polled, `SKEW` is 0. High is the plate: ADC1 reads `ID_D` and `ID_P` once, ratiometric, 16× oversampled — the communication board and the power board on its sockets. Into `HEALTH`, `FAULT` up | a ratio in no window is *unknown board*; the node runs anyway — the boards are the port's business |
+| 6 | which board, its rails and IDs | `STRIP` (PE3) low is the strip: no `ID` is read and no `INA237` polled, `SKEW` is 0. High is the plate: ADC1 reads `ID_D` and `ID_P` once, ratiometric, 16× oversampled — the communication board and the power board on its sockets — and the power board's `INA237` is set: `ADCRANGE` 1, `APOL` 1, 4.12 ms × 128 averages (`../galvani/HARDWARE.md`, *Feed telemetry*). `PGOOD` (PD14) is read, on the plate `PGOOD_A` (PD15) too | a ratio in no window is *unknown board*; that, a low `PGOOD` or a silent `INA237`: `HEALTH`, `FAULT` up; the node runs anyway — the boards are the port's business |
 | 7 | the clock | the arriving `CLK` on `OSC_IN` validated — N clean periods at 2²² against the HSI — but **not taken**: a fresh node stays on RC at 38 400 until `BUSCFG`; a node with a persisted set locks HSE and listens on its persisted rung (§4) | no clock: RC, silent, waiting |
 | 8 | the sensor clocks | TIM1 (`EXT_CLK` 2²⁰), TIM3 (`SYNC` 128 Hz), TIM15 (`SYNC_SCH` 1024 Hz) and TIM8 (`CLKIN` 2²⁴) are started **only once HSE is locked** — a sensor clocked off the HSI would latch a phase that is ±1 % off the grid and keep it. The converter then takes `CLKIN` for its own oscillator, `CLK_SEL` 1, hears no `START` for 150 µs after it, has the checksum of its settings written and switched on (§6), and gets its `START` (§5) | — |
 
@@ -65,44 +65,48 @@ archive counts the 30 minutes from its first frame after the start (`../core/PRO
                  │                                                   │
                  │◀── clock lost (CSS) ─────────────────────────────┤
                  │◀── IWDG reset ───────────────────────────────────┤
-                 └── ENDED (END: the parts stop, the buffer is flushed and answered; then the clock and the feed go)
+                 └── ENDED (END: the parts stop, the buffer is flushed and answered; then the
+                            clock and the feed go)
 ```
 
 `RC` — the HSI, the USART at 38 400, transmitting nothing; a DATA frame does not exist off the clock
 (the mute rule). `ENROLLED` — the node has answered `DISCOVER` and taken `ASSIGN_ADDR`; it holds a
 NUMBER and a slot and is still at 38 400. `LOCKED` — `BUSCFG` received, HSE switched onto the wire,
-the USART on the rung, the sensor clocks started; no frame has left. `RUNNING` — `SYNC` loaded the
-index, the sensors are phase-locked, the node fires every period. `ENDED` — on `END`: the sensors go
-to standby, the ring is flushed and answered, the clock stays and the node listens for as long as it
-lasts. **Clock lost** is a fault, not a state: the CSS raises an NMI, the node drops to the HSI,
-mutes, stops the sensor clocks, and comes back through the rejoin (§4).
+the sensor clocks started, the USART still at 38 400 for `SYNC`; no frame has left. `RUNNING` —
+`SYNC` loaded the index and put the USART on the rung, the sensors are phase-locked, the node fires
+every period. `ENDED` — on `END`: the sensors go to standby, the ring is flushed and answered, the
+clock stays and the node listens for as long as it lasts. **Clock lost** is a fault, not a state:
+the CSS raises an NMI, the node drops to the HSI, mutes, stops the sensor clocks, and comes back
+through the rejoin (§4).
 
 ## 4. The bus — the unit's side
 
 **The enrolment.** A `DISCOVER` broadcast at 38 400 is answered once by a node not in a running
-round: the CONTROL frame `tag.0 · tag.1 · TYPE|NUM · 0 · DISCOVER · 0 · 0 · 0 · 0 · 0 · CRC`, after
-**tag × 10 µs**, having listened first on `RXD_ECHO` — an edge seen while waiting restarts the wait;
-a bad CRC on its own echo is a collision and the node waits a new delay, CRC-16 over the UID and the
-attempt number. `ASSIGN_ADDR` with the node's tag in the time bytes gives it its NUMBER (`arg0`) and
-slot (`arg1`); the node writes both to the cells, answers `ACK` and keeps them. `GET slots` is
-answered **1** — a Quake takes one slot. A `DISCOVER` heard at 38 400 wins over the clock: a node
-with a persisted set answers with the name it holds and lets the sweep validate it.
+round: the CONTROL frame `tag.0 · tag.1 · TYPE|NUM · 0 · DISCOVER · 0 · 0 · 0 · tag2.0 · tag2.1 ·
+CRC`, the second tag the CRC-16 over the UID turned left by six bytes, after **tag × 10 µs**, having
+listened first on `RXD_ECHO` — an edge seen while waiting restarts the wait; a bad CRC on its own
+echo is a collision and the node waits a new delay, CRC-16 over the UID turned left by 1 + (attempt
+− 1) mod 11 bytes (`../core/PROTOCOL.md` §2). `ASSIGN_ADDR` with both the node's tags, the first in
+the time bytes and the second in the reserve, gives it its NUMBER (`arg0`) and slot (`arg1`); the
+node writes both to the cells, answers `ACK` and keeps them. `GET slots` is answered **1** — a Quake
+takes one slot. A `DISCOVER` heard at 38 400 wins over the clock: a node with a persisted set
+answers with the name it holds and lets the sweep validate it.
 
 **`BUSCFG`** arrives as three broadcasts — `NODE_COUNT`, `FRAME_RATE` (the code; 7 is 128 Hz),
-`RUNG` (2²⁰ alone, 2²¹ chained). On the third the node validates the clock it has been hearing
-(N clean periods at 2²²), switches HSE onto it, locks PLL1 to 2²⁷, moves the USART to the rung,
-starts the sensor clocks (§5), and computes its deadline: **round start + (slot − 1) × width**, the
-width `4 × 40 B × 10 bits / rung` — 763 µs at 2²¹, 1.53 ms at 2²⁰. The set is written to the
-cells under one check.
+`RUNG` (2²⁰ alone, 2²¹ chained). On the third the node validates the clock it has been hearing (N
+clean periods at 2²²), switches HSE onto it, locks PLL1 to 2²⁷, starts the sensor clocks (§5), and
+computes its deadline: **round start + (slot − 1) × width**, the width `4 × 40 B × 10 bits / rung` —
+763 µs at 2²¹, 1.53 ms at 2²⁰. The set is written to the cells under one check. **The USART stays at
+38 400**: `SYNC` still comes at it.
 
-**`SYNC`**, the last frame at 38 400, fired by the card on a second's boundary: its start-bit
-edge is captured on TIM2 CH2 (PB3) — no CPU in the path — and the node loads `unix.0` from its
-header and `frame` = 0 at that capture **less `ROUTE`** — the origin is placed the written
-route early, in ticks of 2²⁷, so the grid is the card's and not the delayed one
-(`../core/PROTOCOL.md` §7). From that origin TIM2 counts the period, 2¹⁶ ticks of 2²³
-= 2²⁰ ticks of 2²⁷ = 7.8125 ms, and `frame` increments on every period, `unix.0` on every 128th.
-**The sensors' pulses are started from the same origin, each with its own offset** (§5), so that
-what a sample describes falls exactly on a frame boundary.
+**`SYNC`**, the last frame at 38 400, fired by the card on a second's boundary: its start-bit edge
+is captured on TIM2 CH2 (PB3) — no CPU in the path — and the node loads `unix.0` from its header and
+`frame` = 0 at that capture **less `ROUTE`** — the origin is placed the written route early, in
+ticks of 2²⁷, so the grid is the card's and not the delayed one (`../core/PROTOCOL.md` §7). With the
+frame in, the USART moves to the rung. From that origin TIM2 counts the period, 2¹⁶ ticks of 2²³ =
+2²⁰ ticks of 2²⁷ = 7.8125 ms, and `frame` increments on every period, `unix.0` on every 128th. **The
+sensors' pulses are started from the same origin, each with its own offset** (§5), so that what a
+sample describes falls exactly on a frame boundary.
 
 **The slot.** A TIM2 compare fires the transmit: the frame is already assembled in the DMA buffer,
 `DE` (PE2, a GPIO) goes up, the USART starts at the compare, `DE` drops on the USART's
@@ -118,13 +122,15 @@ buffered frame from the 192-frame circular buffer, in the block's second frame-t
 data: a repeat never takes a sample's place (`../core/blocks/nodbus.md`). A broadcast (0xFF) is
 taken by every node. `TICK` is ignored by a running node.
 
-**Ranging.** `SET` of the ranging register arms the turnaround for the next DATA frame's block:
-after its DATA frame the node switches PB6/PB7 from USART1 to TIM4, raises `DE`, and TIM4 runs
-one-pulse mode — CH2's capture of the incoming edge starts the counter, CH1 raises the return at
-`CCR` = **256 ticks** (1.91 µs, past the incoming pulse's tail and the driver's turnaround) and
-drops it at `ARR` = `CCR` + the width the card asked for; CH2 captures both edges, the first starts
-the counter and the second reads the incoming pulse's width, which goes up on `GET STATUS`. Then the
-pins go back to the USART. No interrupt is in the path; the constant is 256 ticks by construction.
+**Ranging.** `SET` of the ranging register arms the turnaround for the next DATA frame's block; at
+floor-up, where there is no DATA frame yet, it begins at once, the card firing 1 ms after the
+command (`../bifrost/FIRMWARE.md` §4). The node switches PB6/PB7 from USART1 to TIM4, raises `DE`,
+and TIM4 runs one-pulse mode — CH2's capture of the incoming edge starts the counter, CH1 raises the
+return at `CCR` = **256 ticks** (1.91 µs, past the incoming pulse's tail and the driver's
+turnaround) and drops it at `ARR` = `CCR` + the width the card asked for; CH2 captures both edges,
+the first starts the counter and the second reads the incoming pulse's width, which goes up on `GET
+STATUS`. Then the pins go back to the USART. No interrupt is in the path; the constant is 256 ticks
+by construction.
 
 **The rejoin.** After any reset the node reads three things: is the clock there, does it hold a set,
 has it heard the phase. Clock and set → HSE locked, the USART on the persisted rung, listen; any
@@ -175,7 +181,7 @@ lands on 2²⁰ / 8192 = **128 Hz exactly**, and the `SYNC` pulse pins each samp
 boundary; the 2.4 % above the part's nominal 1.024 MHz is inside its working tolerance — the part's
 own internal clock is guaranteed across ~±2.6 %, and its whole grid scales with `EXT_CLK`. **Its
 filter delays what a sample describes** by 1.54 ODR cycles (`LAT`, `../core/PROTOCOL.md` §7) — Table
-9 of its datasheet (Rev. A), the 125 Hz row, in the external-sync mode without interpolation the
+10 of its datasheet (Rev. B), the 125 Hz row, in the external-sync mode without interpolation the
 data "represents a sample point group delay earlier in time"; at our 128 Hz that is **12.03 ms**.
 The delay is in cycles, so it does not move with the clock. With the `SYNC` train 0.54 frame after
 the boundary, what the sample taken at a pulse describes is `boundary + 0.54 − 1.54` frames = **the
@@ -195,6 +201,8 @@ the node's filter, whose delay is exact.
 frame boundary; EXTI11 times one `FSYNC` against TIM2, and `START` is given again if it missed by
 more than 1 µs. The sinc4 takes two samples, 0.244 ms, the amplifier's `R_F` · `C_F` 0.365 ms:
 **0.609 ms, five samples**, so the sample that comes five after the boundary describes the boundary.
+That is the electronics alone: the coil's own response stays in and is the server's to take out
+(`HARDWARE.md`, *The geophones*).
 
 **Two filters from one formula bring both to 128 a second**: `h(t) = sinc(128 t) · I₀(6 √(1 −
 (t/T)²)) / I₀(6)` inside `T` = 30/1024 s, its sum 1 — 59 taps at 1024 a second for the SCH16T's six
@@ -241,7 +249,7 @@ between frames, and every answer's CRC-8 and status bits are checked.
 
 | sensor | setting | value | why |
 |---|---|---|---|
-| ADXL355 | range | **±2 g** (`CFG` 0: ±2 / ±4 / ±8) | 3.9 µg per step under 25 µg/√Hz — noise-limited, not step-limited (`HARDWARE.md`) |
+| ADXL355 | range | **±2 g** (`CFG` 0: ±2 / ±4 / ±8) | 3.9 µg per step under 22.5 µg/√Hz — noise-limited, not step-limited (`HARDWARE.md`) |
 | | ODR / filter | ÷8192 tap, LPF ~32 Hz, no HPF | 128 Hz at 2²⁰ |
 | | clock | `EXT_SYNC` 01, `EXT_CLK` 1; `DRDY` on `INT1`, `INT2` = clock in, `DRDY` pin = sync in | phase-locked to the grid (§5) |
 | | mode | measurement; standby for a range write and on `END` | a range write needs standby — one or two samples perturbed, `status` 5 CHANGED |
@@ -268,7 +276,7 @@ one sensor on the ADXL355's axes (§7). The products are summed in 64 bits, a fe
 period.
 
 **The packing** is the board's map in `BUS.md`, little-endian throughout: the ADXL355 to **int16**
-by dividing off its low 4 bits toward zero (`drop_bits` 4, the surviving noise ~2.3 LSB — the dither
+by dividing off its low 4 bits toward zero (`drop_bits` 4, the surviving noise ~2 LSB — the dither
 that keeps averaging honest), the SCH16T's accelerometer to int16 by dividing by 8, its gyroscope to
 int16 as it is, the geophones to **int24** as the converter gives them, the still zero at its latest
 value — then every field **saturated** at its end, so an axis at its range clips and never wraps,
@@ -281,11 +289,11 @@ no meter; the source end of its run has.
 
 **The ALARM flag** in the header is **`nq-detect`** on both boards alike: a short-term / long-term
 average ratio on the ADXL355's vertical axis after levelling, its newest sample — STA **0.5 s**, LTA
-**30 s**, trigger at **ratio 4**, release at **1.5** — set while the condition lasts; the node holds
-no window and sends no event, the head decides what an alarm is worth (`../core/PROTOCOL.md` §9,
-`EVENT`). The LTA is not valid for its first 30 s after `SYNC` and the flag stays 0 until it is. The
-QC verdict is `status` 2 SENSOR, the `FAULT` flag and `HEALTH` (§9), as on every unit; nothing of it
-rides the payload.
+**30 s**, trigger at the ratio in `ALARM`, **4** by default, release at **1.5** — set while the
+condition lasts; the node holds no window and sends no event, the head decides what an alarm is
+worth (`../core/PROTOCOL.md` §9, `EVENT`). The LTA is not valid for its first 30 s after `SYNC` and
+the flag stays 0 until it is. The QC verdict is `status` 2 SENSOR, the `FAULT` flag and `HEALTH`
+(§9), as on every unit; nothing of it rides the payload.
 
 ## 7. Calibration — the levelling matrix and the still zero
 
@@ -295,9 +303,10 @@ the 30-minute settle):
 1. the node averages the seismic source's raw vector over **2¹³ samples — 64 s** at 128 Hz;
 2. if the variance of the window exceeds **(10 mg)²** the average is rejected, `ERROR` code
    *calibration noisy*, and the head retries later;
-3. the mean is gravity: normalised it is the new Z (toward the core); the old X crossed with it,
-   normalised, is the new Y; Y crossed with Z is the new X — three vectors, one 3×3 matrix, no
-   trigonometry;
+3. the mean of an accelerometer at rest points straight up: normalised it is the new Z, away from
+   the core; Z crossed with the old X, normalised, is the new Y; Y crossed with Z is the new X —
+   three vectors, one 3×3 matrix, no trigonometry. The old X is the axis across the board, never
+   upright (`HARDWARE.md`, *The two boards*);
 4. the SCH16T's accelerometer is averaged over the same window and levelled; what its mean differs
    by from the ADXL355's, axis by axis, is the two chips' own difference and is kept;
 5. the matrix and the difference are written to the flash cells, `ACK` goes up in the node's slot,
@@ -320,8 +329,9 @@ identity. Recalibration is needed only if the node has moved.
 both accelerometers. A window whose variance exceeds (10 mg)² is thrown away and the last value
 stays. From the others come five bytes of the payload:
 
-- **the tilt since the calibration**, about both axes: `asin(x/g)` and `asin(y/g)` of the ADXL355's
-  mean, `g` its length — int16 in steps of 0.0005°, ±16°;
+- **the lean since the calibration**, of the X and of the Y axis: `asin(x/g)` and `asin(y/g)` of the
+  ADXL355's mean, `g` its length, positive where the axis's end has risen — int16 in steps of
+  0.0005°, ±16°;
 - **the disagreement**: the largest over the three axes of what the two means differ by now less
   what they differed by at the calibration — uint8 in steps of 0.125 mg, 254 for 31.75 mg and more.
 
@@ -334,9 +344,9 @@ second chip is there to show.
 
 **The geophones' own matrix, `M_geo`**, puts three coils on the ADXL355's axes and scale: which way
 each one's marked terminal swings, the ±7 % of its sensitivity, how square the three stand. It is
-found by laying the geophones over the ADXL355 in 1–20 Hz on one good shake — a few jumps beside the
-block are enough — on the server or on the bench, and written once by `SET`; until then it is the
-identity.
+found by laying the geophones, their coils' response taken out, over the ADXL355 in 1–20 Hz on one
+good shake — a few jumps beside the block are enough — on the server or on the bench, and written
+once by `SET`; until then it is the identity.
 
 ## 8. The control plane
 
@@ -349,7 +359,7 @@ identity.
 | `TICK` | ignored while running; the phase source on a rejoin |
 | `END` | §4 |
 | `LOAD` · `APPLY` | an image or a table into the second flash slot, and its trial boot (`../core/PROTOCOL.md` §7) |
-| `HARD_RESET` | the NUMBER to 15, both matrices to the identity, the range to its default, the present-mask cleared; then a reset — the node comes up fresh at 38 400 |
+| `HARD_RESET` | the NUMBER to 15, both matrices to the identity, the settings to their defaults, the present-mask cleared; then a reset — the node comes up fresh at 38 400 |
 | `RESEND frame · unix.0` | the frame from the circular buffer, in the second frame-time of the slot's block, behind the data (`../core/blocks/nodbus.md`) |
 | `GET reg` | up to 24 bits under `GET`; a wider register as a DATA frame, `kind` 5, the register number first |
 | `SET reg · value` | up to 24 bits in `arg2` and the two reserve bytes; a wider one — a matrix — arrives as a `kind` 5 frame, the register number first; written, applied, `ACK`; a setting that reaches the sensor marks the first affected frame `status` 5 CHANGED |
@@ -362,20 +372,22 @@ identity.
 | `0x0002 STATUS` | r | the node state (§3), the clock state, the present-mask, the ranging width last measured |
 | `0x0003 RAW` | r | one unlevelled sample of every present sensor, the payload's fields in their order without the still zero — 24 B on the strip, 27 on the plate, `kind` 5 |
 | `0x0010 CFG 0` | r/w | ADXL355 range: 0 ±2 g · 1 ±4 g · 2 ±8 g |
+| `0x0012 ALARM` | r/w | the trigger's ratio in tenths, from 20, default 40 (§6) |
 | `0x0014 R_LEVEL` | r/w | the levelling matrix, nine int16 in steps of 2⁻¹⁴, by rows; `kind` 5 |
 | `0x0015 M_GEO` | r/w | plate: the geophones' matrix, the same form |
+| `0x0016 RESPONSE` | r/w | plate: the geophones' response, the two poles of each, 6 × uint16 in 0.01 rad/s, `kind` 5 — 3.53 and 226.47, reckoned from the sheet, until written; the head puts it into the archive (`../core/INTEROP.md`, *No field calibration*) |
 | `0x0020 CALIBRATE` | w | 1 starts §7 |
-| `0x0021 RANGE` | w | arms the ranging turnaround for the next block, the value the width in ticks |
+| `0x0021 RANGE` | w | arms the ranging turnaround (§4), the value the width in ticks |
 | `0x0023 SELFTEST` | w | 1 runs the self-test in the next quiet window (§9) |
 | `0x0038 REPORT` | r | answers with the `REPORT` frame itself, `kind` 6 |
-| `0x003A HEALTH` | r | answers with the `HEALTH` frame, `kind` 8: the ADXL355 · SCH16T · MCU die temperatures, int16 0.01 °C, then the error counters |
+| `0x003A HEALTH` | r | answers with the `HEALTH` frame, `kind` 8: the die temperatures, the present-mask, the board's bits, the sensors' verdicts, the error counters (`BUS.md`) |
 | `0xFF00 VERSION` | r | firmware version |
 | `0xFF01 IDENT` | r | the house code |
 | `0xFF02 TAG` | r | the CRC-16 of the UID, then the second tag, 4 B, `kind` 5 |
 | `0xFF03 slots` | r | 1 |
-| `0xFF04 HEALTH` | r | echo/CRC misses, resends served, clock losses, IWDG resets, I²C recoveries |
+| `0xFF04 HEALTH` | r | the counters of the `HEALTH` frame alone, `kind` 5 |
 | `0xFF09 SENSORS` | r | the present-mask: bit 0 ADXL355 · 1 SCH16T · 2 the geophones' converter · 3 RM3100 · 4 TMP117 · 5 the coil NTC |
-| `0xFF0A VIN_WINDOW` | r/w | the supply window — minimum and maximum voltage in 0.1 V, maximum current in 10 mA; the SUPPLY flag outside it. The house register every unit with a power body carries, the plate among them; defaults 10.0 · 20.0 V and the run's measured load with margin |
+| `0xFF0A VIN_WINDOW` | r/w | the supply window — minimum and maximum voltage in 0.1 V, maximum current in 0.1 mA; the SUPPLY flag outside it. The house register every unit with a power body carries, the plate among them. It judges the feed as it arrives, before the converter, so its defaults go by the power board's `ID`: 36.0–52.8 V on a 48 V board, 225–330 V on a 300 V one, for the longest run leaves three quarters of the feed (`../galvani/README.md`, *Where the watts go*); 0.7 and 0.2 A, their shunts' highest trips, until the run's own load is measured and written with margin |
 | `0xFF0B REPORT_INTERVAL` | r/w | seconds between `REPORT` frames, default 60; 0 disables. The house register every unit carries |
 | `0xFF10 ID` | r | the two `ID` codes read at boot; on the strip, which has no bodies, the code of nothing plugged in |
 | `0xFF11 ROUTE` | r/w | the run's delay in ticks of 2²⁷, signed, ranged and written by the card, persisted (`../core/PROTOCOL.md` §7) |
@@ -389,9 +401,10 @@ its detail waits in `HEALTH` for the head's `GET HEALTH` (`../core/PROTOCOL.md` 
 ## 9. Health, QC and self-test
 
 **`HEALTH` per sensor**, one vocabulary: OK · SELFTEST_FAIL · NO_RESPONSE · DEGRADED, and the
-present-mask — read on `GET HEALTH`; every entry other than OK raises the header's `FAULT` flag
-until it clears. Held for every position from boot — *not fitted* is `NO_RESPONSE` with the
-present-mask bit clear, never indistinguishable from a fitted sensor reading zero.
+present-mask — read on `GET HEALTH`; an entry other than OK of a sensor the mask holds raises the
+header's `FAULT` flag until it clears. Held for every position from boot — *not fitted* is
+`NO_RESPONSE` with its bit clear: it raises nothing and is never taken for a fitted sensor reading
+zero.
 
 **Self-test, in quiet windows**, when the head asks (`SET SELFTEST`) and `nq-detect` is quiet:
 
@@ -414,12 +427,13 @@ levelled value at its last step — carries `status` 6 CLIPPED and raises nothin
 **Value QC looks for a sensor that fails, once a second and never per sample.** *Dead*: an axis that
 reads one constant for a second, at the end of its scale or anywhere on it — its noise moves it by a
 step or two, and no ground holds an axis past its range for a second. *Inconsistent*: the SCH16T's
-levelled vertical more than 5 % of g from the ADXL355's for a second, with neither at its range. *By
-its own word*: an error in the status bits of the SCH16T, in the converter's status byte or on its
-`ERROR` pin. Each is `status` 2 SENSOR and the header's `FAULT`, the detail in `HEALTH`. A sensor
-found dead is reset once, reconfigured, and its next frames carry `status` 4 WARMUP; a second
-failure within a minute is `DEGRADED` in `HEALTH`, `FAULT` up. **Flag, never fake**: the raw value
-always goes up.
+levelled vertical more than 5 % of g from the ADXL355's for a second, the two chips' own difference
+(§7) taken off and neither at its range; judged from the first calibration on, for before it the
+ADXL355's zero alone may stand 75 mg off. *By its own word*: an error in the status bits of the
+SCH16T, in the converter's status byte or on its `ERROR` pin. Each is `status` 2 SENSOR and the
+header's `FAULT`, the detail in `HEALTH`. A sensor found dead is reset once, reconfigured, and its
+next frames carry `status` 4 WARMUP; a second failure within a minute is `DEGRADED` in `HEALTH`,
+`FAULT` up. **Flag, never fake**: the raw value always goes up.
 
 **Watchdogs.** The IWDG at 1 s, fed from the main loop after each period's packing; a hang is a
 reset and a rejoin (§4), counted in `HEALTH`. The CSS on HSE loss: NMI, HSI, mute, sensor clocks
@@ -439,8 +453,10 @@ No rail is cycled for it.
 | the ADXL355 lost | the SCH16T's accelerometer becomes the seismic and levelling source until the next boot; `HEALTH`, `FAULT` up |
 | the clock lost | CSS → mute → rejoin; no frame leaves off the clock |
 | a frame's echo fails CRC | `HEALTH` counts; the frame waits in the circular buffer for `RESEND` |
-| on the plate, the supply outside `VIN_WINDOW`, or the `INA237` `ALERT` high (PC8) | the SUPPLY flag in the header until it clears; the node changes nothing — the source end decides |
-| brownout | the BOR at 2.7 V resets the node; a reset is a rejoin |
+| on the plate, the supply outside `VIN_WINDOW` | the SUPPLY flag in the header until it clears; the node changes nothing — the source end decides |
+| on the plate, the `INA237`'s `ALERT` high (PC8) | latched into `HEALTH`, `FAULT` up |
+| `PGOOD` low, on the plate `PGOOD_A` too, read once a second | noted: `HEALTH`, `FAULT` up |
+| brownout | the BOR resets the node under 2.61 V, typical, and lets it go at 2.70 (DS14540, `VBOR3`); a reset is a rejoin |
 | a `SET` to a register the node does not have | `ERROR` *no such register* |
 | population changed since the persisted set | full enrolment forced — 38 400, silent, waiting for a sweep |
 
@@ -459,8 +475,8 @@ on its own.
 |---|---|---|
 | the set | NUMBER, slot, `BUSCFG` (count, rate code, rung), one check over all; `ROUTE`, `DELAY` | at enrolment; on `SET` |
 | the matrix | `R_level`, nine floats; the two chips' difference, three | at calibration |
-| the geophones | `M_geo`, nine floats; the first test's step and time | on `SET`; at the first self-test |
-| the range | `CFG` 0 | on `SET` |
+| the geophones | `M_geo`, nine floats; `RESPONSE`; the first test's step and time | on `SET`; at the first self-test |
+| the settings | `CFG` 0, `ALARM`, `VIN_WINDOW`, `REPORT_INTERVAL` | on `SET` |
 | the mask | the present-mask | at every boot where it changed |
 | the mount | `M_mount`, nine floats, the identity by default — for a board laid out differently | never in the base build |
 
@@ -475,9 +491,9 @@ that fails its check is no set.
 | SPI | 4 — SPI1 the ADXL355, SPI2 the SCH16T, SPI3 the RM3100 or the converter's registers, SPI4 the converter's samples | 4 |
 | I²C | 1 — I2C1: the plate's `INA237` | 3 |
 | I3C | 1 — I3C1 in I²C legacy: the TMP117 | 2 |
-| DMA channels | 10 — SPI1/2/3 RX+TX, SPI4 RX, USART1 TX, USART3 RX, ADC1 | 16 |
+| DMA channels | 11 — SPI1/2/3 RX+TX, SPI4 RX, USART1 RX+TX, USART3 RX, ADC1 | 16 |
 | timers | TIM2 timebase · TIM4 ranging · TIM1 `EXT_CLK` · TIM3 `SYNC` · TIM15 `SYNC_SCH` · TIM8 `CLKIN` · TIM6 housekeeping | |
-| interrupts, by priority | 0 the RXD capture (TIM2 CH2) · 1 the slot compare · 2 `INT_ADXL`, TIM15's pulse · 3 the SPI DMA completions · 4 the USART idle line · 5 I2C1, I3C1 · 6 TIM6 | |
+| interrupts, by priority | 0 the RXD capture (TIM2 CH2) · 1 the slot compare · 2 `INT_ADXL`, TIM15's pulse, the RM3100's `DRDY` · 3 the SPI DMA completions · 4 the USART idle line · 5 I2C1, I3C1, `ALERT`, the converter's `ERROR` · 6 TIM6; `FSYNC`'s once, at the converter's `START` | |
 | SRAM | circular buffer 192 × 40 B = 7.7 kB · the filters' samples, 6 × 64 and 3 × 512 words, 7.7 kB, and their halves of coefficients, 1.1 kB · DMA buffers, 2 kB of them the converter's · STA/LTA state · ~2 kB | 272 KB |
 | flash | the image · the cells 2 × 8 KB | 512 KB |
 | CPU | < 5 %; `WFI` between interrupts | 2²⁷ |

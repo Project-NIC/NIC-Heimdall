@@ -100,7 +100,7 @@ the three**.
 
 Wanted: thin, flexible, `⁶Li`-loaded without gadolinium, clear at the outer screen's 450 nm.
 Transparent `⁶Li` plastics (lithium methacrylate and salicylate loadings, the LLNL films) are
-laboratory materials at 0.4–3 % `⁶Li` by weight — a 0.5 mm film captures 2 to 12 % thermal, nothing
+laboratory materials at 0.4–3 % `⁶Li` by weight — a 0.5 mm film captures 2 to 14 % thermal, nothing
 epithermal, and none is sold. `EJ-270` is 0.5 % `⁶Li` in rigid PVT cylinders and cubes. The flexible
 siloxane `⁶LiF` composites (Padova) are `ZnS` again, not for sale. Clear and lithium-rich is glass —
 `GS20`, `Eu:LiCAF` — and rigid. The second screen is a thin `⁶LiF/ZnS(Ag)` on clear polyester, the

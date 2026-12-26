@@ -89,7 +89,7 @@ Stránky jsou psané pro zkušené stavitele: dávají topologii a zdůvodnění
 
 | | měří | senzorová část | MCU |
 |---|---|---|---|
-| **[Quake](quake/)** | pohyb půdy a lokální události, plus náklon; jedno ze dvou provedení pomalé magnetické pole, druhé i nejslabší místní otřesy | v obou dva MEMS: tichý `ADXL355` a `SCH16T-K01` s rozsahem ±8 g a gyroskopem. **Proužek** — jedna deska v trubce ve vyvrtané díře, volitelně s `RM3100`. **Deska** — tři geofony a převodník `ADS127L14`, na klidné místo | STM32H523 |
+| **[Quake](quake/)** | pohyb půdy a lokální události, plus náklon; jedno ze dvou provedení pomalé magnetické pole, druhé i nejslabší místní otřesy | v obou dva MEMS: tichý `ADXL355` a `SCH16T-K01` s rozsahem ±8 g a gyroskopem. **Proužek** — úzká deska v trubce ve vyvrtané díře, za ní volitelně `RM3100` na vlastní destičce. **Deska** — tři geofony a převodník `ADS127L14`, na klidné místo | STM32H523 |
 | **[Tesla](tesla/)** | VLF sferiky — blesky, rychlé pole B, časování TGF; tatáž deska je Pip a Steinmetz s vlastním obrazem firmwaru | **tři feritové tyče** po 120° na komolém kuželu, diferenciální transimpedanční vstup, čtyřkanálový 24bitový převodník ΔΣ (`ADS127L14`) na 2²⁰ SPS, vlastní DSP | STM32H7A3 |
 | **[Pip](tesla/pip/)** | oblast D — úrovně nosných VLF/LF (SID) a dlouhovlnný čas pro stanici bez GNSS | **deska Tesly s vlastním obrazem firmwaru**; typ NodBus 12. Pozdržen kvůli pokrytí vysílači, dokončen jako popis | STM32H7A3 |
 | **[Steinmetz](tesla/steinmetz/)** | poruchy na elektrických vedeních — oblouk, koróna, částečné výboje — z vozidla při 80–100 km/h nebo z pevného místa | **deska Tesly s vlastním obrazem firmwaru**; typ NodBus 13. Ve vozidle visí na Proteu v kabině přes jeden hybridní kabel | STM32H7A3 |
@@ -274,7 +274,7 @@ přeložené pro Cortex-M33 v H523 a RISC-V hlavy; co sahá na piny, časovače 
 | jádro protokolu | [`core/proto/`](core/proto/) — rámce, adresy, CONTROL a roster; `LOAD`, proud a zkušební boot; datová cesta karty; příjem na hlavě, uplink, živý paket, obě karty, zrcadlo, tunel ModBus, rámec hodnot pro modem, strana GATT pro telefon, napájení a konzole — C99, `make check`, `make cross` |
 | referenční knihovna archivu | [`core/archive/ref/`](core/archive/ref/) — MLF a NRC, pravidla záznamu a odesílání, odesílací sezení, v Pythonu a v C se stejnými bajty (`core/archive/ref/tests/test_c.py`), NRC změřený na otevřených nahrávkách |
 | exportéry | [`core/archive/export/`](core/archive/export/) — lepidlo Heimdallu k miniSEED + StationXML a IAGA-2002 z NIC-SDK; CSV a SQL; čtené z archivu dodatečně |
-| výpočty za dokumenty | [`gaia/tools/`](gaia/tools/) mapy umístění · [`gauss/models/`](gauss/models/) model umístění v mělké vodě · [`tesla/design/`](tesla/design/) pracovní list tyče, výpočet jejího pole a limitace a šumové dno řetězce · [`njord/calc/`](njord/calc/) spotřeba a dosah Njordu · [`quark/tubes/calc/`](quark/tubes/calc/) pulz Geigerovy trubice na jejím tranzistoru |
+| výpočty za dokumenty | [`gaia/tools/`](gaia/tools/) mapy umístění · [`gauss/models/`](gauss/models/) model umístění v mělké vodě · [`tesla/design/`](tesla/design/) pracovní list tyče, výpočet jejího pole a limitace a šumové dno řetězce · [`njord/calc/`](njord/calc/) spotřeba a dosah Njordu · [`quark/tubes/calc/`](quark/tubes/calc/) pulz Geigerovy trubice na jejím tranzistoru · [`quark/scintillation/photon/calc/`](quark/scintillation/photon/calc/) nábojové stupně scintilátorů a jejich energetická stupnice |
 
 ### Strom
 

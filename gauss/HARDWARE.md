@@ -97,12 +97,12 @@ PLL because what is steered has to be what is measured.
   lands on a multiple of 32 is stepped off it.
 
 **Holdover — the rung gone.** Missing edges on `ETR` are the loss event: the loop freezes on its
-last `FRACN` code, the holdover table takes over, and the degraded flag is set until the rung
-returns. The table is `FRACN` against the die's temperature, written while the rung is present —
-an RC's error is large but smooth and repeatable, which is what a learned table eats; Kronos does
-the same with its TCXO. A lost rung is a lost link, so the holdover carries the board to a rejoin
-and never carries the station's time. The die's temperature is read two ways, by the H523's own
-two sensors, both free:
+last `FRACN` code, the holdover table takes over, and the node mutes until the rung returns. The
+table is `FRACN` against the die's temperature, written while the rung is present — an RC's error is
+large but smooth and repeatable, which is what a learned table eats; Kronos does the same with its
+TCXO. A lost rung is a lost link, so the holdover carries the board to a rejoin and never carries
+the station's time. The die's temperature is read two ways, by the H523's own two sensors, both
+free:
 
 | | the analogue sensor, on ADC1 | the DTS |
 |---|---|---|
@@ -136,7 +136,7 @@ The Barrel pod carries this sensor board and the unit-end Galvani boards, plugge
    │
    │ [Galvani port board │ buck │ MCU │— quiet gap —│ coils │ tip]
    │ cable end ──────────────────────────────────────────────────► tip end
-   └─ every cm between the buck and the coils is 1/r³ of interference (*Placing the RM3100*)
+   └─ every cm between the buck and the coils is 1/r³ of interference (*The sensor*)
 ```
 
 ## Rails — one buck, four inductor branches
@@ -363,7 +363,7 @@ two numbers on one grid: when it was asked for and when it was done.
 | PLL1 | source HSI, `HSIDIV` 1 · **M 8 → an 8 MHz reference** · N 33 + `FRACN` (nominal ratio 33.554432, so `FRACN` sits near 4542 and is not near zero) · P 2 → VCO 2²⁸, `P` 2²⁷. **The binary SYSCLK is made by the loop, not by an oscillator's value** — the HSI's nominal is 64.000000 MHz, 8.000000 behind `M`, and nothing about it is binary |
 | SYSCLK, AHB, APB1/2, timer kernel | **2²⁷ = 134.217728 MHz** |
 | **the grid** | **TIM2 on the segment's rung**, `ETR` on PA15 — **2¹⁹, and it is not a per-segment choice**: an Argus hands all four segments one number, its role's, and 2¹⁹ is what the mini tier's weakest medium carries (`../bifrost/HARDWARE.md`, `../galvani/README.md`) — divided to the sample rate by whole powers of two; nothing local is in the time path and there is no crystal to be in it |
-| the rung gone | missing edges on `ETR` are the loss event: the loop freezes on its last `FRACN` code, the holdover table takes over, and the degraded flag is set until the rung returns |
+| the rung gone | missing edges on `ETR` are the loss event: the loop freezes on its last `FRACN` code, the holdover table takes over, and the node mutes until the rung returns |
 
 ### Analogue and reference
 

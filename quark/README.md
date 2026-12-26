@@ -87,7 +87,7 @@ network pins *which* one. Full mechanics in
 emit. Calibration against Am-Be or Cf-252 is optional and is an institution's, never a workshop's.
 
 - **High voltage** — ~400 V on the GM tubes, 1300–1600 V on the He³ tube from a source tapped to
-  2000 V, up to 2400 V corona: lethal in every case. Insulation, a discharge path (the capacitors
+  2000 V, up to 3000 V corona: lethal in every case. Insulation, a discharge path (the capacitors
   hold their charge after power-off), a closed enclosure, no exposed terminal; above ~2 kV creepage
   and potted joints.
 - **Beryllium is never machined** — its dust causes berylliosis, sensitisation years later, at

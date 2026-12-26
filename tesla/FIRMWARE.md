@@ -96,14 +96,15 @@ echo; `ASSIGN_ADDR` by tag gives NUMBER and slot, `ACK`; **`GET slots` answers 1
 the second-NOD bit is set, 3 when the supplement bit is set too, and the card then gives the further
 NUMBERs and slots to the same tag. **The supplement's NUMBER is not negotiated: it is the base's +
 7** (`BUS.md`, *The supplement record*), so the card allocates the slot and the NUMBER follows from
-the arithmetic. `BUSCFG` (count, rate code 7, rung) locks HSE onto the wire, PLL1 to 2²⁸, the USART
-to the rung, MCO1 on, the converter started; the deadline is `round start + (slot − 1) × width` for
-each slot the node holds. `SYNC`, on a second's boundary, is captured on TIM2 CH2 (PB3) and loads
-`unix.0 · frame` at that edge **less `ROUTE`** — 2 × the written route in ticks of 2²⁸ before it, so
-the grid is the card's and not the delayed one (`../core/PROTOCOL.md` §7) — and **the converter is
-restarted on that grid**: `START` goes low at `SYNC` and high again on the node's next frame
-boundary, where the index `n` is loaded with frame × 8192. From there every sample has its index on
-the node's grid, 8192 samples to the frame, 2²⁰ to the second.
+the arithmetic. `BUSCFG` (count, rate code 7, rung) locks HSE onto the wire, PLL1 to 2²⁸, MCO1 on,
+the converter started, the USART still at 38 400; the deadline is `round start + (slot − 1) × width`
+for each slot the node holds. `SYNC`, on a second's boundary, is captured on TIM2 CH2 (PB3) and
+loads `unix.0 · frame` at that edge **less `ROUTE`** — 2 × the written route in ticks of 2²⁸ before
+it, so the grid is the card's and not the delayed one (`../core/PROTOCOL.md` §7) — and **the
+converter is restarted on that grid**: `START` goes low at `SYNC` and high again on the node's next
+frame boundary, where the index `n` is loaded with frame × 8192. From there every sample has its
+index on the node's grid, 8192 samples to the frame, 2²⁰ to the second. With the `SYNC` frame in,
+the USART moves to the rung.
 
 **`START`'s rise is the timer's, never the program's.** The converter runs from `LOCKED` at whatever
 phase it was started, up to a sample, 0.95 µs, off the grid, so it is restarted at every `SYNC`,
@@ -444,8 +445,8 @@ the classifier's rule set on a labelled set of recorded events; the source track
 slotted and must come out as UFO**; the emission rules — priority under 1024 events/s, the
 quarter-second states, the drop of an over-old record; the cells.
 
-**On the bench, against `HARDWARE.md`:** `CLKIN` at 2²⁵ ± 0 on a counter and `CLK_CNT` identical
-a second apart; three lanes aligned by the status byte; 65 mV at the chain input with the
+**On the bench, against `HARDWARE.md`:** `CLKIN` at 2²⁵ ± 0 on a counter and `CLK_CNT` within 64
+counts a second apart; three lanes aligned by the status byte; 65 mV at the chain input with the
 converters running; a strike simulator's edge timed to ±1 tick against a reference capture; the
 crosstalk calibration reproducing a known matrix; one field read alike in both positions of `GAIN`,
 and the relays found where they were left after a power-off; 24 h at 128 Hz with zero fillers.

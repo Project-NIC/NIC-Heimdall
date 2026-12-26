@@ -74,8 +74,8 @@ late by diffusion, partly recombined, and pulse height means nothing.
 by ion migration**: under bias the response drifts over hours, beyond the calibration chain.
 Watched, not built on.
 
-**The bought CsI + PIN module** — a survey meter's inside. **Without gain there is no 1 p.e. peak**,
-so no calibration chain. A fallback if the two-window assembly cannot be had.
+**The bought CsI + PIN module** — a survey meter's inside. **Without gain there is no one-cell
+step**, so no calibration chain. A fallback if the two-window assembly cannot be had.
 
 ## Scintillators not taken
 
@@ -272,10 +272,10 @@ side, read in a blanked window.
 
 **Nothing on any board asks for 0.1 °C.** The tubes' α defaults to 0, and Gadolin/Rhodion's thirteen
 tubes are one counting channel, one temperature. CsI(Tl)'s 0.3 %/°C holds the energy scale to 1 % at
-±3 °C, the SiPM bias rides the 1 p.e. servo, the photomultiplier's reading is a rating check. An NTC
-on a ratiometric divider puts no clock or edges beside a front end; a `TMP117` per head would have
-put a bus without CRC on the pulse cable, one bad head able to hold it. `I2C2` is free on all three
-boards.
+±3 °C, the SiPM's bias rides the servo on the one-cell step, the photomultiplier's reading is a
+rating check. An NTC on a ratiometric divider puts no clock or edges beside a front end; a `TMP117`
+per head would have put a bus without CRC on the pulse cable, one bad head able to hold it. `I2C2`
+is free on all three boards.
 
 ## A second bias converter for the PIN, and the `S3590` as the part
 
@@ -321,16 +321,17 @@ PB4, PB5 and `TIM3` are free.
 `MCO2` at 44.04 MHz into the `AD9251`'s `CLK`, `PDCK` from `DCOA` as "the word rate, 88.08 MHz". Per
 the datasheet's Figure 3 the interleaved output is double data rate — `DCOA` at the encode rate, one
 channel per level — so **a one-edge PSSI would have read one channel**. Now `MCO2` makes 88.08 MHz
-for `CLK+` and `PDCK` through a `74AUC2G34`, the converter divides by two, `SYNC` fixes the A/B
-parity; `DCOA` and `DCOB` are unconnected.
+for `CLK+` and `PDCK` through a `74AUC2G34`, the converter divides by two, a test pattern gives the
+A/B parity; `DCOA` and `DCOB` are unconnected.
 
 ## The clean-singles ladder on the gamma SiPM — superseded by the cumulant ruler and a tenfold step
 
 The 1 p.e. ladder histogrammed clean single pulses under 4 p.e. from a 1 ms stretch a second, `N`
 the peak spacing; the charge stage's scale was set by 14 MeV, a cell at 0.37 LSB.
 
-Two numbers killed it. A 6 × 6 mm SiPM at 25 °C fires ~3·10⁶ cells a second, so on a 1.5 µs tail
-four or five always decay under any one (a lone cell: e⁻⁹): **there are no clean singles**. And
+Two numbers killed it. A 6 × 6 mm SiPM fires ~1.6·10⁶ cells a second at 25 °C and ~1.8·10⁷ at
++60 °C, so on a 1.5 µs tail two or three, and in the heat 27, always decay under any one (a lone
+cell: e⁻⁵, e⁻⁵⁴): **there are no clean singles**. And
 0.37 LSB stands against 1.9 LSB of the channel's noise, beyond any filter. Replaced by
 Campbell's theorem: a random train of identical pulses has cumulants `λ·Nⁿ·∫hⁿ`, so `N =
 (4/3)·κ₄/κ₃` of the raw stream between events, Gaussian noise adding to neither. Variance over mean

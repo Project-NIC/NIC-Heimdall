@@ -13,7 +13,7 @@
 ## 1 The power chain
 
 ```
- panel ─ M12 ─ LMR43610 (5.0 V fixed; EN on a divider from the panel) ─▶ VBUS ┐
+ panel ─ M12 ─ LMR43610 (5.0 V; its EN on a divider from the panel) ───▶ VBUS ┐
                                                                               nPM1300 ── cell (one sodium-ion)
    VSYS ─┬─ BUCK1 2.4 V ─▶ nRF54LM20A · BMP585 · VDDIO · the pull-ups of the board's two buses
          ├─ BUCK2 2.4 V ─▶ the radio
@@ -56,13 +56,16 @@ unchanged. At its 120 mA bursts `BUCK2` holds 2.4 V to a cell of ~2.46–2.49 V.
 runs** 47 kΩ on `VSET2` sets `BUCK2` to its 2.4 V; `VSET1` has no such step, so 100 kΩ starts
 `BUCK1` at 2.2 V and the firmware writes the 2.4 V (PS v1.1, Tables 18 and 19).
 
-**The panel's stage — the house `LMR43610`**, its fixed 5.0 V into `VBUS`; the nPM1300's `IBUSLIM`,
-100 mA, the current limit; **its `EN` on a divider from the panel** — a precise rising threshold of
+**The panel's stage — the house `LMR43610R3RPER`**, set to 5.00 V by its divider, 30 kΩ and 7.5 kΩ
+(`../../galvani/HARDWARE.md`, *The passive set*) — with its `VOUT/FB` straight on the output this
+order code gives 3.3 V, under the nPM1300's 4.0 V — into `VBUS`; the nPM1300's `IBUSLIM`, 100 mA,
+the current limit; **its `EN` on a divider from the panel** — a precise rising threshold of
 1.16–1.23–1.30 V and 0.30–0.40 V of hysteresis — so it starts only when the panel holds its working
 voltage under load and stops at ~0.72 of it; set near that voltage it holds the panel there, a
-constant-voltage tracker. 1.6 µA not switching, 0.25 µA shut down, all of it from the panel; dark,
-the nPM1300 isolates `VBUS` below 3.6 V. **The panel** a small glass one, 6 V or 12 V class, 0.5–1
-W: the unit's day is a few mAh, and the panel only has to beat the cell's self-discharge.
+constant-voltage tracker. A few µA not switching and 133 µA in the divider, 0.25 µA shut down, all
+of it from the panel; dark, the nPM1300 isolates `VBUS` below 3.6 V. **The panel** a small glass
+one, 6 V or 12 V class, 0.5–1 W: the unit's day is a few mAh, and the panel only has to beat the
+cell's self-discharge.
 
 ## 2 The probes
 

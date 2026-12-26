@@ -16,7 +16,7 @@ nothing is deleted from it.
 ## Amplifier
 
 **`THS4551` in the 2 × 2 mm `RUN` — not taken.** Its lower parasitics pay at hundreds of
-megahertz; the loop closes at 27 MHz. The reference's `DGK` VSSOP-8 has no bottom pad.
+megahertz; the loop closes at ~70 MHz. The reference's `DGK` VSSOP-8 has no bottom pad.
 
 **`THS4541` on S1 — rejected.** 2.2 against 3.3 nV/√Hz, but an `i_n` of 1.9 against 0.5 pA/√Hz
 through Tesla's large `Rf1`: **~4 dB worse at 250 kHz**, where the timing lives, for ~7× the supply
@@ -145,7 +145,7 @@ already remove; unpopulated.
 
 **Droop at the band top traded for fold rejection — closed.** 6 dB of droop at 512 kHz buys 3.1 dB
 at the first fold for 2.9 dB of high-strip noise, the converter's noise rising with the signal after
-the FIR; 10 dB buys 7.3 for 7.0. **The rise-time strip pays, for MW carriers the notches remove
+the FIR; 10 dB buys 7.4 for 7.0. **The rise-time strip pays, for MW carriers the notches remove
 anyway.** The chain stays flat (`HARDWARE.md` §2).
 
 ## Antenna
@@ -197,8 +197,9 @@ azimuth cannot recover and the ±CG correlation with Quark's TGFs needs.
 
 **`LAT`'s converter term as the datasheet's latency time — superseded.** 4.79 µs (22 ticks with the
 front end) is the whole impulse response, `4 · OSR − 3` modulator cycles, plus a ~39-clock pipeline.
-An edge sees half the response, `2 · OSR − 2` cycles (1.79 µs), plus the pipeline (1.16 µs):
-2.95 µs, 14 ticks. **Every record was 1.9 µs early**, past the ±1 µs contract.
+An edge sees half the response, `2 · OSR − 2` cycles (1.79 µs), plus the pipeline (1.16 µs) and the
+input buffers (0.24 µs): 3.19 µs, 15 ticks. **Every record was 1.7 µs early**, past the ±1 µs
+contract.
 
 **Strike-capture timers as a deployment knob — superseded by the stream detector.** A few to eight
 timer capture channels, by network density, for near-simultaneous strikes. An event's time is now a

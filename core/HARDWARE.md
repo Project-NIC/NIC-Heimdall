@@ -123,17 +123,16 @@ board like everything else.
 ## Protection — on the block, on both pairs alike
 
 **The end of the cable decides what is fitted**, never the board and never the run length
-(`../galvani/README.md`, *The protection ladder*): every board at a source end carries one
-three-electrode tube, `2036-xx-SM`, to the common earthing point, then the series element and
-the transil; every board at a unit end carries no tube — the series element and the transil
-alone; an optical board carries none. Everything that leaves the enclosure is isolated, and a
-remote site is not earthed on purpose. Same on the data and the clock pair, plus
-source-side power protection. **None of it is on the node**: the ladder is on the Galvani board
-at the enclosure entry, and the board is the sacrificial part. A host's in-box link is a cable
-and carries no ladder, because nothing leaves.
-Threat model: we protect against nearby induction; a direct strike
-vaporises any node-level SPD — a cheap, sacrificial board is the accepted trade
-(`../galvani/README.md`, *The protection ladder*).
+(`../galvani/README.md`, *The protection ladder*): every board at a source end carries
+three-electrode tubes, `2036-xx-SM`, one on a feed and one on every data pair, to the common
+earthing point, and behind each the series element and the transil; every board at a unit end
+carries no tube — the series element and the transil alone; an optical board carries none.
+Everything that leaves the enclosure is isolated, and a remote site is not earthed on purpose. Same
+on the data and the clock pair, plus source-side power protection. **None of it is on the node**:
+the ladder is on the Galvani board at the enclosure entry, and the board is the sacrificial part. A
+host's in-box link is a cable and carries no ladder, because nothing leaves. Threat model: we
+protect against nearby induction; a direct strike vaporises any node-level SPD — a cheap,
+sacrificial board is the accepted trade (`../galvani/README.md`, *The protection ladder*).
 
 > **Node-input power is not the node's.** The input stage lives on the plugged Galvani board —
 > the island converter (`LT3748` off 48 V, `LT8316` off 300 V, one secondary onto the 12 V)
@@ -271,8 +270,8 @@ THE HEAD — three boards in one box, and every wire between them
               two microSD cards, one a mirror · the modem · Wi-Fi · BLE · USB
 
 
-   No link in this box is 485. The trunks are plain logic, the clock and PPS on a crossed
-   in-box cable are wires behind a buffer, Kronos's time bus to the cards is driven M-LVDS (DS91C176) and received
-   by THVD1450 — a 485 part used only as a receiver — non-isolated, and the two I²C buses
-   carry names rather than instants.
+   No link in this box is 485. The trunks are plain logic, the clock on a crossed in-box
+   cable is a wire behind a buffer and the PPS one through 33 Ω, Kronos's time bus to the
+   cards is driven M-LVDS (DS91C176) and received by THVD1450 — a 485 part used only as a
+   receiver — non-isolated, and the two I²C buses carry names rather than instants.
 ```

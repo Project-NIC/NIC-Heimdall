@@ -60,8 +60,8 @@ identity.
 | | inside the enclosure | **anything that leaves — the mast included** |
 |---|---|---|
 | barrier | none | **isolated, always** |
-| what it runs on | **the battery rail as it stands, handed on as the 12 V** | **48 V**, or **300 V** where 48 does not carry the load that far; a bought ModBus device takes **12 V** off the unit board's island, or off `G-12-S` at the station |
-| what is on the wire | **UART · I²C · the clock and PPS as wires behind a buffer; Kronos's time bus on M-LVDS** — no 485 at all | 485 or glass, and it starts on the board |
+| what it runs on | **the battery rail as it stands, handed on as the 12 V** | **48 V**, or **300 V** where 48 does not carry the load that far; a bought ModBus device takes **12 V** off its arm's `G-12-S`, at the station and behind a fed Palatine alike |
+| what is on the wire | **UART · I²C · the clock as a wire behind a buffer, the PPS as one through 33 Ω; Kronos's time bus on M-LVDS** — no 485 at all | 485 or glass, and it starts on the board |
 | the board | **none — a cable** | **a power board and a communication board at each end** |
 
 Not computed — decided by lightning, and the criterion is **inside-or-outside, never
@@ -150,11 +150,11 @@ regulates for anyone else. A unit power board hands out 12 V and nothing lower �
 Galvani board; a communication board has no terminal and no buck, it takes 3.3 V from its host
 over the connector.
 
-**The 12 V a bought device wants is a unit power board's island output on its tap** — a 10–30 V,
-12–24 V or 5–24 V window is the common supply spec of a bought part, and 12 V serves all three —
-or, a few metres from the station, `G-12-S`: the battery across a barrier and straight onto a
-short run, one board where a feed cell and a unit board would be two. Where the problem is reach
-rather than voltage, the host goes out there on a fed run and its leaves stay short behind it.
+**The 12 V a bought device wants is its arm's `G-12-S`** — the 12 V wire across a barrier and
+straight onto a short run, one board where a feed cell and a unit board would be two: off the
+battery at the station, off the unit board's tap behind a Palatine on a fed run. It follows what
+feeds it, so the device is chosen for its window (`HARDWARE.md`, *`G-12-S`*). Where the problem is
+reach rather than voltage, the host goes out there on a fed run and its leaves stay short behind it.
 
 ### The two choices, and they are independent
 
@@ -180,8 +180,9 @@ unit that must be switched alone takes a run of its own. **A NodBus mini segment
 board and its units chain on it**: they already share the segment's pair, so a unit that holds the
 bus takes the segment down whatever feeds it, and a feed of their own each would buy no failure
 domain the data does not already lose. A unit board shorted at its input — a transil gone short
-after a surge — takes its segment dark until it is replaced; one shorted behind its converter
-does not, because the unit board regulates its own output current.
+after a surge — takes its segment dark until it is replaced. One shorted behind its converter does
+not on 300 V, where the unit board regulates its own output current; on 48 V it does as well —
+`G-48-U` limits only its peak, so the fault stands until the source's `ALERT` takes the run off.
 
 ```
    A RUN, END TO END — four boards and two cables
@@ -251,7 +252,7 @@ on 5–6 sit side by side so the in-box cable is a six-way ribbon with two adjac
 | 5 | `A_SEL` | socket → board | **strapped low or high in the host's wiring, no processor pin**; crosses the `ISO1642` onto the `INA237`'s `A0`, `A1` grounded on the board: **0x40 low or unwired, 0x41 high** — two identical boards on one bus are two addresses, and a controller carries at most two power sockets. Stands between `SDA` and `SCL` |
 | 6 | `SCL` | host → board | the I²C clock |
 | 7 | `ALERT` | board → host | the `INA237`'s alarm, **high on alarm, a pin per socket on the host, never a wire-OR** — one stuck alarm must not blind the rest; **100 kΩ to ground on the host**, so an empty socket reads quiet. Beside `3.3 V` so a short there is a permanent alarm |
-| 8 | `3.3 V` | host → board | the host side of the `ISO1642`, a few milliamps |
+| 8 | `3.3 V` | host → board | the ammeter's island and the isolator's near side, ~16 mA |
 
 **The same connector carries Hermes, the head's BMS/MPPT converter**, on the Mayak: an I²C slave,
 3.3 V over the connector through a 0.15 A polyfuse, `ID` at 0.90, `ENABLE` not populated
@@ -534,7 +535,7 @@ path; the three-electrode part degenerates into two gaps in series the moment it
 What is left is the differential residue, and that is the transil's. The far end clamps no
 common mode at all, on purpose: the run's own impedance limits it (~110 Ω, 600 µH and 24 Ω a
 kilometre) and the barrier stops it. **A remote site is not earthed and is not going to be** — a
-bad earth is worse than none; a source board there carries its tube's footprint and leaves the
+bad earth is worse than none; a source board there carries its tube and leaves the
 strap unconnected, and branch spacing stops one strike taking all four branches
 (`../daedalus/CONSTRUCTION.md`).
 
@@ -671,14 +672,14 @@ arm is 50 m**, capped by its 12 V and not by the 485. **On glass the recommended
 the computed one**, and a mixed run is capped by its shortest branch.
 
 **The far end is one load, and the builder adds it up**: a measuring unit is 2 to 3 W by what is
-fitted, an optical communication board about 0.5 W, a bought device on the 12 V tap whatever it
-draws, a host with four ModBus arms ~7 W with an ordinary set of sensors and up to ~24 W with the
-arms on their limit. **The tables say what the unit board delivers at 12 V**, with the source
-cell's ceiling, the copper's `I²R` and the unit board's efficiency already inside. The method: the
-source cell supplies `P_s` at `V₀`, draws `I = P_s/V₀`, the copper takes `I²R`; where the cable is
-long enough that a constant-power load cannot be fed at all, the criterion `V_end = 75 % V₀`
-binds instead and `P = 0.1875·V₀²/R`; the run delivers the smaller of the two less the unit board's
-loss. Loop resistance, both cores at 20 °C: **22.93 Ω/km on 1.5 mm², 13.76 Ω/km on 2.5 mm²**.
+fitted, an optical communication board about 0.5 W, an arm's `G-12-S` on the 12 V tap up to 0.5 A, a
+host with four ModBus arms ~7 W with an ordinary set of sensors and up to ~24 W with the arms on
+their limit. **The tables say what the unit board delivers at 12 V**, with the source cell's
+ceiling, the copper's `I²R` and the unit board's efficiency already inside. The method: the source
+cell supplies `P_s` at `V₀`, draws `I = P_s/V₀`, the copper takes `I²R`; where the cable is long
+enough that a constant-power load cannot be fed at all, the criterion `V_end = 75 % V₀` binds
+instead and `P = 0.1875·V₀²/R`; the run delivers the smaller of the two less the unit board's loss.
+Loop resistance, both cores at 20 °C: **22.93 Ω/km on 1.5 mm², 13.76 Ω/km on 2.5 mm²**.
 
 **48 V** — `G-48-S` at ~25 W into `G-48-U` at ~85 %:
 
@@ -754,16 +755,16 @@ re-transforms: `G-300-S` at the station feeds `G-300-U-40` at the remote Argus, 
 are the site's wire — the Argus card's terminals, then four `G-300-S` for the outgoing runs, tap
 after tap, 3.33 A on the wire and never on a ribbon; reach resets at every such site. Four optical
 ports alone draw ~2.6 W (4 × 578 mW on 3.3 V ÷ 0.9), a tenth of `G-48-S`'s ~25 W, and the whole card
-~3.2 W — before its segments' units are counted — **a remote Argus is a 300 V run by its sum, not by
+~3.5 W — before its segments' units are counted — **a remote Argus is a 300 V run by its sum, not by
 a rule.**
 
 The site's load by module class, the card and four ports, back to the battery:
 
 | module | 12 V bus | `G-300-U-40` | `G-300-S` | from the battery |
 |---|---|---|---|---|
-| 100 mA | 3.2 W | 3.8 W | 5.1 W | 6.0 W |
-| 150 mA | 4.8 W | 5.6 W | 7.5 W | 8.8 W |
-| 300 mA | 9.3 W | 10.9 W | 14.6 W | 17.2 W |
+| 100 mA | 3.5 W | 4.2 W | 5.6 W | 6.5 W |
+| 150 mA | 5.1 W | 6.0 W | 7.9 W | 9.3 W |
+| 300 mA | 9.6 W | 11.3 W | 15.1 W | 17.7 W |
 
 The 100 mA row is `../bifrost/argus/HARDWARE.md`'s own count; the 150 and 300 mA rows scale it by
 the module's draw and are estimates. The 300 mA row is the 52/84 Mb/s class, fitted nowhere; it is
@@ -833,15 +834,15 @@ are a different drawing.
 ### `G-48-U` — power, unit, 48 V
 
 Takes 48 V off the cable and delivers **12 V** on its two terminals — an input and a tap, the same
-node; a bought device takes it off the tap. Its second feed pair carries the feed on, behind this
-board's ladder, to the next unit on a chained segment.
+node; the arms' `G-12-S` at a Palatine take it off the tap. Its second feed pair carries the feed
+on, behind this board's ladder, to the next unit on a chained segment.
 
 ```
  48 V ══▶ 2× 5.0SMDJ54A ─▶ bulk ─▶ LT3748 · ISC165N15NM6 ─▶ 750311607 ─▶ V10P10 ─┐
   through   across the pair          R_SENSE 15 mΩ            2.5:1, 14 µH   100 V     │ THE BARRIER
   the gland no tube and no chokes — a unit end floats                                     ▼
                                                                                               12 V ─▶ 5.0SMDJ12A ─┬─▶ the two terminals ─▶ the unit
-                                                                                                                   └─▶ the tap — a bought device, ≤ 0.5 A
+                                                                                                                   └─▶ the tap — an arm's G-12-S, ≤ 0.5 A
  INA237 + ISO1642 on the input · the feed straight through on the second pair, so units chain
 ```
 
@@ -863,14 +864,15 @@ board's ladder, to the next unit on a chained segment.
 board, where a 40 mm pipe is the whole volume and its winding is 9 mm tall against 23.5;
 `G-300-U-40` is a 12 V bus of that size anywhere. Everything else is common — the same `LT8316`,
 the same `FCD260N65S3`, the same 300 V ladder, the same connectors, the same telemetry. They
-differ in the winding, in `R_SNS` and in the rectifier.
+differ in the winding, in `R_SNS` and the resistors that follow it, in the bank and the output's
+capacitors, and in the `ID`.
 
 ```
  300 V ══▶ 2× 5.0SMDJ350A ─▶ the ~2 µF bank ─────────────────────▶ LT8316 · FCD260N65S3 ─▶ [ the winding ] ─▶ [ the diode ] ─┐
    through   across the pair                                          quasi-resonant                                          │ THE BARRIER
    the gland no tube and no chokes — a unit end floats                                                                           ▼
                                                                                                                              12 V ─▶ 5.0SMDJ12A ─┬─▶ the two terminals ─▶ a unit
-                                                                                                                                                  └─▶ the tap — a device, or a remote site's wire
+                                                                                                                                                  └─▶ the tap — an arm's G-12-S, or a remote site's wire
  INA237 + ISO1642 on the input
 ```
 
@@ -888,10 +890,10 @@ differ in the winding, in `R_SNS` and in the rectifier.
 
 - **in:** 300 V through the gland · **out:** 12 V on the two terminals; `SDA · SCL · ALERT` on the
   connector
-- **standing loss:** the leakage clamp's, 0.39 W on `G-300-U-6` and 0.28 W on `G-300-U-40` whatever
+- **standing loss:** the leakage clamp's, 0.38 W on `G-300-U-6` and 0.28 W on `G-300-U-40` whatever
   the load. The `LT8316` itself draws 12 µA on `V_IN` off and 75 µA on `BIAS` in burst, milliwatts
-  at 300 V, and the island its 1.5 mA on the host's 3.3 V; it bursts down to 3.5 kHz, so the minimum
-  load is ~1 % of the rating
+  at 300 V, and the ammeter its ~16 mA on the host's 3.3 V; it bursts down to 3.5 kHz, so the
+  minimum load is ~1 % of the rating
 - **parts, `G-300-U-6`:** `LT8316` · `FCD260N65S3` · `11338-T195` · `V10P10-M3` · the RCD clamp,
   `US3M` · `INA237` · `ISO1642` · the island `SN6505B` · `750313734` · 2× `PMEG10020ELR` · 2×
   `5.0SMDJ350A` · `5.0SMDJ12A` on the 12 V output · the ceramic bank
@@ -938,7 +940,8 @@ power socket.** No unit-end partner: the load takes the 24 V straight, on a 2-co
 and nothing regulates after the barrier but the cell itself. It taps the 12 V wire on its own
 terminals and takes 3.3 V and `ENABLE` off the power connector — **and `ENABLE` is the switch**: the
 host raises it for the duration of the load's run, and otherwise the cell stands off with the
-`LT3748`'s `EN/UVLO` held low and the board draws nothing.
+`LT3748`'s `EN/UVLO` held low and the board draws only its ammeter's
+~16 mA of the host's 3.3 V.
 
 ```
  12 V off the wire, two terminals ─▶ LT3748 · ISC165N15NM6 ─▶ 750311592 ─▶ V10P10-M3 ─┐
@@ -988,8 +991,8 @@ and `LINE_EN` strapped or driven there — and a source end fits the tubes and t
 ```
 
 - **in:** 3.3 V and logic from the host · **out:** three 485 pairs on the data cable
-- **draw, on the host's 3.3 V:** ~75 mA at a source end, ~18 mA at a unit end, ~130 mA mid-burst;
-  the line side alone 57 / 5 mA
+- **draw, on the host's 3.3 V:** ~78 mA at a source end, ~21 mA at a unit end, ~130 mA mid-burst;
+  the line side alone 59 / 8 mA
 - **at a source end:** the tubes and their earth strap fitted; at a unit end left off — the same
   board
 - **parts:** `SN6505B` · `750313734` · 2× `MBR0520LT1G` · 3× `ISO1450` · 3× `SM712` · 12× 10 Ω · 3×

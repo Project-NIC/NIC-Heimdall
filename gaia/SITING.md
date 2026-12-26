@@ -132,8 +132,8 @@ Lobos de Afuera failed the slope test below (`WHY.md`).
 **An islet must sit on the slope, not on the shelf.** Islas Marías measures 30 km to the full toe,
 the shortest haul in the network, over 2 905 m of water already at 20 km; Isla Mocha measures 48 km
 and Isla Santa María 76. A shelf-locked islet puts the toe hundreds of kilometres out. The islet
-buys cable, not pressure: the toe off it is still kilometres down. The measured per-site numbers are
-`../atlantis/README.md`'s; the raw run is `bathy-per-site.csv`.
+buys cable, not pressure: the toe off it is still kilometres down. The numbers site by site are
+`bathy-per-site.csv`, their summary `../atlantis/README.md`'s.
 
 ## The storm network — variant 1, computed against what each instrument sees
 
@@ -164,15 +164,17 @@ azimuths are not in the model yet: their paths count as if they radiated all rou
 **The selection.** From 135 candidates — places with people, a road and power — a greedy pass takes
 the one that adds most and keeps 500 km between stations, until a station adds less than one target.
 A station inside a basin or within 300 km of its edge is reached by storms and is built for the
-worst (`../core/POWER.md` §2). **The place is chosen for the geometry, people or none**: rule 2
-holds for the first wave; a storm station brings its own infrastructure.
+worst (`../core/POWER.md` §2); so are Hilo, Ponta Delgada and San Pedro Mártir, further out, for a
+tropical storm or a hurricane has passed within 100 km of each — Iselle in 2014, Gordon in 2012,
+Hilary in 2023 (NHC, *Tropical Cyclone Reports*). **The place is chosen for the geometry, people or
+none**: rule 2 holds for the first wave; a storm station brings its own infrastructure.
 
 **The uplink follows what the place has.** Where the local network reaches — fibre, a mobile
 network, Wi-Fi — it carries the station. Where nothing reaches, **Starlink switched per session**
 (`../core/UPLINK_TRANSPORT.md`, *the exception*), with the sun and the pack sized for it.
 
 **The result — 50 stations.** The GNSS and the pressure want them within a few hundred kilometres
-of the storms, so 42 stand there, on islands and coasts:
+of the storms, so 42 stand there, all but Tonantzintla on islands and coasts:
 
 - **31 inside a basin:** Papeete · Rarotonga · Apia · Nuku'alofa · Nouméa · Honiara · Pohnpei · Guam
   · Koror · Naha · Tokyo · Busan · Hong Kong · Da Nang · Manila · Darwin · Broome · Townsville ·

@@ -21,7 +21,7 @@ and the program, which finds what is fitted (`FIRMWARE.md` §2).
 | sensors | `ADXL355` · `SCH16T-K01` · `RM3100` | `ADXL355` · `SCH16T-K01` · three geophones on an `ADS127L14` |
 | the line and the feed | laid out on the board: copper, 48 V | the two Galvani bodies: any run of the station |
 | rails | 3.3 V | 3.3 V · 5.0 V and 1.8 V for the geophones |
-| board | 25 × 300 mm, 1.6 mm, 4 layers | round, 98 mm, 2.0 mm thick, 4 layers |
+| board | 25 × 160 mm, 1.6 mm, 4 layers; the magnetometer's 25 × 35 mm | round, 98 mm, 2.0 mm thick, 4 layers |
 | connectors | none, the cable is soldered on | `NB IN` · `PWR IN` · `12V` (`../galvani/README.md`, *Connector names*) |
 
 - **Crystal-less.** HSE is the arriving clock, 2²², in bypass; a NOD carries no crystal.
@@ -31,20 +31,21 @@ and the program, which finds what is fitted (`FIRMWARE.md` §2).
 - **SWD** on Tag-Connect's `TC2030-NL` pads, no part.
 
 **Every sensor in one orientation.** Each PCB places its sensors on the same measurement axes — by
-the datasheets' axis drawings, not by the packages — so one levelling matrix serves all of them. The
-gyroscope makes it necessary: at rest it reads zero and has no gravity to be levelled against, so
-the layout is its calibration. What remains is the placement's ~1° and each chip's own 1 % between
-its axes and its package. The noise separation of the layout comes first; the common orientation is
-kept within it.
+the datasheets' axis drawings, not by the packages — so one levelling matrix serves all of them, and
+the magnetometer's board is set in one plane with the strip's (`CONSTRUCTION.md`). The gyroscope
+makes it necessary: at rest it reads zero and has no gravity to be levelled against, so the layout
+is its calibration. What remains is the placement's ~1° and each chip's own 1 % between its axes and
+its package. The noise separation of the layout comes first; the common orientation is kept within
+it. **The X of these axes runs across the strip**, level whether the tube stands or lies: the
+calibration needs one that is never upright (`FIRMWARE.md` §7).
 
 ### Two hookup rules
 
 1. **One buck for every chip on 3.3 V.** Each sensor's supply and its interface sit on branches of
-   one node (*The supply*). The "IO must not exceed core", "≤ 100 mV apart" and power-sequencing
-   clauses of the MEMS sheets all trace to ESD diodes between the two domains; branches off one buck
-   satisfy all of them by construction — they differ only by millivolts across their inductors, and
-   `L_IO` carries no more capacitance than `L_ANA` or `L_SCH`, so an interface never rises before
-   its supply.
+   one node (*The supply*). The ADXL355 wants `VDDIO` up no later than `VSUPPLY` (Rev. B, *Power
+   Sequencing*), the RM3100 its two supplies within 0.1 V; branches off one buck give both by
+   construction — they differ only by millivolts across their inductors, and `L_IO` carries no more
+   capacitance than `L_ANA` or `L_SCH`, so an interface is never up after its supply.
 2. **33 Ω in series on every SPI line**, as everywhere in the station — it damps ringing.
 
 ### The sensors' own pins
@@ -79,16 +80,16 @@ kept within it.
 node's timebase on `EXT_CLK` and phased by `SYNC`, so its samples sit on the grid (`FIRMWARE.md`
 §5).
 
-| parameter | value |
+| parameter | value (Rev. B) |
 |---|---|
-| noise density | 25 µg/√Hz |
+| noise density | 22.5 µg/√Hz |
 | range | ±2 / ±4 / ±8 g — **±2 g** in service |
 | resolution | 20 bits; 3.9 µg a step at ±2 g (256 000 LSB/g) |
 | package | LCC-14, 6.0 × 6.0 × 2.1 mm, hermetic |
 | cross-axis | 1 % |
 
 The hermetic LCC is what holds its zero over years in the ground. **±2 g keeps it noise-limited**:
-3.9 µg a step against 25 µg/√Hz; at ±8 g the step is 15.6 µg and eats the margin. Range is the
+3.9 µg a step against 22.5 µg/√Hz; at ±8 g the step is 15.6 µg and eats the margin. Range is the
 other accelerometer's job.
 
 ### Accelerometer and gyroscope — SCH16T-K01 (Murata), SPI2
@@ -129,22 +130,30 @@ both boards. It is the temperature of the `REPORT` frame; no sensor's compensati
 
 ## The strip
 
-**Everything on one narrow board**, because its tube is closed for good and has no room for two
-boards beside a third: Galvani's copper line, a 48 V converter, the processor, the two MEMS and the
-magnetometer, in this order from the cable:
+**Everything but the magnetometer on one narrow board**, because the tube is closed for good and has
+no room for two boards beside a third: Galvani's copper line, a 48 V converter, the processor and
+the two MEMS. **The magnetometer stands on a small board of its own at the far end**, on a ribbon; a
+strip without it is the first board alone. From the cable on:
 
 | from the cable's end | what stands there |
 |---|---|
 | 0–35 mm | the feed's two pads, its transils and its converter |
 | 35–100 mm | the line: the pairs' eight pads and the line side along one edge, the three `ISO1450` and the line-side winding across the barrier, their logic along the other edge |
 | 100–130 mm | the 3.3 V buck, the processor, the `TC2030-NL` pads, the LED |
-| 130–160 mm | the ADXL355, the SCH16T, the thermometer |
-| 160–265 mm | nothing but the RM3100's lines and rails over the ground plane |
-| 265–300 mm | the RM3100 |
+| 130–160 mm | the ADXL355, the SCH16T, the thermometer, the ribbon's pads |
+| 160–265 mm | nothing but the ribbon |
+| 265–300 mm | the RM3100's board |
 
 **The empty 10 cm are the magnetometer's.** The SCH16T draws 41 mA; round a loop of 1 cm² they make
 0.8 nT at 100 mm, and they are steady, so the calibration takes them out. The converters, whose
 currents move, stand 15 cm and more from the coils.
+
+**The ribbon** has eleven wires: `AVDD` and `DVDD`, a ground beside each, `SCK3`, `MISO3`, `MOSI3`,
+`CS_RM`, `DRDY_RM`, `NTC_EN` and `NTC`.
+
+**Open until the boards are drawn:** how the ribbon's ends are fastened; and whether the line and
+the converter stay on this board, as here, or become two Galvani boards of their own in a wider
+tube.
 
 **Three islands and two gaps.** The feed's side, the line's side and the logic have no copper in
 common. Between the line's side and the logic the board keeps the `ISO1450`'s own 8 mm on every
@@ -165,7 +174,7 @@ every load, so its frequency stands still and the sensors hear one line and not 
 | the transils | 2× `5.0SMDJ54A` in parallel across the pads, clamp ~87 V — the feed's whole ladder at a unit end (`../galvani/HARDWARE.md`) |
 | the bulk | 3× 2.2 µF 100 V X7R 1210 |
 | `L1`, the winding | **`LPD8035V-333MRC`** (Coilcraft), 1:1, 33 µH, 1.0 A, 0.66 Ω a winding, 8.0 × 6.4 × 3.5 mm, **1500 V rms for a minute** between the windings, functional insulation (Document 1173) |
-| `D1`, the rectifier | `DFLS1150-7`, 150 V 1 A: it sees 48 + 10 = 58 V, and 97 V while the transils clamp |
+| `D1`, the rectifier | `DFLS1150-7`, 150 V 1 A: it sees the feed, 48 V, and 87 V while the transils clamp (SNVS783K, Eq. 31) |
 | the primary's output | 1 µF 50 V 0805 + 100 nF |
 | the output | 2× 10 µF 50 V 1206 + 100 nF, and one `5.0SMDJ12A` across it, as on every unit power board: should the converter fail, the rail ends in it and not in the buck |
 
@@ -185,8 +194,9 @@ every load, so its frequency stands still and the sensors hear one line and not 
   0.23 V on `FB` at 48 V, 0.19 V at 27 V, against the 25 mV the part asks.
 - **The secondary's dotted end is the logic's ground**, the other end `D1`'s anode: it conducts
   while the lower switch does.
-- **The draw**: 0.33 W typical and 0.70 W at the ceiling go into the 3.3 V buck; at the efficiency
-  the sheet's Figure 8-11 gives at such loads, ~60 and ~70 %, 12 and 21 mA are taken from 48 V.
+- **The draw**: 0.35 W typical and 0.70 W at the ceiling go into the 3.3 V buck; at ~60 and ~70 %,
+  12 and 21 mA are taken from 48 V. The sheet's curve for 48 V (Figure 8-11) begins near 60 mA, so
+  the typical load's 60 %, at half of that, is drawn on from it.
 - **No capacitor across the barrier**, as nowhere in the station.
 - **No telemetry of the feed here**: the source end measures the run's voltage and current
   (`../galvani/README.md`).
@@ -217,15 +227,15 @@ tube:
 - **`SKEW` is 0**: the clock and the data pass the same part (`../core/PROTOCOL.md` §7).
 - **The board says which it is** on `PE3`: tied to ground on the strip, open on the plate.
 
-### Magnetometer — RM3100, SPI3, by population
+### Magnetometer — RM3100, SPI3, a board of its own
 
 **Built from the chipset**: the 13156 ASIC, two 13104 Sen-XY-f coils and one 13101 Sen-Z-f, **`REXT`
 33 kΩ thin-film 0.1 %** — the timing reference, the oscillator budget's one precision resistor — and
 **6× 120 Ω**, JLCPCB Basic, in series with the coils for PNI's 121 Ω thin film, a gain term that
 cancels to first order in the ± polarity difference; the rest is gain calibration and temperature
 regression. `SSN` on PD1, `DRDY` on PD10, `I2CEN` (pin 22) to ground, which makes the port an SPI.
-Its `AVDD` and `DVDD` are two branches of the board's 3.3 V, their inductors at the buck and no
-magnetic part beside the coils (*The supply*).
+Its `AVDD` and `DVDD` are two branches of the 3.3 V, their inductors at the buck on the other board:
+no magnetic part stands beside the coils (*The supply*).
 
 **An NTC is epoxied between the coils** — the drift regression's thermometer travels with the
 sensor, on a divider switched from `NTC_EN` to an ADC pin; no 1-Wire part in the coils' field. The
@@ -255,7 +265,11 @@ One upright `PS-4.5B` and two lying `PSH-4.5B`, square to each other:
 **A geophone is a coil on a spring in a magnet's field**: it gives a voltage by its speed against
 the case. **Loaded into a virtual short it measures acceleration**: the current brakes the coil, the
 braking is 230 /s against the spring's 28.3 rad/s, and between 0.55 and 37 Hz the current follows
-the ground's acceleration. The board measures that current.
+the ground's acceleration. The board measures that current. **Its response is a zero at the origin
+and two poles**, `s / (s² + 230 s + 28.3²)`, 3.53 and 226.47 rad/s: 3 dB down at 0.55 and 37 Hz, 28°
+ahead at 1 Hz, which is 77 ms, and 27° behind at 20 Hz, 3.8 ms. The node leaves it in, the archive
+carries it (`../core/INTEROP.md`, *No field calibration*), and the server takes it out before it
+lays a geophone over a MEMS.
 
 ### The front — one amplifier a geophone
 
@@ -414,7 +428,7 @@ the plate with the 12 V of the unit power board.
 | the divider, `FB` (1) | `R1` 680 kΩ / `R2` 150 kΩ, 1 % → 3.320 V against the 0.6 V reference |
 | `MODE/S-CONF` (8) | **9.1 kΩ 1 % to ground** — external feedback, **forced PWM, 2.5 MHz**, no output discharge (the sheet's Smart-CONFIG setting 4; ~2.7 MHz at 12 V in) — the sensors listen, and forced PWM keeps a fixed frequency at any load. The on-time at 14.7 V in is 90 ns against the part's 40 ns minimum |
 | the inductor, `SW` (4) | 2.2 µH, Sunlord `WPN252012H2R2MT` — the house cell's, the branches' part |
-| `C_OUT` | 2× 10 µF 50 V 1206 + 100 nF. With the 10 µF before each branch and those of the plugged boards the node carries ~100 µF, the most the sheet allows, so nothing more is hung on it |
+| `C_OUT` | 2× 10 µF 50 V 1206 + 100 nF. With the 10 µF before each branch and those of the plugged boards the node carries ~100 µF. The sheet lets 47 µF stand on the output and more only behind 10 mΩ of trace (§9.3.1), so each branch's 10 µF stands at its inductor, that far from the buck, and nothing more is hung on the node |
 | `PG` (2) | PD14, 100 kΩ to the 3.3 V |
 
 **The branches**, each the station's shielded 2.2 µH `WPN252012H2R2MT` from the buck's node into
@@ -466,13 +480,13 @@ On the 3.3 V, typical and at the ceiling:
 | the H523 at 2²⁷, VOS2, from flash with the cache on — the sheet gives 13 mA with every peripheral off and 29 mA with every one on, 39 mA at 85 °C | ~20 mA | 40 mA |
 | the SCH16T | 41 mA | 47 mA |
 | the ADXL355 0.2 · the continuous lines, `CLK` 2²² in, `EXT_CLK` 2²⁰ out | ~1.2 mA | ~1.2 mA |
-| **the strip** besides: the RM3100 ~1 at 96 axis reads a second, 200 cycle counts · its line side 18, 80 at the ceiling | ~19 mA | ~81 mA |
-| **the plate** besides: the 1.8 V rail · the power board's telemetry ~3 · the communication board, copper 18 or glass ~55, 80 or 125 at the ceiling | 34 · ~71 mA | ~102 · ~147 mA |
-| **the strip** | **~81 mA** | **~170 mA** |
-| **the plate** — copper · glass | **~96 · ~133 mA** | **~190 · ~235 mA** |
+| **the strip** besides: the RM3100 ~1 at 96 axis reads a second, 200 cycle counts · its line side 21, 80 at the ceiling | ~22 mA | ~81 mA |
+| **the plate** besides: the 1.8 V rail 13, 19 at the ceiling · the power board's ammeter ~16, 20 · the communication board, copper 21 or glass ~55, 80 or 125 (`../galvani/HARDWARE.md`, *What a communication board costs the host's 3.3 V*) | 50 · ~84 mA | ~119 · ~164 mA |
+| **the strip** | **~84 mA** | **~170 mA** |
+| **the plate** — copper · glass | **~112 · ~146 mA** | **~207 · ~252 mA** |
 
-**14–22 % of the `TPS629206` typical and 28–39 % at the ceiling**, inside the station's 40–50 / 70 %
-rule. Off its 12 V the plate takes 0.6 W typical on copper and 1.1 W at the ceiling on glass, the
+**14–24 % of the `TPS629206` typical and 28–42 % at the ceiling**, inside the station's 40–50 / 70 %
+rule. Off its 12 V the plate takes 0.6 W typical on copper and 1.2 W at the ceiling on glass, the
 5 V rail counted.
 
 **No three-terminal buck module**: its inductor and its light-load behaviour are the vendor's, and
@@ -649,7 +663,7 @@ instants sit on the grid by construction and the archive's differences need no r
 | HSE | bypass |
 | PLL1 | M 1 · N 64 · P 2 → VCO 2²⁸ = 268.435456 MHz, `P` 2²⁷ |
 | SYSCLK, AHB, APB1/2, timer kernel | **2²⁷ = 134.217728 MHz**, no further division |
-| the clock gone | HSI fallback and the degraded flag (`../core/blocks/clocks.md`); the off sequence drops the clock the same way and the returning feed is the wake (`../core/PROTOCOL.md` §7) |
+| the clock gone | the CSS puts the core on the HSI and the node mutes until the clock is back (`FIRMWARE.md` §4); the off sequence drops the clock the same way and the returning feed is the wake (`../core/PROTOCOL.md` §7) |
 
 Every timer counts 2²⁷, the grid a card measures on, so a tick here and a tick on the card are the
 same tick and a conversion to the 2²³ timebase is a shift of four bits.
@@ -673,7 +687,7 @@ either board. The processor's ADC measures only the two `ID` ratios and the coil
 | `STM32H523VET6`, LQFP100 | 1 | 1 | the processor |
 | `ADXL355` | 1 | 1 | SPI1, the precise accelerometer |
 | `SCH16T-K01` | 1 | 1 | SPI2, the second accelerometer and the gyroscope |
-| RM3100 chipset — 13156 + 2× 13104 + 13101 | 1 set | — | SPI3, by population |
+| RM3100 chipset — 13156 + 2× 13104 + 13101 | 1 set | — | SPI3, on its own board, by population |
 | 33 kΩ thin-film 0.1 % · 120 Ω 1 %, Basic `C22787` | 1 · 6 | — | the RM3100's `REXT` · its coils' series resistors |
 | NTC + switched divider | 1 | — | between the coils, with the RM3100 |
 | `TMP117` or `STS35` | 1 | 1 | the thermometer, by population |
@@ -682,7 +696,7 @@ either board. The processor's ADC measures only the two `ID` ratios and the coil
 | `OPA2388IDR` | — | 2 | the front and the middle |
 | 3.65 kΩ 0.1 % · 100 nF C0G 1206 | — | 3 · 3 | `R_F` · `C_F` |
 | `BAV99` | — | 3 | across each coil |
-| 100 Ω 1 % · 16 kΩ 1 % · 27 Ω 1 % | — | 3 · 3 · 8 | +IN and the test · the converter's inputs |
+| 100 Ω 1 % · 16 kΩ 1 % · 27 Ω 1 % | — | 3 · 3 · 6 | +IN and the test · the converter's inputs |
 | `REF3425IDBVR` | — | 1 | the 2.5 V |
 | `SN74AXC4T245PWR` | — | 3 | the levels |
 | `BMI-S-205-F` and `BMI-S-205-C` | — | 1 | the can over the front |
@@ -690,7 +704,8 @@ either board. The processor's ADC measures only the two `ID` ratios and the coil
 | `LPD8035V-333MRC` | 1 | — | its winding |
 | `DFLS1150-7` · `BAT54WS` | 1 · 1 | — | its rectifier · its `VCC` |
 | 200 kΩ · 150 kΩ · 47 kΩ · 8.2 kΩ · 6.8 kΩ · 1 kΩ, 1 % | 1 each | — | its settings |
-| 1 nF C0G · 10 nF · 100 nF 50 V | 1 each | — | its ripple · `BST` · `FB` |
+| 1 nF C0G · 100 nF 50 V | 1 each | — | its ripple · `FB` |
+| 10 nF | 1 | 1 | its `BST` · the 5.0 V regulator's `BYPASS` |
 | `5.0SMDJ54A` · `5.0SMDJ12A` | 2 · 1 | — | across the feed · across the 10 V |
 | 2.2 µF 100 V X7R 1210 · 100 nF 100 V X7R 0805 | 3 · 1 | — | the feed's bulk |
 | `ISO1450BDWR` | 3 | — | the line |
@@ -702,7 +717,7 @@ either board. The processor's ADC measures only the two `ID` ratios and the coil
 | `LP2985A-50DBVR` · `TPS7A2018PDBVR` | — | 1 each | 5.0 V · 1.8 V |
 | `GZ2012D601TF` (`C1017`) | — | 2 | the converter's two 1.8 V supplies |
 | 2.2 µH `WPN252012H2R2MT` (`C98350`) | 8 | 8 | the bucks' inductors and the branches |
-| 10 µF 50 V 1206 | 24 | 24 | the rails, each inductor before and behind |
+| 10 µF 50 V 1206 | 22 | 24 | the rails, each inductor before and behind |
 | 2.2 µF X7R 0805 | — | 5 | the converter's pins |
 | 1 µF 50 V 0805 | 10 | 10 | `VCAP` 4 · the sensors' regulators and `V3P3` 4 · the supplies 2 |
 | 47 µF 50 V hybrid polymer | — | 1 | the 12 V input |

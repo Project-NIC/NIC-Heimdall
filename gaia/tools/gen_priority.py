@@ -106,26 +106,26 @@ tren = [
    "Hikurangi Trench (New Zealand)","Slow-slip + megathrust; North Island coast","#c53030")),
 ]
 tsites = [
- pt(-176.6,51.9,"Aleutian Islands (Adak-class)","Slope toe within ~km; the arc itself is the aperture",RED,"star"),
- pt(151,46,"Kuril Islands","Steep deep flanks close in — short cable to full-transport water",RED,"star"),
+ pt(-176.6,51.9,"Aleutian Islands (Adak-class)","The arc itself is the aperture",RED,"star"),
+ pt(151,46,"Kuril Islands","Steep, deep flanks; the island chain spans the strike",RED,"star"),
  pt(141.5,38,"Japan Pacific islet","Co-sited with the DART/GSN backbone; magnetometer + borehole seismo",RED,"star"),
  pt(128,26,"Ryukyu (Okinawa arc)","Nankai/Ryukyu front; island chain spans the strike",RED,"star"),
- pt(125,14,"Luzon east coast","Philippine Trench; deep water near shore",RED,"star"),
+ pt(125,14,"Luzon east coast","Philippine Trench; an archipelago over the thrust",RED,"star"),
  pt(98,-1,"Mentawai / Nias (Sumatra)","2004 source region; outer-arc islands over the toe",RED,"star"),
- pt(110,-8,"Java south coast islet","Sunda Trench; steep shelf drop",RED,"star"),
+ pt(110,-8,"Java south coast islet","Sunda Trench; the south coast faces it whole",RED,"star"),
  pt(168,-17,"Vanuatu","New Hebrides arc; dense small islands, deep between them",RED,"star"),
  pt(185,-21,"Tonga","Kermadec convergence; atoll line resolves speed",RED,"star"),
  pt(178,-38.5,"Gisborne / Hikurangi (NZ)","Slow-slip laboratory; land + shelf sondes",RED,"star"),
  pt(-73.5,-37,"South-central Chile islet","1960 rupture zone; long straight trench parallel",RED,"star"),
- pt(-88,12.5,"Central America Pacific","Middle America Trench; short deep cable",RED,"star"),
+ pt(-88,12.5,"Central America Pacific","Middle America Trench; frequent tsunamigenic thrust",RED,"star"),
  pt(-126,49,"Vancouver Island","Cascadia; islets over the slope toe",RED,"star"),
  pt(-61,14.7,"Martinique (Lesser Antilles)","Caribbean arc; island-network aperture",RED,"star"),
 ]
 write("priority-tsunami.geojson", fc(
  "NIC priority — tsunami (subduction zones + island array sites)",
  "Red lines = major subduction trenches (tsunami sources). Red stars = recommended island-arc array sites: "
- "the magnetometer sits at the toe of the island slope (deep water within ~km), the borehole seismo drops in a "
- "pipe, the radar watches the surface — short cables, no 50 km haul to the trench. Representative, not exhaustive.",
+ "the magnetometer sits at the toe of the island slope, tens of kilometres out (bathy-per-site.csv), the seismometer "
+ "is grouted into a drilled hole, the radar watches the surface. Representative, not exhaustive.",
  "USGS/Global CMT · NOAA NCEI · gauss/ARRAY.md · atlantis/README.md",
  tren + tsites))
 

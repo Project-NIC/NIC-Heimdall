@@ -488,18 +488,19 @@ station and does not change for a board whose processor runs 1.8 V. **Fixed-dire
 translators** — two `SN74AXC8T245`, one a direction (1.2–3.6 V, push-pull on both sides, ns-class
 edges), the inbound with `DIR1` and `DIR2` to ground, the outbound with `DIR1` to 1.8 V and `DIR2`
 to ground — carry the connector's lines — **2 out** (`TXD`, `DE`), **5 in** (`RXD`, `RXD_ECHO`,
-`CLK` into `OSC_IN`, `SD`, `ALERT`); the outbound also lifts `HV_CLK` to the 3.3 V the kV source's
-`SYNC` wants; **a `TCA9800`** carries `SDA`/`SCL` to the power board's `ISO1642`: side A to the
-socket, `VCCA` and `EN` on the 3.3 V, 4.7 kΩ to 3.3 V; side B to the processor, `VCCB` on the 1.8 V,
-**with no pull-up**, the part having its own current source there. It is a buffer because the
-`ISO1642` pulls low only to 0.57–0.71 V, over the processor's 0.54 V (SLLSFC2D, §6.9); the `TCA9800`
-gives it 0.26 V at the most (SCPS264B, §7.5). `ALERT`, `SD` and `RXD_ECHO` are held low by 100 kΩ on
-the 3.3 V side, so an empty or dead line reads quiet. `ID` needs nothing — it is a ratio against the
-board's own `VREF+`. The rest are resistors and no processor pin: `LINE_EN` 10 kΩ to 3.3 V, `A_SEL`
-to ground — one power socket on a unit, so its board is 0x40 — `B_DIR` tied to ground, and `ID_RET`
-and `ENABLE` not connected (*The sockets*). **An auto-direction translator is not used on a clock
-line**: its one-shot accelerators and pass-gate pull-ups round the edges into series resistance and
-cable capacitance.
+`CLK` into `OSC_IN`, `SD`, `ALERT`); on the processor's side `TXD` has 10 kΩ to 1.8 V and `DE` 100
+kΩ to ground, so a board in reset neither talks nor drives; the outbound also lifts `HV_CLK` to the
+3.3 V the kV source's `SYNC` wants; **a `TCA9800`** carries `SDA`/`SCL` to the power board's
+`ISO1642`: side A to the socket, `VCCA` and `EN` on the 3.3 V, 4.7 kΩ to 3.3 V; side B to the
+processor, `VCCB` on the 1.8 V, **with no pull-up**, the part having its own current source there.
+It is a buffer because the `ISO1642` pulls low only to 0.57–0.71 V, over the processor's 0.54 V
+(SLLSFC2D, §6.9); the `TCA9800` gives it 0.26 V at the most (SCPS264B, §7.5). `ALERT`, `SD` and
+`RXD_ECHO` are held low by 100 kΩ on the 3.3 V side, so an empty or dead line reads quiet. `ID`
+needs nothing — it is a ratio against the board's own `VREF+`. The rest are resistors and no
+processor pin: `LINE_EN` 10 kΩ to 3.3 V, `A_SEL` to ground — one power socket on a unit, so its
+board is 0x40 — `B_DIR` tied to ground, and `ID_RET` and `ENABLE` not connected (*The sockets*).
+**An auto-direction translator is not used on a clock line**: its one-shot accelerators and
+pass-gate pull-ups round the edges into series resistance and cable capacitance.
 
 ### The sockets — the data body and the power body
 
@@ -559,7 +560,7 @@ A header and not the 12 V's terminal, so that the 12 V cannot be put on it: `SYN
 | PLL2 | M 1 · N 84 · **P 4** → VCO 352.321536 MHz — inside the wide VCO's 128–560 MHz, the only range a 4.19 MHz input may drive — `P` **21 × 2²² = 88.080384 MHz**, out on `MCO2` (PC9) as the converter's clock and the PSSI's `PDCK`. Integer, off the same 2²² reference; no fractional divider |
 | the converter's clock | **88.080384 MHz** on PC9 `MCO2` to the converter's `CLK+` and to `PSSI_PDCK` alike; the converter's ÷2 makes the **44.040192 MSPS** encode — the grid; nothing comes back from the converter |
 | OCTOSPI kernel | 2²⁸ ÷ 8 = **2²⁵** — the PSRAM's clock, octal DDR |
-| the clock gone | HSI fallback and the degraded flag; the off sequence drops the clock the same way and the returning feed is the wake (`../../../core/PROTOCOL.md` §7) |
+| the clock gone | the CSS puts the core on the HSI and the node mutes until the clock is back (`../photon/FIRMWARE.md` §B4); the off sequence drops the clock the same way and the returning feed is the wake (`../../../core/PROTOCOL.md` §7) |
 
 Two integer PLLs off the one 2²² reference and no fractional divider anywhere. The encode is not a
 power of two: **2²⁸ / fs = 128/21 exactly**, so a time in 2²⁸ ticks becomes a sample index by one
@@ -601,8 +602,8 @@ at the pins — the rail is a buck's own, so the filter is the buck-noise induct
 bonds `VREF−` to `VSSA` inside. The two `ID` inputs are read single-ended against `VREF+`, and their
 10 kΩ 1 % pull-ups hang on `VREF+` itself, so the reading is a ratio and the rail's tolerance drops
 out; the data body's 3.3 V is not used for the `ID` on this board. The arrived 12 V and the input
-current are the power body's `INA237`, over I2C1. The fitted `LT3571`'s monitor and DAC are inside
-its servo loop, so the reference's value reaches no measurement.
+current are the power body's `INA237`, over I2C1. The fitted `LT3571`'s DAC is inside its servo
+loop, so the reference's value reaches no measurement; its monitor carries it and is telemetry.
 
 ## What this board takes from `Quark-Photon`
 

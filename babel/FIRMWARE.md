@@ -37,7 +37,7 @@ the `STATUS` bits. The engine knows nothing about sensors; a profile knows nothi
 | # | step | what happens | if it fails |
 |---|---|---|---|
 | 1 | reset | `DE` (PE2) low; MCO1 off; the IWDG at **2 s** | — |
-| 2 | clock | the 2²⁴ crystal validated against the HSI (±1 %); PLL1 M 2 · N 32 · P 2, SYSCLK 2²⁷ | no crystal: the HSI, `HEALTH` counts it, the board serves |
+| 2 | clock | the 2²⁴ crystal validated against the HSI (±1 %); PLL1 M 2 · N 32 · P 2, SYSCLK 2²⁷ | no crystal: the HSI, the board serves, and the boot log says it |
 | 3 | cells | read (§8): per position its NUMBER and its profile's settings, the rate; the tag — CRC-16-CCITT over the 96-bit UID | a set that fails its check is no set: every position at NUMBER 3, the rate 19 200 |
 | 4 | the probe | each compiled profile probes its position once — an I²C address acknowledged and an identity register matching, a SPI identity, a UART banner, a 1-Wire ROM — after the start-up time its part's sheet gives and with the profile's own timeout, 100 ms at most | a position that does not answer is **not fitted**: no slave, no address |
 | 5 | the slaves | one slave instance per position that answered, at `TYPE«2 \| NUMBER`, the house block filled, `TAG` the same on all | no position answered: **one slave on type 4, bare** — the house block, `SENSORS` 0, `VALUE` 0 with VALID clear |

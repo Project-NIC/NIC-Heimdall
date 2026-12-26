@@ -95,7 +95,7 @@ boards (`HEADS.md`, `gadolin/HARDWARE.md`).
 | the winding | both secondaries in series into **one HV diode** of the ladder's kind | the whole 400 V is the flyback pulse, 20 V back at the primary under the clamp's 62 V |
 | `FBX` string | **3 × 47 MΩ 1206** (`C163361`) over **510 kΩ** (`C23192`) **+ a 100 kΩ trimmer** `3314J-1-104E` (`C51284`) | 404 V at mid-travel, 371–444 V across it, for the fitted tube's plateau; 2.8 µA, 134 V on each part |
 | the monitor | **3 × 10 MΩ 1206** (`C275643`) down to PC2, **180 kΩ 1 % + 100 nF** there | **2.39 V at 400 V**, still under 3.3 V at the clamp's 543 V; 13 µA, and it is the bleeder: 1.7 µF of bus in 51 s |
-| the clamp | **one `SMAJ440CA`** (`C5353155`) across the output | an open `FBX` string would run the output over the films' 630 V in a quarter of a second; the part stands 440 V and conducts at 492–543 V, ~0.5 W until `HV_EN` drops (`FIRMWARE.md` §A8) |
+| the clamp | **one `SMAJ440CA`** (`C5353155`) across the output | an open `FBX` string would run the output over the films' 630 V in a quarter of a second; the part stands 440 V, the trimmer's end within 1 %, and conducts at 492–543 V, ~0.5 W until `HV_EN` drops (`FIRMWARE.md` §A8) |
 | `HV_EN` | to the `LT8331`'s `EN/UVLO`, **100 kΩ to ground** on this board | off through a reset and without a program |
 | `SYNC/MODE` | to ground, Burst Mode | the load is microamps |
 
@@ -113,8 +113,8 @@ assigned or listed free — nothing is left to guess.*
 | the grid | **TIM2** (32-bit) | PA15 `CLK_SEG` on `ETR` · PB3 ← `RXD` on CH2 | the segment's rung is the counter's clock; Argus's frame start is the anchor | external clock mode 2; a compare per frame latches the five counters |
 | echo receiver | **USART3**, RX only | PD9 `RXD_ECHO` | hears the board's own frames | |
 | K1 · K2 · K3 | **TIM3** · **TIM8** · **TIM1**, CH1 as external clock | PB4 · PC6 · PE9 | the three GM tubes, counted in hardware — the core never sees a pulse | external clock mode 1 on the falling edge, 16-bit counters read every frame and cleared on the second |
-| K4 | **TIM15**, CH1 as external clock | PE5 | the He³/BF₃ tube where fitted — the neutron threshold's count | same |
-| K4A | **TIM12**, CH1 as external clock | PB14 | the He³ head's LLD count, γ + n — the tube's health beside `K4` (`helion/HARDWARE.md` §4) | same |
+| K4 | **TIM15**, CH1 as external clock | PE5 | the He³/BF₃ tube where fitted — the neutron threshold's count | the same on the rising edge |
+| K4A | **TIM12**, CH1 as external clock | PB14 | the He³ head's LLD count, γ + n — the tube's health beside `K4` (`helion/HARDWARE.md` §4) | the same on the rising edge |
 | the neutron ring | **EXTI** 0 · 1 · 2 · 3 · 4 · 5 · 6 · 7 · 8 · 9 · 10 · 11 · 12 | PD0 · PD1 · PD2 · PD3 · PC4 · PD5 · PD6 · PD7 · PD8 · PC9 · PD10 · PD11 · PD12 | Gadolin/Rhodion, 1 centre + 12 ring — software interrupts because the merge compares arrival times | falling edge; the handler reads TIM2 for the arrival time |
 | high voltage | GPIO · **ADC1** | PE6 `HV_EN` · PC2 `HV_MON` | the ~400 V module | |
 | thermometers | **ADC1** | `NTC_B` PC3 the board's; `NTC_1`…`NTC_4` PA0–PA3 the four heads', K1–K4; `NTC_EN` PE7 | five `NCP18XH103F03RB` dividers, corrected here, never in the data — the board's in the `REPORT` frame (*The thermometers sit on the head boards*) | the dividers on 10 ms before the conversions; read every 10 s |

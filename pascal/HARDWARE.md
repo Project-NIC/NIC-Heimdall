@@ -87,7 +87,8 @@ swell straight into the tsunami band.
 
 `MODE` auto — nothing on this board listens in a band. **The 12 V input bank is ceramic only, 5× 10
 µF 50 V 1206 + 100 nF** — no hybrid polymer and no electrolytic in a pressure-balanced body.
-**~60–185 mA by the communication module** — the communication board takes its 3.3 V from this rail;
+**~75–200 mA by the communication module** — the communication board and the power board's ammeter
+(~16 mA) take their 3.3 V from this rail;
 the gauge's own draw is 1.5 mA while it converts. Below the buck every capacitor is a 50 V X7R:
 100 nF at every `VDD` of the H523 with 10 µF of bulk, `VCAP` 2× 1 µF 50 V 0805 + 2× 100 nF 50 V 0603
 on each of pins 48 and 98, 2.2 µF; the gauge and the thermometer 100 nF each at their supply pins.
@@ -306,12 +307,12 @@ PLL because what is steered has to be what is measured.
   lands on a multiple of 32 is stepped off it.
 
 **Holdover — the rung gone.** Missing edges on `ETR` are the loss event: the loop freezes on its
-last `FRACN` code, the holdover table takes over, and the degraded flag is set until the rung
-returns. The table is `FRACN` against the die's temperature, written while the rung is present —
-an RC's error is large but smooth and repeatable, which is what a learned table eats; Kronos does
-the same with its TCXO. A lost rung is a lost link, so the holdover carries the board to a rejoin
-and never carries the station's time. The die's temperature is read two ways, by the H523's own
-two sensors, both free:
+last `FRACN` code, the holdover table takes over, and the node mutes until the rung returns. The
+table is `FRACN` against the die's temperature, written while the rung is present — an RC's error is
+large but smooth and repeatable, which is what a learned table eats; Kronos does the same with its
+TCXO. A lost rung is a lost link, so the holdover carries the board to a rejoin and never carries
+the station's time. The die's temperature is read two ways, by the H523's own two sensors, both
+free:
 
 | | the analogue sensor, on ADC1 | the DTS |
 |---|---|---|
@@ -341,7 +342,7 @@ baud is inside tolerance and waits for nothing else.
 | PLL1 | source HSI, `HSIDIV` 1 · **M 8 → an 8 MHz reference** · N 33 + `FRACN` (nominal ratio 33.554432, so `FRACN` sits near 4542 and is not near zero) · P 2 → VCO 2²⁸, `P` 2²⁷. **The binary SYSCLK is made by the loop, not by an oscillator's value** — the HSI's nominal is 64.000000 MHz, 8.000000 behind `M`, and nothing about it is binary |
 | SYSCLK, AHB, APB1/2, timer kernel | **2²⁷ = 134.217728 MHz** |
 | **the grid** | **TIM2 on the segment's rung**, `ETR` on PA15 — **2¹⁹, and it is not a per-segment choice**: an Argus hands all four segments one number, its role's, and 2¹⁹ is what the mini tier's weakest medium carries (`../bifrost/HARDWARE.md`, `../galvani/README.md`) — divided to the sample rate by whole powers of two; nothing local is in the time path and there is no crystal to be in it |
-| the rung gone | missing edges on `ETR` are the loss event: the loop freezes on its last `FRACN` code, the holdover table takes over, and the degraded flag is set until the rung returns |
+| the rung gone | missing edges on `ETR` are the loss event: the loop freezes on its last `FRACN` code, the holdover table takes over, and the node mutes until the rung returns |
 
 ### Analogue and reference
 

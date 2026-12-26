@@ -20,8 +20,8 @@ removed between the two.
 
 - **The board is Tesla's to the last part**, and so are the three bands. The image starts with the
   range relay closed, **the front 20 dB down**, so the line overhead sits inside the range and the
-  lightning horizon moves in about ninefold (`HARDWARE.md`); the image is sized for the line, not
-  for the storm beyond the horizon (`FIRMWARE.md`).
+  lightning horizon moves in about three and a half times (`../HARDWARE.md` §2); the image is sized
+  for the line, not for the storm beyond the horizon (`FIRMWARE.md`).
 - **It hangs on a station like any unit**, the unit end of a run: a communication board for its
   medium and the 12 V on its terminals. In a vehicle the station is a Proteus in the cabin
   (`../../proteus/`), the run **one hybrid cable to the roof** through one gland; the GNSS antenna

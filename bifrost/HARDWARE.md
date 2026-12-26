@@ -499,11 +499,11 @@ a remote Argus the difference between a bad port and a dead site.
 | rail | part | load | |
 |---|---|---|---|
 | the processor | **`TPS629206`**, 600 mA | **~61 mA, 203 mW** — the H523 ~60 mA and the two `THVD1450` time-bus receivers at 0.70 mA each (0.96 max); ~10 % of the part | the time input outlives a shorted port |
-| the up port | **`TPS629206`**, 600 mA | ~55 mA at an optical end, 125 mA at most; ~18 mA on copper | 21 % of the part at the ceiling |
-| the four down ports | **`LMR43620`**, 2 A | ~420 mA with four optical ends, 700 mA, 2.31 W at their ceiling; ~300 mA with four copper communication boards at ~75 mA each; ~520 mA if all four burst at once | 35 % of its ampere at the heaviest, 15 % at the lightest |
+| the up port | **`TPS629206`**, 600 mA | ~55 mA at an optical end, 125 mA at most; ~21 mA on copper; a remote Argus's own power board ~16 mA more | 24 % of the part at the ceiling |
+| the four down ports | **`LMR43620`**, 2 A | ~485 mA with four optical ends, ~765 mA, 2.5 W at their ceiling; ~375 mA with four copper communication boards at ~78 mA each, ~585 mA if all four burst at once — the four power boards' ammeters, ~16 mA each, in every figure | 38 % of the part at the heaviest, 19 % at the lightest |
 
-**On the 12 V the whole card is ~0.16 A on average and ~0.27 A at its ceiling** — 1.77 and 2.92 W of
-3.3 V at the family's 90 % — and 0.33 A at the 10 V bottom of the pin's window.
+**On the 12 V the whole card is ~0.19 A on average and ~0.30 A at its ceiling** — 2.0 and 3.2 W of
+3.3 V at the family's 90 % — and 0.35 A at the 10 V bottom of the pin's window.
 
 **The bucks are fault isolation, not a switch.** None has its `EN` on a pin: every rail runs
 whenever the 12 V is there, a shorted port is caught by its own buck's current limit and hiccup,

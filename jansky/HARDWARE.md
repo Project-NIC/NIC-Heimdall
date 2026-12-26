@@ -270,9 +270,9 @@ At the sheets' maxima, all at once.
 |---|---|---|
 | **1.8 V** | the H523 57 mA (VOS1, 150 MHz, everything on, TJ 105 °C; DS14540 Rev 3, Table 26) · `IOVDD` 5 · `AVDD2` 21 · its pins and pulls 5, reckoned | **88 mA, 0.16 W** — 15 % of `U22` |
 | **5.4 V** | the three 5.0 V regulators | **60 mA, 0.32 W** |
-| **3.3 V** | a communication board, 125 mA on glass at the most · the translators 1 mA · the relays 165 mA for 20 ms | **126 mA, 0.42 W; 291 mA in the pulse** |
+| **3.3 V** | a communication board, 125 mA on glass at the most · the power board's ammeter 20 · the translators 1 mA · the relays 165 mA for 20 ms | **146 mA, 0.48 W; 311 mA in the pulse** |
 | **5 V** | the module, MYIR's figure | **1 A, 5 W** — a third of `U29` |
-| **the 12 V** | the small converters at 80 %, `U29` at 88 %, both assumed | **6.8 W, 0.57 A** |
+| **the 12 V** | the small converters at 80 %, `U29` at 88 %, both assumed | **6.9 W, 0.57 A** |
 
 **The unit's supply gives at least 8 W at 12 V;** a 6 W one does not do. With Linux computing and
 no graphics the whole unit is reckoned at 2–2.5 W; the module's own draw waits on MYIR.
@@ -458,7 +458,7 @@ PB14 · PB15 · PD8 · PD12 · PD13 · PD14 · PD15 · PC9 · PA9 · PA10 · PA1
 | MCO1 | PLL1_Q, prescaler 1 → 2²⁵ on PA8, the converter's `CLKIN` |
 | `SPI1`, `SPI4` kernel | PLL1_Q, 2²⁵ · HSE, 2²²: `SPI4` has no way to PLL1 (RM0481 Rev 6, §11.8.42). Its clock is half of that, 2.1 MHz |
 | the core's scale | VOS1, the internal LDO, 2.2 µF on each `VCAP` |
-| the clock gone | HSI fallback and the degraded flag; `CLKIN` stops, and the converter with it (`../core/PROTOCOL.md` §7) |
+| the clock gone | the CSS puts the core on the HSI and the node mutes until the clock is back (`FIRMWARE.md` §3); `CLKIN` stops, and the converter with it (`../core/PROTOCOL.md` §7) |
 
 ## 10. Placement
 

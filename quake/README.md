@@ -23,8 +23,8 @@ One processor, one firmware, one payload; two boards for two kinds of place.
 
 | | **the strip** | **the plate** |
 |---|---|---|
-| what it is | everything on one board of 25 × 300 mm, in a plastic tube 32 mm thick | three geophones and their amplifiers on a three-sided plate, 200 mm a side, under a piece of sewer pipe |
-| besides the shared sensors | a magnetometer at the tip, by population | the geophones, whose own noise lies under the quietest ground |
+| what it is | everything on one board of 25 × 160 mm, in a plastic tube 32 mm thick and 30 cm long | three geophones and their amplifiers on a three-sided plate, 200 mm a side, under a piece of sewer pipe |
+| besides the shared sensors | a magnetometer at the tip, on a small board of its own; it may be left out | the geophones, whose own noise lies under the quietest ground |
 | set in | a drilled hole of 35 mm, 40 cm deep | rock, or a block of concrete of its own |
 | where it pays | in a town, where the street hides what a geophone would hear; and where a hole is all there is | on quiet ground |
 | the run | copper and 48 V, to 500 m | any the station has: copper or glass, 48 or 300 V |
@@ -46,7 +46,7 @@ From which magnitude a quake at a given distance stands five times over the floo
 
 | the floor | 10 km | 30 km | 50 km | 100 km | 200 km | 300 km |
 |---|--:|--:|--:|--:|--:|--:|
-| **the strip**, its own noise, 98 µg | 2.7 | 3.2 | 3.5 | 3.9 | 4.5 | 5.2 |
+| **the strip**, its own noise, 98 µg | 2.7 | 3.2 | 3.5 | 3.9 | 4.4 | 5.1 |
 | **the plate** in a quiet hole, 0.2 µg | −0.1 | 0.4 | 0.7 | 1.1 | 1.7 | 2.1 |
 | **the plate** in a home at night, 0.65 µg | 0.4 | 0.9 | 1.2 | 1.6 | 2.2 | 2.6 |
 | **the plate** in a home by day, 4.4 µg | 1.3 | 1.8 | 2.1 | 2.5 | 3.0 | 3.5 |
@@ -68,9 +68,9 @@ sensors from it, and fires its frame in its slot. **Set within 3° of level**: o
 command, and the node levels itself from the gravity vector.
 
 ```
-   THE STRIP — one board in a tube
+   THE STRIP — in a tube
 
-   a Bifrost spur ══ 48 V + three pairs ══▶ converter · line │ H523 │ ADXL355 · SCH16T │ … │ RM3100
+   a Bifrost spur ══ 48 V + three pairs ══▶ converter · line │ H523 │ ADXL355 · SCH16T ├──┤ RM3100
 
 
    THE PLATE — a stack in a piece of pipe

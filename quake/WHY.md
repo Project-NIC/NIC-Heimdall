@@ -121,6 +121,13 @@ The strip has to be 25 mm wide and carry its line and converter; the geophones' 
 a guard and rails of its own, and stands under the Galvani boards of any run. A common board would
 have both boards' faults. What is common is the processor, its pins and the image.
 
+## The strip as one board of 300 mm, the magnetometer on it — superseded
+
+Ten centimetres of it carried nothing but the magnetometer's lines, and a strip without the
+magnetometer paid for the empty end. Boards of that length are assembled one by one: a panel ends at
+250 × 250 mm (JLCPCB, *PCB Assembly Capabilities*). Now the magnetometer has a small board of its
+own on a ribbon.
+
 ## The `ICM-42688-P` and the `SCL3300` — superseded by the `SCH16T-K01`
 
 One chip instead of two: a gyroscope five to seven times quieter than the ICM's, and an

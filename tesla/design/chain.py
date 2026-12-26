@@ -13,7 +13,7 @@ frequency, the way the document reasons about them:
            pair), Rg into S2's summing node — solved as the circuit, not as poles
   S2       ×Rf2 ∥ Cf2 on that current, and its own 17 nV/√Hz at the output
   relay    closed, a second leg across each Rf1 and Cf1, 242 Ω and 560 pF (HARDWARE.md §2)
-  ADC      two terms, fitted to SBASAM0B Table 6-2 from OSR 12 to 256 within 2.5 %: 21.9 nV/√Hz, flat,
+  ADC      two terms, fitted to SBASAM0B Table 6-2, max speed, OSR 12 to 256 within 3 %: 21.9 nV/√Hz, flat,
            and the modulator's shaped noise, a third-order rise that the decimation leaves as
            sin⁶(π·f/f_DATA), scaled so that the two make the sheet's 25.1 µV at OSR 16. The sinc4
            attenuates the signal towards the band top and the node's FIR lifts it back, this noise

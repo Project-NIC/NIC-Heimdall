@@ -9,10 +9,11 @@ its sondes' mini layouts at their positions, and a name takes the position: `X@0
 sonde at position 0. Under state SENSOR the zeros say what is faulty, and they are no samples: an
 Argus's position of zeros is a sonde that is missing; on any unit a channel that is zero in every
 SENSOR frame of a second is the faulty sensor's, while a zero among other values is a value. A frame
-under state WARMUP — a sensor settling, or in its self-test — is no sample either. The time is the
-record's second less GPS − UTC from the `TIME` in force; a `CLIPPED` frame is SEED's clipping bit, a
-`DISTURBED` one its glitches bit; a later record of one frame replaces an earlier one (the SDK keeps
-the later).
+under state WARMUP — a sensor settling, or in its self-test — is no sample either. The state is the
+status byte's low nibble; the flags above it — ALARM, SUPPLY, FAULT — take no sample away. The time
+is the record's second less GPS − UTC from the `TIME` in force; a `CLIPPED` frame is SEED's clipping
+bit, a `DISTURBED` one its glitches bit; a later record of one frame replaces an earlier one (the
+SDK keeps the later).
 SEED's orientation is the name's last letter — Z, N, E; X 1, Y 2 — else the channel's number.
 
     python3 NIC-SDK/tools/mlf2mseed.py glue.py OUT.mseed NET STA LOC '#0' FILE…
@@ -96,6 +97,7 @@ def samples(sections, seg, name):
     recs = hmlf.segment_records(seg, hmlf.nrc_layout(sections))
     if recs is None:
         raise ValueError("H: a segment not read")
+    recs = [(sec, fr, kind, status & 15, form, data) for sec, fr, kind, status, form, data in recs]
     alive = set()                       # the seconds whose SENSOR frames bear a value of this channel
     for sec, fr, kind, st, form, data in recs:
         if st == SENSOR and not form and not kind \

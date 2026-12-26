@@ -108,8 +108,8 @@ never against a temperature, so neither part's slope, offset or linearity ever e
 die by two different physical routes, so a divergence between the tables is a fault report
 nothing else on this board produces, and it costs a subtraction.
 
-On a rung loss the loop freezes and the chosen table drives `FRACN` from its reading alone;
-`status` carries the degraded flag. On the rejoin the loop closes again from the short gate.
+On a rung loss the loop freezes, the chosen table drives `FRACN` from its reading alone, and the
+node mutes. On the rejoin the loop closes again from the short gate.
 
 **What is trusted when.** The unit enrols as soon as the baud is inside tolerance — it does not
 wait for the long gate. The grid never waits for any of this: it is `TIM2` on the rung and is

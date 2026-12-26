@@ -81,7 +81,7 @@ CANDIDATES = [
     ("China, Delingha Observatory", 37.38, 97.73, "north"), ("China, Xinglong Observatory", 40.39, 117.58, "north"),
     ("Japan, Nayoro Observatory", 44.37, 142.48, "north"), ("Alaska, Adak", 51.88, -176.66, "north"),
     ("Alaska, Poker Flat", 65.12, -147.43, "north"), ("Canada, DRAO Penticton", 49.32, -119.62, "north"),
-    ("Mexico, San Pedro Martir Observatory", 31.04, -115.46, "north"), ("USA, Kitt Peak", 31.96, -111.60, "north"),
+    ("Mexico, San Pedro Martir Observatory", 31.04, -115.46, "inner"), ("USA, Kitt Peak", 31.96, -111.60, "north"),
     ("USA, Apache Point Observatory", 32.78, -105.82, "north"), ("USA, McDonald Observatory", 30.67, -104.02, "north"),
     ("Mexico, Tonantzintla", 19.03, -98.31, "north"), ("USA, Green Bank Observatory", 38.43, -79.84, "north"),
     ("Canada, Mont Megantic Observatory", 45.46, -71.15, "north"),
@@ -144,13 +144,13 @@ INLAND = {"DR Congo, Kisangani", "Kenya, Nairobi", "Ecuador, Quito", "Brazil, Ma
           "Chile, Paranal", "Chile, Cerro Tololo", "Argentina, CASLEO", "Brazil, Pico dos Dias Observatory",
           "Hawaii, Mauna Loa Observatory"}
 
-# the marker's colour: "inner" is computed, a basin's edge within PRESS_KM; the candidate's own
-# tag holds outside that
+# the marker's colour: within PRESS_KM of a basin's edge every station is "inner"; outside that
+# the candidate's own tag holds, "inner" where storms reach it all the same (SITING.md)
 RINGS = {
     "equator": ("#2b6cb0", "the equatorial ring: no cyclone forms within ~5° of the equator"),
-    "north":   ("#2f855a", "the high ring, north: storms arrive only as extratropical gales"),
-    "south":   ("#805ad5", "the high ring, south: storms arrive only as extratropical gales"),
-    "inner":   ("#dd6b20", "inside a basin or within 300 km of its edge: reached by storms, built for the worst"),
+    "north":   ("#2f855a", "the high ring, north: storms arrive as extratropical gales"),
+    "south":   ("#805ad5", "the high ring, south: storms arrive as extratropical gales"),
+    "inner":   ("#dd6b20", "in a basin, near its edge or on a storm's way out of it: reached by storms, built for the worst"),
 }
 
 # the seven basins: (name, outline [lon, lat], typical track [lon, lat])
@@ -291,11 +291,7 @@ def nearest_edge(la, lo):
     return min(edge_dist(la, lo, basin_key(n)) for n, _, _ in BASINS)
 
 def ring_of(la, lo, tag):
-    if nearest_edge(la, lo) <= PRESS_KM:
-        return "inner"
-    if tag != "inner":
-        return tag
-    return "equator" if abs(la) < 10 else "north" if la > 0 else "south"
+    return "inner" if nearest_edge(la, lo) <= PRESS_KM else tag
 
 def in_zone(la, lo, key, margin):
     return edge_dist(la, lo, key) <= margin

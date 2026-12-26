@@ -80,14 +80,14 @@ contract (`../core/PROTOCOL.md` §7) will carry.
 ```
 
 `RC` — the HSI, the USART at 38 400, transmitting nothing; **the receiver runs and the relay to
-Kronos runs in every state but reset**, because on a Sputnik station this receiver is the
-station's clock source and the node's own state is not allowed to take it away. `ENROLLED` —
-five NUMBERs and five slots held, still at 38 400. `LOCKED` — `BUSCFG` taken, HSE on the wire,
-PLL1 at 2²⁷, the USART on the rung, the epoch pipeline running into the chunk queue, nothing
-sent. `RUNNING` — `SYNC` loaded the index; chunks go up. `ENDED` — on `END`: the observables
-stopped at the receiver (`UNLOG COM1`), the queue emptied, the USART listening; **the relay
-untouched**. **Clock lost** is a fault: the CSS raises an NMI, the node drops to the HSI, mutes,
-and comes back through the rejoin (§4); the receiver never notices.
+Kronos runs in every state but reset**, because on a Sputnik station this receiver is the station's
+clock source and the node's own state is not allowed to take it away. `ENROLLED` — five NUMBERs and
+five slots held, still at 38 400. `LOCKED` — `BUSCFG` taken, HSE on the wire, PLL1 at 2²⁷, the epoch
+pipeline running into the chunk queue, the USART still at 38 400 for `SYNC`, nothing sent. `RUNNING`
+— `SYNC` loaded the index and put the USART on the rung; chunks go up. `ENDED` — on `END`: the
+observables stopped at the receiver (`UNLOG COM1`), the queue emptied, the USART listening; **the
+relay untouched**. **Clock lost** is a fault: the CSS raises an NMI, the node drops to the HSI,
+mutes, and comes back through the rejoin (§4); the receiver never notices.
 
 ## 4. The bus — the unit's side
 
@@ -96,10 +96,10 @@ with the tag in the time bytes after `tag × 10 µs`, listening first on `RXD_EC
 on a bad echo; `ASSIGN_ADDR` by tag gives a NUMBER and a slot, `ACK`; **`GET slots` answers
 5**, and the card gives four more NUMBERs and slots to the same tag, consecutive
 (`../core/PROTOCOL.md` §2). `BUSCFG` (count, rate code 7, rung) locks HSE onto the wire, PLL1
-to 2²⁷, the USART to the rung; the deadline is `round start + (slot − 1) × width` for each of
+to 2²⁷, the USART still at 38 400; the deadline is `round start + (slot − 1) × width` for each of
 the five slots. `SYNC`, on a second's boundary, is captured on TIM2 CH2 (PB3) and loads
 `unix.0 · frame` at that edge less `ROUTE`, the written route in ticks of 2²⁷, so the grid is
-the card's (`../core/PROTOCOL.md` §7).
+the card's (`../core/PROTOCOL.md` §7); with the frame in, the USART moves to the rung.
 
 **The slots.** Five TIM2 compares a round, one per slot, each starting USART1's DMA transmit of the
 next 40 B frame from the chunk queue (§7); `DE` (PE2, a GPIO) up for the frame, down on the USART's

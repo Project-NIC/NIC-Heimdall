@@ -207,7 +207,7 @@ nothing is measured on this board and no ADC channel is used.
 |---|---|---|---|---|
 | 485 | `THVD1450` (TI, SOIC-8), behind 2× 10 Ω and an `SM712` at the terminal | 3.3 V | `RE#` high + `DE` low = shutdown | ±18 V on `A`/`B` |
 | CAN | `TCAN3414` (TI, SOIC-8), behind 2× 10 Ω and a `PESD2CAN` at the terminal | 3.3 V | `STB` high = standby, a bus wake-up pattern driving `RXD` low; `STB` low = normal; `SHDN` (pin 5) tied to ground | **±58 V on `CANH`/`CANL`** — over the 24 V the clamp stands off, and over the pack's; ±30 V common mode, ±10 kV IEC 61000-4-2 on the bus pins, a dominant time-out on `TXD` (SLLSFS8A) |
-| UART | `SN74LVC2G17` (TI, SOT-23-6), a gate a direction, between the H523 and the header | 3.3 V | none | **0–5.5 V on the header's side with this board fed or not** (`I_off`, SCES381O); 100 kΩ to ground at its input, so an open header is quiet |
+| UART | `SN74LVC2G17` (TI, SOT-23-6), a gate a direction, between the H523 and the header | 3.3 V | none | **0–5.5 V at its input with this board fed or not, at its output with this board off** (`I_off`, SCES381O); while the output drives it stands at 3.3 V, and a pull-up to 5 V on the bought side gives it a fraction of a milliampere; 100 kΩ to ground at its input, so an open header is quiet |
 | I²C out | `PCA9306` (TI) | 3.3 V low side, the bought part's rail high side | `EN` with `VREF2`, 200 kΩ to `V_ref` | one channel of `TPD4E05U06` a line at the header, then 33 Ω |
 
 **Every bus that meets a cable carries the house three parts, in the house order** — from the

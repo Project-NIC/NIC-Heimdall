@@ -75,7 +75,7 @@
    "properties": {
     "name": "Australia, Broome",
     "ring": "inner",
-    "why": "inside a basin or within 300 km of its edge: reached by storms, built for the worst. Reads: Australian region, North Indian Ocean, North-west Pacific, South-west Indian Ocean",
+    "why": "in a basin, near its edge or on a storm's way out of it: reached by storms, built for the worst. Reads: Australian region, North Indian Ocean, North-west Pacific, South-west Indian Ocean",
     "marker-color": "#dd6b20",
     "marker-symbol": "",
     "marker-size": "small"
@@ -93,7 +93,7 @@
    "properties": {
     "name": "Mexico, Tonantzintla",
     "ring": "inner",
-    "why": "inside a basin or within 300 km of its edge: reached by storms, built for the worst. Reads: North Atlantic and Caribbean, North-east Pacific, North-west Pacific",
+    "why": "in a basin, near its edge or on a storm's way out of it: reached by storms, built for the worst. Reads: North Atlantic and Caribbean, North-east Pacific, North-west Pacific",
     "marker-color": "#dd6b20",
     "marker-symbol": "",
     "marker-size": "small"
@@ -111,7 +111,7 @@
    "properties": {
     "name": "Mauritius, Port Louis",
     "ring": "inner",
-    "why": "inside a basin or within 300 km of its edge: reached by storms, built for the worst. Reads: Australian region, North Indian Ocean, North-west Pacific, South-west Indian Ocean",
+    "why": "in a basin, near its edge or on a storm's way out of it: reached by storms, built for the worst. Reads: Australian region, North Indian Ocean, North-west Pacific, South-west Indian Ocean",
     "marker-color": "#dd6b20",
     "marker-symbol": "",
     "marker-size": "small"
@@ -129,7 +129,7 @@
    "properties": {
     "name": "New Caledonia, Noumea",
     "ring": "inner",
-    "why": "inside a basin or within 300 km of its edge: reached by storms, built for the worst. Reads: Australian region, North-east Pacific, North-west Pacific, South-west Indian Ocean, South-west Pacific",
+    "why": "in a basin, near its edge or on a storm's way out of it: reached by storms, built for the worst. Reads: Australian region, North-east Pacific, North-west Pacific, South-west Indian Ocean, South-west Pacific",
     "marker-color": "#dd6b20",
     "marker-symbol": "",
     "marker-size": "small"
@@ -147,7 +147,7 @@
    "properties": {
     "name": "Solomon Islands, Honiara",
     "ring": "inner",
-    "why": "inside a basin or within 300 km of its edge: reached by storms, built for the worst. Reads: Australian region, North Indian Ocean, North-west Pacific, South-west Indian Ocean, South-west Pacific",
+    "why": "in a basin, near its edge or on a storm's way out of it: reached by storms, built for the worst. Reads: Australian region, North Indian Ocean, North-west Pacific, South-west Indian Ocean, South-west Pacific",
     "marker-color": "#dd6b20",
     "marker-symbol": "",
     "marker-size": "small"
@@ -165,7 +165,7 @@
    "properties": {
     "name": "Bahamas, Nassau",
     "ring": "inner",
-    "why": "inside a basin or within 300 km of its edge: reached by storms, built for the worst. Reads: North Atlantic and Caribbean, North-east Pacific",
+    "why": "in a basin, near its edge or on a storm's way out of it: reached by storms, built for the worst. Reads: North Atlantic and Caribbean, North-east Pacific",
     "marker-color": "#dd6b20",
     "marker-symbol": "",
     "marker-size": "small"
@@ -183,7 +183,7 @@
    "properties": {
     "name": "Hong Kong",
     "ring": "inner",
-    "why": "inside a basin or within 300 km of its edge: reached by storms, built for the worst. Reads: Australian region, North Indian Ocean, North-west Pacific, South-west Indian Ocean",
+    "why": "in a basin, near its edge or on a storm's way out of it: reached by storms, built for the worst. Reads: Australian region, North Indian Ocean, North-west Pacific, South-west Indian Ocean",
     "marker-color": "#dd6b20",
     "marker-symbol": "",
     "marker-size": "small"
@@ -201,7 +201,7 @@
    "properties": {
     "name": "Cocos (Keeling) Islands",
     "ring": "inner",
-    "why": "inside a basin or within 300 km of its edge: reached by storms, built for the worst. Reads: Australian region, North Indian Ocean, North-west Pacific, South-west Indian Ocean",
+    "why": "in a basin, near its edge or on a storm's way out of it: reached by storms, built for the worst. Reads: Australian region, North Indian Ocean, North-west Pacific, South-west Indian Ocean",
     "marker-color": "#dd6b20",
     "marker-symbol": "",
     "marker-size": "small"
@@ -219,7 +219,7 @@
    "properties": {
     "name": "Marquesas, Nuku Hiva",
     "ring": "inner",
-    "why": "inside a basin or within 300 km of its edge: reached by storms, built for the worst. Reads: North Atlantic and Caribbean, North-east Pacific, North-west Pacific, South-west Pacific",
+    "why": "in a basin, near its edge or on a storm's way out of it: reached by storms, built for the worst. Reads: North Atlantic and Caribbean, North-east Pacific, North-west Pacific, South-west Pacific",
     "marker-color": "#dd6b20",
     "marker-symbol": "",
     "marker-size": "small"
@@ -237,7 +237,7 @@
    "properties": {
     "name": "Guam",
     "ring": "inner",
-    "why": "inside a basin or within 300 km of its edge: reached by storms, built for the worst. Reads: Australian region, North Indian Ocean, North-west Pacific, South-west Indian Ocean",
+    "why": "in a basin, near its edge or on a storm's way out of it: reached by storms, built for the worst. Reads: Australian region, North Indian Ocean, North-west Pacific, South-west Indian Ocean",
     "marker-color": "#dd6b20",
     "marker-symbol": "",
     "marker-size": "small"
@@ -255,7 +255,7 @@
    "properties": {
     "name": "Japan, Tokyo",
     "ring": "inner",
-    "why": "inside a basin or within 300 km of its edge: reached by storms, built for the worst. Reads: Australian region, North Indian Ocean, North-west Pacific, South-west Indian Ocean",
+    "why": "in a basin, near its edge or on a storm's way out of it: reached by storms, built for the worst. Reads: Australian region, North Indian Ocean, North-west Pacific, South-west Indian Ocean",
     "marker-color": "#dd6b20",
     "marker-symbol": "",
     "marker-size": "small"
@@ -273,7 +273,7 @@
    "properties": {
     "name": "India, Chennai",
     "ring": "inner",
-    "why": "inside a basin or within 300 km of its edge: reached by storms, built for the worst. Reads: Australian region, North Indian Ocean, North-west Pacific, South-west Indian Ocean",
+    "why": "in a basin, near its edge or on a storm's way out of it: reached by storms, built for the worst. Reads: Australian region, North Indian Ocean, North-west Pacific, South-west Indian Ocean",
     "marker-color": "#dd6b20",
     "marker-symbol": "",
     "marker-size": "small"
@@ -291,7 +291,7 @@
    "properties": {
     "name": "Cook Islands, Rarotonga",
     "ring": "inner",
-    "why": "inside a basin or within 300 km of its edge: reached by storms, built for the worst. Reads: Australian region, North Atlantic and Caribbean, North-east Pacific, North-west Pacific, South-west Pacific",
+    "why": "in a basin, near its edge or on a storm's way out of it: reached by storms, built for the worst. Reads: Australian region, North Atlantic and Caribbean, North-east Pacific, North-west Pacific, South-west Pacific",
     "marker-color": "#dd6b20",
     "marker-symbol": "",
     "marker-size": "small"
@@ -309,7 +309,7 @@
    "properties": {
     "name": "Canada, Halifax",
     "ring": "inner",
-    "why": "inside a basin or within 300 km of its edge: reached by storms, built for the worst. Reads: North Atlantic and Caribbean",
+    "why": "in a basin, near its edge or on a storm's way out of it: reached by storms, built for the worst. Reads: North Atlantic and Caribbean",
     "marker-color": "#dd6b20",
     "marker-symbol": "",
     "marker-size": "small"
@@ -327,7 +327,7 @@
    "properties": {
     "name": "Cape Verde, Praia",
     "ring": "inner",
-    "why": "inside a basin or within 300 km of its edge: reached by storms, built for the worst. Reads: North Atlantic and Caribbean, South-west Indian Ocean",
+    "why": "in a basin, near its edge or on a storm's way out of it: reached by storms, built for the worst. Reads: North Atlantic and Caribbean, South-west Indian Ocean",
     "marker-color": "#dd6b20",
     "marker-symbol": "",
     "marker-size": "small"
@@ -345,7 +345,7 @@
    "properties": {
     "name": "Barbados, Bridgetown",
     "ring": "inner",
-    "why": "inside a basin or within 300 km of its edge: reached by storms, built for the worst. Reads: North Atlantic and Caribbean, North-east Pacific",
+    "why": "in a basin, near its edge or on a storm's way out of it: reached by storms, built for the worst. Reads: North Atlantic and Caribbean, North-east Pacific",
     "marker-color": "#dd6b20",
     "marker-symbol": "",
     "marker-size": "small"
@@ -363,7 +363,7 @@
    "properties": {
     "name": "Oman, Muscat",
     "ring": "inner",
-    "why": "inside a basin or within 300 km of its edge: reached by storms, built for the worst. Reads: Australian region, North Atlantic and Caribbean, North Indian Ocean, North-west Pacific, South-west Indian Ocean",
+    "why": "in a basin, near its edge or on a storm's way out of it: reached by storms, built for the worst. Reads: Australian region, North Atlantic and Caribbean, North Indian Ocean, North-west Pacific, South-west Indian Ocean",
     "marker-color": "#dd6b20",
     "marker-symbol": "",
     "marker-size": "small"
@@ -381,7 +381,7 @@
    "properties": {
     "name": "Mozambique, Beira",
     "ring": "inner",
-    "why": "inside a basin or within 300 km of its edge: reached by storms, built for the worst. Reads: Australian region, North Indian Ocean, North-west Pacific, South-west Indian Ocean",
+    "why": "in a basin, near its edge or on a storm's way out of it: reached by storms, built for the worst. Reads: Australian region, North Indian Ocean, North-west Pacific, South-west Indian Ocean",
     "marker-color": "#dd6b20",
     "marker-symbol": "",
     "marker-size": "small"
@@ -399,7 +399,7 @@
    "properties": {
     "name": "Seychelles, Mahe",
     "ring": "inner",
-    "why": "inside a basin or within 300 km of its edge: reached by storms, built for the worst. Reads: Australian region, North Indian Ocean, North-west Pacific, South-west Indian Ocean",
+    "why": "in a basin, near its edge or on a storm's way out of it: reached by storms, built for the worst. Reads: Australian region, North Indian Ocean, North-west Pacific, South-west Indian Ocean",
     "marker-color": "#dd6b20",
     "marker-symbol": "",
     "marker-size": "small"
@@ -417,7 +417,7 @@
    "properties": {
     "name": "Mexico, Cabo San Lucas",
     "ring": "inner",
-    "why": "inside a basin or within 300 km of its edge: reached by storms, built for the worst. Reads: North Atlantic and Caribbean, North-east Pacific",
+    "why": "in a basin, near its edge or on a storm's way out of it: reached by storms, built for the worst. Reads: North Atlantic and Caribbean, North-east Pacific",
     "marker-color": "#dd6b20",
     "marker-symbol": "",
     "marker-size": "small"
@@ -435,7 +435,7 @@
    "properties": {
     "name": "Philippines, Manila",
     "ring": "inner",
-    "why": "inside a basin or within 300 km of its edge: reached by storms, built for the worst. Reads: Australian region, North Indian Ocean, North-west Pacific, South-west Indian Ocean",
+    "why": "in a basin, near its edge or on a storm's way out of it: reached by storms, built for the worst. Reads: Australian region, North Indian Ocean, North-west Pacific, South-west Indian Ocean",
     "marker-color": "#dd6b20",
     "marker-symbol": "",
     "marker-size": "small"
@@ -453,7 +453,7 @@
    "properties": {
     "name": "Australia, Townsville",
     "ring": "inner",
-    "why": "inside a basin or within 300 km of its edge: reached by storms, built for the worst. Reads: Australian region, North Indian Ocean, North-west Pacific, South-west Indian Ocean, South-west Pacific",
+    "why": "in a basin, near its edge or on a storm's way out of it: reached by storms, built for the worst. Reads: Australian region, North Indian Ocean, North-west Pacific, South-west Indian Ocean, South-west Pacific",
     "marker-color": "#dd6b20",
     "marker-symbol": "",
     "marker-size": "small"
@@ -471,7 +471,7 @@
    "properties": {
     "name": "Korea, Busan",
     "ring": "inner",
-    "why": "inside a basin or within 300 km of its edge: reached by storms, built for the worst. Reads: Australian region, North Indian Ocean, North-west Pacific, South-west Indian Ocean",
+    "why": "in a basin, near its edge or on a storm's way out of it: reached by storms, built for the worst. Reads: Australian region, North Indian Ocean, North-west Pacific, South-west Indian Ocean",
     "marker-color": "#dd6b20",
     "marker-symbol": "",
     "marker-size": "small"
@@ -489,7 +489,7 @@
    "properties": {
     "name": "Curacao, Willemstad",
     "ring": "inner",
-    "why": "inside a basin or within 300 km of its edge: reached by storms, built for the worst. Reads: North Atlantic and Caribbean, North-east Pacific",
+    "why": "in a basin, near its edge or on a storm's way out of it: reached by storms, built for the worst. Reads: North Atlantic and Caribbean, North-east Pacific",
     "marker-color": "#dd6b20",
     "marker-symbol": "",
     "marker-size": "small"
@@ -507,7 +507,7 @@
    "properties": {
     "name": "Micronesia, Pohnpei",
     "ring": "inner",
-    "why": "inside a basin or within 300 km of its edge: reached by storms, built for the worst. Reads: Australian region, North Indian Ocean, North-west Pacific",
+    "why": "in a basin, near its edge or on a storm's way out of it: reached by storms, built for the worst. Reads: Australian region, North Indian Ocean, North-west Pacific",
     "marker-color": "#dd6b20",
     "marker-symbol": "",
     "marker-size": "small"
@@ -525,7 +525,7 @@
    "properties": {
     "name": "USA, Cape Hatteras",
     "ring": "inner",
-    "why": "inside a basin or within 300 km of its edge: reached by storms, built for the worst. Reads: North Atlantic and Caribbean",
+    "why": "in a basin, near its edge or on a storm's way out of it: reached by storms, built for the worst. Reads: North Atlantic and Caribbean",
     "marker-color": "#dd6b20",
     "marker-symbol": "",
     "marker-size": "small"
@@ -543,7 +543,7 @@
    "properties": {
     "name": "Samoa, Apia",
     "ring": "inner",
-    "why": "inside a basin or within 300 km of its edge: reached by storms, built for the worst. Reads: Australian region, North Atlantic and Caribbean, North-east Pacific, North-west Pacific, South-west Pacific",
+    "why": "in a basin, near its edge or on a storm's way out of it: reached by storms, built for the worst. Reads: Australian region, North Atlantic and Caribbean, North-east Pacific, North-west Pacific, South-west Pacific",
     "marker-color": "#dd6b20",
     "marker-symbol": "",
     "marker-size": "small"
@@ -561,7 +561,7 @@
    "properties": {
     "name": "India, Mumbai",
     "ring": "inner",
-    "why": "inside a basin or within 300 km of its edge: reached by storms, built for the worst. Reads: Australian region, North Indian Ocean, North-west Pacific, South-west Indian Ocean",
+    "why": "in a basin, near its edge or on a storm's way out of it: reached by storms, built for the worst. Reads: Australian region, North Indian Ocean, North-west Pacific, South-west Indian Ocean",
     "marker-color": "#dd6b20",
     "marker-symbol": "",
     "marker-size": "small"
@@ -578,9 +578,9 @@
    },
    "properties": {
     "name": "Hawaii, Hilo",
-    "ring": "north",
-    "why": "the high ring, north: storms arrive only as extratropical gales. Reads: North Atlantic and Caribbean, North-east Pacific, North-west Pacific",
-    "marker-color": "#2f855a",
+    "ring": "inner",
+    "why": "in a basin, near its edge or on a storm's way out of it: reached by storms, built for the worst. Reads: North Atlantic and Caribbean, North-east Pacific, North-west Pacific",
+    "marker-color": "#dd6b20",
     "marker-symbol": "",
     "marker-size": "small"
    }
@@ -597,7 +597,7 @@
    "properties": {
     "name": "Australia, Darwin",
     "ring": "inner",
-    "why": "inside a basin or within 300 km of its edge: reached by storms, built for the worst. Reads: Australian region, North Indian Ocean, North-west Pacific, South-west Indian Ocean",
+    "why": "in a basin, near its edge or on a storm's way out of it: reached by storms, built for the worst. Reads: Australian region, North Indian Ocean, North-west Pacific, South-west Indian Ocean",
     "marker-color": "#dd6b20",
     "marker-symbol": "",
     "marker-size": "small"
@@ -615,7 +615,7 @@
    "properties": {
     "name": "Bangladesh, Chittagong",
     "ring": "inner",
-    "why": "inside a basin or within 300 km of its edge: reached by storms, built for the worst. Reads: Australian region, North Indian Ocean, North-west Pacific, South-west Indian Ocean",
+    "why": "in a basin, near its edge or on a storm's way out of it: reached by storms, built for the worst. Reads: Australian region, North Indian Ocean, North-west Pacific, South-west Indian Ocean",
     "marker-color": "#dd6b20",
     "marker-symbol": "",
     "marker-size": "small"
@@ -633,7 +633,7 @@
    "properties": {
     "name": "Palau, Koror",
     "ring": "inner",
-    "why": "inside a basin or within 300 km of its edge: reached by storms, built for the worst. Reads: Australian region, North Indian Ocean, North-west Pacific, South-west Indian Ocean",
+    "why": "in a basin, near its edge or on a storm's way out of it: reached by storms, built for the worst. Reads: Australian region, North Indian Ocean, North-west Pacific, South-west Indian Ocean",
     "marker-color": "#dd6b20",
     "marker-symbol": "",
     "marker-size": "small"
@@ -650,9 +650,9 @@
    },
    "properties": {
     "name": "Azores, Ponta Delgada",
-    "ring": "north",
-    "why": "the high ring, north: storms arrive only as extratropical gales. Reads: North Atlantic and Caribbean, South-west Indian Ocean",
-    "marker-color": "#2f855a",
+    "ring": "inner",
+    "why": "in a basin, near its edge or on a storm's way out of it: reached by storms, built for the worst. Reads: North Atlantic and Caribbean, South-west Indian Ocean",
+    "marker-color": "#dd6b20",
     "marker-symbol": "",
     "marker-size": "small"
    }
@@ -669,7 +669,7 @@
    "properties": {
     "name": "Australia, Perth Observatory",
     "ring": "south",
-    "why": "the high ring, south: storms arrive only as extratropical gales. Reads: Australian region, North Indian Ocean, North-west Pacific, South-west Indian Ocean",
+    "why": "the high ring, south: storms arrive as extratropical gales. Reads: Australian region, North Indian Ocean, North-west Pacific, South-west Indian Ocean",
     "marker-color": "#805ad5",
     "marker-symbol": "",
     "marker-size": "small"
@@ -687,7 +687,7 @@
    "properties": {
     "name": "Mexico, Cancun",
     "ring": "inner",
-    "why": "inside a basin or within 300 km of its edge: reached by storms, built for the worst. Reads: North Atlantic and Caribbean, North-east Pacific",
+    "why": "in a basin, near its edge or on a storm's way out of it: reached by storms, built for the worst. Reads: North Atlantic and Caribbean, North-east Pacific",
     "marker-color": "#dd6b20",
     "marker-symbol": "",
     "marker-size": "small"
@@ -704,9 +704,9 @@
    },
    "properties": {
     "name": "Mexico, San Pedro Martir Observatory",
-    "ring": "north",
-    "why": "the high ring, north: storms arrive only as extratropical gales. Reads: North Atlantic and Caribbean, North-east Pacific",
-    "marker-color": "#2f855a",
+    "ring": "inner",
+    "why": "in a basin, near its edge or on a storm's way out of it: reached by storms, built for the worst. Reads: North Atlantic and Caribbean, North-east Pacific",
+    "marker-color": "#dd6b20",
     "marker-symbol": "",
     "marker-size": "small"
    }
@@ -723,7 +723,7 @@
    "properties": {
     "name": "Sri Lanka, Colombo",
     "ring": "inner",
-    "why": "inside a basin or within 300 km of its edge: reached by storms, built for the worst. Reads: Australian region, North Indian Ocean, North-west Pacific, South-west Indian Ocean",
+    "why": "in a basin, near its edge or on a storm's way out of it: reached by storms, built for the worst. Reads: Australian region, North Indian Ocean, North-west Pacific, South-west Indian Ocean",
     "marker-color": "#dd6b20",
     "marker-symbol": "",
     "marker-size": "small"
@@ -741,7 +741,7 @@
    "properties": {
     "name": "Australia, Hobart",
     "ring": "south",
-    "why": "the high ring, south: storms arrive only as extratropical gales. Reads: Australian region, North Indian Ocean, North-west Pacific, South-west Indian Ocean, South-west Pacific",
+    "why": "the high ring, south: storms arrive as extratropical gales. Reads: Australian region, North Indian Ocean, North-west Pacific, South-west Indian Ocean, South-west Pacific",
     "marker-color": "#805ad5",
     "marker-symbol": "",
     "marker-size": "small"
@@ -777,7 +777,7 @@
    "properties": {
     "name": "Bermuda",
     "ring": "inner",
-    "why": "inside a basin or within 300 km of its edge: reached by storms, built for the worst. Reads: North Atlantic and Caribbean",
+    "why": "in a basin, near its edge or on a storm's way out of it: reached by storms, built for the worst. Reads: North Atlantic and Caribbean",
     "marker-color": "#dd6b20",
     "marker-symbol": "",
     "marker-size": "small"
@@ -795,7 +795,7 @@
    "properties": {
     "name": "Tahiti, Papeete",
     "ring": "inner",
-    "why": "inside a basin or within 300 km of its edge: reached by storms, built for the worst. Reads: Australian region, North Atlantic and Caribbean, North-east Pacific, North-west Pacific, South-west Pacific",
+    "why": "in a basin, near its edge or on a storm's way out of it: reached by storms, built for the worst. Reads: Australian region, North Atlantic and Caribbean, North-east Pacific, North-west Pacific, South-west Pacific",
     "marker-color": "#dd6b20",
     "marker-symbol": "",
     "marker-size": "small"
@@ -813,7 +813,7 @@
    "properties": {
     "name": "Timor-Leste, Dili",
     "ring": "inner",
-    "why": "inside a basin or within 300 km of its edge: reached by storms, built for the worst. Reads: Australian region, North Indian Ocean, North-west Pacific, South-west Indian Ocean",
+    "why": "in a basin, near its edge or on a storm's way out of it: reached by storms, built for the worst. Reads: Australian region, North Indian Ocean, North-west Pacific, South-west Indian Ocean",
     "marker-color": "#dd6b20",
     "marker-symbol": "",
     "marker-size": "small"
@@ -831,7 +831,7 @@
    "properties": {
     "name": "Vietnam, Da Nang",
     "ring": "inner",
-    "why": "inside a basin or within 300 km of its edge: reached by storms, built for the worst. Reads: Australian region, North Indian Ocean, North-west Pacific, South-west Indian Ocean",
+    "why": "in a basin, near its edge or on a storm's way out of it: reached by storms, built for the worst. Reads: Australian region, North Indian Ocean, North-west Pacific, South-west Indian Ocean",
     "marker-color": "#dd6b20",
     "marker-symbol": "",
     "marker-size": "small"
@@ -867,7 +867,7 @@
    "properties": {
     "name": "Mauritania, Nouakchott",
     "ring": "inner",
-    "why": "inside a basin or within 300 km of its edge: reached by storms, built for the worst. Reads: North Atlantic and Caribbean, South-west Indian Ocean",
+    "why": "in a basin, near its edge or on a storm's way out of it: reached by storms, built for the worst. Reads: North Atlantic and Caribbean, South-west Indian Ocean",
     "marker-color": "#dd6b20",
     "marker-symbol": "",
     "marker-size": "small"
@@ -885,7 +885,7 @@
    "properties": {
     "name": "Tonga, Nuku'alofa",
     "ring": "inner",
-    "why": "inside a basin or within 300 km of its edge: reached by storms, built for the worst. Reads: Australian region, North Atlantic and Caribbean, North-east Pacific, North-west Pacific, South-west Pacific",
+    "why": "in a basin, near its edge or on a storm's way out of it: reached by storms, built for the worst. Reads: Australian region, North Atlantic and Caribbean, North-east Pacific, North-west Pacific, South-west Pacific",
     "marker-color": "#dd6b20",
     "marker-symbol": "",
     "marker-size": "small"
@@ -921,7 +921,7 @@
    "properties": {
     "name": "Japan, Naha",
     "ring": "inner",
-    "why": "inside a basin or within 300 km of its edge: reached by storms, built for the worst. Reads: Australian region, North Indian Ocean, North-west Pacific, South-west Indian Ocean",
+    "why": "in a basin, near its edge or on a storm's way out of it: reached by storms, built for the worst. Reads: Australian region, North Indian Ocean, North-west Pacific, South-west Indian Ocean",
     "marker-color": "#dd6b20",
     "marker-symbol": "",
     "marker-size": "small"
@@ -939,7 +939,7 @@
    "properties": {
     "name": "Madagascar, Toamasina",
     "ring": "inner",
-    "why": "inside a basin or within 300 km of its edge: reached by storms, built for the worst. Reads: Australian region, North Indian Ocean, North-west Pacific, South-west Indian Ocean",
+    "why": "in a basin, near its edge or on a storm's way out of it: reached by storms, built for the worst. Reads: Australian region, North Indian Ocean, North-west Pacific, South-west Indian Ocean",
     "marker-color": "#dd6b20",
     "marker-symbol": "",
     "marker-size": "small"
@@ -957,7 +957,7 @@
    "properties": {
     "name": "Australia, Brisbane",
     "ring": "inner",
-    "why": "inside a basin or within 300 km of its edge: reached by storms, built for the worst. Reads: Australian region, North Indian Ocean, North-west Pacific, South-west Indian Ocean, South-west Pacific",
+    "why": "in a basin, near its edge or on a storm's way out of it: reached by storms, built for the worst. Reads: Australian region, North Indian Ocean, North-west Pacific, South-west Indian Ocean, South-west Pacific",
     "marker-color": "#dd6b20",
     "marker-symbol": "",
     "marker-size": "small"

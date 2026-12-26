@@ -68,10 +68,10 @@ event, two converter inputs in parallel, and which to believe for a pulse is a l
                      |<------ overlap: the scale transfers here ------>|
 ```
 
-The weight shifts near 500 keV — the SiPM bends near 700 keV, the PIN has S/N ≈ 4 at 500 keV and
-≈ 6 at 700 — and in the overlap both measure the same event and must agree at 306 000. **Both
-rulers are free and always present**: the SiPM's own dark counts (the 1 p.e. peak), and for the PIN
-the **cosmic muon** at ~14 MeV, about one every ten seconds on a 2.5 × 2.5 cm face.
+The weight shifts near 500 keV — the SiPM bends near 700 keV, the PIN has S/N ≈ 4 at 500 keV and ≈ 6
+at 700 — and in the overlap both measure the same event and must agree at 306 000. **Both rulers are
+free and always present**: the SiPM's own dark counts (the one-cell step), and for the PIN the
+**cosmic muon** at ~14 MeV, about one every ten seconds on a 2.5 × 2.5 cm face.
 
 **The two sensors sit side by side on the crystal's one window** — a sealed can with a second window
 opposite is not a part the market offers (`../../WHY.md`). One crystal, one event, both channels
@@ -93,7 +93,7 @@ figure below scales with it — the weakest number in this document.
 **The SiPM's gain is its cell's stored charge**: `Q = C·ΔV` = 179 fF × 2.5 V = **0.447 pC**,
 2.79·10⁶ electrons. Each cell recharges with 95 ns (onsemi, MICROC-SERIES/D Rev. 10, Table 1), so it
 sits behind its own ~530 kΩ and cells do not feed each other on that scale; **the reservoir is the
-capacitor at the chip.** The transient, from a part drawing ~1.5 µA at rest — over the crystal's
+capacitor at the chip.** The transient, from a part drawing ~0.8 µA at rest — over the crystal's
 microsecond, and as the bound, all the light in one flash:
 
 | event | cells | charge | current in `CsI(Tl)` | in one flash |
@@ -127,7 +127,7 @@ a pulse see less than the early ones:
 | 100 Ω | 42 mV = 1.7 % | 894 mV = 35.8 % |
 | 50 Ω | 21 mV = 0.8 % | 447 mV = 17.9 % |
 | 10 Ω | 4.2 mV = 0.2 % | 89 mV = 3.6 % |
-| **the charge stage, 1.2 Ω** | **0.4 mV = 0.01 %** | over its range — the PIN's event |
+| **the charge stage, 1.2 Ω** | **0.4 mV = 0.02 %** | over its range — the PIN's event |
 
 **The readout is a charge stage**: the chip never sees its own signal. The price is noise
 gain against the die's 3.4 nF terminal capacitance. The pulse is not stretched at the chip nor
@@ -187,8 +187,8 @@ own gain:
 
 | detector | electrons per event | S/N against ~1000 e⁻ | its own gain |
 |---|---|---|---|
-| GM tube | 3.1·10⁸ | 312 000 | gas avalanche, ~10⁸ |
-| SiPM, gamma @662 keV | 2.8·10⁹ | 2 840 000 | Geiger, 2.8·10⁶ |
+| GM tube | 4·10⁹–1.4·10¹⁰ | 4–14 million | gas avalanche, ~10⁸ |
+| SiPM, gamma @662 keV | 2.6·10⁹ | 2 640 000 | Geiger, 2.8·10⁶ |
 | He³ tube (Helion) | 1.25·10⁶ | 1 248 | gas gain ~10⁴ — its floor is the tube's leakage |
 | **PIN @662 keV** | **8.6·10³** | **9** | **none** |
 
@@ -404,17 +404,17 @@ the same step at the amplifier's output, `N` = `2Q/Cf` in LSB, in the same units
 arithmetic, so the constant is inside it.
 
 **`N` is read as a statistic of the dark stream, and no cell is ever resolved.** A 6 × 6 mm SiPM at
-25 °C fires ~3·10⁶ cells a second; on a 1.5 µs tail four or five are always decaying under any one,
-so there is no clean single to histogram and no spacing of peaks to take. What there is, is
-Campbell's theorem: a train of identical pulses at random times has cumulants `κₙ = λ·Nⁿ·∫hⁿ dt`, so
-**the ratio of two consecutive cumulants is `N` times a shape constant, whatever the rate**. The
-ruler takes the fourth over the third — `N = (4/3)·κ₄/κ₃` for the exponential tail — because the
-converter's and the amplifier's noise are Gaussian and add nothing to either: **no offset, no noise
-floor and no reference enters it**; the mean would carry the amplifier's offset and the variance the
-channel's floor, and both drift with temperature. The stream is read
-between events, in blocks the scan found no threshold crossing in; crosstalk and afterpulsing are
-the part's constants and sit in `k` like the shape. How far one second's `N` scatters, simulated as
-the firmware takes it, over the channel's 1.9 LSB floor
+25 °C fires ~1.6·10⁶ cells a second, 1.2·10⁶ at the sheet's 21 °C, and doubles that every 10 K; on a
+1.5 µs tail two or three are always decaying under any one, so there is no clean single to histogram
+and no spacing of peaks to take. What there is, is Campbell's theorem: a train of identical pulses
+at random times has cumulants `κₙ = λ·Nⁿ·∫hⁿ dt`, so **the ratio of two consecutive cumulants is `N`
+times a shape constant, whatever the rate**. The ruler takes the fourth over the third — `N =
+(4/3)·κ₄/κ₃` for the exponential tail — because the converter's and the amplifier's noise are
+Gaussian and add nothing to either: **no offset, no noise floor and no reference enters it**; the
+mean would carry the amplifier's offset and the variance the channel's floor, and both drift with
+temperature. The stream is read between events, in blocks the scan found no threshold crossing in;
+crosstalk and afterpulsing are the part's constants and sit in `k` like the shape. How far one
+second's `N` scatters, simulated as the firmware takes it, over the channel's 1.9 LSB floor
 ([`calc/charge_stage.py`](calc/charge_stage.py)):
 
 | dark rate | the typical chip at | Photon, 3.66 LSB a cell | Positron, 2.44 LSB a cell |
@@ -434,7 +434,7 @@ the cumulants, over 64 seconds and in the cold over 512, and takes the ratio of 
 **The ratio cancels** the converter reference, the amplifier gain and the SiPM gain. **It does not
 cancel** the PDE's dependence on overvoltage (~5 %/V near 2.5 V), removed by holding the
 overvoltage, nor the crystal's light-yield tempco (CsI(Tl) ≈ −0.3 %/°C), which is what the
-thermometer is for. **The bias servo's setpoint is the 1 p.e. position in raw counts**, its DAC
+thermometer is for. **The bias servo's setpoint is the one-cell step in raw counts**, its DAC
 inside the loop, so it needs no accuracy.
 
 | measurement | what it is for |
@@ -461,10 +461,10 @@ analog NTC bias compensation, the I–V breakdown sweep and any precision refere
 path; the bias converter's current monitor is telemetry.
 
 **The ruler is read between events, digitally from the anode.** A 25 mm cube sees ~10³ events/s of
-~3 µs, busy 0.3 %, against ~3·10⁶ dark counts/s — at 330 ns mean spacing on a 1.5 µs tail no cell
+~3 µs, busy 0.3 %, against ~1.6·10⁶ dark counts/s — at ~630 ns mean spacing on a 1.5 µs tail no cell
 is seen alone, which is why the ruler is a cumulant ratio and not a histogram. The cell's own 95 ns
-gets 4.2 samples at 21 × 2²¹ and nothing in the chain measures it: an event is an area over
-its tail and the ruler is a statistic of the stream.
+gets 4.2 samples at 21 × 2²¹ and nothing in the chain measures it: an event is an area over its tail
+and the ruler is a statistic of the stream.
 
 ## Reference — the numbers this head is built against
 

@@ -37,7 +37,7 @@ tare, span, buoyancy, creep, the counted volume — is applied here and never up
 | 2 | RC | the 2²⁴ crystal validated against the HSI (± 1 %), **PLL1 at M 2 · N 32** — `f_PLL_IN` tops out at 16 MHz — and SYSCLK 2²⁷; the cells read (§9): the NUMBER, the calibration (tare, span, the buoyancy multiplier, the creep constant), `THRESH`, `EMPTY`, the period boundaries, the ml-per-revolution coefficient, the pickup flag; the tag | a set that fails its check is no set: NUMBER 3, span 1, no tare — the gauge answers with `STATUS` VALID clear until calibrated |
 | 3 | the converter | SPI1 mode 1 at 4 MHz: the ADS1235's `ID` read; then: PGA **64**, the input pair of `CELL`, **20 SPS** with the **FIR** filter, **`CHOP` = 11 — 4-wire AC excitation, which chops**: `ACX1` on `GPIO2`, `ACX2` on `GPIO3` and their inverses on `GPIO0` and `GPIO1`, non-overlapping, the four GPIOs connected to `AIN0`–`AIN3` and set as outputs, reverse the bridge with every conversion and the pair is combined, **`DELAY` = 0110**, 189 µs (`HARDWARE.md`, *AC bridge excitation*); the reference ratiometric to the excitation; `START` (PC5) high; every register read back | a mismatch: `RESET#` pulsed, once more, then `STATUS` ADC_FAULT and the unit serves its registers with the last values |
 | 4 | the first reading | 2 s of conversions discarded — the filter's settling and the chop's first pairs; the weight valid from then | — |
-| 5 | the pickup | TIM3 CH1 capture armed on PB4 where the cells say a pickup is fitted; `RUN` (PB3) and `DIR` (PB5) low — the head still, forward; a test: no pulses expected with the drive off | pulses with the drive off: `HEALTH`, the pickup flag cleared for this boot |
+| 5 | the pickup | TIM3 CH1 capture armed on PB4 where the cells say a pickup is fitted; `RUN` (PB3) and `DIR` (PB5) low — the head still, forward; a test: no pulses expected with the drive off | pulses with the drive off: `DIAG` bit 0, the pickup flag cleared for this boot |
 | 6 | the slave | USART1 at 19 200, the RTU gap on TIM6; the slave at `5«2 \| NUMBER` — 0x14 for NUMBER 0 — listening | — |
 
 **The boot log.** The unit keeps NIC-SDK's boot log (`BOOTLOG.md` there): a record of 64 B a start,
@@ -97,17 +97,17 @@ evaporation shows in `WEIGHT` alone.
    would look to it like the old one. Palatine reads the bit in its next poll, raises `ENABLE` on
    the `PWR EXT` body and writes `HEAD` (`0x0014`) 1 (`HARDWARE.md`, *The switch*). Until `HEAD` is
    1 the unit weighs and waits — nothing times out, the vessel is a buffer and the host may be busy
-   or the body taken; a wait past 60 s is counted in `HEALTH`.
+   or the body taken; a wait past 60 s sets `DIAG` bit 1.
 2. **Running**, from `HEAD` = 1: **`RUN` driven high — on a head with control wires that is what
    turns it** (`HARDWARE.md`, *The head's tail*); every second — `PUMP_REV` from TIM3's captures;
    **the dead-drain window: if the 3 s median has fallen by less than `DEAD_G` over the last 5 s
    with `HEAD` at 1 and `RUN` driven, the drain is dead** — `PUMP` cleared, `DRAIN_TIMEOUT` set,
-   `FAULT`, and `HEALTH` logs what the other signals said: `PUMP_REV` zero over the window is a head
-   that did not turn, `PUMP_REV` climbing is a tube or air (`HARDWARE.md`, *Detecting a dead
-   drain*). **The head runs a minute at a time**: after 60 s `RUN` is released and the median read —
-   at or below `EMPTY` is step 3, above it and fallen is another minute, not fallen is the fault —
-   so no run is a duration the head was told. A cycle is also ended by a **ceiling of 10 minutes**,
-   a backstop against a stuck bit and not a duration: the ceiling clears `PUMP` without
+   `FAULT`, and `DIAG` keeps what the other signal said: `PUMP_REV` zero over the window, bit 2, is
+   a head that did not turn, `PUMP_REV` climbing, bit 3, is a tube or air (`HARDWARE.md`, *Detecting
+   a dead drain*). **The head runs a minute at a time**: after 60 s `RUN` is released and the median
+   read — at or below `EMPTY` is step 3, above it and fallen is another minute, not fallen is the
+   fault — so no run is a duration the head was told. A cycle is also ended by a **ceiling of 10
+   minutes**, a backstop against a stuck bit and not a duration: the ceiling clears `PUMP` without
    `DRAIN_TIMEOUT`, and if `WEIGHT` is still above `THRESH` the next cycle starts once `HEAD` is 0,
    so a full vessel after a dead head is emptied in instalments — and by `DRAIN` written 0. `HEAD`
    written 0 by the host mid-cycle — its `INA237` saw a stall or a dry run, or its own ceiling —
@@ -123,9 +123,9 @@ evaporation shows in `WEIGHT` alone.
    then both low** — the hose empty. Then `PUMP` cleared; Palatine drops the body and writes `HEAD`
    0. The weight that left, divided by the revolutions that turned, is the cycle's **ml per
    revolution** — taken into the running coefficient only if no rain fell during the cycle (the
-   accumulation's inflow term under 2 g over the cycle), a step from the last value logged in
-   `HEALTH` as a slipped tube, a collapse toward zero as air. Its first value is written to `CAL` at
-   commissioning — the tube's figure, or a measured one: a set number of revolutions into a
+   accumulation's inflow term under 2 g over the cycle), a step from the last value set in `DIAG` as
+   a slipped tube, bit 4, a collapse toward zero as air, bit 5. Its first value is written to `CAL`
+   at commissioning — the tube's figure, or a measured one: a set number of revolutions into a
    measuring cylinder, or a known volume poured in and counted out (`HARDWARE.md`, *The pickup*).
    Where no pickup is fitted `DRAINED` and `PUMP_REV` stay at zero and the accumulation is weight
    alone.
@@ -175,6 +175,7 @@ the `PUMP` request; the rest is read on demand through the tunnel, and the archi
 | `0x0009 PUMP_REV` | this cycle's count |
 | `0x000A`–`0x000B TEMP1/2` | `TEMP1` the `TMP117` on the board beside the cell, `TEMP2` an NTC in the vessel on a lead — where fitted, `0x8000` absent |
 | `0x000C`–`0x000D COUNT` | the last converter count |
+| `0x000E DIAG` | bit 0 pulses with the drive off, kept for the boot · 1 the head waited for past 60 s · 2 a dead drain with the head still · 3 a dead drain with the head turning · 4 a slipped tube · 5 air; a cycle that ends at `EMPTY` clears 1 to 3, a good coefficient 4 and 5 |
 | `0x0010 TARE` | a write ≠ 0 takes the zero now — the vessel dry, at commissioning and at a service |
 | `0x0011 DRAIN` | 1 starts, 0 aborts; reads 1 while running |
 | `0x0012 THRESH` · `0x0013 EMPTY` | the fill that starts a cycle and the base level it runs down to, g — counted from the dry vessel; about 250 g for `EMPTY` in the base build, 400 g with a two-wire head, and a litre above it for `THRESH` are the kind of figures; persisted |
@@ -189,10 +190,10 @@ A write to a read-only register returns the Modbus exception 02.
 
 | trigger | action | reported |
 |---|---|---|
-| a dead drain — the weight not falling | §5 step 2; `HEALTH` says whether the head turned | `DRAIN_TIMEOUT`, `HEALTH` |
+| a dead drain — the weight not falling | §5 step 2; `DIAG` says whether the head turned | `DRAIN_TIMEOUT`, `DIAG` |
 | `DRDY#` late by more than 100 ms | the converter reset and reconfigured | `ADC_FAULT` while it lasts, `HEALTH` |
 | a count at full scale | the sample dropped; three running is `ADC_FAULT` | `HEALTH` |
-| a pickup step of more than 20 % in ml/rev between dry cycles | the coefficient held at the old value | `HEALTH` *slipped tube* |
+| a pickup step of more than 20 % in ml/rev between dry cycles | the coefficient held at the old value | `DIAG` *slipped tube* |
 | the lower of `TEMP1` and `TEMP2` below 0 °C, an absent one left out — the head or the vessel freezing | no drain is started; the accumulation runs on | `FROZEN` and `RATE` UNSETTLED while it is the vessel, `TEMP2`, or `TEMP1` where `TEMP2` is not fitted |
 | the IWDG expires | reset; the drive is off by the pull, the cycle in progress is lost and the vessel is weighed as it stands | `BOOT_COUNT` |
 

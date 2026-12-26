@@ -390,11 +390,11 @@ At the sheets' maxima, all at once.
 | rail | what it carries | worst |
 |---|---|---|
 | **clean 3.3 V** | four amplifiers 52 mA · the converter's `AVDD` 86 mA (Rev B, Table 1) | **138 mA** of 300 |
-| **ordinary 3.3 V** | a communication board, 125 mA on glass at the most · the translators 1 mA · a pair of relays 108 mA for 20 ms | **126 mA; 234 in the pulse**, of 300 |
-| **4.0 V** | the two above | **264 mA, 1.07 W; 372 in the pulse** — 62 % of `U23` |
+| **ordinary 3.3 V** | a communication board, 125 mA on glass at the most · the power board's ammeter 20 · the translators 1 mA · a pair of relays 108 mA for 20 ms | **146 mA; 254 in the pulse**, of 300 |
+| **4.0 V** | the two above | **284 mA, 1.15 W; 392 in the pulse** — 65 % of `U23` |
 | **1.8 V** | the H523 57 mA (VOS1, everything on, TJ 105 °C; DS14540 Rev 3, Table 26) · its clock pin 3 · the converter's outputs 27 into 15 pF a line · `U7` 14 · the rest 5 | **106 mA, 0.19 W** — 18 % of `U22` |
 | **5 V** | the module, as measured on a like one · MYIR's figure | **1.2 A, 5.9 W · 3 A, 15 W** |
-| **the 12 V** | the small converters at 80 %, `U29` at 88 %, both assumed | **8.3 W · 18.6 W** |
+| **the 12 V** | the small converters at 80 %, `U29` at 88 %, both assumed | **8.4 W · 18.7 W** |
 
 **The unit's supply gives at least 20 W at 12 V.** Expected are some 4 W: 1.3 on the board and
 1.5–2.5 in the module with the graphics off.
@@ -562,7 +562,7 @@ PA10 · PA11 · PA12 · PA15 · PC10 · PC11 · PC12 · PD0 · PD1 · PD2 · PD3
 | MCO1 | PLL1_Q, prescaler 1 → 2²⁷ on PA8, to `U7` |
 | `SPI1`, `SPI4` kernel | HSE, 2²², as `per_ck` and as `hse_ck`: the port takes 100 MHz at VOS1 (DS14540 Rev 3, Table 20), and PLL1's outputs are 2²⁷. `SPI1` is a slave and runs on the module's clock; `SPI4`'s is half of 2²², 2.1 MHz |
 | the core's scale | VOS1, the internal LDO, 2.2 µF on each `VCAP` |
-| the clock gone | HSI fallback and the degraded flag; MCO1 stops, and the converter with it (`../core/PROTOCOL.md` §7) |
+| the clock gone | the CSS puts the core on the HSI and the node mutes until the clock is back (`FIRMWARE.md` §3); MCO1 stops, and the converter with it (`../core/PROTOCOL.md` §7) |
 
 ## 11. Placement
 

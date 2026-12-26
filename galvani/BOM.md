@@ -45,7 +45,7 @@ own table names them by their block name.
 | R_SHUNT | **1210 metal-element sense resistor, 1 %, ≤ 75 ppm/°C, 0.5 W** — the value is the board's | value | Kelvin-connected to `IN+`/`IN−`; low-side, in the − pole |
 | R_F1, R_F2 · C_F | **2× 82 Ω 0603 · 100 nF 50 V X7R 0603** | class | the shunt input filter, the sheet's Figure 8-1 — 16 µs; 0.18 % gain error, calibrated out |
 | R_VT · R_VB | **the `VBUS` divider — top leg the board's, bottom 100 kΩ 1 % 0603**; none on 12 V and 24 V | value | 100 kΩ 1206 (Basic `C17900`) on 48 V; 3× 1 MΩ 1206 (Basic `C17927`) in series on 300 V. The pin's own 1 MΩ in parallel makes the bottom 90.9 kΩ ±2 %, one calibration at commissioning |
-| C_VBUS | **10 nF 50 V X7R 0603**, `VBUS` to `GND` | class | the low-pass that keeps a strike's front off the pin — 0.45 ms on 48 V, ~0.85 ms on 300 V |
+| C_VBUS | **10 nF 50 V X7R 0603**, `VBUS` to `GND` | class | the low-pass that keeps a strike's front off the pin — 0.48 ms on 48 V, 0.88 ms on 300 V |
 | R_PU1 … R_PU3 | **3× 4.7 kΩ 0603**, Basic | value | from `SDA2`, `SCL2` and the `INA237`'s `ALERT` to the island's 3.3 V: the isolator's far side and `ALERT` are open drains, and nothing else on the island pulls them up |
 | C_T1 … C_T3 | **100 nF 50 V X7R 0603** at `VS`, at `VCC1` and at `VCC2` | class | |
 
@@ -115,7 +115,7 @@ measures it, and holds the source end of the ladder.
 
 | ref | part / value | how | note |
 |---|---|---|---|
-| D1 | **`V5N22-M3`** | code | 200 V / 5 A Schottky at 0.6 A; `PIV` 114 V |
+| D1 | **`V5N22-M3`** | code | 200 V / 5 A Schottky at 0.5 A; `PIV` 114 V |
 | C_OUT | **6× 2.2 µF 100 V X7R 1210** | class | ~7 µF at 48 V, ripple ~4 % |
 | D2 | **`US3M`** | code | the blocking diode between the bulk and the transil: 1000 V / 3 A, and `I_FSM` 100 A for the bulk emptying into a fired tube |
 
@@ -214,7 +214,7 @@ and nothing lower, hands it out on its two terminals, passes the feed on to the 
 | U1 · Q1 | **`LT3748`** (`LT3748EMS#PBF`, `C117158`) · **`ISC165N15NM6`** | code | 82 V on the plateau, 129 V at the clamp's corner, 147 V with a surge residue on the bulk |
 | T1 | **`750311607`** | code | 2.5 : 1 : 0.83, `N3` (pins 5–6) for the gate · `L_PRI` 14 µH · `I_SAT` 9.5 A · 1500 V AC · 29.1 × 23.1 × 11.4 mm |
 | R_SENSE | **15 mΩ, 2512, 1 W** | value | the largest the winding rule allows: 12.5 µH needed against 12.6 µH at −10 %. `I_pk` 6.0 A at 90 mV, 3.0 A at the declared 24 W; the corner 7.33 A, 77 % of saturation, 0.81 W peak |
-| R_REF · R_FB · R_TC | **5.6 kΩ + 1 kΩ trimmer · 160 kΩ · 62 kΩ**, 1 %, Preferred | value | at `N_PS` 2.5, `V_F` 0.75 V → **12 V**, set by the trimmer; 194 µA through `R_FB` against the sheet's ~200 |
+| R_REF · R_FB · R_TC | **5.6 kΩ + 1 kΩ trimmer · 160 kΩ · 62 kΩ**, 1 %, Preferred | value | at `N_PS` 2.5, `V_F` 0.75 V → **12 V**, set by the trimmer; 199 µA through `R_FB` against the sheet's ~200 |
 | R_C, C_C · C_SS · R_GATE | as `G-48-S` | class | |
 | C_VIN · C_VCC | **2.2 µF 100 V X7R 1210 · 4.7 µF 50 V X7R 1206** | class | `C_VCC` holds `INTVCC`, fed from `N3` |
 | R_AUX · D_AUX | **68 Ω 1 % 0603 · `BAV20W-7-F`** | value / code | `N3` → `R_AUX` → `D_AUX` → `INTVCC`, as in the `LT3748` sheet's Figure 25: the gate at ~9 V off the winding, ~60 mW, not ~0.32 W off 48 V; `N3` phased like the secondary, pin 5 (the dot) to ground with the primary's dot on `V_IN`; 26 V of reverse stress against the diode's 150 V |
@@ -227,9 +227,9 @@ and nothing lower, hands it out on its two terminals, passes the feed on to the 
 | ref | part / value | how | note |
 |---|---|---|---|
 | D1 | **`V10P10-M3`** | code | 100 V / 10 A; `PIV` 32 V, 2.0 A average, 7.5 A secondary peak at the rated point, 18.3 A at the shunt's 110 mV corner — a fault, carried by its surge rating until the source trips |
-| C_OUT | **8× 10 µF 50 V X5R 1206** | class | ceramic only — 3.6 A rms shared eight ways |
+| C_OUT | **8× 10 µF 50 V X5R 1206** | class | ceramic only — 2.6 A rms shared eight ways |
 | TVS3 | **`5.0SMDJ12A`** | code | on the 12 V output: breakdown 13.3–14.7 V; should the load fall below the cell's minimum and the rail rise, it holds it under the 17 V of the smallest buck behind it |
-| `12V` | **`DGPS2.5R-5.0`** ×2 | `10060008518` | the 12 V out — the unit's rails, and the tap a bought device takes at ≤ 0.5 A |
+| `12V` | **`DGPS2.5R-5.0`** ×2 | `10060008518` | the 12 V out — the unit's rails, and the tap an arm's `G-12-S` takes at ≤ 0.5 A |
 
 ## 4 · Telemetry, island, connector
 
@@ -241,10 +241,10 @@ and solid, so the block is pressure-fit as it stands. **Block S**, ceramic. **Bl
 
 # `G-300-U-6` · `G-300-U-40` — power, unit, 300 V
 
-**Two boards, one drawing, and what splits them is the enclosure.** `G-300-U-6` is a pressure
-board, `G-300-U-40` is land only. `LT8316` + `FCD260N65S3` on both; the winding, `R_SNS`, `IREG/SS`,
-the rectifier, the bank and `R_ID` differ. `G-300-U-6` is laid out on 30 × 90 mm with parts on both
-faces (`HARDWARE.md`).
+**Two boards, one drawing, and what splits them is the enclosure.** `G-300-U-6` is a pressure board,
+`G-300-U-40` is land only. `LT8316` + `FCD260N65S3` on both; the winding, `R_SNS`, `IREG/SS`,
+`R_FB2`, the clamp's resistors, the bank, the output's capacitors and `R_ID` differ. `G-300-U-6` is
+laid out on 30 × 90 mm with parts on both faces (`HARDWARE.md`).
 
 ## 1 · The input — 300 V off the cable
 
@@ -328,7 +328,7 @@ pack, 0.4 A. No unit-end partner.
 |---|---|---|---|
 | TVS1, TVS2 | **`5.0SMDJ18A`** ×2 | code | 18 V clears the 16.2 V full-pack light-load corner |
 | L1, L2 | **22 µH**, surge-rated **5 A** | value | |
-| GDT1 | **`2036-07-SM`** | code | to the common earthing point — the board never travels |
+| GDT1 | **`2036-07-SM`** | code | to the common earthing point — strapped at a station, the strap unconnected at a remote site |
 | `FEED OUT` | **`DGPS2.5R-5.0`** ×4 | `10060008518` | eight poles — four positions, 4× + and 4× −, the star of four sensor cables |
 | `⏚` | the earth stud and strap | — | as `G-48-S` |
 
@@ -365,9 +365,9 @@ As `G-48-S`: **`DGPS2.5R-5.0`** ×2, `TVS_IN` **`5.0SMDJ14A`**, `L_IN` 1.5 µH, 
 
 | ref | part / value | how | note |
 |---|---|---|---|
-| D1 | **`V10P10-M3`** | code | `PIV` 39 V at ~1.4 A |
+| D1 | **`V10P10-M3`** | code | `PIV` 39 V at 1.2 A |
 | C_OUT | **4× 2.2 µF 100 V X7R 1210** | class | the 100 V part, 2.2× over the 45 V clamp |
-| D2 | **`US3M`** | code | the blocking diode, 1.7 W at the full 1.5 A |
+| D2 | **`US3M`** | code | the blocking diode, ~1.3 W at the full 1.2 A |
 
 ## 4 · The ladder and the output
 
@@ -430,7 +430,7 @@ beside it.
 | C_D | **100 nF** ×2 | class | |
 | R_S1, R_S2 · TVS_P1 · R_S3, R_S4 | **2× 10 Ω, pulse-withstanding · `SM712` · 2× 10 Ω 1 % 1206**, Basic `C17903` | value / code | from the cable to the `ISO1450` in this order |
 | R_T1 · JP1 | **80.6 Ω 1 % 1206 · a 2-pin header with a jumper** | value | across the pair at its `SM712`; the jumper stays open on an arm at 19 200 Bd, to its 50 m cap, and closes only for a faster one (`README.md`); the far end is the sensor's own |
-| GDT1 | **`2036-07-SM`** | code | fitted and strapped — this board only ever stands at a source end |
+| GDT1 | **`2036-07-SM`** | code | fitted — strapped at a station, the strap unconnected at a remote site |
 | `LINE CU` | **`DGPS2.5R-5.0`** ×4, 8 poles | `10060008518` | four positions, 4× `A` and 4× `B` |
 | `⏚` | the earth stud and strap | — | as `G-48-S` |
 

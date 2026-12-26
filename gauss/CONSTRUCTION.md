@@ -26,9 +26,10 @@ sea build unchanged.
 **The deep build — 1 to 4.7 km — is Atlantis's** (`../atlantis/README.md`): the same tube and fill
 taken to 500 bar, shelved for cost.
 
-**The profile is set by the coils, not by strength.** The two transverse coils (~15 mm long,
-unverified: PNI gives it only in a drawing) want a bore of at least ~18–20 mm; the Galvani boards
-want 34 (`../galvani/HARDWARE.md`): HT or PVDF of 40 mm, PPR of 50. Diameter and wall are the
+**The profile is set by the Galvani boards, not by the coils and not by strength.** The boards want
+34 mm (`../galvani/HARDWARE.md`): HT or PVDF of 40 mm, PPR of 50. The coils go into any of them: the
+two flat ones are 6.0 × 2.1 × 2.2 mm, the upright one 4.1 × 3.0 mm and 6.4 high (PNI, *RM3100 &
+RM2100 Sensor Suite User Manual*, Doc 1017252 r06, Figures 3-1 and 3-4). Diameter and wall are the
 builder's choice within that. **The length is set by the distance**: the tube is up to a metre long,
 ~80 cm between the Galvani boards at the cable end and the coils at the tip.
 

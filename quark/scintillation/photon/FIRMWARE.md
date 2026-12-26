@@ -39,7 +39,7 @@ the firmware finds every pulse on a decimated view of the ring, integrates it at
 its area to keV — the screen channel sorts its peak instead — against the single-photoelectron
 ladder it maintains from the SiPM's own dark counts, and ships one 32 B record a frame, every field
 an accumulator reset on the second — or, in list mode, every energy. It holds each SiPM's bias by a
-servo on the 1 p.e. peak, corrects the crystal's light yield by temperature, watches the SiPM/PIN
+servo on the one-cell step, corrects the crystal's light yield by temperature, watches the SiPM/PIN
 ratio on the gamma board, and in a burst reads the PIN as an ion chamber. It computes no dose rate
 in sieverts and no spectrum leaves unasked.
 
@@ -115,7 +115,7 @@ microseconds.
 ## B6. Acquisition — from the ring to the energy
 
 ```
-   the ring ── every 2.98 ms half ──▶ THE SCAN: every 16th sample of each channel against the threshold
+   the ring ── every 2.98 ms half ──▶ THE SCAN: every 16th sample of each channel, less its baseline, against the threshold
                                             │  (a pulse's 1.5 µs tail is ~66 samples; every 16th still sees it 4 times)
                                             ▼  on a crossing:
                                      THE PULSE: the full-rate samples from 32 before to 128 after the crossing,
@@ -146,6 +146,13 @@ baseline. A pulse whose width at half peak exceeds the channel's clean width by 
 **piled up**: counted in `HEALTH`, its energy recorded with `status` 6 CLIPPED on the frame
 that carries it, not dropped — a burst is exactly the case where pile-up is the data.
 
+**The threshold stands on the channel's baseline, not on zero.** The channels are coupled DC, so a
+chip's dark current is an offset on every sample: ~10 LSB at 25 °C, ~110 at +60 °C, ~320 with a chip
+at the sheet's maximum, against a threshold of 73 LSB; the PIN's leakage is ~70 at 25 °C against 30.
+The baseline is the mean of the channel's last **64 quiet blocks** of the ladder below, 16 ms. At
+the start, and after 100 ms without a quiet block, it is the least block mean of those 100 ms, so no
+step of the offset can hold the scan above its own threshold.
+
 **The ladder** is the energy scale and the servo's sensor (`SCINTILLATION.md`, *The calibration
 chain*). It is a statistic of the dark stream between events and resolves nothing: the scan
 already reads every 16th sample, and every **256 µs block** of them with **no threshold crossing**
@@ -163,8 +170,8 @@ more than 5 % and by more than four times its scatter is `HEALTH` DEGRADED.
 **The bias servo** holds `N` — the one-cell step in raw LSB — at the persisted
 target: once a minute, the DAC steps by one code toward it; the loop's gain is one code a
 minute, so it follows temperature and never hunts. `IBIAS_MON` is telemetry: read every second,
-its rolling mean reported, and a rise by ×4 over the mean in one second is the *enormous
-event* flag in the summary (`SCINTILLATION.md`, *the SiPM's own bias current*). The dark current
+its rolling mean reported, and a rise by ×4 over the mean in one second is counted in `HEALTH` as a
+bias excursion (`SCINTILLATION.md`, *the SiPM's own bias current*). The dark current
 at the fixed `N`, corrected for temperature by `2^((T − 20)/10)`, is the ageing figure in
 `DARK` — a diagnostic, never a correction.
 

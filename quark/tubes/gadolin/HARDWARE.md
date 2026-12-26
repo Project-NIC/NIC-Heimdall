@@ -76,7 +76,7 @@ Cathode readout into one transistor beside the tube, its collector the wire:
 | Part | Sets | Start value | Note |
 |---|---|---|---|
 | **Ra** (anode) | current limit + self-quench | **the tube's sheet** — `SI-22G` 10 MΩ, as **3 × 3.3 MΩ 0805 in series** | stands at the 400 V: one 0805 is rated 150 V, three in series self-balance to 450 V |
-| **Rk** (cathode) | the pulse develops across it | **330 kΩ**, 1206 (`C2933677`) | a discharge pulls the tube's own voltage down by 65–230 V (`SI-22G`; 50 V at the least on the `SBM-20`) and `Ra` puts it back: the cathode gives that voltage over `Ra`, 5–23 µA, and never the 40 µA of the whole 400 V |
+| **Rk** (cathode) | the pulse develops across it | **330 kΩ**, 1206 (`C2933677`) | a discharge pulls the tube's own voltage down by 65–230 V (`SI-22G`; 50 V at the least on the `SBM-20`) and `Ra` puts it back: the cathode gives that voltage over `Ra`, 5–23 µA, and never the 40 µA of the whole 400 V. An arc past `Ra` puts the 400 V on it only while the tube's 100 nF lasts, 8 ms and 2 mJ: behind `R_iso` the bus holds the cathode at 28 V |
 | **Rs** (series to the base) | the arc's current | **3 × 33 kΩ 0805 in series** (`C17633`) | microamps in service; the full 400 V on the cathode is 4 mA into the base and to ground, 133 V on each part |
 | **`MMBT3904`** (`C20526`), ×13 | the pulse into a logic edge | emitter to ground, the collector the wire | it turns on at 0.5–0.8 V, 0.2–1.6 µs after the discharge, and holds the line low for 6–64 µs, from −40 to +60 °C and with 10–50 pF of the tube's body against ground (`../calc/gm_pulse.py`) |
 

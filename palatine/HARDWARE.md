@@ -274,7 +274,7 @@ every arm is dark until the firmware feeds it. Four identical positions; per arm
 | HSE | bypass |
 | PLL1 | M 1 · N 64 · P 2 → VCO 2²⁸ = 268.435456 MHz, `P` 2²⁷ |
 | SYSCLK, AHB, APB1/2, timer kernel | **2²⁷ = 134.217728 MHz**, no further division |
-| the clock gone | HSI fallback and the degraded flag (`../core/blocks/clocks.md`); the off sequence drops the clock the same way and the returning feed is the wake (`../core/PROTOCOL.md` §7) |
+| the clock gone | the CSS puts the core on the HSI and the node mutes until the clock is back (`FIRMWARE.md` §4); the off sequence drops the clock the same way and the returning feed is the wake (`../core/PROTOCOL.md` §7) |
 
 Every timer counts 2²⁷, the grid a card measures on, so a tick here and a tick on the card are the
 same tick and a conversion to the 2²³ timebase is a shift of four bits.
@@ -457,9 +457,10 @@ onto an LDO.
 | on the 3.3 V | |
 |---|---|
 | `STM32H523`, LQFP100 | ~100 mA |
-| the NodBus communication board — Palatine is its far end | ~18 mA on copper, ~55 mA on glass, 125 mA at most |
+| the NodBus communication board — Palatine is its far end | ~21 mA on copper, ~55 mA on glass, 125 mA at most |
 | 4× ModBus communication board, one per arm | ~9 mA each listening, ~60 mA asking |
-| **total** | **~465 mA of the part's 1 A** at the worst corner — glass at its ceiling and four arms asking at once |
+| up to six power boards — the ammeter on each, always on | ~16 mA each, ~96 mA |
+| **total** | **~560 mA of the part's 1 A** at the worst corner — glass at its ceiling and four arms asking at once |
 
 **A ModBus communication board draws far less than its port implies.** An arm at 19 200 is not
 terminated (*Termination and protection*); the board takes **~9 mA on the host's 3.3 V listening
@@ -469,8 +470,8 @@ milliseconds of a request.
 **Switching an arm off costs this board nothing.** One GPIO per arm reaches the arm's power board
 `ENABLE` on the power body and its communication board's `LINE_EN` on the data body, joined on this
 board: the `SN6507` takes away the sensors' isolated 12 V and the `SN6505B` the line side in the
-same stroke. A switched-off arm draws nothing, so no second buck and no load switch buys anything
-here.
+same stroke. A switched-off arm draws its ammeter's ~16 mA and nothing else, so no second buck and
+no load switch buys anything here.
 
 ### The budget — what the iron allows, and the trip point that is measured
 

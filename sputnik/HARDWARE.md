@@ -241,7 +241,7 @@ PC3–PC5 · PC9–PC15 · PD0–PD3 · PD5–PD8 · PD11–PD13 · PD15 · PE0 
 | HSE | bypass |
 | PLL1 | M 1 · N 64 · P 2 → VCO 2²⁸ = 268.435456 MHz, `P` 2²⁷ |
 | SYSCLK, AHB, APB1/2, timer kernel | **2²⁷ = 134.217728 MHz**, no further division |
-| the clock gone | HSI fallback and the degraded flag (`../core/blocks/clocks.md`); the off sequence drops the clock the same way and the returning feed is the wake (`../core/PROTOCOL.md` §7) |
+| the clock gone | the CSS puts the core on the HSI and the node mutes until the clock is back (`FIRMWARE.md` §4); the off sequence drops the clock the same way and the returning feed is the wake (`../core/PROTOCOL.md` §7) |
 
 Every timer counts 2²⁷, the grid a card measures on, so a tick here and a tick on the card are the
 same tick and a conversion to the 2²³ timebase is a shift of four bits.
@@ -295,14 +295,14 @@ no log carries the SBAS ionospheric grid**, so it is not a Tier C source.
 **The module.** A **54-pin LGA, 22 × 17 × 2.6 mm, soldered to the board** — no carrier, no socket —
 on the manual's footprint, its 48 inner pads on a large ground for the heat. **`VCC` 3.0–3.6 V with
 the ripple inside that window and ≤ 50 mV of it; 145 mA typical, 180 mA at most, 480 mW**, with an
-inrush into its own capacitors at power-on. LVTTL at `VCC` — a high input ≥ 0.65 `VCC` (R1.1),
-outputs within 0.45 V of the rails at 2 mA — so the H523's 3.3 V logic meets it with no translator.
-Power-on by the sheet: `VCC` from under 0.4 V, monotonic, no plateau, undershoot under 5 %, and **at
-least 500 ms below 0.4 V between a power-off and the next power-on** — the buck's soft start is
-monotonic, and the one thing that power-cycles this board is the fuse field, never the firmware.
-`RESET_N` is active low for 5 ms at least. Time pulse accuracy **20 ns RMS**; cold start under 30 s
-(R1.1), and no hot start, because the backup pin is tied to the rail. I²C, SPI and CAN are reserved
-and not supported by the module's firmware.
+inrush into its own capacitors at power-on. LVTTL at `VCC` — a high input ≥ 0.7 `VCC`, a low one ≤
+0.6 V, outputs within 0.45 V of the rails at 2 mA — so the H523's 3.3 V logic meets it with no
+translator. Power-on by the sheet: `VCC` from under 0.4 V, monotonic, no plateau, undershoot under 5
+%, and **at least 500 ms below 0.4 V between a power-off and the next power-on** — the buck's soft
+start is monotonic, and the one thing that power-cycles this board is the fuse field, never the
+firmware. `RESET_N` is active low for 5 ms at least. Time pulse accuracy **20 ns RMS**; cold start
+under 12 s, and no hot start, because the backup pin is tied to the rail. I²C, SPI and CAN are
+reserved and not supported by the module's firmware.
 
 | pin | | on this board |
 |---|---|---|
@@ -324,8 +324,8 @@ and not supported by the module's firmware.
 its supply over the coax from **`ANT_BIAS`, 5.0 V from an `LMR43610` of its own** (*Power*) through
 the shielded 2.2 µH `WPN252012H2R2MT` with the house π pair and a 100 mA polyfuse — its own rail, so
 that what the coax brings in lands on this branch and not on the module's `VCC`. **Not 3.3 V**: the
-antennas below ask 3.3 V at least at their own socket and take 45–60 mA (Harxon's sheets of the
-three), and the fuse, the coil and the coax would each take their part of it. From there: **`L_FEED`
+antennas below ask 3.3 V at least at their own socket and take 45–60 mA (Harxon's sheets of its
+two), and the fuse, the coil and the coax would each take their part of it. From there: **`L_FEED`
 68 nH 0603 RF inductor** onto the antenna node; **100 nF ∥ 100 pF** at the bias side of the
 inductor; **`C_BLK` 100 pF** from the antenna node, then **a π pad of three 0402 resistors and a
 second 100 pF** into `ANT_IN`; on the antenna node an ESD part rated for the GHz line,
@@ -465,7 +465,7 @@ module and the sockets. The module asks ≤ 50 mV of ripple on its 3.0–3.6 V; 
 buck's own ripple into its 10 µF bank and the three 10 µF at the module's pins is millivolts. A
 linear stage in front of it would pay ~0.35 W for noise performance the module is not known to need.
 **The bench criterion**: the UM980's C/N₀ on the board's 3.3 V against a linear-fed 3.3 V, the same
-antenna and sky — equal within the receiver's own reading spread; a second `LMR43610` at 4.0 V into
+antenna and sky — equal within the receiver's own reading spread; a third `LMR43610` at 4.0 V into
 an LDO is the fallback if it is not.
 
 ---

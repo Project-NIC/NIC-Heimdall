@@ -71,8 +71,8 @@ Word A = bytes 0-1, ONE WHOLE 16-BIT FIELD; word B = bytes 2-3
       magnitude, LSB 2⁻⁶ dB → 128 dB of span at 0.016 dB a step, where the rod
       calibrates to ~1 dB. The top is 10 µT and 1 is 4.0 pT
       (`../core/PROTOCOL.md` §5). The receiver's 107 dB — 3.1 pT in the amplitude's
-      10–50 kHz to 690 nT, or 10.8 pT to 7.0 µT with the range relay closed — rides
-      in it but for the 2 dB under the first step
+      10–50 kHz to 690 nT, or with the range relay closed 116 dB, 10.8 pT to 7.0 µT —
+      rides in it but for the 2 dB under the first step
 
  type = 1 interference / RFI (impulsive, same layout as 0)
  type = 3 UFO — unknown impulsive (same layout as 0)

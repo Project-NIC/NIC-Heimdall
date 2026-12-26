@@ -83,22 +83,24 @@ are the exception (`../core/PROTOCOL.md` §7).
 `RC` — the HSI, the USART at 38 400, transmitting nothing; **the arms poll in every state from step
 6 of boot on**, so the latest blocks are ready the moment the node may speak. `ENROLLED` — NUMBER
 and slot held, still at 38 400. `LOCKED` — `BUSCFG` taken, HSE on the wire, PLL1 at 2²⁷, the USART
-on the rung; nothing sent. `RUNNING` — `SYNC` loaded the index; the node fires every period with the
-latest blocks. `ENDED` — on `END`: the arms' polling stopped, the last blocks flushed and answered,
-every gated arm's `EN` low, the ungated arms left fed (a sensor that loses its settling when cut is
-not cut here either — the port's own `ENABLE` is what ends it), the USART listening; if the node is
-brought back, polling resumes. **Clock lost** is a fault: the CSS raises an NMI, the node drops to
-the HSI, mutes, and comes back through the rejoin (§4); the arms poll on.
+still at 38 400 for `SYNC`; nothing sent. `RUNNING` — `SYNC` loaded the index and put the USART on
+the rung; the node fires every period with the latest blocks. `ENDED` — on `END`: the arms' polling
+stopped, the last blocks flushed and answered, every gated arm's `EN` low, the ungated arms left fed
+(a sensor that loses its settling when cut is not cut here either — the port's own `ENABLE` is what
+ends it), the USART listening; if the node is brought back, polling resumes. **Clock lost** is a
+fault: the CSS raises an NMI, the node drops to the HSI, mutes, and comes back through the rejoin
+(§4); the arms poll on.
 
 ## 4. The bus — the unit's side
 
 **The enrolment** is the node contract, as on every unit: `DISCOVER` at 38 400 answered once
 with the tag in the time bytes after `tag × 10 µs`, listening first on `RXD_ECHO`, backing off
 on a bad echo; `ASSIGN_ADDR` by tag gives NUMBER and slot, `ACK`; `GET slots` answers **1**.
-`BUSCFG` (count, rate code 7, rung) locks HSE onto the wire, PLL1 to 2²⁷, the USART to the
-rung; the deadline is `round start + (slot − 1) × width`. `SYNC`, on a second's boundary, is
+`BUSCFG` (count, rate code 7, rung) locks HSE onto the wire, PLL1 to 2²⁷, the USART still at
+38 400; the deadline is `round start + (slot − 1) × width`. `SYNC`, on a second's boundary, is
 captured on TIM2 CH2 (PB3) and loads `unix.0 · frame` at that edge less `ROUTE`, the written
-route in ticks of 2²⁷, so the grid is the card's (`../core/PROTOCOL.md` §7).
+route in ticks of 2²⁷, so the grid is the card's (`../core/PROTOCOL.md` §7); with the frame in, the
+USART moves to the rung.
 
 **The slot.** One TIM2 compare a round starts USART1's DMA transmit of the 40 B frame the block ring
 assembled (§7); `DE` up for the frame, down after the last stop bit, on the USART's

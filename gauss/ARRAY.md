@@ -41,12 +41,13 @@ pulsations, tens of nT in the same mHz band — and only common-mode rejection r
 low-passed to the tsunami band is already down to ~1–1.5 nT; the array's rejection and √N do the
 rest.
 
-## Geometry — the ring
+## Geometry — the ring and the fan
 
-**Four, eight, twelve — and the ceiling is the laying.** The sondes stand in a ring round the
-island at the toe of its slope, where the signal is (*Where along the slope*). This is the deep
-tier's array; the shallow ring at 150–200 m, of the same counts, is Pascal's
-(`../atlantis/README.md`, *The ring*):
+**The deep tier stands at the toe of the slope, where the signal is** (*Where along the slope*), as
+a 4–5-sonde fan on the source-facing sector; only an island that two arcs reach keeps a ring there,
+of eight (`../gaia/SITING.md`, rule 4). **The shallow tier, 150–200 m down the flank, is a ring of
+four, eight or twelve**, Pascal and Gauss alike (`../atlantis/README.md`, *The ring*), and the
+ceiling is the laying. What a ring hears:
 
 | sondes | spacing | what a front from any bearing meets |
 |---|---|---|
@@ -54,9 +55,9 @@ tier's array; the shallow ring at 150–200 m, of the same counts, is Pascal's
 | **8** — the reconstruction | 45° | two or more head-on and the flanks either side — the bearing and the wrap round the island resolved |
 | **12** — the ceiling | 30° | the same, with a sonde to lose |
 
-**Twelve is set by the cable, not by the sensor.** Every sonde is a run of its own laid to the toe
-of the slope, and the cable and its laying cost many times the sonde; past twelve a site buys
-cable, not information.
+**Twelve is set by the cable, not by the sensor.** Every sonde is a run of its own laid out from the
+shore, and the cable and its laying cost many times the sonde; past twelve a site buys cable, not
+information.
 
 The ring's common mode is what removes the background: the whole ring lies inside the hundreds of
 kilometres over which the geomagnetic variation is one, and the lee side sees none of the front.
@@ -99,8 +100,9 @@ most are a fraction of the sferic DSP the same part already carries. **A co-loca
 the P-wave minutes ahead of the magnetic signal: the seismograph warns, the magnetometers confirm
 and bear the wave.
 
-**Transport per site**: the module that suits each run (`../galvani/README.md`). Per-arc cable
-lengths and sonde depths are in `../atlantis/README.md` (*the cable & depth budget*).
+**Transport per site**: the module that suits each run (`../galvani/README.md`). The cable length
+and the sonde's depth site by site are `../gaia/bathy-per-site.csv`; their summary is
+`../atlantis/README.md`'s (*How far out, and how deep*).
 
 **Scope.** Research-grade, detection not metrology, strongest at the toe of the slope. It is
 **tsunami, ocean flow and geomagnetics — not earthquake prediction**: piezomagnetic precursors are
