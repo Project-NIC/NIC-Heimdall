@@ -266,7 +266,7 @@ their rating until the die overheats**. The limit became 0.5 A, declared 0.4 A, 
 
 **What splits `G-300-U-6` from `G-300-U-40` is the enclosure**: a pod's 40 mm pipe against a 23.5 mm
 winding. `L`/`H` differed only in watts, the big island covering both; here the small sheet fits
-where the big one cannot, and is not there for efficiency. `11338-T195` (8.6 mm) was dropped for
+where the big one cannot, and is not there for efficiency. `11338-T195` (9 mm) was dropped for
 basic insulation on a submerged 300 V pod, and taken later (*`00399-T239` on `G-300-U-6`*).
 
 ## The rectifier ladder — three Vishay grades, and what left
@@ -528,7 +528,7 @@ part covers both — at a unit end a floating one is two gaps in series anyway. 
 pair forced passed and is kept so it is not reopened: `2036-07-SM` 250 V against `2027-A-07-SM`
 300 V on 48 V, `2036-30-SM` 500 V against `2027-A-42-SM` 675 V on 300 V, earth first both;
 `2027-A-35-SM` (297.5 V, 1.19×) and `2027-A-40-SM` were the grades weighed. Clearance follows
-`2036-30-SM`'s 650 V; the 300 V boards' under-mask figure fell to 0.40 mm.
+what stands on each net in service, not the tube's let-through (`HARDWARE.md`).
 
 **The chokes at a unit end — removed**: no crowbar to work against, and the run's ~600 µH a
 kilometre dwarfs 22 µH. **The per-port polyfuse — removed**: seconds to trip, re-closes into the
@@ -672,7 +672,7 @@ outputs until one side decides, which a 3.3 V pin does not stand; **a crossed ca
 ## `00399-T239` on `G-300-U-6` — superseded
 
 Sumida's table gives it 6 : 1 : 0.7, so **`BIAS` sits at 8.6 V, under the `LT8316`'s 10–30 V**.
-`11338-T195` replaced it (14:1:1.7, `BIAS` 20.9 V, 8.6 mm against 11.8), its 34 µH of leakage adding
+`11338-T195` replaced it (14:1:1.7, `BIAS` 20.9 V, 9 mm against 11.8), its 34 µH of leakage adding
 an RCD clamp. Lifting the output to 14.3 V was dropped: a thin margin, a non-12 V rail.
 
 ## Two Degson blocks, `DG245-5.0` and `DG236-3.81` — superseded by one

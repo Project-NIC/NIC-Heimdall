@@ -3,7 +3,7 @@
  "properties": {
   "title": "NIC priority — tsunami (subduction zones + island array sites)",
   "note": "Red lines = major subduction trenches (tsunami sources). Red stars = recommended island-arc array sites: the magnetometer sits at the toe of the island slope (deep water within ~km), the borehole seismo drops in a pipe, the radar watches the surface — short cables, no 50 km haul to the trench. Representative, not exhaustive.",
-  "sources": "USGS/Global CMT · NOAA NCEI · gauss/README.md (The array) · daedalus/README.md (offshore node)"
+  "sources": "USGS/Global CMT · NOAA NCEI · gauss/ARRAY.md · atlantis/README.md"
  },
  "features": [
   {
@@ -669,7 +669,7 @@
    },
    "properties": {
     "name": "Luzon east coast",
-    "why": "Manila Trench; deep water near shore",
+    "why": "Philippine Trench; deep water near shore",
     "marker-color": "#c53030",
     "marker-symbol": "star",
     "marker-size": "small"

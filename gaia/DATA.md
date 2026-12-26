@@ -18,7 +18,8 @@ an ocean to plan the network. What each one is for:
 | dataset | what | where |
 |---|---|---|
 | **GEBCO** | the global bathymetry grid (~15 arc-sec ≈ 450 m), one free download, whole planet | gebco.net |
-| **ETOPO 2022** (NOAA) | global relief, 15/30/60 arc-sec; also served in slices via ERDDAP — what `tools/gen_bathy.py` uses | ncei.noaa.gov / coastwatch.pfeg.noaa.gov ERDDAP |
+| **ETOPO1** (NOAA) | global relief, 1 arc-min, served in slices via ERDDAP (`etopo180`) — what `tools/gen_bathy.py` uses | coastwatch.pfeg.noaa.gov ERDDAP |
+| **ETOPO 2022** (NOAA) | its successor, 15/30/60 arc-sec | ncei.noaa.gov |
 | **GMRT** | multibeam-backed compilation, higher resolution where ships actually mapped | gmrt.org |
 
 ## Tsunami & earthquake history (the closed source map of siting rule 4)
@@ -30,6 +31,19 @@ an ocean to plan the network. What each one is for:
 | **USGS Slab2** | 3-D geometry of every subduction slab — the *real* trench lines (ours are schematic) | USGS ScienceBase |
 | **Global CMT** | focal mechanisms (which faults thrust, where wave-making quakes live) | globalcmt.org |
 | **ISC-GEM** | the long, homogenised instrumental catalogue (1904–) | isc.ac.uk |
+| **PB2002** (P. Bird) | the boundaries of the plates — the Mid-Atlantic Ridge's line in `tools/gen_priority.py` | peterbird.name |
+
+## The magnetic field (the anomaly's crests, the ovals, the cutoff)
+
+| dataset | what | where |
+|---|---|---|
+| **IGRF-14** (IAGA) | the main field — the magnetic equator and latitudes of `tools/gen_priority.py` | ncei.noaa.gov / the `ppigrf` package |
+
+## Transmitters (the storm network's paths)
+
+| dataset | what | where |
+|---|---|---|
+| **EiBi** | the shortwave schedule, twice a year, with the transmitter sites — who is on the air | eibispace.de |
 
 ## Existing networks (rule 1: don't pile on)
 

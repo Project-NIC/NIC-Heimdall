@@ -32,7 +32,7 @@ stream. A land station with one Gauss adds an Argus; ModBus type 4 is free.
 
 A KDS DSB-class 16.367667 MHz TCXO, ±1.5 ppm over −40…+85 °C into `OSC_IN`, for a sonde holding
 its own time between anchors. Every form takes the rung on a timer capture, not HSE, so **the
-oscillator is out of the time path**: a ±1 % source moves 19 ps across the 1.907 µs between sync
+oscillator is out of the time path**: a ±1 % source moves 19 ns across the 1.907 µs between sync
 edges at 2¹⁹. It owes only the UART's baud tolerance, which commodity covers three orders over; the
 `RM3100`'s rate is its own and the reading is converted. The unclocked battery build that kept the
 TCXO is gone.
@@ -80,8 +80,8 @@ unchanged (`CONSTRUCTION.md`). A cavity-ceramic MEMS part would also have barred
 ## "No deep sea" — superseded by the sea build
 
 The family stopped at the shelf, ~30–50 m, oil an if-ever. Without its last cavity parts — crystal
-and tilt sensor — the board goes to sea beside Pascal, ~250 m on a PVDF tube; the 8 km deep build
-is Atlantis's, shelved for cost (`CONSTRUCTION.md`).
+and tilt sensor — the board goes to sea beside Pascal, ~250 m on a PVDF tube; the deep build is
+Atlantis's, shelved for cost (`CONSTRUCTION.md`).
 
 ## A compliance bladder — not fitted
 
@@ -104,9 +104,8 @@ fused.
 ## The 3×3 grid, the line and the sector fan — superseded
 
 A 3×3 grid at 0.5–1 km or a line along the cable route, ~4 to ~16 sondes; on a one-arc island a
-4–5-sonde fan facing the source. Now a ring of 4, 8 or 12 in the shallow water, Pascal's rule too,
-and the fan only in Atlantis's shelved deep tier; **every sonde is a laid cable, so twelve is the
-ceiling**.
+4–5-sonde fan facing the source. Now a ring of 4, 8 or 12, the shallow one Pascal's, and the fan
+only in Atlantis's shelved deep tier; **every sonde is a laid cable, so twelve is the ceiling**.
 
 ## The PLL reference — 16, 4 and 2 MHz refused
 
@@ -147,8 +146,8 @@ Selected which supply byte streamed; it went with that byte (`../core/WHY.md`); 
 
 The house bank, 47 µF hybrid polymer beside ceramics, in a pressure-balanced body; **a hybrid
 polymer is a can with an electrolyte and a seal**, barred from every pod. Now ceramic only, 5× 10 µF
-50 V: the pod draws tens of milliamperes, and the regulated 12 V carries no transil clamp to reserve
-against.
+50 V: the pod draws tens of milliamperes, and the parts stand over the 19.9 V of the supply board's
+clamp.
 
 ## PNI's 121 Ω thin film at the coils — superseded by Basic 120 Ω
 

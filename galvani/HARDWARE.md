@@ -22,18 +22,19 @@ wins on any conflict. A number here is read from a datasheet or computed.
 | **every 1 A buck position** — a unit's own 3.3 V and, where its sensor LDOs want it, 4.0 V from the 12 V it is handed; a board's own logic; the head's ESP (Wi-Fi TX peaks 295 mA, the source sized for 0.6 A); the UM980; every MOD, behind transils clamping at ~29 V | **`LMR43610R3RPER`, 1 A — the house buck** | one converter, no rail, no LDO; one part covers 20 mA and 700 alike, and **one order code covers every frequency** because the `R_T` resistor sets it (200 kHz – 2.2 MHz). **`R`-trim, spread spectrum OFF from the factory, no `SYNC` pin, `PGOOD` present.** The full cell is *The buck cell*, worksheet below |
 | **the 48 V onto the cable** | **LT3748 + the `ISC165N15NM6` + 750310988** (1:4.42, 14 µH) | the battery-side feed cell — worksheet below; **`G-48-S` carries it** |
 | **the 300 V onto the cable** | **LT3748 + the `ISC165N15NM6` + 750310349** (1:10, 5 µH) | **`G-300-S` carries it — ~47 W, one number.** Its input is 12 V at a station and 12 V at a remote Argus, so nothing about the board changes between them; what a port hands out is a programmed `INA237` threshold |
-| **the card's four down ports' 3.3 V** — 12 V → 3.3 V for the boards on the four down ports, its `EN` on no pin; the processor and the up port take a `TPS629206` each. **The down branch carries ~420 mA with four optical ends, 700 mA at their ceiling, ~300 mA with four copper** (*The fibre front*; *What a communication board costs the host's 3.3 V*) | **`LMR43620`, 2 A — the same cell one size up** | the same inductor value as the 1 A design (3.3–4.7 µH) with `I_SAT` ≥ 3.5 A, so light-load behaviour is the 1 A part's and the reserve is real (*The buck cell*) |
+| **the card's four down ports' 3.3 V** — 12 V → 3.3 V for the boards on the four down ports, its `EN` on no pin; the processor and the up port take a `TPS629206` each. **The down branch carries ~420 mA with four optical ends, 700 mA at their ceiling, ~300 mA with four copper** (*The fibre front*; *What a communication board costs the host's 3.3 V*) | **`LMR43620`, 2 A — the same cell one size up** | the same inductor value as the 1 A design (3.3–4.7 µH) with `I_SAT` ≥ 4 A, over the part's highest current limit, so light-load behaviour is the 1 A part's and the reserve is real (*The buck cell*) |
 | **a rail up to 600 mA on a 12 V that stays under 17 V** — the card's processor and up port; a unit whose whole board fits it (Quake); **both rails of every H7A3 board**, the processor's 1.8 V and the analogue feed — never on a MOD, whose 12 V sits behind transils clamping at ~29 V | **`TPS629206`, 600 mA** | 3–17 V in, `V_OUT` 0.6–5.5 V by divider against 0.6 V, 2.5 or 1 MHz and forced PWM or auto by one resistor on `MODE/S-CONF`, 40 ns minimum on-time, 1.1–1.7 A high-side limit, `PG`, SOT-5X3 — pin-to-pin the `TPS629203` and `TPS629210` (*The buck cell*) |
 | **the lasers** (`G-O-10-10` · `G-O-2-100`) | **the host's 3.3 V through the module's own π filter — no buck, no LDO** | the TX half is digitally keyed, so ripple does not reach anything that cares and an LDO there would only burn watts; the RX half is the one that has to *hear*, so it takes its 3.3 V through the module's own π filter on the host's rail. The seat carries local bulk. **The draw is ~105 mA at a sending end and ~55 mA at a receiving end on average, 175 and 125 mA at most** — every module this project fits reads `I_TX + I_RX` = 100 mA on its own sheet, the receiver ~25 mA and the laser ~75 of it, and the data laser is dark between slots (*The fibre front*) |
 | **the 300 V off the cable** | **`LT8316` + `FCD260N65S3`** + `11328-T078` (8:1:1, 670 µH) or `11338-T195` (14:1:1.7, 1000 µH) → 12 V | **the `G-300-U` pair carries it — 40 W on `G-300-U-40`, 6 W on `G-300-U-6`.** `G-300-U` without a suffix means both: what the two boards share is everything but the winding, the shunt and the rectifier |
-| **the 485 line side** (`G-I-N-025`, `G-I-M-005`) | **the host's 3.3 V over the connector** | the isolated line-side copy: **SN6505B (its own 420 kHz oscillator — no clock, no sync, nothing to set) + a WE-PP centre-tap transformer + Schottky rectifier + capacitors, NO LDO** — the raw rectified rail wanders a few hundred mV with load and diode drops, and the ISO145x VCC2 window (3–5.5 V) eats that whole; the regulating already happened at the buck-fed 3.3 V input. The winding is **Würth 750313734** — the sheet's own *3.3 V → 3.3 V, 100 mA, no LDO* row: 1:1.1 ±2 %, V×T **7 Vµs**, **5000 VRMS**, and at 420 kHz it uses 3.9 Vµs of that 7 — one winding on every island in the family |
+| **the 48 V off the cable on Quake's strip**, the one unit that carries its end of the run itself | **`LM5017`**, an isolated buck → 10 V | the circuit and its values are the strip's own (`../quake/HARDWARE.md`, *The feed*) |
+| **the 485 line side** (`G-I-N-025`, `G-I-M-005`) | **the host's 3.3 V over the connector** | the isolated line-side copy: **SN6505B (its own 420 kHz oscillator — no clock, no sync, nothing to set) + a WE-PP centre-tap transformer + 2× `MBR0520LT1G` + capacitors, NO LDO** — the raw rail wanders a few hundred mV with the load, and the ISO145x VCC2 window starts at 3.0 V, so **the diode decides it**: 0.30 V at most at 0.1 A leaves 3.1 V in the worst case, where a 100 V Schottky's 0.57 V would leave 2.85 (*The line side, read*). The winding is **Würth 750313734** — the sheet's own *3.3 V → 3.3 V, 100 mA, no LDO* row: 1:1.1 ±2 %, V×T **11 Vµs**, **5000 VRMS**, and at 420 kHz it uses 3.9 Vµs of that 11 (SN6505B SLLSEP9I, Table 9-3) — one winding on every island in the family |
 | **the telemetry's measuring side** — every power board | **the host's 3.3 V over the power connector, through the same island** | `SN6505B` + `750313734` + 2× `PMEG10020ELR` make the isolated 3.3 V the `INA237` and the far side of the `ISO1642` run on — ~3 mA, always on (*The measuring-side island*) |
 
 **The 150 V FET is the `ISC165N15NM6`** (Infineon OptiMOS 6, PG-TDSON-8) — one part on every
 `LT3748` position. What carries it: **150 V**, 100 % avalanche tested (`E_AS` 123 mJ, `I_AS` 16 A)
 behind the snubber; **`R_DS(on)` 20.1 mΩ max at `V_GS` = 8 V**, the lowest gate voltage its table
 gives. The LT3748 drives 6.8–7.2 V, where the sheet has only typical curves: ~20 mΩ cold and **~30
-mΩ at a 100 °C junction** — ~0.7 W cold and ~1.0 W hot at the worst cell (`G-300-S`, `I_pk` 11.8 A),
+mΩ at a 100 °C junction** — ~0.7 W cold and ~1.0 W hot at the worst cell (`G-300-S`, `I_pk` 12.1 A),
 2 % of the board's power; and **`Q_G` 14.8 nC**, which is the figure that was actually shopped for:
 on `G-48-U` the gate is fed from the winding's third winding at ~9 V, ~60 mW at full load (*`G-48-U`
 — power, unit, 48 V*), and the half-resistance parts carry more than double the charge at twice the
@@ -53,13 +54,10 @@ the two must not be confused when a figure is read:
 
 **Three things follow from stating it.**
 
-- **`G-48-S` delivers ~26 W at the real low corner**, and ~25 W even at the 11 V reserve floor —
-  `I_pk` 9.90 A at `R_SENSE` 9.1 mΩ, 28.4 W in, 2.4 W of loss across the shunt, both windings, the
-  rectifier, the switch and the leakage. **A 3 W measuring unit therefore sits eight times
-  under the cell**, and a far end at ~21–24 W just inside it.
-- **`G-300-S`'s input window stops being special.** It was written as *12–13.5 V, narrower than the
-  family's* — that is now **the family's own window**, and the catalog 40 µH sits inside its
-  recommended band for the same reason every other position does.
+- **`G-48-S` delivers ~25 W at the real low corner**, and ~24 W at the 11 V reserve floor —
+  `I_pk` 10.0 A at `R_SENSE` 9 mΩ, 28.7 W in, 4 W of loss (*Where the loss actually goes*). **A 3 W
+  measuring unit therefore sits eight times under the cell**, and a far end at ~20 W just inside it.
+- **`G-300-S`'s input window is the family's own**, 12–13.5 V with the same reserve.
 - **A reserve corner is still a rating corner.** Nothing is re-specified to 12 V: the switches,
   the clamps and the windings still have to survive 11 V and 15 V. What changes is which number a
   reader treats as the design point.
@@ -74,13 +72,13 @@ different converter.**
 | board | the cell | **what it delivers** | **what stops it** |
 |---|---|---|---|
 | **every buck** | `LMR43610` (1 A) · `LMR43620` (2 A, the card's port rail) · `TPS629206` (600 mA, the small rail and the H7A3 boards) | the part's rating, `V_OUT ≤ 0.95·V_IN` | **the part's own current.** One buck per rail; **40–50 % of the rating on average, 70 % at the ceiling** (*The low rails*) |
-| **`G-48-S`** | **`LT3748` + the `ISC165N15NM6`** + **750310988**, 1:4.42, 14 µH, `R_SENSE` **9.1 mΩ** | **~26 W delivered** — `I_pk` **9.90 A** at the guaranteed 90 mV threshold, 41 kHz at full load, 393 kHz on a 3 W leaf | **the winding, and it is now the wall.** `I_SAT` **15 A min**: the 110 mV threshold corner lands at 12.1 A, **81 % of saturation**, and that is what fixes the shunt |
-| **`G-48-U`** | **`LT3748` + the `ISC165N15NM6`** + **750311607**, 2.5:1, 14 µH, `R_SENSE` **15 mΩ** | **~25 W at 12 V out** — `I_pk` **3.00 A**, 455 kHz at the rated point; the shunt allows 6.0 A at 90 mV, ~50 W | **the source cell, not this board.** The shunt is fixed by the winding rule (*The one rule that screens a transformer*); its 110 mV corner is 7.33 A, **77 %** of the 9.5 A saturation. `V_IN(MAX)` is **50 V**, not 75 — the feed is a regulated 48 V. The winding does not set the output voltage, `R_FB`/`R_REF` do |
-| **`G-300-S`** | **`LT3748` + the `ISC165N15NM6`** + **750310349**, 1:10, 5 µH, `R_SENSE` **5.5 mΩ** | 300 V out, **~47 W declared** — `I_pk` **11.8 A**, 145 kHz, 50.6 W in and 3.0 W of loss, held there by the `INA237` threshold; the shunt allows 16.4 A at the guaranteed 90 mV, ~66 W. **One number at both ends**: the input is 12 V at a station and 12 V at a remote Argus | **the winding rule** (*The one rule that screens a transformer*): 4.41 µH needed at 5.5 mΩ against 4.5 µH at the winding's low corner. The 110 mV corner is 20.0 A, **80 % of the 25 A typical saturation** |
-| **`G-300-U-40`** | `LT8316` + `FCD260N65S3` + **11328-T078**, 8:1:1 (`N_TS` = 1), 670 µH, `R_SNS` **58 mΩ** | **40 W at 12 V declared**, 91 kHz — the 12 V bus of a remote Argus, or any load of that size (a heated unit, a camera — examples, not units of the station) | **the station, not this board.** `G-300-S` delivers ~47 W and this board's own loss is 3.6 W of it, so 43 W reaches the far end at 12 V and 41 W at the 11 V floor; 40 W is declared under both |
-| **`G-300-U-6`** | `LT8316` + `FCD260N65S3` + **11338-T195**, 14:1:1.7, 1000 µH, `R_SNS` **120 mΩ** | **6 W at 12 V** — a pod, where a 40 mm pipe is the volume. **140 kHz**, discontinuous, at full load | **the enclosure.** Electrically `G-300-U-40` would do it; 8.6 mm of height against 23.5 is why this board exists |
-| **`G-24-S`** | **`LT3748` + the `ISC165N15NM6`** + **750311592**, 1:1, 8 µH, `R_SENSE` **10 mΩ** | **~33 W delivered** at 24 V — `I_pk` **9.0 A** at 90 mV, 112 kHz at full load, ~166 kHz under a 22 W load; **switched by `ENABLE`**, off between runs | **the sampling rule, not the winding.** At 24.7 V reflected the 400 ns window wants `L ≥ 6.6 µH` at this shunt and the winding's −10 % corner is 7.2; a smaller shunt would want more. `I_SAT` 18 A: the 110 mV corner is 11.0 A, **61 %** |
-| **`G-I-N-025`** 485 line side | `SN6505B` + 750313734, 1:1.1 | **~100 mA** of isolated 3.3 V, no LDO | the winding's **7 Vµs**, of which 420 kHz uses 3.9. Barrier **5000 V_RMS** |
+| **`G-48-S`** | **`LT3748` + the `ISC165N15NM6`** + **750310988**, 1:4.42, 14 µH, `R_SENSE` **9 mΩ** | **~25 W delivered** — `I_pk` **10.0 A** at the guaranteed 90 mV threshold, 41 kHz at full load, ~250 kHz at the most, on a 5 W load | **the winding.** `I_SAT` **15 A min**: the 110 mV threshold corner lands at 12.2 A, **81 % of saturation**, and that is what fixes the shunt |
+| **`G-48-U`** | **`LT3748` + the `ISC165N15NM6`** + **750311607**, 2.5:1, 14 µH, `R_SENSE` **15 mΩ** | **24 W at 12 V out**, ~21 W behind `G-48-S` — `I_pk` **3.0 A**, 447 kHz at the rated point; the shunt allows 6.0 A at 90 mV, ~49 W | **the source cell, not this board.** The shunt is fixed by the winding rule (*The one rule that screens a transformer*); its 110 mV corner is 7.33 A, **77 %** of the 9.5 A saturation. `V_IN(MAX)` is **50 V**, not 75 — the feed is a regulated 48 V. The winding does not set the output voltage, `R_FB`/`R_REF` do |
+| **`G-300-S`** | **`LT3748` + the `ISC165N15NM6`** + **750310349**, 1:10, 5 µH, `R_SENSE` **5.5 mΩ** | 300 V out, **~47 W declared** — `I_pk` **12.1 A**, 141 kHz, 52 W in and 5 W of loss, held there by the `INA237` threshold; the shunt allows 16.4 A at the guaranteed 90 mV, ~63 W. **One number at both ends**: the input is 12 V at a station and 12 V at a remote Argus | **the winding rule** (*The one rule that screens a transformer*): 4.41 µH needed at 5.5 mΩ against 4.5 µH at the winding's low corner. The 110 mV corner is 20.0 A, **80 % of the 25 A typical saturation** |
+| **`G-300-U-40`** | `LT8316` + `FCD260N65S3` + **11328-T078**, 8:1:1 (`N_TS` = 1), 670 µH, `R_SNS` **56 mΩ** | **40 W at 12 V declared**, 90 kHz — the 12 V bus of a remote Argus, or any load of that size (a heated unit, a camera — examples, not units of the station) | **the station, not this board.** `G-300-S` delivers ~47 W and this board's own loss is 4.4 W of it, so 42.6 W reaches the far end; 40 W is declared under it |
+| **`G-300-U-6`** | `LT8316` + `FCD260N65S3` + **11338-T195**, 14:1:1.7, 1000 µH, `R_SNS` **120 mΩ** | **6 W at 12 V** — a pod, where a 40 mm pipe is the volume. **140 kHz**, discontinuous, at full load | **the enclosure.** Electrically `G-300-U-40` would do it; 9 mm of height against 23.5 is why this board exists |
+| **`G-24-S`** | **`LT3748` + the `ISC165N15NM6`** + **750311592**, 1:1, 8 µH, `R_SENSE` **10 mΩ** | **~29 W delivered** at 24 V — `I_pk` **9.0 A** at 90 mV, 112 kHz at full load, ~146 kHz under a 22 W load; **switched by `ENABLE`**, off between runs | **the sampling rule, not the winding.** At 24.7 V reflected the 400 ns window wants `L ≥ 6.6 µH` at this shunt and the winding's −10 % corner is 7.2; a smaller shunt would want more. `I_SAT` 18 A: the 110 mV corner is 11.0 A, **61 %** |
+| **`G-I-N-025`** 485 line side | `SN6505B` + 750313734, 1:1.1 | **~100 mA** of isolated 3.3 V, no LDO | the winding's **11 Vµs**, of which 420 kHz uses 3.9, and the line side's 3.0 V floor. Barrier **5000 V_RMS** |
 | **`G-12-S`** isolated 12 V, source | `SN6507` + 750319691, 1.13:1 + `INA237` · `ISO1642` **on the output** | **0.4 A** at ~12 V — the pack through the winding, **unregulated**, so ~11.5 V at the 11 V reserve floor and ~16.2 V at the 15 V ceiling under light load | **`R_LIM` 33 kΩ → ~0.74 A** (*`G-12-S`*, below). **The `SN6507`'s OCP shortens the pulses, it does not switch off**, so a limit above the switches' rating is sustained until the die overheats. The rate has a floor too: `f_min ≥ V_IN(max)/(2·V-t)` = **1.0 MHz** at the part's slowest, so `R_CLK` = 7.5 kΩ → ~1.32 MHz typical, ≥ 1.12 MHz |
 
 **Three consequences worth having in one place:**
@@ -104,22 +102,22 @@ temperature and with how close the part runs to its rating, and on an island it 
 same small budget as the island's own load. Buying more volts than the position needs buys the
 leakage down, and the extra drop is paid at a current these positions never reach.
 
-**Four order codes cover the positions below** — `G-12-S` and `G-24-S` in their own sections:
+**Five order codes cover the positions below** — `G-12-S` and `G-24-S` in their own sections:
 
 | position | reverse stress | average current | the part |
 |---|---|---|---|
-| **the 485 crossing** | same relation at N = 1.1 and 3.3 V in → **11 V** | ~57 mA at a head port, ~5 mA at the far end → **~30 mA a diode** | **PMEG10020ELR** *(PMEG10030ELP · PMEG100T50ELP · PMEG100V060ELPD)* |
+| **the 485 crossing** | same relation at N = 1.1 and 3.3 V in → **11 V** | ~57 mA at a head port, ~5 mA at the far end → **~30 mA a diode** | **`MBR0520LT1G`**, 20 V / 0.5 A — onsemi, 0.30 V at most at 0.1 A; the drop decides here, not the voltage |
 | **`G-48-U`** island output | `V_OUT + V_IN/N` = 12 + 50/2.5 = **32 V** | 24 W at 12 V → **2.0 A** average, the secondary peak `N · I_pk` = 2.5 × 3.00 = 7.5 A | **`V10P10-M3`** — 100 V / 10 A. **The over-rating is what kills the leakage**: a 100 V die at 32 V of reverse stress leaks a fraction of its datasheet figure, and that is the answer to a Schottky at 100 °C |
-| **`G-300-U-40`** island output | 12 + 300/8 = **50 V** | 40 W at 12 V → **3.33 A** average | **`V10P10-M3`**, 100 V / 10 A — 33 % loaded. **It is the board's biggest single loss, 2.35 W of 3.6 at 47 W in**, and the only way past it is a higher output voltage, which this position does not have |
+| **`G-300-U-40`** island output | 12 + 300/8 = **50 V** | 40 W at 12 V → **3.33 A** average | **`V10P10-M3`**, 100 V / 10 A — 33 % loaded. **It is the board's biggest single loss, 2.4 W of 4.4 at 47 W in**, and the only way past it is a higher output voltage, which this position does not have |
 | **`G-300-U-6`** island output | 12 + 300/14 = **33 V** | 6 W at 12 V → **0.5 A** average, 4.6 A secondary peak | **`V10P10-M3`**, 100 V / 10 A |
-| **`G-48-S`** feed cell output | `PIV = V_OUT + N·V_IN` = 48 + 4.42 × 15 = **114 V** | 26 W at 48 V → **~0.54 A** | **`V5N22-M3`**, 220 V / 5 A |
+| **`G-48-S`** feed cell output | `PIV = V_OUT + N·V_IN` = 48 + 4.42 × 15 = **114 V** | 25 W at 48 V → **~0.6 A** | **`V5N22-M3`**, 200 V / 5 A |
 | **`G-300-S`** feed cell output | `PIV` = **435–450 V at the 300 V feed** | 47 W at 300 V → **~0.16 A** | **`US3M`**, a 1000 V ultrafast part — the family's rectifier on 300 V, and its blocking diode on every feed |
 
 | part | ratings | why it sits where it does |
 |---|---|---|
-| **PMEG10020ELR** — the recommended part | Nexperia, **100 V**, the *low-leakage* line | **one part for every low-voltage position.** 100 V against stresses of 11–51 V is the over-rating the rule asks for |
+| **PMEG10020ELR** — the recommended part | Nexperia, **100 V**, the *low-leakage* line | **one part for every small position but the 485 crossing** — the power boards' own islands, `BIAS`, `G-12-S`. 100 V against stresses of 11–57 V is the over-rating the rule asks for |
 | *the interchangeable grades:* **PMEG10030ELP · PMEG100T50ELP · PMEG100V060ELPD** | same 100 V, same family, ascending ampere grade; the **V060** is the dual | **any of them drops into any of these positions.** The recommendation is the lowest grade that clears the fault metric, because a bigger die tends to leak more at the same voltage — a build that wants margin, or that already stocks one of the others, fits it and nothing else changes |
-| **`V5N22-M3`** | Vishay TMBS eSMP, Schottky, **220 V, 5 A** | the feed cell's 114 V of reverse stress with room; the 100 V parts would not carry that margin, and five amperes cost nothing here |
+| **`V5N22-M3`** | Vishay TMBS eSMP, Schottky, **200 V, 5 A** | the feed cell's 114 V of reverse stress with room; the 100 V parts would not carry that margin, and five amperes cost nothing here |
 | **`V10P10-M3`** | Vishay TMBS, Schottky, **100 V / 10 A** | **the one grade on every 12 V and 24 V output** — `G-48-U`, `G-300-U-6`, `G-300-U-40`, `G-24-S`. At the same current the larger die drops less than a 3 A part — 0.45 V at 5 A — so it lowers the loss where the current is — by ~0.4 W on `G-48-U` at 2 A, ~0.25 W on `G-24-S`, ~0.06 W on `G-300-U-6`. The voltage grade is bought for the leakage, not the stress: a Schottky's reverse current doubles every 10 °C and a die at a third of its rating leaks a fraction of the datasheet figure |
 | **`US3M`** | Nexperia, **1000 V / 3 A ultrafast**, `t_rr` ≤ 75 ns, `I_FSM` 100 A, SMC | `G-300-S`'s 435 V worst case with room, at 0.16 A; and the blocking diode on every feed, where the surge rating is what it is for (*The protection ladder*) |
 
@@ -135,8 +133,8 @@ each one bounds it differently:
 |---|---|---|
 | **the 485 crossing** | the driver's own 1 A class against an 11 V, 30 mA position | never near the part |
 | **`G-48-U`** island | **`I_DIODE(MAX) = I_SW(MAX)·N_PS`, and `I_SW(MAX)` is the shunt** rather than a chip ceiling: 110 mV / 15 mΩ = **7.33 A** at the threshold's hot corner, times 2.5:1. `LT3748` has no output-current pin — the fault is bounded by the peak-current limit and the winding, which is why the declared rating is set at the shunt (*`G-48-U`*) | **18.3 A** of secondary peak, carried by `V10P10-M3`'s surge rating until the `INA237`'s `ALERT` trips the source; its 10 A average rating never sees it |
-| **`G-48-S`** feed cell | the shunt: `I_pk` **9.90 A** at the guaranteed 90 mV, **12.1 A** at the 110 mV hot corner, then foldback | the 220 V Schottky, `V5N22-M3`, is picked against it (*Switch and rectifier stress*) |
-| **`G-300-U-40`** island | **we set it, and the part regulates into a short rather than running away** — `LT8316` is constant-current as well as constant-voltage. `R_SNS` sets the *switch* peak; the **output**-current regulation point is `IREG/SS`, one resistor to ground, which is how one sheet's shunt and another's declared amperes stay separate things | **`R_SNS` = 58 mΩ, 8:1** gives `I_pk` 1.55 A at 90 mV and 1.90 A at the 110 mV corner, 63 % of the winding's 3.0 A; the output's own limit is `IREG/SS`: **75 kΩ → 4.14 A**, 124 % of the 3.33 A declared, from `R_IREG/SS = 2.5 MΩ · I_OUT · R_SNS / N_PS` (the `LT8316` sheet, *Output Current Regulation*), which asks 120–150 % of the maximum load so the current loop never meets the voltage loop |
+| **`G-48-S`** feed cell | the shunt: `I_pk` **10.0 A** at the guaranteed 90 mV, **12.2 A** at the 110 mV hot corner, then foldback | the 200 V Schottky, `V5N22-M3`, is picked against it (*Switch and rectifier stress*) |
+| **`G-300-U-40`** island | **we set it, and the part regulates into a short rather than running away** — `LT8316` is constant-current as well as constant-voltage. `R_SNS` sets the *switch* peak; the **output**-current regulation point is `IREG/SS`, one resistor to ground, which is how one sheet's shunt and another's declared amperes stay separate things | **`R_SNS` = 56 mΩ, 8:1** gives `I_pk` 1.61 A at 90 mV and 1.96 A at the 110 mV corner, 65 % of the winding's 3.0 A; the output's own limit is `IREG/SS`: **75 kΩ → 4.29 A**, 129 % of the 3.33 A declared, from `R_IREG/SS = 2.5 MΩ · I_OUT · R_SNS / N_PS` (the `LT8316` sheet, *Output Current Regulation*), which asks 120–150 % of the maximum load so the current loop never meets the voltage loop |
 
 **The margin against a real fault is not in the diode's ampere grade but in the converters' own
 limits**, read above.
@@ -206,8 +204,8 @@ empties forward through the diode and the two 22 µH chokes into the arc:
 and on 300 V, where the tube does not quench, the converter's current-limited output follows —
 ~1 A peak — until `ALERT` and `ENABLE` take the feed away, milliseconds. **The peak is under a
 third of the part's 100 A surge rating and the follow current a third of its 3 A**, which is why the
-3 A part and not a 1 A one. Cost: one `V_F` ≈ 1–1.7 V, ~2 % at 48 V, 0.6 % at 300 V — affordable
-only because the rail is high, which is why the low rails do not carry it.
+3 A part and not a 1 A one. Cost: one `V_F` ≈ 1 V — 0.6 W of 25 on 48 V, 0.2 W of 47 on 300 V, and
+1.7 W of 29 on `G-24-S`, a port that runs minutes at a time.
 
 **A run has at most one earth bond, and it is the three-electrode tube's centre.** The feed is
 isolated end to end — winding, cable, far end. The three-electrode tube passes one gap per leg with
@@ -248,9 +246,9 @@ of the three-electrode tube sees half the rail**. The whole ladder is SMD (*The 
 
 | | the 75 V codes | what it means here |
 |---|---|---|
-| minimum DC sparkover, through service life | **60 V** | above the 48 V feed, so it never fires in service |
+| minimum DC sparkover | **60 V** new, **56 V** after its rated life | above the 48 V feed, so it never fires in service |
 | **DC holdover** (ITU-T K.12) | **52 V**, < 150 ms | **the one that actually binds a DC line** — once struck, the tube must extinguish, and it does only if the line sits below this. 48 V does |
-| maximum impulse sparkover at 1 kV/µs | **525 V** | what the transil behind it has to hold |
+| impulse sparkover at 1 kV/µs, typical | **525 V** | what the parts behind it have to hold |
 
 That holdover figure is why the feed voltage and the tube are one choice and not two: a feed
 above ~52 V would leave the arc lit on the station's own supply.
@@ -265,8 +263,9 @@ are `22 µH`, surge-rated `5 A`, ONE part on all four source boards** — `G-48-
 `G-12-S`, `G-24-S` — bought to the hardest position, `G-300-S`'s 650 V across the pair, so the three
 lower boards take it with room; a unit end carries none (*The ladder by board*).
 
-The sheets stop at 1 kV/µs, where `2036-07-SM` gives 525 V and `2036-30-SM` 650 V; the ladder is
-designed at those figures.
+The sheets stop at 1 kV/µs, where `2036-07-SM` gives 525 V and `2036-30-SM` 650 V, both typical of
+the distribution and not its end; the ladder is designed at those figures, and every part behind a
+tube keeps a margin over them.
 
 The series legs' **body is already specified and does not change here**: non-inductive and
 pulse-withstanding — anti-surge 2512/MELF where a board can be reached, large TH
@@ -324,9 +323,9 @@ count is decided.
 ```
 
 **0.8 mm finished hole is the minimum and it is not a signal via** — a 0.2–0.3 mm via carries a
-sixth of this. **Eight at every transition**, spread out rather than lined up in a row, so no single
-barrel takes the front. **More than eight costs nothing but board area**, and board area is what a
-surge path has plenty of.
+quarter to three eighths of this. **Eight at every transition**, spread out rather than lined up in
+a row, so no single barrel takes the front. **More than eight costs nothing but board area**, and
+board area is what a surge path has plenty of.
 
 **They go BESIDE the pad, never in it.** A 0.8 mm open via inside a solder pad wicks the joint dry;
 plugging and capping it is a fab option that costs more than it buys here. **The vias sit in the
@@ -371,7 +370,7 @@ reach a package; even at a front ten times faster a lead is 125 V.
 - **Manufacturing.** A through-hole part is a separate process at a volume house — a hand or wave
   step beside the pick-and-place line — and that is cost and a second yield to manage.
 - **Cross-section, and here SMD is genuinely ahead.** A 0.5 mm lead is **0.196 mm²**, *just under*
-  the 0.22 mm² that 10 kA wants — adequate and no more. **Eight 0.8 mm vias are 0.50 mm²**, 2.5× the
+  the 0.22 mm² that 10 kA wants — adequate and no more. **Eight 0.8 mm vias are 0.50 mm²**, 2.3× the
   requirement. **An SMD pad with proper stitching beats a wire lead on the number that matters.**
 
 **Their pads ARE the surge path** and take rule 1's width and rule 2's vias. A footprint drawn to
@@ -389,7 +388,7 @@ needed.
 | **a MOD's 12 V input** | **2× `5.0SMDJ18A`** | the same part as `G-12-S`'s output — the basic set (`../core/blocks/modbus.md`) | |
 | **`G-24-S`'s 24 V output** | **2× `5.0SMDJ28A`** | 28 V is **1.17×** the rail | ~45 V |
 | **a unit board's 12 V output** — `G-48-U` · `G-300-U-6` · `G-300-U-40` | **one `5.0SMDJ12A`** — the one single position: the rail is behind the barrier and meets no cable, so it clamps a converter below its floor and never a surge | a regulated rail, 12 V ± 1 V: breakdown 13.3–14.7 V, so it holds the output under the 17 V of the smallest buck behind it when the load falls below the cell's floor | 19.9 V at its rated pulse |
-| **every 12 V input in the enclosure** — the hosts' and the source boards' | **one `5.0SMDJ14A`**, behind the board's own fuse in the enclosure's fuse field | 14 V stands off the pack's charge stop; it conducts from 15.6–17.2 V, under the 18 V absolute maximum of the `TPS629206`. A reversed pack drives it forward and the fuse clears | ~23 V at its rated pulse |
+| **every 12 V input in the enclosure** — the hosts' and the source boards' | **one `5.0SMDJ14A`**, behind the board's own fuse in the enclosure's fuse field | its breakdown clears the pack's ~14.4 V charge stop: 15.6–17.2 V, ~14.6 V at the least at −40 °C, and under the 18 V absolute maximum of the `TPS629206`. A reversed pack drives it forward and the fuse clears | ~23 V at its rated pulse |
 
 **Six codes. Outside the Galvani boards the ladder has one position, the 12 V input: a transil and a
 fuse, no tube and no choke.**
@@ -407,9 +406,9 @@ on it** and the transil only begins to conduct at its `V_BR`, ~390 V:
 
 | | `G-300-U-40`, 8:1 | `G-300-U-6`, 14:1 |
 |---|---|---|
-| `V_refl` = `N_PS · (V_OUT + V_F)` | 98 V | 172 V |
-| **at the steady rail, 300 V** | **402 V of 650** | **472 V of 650**; **550 V** with the leakage spike on its RCD clamp |
-| at the transil's clamp, ~565 V | 663 V | 737 V |
+| `V_refl` = `N_PS · (V_OUT + V_F)` | 102 V | 172 V |
+| **at the steady rail, 300 V** | **402 V of 650**; **501 V** with the leakage spike on its RCD clamp | **472 V of 650**; **550 V** with the spike on its clamp |
+| at the transil's clamp, ~565 V | 667 V | 737 V |
 
 ```
    to reach the transil's V_BR, ~390 V    Q = 2 µF × 90 V = 0.18 mC      →   9 A into the node for 20 µs
@@ -422,9 +421,9 @@ between the legs, arriving through the run's own ~110 Ω of surge impedance and 
 A **1 kV differential front** — far above what a twisted pair converts — is 9 A on 110 Ω, **180 µC
 in 20 µs, and 90 V on the bank**: the node reaches `V_BR` and no further. Past it the transils take
 the current, and holding the node at their 565 V clamp takes their rated ~18 A — a **2 kV**
-differential front, twice the reference. **So the FET's rating is taken at the steady rail — 402 V
-of 650 on `G-300-U-40`, a 38 % margin; on `G-300-U-6` its clamp holds the drain at the input plus
-250 V, 550 V at the steady rail and 640 V with the node at `V_BR` — and the clamp figure belongs to
+differential front, twice the reference. **So the FET's rating is taken at the steady rail, and the
+RCD clamp holds the drain there: the input plus 201 V on `G-300-U-40` — 501 V of 650, 591 V with the
+node at `V_BR` — and plus 250 V on `G-300-U-6`, 550 and 640 V. The transil's clamp figure belongs to
 the parts on the cable side of the bulk: the transil and the bulk capacitor itself.** No tube and no
 choke stands in front of them at a unit end; the run is the limiter.
 
@@ -455,8 +454,8 @@ the bulk on a node of ~25 V or less is the family's **hybrid polymer, 47 µF 50 
 105 °C / 10 000 h**, and above that ceramic (*The power stage*).
 
 **The capacitance is derived, not assumed.** The switching requirement is tens of nanofarads (at
-`G-300-U-40`'s 1.55 A peak and 3.5 µs on-time — 670 µH from 300 V — the charge is 2.7 µC a cycle, so
-3 V of ripple wants 0.9 µF; the kilometre of cable is 343 Ω of reactance at 91 kHz, so the bank
+`G-300-U-40`'s 1.61 A peak and 3.6 µs on-time — 670 µH from 300 V — the charge is 2.9 µC a cycle, so
+3 V of ripple wants 1 µF; the kilometre of cable is ~340 Ω of reactance at 90 kHz, so the bank
 feeds every cycle whole), and hold-up asks nothing — the `LT8316` regulates down to `V_IN(MIN)` 16
 V. **What sizes the bank is the surge residue above**: 180 µC into ~2 µF is ~90 V over the rail and
 the node stops at `V_BR` — 640 V on `G-300-U-6`'s FET, behind its clamp; into `G-300-U-40`'s 4 µF it
@@ -483,25 +482,29 @@ tubes.
 **A fired tube shorts the pair, and what stands across the board before it fires is the impulse
 sparkover** — not the 48 V or 300 V of the feed. The worst figure is **`2036-30-SM`'s 650 V at 1000
 V/µs** on the 300 V boards and **`2036-07-SM`'s 525 V** on the 48 V and data positions. **Against
-650 V the impulse binds nowhere** — the working voltage sets every column on the 300 V boards. **Two
-standards split the job, because IPC-2221 has no row for a microsecond event**: the *working*
-voltage is spaced per **IPC-2221B Table 6-1** (B1 internal · B2 external bare, ≤3050 m · B4 external
-under mask), and the *impulse* is spaced per **IEC 60664-1 Table F.2** (case A, inhomogeneous field
-— the next row above the figure).
+650 V the impulse binds nowhere** — the working voltage sets every column on the 300 V boards, and
+it is higher than the rail: an unloaded output climbs to its transil's knee, and the converters'
+nodes stand above their inputs. **Two standards split the job, because IPC-2221 has no row for a
+microsecond event**: the *working* voltage is spaced per **IPC-2221B Table 6-1** (B1 internal · B2
+external bare, ≤3050 m · B4 external under mask), and the *impulse* is spaced per **IEC 60664-1
+Table F.2** (case A, inhomogeneous field — the next row above the figure).
 
 | what stands there | internal B1 | bare copper B2 | under mask B4 / IEC |
 |---|---|---|---|
-| 300 V working (the rail) | 0.20 mm | **1.25 mm** | 0.40 mm |
+| the 300 V rail, ~390 V on an unloaded output, and `G-300-S`'s rectifier, 450 V | 0.25 mm | **2.5 mm** | 0.80 mm |
+| a 300 V unit board's drain and clamp, 550 V | 0.38 mm | **2.75 mm** | 0.95 mm |
 | 650 V impulse (`2036-30-SM` let-through) | — | 0.10 mm | 0.10 mm (IEC, 0.8 kV row) |
 | 54 V working (the 48 V feed, full pack) | 0.10 mm | 0.60 mm | 0.13 mm |
 | 525 V impulse (`2036-07-SM` let-through) | — | 0.06 mm | 0.06 mm (IEC, 0.6 kV row) |
 
-**The build rule that falls out: on the 300 V boards 0.40 mm under mask, 1.25 mm bare copper, 0.20
-mm internal — the working voltage binds in every column, the impulse asking a quarter of it. On 48 V
-everything is ordinary: 0.6 mm bare, 0.13 mm under mask.** **Above 3050 m the bare-copper column
+**The build rule that falls out: on the 300 V boards 0.80 mm under mask, 2.5 mm bare copper, 0.25
+mm internal, and 0.95 · 2.75 · 0.38 mm round a unit board's drain and clamp — the working voltage
+binds in every column. On 48 V everything is ordinary: 0.6 mm bare, 0.13 mm under mask. Across the
+barrier the gap is 8 mm on every layer, on every board, and only the windings and the isolators
+cross it.** **Above 3050 m the bare-copper column
 re-reads as B3** — a siting note, not a board change, since the binding uncoated runs sit at glands
-and connectors that a high site's enclosure still covers. The 0.40 mm under mask holds up to the IEC
-1.2 kV row (0.25 mm).
+and connectors that a high site's enclosure still covers. The 0.80 mm under mask holds up to the IEC
+1.5 kV row (0.5 mm).
 
 ### What this costs, so it is a decision and not a default
 
@@ -576,13 +579,14 @@ on 24 V for the same reason it does on 48.*
 
 **`G-I-N-025` at a source end** *(`G-I-M-005` is the same ladder on its one pair)*
 ```
-  ISO1450 ×3 ▶ SM712 ────────────▶ 10 Ω ─────────────────────▶ ═══ TX / RX / clock
-                                            across the pair
+  ISO1450 ×3 ▶ 10 Ω ▶ SM712 ▶ 10 Ω ───────────────────────────▶ ═══ TX / RX / clock
+                                            across EACH pair its own
                                             2036-07-SM ────────────▶ ⏚ earth point
                                             through the common earthing point
 ```
-*One board serves both ends: the footprint is on every board, and the tube and its strap are
-populated at the source end and left off at a unit end.*
+*One tube takes one pair, so there are three. One board serves both ends: the footprints are on
+every board, and the tubes and their strap are populated at the source end and left off at a unit
+end.*
 
 **`G-O-10-10` · `G-O-2-100` — glass, either end**
 ```
@@ -611,10 +615,10 @@ part. What a unit end holds is the differential residue, on the transil.
 
 **`G-I-N-025` — one board, both ends, and the tube is the source end's population**
 ```
-  ═══ A / B ────────────────────────▶ 10 Ω ──▶ SM712 ──▶ 3× ISO1450
+  ═══ A / B ─────────────────▶ 10 Ω ──▶ SM712 ──▶ 10 Ω ──▶ ISO1450     ×3, one chain a pair
                 across the pair                              to the unit's own floating ground
                 2036-07-SM ───────────▶ ⏚ earth point — fitted and strapped at the source end,
-                                          left off at a unit end; the footprint is on every board
+                                          left off at a unit end; the footprints are on every board
 ```
 
 ### The ladder by board
@@ -629,7 +633,7 @@ of the cable's**, not the board's.
 | **`G-12-S`** — the isolated 12 V a bought device plugs into | **chokes**, 22 µH / 5 A | **yes** — `5.0SMDJ18A` on the ~12 V output | **yes.** It is the one board that **never travels** — a station only — so its centre is always bolted |
 | **`G-24-S`** — the switched 24 V | **chokes**, 22 µH / 5 A | **yes** — `5.0SMDJ28A` on the 24 V output | **yes**, on the same grounds |
 | **unit power** — `G-48-U` · `G-300-U` | **none** | **yes** | **no — no part and no footprint.** A unit end floats by construction, so there is nothing for a three-electrode tube to reference and nothing to reserve space for |
-| **communication, copper** — `G-I-N-025` · `G-I-M-005` | **2× 10 Ω** per pair | **yes** — `SM712` across the pair | **at the source end only** — one board serves both ends, so the **footprint** is on every board and the tube and its strap are populated where the source end is; a unit end carries 10 Ω and the `SM712` and nothing else |
+| **communication, copper** — `G-I-N-025` · `G-I-M-005` | **2× 10 Ω** per pair on the cable side, **2× 10 Ω** more behind the array | **yes** — `SM712` across each pair | **at the source end only, one a pair** — one board serves both ends, so the **footprints** are on every board and the tubes and their strap are populated where the source end is; a unit end carries the resistors and the `SM712` and nothing else |
 | **optical** — `G-O-10-10` · `G-O-2-100` | **none** | **no** | **no** — nothing electrical arrives on a fibre |
 | **a MOD on a ModBus arm** | **2× 10 Ω** | **yes** — `SM712` on the pair, **2× `5.0SMDJ18A`** on the 12 V | **no** |
 
@@ -645,7 +649,7 @@ run's own **~600 µH a kilometre** already dwarfs a 22 µH part. What reaches a 
 differential residue, and the transil holds it.
 
 **"One board serves both ends" is true of the communication boards and false of the power boards.**
-A communication board carries the tube's footprint at both ends and the tube at one; a unit power
+A communication board carries the tubes' footprints at both ends and the tubes at one; a unit power
 board is its own design and does not carry even the footprint of the part it cannot use.
 
 **Optical boards stay bare on purpose.** No tube, no transil, no chokes — that is not an omission
@@ -666,7 +670,7 @@ volts and a feed pair at the feed:
 | conductor | transil | series | **through the common earthing point** — `2036-xx-SM`, source end only |
 |---|---|---|---|
 | **48 V feed** | **2× `5.0SMDJ54A`** — clamps ~87 V, the number every downstream rating is built to | 22 µH chokes | **`2036-07-SM`** |
-| **the data pair** | **SM712** | 10 Ω | **`2036-07-SM`** |
+| **each data pair** | **SM712** | 10 Ω a leg | **`2036-07-SM`**, its own |
 | **300 V feed** | **2× `5.0SMDJ350A`** (clamps ~565 V) | 22 µH chokes | **`2036-30-SM`** |
 | **glass** | — | — | — nothing electrical arrives |
 
@@ -721,12 +725,27 @@ never stands at a floating end.
 board that is a write-off anyway, and sizing copper to a once-only rating buys nothing at a position
 whose accepted outcome is replacement.
 
-The data pair's 60 V class is not a loose number: it is coordinated with the SM712 and the
-10 Ω legs — the array clamps near 24 V and the drop across the series R carries the rest, so
-the GDT takes over at about 4 A; 5 Ω legs would put ~7 A through the array first.
+**On a data pair the tube, the 10 Ω leg and the array share the front.** Until the tube strikes the
+front drives the array through the leg: at the 250 V sparkover of a 100 V/µs front that is
+(250 − 24) / 10 ≈ **23 A**, at the 525 V of 1 kV/µs ≈ **50 A**, for the microsecond the tube takes.
+The array is rated 30–34 A at 8/20 µs and carries more for a shorter pulse; 5 Ω legs would double
+both. **The second 10 Ω pair, behind the array, is the transceiver's own**: the array clamps at up
+to 30 V where the `ISO1450`'s bus pins stand ±18 V (SLLSF22I, §6.1), and the resistors hold what
+gets past it to about an ampere.
+
 **The same tube carries the feed pair**, where what matters is that it never fires in service:
 its **60 V minimum DC sparkover** sits above the 48 V feed, and its 52 V *holdover* — a different
 parameter — is what lets it extinguish afterwards.
+
+**The tube's centre is the earth, so a conductor may stand off it by the tube's DC figure and no
+more.** Two builds put more on it, and each leaves something unmade. **On a 300 V run the feed
+return floats ~150 V under the earth**, and a data ground bonded to it would carry the data pairs'
+tubes there, past the 90 V at which the last of a 75 V class has struck: **the bond between the data
+ground and the feed return is made on a 48 V run and left open on a 300 V one**, where the green
+pair alone ties the two islands. **On a run whose return is the sea** one conductor stands at the
+full 300 V against the earth and not at half of it, over the 240 V at which the first `2036-30-SM`
+strikes and far over its 135 V holdover: **the source board's strap is left unmade there**, and the
+electrode is the run's path to earth.
 
 The three-electrode part fires as a pair by construction — a strike in one gap ionises the shared
 chamber. **With the centre bolted to the earthing point that is the common-mode path; with the
@@ -744,25 +763,38 @@ ladder by board*).
 those two options, and a reel is what a pick-and-place line wants.)*
 
 > **What the chips actually see is the impulse sparkover, not the DC figure.** A GDT is slow and it
-> lets through hundreds of volts before it strikes — under a fast edge a 60 V-class part strikes far
-> above 60 V, and that let-through is what arrives at the barrier. So the DC sparkover only decides
-> that the part never fires in service; **the transil behind it and the series legs between them are
-> what the survivable number is built from.** The GDT eats the coulombs, the transil eats the
-> let-through, and the resistance in between is what lets the transil win. **The two codes bound it,
-> at the two conditions the sheets give:** `2036-07-SM` **250 / 525 V** and `2036-30-SM` **500 / 650
-> V**, at 100 V/µs and 1000 V/µs. Those are ceilings, not typical values — the actual strike depends
-> on the edge and the temperature, which is why the ladder is designed to the ceiling and the peak
-> is measured if a build ever needs it.
+> lets through hundreds of volts before it strikes — under a fast edge a 60 V-class part strikes
+> far above 60 V, and that let-through is what arrives at the barrier. So the DC sparkover only
+> decides that the part never fires in service; **the transil behind it and the series legs between
+> them are what the survivable number is built from.** The GDT eats the coulombs, the transil eats
+> the let-through, and the resistance in between is what lets the transil win. **The two codes
+> bound it, at the two conditions the sheets give:** `2036-07-SM` **250 / 525 V** and `2036-30-SM`
+> **500 / 650 V**, at 100 V/µs and 1000 V/µs, typical values of the maker's distribution
+> (2036-xx-SM Rev. AB, note 1). The actual strike depends on the edge and the temperature, so the
+> parts behind a tube keep a margin over these figures, and the peak is measured if a build ever
+> needs it.
 
 ### The line side, read
 
-**The line side, read (ISO1450 sheet):** VCC2 = 3–5.5 V, so the 3.3 V line rail is legal; **VOD ≥
+**The line side, read (ISO1450 sheet):** VCC2 = 3–5.5 V, and the island gives 3.1 V at the least:
+1.1 / 1.031 × 3.20 V less the `MBR0520LT1G`'s 0.30 V, at −2 % on the host's rail and 0.1 A (SN6505B
+SLLSEP9I, equation 10; onsemi MBR0520LT1/D Rev. 7); **VOD ≥
 1.5 V into the RS-485 load at 3.3 V (2.3 V typ)**; thresholds ±200 mV, 30 mV hysteresis; PWD ≤ 6 ns
 on the 50 Mbps part — absorbed by the ÷2 one-edge clock reception anyway; **propagation delay: the
 driver 19 ns typical, 41 maximum, the receiver 36 and 60**, over the whole temperature and supply
 range — what the ranging halves, and where its transceiver term comes from
-(`../core/blocks/gps-pps.md`). The draw, VCC2 at 3.3 V (static rows read, the 2²² point sits on the
-sheet's own rate curve between the static and 50 Mbps rows):
+(`../core/blocks/gps-pps.md`).
+
+**What reaches the pair.** The two 10 Ω pairs are 40 Ω in series with the driver. A pair that only
+the source end drives — the clock, the master's channel — is terminated at its receiving end alone,
+so the driver sees 140 Ω and the cable gets ~2.0 V typical; the units' pair, driven from several
+places, is terminated at both ends and gets ~1.45 V from the last unit. The clock sets the reach: it
+stands at twice the data's fundamental, and the data pair's 2 dB less is covered by the ~6 dB the
+cable takes less at half the frequency over 500 m.
+
+The draw, VCC2 at 3.3 V, at the sheet's 54 Ω load — a ceiling, since the clock's driver sees 140 Ω
+(static rows read, the 2²² point sits on the sheet's own rate curve between the static and 50 Mbps
+rows):
 
 | line-side draw | typ | max |
 |---|---|---|
@@ -779,7 +811,8 @@ the battery. Logic side: ICC1 ≈ 2.6/4.4 mA per chip, on the host's 3.3 V.
 
 **The rows above are the ISOLATED side — the host's pin does not feed it.** The host's 3.3 V feeds
 the `SN6505B`'s input, and the line side arrives through the transformer at the efficiency the sheet
-plots for this pair — **`SN6505B` + 750313734 at `VCC` 3.3 V** (SLLSEP9I, Figure 6-14): **~85 % from
+plots for a 1:1.1 winding at `VCC` 3.3 V (SLLSEP9I, Figure 6-14, `760390011` with an `MBR0520L`; it
+draws no curve for `750313734`): **~85 % from
 40 mA up, ~75 % at 20 mA, ~50 % at 5 mA and ~40 % below that**, the part's own 1.56 mA of supply
 current being what the light end pays. Beside it the host's pin carries the logic side directly,
 `ICC1` per transceiver — **three on `G-I-N-025`**, one on `G-I-M-005`. This table is what a host
@@ -823,7 +856,7 @@ That is how the six order codes in this family were picked, and none of them is 
 | **the minimum `L_PRI` at a given `R_SENSE`** | the controller's sampling window and minimum on-time — *The one rule that screens a transformer*, below | the one entry in this table that **is** the controller's |
 | **isolation, `V_RMS`** | what the barrier at that position has to hold | not a place for the cheapest grade |
 | **leakage inductance** | the clamp's dissipation and the FET's `V_DS` spike | not negligible on a high-ratio part — it is why a 1:10 winding is a different animal from a 1:1 |
-| **height and footprint** | the enclosure | **sometimes the whole decision**: `G-300-U-6` exists because a 40 mm pipe takes 8.6 mm of winding and not 23.5 |
+| **height and footprint** | the enclosure | **sometimes the whole decision**: `G-300-U-6` exists because a 40 mm pipe takes 9 mm of winding and not 23.5 |
 
 **Four things belong to the controller and they are the only four.** The **sense threshold** picks
 `R_SENSE` and never the winding. The **minimum on-time and the sampling window** set the
@@ -863,7 +896,7 @@ rule is what stops it. `V_IN(MAX)` is 20 V on the step-ups and 50 V on `G-48-U`.
 
 | position | `V_refl` | `R_SENSE` | settling | on-time | **needs** | the winding, nominal · −10 % |
 |---|---|---|---|---|---|---|
-| `G-48-S`, 1:4.42 | 11.0 V | 9.1 mΩ | 2.7 µH | 3.0 µH | **3.0 µH** | 14 · 12.6 µH |
+| `G-48-S`, 1:4.42 | 11.0 V | 9 mΩ | 2.6 µH | 3.0 µH | **3.0 µH** | 14 · 12.6 µH |
 | `G-300-S`, 1:10 | 30.1 V | 5.5 mΩ | 4.4 µH | 1.8 µH | **4.4 µH** | 5 · 4.5 µH |
 | `G-48-U`, 2.5:1, 12 V out | 31.3 V | 15 mΩ | 12.5 µH | 12.5 µH | **12.5 µH** | 14 · 12.6 µH |
 | `G-24-S`, 1:1 | 24.7 V | 10 mΩ | 6.6 µH | 3.3 µH | **6.6 µH** | 8 · 7.2 µH |
@@ -876,30 +909,37 @@ whether a part can work at all, before anything else is read.
 
 ### No burst, and therefore a minimum load
 
-**The `LT3748` has no burst mode.** Below 15 % of the current limit it drops the peak to its
-minimum and inserts a delay, so it runs in discontinuous mode with the **frequency falling to a
+**The `LT3748` has no burst mode.** Its smallest peak is the one that puts 15 mV on the shunt; below
+that it inserts a delay, so it runs in discontinuous mode with the **frequency falling to a
 floor near 42 kHz**. That floor and the energy of one minimum pulse are the whole answer:
 
-> **`P_MIN` = `f_FLOOR` · ½·`L_PRI`·(0.15·`I_pk`)²**, which against the cell's own rating is
-> **`P_MIN`/`P_MAX` = 0.0225 · `f_FLOOR`/`f_FULL`**, because in boundary mode
-> `P` = `f`·½`L`·`I²` at every point and only `f` and `I` move.
+> **`P_MIN` = `f_FLOOR` · ½·`L_PRI`·(15 mV / `R_SENSE`)²**, which against the cell's own rating is
+> **`P_MIN`/`P_MAX` = (15/90)² · `f_FLOOR`/`f_FULL` = 0.028 · `f_FLOOR`/`f_FULL`**, because in
+> boundary mode `P` = `f`·½`L`·`I²` at every point and only `f` and `I` move.
 
 **The floor is therefore a property of the CELL and not a percentage of the family.** `f_FLOOR`
 is fixed near 42 kHz while these cells run from 41 kHz to 225 kHz at their shunt's limit, so the
-ratio spans five to one. **The minimum pulse is 15 % of the SHUNT's peak, not of the declared
+ratio spans five to one. **The minimum pulse is a sixth of the SHUNT's peak, not of the declared
 operating point** — where a shunt allows more than the board is declared at, the floor follows the
 shunt. **The sheet's "about 2 % of maximum" is the case where a cell's
 full-load frequency already sits at the floor — which here is `G-48-S` and nothing else.**
 
 | board | controller | rating | `f` at full load | `I_pk` · `L_PRI` | **minimum load** | of rating |
 |---|---|---|---|---|---|---|
-| **`G-48-S`** | `LT3748` | ~26 W | **41 kHz** | 9.90 A · 14 µH | **0.65 W** | 2.5 % |
-| **`G-300-S`** | `LT3748` | ~66 W at the shunt, ~47 W declared | 105 kHz at the shunt's limit | 16.4 A · 5 µH | **0.63 W** | 1.3 % of the declared |
-| **`G-24-S`** | `LT3748` | ~33 W | 112 kHz | 9.0 A · 8 µH | **0.31 W** | 0.9 % |
-| **`G-48-U`** | `LT3748` | ~50 W at the shunt, ~25 W declared | 225 kHz at the shunt's limit | 6.0 A · 14 µH | **0.24 W** | 1.0 % of the declared |
+| **`G-48-S`** | `LT3748` | ~25 W | **41 kHz** | 10.0 A · 14 µH | **0.82 W** | 3.3 % |
+| **`G-300-S`** | `LT3748` | ~63 W at the shunt, ~47 W declared | 105 kHz at the shunt's limit | 16.4 A · 5 µH | **0.78 W** | 1.7 % of the declared |
+| **`G-24-S`** | `LT3748` | ~29 W | 112 kHz | 9.0 A · 8 µH | **0.38 W** | 1.3 % |
+| **`G-48-U`** | `LT3748` | ~50 W at the shunt, ~25 W declared | 225 kHz at the shunt's limit | 6.0 A · 14 µH | **0.29 W** | 1.2 % of the declared |
 | **`G-300-U-40`** | `LT8316` | 40 W | — | — | **~0.40 W** | 1 % |
 | **`G-300-U-6`** | `LT8316` | 6 W | — | — | **~0.06 W** | 1 % |
 | **`G-12-S`** | `SN6507` | 0.4 A | — | — | **none** | — |
+
+**The leakage clamp is a standing load on the same pulses.** Its capacitor is charged to the
+reflected voltage in every cycle, so its resistor takes `V_OR²/R_CL` whatever the output draws: 0.65
+W on `G-48-U`, 0.28 W on `G-300-U-40`, 0.39 W on `G-300-U-6`, 0.2 W on `G-300-S` and `G-24-S`,
+nothing to speak of on `G-48-S` (*The leakage clamp*). On `G-48-U` and `G-300-U-6` that alone is
+more than the minimum load, so neither has a floor to fall below; **it is also what a small unit
+pays all the time** and it belongs in the unit's budget.
 
 **The `LT8316` boards keep the part's own figure.** It bursts, so its floor is a burst packet and
 not one pulse; the sheet states **~1 % of the rated power** flatly, and a one-pulse derivation
@@ -914,9 +954,9 @@ its margin is gone until the load returns.
 **Which board binds, and when — and in service none of them does.** **Nothing in this station is
 ever parked half-on**: a port is either running with the unit's full load on it, or dark with the
 converter stopped, because a board with nothing to do is ended and switched off rather than left
-drawing a trickle (`README.md`, *Three states*). `G-48-S`'s 0.65 W is 13.5 mA out of the 48 V rail
-and any live unit is far past it; `G-48-U`'s 0.24 W is 20 mA out of its 12 V and a unit's own
-processor covers it. **The one state that reaches no floor at all is an ENABLED PORT WITH
+drawing a trickle (`README.md`, *Three states*). `G-48-S`'s 0.82 W is 17 mA out of the 48 V rail
+and any live unit is past it, `G-48-U`'s own clamp included; `G-48-U`'s 0.29 W is under what its
+clamp takes. **The one state that reaches no floor at all is an ENABLED PORT WITH
 NOTHING ON IT**, and that is an operating rule, not a component: a run is wired before its port is
 switched on.
 
@@ -924,8 +964,8 @@ switched on.
 
 **Every power board is sized for the most capable case its position must serve** — a far end at ~24
 W behind a port, ~47 W out of a 300 V cell — and for this use the `LT3748` and the `LT8316` with
-their external FETs came out best of the parts weighed. A leaf at 0.5–1 W sits above `G-48-U`'s 0.24
-W floor, so a unit board never binds; what such a build can fall below is the SOURCE cell's 0.65 W
+their external FETs came out best of the parts weighed. A leaf at 0.5 W draws ~1.4 W from the 48 V
+through `G-48-U`, its clamp's 0.65 W included, so it stays above the source cell's 0.82 W as well
 (*No burst, and therefore a minimum load*). A build that wants that back changes the rating and
 keeps the controller: **the winding**, **`R_SENSE` / `R_SNS`** and **the rectifier grade**. The
 controller and the FET stay — they set the frequency window the cell was computed in — and a
@@ -952,13 +992,13 @@ pair of BMSs and redundant paths cost more than they buy. Pull the wire and it s
 drives the pin.** On `G-48-U` the same cell has no processor in front of it — the unit's processor
 is behind the converter — so the 100 kΩ goes **to the input instead of to ground** and the converter
 runs from the moment the feed arrives. **A unit power board is never switched off**; the kill is the
-source end's. `G-300-U` is the same: `EN/UVLO` tied to run.
+source end's. **`G-300-U` ties `EN/UVLO` to `INTVCC` and carries no resistor there**: the `LT8316`'s
+pin stands 40 V at most, so it never meets the 300 V, and its sheet offers `INTVCC` for a converter
+that always runs (LT8316 Rev. B, Absolute Maximum Ratings; Pin Functions, pin 17).
 
-**The 100 kΩ is not arbitrary.** Below the threshold the pin sinks **2.4 µA** (up to 2.9) for
-programmable hysteresis, and that current sits on the pull-down: 100 kΩ holds the pin at 0.24 V,
-inside the **< 0.5 V** window where the part draws under 1 µA. **208 kΩ is the edge of true
-shutdown and 410 kΩ the edge of shutting down at all** — a megohm would leave the converter
-running with the processor dark.
+**100 kΩ to ground is the family's holding value**: it keeps the pin at 0 V, inside the **< 0.5 V**
+window where the part draws under 1 µA, and costs the GPIO 33 µA while the converter runs. The 2.4
+µA the pin sinks for its hysteresis flows into the pin and cannot lift it.
 
 **The resistor lives on the Galvani board, at the pin**, behind the connector — so an
 unplugged connector reads as off, which is what the doctrine already says about `ENABLE`. **The
@@ -1067,10 +1107,12 @@ sockets. **`APOL` = 1** (`DIAG_ALRT` bit 12) so the alarm is the high level and 
 quiet; the part samples `A0`/`A1` on every transaction, so nothing latches at power-up.
 
 **The shunt range is `ADCRANGE` = 1, ±40.96 mV, 1.25 µV an LSB**, and the shunt is chosen so the
-converter's own current limit lands under 40 mV — one package, three values, **1210 metal-element
-sense resistors, 1 %, ≤ 75 ppm/°C, 0.5 W, Kelvin-connected to `IN+`/`IN−`**:
+board's programmed trip lands inside it — on `G-300-S` that is 31 mV at the declared 47 W, and the
+range ends at 61 W, just under what the converter's own shunt would allow. One package, three
+values, **1210 metal-element sense resistors, 1 %, ≤ 75 ppm/°C, 0.5 W, Kelvin-connected to
+`IN+`/`IN−`**:
 
-| shunt | boards | rated · at the limit | drop at the limit | LSB | loss |
+| shunt | boards | rated · the highest trip | drop at that trip | LSB | loss |
 |---|---|---|---|---|---|
 | **50 mΩ** | `G-48-S` · `G-48-U` · `G-12-S` | 0.55 · 0.7 A (`G-12-S` 0.4 · 0.7) | 35 mV | 25 µA | 25 mW |
 | **200 mΩ** | `G-300-S` · `G-300-U-6` · `G-300-U-40` | 0.16 · 0.2 A | 40 mV | 6 µA | 8 mW |
@@ -1093,11 +1135,13 @@ protection conducts, and the sheet's limit is then 5 mA into any pin: behind 100
 behind 3 MΩ 15 kV, both above what the transil lets stand — so an overvoltage stops the measurement
 for its duration and does not take the part.
 
-**Conversion 4.12 ms, averaging 128 — 527 ms a sample, noise-free 16 bits on the 40 mV range** (the
-sheet's Table 7-2); `ALERT` is evaluated after every conversion, so a threshold trips within 4 ms
-between the host's minute reads. **The host reads every register twice and takes the value when
-the two agree**, re-reading on a mismatch — the `INA237` has no CRC, and that is the whole defence
-against a glitch across the isolator.
+**Conversion 4.12 ms, averaging 128, noise-free 16 bits on the 40 mV range** (the sheet's Table
+8-2). The part converts the shunt and the bus in turn, so an averaged pair takes 1.05 s and the
+current is looked at every 8.24 ms: `ALERT` is evaluated after every shunt conversion, on the single
+value and not on the average, and a threshold trips within ~12 ms between the host's minute reads.
+**The host reads every register twice and takes the value when the two agree**, re-reading on a
+mismatch — the `INA237` has no CRC, and that is the whole defence against a glitch across the
+isolator.
 
 **What it sees, and what it does not:**
 
@@ -1106,8 +1150,11 @@ against a glitch across the isolator.
 | measured | the feed as it lands on the block — bus voltage through the series divider, current through the low-side shunt, **ahead of the buck** |
 | not measured | the rails the host makes behind the board |
 
-**Reaching it:** `SDA · SCL · ALERT` on the power connector, pull-ups on the host, the address
-strapped in the socket on `A_SEL`. The board carries no processor; the host on the other end of the
+**Reaching it:** `SDA · SCL · ALERT` on the power connector, the address strapped in the socket on
+`A_SEL`. **The I²C has a pull-up on each side of the isolator**: the host's own on its 3.3 V, and on
+the board 4.7 kΩ from `SDA2`, `SCL2` and the `INA237`'s open-drain `ALERT` to the island's 3.3 V.
+Without the last one a released `ALERT` is an open input, which the isolator passes as low, and no
+trip ever leaves the board. The board carries no processor; the host on the other end of the
 ribbon polls it.
 
 The rest of the front:
@@ -1115,35 +1162,36 @@ The rest of the front:
 - **Isolator: `ISO1642`** — the I²C both ways **plus one unidirectional channel each way, which is
   why it is this member of the family and not `ISO1640`/`1641`**: channel A carries `A_SEL` down to
   the `INA237`'s `A0` (`INA` pin 4 on the host side → `OUTA` pin 13 on the measuring side), channel
-  B carries `ALERT` up (`INB` pin 12 → `OUTB` pin 5). Side 1 is 3.0–5.5 V — **it does not take 1.8
-  V**, so on an H7A3 board the I²C crosses a level shifter on the unit board, never here. Its host
-  side runs on the host's 3.3 V — the card's over the port connector on a source board, the unit's
-  rail on a unit board. **The channel defaults fall the right way**: an output goes low when its
-  input is open or its input side is unpowered, so an unwired `A_SEL` lands the board on the base
-  address by itself, and a dark board reads *no alarm* with `APOL` = 1 at the `INA237`. **`DW-16`,
-  and it is the only package this member has** — reinforced: **5000 V<sub>RMS</sub> isolation, 1500
-  V<sub>RMS</sub> working, 10 kV surge**, which is what the 300 V boards want anyway. **One part
-  carries the whole front's crossing**: the I²C, the address down and the alarm up, so no photorelay
-  is fitted on a power board at all (`WHY.md`). **`ENABLE` drives the converter's `EN` directly** —
-  same ground, pull-down at the receiving end, no opto. **At the unit end the same resistor goes to
-  the input**: the board runs by itself and the unit's processor drives nothing — a population, like
-  the earth strap.
+  B carries `ALERT` up (`INB` pin 12 → `OUTB` pin 5). Side 1 is 3.0–5.5 V, side 2 2.25–5.5 — **it
+  does not take 1.8 V**, so on an H7A3 board the I²C crosses a level shifter on the unit board,
+  never here. Its host side runs on the host's 3.3 V — the card's over the port connector on a
+  source board, the unit's rail on a unit board. **The channel defaults fall the right way**: an
+  output goes low when its input is open or its input side is unpowered, so an unwired `A_SEL` lands
+  the board on the base address by itself, and a dark board reads *no alarm* with `APOL` = 1 at the
+  `INA237`. **`DW-16`, and it is the only package this member has** — reinforced: **5000
+  V<sub>RMS</sub> isolation, 1500 V<sub>RMS</sub> working, 10 kV surge**, which is what the 300 V
+  boards want anyway. **One part carries the whole front's crossing**: the I²C, the address down and
+  the alarm up, so no photorelay is fitted on a power board at all (`WHY.md`). **`ENABLE` drives the
+  converter's `EN` directly** — same ground, pull-down at the receiving end, no opto. **At the unit
+  end nothing drives it**: on `G-48-U` the resistor goes to the input, on `G-300-U` the pin to
+  `INTVCC`, and the board runs by itself.
 - **Powering — the measuring-side island, on every power board.** The `INA237` and the far side
   of the `ISO1642` run on an isolated 3.3 V the board makes for itself from the host's 3.3 V on
   the power connector: **`SN6505B` + `750313734` + 2× `PMEG10020ELR`** — the same cell as a
   communication board's line-side supply, one winding for every island in the family, `750313734`
   being the 1:1.1 centre-tap part with **5 kV** isolation. **10 µF 50 V 1206 + 100 nF at the
   `SN6505B`'s `VCC`**; the two Schottkys on the centre-tapped secondary; **10 µF + 100 nF on the
-  isolated 3.3 V**, and 100 nF at the `INA237`'s `VS` and the `ISO1642`'s `VCC2`. **`EN` tied to
+  isolated 3.3 V**, 100 nF at the `INA237`'s `VS` and at the `ISO1642`'s `VCC2`, and 100 nF at its
+  `VCC1` on the host's 3.3 V. **`EN` tied to
   the 3.3 V — always on, never behind `ENABLE`**, so the board reads a dark port too: an output at
   0 V is a reading, not a silence. ~3 mA out, the `SN6505B`'s 1.5 mA on top; the raw rectified rail
   wanders a few hundred millivolts with load and needs no LDO — the `INA237` runs 2.7–5.5 V and the
-  `ISO1642`'s side 2 3.0–5.5 V.
+  `ISO1642`'s side 2 2.25–5.5 V.
 - **Duty:** the host reads `VBUS` and `CURRENT` once a minute into its `PORTS` frame and the
   Mayak keeps the baselines (`../core/PROTOCOL.md` §5); between reads the programmed thresholds
   raise `ALERT`. The front runs continuously, paid from the host's 3.3 V.
 - **The shunt's input filter**, on every `INA237`: **2× 82 Ω in series and 100 nF across
-  `IN+`/`IN−`**, the sheet's Figure 7-1 (≤ 100 Ω, 0.1–1 µF). A 10 µs corner, which also takes the
+  `IN+`/`IN−`**, the sheet's Figure 8-1 (≤ 100 Ω, 0.1–1 µF). A 16 µs corner, which also takes the
   flyback's 40–500 kHz off the input. Against the part's 92 kΩ differential input it is a **0.18 %
   gain error, taken out by the commissioning calibration**. No clamp diodes: reaching the input's
   ±40 V would take 800 A through a 50 mΩ shunt that sits behind the transil and the bulk.
@@ -1257,17 +1305,18 @@ One cell for every buck position on the station, drawn once and reused.
 | power good | **`PGOOD`, open drain**, pulled up to a logic rail. Trips above **108 %** of the regulation target and below **91 %** (104–111 / 89–94.2 over the range), 2.4 % / 3.3 % recovery hysteresis, `R_ON` 100 Ω, valid down to `V_IN` 1.5 V with `EN` low, 6 ms of delay before it first flags high. **A window on the output, not the converter's opinion of itself**, so a broken track or a shorted load reads as a fault |
 | quiescent | **250 nA** in shutdown (0.25 µA typ / 1 µA max at the `VIN` pin); **1.5 µA at `VIN` running, no load, auto mode** (13.5 V in, fixed 3.3 V out) — an adjustable output adds its divider's own current |
 | `VCC` · `BOOT` | **1 µF** from `VCC` to `GND` · **100 nF, ≥ 10 V, from `BOOT` to `SW`** — its sheet, §9.2.2.6–7 |
-| the inductor | `L = (V_IN − V_OUT)/(f·K·1 A) · V_OUT/V_IN` with `K` 0.3–0.4 and the DEVICE's 1 A where the load is smaller (its equation 7): **4.1 µH at 12 → 4.0 V and 2.08 MHz, so 4.7 µH standard**; the ceiling is the 10 % ripple rule, ~12 µH. **`I_SAT` ≥ 2.1 A at the least, the high-side peak limit's maximum** (1.4 / 1.8 / 2.1 A), and the house part carries ≥ 3.5 A so that the `LMR43620` takes the same line — so a 2.5 × 2.0 mm 2R2 at 1.85 A is a filter part, not this buck's |
+| the inductor | `L = (V_IN − V_OUT)/(f·K·1 A) · V_OUT/V_IN` with `K` 0.3–0.4 and the DEVICE's 1 A where the load is smaller (its equation 7): **4.1 µH at 12 → 4.0 V and 2.08 MHz, so 4.7 µH standard**; the ceiling is the 10 % ripple rule, ~12 µH. **`I_SAT` ≥ 2.1 A at the least, the high-side peak limit's maximum** (1.4 / 1.8 / 2.1 A), and the house part carries ≥ 4 A so that the `LMR43620` takes the same line — so a 2.5 × 2.0 mm 2R2 at 1.85 A is a filter part, not this buck's |
 | current limits | high-side peak 1.4–2.1 A; the auto-mode minimum peak 0.17–0.4 A and the zero-cross 30–135 mA are what set where PFM begins: a load whose valley falls under the zero-cross limit is in PFM |
 
 **The same cell one size up — `LMR43620`, 2 A — is the card's down-port 3.3 V** (12 V → 3.3 V for
 the boards on its four down ports, its `EN` on no pin; the processor and the up port sit on a
 `TPS629206` each; its draw is ~420 mA with four optical ends, 700 mA at their ceiling and ~300 mA
 with four copper, and at the card's own idle it runs in PFM like the 1 A part). Same pinout class,
-same `RT`. **It takes the house 4.7 µH, `I_SAT` ≥ 3.5 A — the part every `R3` position takes — not
+same `RT`. **It takes the house 4.7 µH, `I_SAT` ≥ 4 A — the part every `R3` position takes — not
 the 2 A design's smaller one**: at 100–200 mA a 2.2 µH inductor's 0.6 A ripple would reverse the
-inductor current every cycle for nothing. What changes is `I_SAT` — **≥ 3.5 A**, because the part's
-current limit is ~3 A and an inductor below it saturates before the limit acts. At the base draw the
+inductor current every cycle for nothing. What changes is `I_SAT` — **≥ 4 A**, because the part's
+high-side limit is 2.8 / 3.4 / 3.9 A (SNVSBY5B, §7.5) and an inductor below it saturates before the
+limit acts. At the base draw the
 2 A part costs 2–3 points of efficiency (~20 mW) for its bigger gates; at 1 A it is the better part.
 
 **The small cell — `TPS629206`, 600 mA — is the card's processor rail and its up-port rail, a unit
@@ -1324,9 +1373,9 @@ bulk is the deliberate exception, its own section.)
 
 | position | value | reason |
 |---|---|---|
-| **the feedback divider**, `R_FBT` / `R_FBB`, 1 %, JLCPCB Basic | **30 k / 13 k → 3.31 V** · **39 k / 13 k → 4.00 V** · **20 k / 8.2 k → 3.44 V** (the Mayak, its backup cell's float) · **56 k / 12 k → 5.67 V** (Pluvius) — 30 k `C22984`, 39 k `C23153`, 13 k `C22797`, 20 k `C4184`, 8.2 k `C25981`, 56 k `C23206`, 12 k `C22790` | `V_OUT` = 1.00 V × (1 + `R_FBT`/`R_FBB`), the pair's parallel value 5.8–9.9 kΩ, inside the sheet's 5–10 kΩ window (its equation 5). **Basic values only:** no divider costs a loading fee. **Every rail below 5 V is 3.3 or 4.0 V** — 4.0 V sits 0.7 V over a `TPS7A2033` |
+| **the feedback divider**, `R_FBT` / `R_FBB`, 1 %, JLCPCB Basic | **30 k / 13 k → 3.31 V** · **39 k / 13 k → 4.00 V** · **20 k / 8.2 k → 3.44 V** (the Mayak, its backup cell's float) · **30 k / 7.5 k → 5.00 V** (Sputnik's antenna) · **56 k / 12 k → 5.67 V** (Pluvius) — 30 k `C22984`, 39 k `C23153`, 13 k `C22797`, 20 k `C4184`, 8.2 k `C25981`, 56 k `C23206`, 12 k `C22790` | `V_OUT` = 1.00 V × (1 + `R_FBT`/`R_FBB`), the pair's parallel value 5.8–9.9 kΩ, inside the sheet's 5–10 kΩ window (its equation 5). **Basic values only:** no divider costs a loading fee. **Every rail below 5 V is 3.3 or 4.0 V** — 4.0 V sits 0.7 V over a `TPS7A2033` |
 | `C_FF` | **22 pF C0G 0603** across `R_FBT` | the sheet's value at every rate and output — on every position, the MODs included |
-| **the inductor — two parts** | **4.7 µH, shielded, `I_SAT` ≥ 3.5 A** on every `R3` position at 2.08 MHz, 3.3–5.5 V, and on the card's `LMR43620` · **10 µH, shielded, `I_SAT` ≥ 2.1 A** on a rail that feeds a measurement and must stay in CCM — Ceres, Sakura, Pluvius's 3.3 V, and Pluvius's 5.67 V with it, PFM either way, so the board carries one | ripple `K` at the device's 1 A: 4.7 µH at 2.08 MHz is 0.25–0.30; 10 µH at 1 MHz is 0.24–0.30 — the sheet's 20–40 % — and at 2.08 MHz 0.12, the MODs' deliberate low ripple under the ~12 µH ceiling. The 3.5 A part on the 1 A positions buys one stock line |
+| **the inductor — two parts** | **4.7 µH, shielded, `I_SAT` ≥ 4 A** on every `R3` position at 2.08 MHz, 3.3–5.5 V, and on the card's `LMR43620` · **10 µH, shielded, `I_SAT` ≥ 2.1 A** on a rail that feeds a measurement and must stay in CCM — Ceres, Sakura, Pluvius's 3.3 V, and Pluvius's 5.67 V with it, PFM either way, so the board carries one | ripple `K` at the device's 1 A: 4.7 µH at 2.08 MHz is 0.25–0.30; 10 µH at 1 MHz is 0.24–0.30 — the sheet's 20–40 % — and at 2.08 MHz 0.12, the MODs' deliberate low ripple under the ~12 µH ceiling. The 4 A part on the 1 A positions buys one stock line |
 | **`C_OUT`** | **3× 10 µF 50 V X5R 1206** (basic `C13585`) + **100 nF 50 V 0603** | ~21–25 µF effective at 3.3–5.5 V against the sheet's 2× 10 µF minimum; the house's one 10 µF part, 50 V by the low-rail rule |
 | **`C_IN`** | **4.7 µF 50 V X7R 1206** (basic `C29823`) **+ 100 nF 50 V X7R 0603** (basic `C14663`) tight at `VIN` | the sheet's 4.7 µF minimum, rated at twice the input: a MOD's input stands behind a transil clamping at ~29 V, and one 50 V part serves every position |
 | `VCC` · `BOOT` | **1 µF 50 V X7R 0805** (basic `C28323`) · **100 nF 50 V 0603** | the sheet's values, in the house's parts |
@@ -1379,25 +1428,42 @@ frequency criterion rather than against the load.
 
 | | `V_DS` on the FET | rectifier reverse |
 |---|---|---|
-| `G-48-S`, 1:4.42 | **26 V** | 114 V → `V5N22-M3`, 220 V |
+| `G-48-S`, 1:4.42 | **26 V** | 114 V → `V5N22-M3`, 200 V |
 | `G-300-S`, 1:10 | **45 V** | **450 V** → `US3M`, 1000 V |
 | `G-48-U`, 2.5:1, 12 V out | 82 V running, **119 V at the transil clamp** | 32 V → `V10P10-M3`, 100 V |
 
 **Every `LT3748` position therefore takes one FET, the `ISC165N15NM6`: 150 V, fully on at
 the 7 V of `INTVCC`, `I_D` ≥ 10 A.** `R_DS(on)` is not a criterion below ~25 mΩ — at
-`G-300-S`'s worst case the difference between a 7 mΩ part and a 20 mΩ one is **430 mW on ~47 W**,
-against a transformer that takes half the loss budget on its own.
+`G-300-S`'s worst case the difference between a 7 mΩ part and a 20 mΩ one is **~0.5 W on ~47 W**,
+against 1.65 W in the leakage clamp.
 
-**Where the loss actually goes**, at the family's working points: transformer ≈ 51 %, MOSFET 17 %,
-snubber 13 %, sense shunt 7 %, PCB 6 %, rectifier 5 %. **Buy the transformer, not the FET.**
+**Where the loss actually goes**, at each cell's rated load, hot, in watts. The clamp, the diodes,
+the FET and the windings are computed from the sheets; the core, the chokes and the copper are
+estimates:
+
+| | `G-48-S` | `G-300-S` | `G-48-U` | `G-24-S` |
+|---|---|---|---|---|
+| the leakage clamp | 0.52 | **1.65** | **2.23** | **2.52** |
+| the rectifier | 0.41 | 0.17 | 1.15 | 0.74 |
+| the blocking diode | 0.59 | 0.16 | — | 1.70 |
+| the FET: conduction, the edge, the gate | 0.52 | 1.37 | 0.46 | 0.71 |
+| the windings, ×1.4 for the frequency | **1.09** | 0.59 | 0.24 | 0.63 |
+| the core, the shunts, the chokes, the copper | 0.84 | 1.09 | 0.57 | 1.03 |
+| **lost** | **4.0** | **5.0** | **4.6** | **7.3** |
+| **in → out** | 28.7 → **24.7** | 52.0 → **47.0** | 28.6 → **24.0** | 36.2 → **28.9** |
+| **efficiency** | **86 %** | **90 %** | **84 %** | **80 %** |
+
+**Buy the winding with the least leakage, not the FET with the least resistance.**
 
 ### The leakage clamp — RCD, on all four cells
 
 **Every `LT3748` cell carries an RCD clamp.** Unclamped, the winding's leakage rings into the FET's
-~330 pF of `C_oss` and the drain overshoots by `I_pk·√(L_LK/C_OSS)`: **~300 V on `G-48-S`, ~250 V on
-`G-300-S`, ~140 V on `G-48-U`, ~310 V on `G-24-S`** — each past the 150 V part. An RC snubber would
-burn ~1.7 W at light load, where the frequency is highest; an RCD's loss follows the load, because
-the leakage energy is a fixed share of the input — `L_LK/L_PRI`, 1.4 % · 2 % · 3.6 % · 5 %.
+~330 pF of `C_oss` and the drain overshoots by `I_pk·√(L_LK/C_OSS)`, at the 110 mV corner **~300 V
+on `G-48-S`, ~350 V on `G-300-S`, ~285 V on `G-48-U`, ~380 V on `G-24-S`** — each past the 150 V
+part. An RC snubber would burn ~1.7 W at light load, where the frequency is highest; an RCD's loss
+follows the load, because the leakage energy is a fixed share of the input — `L_LK/L_PRI`, 1.4 % · 2
+% · 3.6 % · 5 % — down to a floor of `V_OR²/R_CL`, because `C_CL` is charged to the reflected
+voltage in every cycle whatever the load.
 
 **The circuit is the sheet's Figure 7**: `D_CL` from the drain to `C_CL`, `C_CL` ∥ `R_CL` back to
 `V_IN` behind the bulk. `R_CL` sets the clamp voltage at the rated load:
@@ -1409,33 +1475,34 @@ the leakage energy is a fixed share of the input — `L_LK/L_PRI`, 1.4 % · 2 % 
 | | `G-48-S` | `G-300-S` | `G-48-U` | `G-24-S` |
 |---|---|---|---|---|
 | `V_OR`, the reflected voltage | 11 V | 30 V | 31 V | 24.7 V |
-| `V_CL` rated · at the 110 mV corner | 51 · 59 V | 90 · 112 V | 60 · 83 V | 100 · 109 V |
-| drain, worst | **79 V** at 20 V in | **132 V** at 20 V in | **133 V** at 50 V in, **151 V** with the surge residue on the bulk | **129 V** at 20 V in |
-| `R_CL`, in series | **5× 1 kΩ 1206**, Basic `C4410`, ≤ 0.14 W a part · 2× 2512, 2 W class, on the rest: | 2× 2.67 kΩ | 2× 845 Ω | 2× 2.05 kΩ |
-| loss in `R_CL`, rated · corner | 0.52 · 0.68 W | 1.5 · 2.35 W | 2.1 · 4.1 W | 2.4 · 2.9 W |
-| taken from the output | 0.12 W | 0.5 W | 1.1 W | 0.6 W |
+| `V_CL` rated · at the 110 mV corner | 51 · 61 V | 81 · 114 V | 58 · 79 V | 87 · 108 V |
+| drain, worst | **81 V** at 20 V in | **134 V** at 20 V in | **129 V** at 50 V in, **147 V** with the surge residue on the bulk | **128 V** at 20 V in |
+| `R_CL`, in series | **5× 1 kΩ 1206**, Basic `C4410` | **4× 1 kΩ 2512**, 1 W (`C54315`) | **2× 750 Ω 2512**, 2 W (`C7038817`) | **4× 750 Ω 2512**, 2 W |
+| loss in `R_CL`, rated · corner | 0.52 · 0.75 W | 1.65 · 3.3 W | 2.2 · 4.2 W | 2.5 · 3.9 W |
+| the same at the least, `V_OR²/R_CL` | 0.02 W | 0.23 W | **0.65 W** | 0.20 W |
+| over the leakage's own energy | 0.11 W | 0.6 W | 1.2 W | 0.7 W |
 | **`C_CL`** | **2.2 µF 100 V X7R 1210** | **100 nF 1 kV X7R 1812** | **2.2 µF 100 V X7R 1210** | **100 nF 1 kV X7R 1812** |
 
 - **`C_CL` is a part the board already carries** — the 48 V bulk ceramic on `G-48-S` and `G-48-U`,
-  the 300 V one on `G-300-S` — so the clamp adds no part type. That is why `G-48-S` clamps at 50 V:
-  it keeps the 100 V part at 1.75× and costs 0.06 W. `G-48-U` runs it at 1.2× at the corner.
-  **`G-24-S` clamps at 100 V on `G-300-S`'s 1 kV part**: `750311592`'s leakage is 0.4 µH max, 5 % of
-  its primary and the largest share in the family, and the leakage energy alone is 1.8 W at full
-  load — at the 100 V ceramic's 57 V ceiling the clamp would burn 3.2 W; at 100 V it burns 2.4 W
-  and takes 0.6 W from the output.
-- **`D_CL` is `V5N22-M3`**, the 220 V / 5 A Schottky `G-48-S` already carries as its rectifier. The
+  the 300 V one on `G-300-S` — so the clamp adds no part type. That is why `G-48-S` clamps at 51 V:
+  it keeps the 100 V part at 1.6× even at the corner. `G-48-U` runs it at 1.2× at the corner.
+  **`G-24-S` clamps on `G-300-S`'s 1 kV part**: `750311592`'s leakage is 0.4 µH max, 5 % of its
+  primary and the largest share in the family, and the leakage energy alone is 1.8 W at full load.
+  At the 100 V ceramic's 57 V ceiling the clamp would burn 3.2 W; at 87 V it burns 2.5 W.
+- **The clamp is computed at 20 V in, where the boundary frequency is highest**, and holds every
+  drain at least 16 V under the FET's 150.
+- **`D_CL` is `V5N22-M3`**, the 200 V / 5 A Schottky `G-48-S` already carries as its rectifier. The
   sheet asks for a Schottky: a slow PN diode lets the spike through before it clamps. It blocks at
-  most 151 V and carries `I_pk` for tens of nanoseconds.
+  most 147 V and carries `I_pk` for tens of nanoseconds.
 - **The corner is a fault, not a load.** The 110 mV column is the shunt's own limit, which the
   `INA237` threshold keeps the board from reaching in service; an overload that gets there trips
-  `ALERT` and the source's `ENABLE` within milliseconds. `G-48-U`'s 4.1 W is past its two 2 W
-  resistors for that time only, and its 151 V — an overload and a surge residue at once — is 1 V
-  into the FET's avalanche, which the `ISC165N15NM6` is rated for, 100 % tested, `E_AS` 123 mJ.
-- **The declared watts do not move.** The loss budgets already carry the leakage energy; the clamp
-  adds only the magnetising energy it takes while the leakage current resets — the last row — and
-  `G-48-S` stays ~26 W, `G-300-S` ~47 W, `G-48-U` ~25 W.
+  `ALERT` and the source's `ENABLE` within milliseconds. `G-48-U`'s 4.2 W is past its two 2 W
+  resistors for that time only, and its 147 V is an overload and a surge residue at once; past 150 V
+  the `ISC165N15NM6` avalanches, which it is rated for, 100 % tested, `E_AS` 123 mJ.
+- **The declared watts carry the clamp in full** (the table above). The last row is what the clamp
+  takes beyond the leakage's own energy: magnetising energy, while the leakage current resets.
 - **Regulation is not disturbed.** The reset takes 20–55 ns against the sheet's 200 ns, and at
-  10 % load `V_CL` still sits at 21 · 43 · 36 · 42 V, above `V_OR`, so the clamp is off during the
+  10 % load `V_CL` still sits at 21 · 40 · 36 · 39 V, above `V_OR`, so the clamp is off during the
   plateau the part samples.
 
 ### The power stage — gate, input filter, capacitors, compensation
@@ -1447,8 +1514,8 @@ takes a multiple of one type:
 | type | library | where | price, 100 pcs |
 |---|---|---|---|
 | **hybrid polymer 47 µF 50 V**, Panasonic ZA class (`EEHZA1H470P`), 8 × 10.2 mm SMD — 30 mΩ, 1.8 A ripple at 100 kHz, 105 °C / 10 000 h | extended | bulk on a land board's 12 V node | $0.35 |
-| **2.2 µF 100 V X7R 1210** | extended | every 48 V node, and `C_CL` on the 48 V cells | $0.069 |
-| **100 nF 1 kV X7R 1812** | extended | every 300 V node, and `C_CL` on `G-300-S` | $0.15 |
+| **2.2 µF 100 V X7R 1210** | extended | every 48 V node, `C_CL` on the 48 V cells, `G-24-S`'s output | $0.069 |
+| **100 nF 1 kV X7R 1812** | extended | every 300 V node, and `C_CL` on `G-300-S`, `G-24-S` and both 300 V unit boards | $0.15 |
 | **1 µF 500 V X7R 2220** | extended | `G-300-U-6`'s bank | $0.49 |
 | **1 µF 630 V polypropylene film**, 15 mm pitch | extended | `G-300-U-40`'s bank | $0.11 |
 | **10 µF 50 V X5R 1206** (`C13585`) | basic | HF and `V_IN` on 12 V; the 12 V bulk on a pressure board | $0.20 |
@@ -1457,9 +1524,10 @@ takes a multiple of one type:
 | **100 nF 50 V X7R 0603** (`C14663`) | basic | `C_SS` | $0.012 |
 | **4.7 nF 50 V X7R** · **100 pF 50 V C0G**, 0603 | basic | the compensation | < $0.01 |
 
-**A board carries one or two extended capacitor types and no more**: `G-48-S` the hybrid and the
+**A board carries one to three extended capacitor types and no more**: `G-48-S` the hybrid and the
 100 V ceramic, `G-300-S` the hybrid and the 1 kV ceramic, `G-48-U` the 100 V ceramic alone,
-`G-300-U-6` the 500 V ceramic alone, `G-300-U-40` the film and the 1 kV ceramic.
+`G-300-U-6` the 500 V and the 1 kV ceramic, `G-300-U-40` the film, the hybrid and the 1 kV ceramic,
+`G-24-S` the hybrid, the 100 V and the 1 kV ceramic.
 
 **The 100 V ceramic is the 48 V part although it keeps only ~55 % at 48 V**: ~1.2 µF of 2.2 is
 $0.058 an effective microfarad in 8 mm², against $0.12 in 14 mm² for 1 µF 250 V 1812 and $0.35 for
@@ -1478,14 +1546,14 @@ alone.
 | **`C_SS`** | 0.1 µF | the same | the same |
 
 - **`R_GATE` 10 Ω.** Boundary mode turns the FET on at zero current, so only the turn-off costs:
-  `Q_G` 14.8 nC gives an ~8 ns edge and 0.06 / 0.4 / 0.6 mW of switching loss. The slower edge is
+  `Q_G` 14.8 nC gives an ~8 ns edge and 0.04 / 0.3 / 0.4 W of switching loss. The slower edge is
   bought for EMI; the leakage clamp takes the same energy either way.
 - **`L_IN` and the 12 V bulk are one filter.** The input current is a triangle to 12 A at
   41 kHz–1 MHz, inside Tesla's band, on a wire every board shares. With 1.5 µH and ~100 µF the
-  corner is ~13 kHz — **~20 dB at 41 kHz** (`G-48-S` at full load), ~40 dB at 145 kHz. The
-  converter's input is a negative resistance, −V²/P: **−4.3 Ω on `G-48-S`, −2.4 Ω on `G-300-S`**
+  corner is ~13 kHz — **~20 dB at 41 kHz** (`G-48-S` at full load), ~40 dB at 141 kHz. The
+  converter's input is a negative resistance, −V²/P: **−4.3 Ω on `G-48-S`, −2.3 Ω on `G-300-S`**
   at 11 V. The hybrids' ESR damps the filter's peak to **~0.7–0.8 Ω**, three times under it.
-- **Hybrid count is ripple current.** 3.1 A rms on `G-48-S`'s input and 3.9 A on `G-300-S`'s;
+- **Hybrid count is ripple current.** 3.2 A rms on `G-48-S`'s input and 4.0 A on `G-300-S`'s;
   the ceramics take under a tenth of it at these frequencies, so two hybrids (3.6 A) carry the
   first and three (5.4 A) the second. **`G-48-U` is a pressure board** and takes its 3.6 A rms on
   eight 10 µF 50 V X5R 1206 — the basic-library part — ~4 µF each at 12 V, ~32 µF, 0.45 A a part.
@@ -1553,15 +1621,15 @@ soft start are set (*The power stage*, above).
 and the `LT8316` cells — is set to its target on the bench by a trimmer, and the trimmer is then
 locked with a drop of lacquer**. The sheet's own procedure asks for a
 build, a measured `V_OUT` and a corrected `R_FB`, because board-to-board regulation is ±5 %; the
-trimmer does that on every board, to a few tenths of a percent, read on the board's own `INA237`.
+trimmer does that on every board, to a few tenths of a percent.
 
 | | |
 |---|---|
-| **the part** | **Bourns `3314J-1-102E`**, 1 kΩ, 4 mm SMD, single turn over 210°, **sealed cermet** — the seal takes the conformal coat — ±100 ppm/°C, ±20 %, end resistance 2 Ω at most (`C124640`, Extended: JLCPCB has no Basic or Preferred trimmer). Wired as a rheostat, the wiper tied to one end |
+| **the part** | **Bourns `3314J-1-102E`**, 1 kΩ, 4 mm SMD, single turn over 210°, **sealed cermet** — the seal takes the conformal coat — ±100 ppm/°C, ±20 %, end resistance 10 Ω at most (`C124640`, Extended: JLCPCB has no Basic or Preferred trimmer). Wired as a rheostat, the wiper tied to one end |
 | **`LT3748` — in `R_REF`** | **5.6 kΩ (Basic `C23189`) + the 1 kΩ, 5.6–6.6 kΩ.** `R_FB` hangs on the switch node and its 100–170 V pulses; `R_REF` is the ground end, so the screwdriver stays off the high side and no trimmer's capacitance loads the sampled pulse. The output follows 1/`R_REF`: the travel moves it −8 … +9 % about mid, the sheet's ±5 % inside that, and a board set to its target lands inside the 5.76–6.34 kΩ window. A lifted wiper raises `R_REF`, and by the equation the output falls — the safe way |
 | **`LT8316` — in `R_FB1`** | **4.7 kΩ (Basic `C23162`) + the 1 kΩ, 4.7–5.7 kΩ**, the divider's ground leg on the tertiary, inside the sheet's 1–10 kΩ; `R_FB2` halves with it — **47 kΩ** on `G-300-U-40`, **82 kΩ** on `G-300-U-6`, both Basic — and `R_TC` with `R_FB2`, **130 kΩ** (Preferred) on both. The 12 V sits near mid-travel; the reach is 11.0–13.1 V and 10.7–12.9 V. A lifted wiper raises `R_FB1` and the output falls |
-| **the targets** | `G-48-S` 48 V · `G-300-S` 300 V · `G-48-U` 12 V · the 24 V cell 24 V · `G-300-U-40` and `-6` 12 V — each read on the output's `INA237` at no load and checked at the rated load. The `R_FB`s are Basic or Preferred values chosen so each target falls inside the travel and the window |
-| **the procedure** | at bring-up, with **an insulated tool** — Bourns H-90 or any ceramic blade; on `G-300-*` the primary stands at the cable's potential — set, read, then **a drop of lacquer across the rotor and the body**, the conformal coat over it |
+| **the targets** | `G-48-S` 48 V · `G-300-S` 300 V · `G-48-U` 12 V · the 24 V cell 24 V · `G-300-U-40` and `-6` 12 V — each set with **about a tenth of its load** on the output, since nothing holds an unloaded one down, and checked at the rated load: the source boards read on their own `INA237`, the unit boards' 12 V with a meter on the terminals. The `R_FB`s are Basic or Preferred values chosen so each target falls inside the travel and the window |
+| **the procedure** | at bring-up, with **an insulated tool** — Bourns H-90 or any ceramic blade; on the unit boards the primary stands at the cable's potential — set, read, then **a drop of lacquer across the rotor and the body**, the conformal coat over it |
 
 ## The fibre front — the actual parts
 
@@ -1582,11 +1650,11 @@ link that can never be duty-cycled — its module draws its full current always.
 end.**
 
 **The one-way clock is a population, not a property — which is what makes the channel reversible.**
-Both sections exist in the part; the one-way build simply leaves the far one unpowered. Power both
-and channel B is two-way; **the socket's strap** then points it inward to carry **PPS** instead of
-outward to carry the clock — the GPS build, identical in behaviour to the copper one (*The reversed
-channel*). Nothing above the module changes, and **no laser is ever turned round**: a two-way
-channel is one with a transmitter at each end.
+Both sections exist in the part; the board feeds the one its end needs and leaves the other
+unpowered. **The socket's strap** says which, so it can point the channel inward to carry **PPS**
+instead of outward to carry the clock — the GPS build, identical in behaviour to the copper one
+(*The reversed channel*). Nothing above the module changes, and **no laser is ever turned round**: a
+two-way channel is one with a transmitter at each end.
 
 **An RX-only or TX-only part does not have to exist**, which is just as well because it largely does
 not: these modules carry **separate `VccT` and `VccR` supplies with separate grounds**, so the
@@ -1643,7 +1711,10 @@ BiDi is in the catalogue (below).
 read: `OPT2-xx40(60/A0)xxxR` (duplex) and `OTB2-xx40(60/A0)xxxR` (BiDi). Both are **1×9 SIP, TTL
 in and out, `SD` low when there is no light, single +3.3 V or +5 V, `I_TX + I_RX` = 100 mA, and
 0 to 2 Mb/s — starting at DC**, which is what the idle-maps-to-dark rule needs. **Duplex and BiDi
-are the same part** — every number below is shared and only the wavelength plan differs:
+are the same part** — every number below is shared and only the wavelength plan differs, and with it
+the reach: at 1310 nm the fibre takes 0.35 dB a kilometre, so **a BiDi pair ends at 80 km** — 28 dB
+of fibre, 1 of connectors and 3 for ageing out of the 33 — and only the 1550 nm duplex part makes
+100:
 
 | | **the long part — duplex or BiDi** |
 |---|---|
@@ -1652,7 +1723,7 @@ are the same part** — every number below is shared and only the wavelength pla
 | sensitivity | **−39** |
 | overload | **0** |
 | **link budget** (`P_out(min) − S`) | **33 dB** |
-| **the receiver's window** | **−39 to 0 dBm — 39 dB**, so one part serves a metre of fibre and 100 km |
+| **the receiver's window** | **−39 to 0 dBm — 39 dB**, so one part serves a metre of fibre and 100 km, the BiDi pair 80 |
 | spectral width | **1 nm DFB** |
 | grades offered | C · **T** |
 
@@ -1688,7 +1759,7 @@ g    C = 0…+70  ·  T = −40…+85 industrial
 | board | rate | reach | duplex | BiDi | **minimum length** |
 |---|---|---|---|---|---|
 | **`G-O-10-10`** | 10 Mb/s | 10 km | **`OPT10-31103STR`** | **not in the catalogue — ask the maker** | **none**, 3 dB spare |
-| **`G-O-2-100`** | 2 Mb/s | 1 m to 100 km | **`OPT2-55A03STR`** | **`OTB2-35A03STR` + `OTB2-53A03STR`** | **none, but zero margin** |
+| **`G-O-2-100`** | 2 Mb/s | 1 m to 100 km | **`OPT2-55A03STR`** | **`OTB2-35A03STR` + `OTB2-53A03STR`**, to 80 km | **none, but zero margin** |
 
 ### Choosing the module — by the run, never by which one is strongest
 
@@ -1852,14 +1923,13 @@ Every `LT3748` position takes a **150 V** part; the two boards fed from a 300 V 
 | where | **`G-48-S` · `G-48-U` · `G-300-S` · `G-24-S`** — every `LT3748` position | **`G-300-U`** — the board fed from a 300 V cable |
 
 **Why 150 V on every position.** The flyback plateau is 26–45 V on the step-ups and 82 V on
-`G-48-U`, but the leakage clamp holds the drain at **79–133 V** at the worst corner (*The leakage
-clamp*), 151 V on `G-48-U` only with a surge residue on top of an overload, and `G-48-U` sees 119 V
+`G-48-U`, but the leakage clamp holds the drain at **81–134 V** at the worst corner (*The leakage
+clamp*), 147 V on `G-48-U` only with a surge residue on top of an overload, and `G-48-U` sees 119 V
 at the transil clamp; a 100 V part fits none of them.
 
-**`R_DS(on)` stops being a criterion below ~25 mΩ.** At `G-300-S`'s worst case — `I_rms` 5.76 A —
-the difference between a 7 mΩ part and a 20 mΩ one is **232 mW against 664**, which is 0.9 % of the
-~47 W it delivers, against a transformer that takes **half the loss budget on its own**. Spend the
-money on the winding.
+**`R_DS(on)` stops being a criterion below ~25 mΩ.** At `G-300-S`'s worst case — `I_rms` 5.92 A —
+the difference between a 7 mΩ part and a 20 mΩ one is **245 mW against 701**, which is 1 % of the
+~47 W it delivers, against **1.65 W in the leakage clamp**. Spend the money on the winding.
 
 ### The rule: a FET changes on a rating, never on a loss
 
@@ -1868,8 +1938,8 @@ point in this family.**
 
 | | conduction `I_rms²·R_DS` | gate `Q_g·V_g·f` | the crossover | where we sit |
 |---|---|---|---|---|
-| **`G-300-S`**, ~47 W off a 12 V pack | `I_rms` 5.76 A → **664 mW** at 20 mΩ, ~1.0 W at 100 °C | ~15 nC × 7.5 V × 145 kHz → **16 mW** | far above the band | 145 kHz, against a derived ceiling of 1.05 MHz |
-| **`G-300-U-40`**, 40 W off 300 V | `I_rms` ~0.36 A → **~34 mW** | 24 nC × 10 V × 91 kHz → **22 mW** | conduction passes switching here | 40 W at 91 kHz, well under `LT8316`'s 140 kHz clamp |
+| **`G-300-S`**, ~47 W off a 12 V pack | `I_rms` 5.92 A → **701 mW** at 20 mΩ, ~1.05 W at 100 °C | ~15 nC × 7.5 V × 141 kHz → **16 mW** | far above the band | 141 kHz, against a derived ceiling of 1.05 MHz |
+| **`G-300-U-40`**, 40 W off 300 V | `I_rms` ~0.36 A → **~34 mW** | 24 nC × 10 V × 90 kHz → **22 mW** | conduction passes switching here | 40 W at 90 kHz, well under `LT8316`'s 140 kHz clamp |
 
 **On the battery side the crossover lies above the controller's frequency ceiling, so gate charge
 can never dominate — buy the lowest `R_DS(on)`. On the cable side the crossover lies above the
@@ -1885,12 +1955,13 @@ passes is the right one.
 
 **Where the losses actually are, so nobody optimises the wrong term:**
 
-- on **`G-48-S`** the **sense shunt is 258 mW** against the FET's own 92, and it is
+- on **`G-48-S`** the FET's conduction is ~320 mW and the **sense shunt 144 mW**, and the shunt's is
   `I_pk·D·V_TH/3` — set by the peak current and the controller's threshold, **not by the
   resistor.** It cannot be bought away; it goes down only with `I_pk`.
-- on **`G-300-U`** the biggest term is **`C_oss` at ~70 mW**, and turn-off is nearly free because
-  at 0.45 A the drain needs ~220 ns to traverse 402 V through 248 pF while the channel closes in
-  12 ns. **The same capacitance that costs the switching loss removes the turn-off loss.**
+- on **`G-300-U`** the FET's biggest term is **`C_oss` at ~70 mW**, and turn-off is nearly free
+  because at `G-300-U-40`'s 1.25 A the drain needs ~80 ns to traverse 402 V through 248 pF while the
+  channel closes in 12 ns. **The same capacitance that costs the switching loss removes the turn-off
+  loss.**
 
 ## The boards, drawn — the parts on each
 
@@ -1904,7 +1975,7 @@ differs.
 on the host's 3.3 V over the connector — the card's on a source board, the unit's on a unit board;
 the measuring side runs on the board's own island off the same 3.3 V (*Feed telemetry*). `ENABLE`
 drives the converter's own `EN` pin. A station feed cell taps the 12 V wire on its own terminals
-(2.6 A on `G-48-S`, 4.6 A on `G-300-S` at a remote Argus — not ribbon currents) and takes its 3.3 V
+(2.5 A on `G-48-S`, 4.8 A on `G-300-S`, at the 11 V floor — not ribbon currents) and takes its 3.3 V
 off the port; a unit power board hands 12 V out on its two terminals, never on a ribbon. **No
 communication board carries a buck or a terminal**: it takes 3.3 V from the host over the connector.
 
@@ -1960,12 +2031,14 @@ merging them into one board with two populations saved nothing (`WHY.md`).
 ```
   12 V, 11–15 V, tapped off the wire on the board's own terminals
      │
+     ├── 5.0SMDJ14A across it
      ├── L_IN 1.5 µH ▶ LT3748 ──▶ [ISC165N15NM6] ──▶ the winding ──▶ the rectifier ─┐
      │                 no-opto, no third winding,   750310988 1:4.42 · V5N22-M3        │
      │                 boundary mode, no burst      750310349 1:10   · US3M     THE BARRIER
-     │                 R_SENSE 9.1 mΩ · 5.5 mΩ                                       │
+     │                 R_SENSE 9 mΩ · 5.5 mΩ                                         │
+     │                 the leakage clamp from the drain to the input: V5N22-M3, C_CL, R_CL
      │                                                                              ▼
-     │                                     2× transil ─▶ the two chokes ─────────────────▶ ═══ the feed
+     │      the bulk ─▶ US3M, blocking ─▶ 2× transil ─▶ the two chokes ──────────────────▶ ═══ the feed
      │                                     5.0SMDJ54A · 5.0SMDJ350A      │
      │                                                                   the three-electrode tube ──▶ ⏚ earth point
      │                                                                     2036-07-SM · 2036-30-SM
@@ -1981,12 +2054,12 @@ merging them into one board with two populations saved nothing (`WHY.md`).
 | | `G-48-S` | `G-300-S` |
 |---|---|---|
 | **the winding** | **`750310988`** — 1:4.42, `L_PRI` 14 µH ±10 %, `I_SAT` 15 A min, leakage 200 nH (1.4 %), `R_DC` 20 / 520 mΩ, **1500 V AC**, SMD 32.31 × 27.03 × 13.69 mm. Its own target application is 12 V → 48 V / 0.85 A at 200 kHz — used in the direction it was specified for | **`750310349`** — 1:10, `L_PRI` 5 µH ±10 %, `I_SAT` 25 A typ (Δ`L` < 20 %), `I_R` 18 A thermal (ΔT 25 K), leakage 100 nH (2 %), `R_DC` 10 / 500 mΩ, EE35/18/10 with wire leads, 29.1 mm pitch; target application 12–24 V → 300 V at 100–300 kHz. **Its insulation is 1000 V AC, below the family's 1.5 kV floor — accepted for the concept**; a production run orders a custom-insulated winding (*The frequency window*, below) |
-| **`R_SENSE`** | **9.1 mΩ** → `I_pk` **9.90 A** at the guaranteed 90 mV threshold, **~26 W delivered**. **The shunt is chosen against saturation, not against the rating**: the 110 mV corner is 12.1 A, 81 % of the winding's 15 A, and the part's own 130 mV overcurrent trip lands at 14.3 A, still inside the core. The minimum-inductance rule wants only 3.0 µH against 12.6 at the winding's low corner, so it never binds. Peak power in the shunt is **0.9 W** — a 1 W part | **5.5 mΩ, two 11 mΩ in parallel** → `I_pk` **16.4 A** at 90 mV, ~66 W. **The shunt is fixed by the winding rule**: 30.1 V reflected wants `L ≥ 4.41 µH` at 5.5 mΩ against 4.5 at the winding's low corner, so it cannot be larger (*The one rule that screens a transformer*). The 110 mV corner is 20.0 A, **80 % of the 25 A typical saturation**, and the 130 mV overcurrent trip 23.6 A, still inside it. **~47 W declared** — the `INA237` threshold holds `I_pk` at 11.8 A, where the shunt dissipates **0.77 W** peak; 1.1 W in each part at the corner |
-| **the rectifier** | **`V5N22-M3`** — 114 V reverse (`PIV = V_OUT + N·V_IN` = 48 + 4.42 × 15), a **220 V / 5 A** Schottky at 0.54 A. The grade is bought for the voltage margin, not the current | **`US3M`** — 435–450 V reverse at the 300 V feed, a 1000 V / 3 A ultrafast |
-| **stress** | the FET sees 26 V on the plateau, **79 V** at the leakage clamp's worst corner, of its 150 | `V_in + V_refl` = 45 V on the plateau, **132 V** at the clamp's worst corner, of its 150 |
-| **frequency** | boundary mode, so it falls as the load rises: **508 kHz at 2 W · 393 at 3 W · 236 at 5 W · 41 kHz at the full 26 W.** The station enclosure has nothing that listens in that band | **145 kHz** at the full 47 W, rising as the load falls: 199 kHz at 37 W, 589 kHz discontinuous at 8.6 W. The station enclosure has nothing that listens there either |
-| **minimum load** | **0.65 W** — `f_FLOOR` 42 kHz against 41 kHz at full load, so 2.5 % and the one cell in the family the sheet's generic 2 % fits (*No burst, and therefore a minimum load*). Below it the rail climbs to the transil, because the load downstream is constant-power and does not self-limit | **0.63 W** — the same rule at the shunt's 16.4 A, 1.3 % of the declared ~47 W |
-| **the port budget** | **the far end's measured load with margin, up to the cell's ~26 W** — a programmed `INA237` threshold with `ENABLE` behind it. What a port hands out is a number, not a converter property (`README.md`, *The two choices, and they are independent*) | the same, up to ~47 W (`README.md`, *The two choices, and they are independent*) |
+| **`R_SENSE`** | **9 mΩ** → `I_pk` **10.0 A** at the guaranteed 90 mV threshold, **~25 W delivered**. **The shunt is chosen against saturation, not against the rating**: the 110 mV corner is 12.2 A, 81 % of the winding's 15 A, and the part's own 130 mV overcurrent trip lands at 14.4 A, still inside the core. The minimum-inductance rule wants only 3.0 µH against 12.6 at the winding's low corner, so it never binds. Peak power in the shunt is **0.9 W** — a 1 W part | **5.5 mΩ, two 11 mΩ in parallel** → `I_pk` **16.4 A** at 90 mV, ~63 W. **The shunt is fixed by the winding rule**: 30.1 V reflected wants `L ≥ 4.41 µH` at 5.5 mΩ against 4.5 at the winding's low corner, so it cannot be larger (*The one rule that screens a transformer*). The 110 mV corner is 20.0 A, **80 % of the 25 A typical saturation**, and the 130 mV overcurrent trip 23.6 A, still inside it. **~47 W declared** — the `INA237` threshold holds `I_pk` at 12.1 A, where the shunt dissipates **0.8 W** peak; 1.1 W in each part at the corner |
+| **the rectifier** | **`V5N22-M3`** — 114 V reverse (`PIV = V_OUT + N·V_IN` = 48 + 4.42 × 15), a **200 V / 5 A** Schottky at 0.6 A. The grade is bought for the voltage margin, not the current | **`US3M`** — 435–450 V reverse at the 300 V feed, a 1000 V / 3 A ultrafast |
+| **stress** | the FET sees 26 V on the plateau, **81 V** at the leakage clamp's worst corner, of its 150 | `V_in + V_refl` = 45 V on the plateau, **134 V** at the clamp's worst corner, of its 150 |
+| **frequency** | boundary mode, so it falls as the load rises: **~250 kHz at 5 W · 118 at 10 W · 41 kHz at the full 25 W.** Below ~5 W the peak stands at its smallest, 1.67 A, and the frequency falls with the load: 154 kHz at 3 W, 103 at 2 W. The station enclosure has nothing that listens in that band | **141 kHz** at the full 47 W, rising as the load falls: 199 kHz at 37 W, ~630 kHz at ~12 W. Below that the peak stands at its smallest, 2.73 A: 460 kHz at 8.6 W. The station enclosure has nothing that listens there either |
+| **minimum load** | **0.82 W** — `f_FLOOR` 42 kHz against 41 kHz at full load, so 3.3 % and the one cell in the family near the sheet's generic 2 % (*No burst, and therefore a minimum load*). Below it the rail climbs to the transil, because the load downstream is constant-power and does not self-limit | **0.78 W** — the same rule at the shunt's 16.4 A, 1.7 % of the declared ~47 W |
+| **the port budget** | **the far end's measured load with margin, up to the cell's ~25 W** — a programmed `INA237` threshold with `ENABLE` behind it. What a port hands out is a number, not a converter property (`README.md`, *The two choices, and they are independent*) | the same, up to ~47 W (`README.md`, *The two choices, and they are independent*) |
 | **the ladder** | `2036-07-SM`, 22 µH chokes, `5.0SMDJ54A` | `2036-30-SM`, 22 µH chokes, `5.0SMDJ350A`; **holdover 135 V is under the rail**, so a fired tube is a short until the current limit holds it and `ENABLE` clears it |
 | **the earth stud and its strap** | a population: the M4 brass stack and the 2.5 mm² strap bolted at a station; the hole empty at a remote Argus | the same |
 
@@ -2004,8 +2077,8 @@ for two figures to come from. The board delivers **~47 W** and what a port hands
 The relation that sizes it is `P = ½·I_pk·(V_in·V_refl)/(V_in+V_refl)` = **4.286 · `I_pk`** at
 1:10 from a 12 V pack — **in boundary mode the inductance cancels**, `f` falling exactly as
 `½·L·I²` rises, so only `I_pk` and the two voltages move the answer. At `R_SENSE` **5.5 mΩ** the
-shunt allows 16.4 A guaranteed, ~70 W in and ~66 W out; **the board is declared at ~47 W** — 11.8 A,
-**50.6 W in**, 3.0 W of loss at 145 kHz — and the `INA237` threshold is what holds it there.
+shunt allows 16.4 A guaranteed, ~70 W in and ~63 W out; **the board is declared at ~47 W** — 12.1 A,
+**52 W in**, 5 W of loss at 141 kHz — and the `INA237` threshold is what holds it there.
 
 **What a remote Argus actually draws — four ports, and never eight.** Each port is a mini segment
 whose far end is its own site: glass carries no power, so the remote Argus's own budget is its five
@@ -2014,15 +2087,16 @@ feeds.
 
 | module | one port, from the 12 V | 12 V bus | `G-300-U` | **`G-300-S`** | from the battery | `I_pk` |
 |---|---|---|---|---|---|---|
-| **100 mA** — every part this project fits | 0.64 W | 3.2 W | 3.8 W | **5.1 W** | 6.0 W | 1.40 A |
-| 150 mA | 0.96 W | 4.8 W | 5.6 W | 7.5 W | 8.8 W | 2.05 A |
-| 200 mA | 1.28 W | 6.3 W | 7.4 W | 9.8 W | 11.6 W | 2.71 A |
+| **100 mA** — every part this project fits | 0.64 W | 3.2 W | 3.8 W | **5.1 W** | 6.0 W | 2.73 A |
+| 150 mA | 0.96 W | 4.8 W | 5.6 W | 7.5 W | 8.8 W | 2.73 A |
+| 200 mA | 1.28 W | 6.3 W | 7.4 W | 9.8 W | 11.6 W | 2.73 A |
 | **300 mA** — the 52/84 Mb/s class, **not fitted anywhere** | 1.92 W | 9.3 W | 10.9 W | **14.6 W** | 17.2 W | 4.01 A |
 
 *(`../bifrost/argus/HARDWARE.md`: a segment end 1.75 modules, the upstream 1.25, the card 61 mA —
 100 mA modules: 4 × 578 + 413 + 203 mW = 2.92 W on 3.3 V ÷ 0.9 buck = 3.2 W on the 12 V bus; then
 `G-300-U` 85 %, cable at the 75 % criterion, cell 85 % — the chain is **48.8 %**, so a watt on
-3.3 V at a far end is 2.05 W from the battery.)*
+3.3 V at a far end is 2.05 W from the battery. 2.73 A is the smallest peak the controller makes;
+under ~12 W only the frequency moves.)*
 
 **The whole range fits one cell.** The worst case is **4.01 A**, against the winding's 25 A of
 saturation and the shunt's **20.0 A** at the 110 mV corner. Every optical part this project fits
@@ -2037,12 +2111,12 @@ cable, at watts × distance, and the module count only moves the load along that
   ═══ 48 V, in through the gland onto the feed terminals
      │
      ├── 2× 5.0SMDJ54A ─▶ bulk ─▶ LT3748 ─▶ 750311607, 2.5:1:0.83 ─▶ V10P10 ────────────────┐
-     │   NO gas tube, NO chokes    [ISC165N15NM6]   L_OUT 100 µH                                  │
+     │   NO gas tube, NO chokes    [ISC165N15NM6] with its leakage clamp                          │
      │   N3 ─▶ 68 Ω ─▶ BAV20W ─▶ INTVCC: the gate off the winding, ~9 V                           │
      │   the far end of a km-class line is a soft source,                                  THE BARRIER
      │   and the bulk is what rides the dips                                                     │
      │                                                                                                  ▼
-     │                                                                     12 V ─┬─▶ the two terminals — the unit makes its own rails
+     │                                                   5.0SMDJ12A across 12 V ─┬─▶ the two terminals — the unit makes its own rails
      │                                                                           └─▶ the 12 V terminal — a bought device, ≤ 0.5 A
      │                                                                     NO buck on this board
      │
@@ -2058,14 +2132,14 @@ cable, at watts × distance, and the module count only moves the load along that
 
 | | |
 |---|---|
-| **rated output** | **~25 W at 12 V** — `I_pk` **3.00 A**, 28.7 W in and 2.6 W of loss. `R_SENSE` **15 mΩ** allows 6.0 A at the guaranteed 90 mV threshold, ~50 W; the corner is 7.33 A, the overcurrent trip 8.67 A. **The declared run is 24 W** and the source cell is what sets it, not this board (`README.md`, *The two choices, and they are independent*) |
+| **rated output** | **24 W at 12 V** — `I_pk` **3.0 A**, 28.6 W in and 4.6 W of loss (*Where the loss actually goes*). `R_SENSE` **15 mΩ** allows 6.0 A at the guaranteed 90 mV threshold, ~49 W; the corner is 7.33 A, the overcurrent trip 8.67 A. **What a run gets is ~21 W at the most**, `G-48-S`'s ~25 W through this board, and the source cell is what sets it (`README.md`, *The two choices, and they are independent*) |
 | the converter | **`LT3748` + the `ISC165N15NM6`.** No opto, and no third winding for the regulation — it samples the primary; the winding's third winding feeds the gate (below) |
-| **the gate's supply — `750311607`'s `N3`** | **`N3` → 68 Ω → `BAV20W-7-F` → `INTVCC`**, the sheet's own way above 20 V in (LT3748 Rev D, *Overdriving INTVCC with a Third Winding*; Figure 25 uses the same 68 Ω and `BAV20W`). The part's regulator runs off `V_IN`, and `INTVCC` may be tied straight to `V_IN` only at ≤ 20 V, so fed from 48 V the gate would cost 14.8 nC × 455 kHz × 48 V ≈ **0.32 W** at full load and ~0.75 W near the 1.05 MHz peak, **+29 / +68 °C** in the part at θJA 90 °C/W. `N3` is 0.83 of the secondary (Würth `750311607`, 007.001: 2.5 : 1 : 0.83, `V_aux` 10 V, on the primary side of the barrier), **phased like the secondary**: with the primary's dot (pins 1–2) on `V_IN`, `N3`'s dot (pin 5) goes to ground and pin 6 to the resistor, as `N2`'s dot (10–12) is the secondary's return. **~10.3 V** in the flyback, less the diode's ~0.8 V and the resistor's drop over the off-time → **~8.7 V at full load and ~8.1 V at the peak**, above the regulator's 7.2 V, so the regulator stands off and the gate sees 8–9 V (`R_DS(on)` is specified at 8 V). The gate then costs **~60 mW**, carried by the winding, and the part draws **0.3–0.45 mA from 48 V, ~20 mW** (LT3748 Rev D, electrical characteristics, `V_IN` quiescent current with `INTVCC` overdriven). The diode's reverse stress is 50 × 0.83/2.5 + 9 ≈ **26 V**, against `BAV20W`'s 150 V working (Diodes DS12024 Rev 25). The 2.6 W of loss above is not broken down by part; the controller's share in it is ~0.08 W this way |
+| **the gate's supply — `750311607`'s `N3`** | **`N3` → 68 Ω → `BAV20W-7-F` → `INTVCC`**, the sheet's own way above 20 V in (LT3748 Rev D, *Overdriving INTVCC with a Third Winding*; Figure 25 uses the same 68 Ω and `BAV20W`). The part's regulator runs off `V_IN`, and `INTVCC` may be tied straight to `V_IN` only at ≤ 20 V, so fed from 48 V the gate would cost 14.8 nC × 447 kHz × 48 V ≈ **0.32 W** at full load and ~0.75 W near the 1.05 MHz peak, **+29 / +68 °C** in the part at θJA 90 °C/W. `N3` is 0.83 of the secondary (Würth `750311607`, 007.001: 2.5 : 1 : 0.83, `V_aux` 10 V, on the primary side of the barrier), **phased like the secondary**: with the primary's dot (pins 1–2) on `V_IN`, `N3`'s dot (pin 5) goes to ground and pin 6 to the resistor, as `N2`'s dot (10–12) is the secondary's return. **~10.3 V** in the flyback, less the diode's ~0.8 V and the resistor's drop over the off-time → **~8.7 V at full load and ~8.1 V at the peak**, above the regulator's 7.2 V, so the regulator stands off and the gate sees 8–9 V (`R_DS(on)` is specified at 8 V). The gate then costs **~60 mW**, carried by the winding, and the part draws **0.3–0.45 mA from 48 V, ~20 mW** (LT3748 Rev D, electrical characteristics, `V_IN` quiescent current with `INTVCC` overdriven). The diode's reverse stress is 50 × 0.83/2.5 + 9 ≈ **26 V**, against `BAV20W`'s 150 V working (Diodes DS12024 Rev 25). The controller's share of the board's loss is ~0.08 W this way |
 | transformer | **`750311607`** — 2.5:1, `L_PRI` **14 µH**, `I_SAT` **9.5 A**, leakage 500 nH, `R_DC` 45 / 10 mΩ, **1500 V AC**, 29.08 × 23.11 × 11.43 mm. Table 1 of the `LT3748` datasheet, target application **12 V / 2.5 A from 20–75 V** — this position, in the direction it was specified for. At `R_SENSE` 15 mΩ the 110 mV corner is 7.33 A, **77 % of saturation**. The output voltage is set by `R_FB`/`R_REF`, not by the winding |
 | **`V_IN(MAX)` is 50 V, not 75** | the feed is a **regulated** 48 V, and the winding's own window is 20–75 V, so neither end binds. **The shunt is set by the inductance rule**: at 50 V in and 31.3 V reflected both terms want `L ≥ 12.5 µH` at 15 mΩ, against 12.6 at the winding's low corner, so it cannot be larger (*The one rule that screens a transformer*) |
-| frequency | boundary mode: **455 kHz at the full 24 W**, rising as the load falls until the part's own 250 ns on-time and 700 ns off-time clamp it at **1.05 MHz**, which happens below about 10 W out — a lightly loaded board pulse-skips there, which is how the part regulates. `t_on` 0.88 µs and `t_off` 1.32 µs at full load, both clear. In a Tesla box the converter is placed, not parked: distance, a shielded inductor and the bench criterion (`README.md`, *Converters and measuring boards*) |
-| minimum load | **0.24 W at 12 V out** — 42 kHz against 225 kHz at the shunt's 6.0 A, so **1.0 %** of the declared rating and not the sheet's generic 2 %; a unit's own processor covers it (*No burst, and therefore a minimum load*) |
-| rectifier | `PIV = V_OUT + V_IN(MAX)/N` = 12 + 20 = **32 V**; **`V10P10-M3`**, 100 V / 10 A — 2.0 A average at 24 W, the secondary peak `N · I_pk` = 2.5 × 3.00 = 7.5 A, and ~1.5 W in the package. **The 100 V grade is bought for the leakage, not the voltage:** a Schottky's reverse current roughly doubles every 10 °C and a die run at a third of its rating leaks a fraction of the datasheet figure, which is what keeps a hot enclosure out of thermal runaway |
+| frequency | boundary mode: **447 kHz at the full 24 W**, rising as the load falls until the part's own 250 ns on-time and 700 ns off-time clamp it at **1.05 MHz**, which happens below about 10 W out — a lightly loaded board pulse-skips there, which is how the part regulates. `t_on` 0.88 µs and `t_off` 1.32 µs at full load, both clear. In a Tesla box the converter is placed, not parked: distance, a shielded inductor and the bench criterion (`README.md`, *Converters and measuring boards*) |
+| minimum load | **0.29 W at 12 V out** — 42 kHz against 225 kHz at the shunt's 6.0 A, so **1.2 %** of the declared rating and not the sheet's generic 2 %; the leakage clamp's own 0.65 W covers it (*No burst, and therefore a minimum load*) |
+| rectifier | `PIV = V_OUT + V_IN(MAX)/N` = 12 + 20 = **32 V**; **`V10P10-M3`**, 100 V / 10 A — 2.0 A average at 24 W, the secondary peak `N · I_pk` = 2.5 × 3.0 = 7.5 A, and ~1.15 W in the package. **The 100 V grade is bought for the leakage, not the voltage:** a Schottky's reverse current roughly doubles every 10 °C and a die run at a third of its rating leaks a fraction of the datasheet figure, which is what keeps a hot enclosure out of thermal runaway |
 | **no low rails** | the 12 V is the only output; the unit makes 3.3 V and 4.0 V on its own board (*The low rails*) |
 | **isolation — scoped, not open** | the winding's one insulation figure is **1500 V (AC)** N1 to N2 and no DC withstand; the grade follows **exposure**, not position: short benign → 1.5 kV class, which this part is; long, buried or near-HV → 3 kV, which needs a custom winding |
 | above the declared rating | **not this board — the 300 V pair.** What a 48 V *run* carries is the reach table in `README.md` |
@@ -2081,6 +2155,15 @@ telemetry and the connector are identical**; the winding, `R_SNS`, the rectifier
 resistor are not — **30 kΩ on `G-300-U-6`, 39 kΩ on `G-300-U-40`**, because a host that could not
 tell them apart would ask a 6 W pod for 40 W.
 
+**`G-300-U-6` is narrow: 30 × 90 mm, parts on both faces.** The terminals stand at the two ends, the
+feed in at one and the 12 V out at the other. The winding lies between them with its length along
+the board, its two rows of pins on the two sides of a bare strip 8 mm wide; only the winding, the
+island's `750313734` and the `ISO1642` cross that strip. The bank, the clamp's resistors, the
+output's ceramics and everything small go on the underside, 3 mm high at the most. The terminals,
+13.9 mm high, set the bore: **the board goes into 34 mm and more** — HT pipe of 40 × 1.8 has 36.4,
+PVDF of 40 × 2.4 has 35.2. **PPR of 40 × 3.7 has 32.6 and does not take it**; there it is one size
+up, 50 mm.
+
 ```
   ═══ 300 V, in through the gland — the far end sees 227–300 V loaded to no-load
      │
@@ -2089,9 +2172,9 @@ tell them apart would ask a 6 W pod for 40 W.
      │                                                                                                                 │
      │                                                                                                  11328-T078, 8:1:1, 670 µH
      │                                                                                                  THE BARRIER    │
-     │                                                                                     R_SNS 58 mΩ                 ▼
-     │                                                                                                  100 V Schottky ─▶ 12 V ─┬─▶ the two terminals ─▶ a unit
-     │                                                                                                                          └─▶ the 12 V terminal — a device, or the remote Argus's bus, 3.33 A
+     │                              EN/UVLO on INTVCC · the RCD clamp on the drain         R_SNS 56 mΩ                 ▼
+     │                                                                      100 V Schottky ─▶ 5.0SMDJ12A across 12 V ─┬─▶ the two terminals ─▶ a unit
+     │                                                                                                               └─▶ the 12 V terminal — a device, or the remote Argus's bus, 3.33 A
      │
      └── INA237 + ISO1642 on the input
 
@@ -2104,20 +2187,20 @@ tell them apart would ask a 6 W pod for 40 W.
 | the converter | **`LT8316`** — a controller with an external MOSFET: input class 16–560 V, gate driver bias 12 V at start and 10 V in operation, up to 100 W, quasi-resonant boundary mode. **Its output power is the FET, `R_SNS` and the winding — not the chip** |
 | the FET | **`FCD260N65S3`** — 650 V against `V_IN + N_PS·(V_OUT + V_F)`; `I_rms` is small at this input voltage, so **`Q_g` and `C_oss` are what this position buys, not `R_DS(on)`** (*Choosing the FET*). Rated at the steady rail, 402 V of 650 (*The protection ladder — the parts*) |
 | **the winding — `G-300-U-40`** | **`11328-T078`** — PQ2620, 8:1:1, `N_TS` = 1, 670 µH, **rate current 3.0 A**, leakage 8.0 µH max / 4.0 typ, **reinforced 3 kV**, 31 × 28.5 × **23.5** mm, PIN |
-| **the winding — `G-300-U-6`** | **`11338-T195`** — CEEH178, 14:1:1.7, `N_TS` = 1.7, 1000 µH ±10 %, **rate current 0.9 A** on the primary, leakage 34 µH max / 17 typ, `R_DC` 3.0 Ω / 60 mΩ / 420 mΩ max, **basic, 3000 V AC** Np,Naux–Ns, 19 × 17.4 × **8.6** mm, **SMD**. Same Sumida datasheet as `G-300-U-40`'s, so it is one order and not two |
-| **`R_SNS`** | **58 mΩ** on `G-300-U-40` · **120 mΩ** on `G-300-U-6` — what the sampling floor allows on `11338-T195` at the part's longest `t_OFF(MIN)`: 850 ns × 172 V over 20 mV / 120 mΩ asks 877 µH, against 900 at the winding's low corner, where 130 mΩ would ask 951; the 100 mV ceiling is 0.83 A, under the winding's 0.9 A |
-| **rated output — `G-300-U-40`** | **40 W at 12 V declared.** `R_SNS` stays at 58 mΩ because **the shunt protects the winding and the threshold declares the watts**: `I_pk` 1.55 A at 90 mV, the 110 mV corner 1.90 A, **63 % of the winding's 3.0 A**. The board itself would carry ~54 W; **what caps it is the station.** `G-300-S` delivers ~47 W, this board's own loss is **3.6 W** of it, and the far end therefore sees **43 W at a 12 V pack and 41 W at the 11 V floor**. 40 W is declared under both, as a programmed `INA237` threshold, so the same board delivers more the day a stronger source cell exists |
-| **where the 3.6 W goes, at 47 W in** | rectifier `V10P10-M3` at 3.61 A average **2.35 W** · winding leakage, 8 µH at 91 kHz, **0.56 W** · secondary winding, 9 mΩ at 4.82 A rms, **0.21 W** · core ~**0.40 W** · primary, FET, shunt and gate together **0.11 W**. **Two thirds of it is the rectifier**, and the only way past that is a higher output voltage, which a 12 V island does not have. A higher-current grade of the same Vishay family would buy about 0.4 W — 1 % of the throughput, for a stock number — and is not taken |
+| **the winding — `G-300-U-6`** | **`11338-T195`** — CEEH178, 14:1:1.7, `N_TS` = 1.7, 1000 µH ±10 %, **rate current 0.9 A** on the primary, leakage 34 µH max / 17 typ, `R_DC` 3.0 Ω / 60 mΩ / 420 mΩ max, **basic, 3000 V AC** Np,Naux–Ns, 24.5 × 18 × **9** mm at the most, leads included (CEEH178, Ver. 4.0), **SMD**. Same Sumida datasheet as `G-300-U-40`'s, so it is one order and not two |
+| **`R_SNS`** | **56 mΩ** on `G-300-U-40` · **120 mΩ** on `G-300-U-6`, both 1206 — what the sampling floor allows on `11338-T195` at the part's longest `t_OFF(MIN)`: 850 ns × 172 V over 20 mV / 120 mΩ asks 877 µH, against 900 at the winding's low corner, where 130 mΩ would ask 951; the 100 mV ceiling is 0.83 A, under the winding's 0.9 A |
+| **rated output — `G-300-U-40`** | **40 W at 12 V declared.** `R_SNS` is 56 mΩ because **the shunt protects the winding and the threshold declares the watts**: `I_pk` 1.61 A at 90 mV, the 110 mV corner 1.96 A, **65 % of the winding's 3.0 A**. The board itself would carry ~55 W; **what caps it is the station.** `G-300-S` delivers ~47 W, this board's own loss is **4.4 W** of it, and the far end therefore sees **42.6 W** next to the source. 40 W is declared under it, as a programmed `INA237` threshold, so the same board delivers more the day a stronger source cell exists |
+| **where the 4.4 W goes, at 47 W in** | rectifier `V10P10-M3` at 3.7 A average **2.4 W** · the leakage clamp, 8 µH at 90 kHz, **1.1 W** · secondary winding, 9 mΩ at 5 A rms, ×1.4 for the frequency, **0.3 W** · core ~**0.4 W** · primary, FET, shunt and gate together **~0.2 W**. **More than half of it is the rectifier**, and the only way past that is a higher output voltage, which a 12 V island does not have. A higher-current grade of the same Vishay family would buy about 0.4 W — 1 % of the throughput, for a stock number — and is not taken |
 | **rated output — `G-300-U-6`** | **6 W at 12 V, ~7.5 W in, 81 %.** The boundary point would be ~870 kHz, so the part runs **discontinuous at its 140 kHz clamp** at every load — legal, and the sheet's front page regulates that way. `I_pk` **0.33 A** at full load; `t_ON` 1.1 µs at 300 V, `t_OFF` 1.9 µs, both clear of the part's 300 ns and 800 ns. **The shunt's cycle limit is 0.83 A at 100 mV and 0.92 A at the 110 mV corner, 102 % of the winding's 0.9 A** — without the sheet's 30 % saturation margin, and taken: no sustained state reaches it, because full load is 0.33 A and a short is held by `IREG/SS` at 0.70 A out, ~0.1 A on the primary; only a transient touches the limit. Loss: the clamp 0.81 W, the rectifier ~0.3 W, the windings ~0.1 W, the core, FET and bias ~0.2 W |
-| **nothing stands still** | `LT8316` draws **12 µA** on `V_IN` shut down and **75 µA** on `BIAS` in burst — **milliwatts at 300 V** — because `N_TS` takes the bias over once the converter runs and the high-voltage start path closes. It bursts to a **3.5 kHz** floor, **220 Hz** with `SMODE`, which leaves a **minimum load of ~1 % of the rating** — 0.4 W on `G-300-U-40`, 60 mW on `G-300-U-6` — so a 3 W node on either board is in the converter's normal range |
+| **nothing stands still** | `LT8316` draws **12 µA** on `V_IN` shut down and **75 µA** on `BIAS` in burst — **milliwatts at 300 V** — because `N_TS` takes the bias over once the converter runs and the high-voltage start path closes. **What does stand is the leakage clamp**: its resistor takes `V_OR²/R_CL` in every state but off, **0.39 W on `G-300-U-6` and 0.28 W on `G-300-U-40`** (*The leakage clamp*). It bursts to a **3.5 kHz** floor, **220 Hz** with `SMODE`, which leaves a **minimum load of ~1 % of the rating** — 0.4 W on `G-300-U-40`, 60 mW on `G-300-U-6` — so a 3 W node on either board is in the converter's normal range, and the clamp alone is past `G-300-U-6`'s |
 | **and a small load does not pay for a big board** | in boundary mode `B` follows `I_pk` and `f` follows `1/I_pk`, so with ferrite's usual exponents the core loss goes as `I_pk^1.1` — **it tracks the load rather than standing on it.** What the big board does pay at a small load is the frequency clamp: below about 10 W it can no longer speed up, so it carries a **larger** peak than `G-300-U-6` does at the same watts. That, and not the size, is the argument for the small board |
-| **the snubber, `G-300-U-40`** | **RC, not fitted unless the drain ring asks for it.** No clamp diode is owed: the drain sits at **402 V of 650**, so the leakage spike has 250 V to land in; it dissipates **0.70 W** from the winding's own leakage at the operating peak. Where a drain ring asks for an RCD clamp instead, its diode is **`US3M`** |
-| **the clamp, `G-300-U-6`** | **an RCD, fitted**: 14:1 reflects 172 V and leaves 178 V to the FET's 650, and 34 µH of leakage at 0.33 A rings past it. **`D_CL` `US3M` · `C_CL` 100 nF 1 kV X7R 1812 · `R_CL` 2× 38.3 kΩ 2512 in series** → `V_CL` 250 V above the input: `P_CL` = ½·`L_LK`·`I_pk²`·`f`·`V_CL`/(`V_CL` − `V_OR`) = **0.81 W**, 0.56 W of it taken from the output. 550 V on the drain at the steady rail, 640 V with the node held at the transil's `V_BR`. All ceramic and solid — a pressure part |
+| **the clamp, `G-300-U-40`** | **an RCD, fitted**: 8 µH of leakage at 1.25 A into the FET's ~25 pF at 400 V rings hundreds of volts past the 402 V plateau, over the FET's 650. **`D_CL` `US3M` · `C_CL` 100 nF 1 kV X7R 1812 · `R_CL` 2× 18 kΩ 2512 in series** → 201 V above the input, **1.1 W** at 47 W in; 236 V at the 110 mV corner. The drain stands at 501 V at the steady rail and 591 V with the node at the transil's `V_BR` |
+| **the clamp, `G-300-U-6`** | **an RCD, fitted**: 14:1 reflects 172 V and leaves 178 V to the FET's 650, and 34 µH of leakage at 0.33 A rings past it. **`D_CL` `US3M` · `C_CL` 100 nF 1 kV X7R 1812 · `R_CL` 2× 39 kΩ 2512 in series** → `V_CL` 250 V above the input: `P_CL` = ½·`L_LK`·`I_pk²`·`f`·`V_CL`/(`V_CL` − `V_OR`) = **0.81 W**, 0.56 W of it taken from the output. 550 V on the drain at the steady rail, 640 V with the node held at the transil's `V_BR`. All ceramic and solid — a pressure part |
 | **why 12 V** | `BIAS` needs `N_TS` 0.83–2.5 at 12 V instead of ≥ 1.6 at 6 V, which opens the catalogue; and 40 W at 12 V is 3.33 A across the output where 6 V would be 6.7 A |
 | the BIAS coupling | `BIAS` rides the output through the tertiary: **12.3 V** on `G-300-U-40` (`N_TS` 1) and **20.9 V** on `G-300-U-6` (`N_TS` 1.7), inside the sheet's 10–30 V |
 | **the feedback — `G-300-U-40`** | the sheet's `V_OUT = (1 + R_FB2/R_FB1) · 1.22 V / N_TS − V_F`, `R_FB1` 1–10 kΩ for the divider's speed: **`R_FB1` 4.7 kΩ + the 1 kΩ trimmer · `R_FB2` 47 kΩ** at `N_TS` 1 and the diode's 0.3 V near zero current — the sheet's own 12 V example. **`R_TC` 130 kΩ**, Preferred, from `R_TC = −R_FB2 · 4.1 mV/°C / (TCF · N_TS)` at the sheet's nominal −1.5 mV/°C for the diode, TC pin to FB |
 | **the feedback — `G-300-U-6`** | the same equations at `N_TS` 1.7: **`R_FB1` 4.7 kΩ + the 1 kΩ trimmer · `R_FB2` 82 kΩ** → 12.0 V, set by the trimmer · **`R_TC` 130 kΩ**, Preferred |
-| **the current limit** | `R_SNS` sets the *switch* peak; the **output**-current regulation point is `IREG/SS`, one resistor to ground: `R_IREG/SS = 2.5 MΩ · I_OUT · R_SNS / N_PS`, set at 120–150 % of the maximum load. **`G-300-U-40`: 75 kΩ → 4.14 A**, 124 % of 3.33 A. **`G-300-U-6`: 15.0 kΩ → 0.70 A** at 120 mΩ and 14:1, 140 % of 0.5 A. The part is constant-current as well as constant-voltage: a short is regulated, not survived. The sheet puts the loop within 5 %, the winding's capacitance being the error |
+| **the current limit** | `R_SNS` sets the *switch* peak; the **output**-current regulation point is `IREG/SS`, one resistor to ground: `R_IREG/SS = 2.5 MΩ · I_OUT · R_SNS / N_PS`, set at 120–150 % of the maximum load. **`G-300-U-40`: 75 kΩ → 4.29 A**, 129 % of 3.33 A. **`G-300-U-6`: 15.0 kΩ → 0.70 A** at 120 mΩ and 14:1, 140 % of 0.5 A. The part is constant-current as well as constant-voltage: a short is regulated, not survived. The sheet puts the loop within 5 %, the winding's capacitance being the error |
 | the rectifier | **`G-300-U-40`**: `PIV` = 12 + 300/8 = **50 V** at **3.33 A** average, the declared 40 W → **`V10P10-M3`**, 100 V / 10 A, 33 % loaded. **`G-300-U-6`**: `PIV` = 12 + 300/14 = **33 V** at 0.5 A, 4.6 A peak → **`V10P10-M3`**, 100 V / 10 A |
 | **no low rails** | the 12 V is the only output — a unit on the connector, the remote Argus's bus on the terminal |
 | the 12 V terminals | a device, or **the remote Argus's 12 V wire — the card and its source boards tap it, terminal to terminal, and their sum stays within the board's 3.33 A**: the card's own draw plus the four ports' `INA237` thresholds, each source board carrying only its own far ends and running far below its ceiling. The wire's input window (the pack's 12–13.5 V) has a regulated 12 V in the middle of it |
@@ -2129,14 +2212,14 @@ tell them apart would ask a 6 W pod for 40 W.
 ```
   the host ── data connector ──▶ 3.3 V from the host (the card's LMR43620, or the unit's rail)
      │                        │
-     │  LINE_EN ──▶ SN6505B's EN   └── SN6505B ──▶ 750313734 ──▶ PMEG10020ELR ──▶ the isolated
+     │  LINE_EN ──▶ SN6505B's EN   └── SN6505B ──▶ 750313734 ──▶ 2× MBR0520L ──▶ the isolated
      │                                 420 kHz fixed   1:1.1                       line-side 3.3 V, NO LDO
      │                                                 THE BARRIER
      │
      └── on the line side:
-             ISO1450 ── on the units' TX pair: D on TXD, DE on DE, RE# to ground —
+             ISO1450 ── on the TX terminals: D on TXD, DE on DE, RE# to ground —
                         it drives, and its receiver stays on: THE ECHO, on RXD_ECHO
-             ISO1450 ── on the other pair, receive only: R on RXD; its DRIVER IS HARD
+             ISO1450 ── on the RX terminals, receive only: R on RXD; its DRIVER IS HARD
                         DISABLED — DE to ground, not host-gated, so it can never babble
              ISO1450 ── the clock channel, or PPS inward on the reversed build.
                         Its direction is B_DIR's, set in the socket — no enable pair on the cable.
@@ -2144,24 +2227,25 @@ tell them apart would ask a 6 W pod for 40 W.
                         R is at high impedance while the driver is on, so nothing else is needed
                                     │
                                     ▼
-                        SM712 ─▶ 10 Ω ─────────────────▶ ═══ TX / RX / clock
-                                          across the pair
+                        10 Ω ─▶ SM712 ─▶ 10 Ω ─────────▶ ═══ TX / RX / clock
+                                          across EACH pair its own
                                           2036-07-SM ───────────▶ ⏚ common earthing point
                                                                    strapped at the source end only
 
   four two-pole DGPS2.5R-5.0, eight poles, one pole to a net, a chained run twisted into the pole it shares.
-  Termination: 80.6 Ω across each pair behind a JUMPER on a 2-pin 2.54 mm header — three, one per
-  pair — fitted on the first and the last board of a segment and on no board between.
-  The tube is the SOURCE END's population: one board serves both ends, so the footprint is on
-  every board, and at a unit end the tube and its strap are left off — a floating end gives a
-  three-electrode part nothing to discharge into, and 10 Ω and the SM712 hold the residue.
+  Termination: 80.6 Ω across each pair's SM712 behind a JUMPER on a 2-pin 2.54 mm header — three, one
+  per pair. At the source end the units' pair alone is jumpered, on the segment's last unit all three,
+  on a board between none.
+  The tubes are the SOURCE END's population: one board serves both ends, so the footprints are on
+  every board, and at a unit end the tubes and their strap are left off — a floating end gives a
+  three-electrode part nothing to discharge into, and the resistors and the SM712 hold the residue.
 
   to the host:  the DATA body — 3.3 V, the logic, LINE_EN, ID
 ```
 
 **The same board serves both ends.** What it is, is the socket's business: `B_DIR` from the
 socket points the clock transceiver, the `ID` resistor tells the host what the board is, and the
-GDT and the earth strap are populated at the source end and left off at the unit end.
+GDTs and the earth strap are populated at the source end and left off at the unit end.
 
 **No buck, and no 12 V terminal — the one block on the board is the line's.** The 3.3 V arrives from
 the host over the connector; `LINE_EN` drives the `SN6505B`'s `EN`, and everything behind the
@@ -2171,15 +2255,17 @@ from the port's GPIO; at the unit end the host's socket holds it up with 10 kΩ 
 processor pin — the unit never switches its own link off. The isolated line-side 3.3 V is ~100 mA,
 no LDO (*The islands*).
 
-**Three identical isolated transceivers, and their function comes from a strap.** Mixing part
-types to save a channel's quiescent draw was weighed and dropped: the saving is about half a
-milliamp on a bus and the cost is a second order code and a board that is no longer the same at
-both ends. **The outputs are laid out crossed** so a reversed build does not swap the UARTs.
+**Three identical isolated transceivers, and their function comes from a strap.** Mixing part types
+to save a channel's quiescent draw was weighed and dropped: the saving is about half a milliamp on a
+bus and the cost is a second order code and a board that is no longer the same at both ends. **The
+terminals say what the board does on them, `TX` and `RX`**, and the crossing is made there, at the
+source end: orange, the units' pair, lands on its `RX` and brown on its `TX` (`README.md`, *The
+cable, the ground and the termination*). No UART is ever swapped for it.
 
 **Under pressure, at a unit end, it passes part by part**: every capacitor is X5R/X7R ceramic — the
 10 µF 1206 and 100 nF 0603 either side of the barrier and at each isolator — the `SN6505B`, the
 three isolators and the rectifier plastic-moulded, `750313734` a winding the vacuum fill soaks, the
-transils, the resistors, the jumper headers and the terminals solid; the tube is not fitted at a
+transils, the resistors, the jumper headers and the terminals solid; the tubes are not fitted at a
 unit end. Nothing on it is film, electrolytic, hybrid or a cavity.
 
 ### `G-I-M-005` — communication, 485 on copper, ModBus
@@ -2188,19 +2274,19 @@ unit end. Nothing on it is film, electrolytic, hybrid or a cavity.
 barrier, the same isolated supply, the same ladder on the one pair.
 
 ```
-  the host ── data connector ──▶ 3.3 V from the host ──▶ SN6505B ──▶ 750313734 ──▶ PMEG10020ELR ──▶ isolated 3.3 V
+  the host ── data connector ──▶ 3.3 V from the host ──▶ SN6505B ──▶ 750313734 ──▶ 2× MBR0520L ──▶ isolated 3.3 V
      │ LINE_EN ──▶ SN6505B's EN                          420 kHz      1:1.1          THE BARRIER           │
      │                                                                                                    ▼
      │                                                                            ISO1450 ── A/B, DE from the host
      │                                                                                     │
-     │                                                                SM712 ─▶ 10 Ω ──────────────▶ ═══ the pair
+     │                                                        10 Ω ─▶ SM712 ─▶ 10 Ω ──────────────▶ ═══ the pair
      │                                                                                  2036-07-SM ──▶ ⏚ earth point
      │
      └── the ID resistor: 8.2 kΩ, the one-pair value;
          B_DIR lands on nothing, there is no channel B
 
   four two-pole DGPS2.5R-5.0, four positions of the pair; the 80.6 Ω behind a jumper on a 2-pin
-  header, fitted on this board — the source end; the far end of an arm is the sensor's own.
+  header, on this board — the source end; the far end of an arm is the sensor's own.
 ```
 
 | | |
@@ -2221,7 +2307,7 @@ barrier, the same isolated supply, the same ladder on the one pair.
 
   2× 1×9 SEATS, soldered, not socketed ══▶ channel A: data, full duplex
                                             channel B: the clock — VccT at the sending end, VccR at the
-                                            receiving end; both sections for the reversed build.
+                                            receiving end; which end this is, the socket says.
                                             74AUP1G126 from the CLK/PPS pin to TD, OE active high;
                                             74AUP1G125 from RD to the pin, OE active low;
                                             TPS22917 on VccT, TPS22917L on VccR — all four inputs
@@ -2241,7 +2327,7 @@ barrier, the same isolated supply, the same ladder on the one pair.
 | board | the module | reach | fibres | the rung |
 |---|---|---|---|---|
 | **`G-O-10-10`** | **`OPT10-31103PTR`** (FC pigtail) or **`OPT10-31103STR`** (duplex SC), 3.3 V industrial, 0–10 Mb/s | 10 km, 1310 nm | **duplex only — no BiDi row**: two per two-way channel, four per link | 2²² — a 4.19 MHz square wave is an 8.39 Mb/s NRZ equivalent; **ask a maker in hertz** |
-| **`G-O-2-100`** | **`OPT2-55A03STR`**, 1550 nm, 33 dB budget; BiDi `OTB2-35A03STR` + `OTB2-53A03STR` | 1 m to 100 km | two per two-way channel, or one with BiDi | **2¹⁹** — 2 Mb/s does not carry the 40 B bus's clock; the far end takes the sync on a timer capture, as a mini-NOD does |
+| **`G-O-2-100`** | **`OPT2-55A03STR`**, 1550 nm, 33 dB budget; BiDi `OTB2-35A03STR` + `OTB2-53A03STR` | 1 m to 100 km, BiDi to 80 | two per two-way channel, or one with BiDi | **2¹⁹** — 2 Mb/s does not carry the 40 B bus's clock; the far end takes the sync on a timer capture, as a mini-NOD does |
 
 | | |
 |---|---|
@@ -2257,9 +2343,10 @@ barrier, the same isolated supply, the same ladder on the one pair.
 ```
   12 V, 11–15 V, tapped off the wire on the board's own terminals
      │
+     ├── 5.0SMDJ14A across it
      ├── 2.2 µH ────▶ SN6507 push-pull ──▶ 750319691 ──▶ 2× PMEG10020ELR ─┐
      │                 1.32 MHz by R_CLK      THE BARRIER                  │
-     │                 R_LIM 33 kΩ → ~0.74 A                                  ▼
+     │                 R_LIM 33 kΩ → ~0.74 A, C_SS 2.2 µF beside it           ▼
      │                 ENABLE ──▶ its EN                 2× 5.0SMDJ18A ─▶ the two chokes ─▶ 2036-07-SM ──▶ ⏚ common earthing point
      │                                                                                   ══▶ + / − ~12 V, unregulated, follows the pack
      │
@@ -2285,7 +2372,8 @@ barrier, the same isolated supply, the same ladder on the one pair.
 | the part | **`SN6507`** — 3–36 V in, **0.5 A**, UVLO/OVLO/OCP, soft start |
 | transformer | **Würth `750319691`** — the sheet's own 12 V → 12 V row (Table 9-3): **N = 1.13**, V-t **7.5 Vµs**, isolation **2.5 kVRMS**, 8.5 × 12.87 × 5.16 mm |
 | the input | **`WPN252012H2R2MT`**, the house 2.2 µH, into **2× 10 µF 50 V 1206 + 100 nF** at `VCC` — the station's filter part for a 1 MHz node (`../core/POWER.md`); 0.5 A average against its 1.9 A |
-| **`R_LIM` = 33 kΩ → ~0.74 A** | **between the sheet's 30.1 kΩ row, 0.79 A typical, and its 35 kΩ row, 700 mA; its characterised rows spread ~±30 %, so ~0.5–0.95 A.** It is set above the switches' 0.5 A on purpose: 0.4 A out is ~0.45 A through the switches at N = 1.13, and a 50 kΩ limit (0.5 A typical, ~0.35 A at the low end) would droop the rated load on a low part. **The overload is not left to the OCP** — which shortens pulses rather than switching off, and would hold a sustained overload until the die reached thermal shutdown: the `INA237` on the output sees the arm past its 0.4 A, `ALERT` goes to the host and `ENABLE` takes the board off. The OCP covers the start into a sensor's input capacitors and a short, inside the 1.6 A absolute peak |
+| **`R_LIM` = 33 kΩ → ~0.74 A** | **between the sheet's 30.1 kΩ row, 0.79 A typical, and its 35 kΩ row, 700 mA; its characterised rows spread ~±30 %, so ~0.5–0.95 A.** It is set above the switches' 0.5 A on purpose: 0.4 A out is ~0.45 A through the switches at N = 1.13, and a 50 kΩ limit (0.5 A typical, ~0.35 A at the low end) would droop the rated load on a low part. **The overload is not left to the OCP** — which shortens pulses rather than switching off, and would hold a sustained overload until the die reached thermal shutdown: the `INA237` on the output sees the arm past its 0.4 A, `ALERT` goes to the host and `ENABLE` takes the board off. The OCP covers a short and an overload, inside the 1.6 A absolute peak |
+| **`C_SS` = 2.2 µF** | from `SS/ILIM` to ground beside `R_LIM`: the sheet asks for both on that pin, 50 nF to 5 µF and more than a tenth of the output's 2× 10 µF (SN6507 SLLSFM0A, 8.4.1.1 and 9.2.2.1). A start of ~9 ms, which charges the sensors' own input capacitors without a peak |
 | **rated output — 0.4 A** | ~0.45 A through the switches under a ~0.7 A limit, which leaves the start into a bought sensor's input capacitors somewhere to go. At the pack's working corner that is **~12.7 V × 0.4 A ≈ 5.1 W** out and **~6.0 W in at 85 %**, so **0.5 A off the host's port** — the figure Palatine's ribbon is counted against. At the 11 V reserve floor it is ~11.5 V and 4.6 W |
 | the rate — **not a free choice** | the winding's V-t sets a floor: `f_min ≥ V_IN(max) / (2·V-t)` = 15 V / (2 × 7.5 Vµs) = **1.0 MHz**. **The floor applies to the LOWEST rate, and the sheet puts that 15 % under the typical one** for a resistor-set clock (and 780 kHz for the default, CLK to ground). So the typical rate must be ≥ 1.18 MHz: **`R_CLK` = 7.5 kΩ, JLCPCB Basic, → ~1.32 MHz typical, ≥ 1.12 MHz**, from the sheet's table (9.6 kΩ → 1.07 MHz, 4.1 kΩ → 2.13 MHz) and its Figure 8-6 — **6.7 Vµs used of 7.5** at 15 V, 6.0 at the pack's 13.5 V |
 | why 1.13 and not 1:1 | the ratio makes up the two rectifier drops, so the port lands near the pack rather than a diode pair below it |
@@ -2305,10 +2393,11 @@ rectifier and the transil code are its own, and the tube is fitted like every so
 ```
   12 V, 11–15 V, tapped off the wire on the board's own terminals
      │
+     ├── 5.0SMDJ14A across it
      ├── L_IN 1.5 µH ▶ LT3748 ──▶ [ISC165N15NM6] ──▶ 750311592, 1:1, 8 µH ──▶ V10P10-M3 ─┐
      │                 EN/UVLO from ENABLE — the switch  R_SENSE 10 mΩ                  │ THE BARRIER
-     │                                                                                  ▼
-     │                                     2× 5.0SMDJ28A ─▶ the two chokes ─────────────────▶ ═══ 24 V, one two-pole DGPS2.5R-5.0
+     │                 the leakage clamp from the drain to the input                    ▼
+     │         the bulk ─▶ US3M, blocking ─▶ 2× 5.0SMDJ28A ─▶ the two chokes ──────────────▶ ═══ 24 V, one two-pole DGPS2.5R-5.0
      │                                                      2036-07-SM ─────────────────────▶ ⏚ earth point
      │
      └── INA237 + ISO1642 on the output, on the board's own island; the host side on the port's 3.3 V
@@ -2319,11 +2408,11 @@ rectifier and the transil code are its own, and the tube is fitted like every so
 | | |
 |---|---|
 | **the winding** | **`750311592`** — 1:1:0.44, `L_PRI` 8 µH ±10 %, `I_SAT` 18 A typ, leakage 0.4 µH max, `R_DC` 15 / 20 mΩ, 1500 V AC, 32.3 × 27.0 × 13.7 mm SMD; the third winding is left open — the `LT3748` samples the primary |
-| **`R_SENSE`** | **10 mΩ** → `I_pk` **9.0 A** at the guaranteed 90 mV threshold, **~33 W delivered** at 24 V, 36 W in at the working corner, **112 kHz** at full load and ~166 kHz under a 22 W load |
+| **`R_SENSE`** | **10 mΩ** → `I_pk` **9.0 A** at the guaranteed 90 mV threshold, **~29 W delivered** at 24 V, 36 W in at the working corner, **112 kHz** at full load and ~146 kHz under a 22 W load |
 | **the rectifier** | **`V10P10-M3`**, 100 V / 10 A — `PIV = V_OUT + N·V_IN` = 24 + 15 = 39 V at ~1.4 A average |
-| **the switch** | `ENABLE` on the `LT3748`'s `EN/UVLO` through the 100 kΩ pull-down (*Switching the converter*); off between runs, the board draws nothing but the island's 1.5 mA |
-| **the clamp** | the RCD of *The leakage clamp*: `V_CL` 100 V, **`R_CL` 2× 2.05 kΩ** 2512 in series, 2.4 W rated and 2.9 W at the corner; `D_CL` `V5N22-M3`, **`C_CL` 100 nF 1 kV X7R 1812** — the winding's 0.4 µH of leakage is 5 % of its primary |
-| **minimum load** | **0.31 W** — 42 kHz against 112 kHz, 0.9 % of the rating; in service the port is on with its load or off |
+| **the switch** | `ENABLE` on the `LT3748`'s `EN/UVLO`, 100 kΩ from the pin to ground (*Switching the converter*); off between runs, the board draws nothing but the island's 1.5 mA |
+| **the clamp** | the RCD of *The leakage clamp*: `V_CL` 87 V, **`R_CL` 4× 750 Ω** 2512 in series, 2.5 W rated and 3.9 W at the corner; `D_CL` `V5N22-M3`, **`C_CL` 100 nF 1 kV X7R 1812** — the winding's 0.4 µH of leakage is 5 % of its primary |
+| **minimum load** | **0.38 W** — 42 kHz against 112 kHz, 1.3 % of the rating; in service the port is on with its load or off |
 | **the ladder** | `2036-07-SM`, 22 µH chokes, **2× `5.0SMDJ28A`** — 28 V is 1.17× the rail, clamp ~45 V. The tube quenches on 24 V as on 48 |
 | **the telemetry** | the shunt on the isolated output as the load's ammeter; **over** the programmed limit is a stalled load, **under** the minimum a load running dry or a cut cable — two thresholds the host programs from what `ID` said was seated |
 | **the output** | one two-pole `DGPS2.5R-5.0` for the load's 2-core cable; no unit-end partner, nothing regulates after the barrier |
@@ -2339,7 +2428,8 @@ kHz clamp is the only switching-frequency figure the part has.
 | input range | **16–560 V**, 600 V transient absolute maximum | 48 V and 300 V are both comfortably inside; the ~87 V clamp on a 48 V feed is nothing against 600 |
 | **`F_SW(MAX)`** | **138 / 140 / 142 kHz**, a hard clamp | above it the part reduces frequency and runs discontinuous. **This is also a floor on inductance** — see below |
 | `F_SW(MIN)` | **3.5 kHz** in Burst Mode · **220 Hz** with `SMODE` tied to `INTVCC` | and it **enforces a minimum load of ~1 % of the rated power**, because the output is sampled once per flyback pulse |
-| `INTVCC` | 12 V at startup, **10 V in operation** | the gate drive, and it is the voltage `FCD260N65S3`'s `R_DS(on)` and `Q_g` are specified at |
+| `INTVCC` | 12 V at startup, **10 V in operation** | the gate drive, and it is the voltage `FCD260N65S3`'s `R_DS(on)` and `Q_g` are specified at. **`EN/UVLO` is tied to it**: that pin stands 40 V at most |
+| `VC` · `DCM` · `SMODE` | the compensation, a series R-C · the end of the flyback, a capacitor with a series resistor from the third winding · the standby mode | **20 kΩ + 100 nF** · **47 pF 200 V C0G + 10 kΩ** · **to ground** — the sheet's own 12 V circuit; `SMODE` stays off because a fed unit is never in standby |
 | **`BIAS`** | **≥ 9.5 V** after startup, clamps 34–39 V | `BIAS = N_TS · (V_OUT + V_F)`, and the sheet holds it at **10–30 V**, so **`N_TS` ≥ 1.6 on a 6 V rail and 0.83–2.5 on a 12 V one.** Most of the catalogue is 8:1:1 or 4:1:0.5 and fails the 6 V case outright |
 | **`t_OFF(MIN)`** | **500–850 ns** across temperature | the sampling window: the flyback pulse must outlive it |
 | `V_SENSE` | **20 mV minimum**, 100 mV maximum | `I_pk(max)` = 100 mV/`R_SNS` and `I_pk(min)` = 20 mV/`R_SNS`, and the second one is what sizes the winding |
@@ -2365,10 +2455,10 @@ application regulates from 30 mA to 4 A.
 
 | | ratio | `L_PRI` | `R_SENSE` / `R_SNS` | the part |
 |---|---|---|---|---|
-| **`G-48-S`** 12 → 48 V | 1:4.42 | 14 µH | **9.1 mΩ** | **`750310988`** |
+| **`G-48-S`** 12 → 48 V | 1:4.42 | 14 µH | **9 mΩ** | **`750310988`** |
 | **`G-48-U`** 48 → 12 V | 2.5:1, `N3` 0.83 for the gate | 14 µH | **15 mΩ** | **`750311607`** |
 | **`G-300-S`** 12 → 300 V | 1:10 | 5 µH | **5.5 mΩ** | **`750310349`** |
-| **`G-300-U-40`** 300 → 12 V | 8:1:1, `N_TS` = 1 | 670 µH | **58 mΩ** | **`11328-T078`** |
+| **`G-300-U-40`** 300 → 12 V | 8:1:1, `N_TS` = 1 | 670 µH | **56 mΩ** | **`11328-T078`** |
 | **`G-300-U-6`** 300 → 12 V | 14:1:1.7 | 1000 µH | **120 mΩ** | **`11338-T195`** |
 | **`G-24-S`** 12 → 24 V, switched | 1:1 | 8 µH | **10 mΩ** | **`750311592`** |
 
@@ -2405,7 +2495,7 @@ switching frequency rather than the core:**
 | ratio | 1:4.42 | 1:10 | 2.5:1 | 8:1:1, `N_TS` = 1 · 14:1:1.7 | 1:1 |
 | `L_pri` | 14 µH | **5 µH** | 14 µH | 670 µH · 1000 µH | 8 µH |
 | `I_SAT` | 15 A min | 25 A typ | 9.5 A | rated 3.0 A · 0.9 A | 18 A |
-| **what actually binds it** | the shunt: `I_pk` **9.90 A** at 9.1 mΩ, against 15 A of saturation | the **sampling rule**: 30.1 V reflected at 1:10 wants `L ≥ 4.41 µH` at 5.5 mΩ, against 4.5 at the winding's low corner — the shunt cannot go larger; the 110 mV corner is 20.0 A, 80 % of 25 A | the **sampling and on-time rules**: both want `L ≥ 12.5 µH` at 15 mΩ, against 12.6 at the winding's low corner — the shunt cannot go larger; the 110 mV corner is 7.33 A, **77 %** of 9.5 A | the shunts: 58 mΩ, `I_pk` **1.55 A**, 63 % of the winding's rated current at the 110 mV corner · 120 mΩ, what the sampling floor allows at 850 ns, 0.33 A at full load | the **sampling rule**: 24.7 V reflected at 1:1 wants `L ≥ 6.6 µH` at 10 mΩ, against 7.2 at the winding's low corner — the shunt cannot go larger; `I_pk` 9.0 A is 61 % of 18 A at the 110 mV corner |
+| **what actually binds it** | the shunt: `I_pk` **10.0 A** at 9 mΩ, against 15 A of saturation | the **sampling rule**: 30.1 V reflected at 1:10 wants `L ≥ 4.41 µH` at 5.5 mΩ, against 4.5 at the winding's low corner — the shunt cannot go larger; the 110 mV corner is 20.0 A, 80 % of 25 A | the **sampling and on-time rules**: both want `L ≥ 12.5 µH` at 15 mΩ, against 12.6 at the winding's low corner — the shunt cannot go larger; the 110 mV corner is 7.33 A, **77 %** of 9.5 A | the shunts: 56 mΩ, `I_pk` **1.61 A**, 65 % of the winding's rated current at the 110 mV corner · 120 mΩ, what the sampling floor allows at 850 ns, 0.33 A at full load | the **sampling rule**: 24.7 V reflected at 1:1 wants `L ≥ 6.6 µH` at 10 mΩ, against 7.2 at the winding's low corner — the shunt cannot go larger; `I_pk` 9.0 A is 61 % of 18 A at the 110 mV corner |
 | tertiary | **none** — `LT3748` samples the primary | none | **`N3`, for the gate only** | **yes** | none |
 | isolation | 1500 V AC | **1000 V AC — under the family's 1.5 kV floor**, accepted for the concept; a production run orders a custom-insulated winding | 1500 V AC | reinforced 3 kV · basic 3 kV | 1500 V AC |
 
@@ -2421,13 +2511,13 @@ that needs them; a board's own drawing then carries only what is its own:
 
 | cell | who instantiates it |
 |---|---|
-| **the buck cell** — `LMR43610`, the worksheet above; `LMR43620` the same cell one size up; `TPS629206` the small one | every host, on its own board: a unit's buck · the card (`LMR43620` and two `TPS629206`) · Quake (one `TPS629206`) · the MODs (`LMR43610` — the basic set; Pluvius twice, its 5.67 V branch too) · the H7A3 boards (two `TPS629206`, Tesla three) · Mayak, Kronos. **No Galvani sheet instantiates it** |
+| **the buck cell** — `LMR43610`, the worksheet above; `LMR43620` the same cell one size up; `TPS629206` the small one | every host, on its own board: a unit's buck · the card (`LMR43620` and two `TPS629206`) · Quake (the strip one `TPS629206`, the plate two) · the MODs (`LMR43610` — the basic set; Pluvius twice, its 5.67 V branch too) · the H7A3 boards (two `TPS629206`, Tesla three) · Mayak, Kronos. **No Galvani sheet instantiates it** |
 | **the feed cell** — `LT3748` + the `ISC165N15NM6` + `R_SENSE` + its catalogue winding, off the 12 V tapped on the board's terminals | `G-48-S` · `G-300-S` · `G-24-S`, where `ENABLE` is the switch and the cell stands off between runs |
-| **the cable-side island cell** — `R_SNS` + the DCM network + the FB/TC divider, **the controller follows the input voltage**: `LT3748` + the `ISC165N15NM6` on **`G-48-U`** off 48 V; `LT8316` + `FCD260N65S3` on **`G-300-U`** off 300 V (*Choosing the FET*) | `G-48-U` · `G-300-U-6` · `G-300-U-40` |
+| **the cable-side island cell** — `R_SNS` + the feedback divider and `R_TC` + the leakage clamp + the compensation, on the `LT8316` the DCM network too, **the controller follows the input voltage**: `LT3748` + the `ISC165N15NM6` on **`G-48-U`** off 48 V; `LT8316` + `FCD260N65S3` on **`G-300-U`** off 300 V (*Choosing the FET*) | `G-48-U` · `G-300-U-6` · `G-300-U-40` |
 | **the 12 V output** — the island's output onto the two-pole terminal, the only place 12 V leaves the board; no buck, nothing to switch | `G-48-U` · `G-300-U-6` · `G-300-U-40` |
 | **the measuring-side island** — `SN6505B` + `750313734` + 2× `PMEG10020ELR`, `EN` tied on | every power board |
 | **the telemetry front** — `INA237` + the 1210 shunt + the `VBUS` divider and its 10 nF + `ISO1642` (the I²C both ways, `A_SEL` down on channel A to the `INA237`'s `A0`, `ALERT` up on channel B, high = alarm with `APOL` = 1; `ENABLE` needs no channel, it never crosses the barrier); the host side on the host's 3.3 V; the measuring side on the board's island; on `G-12-S` the VBUS series resistor is not needed | every power board |
-| **the isolated line-side supply** — `SN6505B` + `750313734` + 2× `PMEG10020ELR`, `LINE_EN` on its `EN` with 100 kΩ to ground | `G-I-N-025` · `G-I-M-005` |
+| **the isolated line-side supply** — `SN6505B` + `750313734` + 2× `MBR0520LT1G`, `LINE_EN` on its `EN` with 100 kΩ to ground | `G-I-N-025` · `G-I-M-005` |
 | **the protection ladder** | every board that meets a cable |
 | **the connectors** — the data connector and the power connector, and what each board takes and gives on them | every board |
 
@@ -2448,14 +2538,15 @@ data RX**. **The feed cable is 2× 1.5 mm² or 2× 2.5 mm², 300/500 V class**: 
 return. Gel- or grease-filled cable is not used — stiff, multi-jacketed, dear to buy and to
 pull.
 
-**Termination:** 80.6 Ω across the pair behind a jumper on a 2-pin header, on the first and the last
-board of a segment, the two 10 Ω legs on the board completing the ~100 Ω — 80 + 10 and not 90 + 5,
-because the larger series leg roughly halves the `SM712`'s current before the tube fires, ~4 A
-against ~7 A, for a dB of signal that Cat 6 does not miss; not 120 Ω, which belongs to dedicated 485
-cable this project does not use. **The 10 Ω series resistors stay on every board, terminated or
-not** — they sit in front of the clamp array and halve the `SM712` current before the GDT fires;
-driving into ~100 Ω, 20 Ω of series costs about a quarter of the amplitude against an RS-485 margin
-of several times the receiver threshold, and the receive input is ≥ 12 kΩ.
+**Termination:** 80.6 Ω across the pair at its `SM712`, behind a jumper on a 2-pin header, the two
+10 Ω legs on the cable side completing the ~100 Ω — 80 + 10 and not 90 + 5, because the larger leg
+halves the `SM712`'s current while the tube strikes; not 120 Ω, which belongs to dedicated 485 cable
+this project does not use. **It stands where a pair ends at a receiver**: at the source end on the
+units' pair alone, on the last unit of a segment on all three, on a board between on none. A pair
+only the source end drives needs none there, and without it the driver's 40 Ω of series resistors
+cost less than its 80.6 Ω would (*The line side, read*). **The series resistors stay on every board,
+terminated or not**; the receive input is ≥ 12 kΩ, so they take nothing from a pair that is only
+listened to.
 
 **The feed cable's reach is a constant-power problem.** The far end is a converter, so a falling
 line makes the current rise and the run ends at a cliff, `R_loop = V²/4P` — **288 Ω at 48 V and

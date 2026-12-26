@@ -421,7 +421,8 @@ int nic_gatt_parse(const char *json, size_t n, nic_gatt_cmd *c)
         c->kind = NIC_GC_FIELDKEY;
     } else if (!strcmp(cmd, "set") || !strcmp(cmd, "mirror")) {
         int b = !strcmp(bus, "nodbus") ? 0 : !strcmp(bus, "mini") ? 1 : !strcmp(bus, "modbus") ? 2 : -1;
-        if (b < 0 || type < 1 || type > 61 || n_ < 0 || n_ > 15)
+        int mb = b == 2;                                /* the ranges nic_addr_pack takes */
+        if (b < 0 || type < (mb ? 4 : 1) || type > (mb ? 61 : 14) || n_ < (mb ? 0 : 1) || n_ > (mb ? 3 : 15))
             return -1;
         c->bus = (uint8_t)b;
         c->type = (uint8_t)type;

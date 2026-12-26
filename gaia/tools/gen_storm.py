@@ -38,15 +38,15 @@ MIN_SPACING_KM, MIN_GAIN, MAX_STATIONS = 500, 1.0, 80
 W_GNSS = 0.06          # weight of one sample point of a basin's area (a 2.5° grid)
 
 # HF time stations — Marconi's Doppler (reach: multi-hop sky wave)
-HF = [("WWV", 40.68, -105.04), ("WWVH", 21.99, -159.76), ("CHU", 45.30, -75.75),
+HF = [("WWV", 40.68, -105.04), ("WWVH", 21.99, -159.76),
       ("RWM", 56.73, 37.63), ("BPM", 34.95, 109.55)]
-# HF broadcast sites — Marconi's carrier levels: any fixed transmitter is a path
+# HF broadcast sites on the air — Marconi's carrier levels: any fixed transmitter is a path
 HF += [("Noblejas", 39.95, -3.43), ("Nauen", 52.65, 12.91), ("Woofferton", 52.31, -2.72),
        ("Issoudun", 46.95, 1.98), ("Abis", 31.13, 30.08), ("Dhabbaya", 24.18, 54.23),
-       ("Tashkent", 41.22, 69.15), ("Kashi", 39.36, 75.76), ("Kranji", 1.42, 103.73),
-       ("Tinang", 15.35, 120.62), ("Yamata", 36.17, 139.82), ("Shepparton", -36.33, 145.42),
-       ("Meyerton", -26.58, 28.17), ("Talata-Volonondry", -18.75, 47.61),
-       ("Okeechobee", 27.46, -80.93), ("Greenville", 35.47, -77.20), ("Sackville", 45.88, -64.35)]
+       ("Tashkent", 41.22, 69.15), ("Kashi", 39.36, 75.76),
+       ("Tinang", 15.35, 120.62), ("Yamata", 36.17, 139.82),
+       ("Talata-Volonondry", -18.75, 47.61),
+       ("Okeechobee", 27.46, -80.93), ("Greenville", 35.47, -77.20)]
 HF_REACH_KM = 12000
 # VLF transmitters — Pip's SID carriers (reach: the Earth–ionosphere waveguide)
 VLF = [("NAA", 44.65, -67.28), ("NLK", 48.20, -121.92), ("NPM", 21.42, -158.15),
@@ -142,13 +142,15 @@ INLAND = {"DR Congo, Kisangani", "Kenya, Nairobi", "Ecuador, Quito", "Brazil, Ma
           "Morocco, Oukaimeden Observatory", "Namibia, Gamsberg (H.E.S.S.)", "South Africa, Sutherland (SAAO)",
           "Australia, Perth Observatory", "Australia, Siding Spring Observatory", "New Zealand, Mount John Observatory",
           "Chile, Paranal", "Chile, Cerro Tololo", "Argentina, CASLEO", "Brazil, Pico dos Dias Observatory",
-          "Hawaii, Mauna Loa Observatory", "Mali, Bamako"}
+          "Hawaii, Mauna Loa Observatory"}
 
+# the marker's colour: "inner" is computed, a basin's edge within PRESS_KM; the candidate's own
+# tag holds outside that
 RINGS = {
     "equator": ("#2b6cb0", "the equatorial ring: no cyclone forms within ~5° of the equator"),
     "north":   ("#2f855a", "the high ring, north: storms arrive only as extratropical gales"),
     "south":   ("#805ad5", "the high ring, south: storms arrive only as extratropical gales"),
-    "inner":   ("#dd6b20", "inside or at the edge of a basin: reached by storms, built for its worst"),
+    "inner":   ("#dd6b20", "inside a basin or within 300 km of its edge: reached by storms, built for the worst"),
 }
 
 # the seven basins: (name, outline [lon, lat], typical track [lon, lat])
@@ -285,6 +287,16 @@ def edge_dist(la, lo, key):
             return 0.0
     return min(dist((la, lo), p) for p in _EDGES[key])
 
+def nearest_edge(la, lo):
+    return min(edge_dist(la, lo, basin_key(n)) for n, _, _ in BASINS)
+
+def ring_of(la, lo, tag):
+    if nearest_edge(la, lo) <= PRESS_KM:
+        return "inner"
+    if tag != "inner":
+        return tag
+    return "equator" if abs(la) < 10 else "north" if la > 0 else "south"
+
 def in_zone(la, lo, key, margin):
     return edge_dist(la, lo, key) <= margin
 
@@ -389,7 +401,9 @@ def report(chosen, have, zones, centres):
 def main():
     chosen, contrib, have, zones, centres, tx = select()
     feats = []
-    for name, lat, lon, ring in chosen:
+    edges = {name: nearest_edge(lat, lon) for name, lat, lon, _ in chosen}
+    for name, lat, lon, tag in chosen:
+        ring = ring_of(lat, lon, tag)
         color, rule = RINGS[ring]
         c = contrib[name]
         reads = sorted({k for (k, kind, _) in c if kind in ("path", "gnss_near", "press")})
@@ -402,7 +416,9 @@ def main():
     fc = {"type": "FeatureCollection",
           "properties": {"title": "NIC storm network — variant 1",
                          "note": f"computed from {len(tx)} transmitters and {len(CANDIDATES)} candidates: "
-                                 f"{len(chosen)} stations (SITING.md)",
+                                 f"{len(chosen)} stations, {sum(e == 0 for e in edges.values())} inside a basin, "
+                                 f"{sum(0 < e <= PRESS_KM for e in edges.values())} within {PRESS_KM} km of its edge "
+                                 f"(SITING.md)",
                          "coverage": [dict(zip(("basin", "gnss_500_pct", "gnss_1200_pct", "path_bins_of_4",
                                                 "tesla_sides_of_8", "pressure_sides_of_8"), r)) for r in rows]},
           "features": feats}
@@ -411,6 +427,9 @@ def main():
     with open(os.path.join(OUT, "cyclone-basins.geojson"), "w") as f:
         json.dump(basins(), f, indent=1, ensure_ascii=False)
     print(fc["properties"]["note"])
+    for word, test in (("inside", lambda e: e == 0), (f"within {PRESS_KM} km", lambda e: 0 < e <= PRESS_KM),
+                       ("outside", lambda e: e > PRESS_KM)):
+        print(f"{word}: " + " · ".join(n for n in edges if test(edges[n])))
     print(f"{'basin':42} GNSS≤500 GNSS≤1200 paths tesla press")
     for r in rows:
         print(f"{r[0]:42} {r[1]:6}% {r[2]:7}% {r[3]:4}/4 {r[4]:4}/8 {r[5]:4}/8")

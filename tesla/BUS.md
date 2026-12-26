@@ -70,8 +70,9 @@ Word A = bytes 0-1, ONE WHOLE 16-BIT FIELD; word B = bytes 2-3
    B, the top 14 bits: amplitude — SIGN (= polarity) + 13-bit LOGARITHMIC
       magnitude, LSB 2⁻⁶ dB → 128 dB of span at 0.016 dB a step, where the rod
       calibrates to ~1 dB. The top is 10 µT and 1 is 4.0 pT
-      (`../core/PROTOCOL.md` §5). The receiver's 98 dB — 9.1 pT to 690 nT, or
-      78 pT to 7.0 µT with the range relay closed — rides in it
+      (`../core/PROTOCOL.md` §5). The receiver's 107 dB — 3.1 pT in the amplitude's
+      10–50 kHz to 690 nT, or 10.8 pT to 7.0 µT with the range relay closed — rides
+      in it but for the 2 dB under the first step
 
  type = 1 interference / RFI (impulsive, same layout as 0)
  type = 3 UFO — unknown impulsive (same layout as 0)
@@ -95,7 +96,7 @@ Word A = bytes 0-1, ONE WHOLE 16-BIT FIELD; word B = bytes 2-3
 ```
 
 **Why a logarithmic amplitude.** 13 bits linear over the 690 nT clip is an LSB of 84 pT against a
-9.1 pT floor — the bottom 19 dB of the receiver would quantise to zero. In dB the whole range rides
+3.1 pT floor — the bottom 29 dB of the receiver would quantise to zero. In dB the whole range rides
 at constant relative precision.
 
 **The amplitude is signed and polarity is the server's.** A loop's sign is entangled with bearing

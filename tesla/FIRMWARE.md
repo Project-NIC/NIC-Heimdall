@@ -42,7 +42,7 @@ the mains phase underneath it.
 |---|---|
 | bus | NodBus, type **7**; **one slot, two, or three** — NOD 1 the event records, **NOD 2** the persistent-source states and the floor record, **NOD 8** the per-event supplement (`BUS.md`, *The supplement record*). **A supplement NOD is its base's NUMBER + 7**; `GET slots` answers 1, 2 or 3 |
 | clock | the spur's 2²² on `OSC_IN`, PLL1 ×64 to 2²⁸; the converter's `CLKIN` 2²⁵ off MCO1; every sample on the network grid |
-| the converter | ADS127L14, three of four channels, sinc4, OSR 16, `CLK_DIV` 1 → **2²⁰ SPS**, 24-bit, three SAI lanes into DMA |
+| the converter | ADS127L14, three of four channels, sinc4, OSR 16, `CLK_DIV` 1 → **2²⁰ SPS**, 20 bits in a 24-bit word (SBASAM0B, Table 7-4), three SAI lanes into DMA |
 | the record | 4 B, eight per 32 B payload, 128 frames/s — **1024 events/s, the ceiling** |
 | thermometers | four NTCs on the internal ADC, for the µ(T) amplitude correction; the rods' never leave the node, the board's rides the `REPORT` frame |
 | PSRAM | the classifier's background model and training records — a population; the fixed detector runs without it |
@@ -54,9 +54,9 @@ the mains phase underneath it.
 |---|---|---|---|
 | 1 | reset | `CS_C` high, `START` low, **`RESET` held low** — the converter leaves reset 104 `CLKIN` cycles after the rise and `CLKIN` is not running yet, so the pin stays low until `LOCKED` — `DE` low, `DE_PIP` low — `TIME OUT` idle for the whole run; the range relays' `GAIN_SET` (PC6) and `GAIN_RST` (PC7) low; the IWDG at **1 s**; the MPU set: the capture ring in AXI SRAM non-cacheable, DTCM for the detector's state | — |
 | 2 | RC | HSI; the flash cells read (§11): the persisted set, the strip placement, the notch list, the crosstalk matrix, the µ(T) curves, the thresholds, `GAIN`, the task bits; the tag computed — CRC-16-CCITT over the 96-bit UID | a set that fails its check is no set: the node boots as fresh |
-| 3 | the rails | `PGOOD` (PD14) read; the 1.8 V is the processor's own, so a boot is proof of it; the 5.4 V and the 5 V are read as the converter's `ALV_FLAG` in step 5. The range relays driven to the stored `GAIN` by one 20 ms pulse, on `GAIN_SET` to close or `GAIN_RST` to open, never both | — |
+| 3 | the rails | `PGOOD` (PD14) read; the 1.8 V is the processor's own, so a boot is proof of it; a missing 5 V at the converter shows as its `ALV_FLAG` in step 5. The range relays driven to the stored `GAIN` by one 20 ms pulse, on `GAIN_SET` to close or `GAIN_RST` to open, never both | — |
 | 4 | the converter, found — **at `LOCKED`, once `MCO1` drives `CLKIN`**: `RESET` released, 104 cycles waited | SPI1, mode 1: `DEV_ID` (00h) read — **04h** is the ADS127L14, 06h the L18 (same package, same pins, the fourth channel pair); anything else and the node enrols with `HEALTH` NO_RESPONSE for the front | the L18 is accepted and run as an L14 |
-| 5 | the converter, configured — **at `LOCKED`, before `START`** | `STATUS` (02h) **cleared first** — `ALV_FLAG` and `POR_FLAG` reset to 1, and `SPI_ERR` blocks every write but `STATUS` while set; then, over SPI1: sinc4, OSR 16, `CLK_DIV` 1, the status header by `DP_STAT_EN`, `DP_TDM` 11b (four lanes), the three input precharge buffers and the `REFP` buffer on, `REF_RNG` the high range for the external 4.096 V, `REG_CRC_EN`, `SPI_CRC_EN`, `CLK_CNT_EN`; every register read back; `STATUS` cleared once more and PD2's EXTI armed, so `ERROR` is high from here on | a read-back mismatch: `RESET` pulsed, the sequence repeated once, then `HEALTH` DEGRADED and the node runs the thermometers and the bus alone |
+| 5 | the converter, configured — **at `LOCKED`, before `START`** | `STATUS` (02h) **cleared first** — `ALV_FLAG` and `POR_FLAG` reset to 1, and `SPI_ERR` blocks every write but `STATUS` while set; then, over SPI1: `CLK_SEL` 1, the clock from `CLKIN` and not from the part's own oscillator, and **150 µs of quiet**, in which it obeys neither `START` nor `RESET`; `SPEED_MODE` 11b, max speed; sinc4, OSR 16, `CLK_DIV` 1, the status header by `DP_STAT_EN`, `DP_TDM` 11b (four lanes), the three input precharge buffers and the `REFP` buffer on, `VCM` on — the front ends take their middle from it — `REF_RNG` the high range for the external 4.096 V, channel 3 powered down by `CH3_PWDN`, `SPI_CRC_EN`, `CLK_CNT_EN`; every register read back; the CRC-16 over 08h–50h computed from what was read and written into 05h and 06h, and only then `REG_CRC_EN`, whose own bit the sum already counts as set; `STATUS` cleared once more and PD2's EXTI armed, so `ERROR` is high from here on | a read-back mismatch: `RESET` pulsed, the sequence repeated once, then `HEALTH` DEGRADED and the node runs the thermometers and the bus alone |
 | 6 | the clock | the data body's `CLK` on `OSC_IN` validated — N clean periods at 2²² against the HSI — and **not taken** until `BUSCFG`; the converter's `CLKIN` is not started off the HSI: a ΔΣ clocked off a ±1 % source would run a phase the grid cannot place | no clock: RC, silent, waiting |
 | 7 | IDs and the power body | ADC1 reads `ID_D` and `ID_P` once, ratiometric — the boards on `NB IN`, the data body, and `PWR IN`, the power body; into `HEALTH`. `ID_PIP` is read into `HEALTH` too and nothing is done with it — `TIME OUT` is Pip's. Then I2C1: the `INA237` on `PWR IN`'s board at 0x40 configured — `APOL` = 1, `ALERT` high on alarm and latched; PC8 on EXTI, rising edge | a ratio in no window is *unknown board*, `FAULT` up; the node runs. No answer where `ID_P` names a power board: `HEALTH` *no telemetry*, `FAULT` up |
 | 8 | the thermometers | the four NTC dividers read once, 256× oversampled over 100 ms; the rod temperatures seed the µ(T) correction | an open or shorted divider (full scale or zero) is `HEALTH` DEGRADED for that rod; the correction for it holds its last value |
@@ -121,8 +121,8 @@ the one USART.
 while running; the phase source on a rejoin. **Ranging** on `SET RANGE`: after the next DATA
 frame PB6/PB7 switch to TIM4, `DE` up, one-pulse mode — CH2's capture starts the counter, CH1
 raises the return at `CCR` = **512 ticks** of 2²⁸ (1.91 µs) and drops it at the width the card
-asked for; CH2 in PWM-input mode captures the incoming pulse's width for the `STATUS` register;
-the pins go back. No interrupt in the path.
+asked for; CH2 captures the falling edge too, the incoming pulse's width for the `STATUS`
+register; the pins go back. No interrupt in the path.
 
 **The rejoin** after any reset: clock and a persisted set → HSE locked, the USART on the rung,
 listen; a good CRC proves the rung, a second of nothing tries the other; the phase from a
@@ -153,7 +153,7 @@ backward from the start of the frame that carries the record**, and the **16-bit
 **A project tick is one sample here, by construction** — the chain runs at 2²⁰ SPS — so the field
 counts whole samples.
 
-**The arithmetic is done in quarter-ticks and rounded once, at the end.** `LAT` is 3.34 µs and
+**The arithmetic is done in quarter-ticks and rounded once, at the end.** `LAT` is 3.58 µs and
 the CFD's fraction is known to about 4 ns; both are finer than a tick, and rounding either one
 first would throw away a correction that is free. So the emission stage works in **2⁻²² s** —
 `fine = ((frame_start_n − n_event) << 2) − fraction + LAT`, the sample difference shifted by two,
@@ -165,11 +165,12 @@ round-to-nearest at the very end. That single rounding is the ±0.48 µs the bud
 they were `LAT` earlier: the ADS127L14's delay at sinc4, OSR 16 — **the filter's group delay,
 half its impulse response, `2 · OSR − 2` = 30 modulator cycles = 60 clocks of 2²⁵ = 1.79 µs, plus
 the datapath's pipeline, 39 clocks = 1.16 µs, which is what the datasheet's latency-time table
-carries over the impulse response at every OSR: 2.95 µs, 12.4 ticks of 2⁻²²** (the table's
-4.9 µs at 32.768 MHz is sync to the first settled conversion — the whole response plus the
-pipeline — and is not the delay of an edge) — plus the analogue front end's group delay in the
+carries over the impulse response at every OSR, plus the 8 clocks the input buffers add (Table 7-3,
+note 1) = 0.24 µs: 3.19 µs, 13.4 ticks of 2⁻²²** (the table's 4.9 µs at 32.768 MHz is sync to the
+first settled conversion — the whole response plus the pipeline — and is not the delay of an edge)
+— plus the analogue front end's group delay in the
 band the CFD times the edge in, taken from the computed chain in `HARDWARE.md` (§2 — about
-0.5 µs above 262 kHz, where a sferic's onset has its energy: **≈ 2 ticks**). **14 ticks by
+0.5 µs above 262 kHz, where a sferic's onset has its energy: **≈ 2 ticks**). **15 ticks by
 default, from the datasheet and the worksheet, no bench**; `0x0019 LAT` is writable if a bench
 ever refines it — a step on the input and a count of conversions to settle is the check, and the
 pipeline's 5 ticks are the term it would move.
@@ -179,8 +180,9 @@ is timed later by up to the curve's spread, ±0.25 µs, and that is the term in 
 record older than 8 frames when its frame comes up is dropped and counted.
 
 **Two clocks the node checks.** `CLK_CNT` (03h) advances 2²⁰ counts a second; read one second
-apart on the PPS-aligned frame boundary it returns the identical byte, and a difference is
-`HEALTH` *converter clock*, `FAULT` up with the two values. The PLL's lock is the CSS's business.
+apart on the PPS-aligned frame boundary it returns to the same byte within the program's own delay,
+a count for each 0.95 µs. A difference over 64 counts, 61 µs, is `HEALTH` *converter clock*, `FAULT`
+up with the two values. The PLL's lock is the CSS's business.
 
 ## 6. The always-on path — from the SAI to the event
 
@@ -190,7 +192,7 @@ apart on the PPS-aligned frame boundary it returns the identical byte, and a dif
         │
         ▼  per half, per rod:
    [8 b status][24 b data], the data taken by one SBFX; the status byte's CH_ID checked against the lane,
-   RPT_DATA clear, MOD_FLAG read as the sample's clip
+   RPT_DATA clear; a code at full scale is the sample's clip, MOD_FLAG its second witness
         │
         ▼  the crosstalk matrix — 3×3, measured at commissioning, inverted once; identity by default
         │
@@ -238,8 +240,9 @@ data: the board's rides the `REPORT` frame, the rods' the `HEALTH` frame.
 **The converter's status**, on the falling edge of `ERROR` (PD2, EXTI) and never polled: `STATUS`
 read over SPI1 and cleared; the flag marks every record of the ring half the DMA is writing —
 `ALV_FLAG` and `ADC_ERR` set `status` 2 SENSOR on the frame, `REG_ERR` triggers a full
-reconfiguration (step 5) — which restarts the channels, so `START` goes low for it and high again at
-the next frame boundary (§4) — and `HEALTH` *converter registers*, `FAULT` up.
+reconfiguration (step 5, the checksum with it) — which restarts the channels, so `START` goes low
+for it and high again at the next frame boundary (§4) — and `HEALTH` *converter registers*, `FAULT`
+up.
 
 ## 7. Emission — what goes on the wire, and in which slot
 
@@ -326,7 +329,7 @@ behind its data: `VBUS` · `CURRENT` raw from the `INA237` · `NTC_PCB`, int16 i
 | `0x0016 TASKS` | r/w | bit 0 lightning emission · bit 1 the second NOD (states + floor) · **bit 2 the supplement NOD** — bit 2 without bit 1 is refused, since a supplement has nothing to hang on |
 | `0x0017 XTALK` | r/w | the 3×3 crosstalk matrix, 9 × int16 in 2⁻¹⁴, `kind` 5 |
 | `0x0018 NOTCHES` | r/w | the notch list, up to 8 × 16-bit frequency in steps of 8 Hz, `kind` 5 |
-| `0x0019 LAT` | r/w | the chain's latency in **quarter-ticks (2⁻²² s)** — a finer unit than the record's field on purpose, because the constant is known to better than a tick and is applied before the one rounding (§5); default 14 from the datasheet and the worksheet; persisted |
+| `0x0019 LAT` | r/w | the chain's latency in **quarter-ticks (2⁻²² s)** — a finer unit than the record's field on purpose, because the constant is known to better than a tick and is applied before the one rounding (§5); default 15 from the datasheet and the worksheet; persisted |
 | `0x001A SRC_FMIN` | r/w | **the envelope-rate floor in Hz, default 100** — a source locking below it is not slotted and ships as UFO (§7). A railway build works it down to 33 and gets its own archive epoch for it |
 | `0x001C GAIN` | r/w | **the range, the relays at S1** (`HARDWARE.md` §2, *The range*): **0** open, the clip at ≈ 690 nT; 1 closed, ≈ 7.0 µT, for a board under a power line, on a vehicle or under a strong transmitter. Default 0; persisted. A write gives the coils one 20 ms pulse, holds the detector off for 100 ms and begins the background and the source table anew. The amplitude keeps its scale: the node divides by the gain of the range it stands in |
 | `0x0020 CALIBRATE` | w | 1 runs the crosstalk calibration: the node injects nothing — it records 10 s of the three rods' mutual coherence on the site's strongest carrier and reports the matrix as `kind` 5 for the head to confirm and write back |
@@ -360,10 +363,10 @@ dB louder a local fault; either is `DEGRADED` for that rod and the classifier we
 characterised value is one for each `GAIN`. A relay that did not change over shows as its rod
 reading 20 dB off the other two.
 
-**QC at the write cadence:** a rod railed for a frame (`MOD_FLAG` set in a sample's header, or a
-raw code at the converter's full scale) marks `status` 6 CLIPPED on that frame — the blind
-circle is intentional and the record still goes up; a rod without its noise floor for a second is
-*dead* and `HEALTH`, `FAULT` up.
+**QC at the write cadence:** a rod railed for a frame (a raw code at the converter's full scale, by
+its top 20 bits, which is what the part gives at OSR 16, or `MOD_FLAG` in the header) marks `status`
+6 CLIPPED on that frame — the blind circle is intentional and the record still goes up; a rod
+without its noise floor for a second is *dead* and `HEALTH`, `FAULT` up.
 
 **Watchdogs.** The IWDG at 1 s fed from the ring's half-transfer handler's return — a stalled
 DMA is a hang; the CSS on HSE loss.
@@ -422,6 +425,9 @@ PSRAM at boot; without them the rule set runs.
 | SRAM | the ring 3 × 2 × 5120 × 4 B = **120 kiB** in AXI SRAM · the ladder's state in DTCM · the strips' state · the event queue 256 × 16 B · the circular buffers, one per NOD, up to 3 × 192 × 40 B = 23 kB | 1.4 MB |
 | flash | the image · the cells 2 × 8 KB | 2 MB |
 | CPU | the ladder ~9 % integer, the strips ~3 %, the detector ~1.5 %, the CFD and classifier ~0.5 % at 100 events/s — **~18.5 % at the 1024 events/s ceiling**, of which the supplement's azimuth is 0.02 % | 2²⁸ |
+
+**The loads are first estimates, and the ladder's is the least sure**: it counts two
+multiplications a cycle, which holds for 16-bit samples, and these have 24.
 
 **No interrupt sits in a timing path.** An event's time is a sample index; a late handler
 cannot move it, it can only run out of ring, and the ring is 10 ms against a handler in the tens

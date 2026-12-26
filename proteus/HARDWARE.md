@@ -28,7 +28,7 @@ instead of on a plug-in, and what is left off. The processors do not know the bo
 | **the Mayak's LP I²C → Hermes** | the 8-pin power body, a card on it | **Hermes as a section**: `SDA` · `SCL` (`GPIO6`/`7`), `ALERT` (`GPIO1`), its 3.3 V behind the Mayak's 0.15 A polyfuse, its 0.90 `ID` resistor onto `GPIO46`. Never switched: with no unit on its faces it probes once at boot and sleeps them, milliwatts |
 | **Kronos's `TIME IN 1` → Polaris** | the carrier on a data body | **the same: `TIME IN 1` fitted on the board edge, Polaris bought and plugged in**, its `GNSS` 0.35 `ID` read on the socket's pin as in every station; `TIME IN 2` not fitted |
 | **the modem** | the Mayak's modem position | **an LTE-M / NB-IoT modem on the UART of the Mayak's trunk 2**, free because the board has one trunk; fed from the Mayak's rail, which the backup cell carries (*The rails*, below); its antenna on the board edge (*The modem*, below) |
-| **the Bifrost's port 1 → the run** | a data body and a communication board in it | **the copper island on the board** (*The run*, below): the Bifrost's port-1 `TXD` · `RXD` · `RXD_ECHO` · `DE` · `CLK` · `LINE_EN` as traces into the isolators, the port's 3.3 V into the island's `SN6505B` |
+| **the Bifrost's port 1 → the run** | a data body and a communication board in it | **the copper island on the board** (*The run*, below): the Bifrost's port-1 `TXD` · `RXD` · `DE` · `CLK` · `LINE_EN` as traces into the isolators, the port's 3.3 V into the island's `SN6505B`, and **6.8 kΩ from the port's `ID` to ground**, the copper board's code, 0.40, without which the card reads an empty port and never starts the run |
 | **the Bifrost's `PWR OUT 1`** | a power body | **kept, the one body on the board**: the isolated 12 V cell plugs in and feeds the run; a surge on the feed burns a module and not the board |
 | **the 12 V** | pairs of terminals and fuses per board | **one 12 V node behind the brick** (*The feed*, below), one `5.0SMDJ14A`, every section's draw on it; the plug-in cell takes the node on its own terminals as always |
 
@@ -38,14 +38,16 @@ The Bifrost's port 1 is the one run, and the communication board's parts sit on 
 
 | ref | part / value | note |
 |---|---|---|
-| block S | `SN6505B` · `750313734` · 2× `PMEG10020ELR` · the capacitors | the isolated 3.3 V island, ~100 mA, `EN` on the port's `LINE_EN` |
-| U2, U3 | `ISO1450` ×2 | U2 on the TX pair, `RE#` to ground — it drives and reads the echo; U3 on the other pair, receive only, its driver tied off |
+| block S | `SN6505B` · `750313734` · 2× `MBR0520LT1G` · the capacitors | the isolated 3.3 V island, ~100 mA, `EN` on the port's `LINE_EN` |
+| U2, U3 | `ISO1450` ×2 | U2 on the TX pair, `RE#` to ground, its `R` left open — a master checks no echo; U3 on the other pair, receive only, its driver tied off |
 | U4 | `ISO1450` | channel B, the clock out — `B_DIR` tied to 3.3 V on the board: the source end drives |
-| C_D | 100 nF 50 V X7R 0603 ×4 | at each isolator's `VCC1` and `VCC2` |
-| R_S1 … R_S6 | 6× 10 Ω, pulse-withstanding, 2512 anti-surge or MELF | two per pair |
+| R_ID | 6.8 kΩ 1 % | port 1's `ID` to ground, 0.40 against the Bifrost's 10 kΩ |
+| C_D | 100 nF 50 V X7R 0603 ×6 | at each isolator's `VCC1` and `VCC2` |
+| R_S1 … R_S6 | 6× 10 Ω, pulse-withstanding, 2512 anti-surge or MELF | two per pair, on the cable side of the arrays |
 | TVS_P1 … TVS_P3 | `SM712` ×3 | across each pair |
-| R_T1 … R_T3 | 3× 80.6 Ω 1 % 1206, **fitted** | this is the first board of the segment, the unit the last |
-| GDT1 | `2036-07-SM`, **fitted**, its centre strapped to the enclosure's ground point | the source end |
+| R_S7 … R_S12 | 6× 10 Ω 1 % 1206 | two per pair, between the arrays and the `ISO1450` |
+| R_T | 80.6 Ω 1 % 1206, **fitted across the units' pair alone**, at its `SM712` | the one pair that ends at a receiver here; the unit, the last of its segment, carries all three |
+| GDT1 … GDT3 | `2036-07-SM` ×3, **fitted**, one per pair, their centres strapped to the enclosure's ground point | the source end |
 | `LINE CU` | `DGPS2.5R-5.0` ×4, 8 poles | the four pairs: data TX · clock · ground · data RX |
 
 The run is the station's copper NodBus run in every figure (`../galvani/README.md`): 2²² on the
@@ -57,8 +59,14 @@ clock pair, 500 m on ~100 Ω UTP Cat 6, 3–5 m of hybrid in a vehicle.
   (RECOM, 10 W, 9–36 V in, 12 V 833 mA out, 86 %, 1.6 kV for a minute, −40…+100 °C with full power
   to 70 °C, 25.4 × 25.4 × 10.2 mm, 15 g), its input on a two-pole `DGPS2.5R-5.0` behind a
   **slow-blow fuse** — the type the sheet asks, its rating sized by the construction
-  (`../daedalus/CONSTRUCTION.md`) — and one **`5.0SMDJ33A`**: a 12 V vehicle's network or a site's
-  pack, the same path, ~1 W of loss and nothing to switch.
+  (`../daedalus/CONSTRUCTION.md`) — and one **`5.0SMDJ33A`** with **2× 47 µF 50 V hybrid
+  polymer** behind it: a 12 V vehicle's network or a site's pack, the same path, ~1 W of loss and
+  nothing to switch.
+  - **The brick takes 36 V and no more** — its sheet names no surge (REC10K-AW, Rev. 2-2025). A
+    load dump clamped at 35 V (ISO 16750-2, test B) passes under that with the transil still off; a
+    pulse of 112 V behind 2 Ω for 50 µs (ISO 7637-2, pulse 2a) goes into the two capacitors and
+    reaches the brick as ~29 V, where without them it would be ~41. A vehicle with no clamp on its
+    alternator costs the transil and the fuse.
   - **10 W is the board's load with room**: the sections and the modem ~3 W running, ~7 W at their
     coincident peaks; the run's feed — Steinmetz's ~3.3 W through the 12 V cell — ~4 W. **~7 W
     running, ~11 W at the worst instant**, which the brick's current limit, 150 % of its rating in

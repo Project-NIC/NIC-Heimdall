@@ -68,9 +68,10 @@ turns up to the stop rule. **Material is not a noise lever**: µ_rod is demagnet
 +8.0 dB for one more ferrite stick with nothing on the board touched → turns → parallel-rod bundling
 → `Rf1`.
 
-**The stop rule**: once the electronics sit under atmospheric QRN — 10–20 dB below it outdoors,
-where the chain already is — further sensitivity buys nothing, and more turns only double every
-in-band carrier at S1. **The winding is 150 turns** (`HARDWARE.md` §0.1).
+**The stop rule**: once the electronics sit under atmospheric QRN, further sensitivity buys nothing,
+and more turns only double every in-band carrier at S1. Where the reach is, at 8–24 kHz, the chain's
+3.1 pT stands against a sky of 0.6–20 pT (`HARDWARE.md` §2, *Sensitivity is bounded on purpose*).
+**The winding is 150 turns** (`HARDWARE.md` §0.1).
 
 **Ferrite grade — specified, not junk.** A **known Mn-Zn grade** with a datasheet μᵢ, tempco and
 loss; cheap is fine, unspecified is not. No-name coarse-grain rods have uncontrolled μ, tempco and

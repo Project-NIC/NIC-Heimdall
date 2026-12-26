@@ -23,11 +23,11 @@ this page is how they assemble into a working node and station.
 | Item | Part | Why |
 |---|---|---|
 | MCU | **STM32H523** | The house NODE MCU (the full assignment map — H523 nodes, cards and slave MODs, H7A3 DSP boards, two Linux modules, ESP32-S31 head — is `../PARTS.md`'s): Cortex-M33 at 2²⁷ Hz, 134 MHz off the timebase, + FPU (the on-node levelling matrix multiply, CRC unit), plenty of SPI/UART/timers, 272 KB SRAM for every front that is not DSP-tier — Tesla, Pip and the scintillation boards are the H7A3's, and on Jansky and Marconi a Linux module computes beside it; one part / one firmware family across the node boards (no MCU zoo); ~€1 over a value-line H5 at no power penalty; its image updated over the bus by `LOAD` and `APPLY` (`PROTOCOL.md` §7) |
-| Bus port | **none on this board — the two Galvani bodies** | **no transceiver sits on a node.** A node is a measuring unit and stands at the unit end of a run: behind it are a **power board and a communication board**, and 485 or glass starts there. The line front, the barrier, the ladder and the feed are those boards'; the node carries the data body and the power body, and the 12 V reaches it on its own terminals and on neither ribbon (`../galvani/README.md`) |
+| Bus port | **none on this board — the two Galvani bodies** | **no transceiver sits on a node.** A node is a measuring unit and stands at the unit end of a run: behind it are a **power board and a communication board**, and 485 or glass starts there. The line front, the barrier, the ladder and the feed are those boards'; the node carries the data body and the power body, and the 12 V reaches it on its own terminals and on neither ribbon (`../galvani/README.md`). **One unit departs: Quake's strip** carries its end of the run on its own board (`../quake/HARDWARE.md`, *The strip*) |
 | LDO input | **2 V over the highest input** | every LDO's operating input stands at least 2 V above the highest voltage it sees, surges and plug-in peaks included: the `TPS7A2033` on its 4.0 V, the `TPS7A2018` on 3.3 V, the `LP2985` on 5.4–5.7 V, the `TPS7A4101` under a ~45 V clamp |
 | Quiet-rail LDO | **TPS7A2033** | a clean 3.3 V off a 4.0 V branch, only where a part without a regulator of its own feeds an analogue path (`../galvani/HARDWARE.md`, *The low rails*) |
 | 5 V analogue LDO | **LP2985-5.0** | every 5 V analogue rail — Pluvius's ratiometric bridge and converter, Tesla's converter, reference and front end — behind a buck at 5.4–5.7 V and into the house π filter (`../pluvius/HARDWARE.md`, `../tesla/HARDWARE.md`) |
-| Rails | **12 V on two terminals; the node makes its own** | the unit power board's island output on the node's own two two-pole Degson `DGPS2.5R-5.0` terminals, an input and a tap — 12 V and nothing lower. The node carries **`LMR43610` → 3.3 V**, and where its LDOs want feedstock a second **`LMR43610` → 4.0 V**, side by side on the 12 V; a 5 V analogue board adds a second `LMR43610` to 5.5 V and its 5 V LDO; an H7A3 board makes its 1.8 V and its analogue feed on two `TPS629206` straight off the 12 V (`../galvani/HARDWARE.md`, *The low rails*, *The buck cell*). The ranging return is the node's timer: `RXD` and `TXD` on channels of one timer, `RXD` on CH1/CH2 (`../bifrost/HARDWARE.md`, *Ranging*) |
+| Rails | **12 V on two terminals; the node makes its own** | the unit power board's island output on the node's own two two-pole Degson `DGPS2.5R-5.0` terminals, an input and a tap — 12 V and nothing lower. The node carries **`LMR43610` → 3.3 V**, and where its LDOs want feedstock a second **`LMR43610` → 4.0 V**, side by side on the 12 V; a 5 V analogue board adds a second `LMR43610` at 5.4–5.7 V and its 5 V LDO; an H7A3 board makes its 1.8 V and its analogue feed on two `TPS629206` straight off the 12 V (`../galvani/HARDWARE.md`, *The low rails*, *The buck cell*). The ranging return is the node's timer: `RXD` and `TXD` on channels of one timer, `RXD` on CH1/CH2 (`../bifrost/HARDWARE.md`, *Ranging*) |
 
 The node reaches its sensors only through SPI/UART/GPIO **callbacks** supplied by the
 board HAL (the front's glue), so the portable `nic-*` core never touches a register.
@@ -79,7 +79,7 @@ THE NODE, WIRED — one drawing, because the node itself never changes
 
 
    The node carries NO transceiver and NO port. Which class is plugged in is the run's
-   business and never the unit's: Quake, Tesla, Palatine, Sputnik and its PPS, Pip and its
+   business and never the unit's: Quake's plate, Tesla, Palatine, Sputnik and its PPS, Pip and its
    PPS, Argus and the Atlantis pod all take the same two bodies — and a unit moved from
    copper to glass, or from 48 V to 300 V, changes its Galvani boards and nothing else.
 ```
@@ -92,10 +92,10 @@ onto the Galvani board's field terminals** — there is no inline connector outs
 Galvani board.**
 
 - **Inside the enclosure no link carries 485** — a host-to-host link (the Mayak, a card, Palatine,
-  Sputnik) is a crossed in-box cable of plain logic, UART and I²C, the clock and PPS as wires
-  behind a buffer; Kronos's time bus to the cards is M-LVDS, non-isolated (`../kronos/HARDWARE.md`).
-  A unit that shares the enclosure — Palatine, Sputnik — takes such a cable instead of its Galvani
-  boards. 485 begins where a Galvani board begins.
+  Sputnik) is a crossed in-box cable of plain logic, UART and I²C, the clock as a wire behind a
+  buffer and the PPS as one through 33 Ω; Kronos's time bus to the cards is M-LVDS, non-isolated
+  (`../kronos/HARDWARE.md`). A unit that shares the enclosure — Palatine, Sputnik — takes such a
+  cable instead of its Galvani boards. 485 begins where a Galvani board begins.
 - **Data** — an **ISO1450** on the block, always, one to a pair: on the TX pair it drives with its
   receiver on, which is the echo; on the RX pair it only receives; on the clock channel it turns
   with `B_DIR`; one on every ModBus leaf; 1×9 modules on glass. **The feed travels in a 2-core cable
@@ -110,10 +110,11 @@ Galvani board.**
   `blocks/nodbus.md`, *The network clock*); the node takes `CLK` off the connector, wired straight
   to **OSC_IN**.
 - **Termination** — 10 Ω series on both legs at every copper board, and **80.6 Ω** across the pair
-  behind them, put across by a jumper on a 2-pin header on the first and the last board of a segment
-  and on no board between; the legs complete the ~100 Ω the UTP wants — 80 + 10 and not 90 + 5,
-  because the larger leg halves the `SM712`'s current before the tube fires. The bigger series R
-  buys surge coordination at negligible signal cost on Cat 6.
+  behind them, put across by a jumper on a 2-pin header where a pair ends at a receiver: at the
+  source end on the units' pair, on the last unit of a segment on all three, on no board between;
+  the legs complete the ~100 Ω the UTP wants — 80 + 10 and not 90 + 5, because the larger leg halves
+  the `SM712`'s current while the tube strikes. A second 10 Ω in each leg stands between the `SM712`
+  and the transceiver (`../galvani/HARDWARE.md`, *The line side, read*).
 
 Full detail: `blocks/nodbus.md`. Bought Modbus sensors ride Palatine's ModBus arms
 (`blocks/modbus.md`) — same physics, a polled bus with no clock, and they leave through a Galvani
@@ -150,14 +151,16 @@ neutral-cure, −40 °C, bubble-free).
 
 ## One package — every H523 board is the 100-pin body
 
-The cross-switching pins stayed deleted (DE stays — one pin per port, re-scoped as the
-driver's power gate, `blocks/nodbus.md`), and the whole pin budget — six serial
-ports, I²C, the capture inputs, MCO, SWD and the service resets — fits **LQFP100 on every H523
-board**: Kronos, Bifrost, nodes, Palatine, Quark-Tubes alike. One footprint, one layout block, no
-144/64 juggling. **The DSP tier is the same rule one size up: `STM32H7A3IIT6`, LQFP176, on
-Tesla and both scintillation boards alike** — one footprint for the three boards.
-**Njord's boards are the one exception** (`../PARTS.md`): they carry Nordic's `nRF54LM20A`
-in a bought module, a unit on one cell asleep at microamps, the receiver with Wi-Fi beside it.
+The cross-switching pins stayed deleted (DE stays — one pin per port, re-scoped as the driver's
+power gate, `blocks/nodbus.md`), and the whole pin budget — six serial ports, I²C, the capture
+inputs, MCO, SWD and the service resets — fits **LQFP100 on every H523 board**: Kronos, Bifrost,
+nodes, Palatine, Quark-Tubes alike. One footprint, one layout block, no 144/64 juggling. **PB13 and
+PB14 leave reset as the USB-C pins `UCPD1_CC1` and `CC2`, with the dead battery's pull-down on
+them**: every H523 image sets `UCPD_DBDIS` in `PWR_UCPDR` among its first writes, before either pin
+is used (RM0481 Rev 6, §10.11.10). **The DSP tier is the same rule one size up: `STM32H7A3IIT6`,
+LQFP176, on Tesla and both scintillation boards alike** — one footprint for the three boards.
+**Njord's boards are the one exception** (`../PARTS.md`): they carry Nordic's `nRF54LM20A` in a
+bought module, a unit on one cell asleep at microamps, the receiver with Wi-Fi beside it.
 
 ## No FPGA and no CPLD — anywhere
 

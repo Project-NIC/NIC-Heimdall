@@ -47,7 +47,7 @@ air's. That is the shield WMO describes as the alternative to the screen (§2.5.
 | **the outer shell and the cap** | **the station's solar-reflective white** (`../daedalus/CONSTRUCTION.md`, *Finish*): solar reflectance ≥ 0.80, near-IR included, emittance ≥ 0.85 — the one surface the sun strikes. **A PP or HDPE shell takes the coat only over a polyolefin adhesion promoter**, because nothing holds on a bare polyolefin; the other way is a pipe bought white in a UV-stabilised compound, its reflectance measured |
 | **the inner two shells** | **white, any exterior white** over the same primer, or bought white — not black. The sun does not reach them, but the element exchanges long-wave radiation with the inner wall across the whole gap, and a black wall (ε ~0.95) hands the element every tenth of a degree the wall sits off the air, warm by day, cold by night under the open top. A white wall keeps that exchange small and costs nothing |
 | **spacers** | three **polyamide threaded rods M6** at 120°, through drilled holes in all three shells, with **rollers of plastic tube** cut to the gap lengths between them; nuts above and below the outer shell. One rod set at the top third, one at the bottom third |
-| **the cap** | two discs of the outer shell's material, **Ø 150 mm**, 10 mm apart on the same rods, the lower one 15 mm above the outer shell's rim — the air between them is the roof's second layer, and the overhang shades the gaps at any sun above ~30° |
+| **the cap** | two discs of the outer shell's material, **Ø 150 mm**, 10 mm apart on three upright polyamide M6 rods of their own, at 120° along the outer shell's outside, each screwed to it through two plastic angles; the lower disc 15 mm above the shell's rim — the air between them is the roof's second layer, and the overhang shades the gaps at any sun above ~30° |
 | **the probe** | screwed to a cross-bar on the inner shell's axis, cable down through the bottom; **no part of it touches a shell** |
 | **mounting** | a clamp to the **sensor post**, the shield's axis vertical, the element at **2.0 m** above the ground |
 | **maintenance** | the outer shell wiped and the coat renewed when it greys — grime is reflectance lost; the mesh cleared with it |
@@ -64,7 +64,7 @@ away. The gauge itself is unshielded for its catch — a catch wind shield is th
 ## Exposure
 
 - **Air temperature and humidity** — 2 m, in the shield, on **the sensor post**: a 2 m
-  non-conductive or white-coated tube **2–3 m from the mast on its poleward side**, where nothing
+  non-conductive tube, white-coated, **2–3 m from the mast on its equatorward side**, where nothing
   taller stands sunward of it, so no shade falls on the shield with the sun above 7° (WMO siting
   classes 2–3). Over short grass kept under 25 cm, ≥ 10 m from the panel and any artificial surface
   (class 3; 30 m is class 2), clear of walls and paving that store heat and radiate it back
@@ -75,12 +75,15 @@ away. The gauge itself is unshielded for its catch — a catch wind shield is th
 - **Ground temperature and humidity** — 5 cm above short grass, no shield: its night minimum is the
   ground frost, its humidity near 100 % the dew; by day the sun heats the probe and neither reading
   is used.
-- **Wind** — the mast top, 2–3 m, the agricultural height evapotranspiration is computed at. **By
+- **Wind** — the mast top, 2–3 m: evapotranspiration is computed from the wind at 2 m, and a reading
+  taken at another height `z` is brought to it by 4.87 / ln(67.8·`z` − 5.42), 0.92 at 3 m (FAO
+  Irrigation and Drainage Paper 56, equation 47). **By
   WMO's siting classification that is class 4S whatever the terrain** — the classes assume 10 m —
   and the 10 m value is derived by the logarithmic profile with the **roughness length z₀ of the
   terrain 2 km upwind, recorded at commissioning per wind-direction sector** (WMO Vol. I, chapter 5,
   formula 5.3, the height term); the result is a corrected local wind, not a potential wind. Clear
-  of obstructions — none on the plot is over 4 m — which bias wind more than anything at this
+  of obstructions — 2.5 times the height to anything wider than 10° seen from the mast
+  (`../daedalus/CONSTRUCTION.md`, rule 4) — which bias wind more than anything at this
   height.
 - **Rain and snow** — clear of overhang and splash; the snow radar's mast vertical with a clean
   look down (`CONSTRUCTION.md`, *The snow radar's shroud*).

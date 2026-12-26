@@ -55,7 +55,7 @@ the AM6254.
 | the core | **P 4 → 2²⁷ = 134.2 MHz** at VOS1, which carries 200 MHz (Table 19) |
 | the converter | **Q 16 → 2²⁵ = 33.554432 MHz on MCO1, PA8**, prescaler 1, through 33 Ω to `CLKIN` |
 | the pin's speed | at 1.71–2 V a pin at speed 11 gives 60 MHz into 30 pF (Table 61, HSLV off): 1.8× over |
-| the jitter | cycle to cycle ±15 ps at a VCO of 560 MHz, typical (Table 46). What the converter bears is the light board's calculation ([*Clock jitter*](../tesla/HARDWARE.md#clock-jitter--the-datasheets-number-and-why-it-is-not-this-boards)) |
+| the jitter | cycle to cycle ±15 ps at a VCO of 560 MHz, long term ±0.2 % at a 2 MHz input and ±0.8 % at 16, typical (Table 46) — the light board's own numbers, so what the converter bears is its calculation ([*Clock jitter*](../tesla/HARDWARE.md#clock-jitter--the-datasheets-number-and-what-this-boards-clock-costs)) |
 
 The sample rate is 2²⁵ / 32 = **2²⁰ = 1 048 576 a second**, as on the light board. **The clock is
 the H523's and not the module's:** the module runs on its own 25 MHz crystal (SPRSP58D, Table
@@ -279,7 +279,7 @@ no graphics the whole unit is reckoned at 2–2.5 W; the module's own draw waits
 
 ## 7. The converter's settings port
 
-`SPI4` on four neighbouring pins, PE11–PE14, mode 1, 4 MHz, used at the start and to read the
+`SPI4` on four neighbouring pins, PE11–PE14, mode 1, 2.1 MHz, used at the start and to read the
 status.
 
 | line | H523 | `U9` |
@@ -395,7 +395,7 @@ Rev 3, Tables 13, 14 and 15. Every signal is 1.8 V logic.
 | 60 | PD13 | — | | | free |
 | 61 | PD14 | — | | | free |
 | 62 | PD15 | — | | | free |
-| 63 | PC6 | `TXD_T` | `USART6_TX` / `TIM3_CH1` | out | through `U26` to `TIME OUT`, and the ranging return; 100 kΩ to 1.8 V |
+| 63 | PC6 | `TXD_T` | `USART6_TX` / `TIM3_CH1` | out | through `U26` to `TIME OUT`, and the ranging return; 10 kΩ to 1.8 V |
 | 64 | PC7 | `RXD_T` | `USART6_RX` / `TIM3_CH2` | in | through `U25`; Kronos's heartbeat and the ranging edge |
 | 65 | PC8 | `ALERT` | GPIO, EXTI8 | in | through `U25` from `PWR IN`, high = alarm |
 | 66 | PC9 | — | | | free |
@@ -409,7 +409,7 @@ Rev 3, Tables 13, 14 and 15. Every signal is 1.8 V logic.
 | 74 | VSS | | | | |
 | 75 | VDD | 1.8 V | | | 100 nF at the pin |
 | 76 | PA14 | `SWCLK` | SWD | in |  |
-| 77 | PA15 | `PPS_T` | `TIM2_CH1` compare | out | through `U26` and 33 Ω to `TIME OUT`'s `CLK/PPS`; 100 kΩ to ground |
+| 77 | PA15 | `PPS_T` | `TIM2_CH1` compare | out | through `U26` and 33 Ω to `TIME OUT`'s `CLK/PPS`; 10 kΩ to ground, against the pull-up `JTDI` has from reset |
 | 78 | PC10 | — | | | free |
 | 79 | PC11 | — | | | free |
 | 80 | PC12 | — | | | free |
@@ -424,7 +424,7 @@ Rev 3, Tables 13, 14 and 15. Every signal is 1.8 V logic.
 | 89 | PB3 | `RXD` | `TIM2_CH2` capture | in | the same net as PB7: the start edge of the card's frame |
 | 90 | PB4 | — | | | free |
 | 91 | PB5 | — | | | free |
-| 92 | PB6 | `TXD` | `USART1_TX` / `TIM4_CH1` | out | through `U26` to `NB IN`, and the ranging return; 100 kΩ to 1.8 V |
+| 92 | PB6 | `TXD` | `USART1_TX` / `TIM4_CH1` | out | through `U26` to `NB IN`, and the ranging return; 10 kΩ to 1.8 V |
 | 93 | PB7 | `RXD` | `USART1_RX` / `TIM4_CH2` | in | through `U25`; the pins switch to TIM4 for the ranging instant |
 | 94 | BOOT0 | 10 kΩ to ground | | |  |
 | 95 | PB8 | `SCL` | `I2C1_SCL` | i/o | through `U27` to `PWR IN`; no pull-up on this side |
@@ -456,7 +456,7 @@ PB14 · PB15 · PD8 · PD12 · PD13 · PD14 · PD15 · PC9 · PA9 · PA10 · PA1
 | HSE | 2²², bypass, the wire clock |
 | PLL1 | M 1 · N 128 → VCO 2²⁹ · P 4 → **2²⁷** the core, AHB and APB · Q 16 → **2²⁵** |
 | MCO1 | PLL1_Q, prescaler 1 → 2²⁵ on PA8, the converter's `CLKIN` |
-| `SPI1`, `SPI4` kernel | PLL1_Q, 2²⁵; SPI4's clock is an eighth of it, 4.2 MHz |
+| `SPI1`, `SPI4` kernel | PLL1_Q, 2²⁵ · HSE, 2²²: `SPI4` has no way to PLL1 (RM0481 Rev 6, §11.8.42). Its clock is half of that, 2.1 MHz |
 | the core's scale | VOS1, the internal LDO, 2.2 µF on each `VCAP` |
 | the clock gone | HSI fallback and the degraded flag; `CLKIN` stops, and the converter with it (`../core/PROTOCOL.md` §7) |
 

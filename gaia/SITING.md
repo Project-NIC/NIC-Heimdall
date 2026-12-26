@@ -28,13 +28,14 @@
    the source-facing sector**: the lee shore of an island sees diffraction, not a wave front. **A
    4–5-sonde sector fan** — 5 the magnetometer array's minimum (common-mode reference and bearing)
    plus margin, 4 where a DART buoy already watches the deep-water leg upstream. Seas already cabled
-   by national tsunami networks (S-net and DONET off Japan, ONC NEPTUNE off Cascadia, GeoNet off
-   Hikurangi) keep only every third site, as an interop hub. **An island within reach of two arcs**
+   by national tsunami networks (S-net, DONET and N-net off Japan, ONC NEPTUNE off Cascadia) keep
+   only every third site, as an interop hub; the Kurils, the Ryukyus and Hikurangi, which GeoNet
+   watches with DART buoys, are not among them. **An island within reach of two arcs**
    — threat bearings more than 90° apart, Taiwan and Luzon between the Manila and Ryukyu trenches —
    **keeps the ring**, eight sondes, two fans back to back. **The radar sea-gauge goes only where a
    real town within ~100 km can host and keep the mast**; on a bare exposed islet the wave takes the
    mast, and the slope-toe **magnetometer is the gauge** — it reads transport (velocity × depth)
-   potted on the seafloor and needs no surface structure. **~800 sondes, and 117 of 168 sites need
+   potted on the seafloor and needs no surface structure. **847 sondes, and 121 of 177 sites need
    no surface gauge.** The shallow Tier 1 pods off an islet stand in a ring of 4, 8 or 12
    (`../atlantis/README.md`, *The ring*).
 5. **The electromagnetic environment.** A station stands **as far as practical from substations,
@@ -100,39 +101,39 @@ not hand-drawn:
 
 | class | sites | units | loadout |
 |---|---|---|---|
-| **seismic** — towns ≤ ~400 km from an active belt or arc | 2 086 | 2 237 | seismometer + barometer and weather (+ snow radar ≥ 45°, + air quality in real cities); big cities get extra units for early-warning aperture, +1 per ~1 M, at most 6 |
-| **coastal, tsunami arrays** — along the subduction arcs *(Tier 2)* | 168 | ~800 sondes | slope-toe magnetometer + borehole seismometer + barometer as a **4–5-sonde fan on the source-facing sector** (rule 4); radar sea-gauge at the 51 sites a town can keep the mast; 6 two-arc sites keep the ring; 15 sites are interop hubs on cabled seas |
-| **backbone** — the biggest town in each otherwise-empty ~800 km cell | 194 | 194 | magnetometer + GNSS-TEC + regional seismometer (+ neutron ≥ 60°) |
-| **total** | **2 448** | **~3 200** | |
+| **seismic** — towns ≤ ~400 km from an active belt or arc | 2 084 | 2 235 | seismometer + barometer and weather (+ snow radar ≥ 45°, + air quality in real cities); big cities get extra units for early-warning aperture, +1 per ~1 M, at most 6 |
+| **coastal, tsunami arrays** — along the subduction arcs *(Tier 2)* | 177 | 847 sondes | slope-toe magnetometer + borehole seismometer + barometer as a **4–5-sonde fan on the source-facing sector** (rule 4); radar sea-gauge at the 56 sites a town can keep the mast; 8 two-arc sites keep the ring; 9 sites are interop hubs on cabled seas |
+| **backbone** — the biggest town in each otherwise-empty ~800 km cell | 195 | 195 | magnetometer + GNSS-TEC + regional seismometer (+ neutron ≥ 60°) |
+| **total** | **2 456** | **~3 300** | |
 
 The seismic top ten falls out of the data: **India 271, Turkey 244, Indonesia 123, Iran 112,
 Philippines 107, Algeria 100, Pakistan 97…** — the under-instrumented populated hazard belt.
 
-**The scale.** ~2.4 k sites is the first wave — every real town on a hazard, once. **~10 k units**
+**The scale.** ~2.5 k sites is the first wave — every real town on a hazard, once. **~10 k units**
 is the whole-planet, all-layers build: about as many as the world's live professional seismic
 stations, ~8× INTERMAGNET, ~4× IGS for TEC, ~10× DART, for ~$40–90 M of hardware (the root README's
 model, $4–9 k a station). Japan-grade ~20 km early-warning spacing everywhere worth having runs to
 ~100 k — the ceiling, not the plan. Each added station improves the network, and joining the world's
 networks (`../core/INTEROP.md`) is the plan, not a parallel one.
 
-**Magnetometer units for the whole network: 990** — 796 array sondes *(Tier 2)* and 194 backbone
+**Magnetometer units for the whole network: 1 042** — 847 array sondes *(Tier 2)* and 195 backbone
 singles; the seismic towns carry none.
 
 ## The islet-first rule
 
 **Where a real islet sits seaward on the slope, the shore station goes on the islet, not the
-mainland.** A small island's flank is steep, so the deep water is next door: a 60–80 km mainland
-haul collapses to tens of km, and the islet is the natural cluster hub, gateway and power in one
-place (`../gauss/ARRAY.md`). It exists where the expensive tail is: **Isla Mocha** (~35 km out, on
-the 1960 Valdivia segment) and **Isla Santa María** (off Concepción) for south-central Chile, and
-**Islas Marías** for the Mexican stretch of Middle America. The Java south coast, Cascadia and
-Hikurangi have no usable islet, and Peru's Lobos de Afuera failed the slope test below (`WHY.md`).
+mainland.** The haul is shorter by as much as the islet stands out, and the islet is the natural
+cluster hub, gateway and power in one place (`../gauss/ARRAY.md`). It exists where the expensive
+tail is: **Isla Mocha**, on the 1960 Valdivia segment, and **Isla Santa María**, off Concepción,
+both ~32 km out, for south-central Chile, and **Islas Marías**, ~120 km out, for the Mexican stretch
+of Middle America. The Java south coast, Cascadia and Hikurangi have no usable islet, and Peru's
+Lobos de Afuera failed the slope test below (`WHY.md`).
 
-**An islet must sit on the slope, not on the shelf.** Islas Marías measures 36 km to the full toe
-and 2 547 m of water already at 20 km — the best in the network; a shelf-locked islet puts the toe
-hundreds of kilometres out. The islet buys cable, not pressure: the toe off it is still kilometres
-down. The measured per-site numbers are `../atlantis/README.md`'s; the raw run is
-`bathy-per-site.csv`.
+**An islet must sit on the slope, not on the shelf.** Islas Marías measures 30 km to the full toe,
+the shortest haul in the network, over 2 905 m of water already at 20 km; Isla Mocha measures 48 km
+and Isla Santa María 76. A shelf-locked islet puts the toe hundreds of kilometres out. The islet
+buys cable, not pressure: the toe off it is still kilometres down. The measured per-site numbers are
+`../atlantis/README.md`'s; the raw run is `bathy-per-site.csv`.
 
 ## The storm network — variant 1, computed against what each instrument sees
 
@@ -155,34 +156,36 @@ each), both written by `tools/gen_storm.py`; the run takes about a minute.
 | **Pip, Jansky** | the D-region along the whole path, in the Earth–ionosphere waveguide | per basin, four paths in each orientation through it |
 | **Tesla** | a stroke, located by its arrival at stations round it | one station on each of a basin's eight sides within 5 000 km |
 
-**The transmitters** are the five HF time stations (WWV, WWVH, CHU, RWM, BPM), seventeen HF
-broadcast sites, fourteen VLF transmitters and the longwave layer's own. The broadcasters' curtain
-antennas are aimed, and their azimuths are not in the model yet: their paths count as if they
-radiated all round.
+**The transmitters** are the four HF time stations (WWV, WWVH, RWM, BPM), thirteen HF broadcast
+sites, all of them on the air in the EiBi schedule for the winter of 2026/27 (`B26`), fourteen VLF
+transmitters and the longwave layer's own. The broadcasters' curtain antennas are aimed, and their
+azimuths are not in the model yet: their paths count as if they radiated all round.
 
-**The selection.** From 135 candidates — places with people, a road and power — a greedy pass
-takes the one that adds most and keeps 500 km between stations, until a station adds less than
-one target. A candidate inside a basin is reached by storms and is built for the worst
-(`../core/POWER.md` §2). **The place is chosen for the geometry, people or none**: rule 2 holds
-for the first wave; a storm station brings its own infrastructure.
+**The selection.** From 135 candidates — places with people, a road and power — a greedy pass takes
+the one that adds most and keeps 500 km between stations, until a station adds less than one target.
+A station inside a basin or within 300 km of its edge is reached by storms and is built for the
+worst (`../core/POWER.md` §2). **The place is chosen for the geometry, people or none**: rule 2
+holds for the first wave; a storm station brings its own infrastructure.
 
 **The uplink follows what the place has.** Where the local network reaches — fibre, a mobile
 network, Wi-Fi — it carries the station. Where nothing reaches, **Starlink switched per session**
 (`../core/UPLINK_TRANSPORT.md`, *the exception*), with the sun and the pack sized for it.
 
-**The result — 51 stations.** 41 stand inside a basin or at its edge, on islands and coasts,
-because the GNSS and the pressure want them within a few hundred kilometres of the storms:
-Hilo · Papeete · Rarotonga · Apia · Nuku'alofa · Nouméa · Honiara · Pohnpei · Guam · Koror ·
-Naha · Tokyo · Busan · Hong Kong · Da Nang · Manila · Darwin · Broome · Townsville · Brisbane ·
-Dili · Cocos (Keeling) · Colombo · Chennai · Chittagong · Mumbai · Muscat · Port Louis ·
-Toamasina · Beira · Praia · Ponta Delgada · Bermuda · Halifax · Cape Hatteras · Houston ·
-Cancún · San Juan · Bridgetown · Willemstad · Cabo San Lucas. Ten stand outside: the equatorial
-Nairobi, Mahé, Addu, Tarawa and Nuku Hiva; Tonantzintla, San Pedro Mártir and Nouakchott to the
-north; Perth and Hobart to the south.
+**The result — 50 stations.** The GNSS and the pressure want them within a few hundred kilometres
+of the storms, so 42 stand there, on islands and coasts:
+
+- **31 inside a basin:** Papeete · Rarotonga · Apia · Nuku'alofa · Nouméa · Honiara · Pohnpei · Guam
+  · Koror · Naha · Tokyo · Busan · Hong Kong · Da Nang · Manila · Darwin · Broome · Townsville ·
+  Dili · Cocos (Keeling) · Colombo · Mumbai · Port Louis · Toamasina · Praia · Bermuda · Cape
+  Hatteras · Nassau · Cancún · Bridgetown · Cabo San Lucas;
+- **11 within 300 km of an edge:** Brisbane · Nuku Hiva · Chennai · Chittagong · Muscat · Beira ·
+  Mahé · Nouakchott · Halifax · Willemstad · Tonantzintla;
+- **8 outside:** Hilo · Tarawa · Addu · Nairobi · Perth · Hobart · Ponta Delgada ·
+  San Pedro Mártir.
 
 | basin | GNSS within 500 km | within 1 200 km | path orientations | Tesla sides | pressure sides |
 |---|--:|--:|--:|--:|--:|
-| North Atlantic and Caribbean | 25 % | 75 % | 4/4 | 8/8 | 8/8 |
+| North Atlantic and Caribbean | 23 % | 74 % | 4/4 | 8/8 | 8/8 |
 | North-west Pacific | 23 % | 75 % | 4/4 | 7/8 | 6/8 |
 | North-east Pacific | 15 % | 50 % | 4/4 | 6/8 | 1/8 |
 | North Indian Ocean | 28 % | 83 % | 4/4 | 7/8 | 5/8 |
@@ -190,9 +193,9 @@ north; Perth and Hobart to the south.
 | Australian region | 26 % | 85 % | 4/4 | 8/8 | 5/8 |
 | South-west Pacific | 21 % | 78 % | 4/4 | 7/8 | 4/8 |
 
-**What no fixed station can add.** Land and islands lie under 14–37 % of the basins' area, so
-GNSS within 500 km stops there with every candidate built (37 % at most, the North Atlantic and
-the North Indian Ocean; 14 % the south-west Indian Ocean); the rest is open ocean, a buoy's.
+**What no fixed station can add.** With every candidate built, GNSS within 500 km stops at 14–37 %
+of a basin and its margin (14 % the south-west Indian Ocean, 37 % the North Atlantic and the North
+Indian Ocean); the rest is open ocean, a buoy's.
 The north-east Pacific has one coast, Mexico's, so its pressure is watched from one side.
 
 ## Why it can be placed at all

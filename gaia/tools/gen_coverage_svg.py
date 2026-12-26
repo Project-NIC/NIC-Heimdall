@@ -161,7 +161,7 @@ def gen_quake():
         ('Alpide belt', 620, 158, 'middle'),
         ('North Anatolian', 622, 106, 'start'),
         ('San Andreas', 148, 158, 'middle'),
-        ('Mid-Atlantic Ridge', 456, 300, 'start'),
+        ('Mid-Atlantic Ridge', 470, 316, 'start'),
         ('East African Rift', 606, 300, 'start'),
         ('Japan inland', 890, 118, 'middle'),
         ('Istanbul', 588, 130, 'start'),

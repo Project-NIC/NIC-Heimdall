@@ -44,7 +44,9 @@ rest.
 ## Geometry — the ring
 
 **Four, eight, twelve — and the ceiling is the laying.** The sondes stand in a ring round the
-island at the toe of its slope:
+island at the toe of its slope, where the signal is (*Where along the slope*). This is the deep
+tier's array; the shallow ring at 150–200 m, of the same counts, is Pascal's
+(`../atlantis/README.md`, *The ring*):
 
 | sondes | spacing | what a front from any bearing meets |
 |---|---|---|
@@ -73,14 +75,14 @@ gives, normalised to deep water on the wave-facing side:
 | further out, the deep plain to the trench | 1.00× — no gain |
 
 - **The optimum is the toe of the island's own slope, the nearest deep water.** Cable beyond it
-  buys nothing; the knee (~85 %) sits just below the toe.
+  buys nothing; three quarters of its depth, the knee, keeps ~85 %.
 - **Do not creep onto the shelf to save cable** — it holds ~30 % of the signal.
-- **The shape is universal, the distance is not.** On real ETOPO profiles across the network's 168
-  sites the full-signal toe is at a **median ~120 km**; the 10–30 km of a steep volcanic flank fits
-  a handful of islets. The honest deployment trades depth for cable: **the 100 km reach of the
-  module reaches the full toe at 40 of the 121 measured sites and puts the median site at ~2.9 km of
-  water, ≈ 80 % of the transport signal**; the shortfall is recovered by the array's rejection and
-  long integration (`../gaia/bathy-per-site.csv`).
+- **The shape is universal, the distance is not.** On real ETOPO1 profiles across the network's
+  coastal sites the full-signal toe is at a **median 116 km**, 30 at the steepest. The honest
+  deployment trades depth for cable: **the 100 km reach of the module reaches the full toe at 47 of
+  the 126 measured sites and puts the median site in ~3.1 km of water, 81 % of its toe's depth and
+  ≈ 88 % of the transport signal**; the shortfall is recovered by the array's rejection and long
+  integration (`../gaia/bathy-per-site.csv`).
 - **The flanks do slightly better** than the head-on sweep — the wave wraps round the island; the
   lee is dead.
 

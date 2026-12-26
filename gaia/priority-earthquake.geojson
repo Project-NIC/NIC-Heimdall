@@ -3,7 +3,7 @@
  "properties": {
   "title": "NIC priority — earthquake (continental seismic belts, populated & under-covered)",
   "note": "Orange lines = major seismic belts; orange circles = high-exposure, under-instrumented cities. This layer is the INLAND complement to the tsunami layer: dense cheap seismographs where people live and national networks are thin — the earthquake-early-warning density argument (Japan/California) taken to places that cannot afford it.",
-  "sources": "USGS · Global CMT · GEM seismic hazard · quake/README.md"
+  "sources": "USGS · Global CMT · GEM seismic hazard · P. Bird, PB2002 (the ridge) · quake/README.md"
  },
  "features": [
   {
@@ -201,60 +201,132 @@
     "type": "LineString",
     "coordinates": [
      [
-      -24,
-      66
+      -17.8,
+      68.4
      ],
      [
-      -28,
-      60
+      -16.7,
+      65.9
+     ],
+     [
+      -23.3,
+      63.7
+     ],
+     [
+      -28.8,
+      60.4
+     ],
+     [
+      -33.2,
+      57.3
+     ],
+     [
+      -35.2,
+      53
      ],
      [
       -30,
       52
      ],
      [
-      -33,
-      44
+      -27.6,
+      47.8
      ],
      [
-      -35,
-      36
+      -28.9,
+      43.6
      ],
      [
-      -32,
-      26
+      -30.6,
+      38.4
      ],
      [
-      -25,
+      -36.4,
+      35.3
+     ],
+     [
+      -40.7,
+      31.8
+     ],
+     [
+      -44.7,
+      26.8
+     ],
+     [
+      -45.1,
+      23
+     ],
+     [
+      -46.5,
+      17.6
+     ],
+     [
+      -45.1,
       14
      ],
      [
-      -18,
-      4
+      -43.9,
+      11.5
      ],
      [
-      -13,
-      -2
+      -41.1,
+      10
      ],
      [
-      -12,
-      -12
+      -38.2,
+      7.7
      ],
      [
-      -13,
-      -22
+      -32.9,
+      4.8
      ],
      [
-      -14,
-      -32
+      -30.7,
+      1.6
      ],
      [
-      -15,
-      -42
+      -25,
+      0.6
      ],
      [
-      -16,
-      -50
+      -20.5,
+      -0.5
+     ],
+     [
+      -12.9,
+      -1.5
+     ],
+     [
+      -11.2,
+      -6.8
+     ],
+     [
+      -14.8,
+      -12.7
+     ],
+     [
+      -12.5,
+      -18.7
+     ],
+     [
+      -13.5,
+      -30.5
+     ],
+     [
+      -17.1,
+      -36.5
+     ],
+     [
+      -16.4,
+      -42.9
+     ],
+     [
+      -10.1,
+      -48.2
+     ],
+     [
+      -1.4,
+      -54.1
      ]
     ]
    },

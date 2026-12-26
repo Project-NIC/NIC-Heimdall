@@ -40,8 +40,9 @@ database (§0.5).
 
 **The band is defended by the filter chain (§0.2), not by the rod.** With the resonance passivated
 the rod is live well past the band, so out-of-band carriers reach S1 — the RC chain and `Rf1`'s
-headroom are sized for that. **Do not re-wind for more turns**: the electronics already sit under
-atmospheric QRN, so turns buy no reception and double every in-band carrier at S1.
+headroom are sized for that. **Do not re-wind for more turns**: where the reach is, the electronics
+already sit at the sky's own noise (§2), so turns buy next to no reception and double every in-band
+carrier at S1.
 
 ### 0.2 One channel — three identical copies, and a fourth converter channel spare
 
@@ -78,13 +79,13 @@ transimpedance one.
 
 | Ref | value | tol / dielectric | what it sets |
 |---|---|---|---|
-| **S1** `THS4551` | **+5 V**, `VOCM` = 2.5 V | — | transimpedance, virtual short across the loop. **The 5 V is the converter's requirement, not the amplifier's**: `VCM` is 2.5 V and the FSR is ±4.096 V differential, so each pin has to reach **0.452 … 4.548 V**. On +5 V the THS4551 gives 0.20 … 4.80 V, a 0.25 V margin at each end; on +3.3 V it gives 0.21 … 3.09 V and is **1.46 V short at the top** |
+| **S1** `THS4551` | **+5 V**, `VOCM` = 2.5 V, **`PD` to its own +5 V** | — | transimpedance, virtual short across the loop. `PD` has no pull-up inside, so it is tied on both stages (SBOS778D, §10.1.5). **The 5 V is the converter's requirement, not the amplifier's**: `VCM` is 2.5 V and the FSR is ±4.096 V differential, so each pin has to reach **0.452 … 4.548 V**. On +5 V the THS4551 gives 0.20 … 4.80 V, a 0.25 V margin at each end; on +3.3 V it gives 0.21 … 3.09 V and is **1.46 V short at the top** |
 | `Rs1` | **15 Ω ×2** | 1 % thick film, JLCPCB Preferred `C22810` — no dc flows through it, so a thick film's excess noise has nothing to ride on | **in series with the coil, one per leg — the same value on both legs, so the differential input sees a symmetric source.** With the winding's own 1.0 Ω that is 31.0 Ω, which puts S1's lower corner at **2.0 kHz** — **31.9 dB of mains rejection at 50 Hz**, for **0.6 dB** at the bottom of the band. The 31.0 Ω together are 0.72 nV/√Hz against the amplifier's 3.3 nV. **It is also the current limit for the clamp below, so it goes first** |
 | `D1` | **BAV199** ×1, two diodes anti-parallel across the pair | low leakage | **the surge clamp, on the amplifier side of `Rs1`.** Behind the virtual short the coil sees 4.3 mV at full swing, so a 0.5 V threshold is 120× clear; it conducts only once S1 has stopped holding the short. ~4 pF (2 pF a diode) against the winding's 125 pF. Shot noise at 1 nA leakage is 0.018 pA/√Hz against 6.2 pA/√Hz of signal floor — 340× below |
 | `Rf1` | **4.42 kΩ** differential → **2.21 kΩ ×2**, fitted as **2.2 kΩ ×2** | 1 % thick film, JLCPCB Basic `C4190` — 2.21 kΩ lies inside a 2.2 kΩ part's 1 %, so every figure computed at 4.42 kΩ stands; no dc, as `Rs1` | the transimpedance, and the **build constant — the same on every board, no trim.** It sets the **clipping field, ≈ 690 nT** on the prototype rod with the relay open (§0.4 for what range that is, and for the recompute against the built rod). The noise floor that comes with it (~9 pT) still sits under outdoor QRN everywhere realistic |
-| `Cf1` | **31 pF** differential → **62 pF ×2**, each with **10 Ω** in series | C0G · 0402, the 10 Ω JLCPCB Basic `C25077` | **the first pole of the chain** — corner **1.16 MHz**, an octave above the 512 kHz band top rather than at it (§2); the parts land where E24 lands and the node's FIR calibrates the whole measured curve. Stability: the minimum against the winding's 125 pF is **5.8 pF**, so this keeps 5.3× of margin, the high-frequency noise gain `1 + C_in/Cf1` is ~5.0, and the THS4551 is unity-gain stable. **10 Ω in series with each `Cf1`** — TI's differential-transimpedance procedure, so the capacitor does not resonate with the amplifier's inductive open-loop output impedance; the zero it makes with 62 pF sits at 257 MHz, two decades above the 27 MHz closed loop, so the 1.16 MHz pole does not move |
+| `Cf1` | **31 pF** differential → **62 pF ×2**, each with **10 Ω** in series | C0G · 0402, the 10 Ω JLCPCB Basic `C25077` | **the first pole of the chain** — corner **1.16 MHz**, an octave above the 512 kHz band top rather than at it (§2); the parts land where E24 lands and the node's FIR calibrates the whole measured curve. Stability: the minimum against the winding's 125 pF is **5.8 pF**, so this keeps 5.3× of margin, the high-frequency noise gain `1 + C_in/Cf1` is ~5.0, and the THS4551 is unity-gain stable. **10 Ω in series with each `Cf1`** — TI's differential-transimpedance procedure, so the capacitor does not resonate with the amplifier's inductive open-loop output impedance; the zero it makes with 62 pF sits at 257 MHz, over the 69–73 MHz where the loop closes (§2, *The range*), so the 1.16 MHz pole does not move |
 | **the relay's leg**, one a leg of S1 | **22 Ω** + a contact + (**220 Ω** ∥ (**560 pF** + **47 Ω**)), across `Rf1` and `Cf1` | 1 %, C0G · 0402: 22 Ω Basic `C25092`, 220 Ω Basic `C25091`, 47 Ω Preferred `C25118`, 560 pF `C107008` | **the range** (§2, *The range*). Open, S1 is as the rows above; closed, 20 dB down, the clipping field ≈ 7.0 µT and the pole where it was |
-| **S2** `THS4551` | +5 V, `VOCM` = ADC `VCM` | — | band-pass + ADC drive, gain ×2. Swing **4.60 V** differential at 25 °C, **4.56 V** over −40/+125 (rails 0.20/4.80 and 0.22/4.78) |
+| **S2** `THS4551` | +5 V, `VOCM` = ADC `VCM`, `PD` to its own +5 V | — | band-pass + ADC drive, gain ×2. Swing **4.60 V** differential at 25 °C, **4.56 V** over −40/+125 (rails 0.20/4.80 and 0.22/4.78) |
 | `Cin` | **33 nF** ×2 | X7R | high-pass **4.9 kHz** — the second high-pass pole (the antenna's 2.0 kHz is the first). The corner is set against the whole 990 Ω series sum below, so it did not move when `Rg` shrank |
 | **RC ladder** | **2 sections**: `R1` **270 Ω** ×2 → `C1` **330 pF** across the pair → `R2` **390 Ω** ×2 → `C2` **330 pF** across the pair | 1 % / C0G | **the inter-stage chain.** Its poles, solved with `R1`, `R2` and `Rg` in place, **0.81 and 2.05 MHz** — with `Cf1` (1.16 MHz) and `Cf2` (1.17 MHz) four staggered real poles, all of them above the band, each section different values, the high-pass poles turning back part of the phase the low-pass poles cost. The shunt capacitors bridge the pair (one part per node, no ground reference). No inductor anywhere — the only wound part in the chain is the antenna |
 | `Rg` | **330 Ω** ×2 | 1 % | the ladder's termination — and the third piece of the gain resistance: **`R1`+`R2`+`Rg` = 990 Ω per leg is what `Rf2` works against**, so the ladder's series resistance is not an insertion loss at all, it is part of the gain resistor. S2's noise gain (×3) is unchanged from the old 1 kΩ `Rg` |
@@ -92,7 +93,7 @@ transimpedance one.
 | `Cf2` | **68 pF** ×2 | C0G | the closing low-pass pole, **1.17 MHz** |
 | **attenuation terminals** | 2× push-in clamp across the `Rf2` legs, **unpopulated** | — | a step between the relay's two ranges: a metal-film resistor pressed in per leg lowers the driver gain without touching any filter corner. **1.6 kΩ is the least that helps, 7 dB:** below it S1 reaches its own rails first, at 1.58 µT; a site that needs more closes the relay (§2, *The range*) |
 | `Rs2` | **27 Ω ×2** | 1 % thick film, JLCPCB Preferred `C25190` | the series arm between S2 and the converter — they form the RC at `AIN±` with the footprint below; the datasheet's own input network asks 24.9 Ω, and 27 Ω is the nearest Basic or Preferred value on the side that isolates the amplifier more |
-| `Cd` | **not populated — settled** | — | the datasheet's 2 × 22 Ω + 2.2 nF is the charge reservoir for a sampling input; with the precharge buffers ON the input is a fixed ±1.5 µA and `Rs2` alone is the network. Fitted, 2.2 nF against 2 × 27 Ω is a fifth pole at 1.34 MHz — 0.6 dB more droop at 512 kHz and 1.9 dB more at 1 MHz, inside the one curve the FIR corrects and worth neither. The footprint stays across `AIN±` as the fallback if the buffers are ever turned off |
+| `Cd` | **not populated — settled** | — | the datasheet's 2 × 22 Ω + 2.2 nF is the charge reservoir for a sampling input; with the precharge buffers ON the input is a fixed ±2 µA and `Rs2` alone is the network. Fitted, 2.2 nF against 2 × 27 Ω is a fifth pole at 1.34 MHz — 0.6 dB more droop at 512 kHz and 1.9 dB more at 1 MHz, inside the one curve the FIR corrects and worth neither. The footprint stays across `AIN±` as the fallback if the buffers are ever turned off |
 
 **Nothing in the chain switches in service.** The range is one of two, ≈ 690 nT or ≈ 7.0 µT on the
 prototype rod; the relay at S1 is set once for the site and stays (§2, *The range*). Besides it
@@ -112,7 +113,7 @@ there is only the pair of unpopulated clamp positions across `Rf2` above — a p
 | −3 dB | **238.3 kHz** | 0.2272 × `f_DATA`; the band runs to **512 kHz** and the sinc4 droop across it (−14.8 dB at the top) is part of the one measured curve the node's FIR corrects |
 | reference | **external, `REF6041`, 4.096 V on `REFP`, `REFN` on `AVSS`** | the part has no reference of its own; FSR ±4.096 V differential, `REF_RNG` the high-reference range |
 | input range | **1×** | 2× is only offered with the input buffers off |
-| **input precharge buffers** | **ON** | turns a 95 µA/V signal-dependent load into a fixed ±1.5 µA. This is what allows a resistive divider on the pin at all |
+| **input precharge buffers** | **ON** | turns a 125 µA/V signal-dependent load into a fixed ±2 µA. This is what allows a resistive divider on the pin at all |
 | **reference precharge buffer** | **ON** | ±3 µA a channel on `REFP` instead of 225 µA/V a channel — with the `REF6041`'s own output stage it is why the reference needs no op-amp beside it |
 | `DCLK` | **33.554432 MHz = 2²⁵** | 32 bit-times per frame — `CLKIN` itself. **Under the SAI's 50 MHz slave bit-clock ceiling with 1.5× in hand** (§8) |
 | data path | frame-sync data port, `DOUT0..2` into **SAI**, not SPI | §8 |
@@ -122,8 +123,8 @@ there is only the pair of unpopulated clamp positions across `Rf2` above — a p
 
 | | value | where it comes from |
 |---|---|---|
-| converter noise | **25.1 µV** RMS | sinc4, OSR 16, max speed — datasheet |
-| **noise floor, field-referred** | **≈ 9.1 pT** RMS over 5–512 kHz | computed at `Rf1` 4.42 kΩ through the full chain after the FIR has flattened it, on the prototype rod's `N·A·µ_eff` of 1.65 m² (`design/chain.py`) — the chain 5.7 pT ⊕ the converter 7.1 pT (§5); per strip 3.3 pT low, 1.35 pT middle, 1.7 pT high. Still under outdoor QRN, which is the only bound that matters |
+| converter noise | **25.1 µV** RMS | sinc4, OSR 16, max speed — datasheet; flat at 22 nV/√Hz to 100 kHz, then rising to 290 at 504 kHz (§5) |
+| **noise floor, field-referred** | **≈ 18.8 pT** RMS over 5–512 kHz · **≈ 3.1 pT** over 10–50 kHz | computed at `Rf1` 4.42 kΩ through the full chain after the FIR has flattened it, on the prototype rod's `N·A·µ_eff` of 1.65 m² (`design/chain.py`) — over the whole band the chain 5.6 pT ⊕ the converter 17.9 pT (§5); per strip 3.1 pT low, 1.0 pT middle, 9.0 pT high. At the bottom of the band the sky is of the same size, at the top the converter decides (§2, *Sensitivity is bounded on purpose*) |
 | **clipping field** | **≈ 690 nT** | the converter's ±4.096 V full scale through S2's ×2.02 and `Rf1` — S2's 4.60 V rail sits above it and is the margin, not the clip — **this is the sized number and the one the bench can check**. With the relay closed ≈ 7.0 µT (§2, *The range*) |
 | **blind circle**, 30 kA stroke | **≈ 3–4 km** | a model output, not a specification — below. Given away by design; the network sees what the nearest station cannot |
 | sinc4 flatness | **−3 dB at 238 kHz**, ~−15 dB at the 512 kHz band top | corrected by the node's FIR — the phase is linear, so the timing is untouched |
@@ -181,8 +182,8 @@ distance a station is allowed to stand** — the siting rules keep Tesla kilomet
 hum and rain static, and the nearest of these is 225 m. **The blind circle is a lightning
 phenomenon and nothing else.**
 
-**The horizon is the site's QRN and nothing else.** The chain's own 9.1 pT never binds outdoors,
-so the reach follows the running floor:
+**The horizon is the site's QRN and nothing else.** The chain's own 18.8 pT lies far under the 1–10
+nT a site detects at, so the reach follows the running floor:
 
 ```
 d = 0.19 · I · (1 nT / B_det)        km, I in amps
@@ -297,7 +298,7 @@ Two **THS4551** FDAs per loop, fully differential end-to-end into the differenti
    the DC-conductive winding, so an ordinary low-noise FDA is fine (no fA/electrometer part).
 
                                         S2 : ADC DRIVE (the RC ladder sits ahead of it)
-   S1 ──[ RC ladder ]──[ Cin ]─[ Rg ]─ IN∓ ○──┐    ┌──[ Rf2 ]──┬──[ Cf2 ]──┐
+   S1 ──[ Cin ]──[ RC ladder ]─[ Rg ]─ IN∓ ○──┐    ┌──[ Rf2 ]──┬──[ Cf2 ]──┐
                                            THS4551 #2 (FDA)     │           │
                                       VOCM2 = ADC VCM (2.5 V)   │  OUT+ ○─[Rs2]─► AINkP
                                                                 │  OUT− ○─[Rs2]─► AINkN
@@ -310,7 +311,7 @@ Two **THS4551** FDAs per loop, fully differential end-to-end into the differenti
 | Part | Sets | Equation | Start value | Note |
 |---|---|---|---|---|
 | **Rf1** | S1 transimpedance gain | Z_t(flat) = Rf1·(N·A)/L | **4.42 kΩ** differential = **2.21 kΩ ×2** | the build constant — it sets the clip, **≈ 690 nT** on the prototype rod (§0.4). §0.2 for the factor of two |
-| **Cf1** | first anti-alias pole | f = 1/(2π·Rf1·Cf1), **per leg** | **31 pF** differential → **62 pF ×2** (E24), 10 Ω in series with each | corner **1.16 MHz** — per leg, 2.21 kΩ against 62 pF; above the band, not at its edge (below). Also the stability element: against the winding's ~125 pF the minimum is **5.8 pF on the differential R** or **8.2 pF per leg** (`√(C_in/(2π·Rf1·GBW))`, GBW 135 MHz, *The differential convention*) — **31 pF keeps a margin of 3.8× to 5.3× under either convention, so which one the formula wants does not move the part**. The noise gain `1 + C_in/Cf1` = **5.0 on the differential Cf1** and leaves 27 MHz of closed loop |
+| **Cf1** | first anti-alias pole | f = 1/(2π·Rf1·Cf1), **per leg** | **31 pF** differential → **62 pF ×2** (E24), 10 Ω in series with each | corner **1.16 MHz** — per leg, 2.21 kΩ against 62 pF; above the band, not at its edge (below). Also the stability element: against the winding's ~125 pF the minimum is **5.8 pF on the differential R** or **8.2 pF per leg** (`√(C_in/(2π·Rf1·GBW))`, GBW 135 MHz, *The differential convention*) — **31 pF keeps a margin of 3.8× to 5.3× under either convention, so which one the formula wants does not move the part**. The noise gain `1 + C_in/Cf1` is **5.0 on the differential Cf1**; where the loop closes is in *The range*, below |
 | **the relay's leg** | the second range | closed, `Rf1`'s leg is 2.2 kΩ ∥ 242 Ω = 218 Ω, `Cf1`'s 622 pF | **22 Ω · 220 Ω · 560 pF · 47 Ω** | 20 dB down, the pole at **1.17 MHz** (*The range*, below) |
 | (loop Rw/L + Rs1) | S1 lower corner | f = R/(2π·L) | ≈2.0 kHz | the antenna-level high-pass; **the resistor changes with the antenna** |
 | **RC ladder** | inter-stage anti-alias | the two poles of the solved network | **270 Ω / 330 pF · 390 Ω / 330 pF** | poles **0.81 and 2.05 MHz** — the resistors do not move (they are part of the gain resistance), only the caps. Staggered against `Cf1`'s 1.16 and `Cf2`'s 1.17; the caps bridge the pair |
@@ -386,25 +387,26 @@ their placement is firmware, not a component:
 **The defaults are a starting point and nothing more.** A site's interference decides where the
 strips actually sit: PV inverters switch across 16–100 kHz, MW carriers fold in from above, and
 what is clean in Bohemia is occupied in Texas, on Kamchatka or in Australia. **Every strip moves
-anywhere inside 5 – 512 kHz**, and at binary centres the mixers cost nothing (±1, ±j) while the
-CORDIC makes an off-grid centre nearly free, so the placement is a per-station commissioning
-choice rather than a design constant.
+anywhere inside 5 – 512 kHz**: at binary centres the mixers cost nothing (±1, ±j), and anywhere else
+their sine comes out of a table, so the placement is a per-station commissioning choice rather than
+a design constant.
 
 **What a strip's height costs it — this is the table to read before moving one.** Interferers
 fold onto `|f − 2²⁰|`, so a strip with its upper edge at `f_top` receives its folds from
 `2²⁰ − f_top` upward. The analog chain is flat there by construction, so the protection is the
-decimator's sinc4 plus what the chain still has left:
+decimator's sinc4 plus what the chain still has left. The last two columns are the noise: the
+converter's own rises steeply from 200 kHz up (§5), so height costs a strip its floor as well:
 
-| strip upper edge | folds arrive from | sinc4 | analog | **total** |
-|---|---|---|---|---|
-| 24 kHz | 1024.6 kHz | −130.3 | −9.9 | **−140.2 dB** |
-| 64 kHz | 984.6 kHz | −95.0 | −9.3 | **−104.3 dB** |
-| 128 kHz | 920.6 kHz | −69.2 | −8.4 | **−77.6 dB** |
-| 264 kHz | 784.6 kHz | −41.4 | −6.4 | **−47.8 dB** |
-| 320 kHz | 728.6 kHz | −34.0 | −5.7 | **−39.7 dB** |
-| 384 kHz | 664.6 kHz | −27.0 | −4.8 | **−31.8 dB** |
-| 448 kHz | 600.6 kHz | −21.3 | −4.1 | **−25.4 dB** |
-| **512 kHz** | **536.6 kHz** | **−16.5** | **−3.3** | **−19.8 dB** |
+| strip upper edge | folds arrive from | sinc4 | analog | **total** | floor of the strip | floor of 5 kHz to the edge |
+|---|---|---|---|---|--:|--:|
+| 24 kHz | 1024.6 kHz | −130.3 | −9.9 | **−140.2 dB** | 3.1 pT | 4.2 pT |
+| 64 kHz | 984.6 kHz | −95.0 | −9.3 | **−104.3 dB** | 1.0 pT | 4.7 pT |
+| 128 kHz | 920.6 kHz | −69.2 | −8.4 | **−77.6 dB** | 0.8 pT | 4.9 pT |
+| 264 kHz | 784.6 kHz | −41.4 | −6.4 | **−47.8 dB** | 1.0 pT | 5.5 pT |
+| 320 kHz | 728.6 kHz | −34.0 | −5.7 | **−39.7 dB** | 1.5 pT | 6.1 pT |
+| 384 kHz | 664.6 kHz | −27.0 | −4.8 | **−31.8 dB** | 2.8 pT | 7.6 pT |
+| 448 kHz | 600.6 kHz | −21.3 | −4.1 | **−25.4 dB** | 5.0 pT | 11.3 pT |
+| **512 kHz** | **536.6 kHz** | **−16.5** | **−3.3** | **−19.8 dB** | **9.0 pT** | **18.8 pT** |
 
 **So the high strip at its default is the exposed one, and it is exposed to the bottom of the MW
 band.** 531, 540 and 549 kHz are high-power European channels; 540 kHz folds to **508.6 kHz**,
@@ -412,8 +414,8 @@ inside the default strip, with those 19.8 dB. **The answer is the notches, not t
 folded broadcast carrier is a fixed, coherent, permanently-on tone on a computed 9 kHz raster,
 and one biquad removes it entirely (§5). **The lever the site has is the strip itself**: move it
 down and the table gives back protection fast — 448 kHz is worth 5.6 dB, 384 kHz is 12, 320 kHz is
-20. A station under a strong MW transmitter runs its high strip lower and loses a little rise
-time; a quiet station keeps it at 512.
+20 — and the floor with it, 5, 10 and 15 dB. A station under a strong MW transmitter runs its high
+strip lower and loses a little rise time; the strip at 512 kHz hears only what is near and strong.
 
 ### Why the protection is thin — a paid position, not an oversight
 
@@ -429,9 +431,9 @@ each is priced:
   linear phase, and a filter that rings *before* the event destroys the CFD edge the unit exists
   for; the family carries no inductors either. And one zero is not enough: the folds arrive from
   a **band**, 536.6 – 1560.6 kHz, not from a frequency.
-- **The part's own wideband filter**, which is the sound-card answer — flat to 0.45 · `f_DATA`
+- **The part's own wideband filter**, which is the sound-card answer — flat to 0.41 · `f_DATA`
   with a deep stopband. Two things exclude it: its output rate stops at **512 kSPS**, capping the
-  band near **230 kHz**, and its long symmetric impulse response smears and pre-rings a µs-class
+  band near **211 kHz**, and its long symmetric impulse response smears and pre-rings a µs-class
   edge (§4, *Tesla takes the sinc4*).
 
 **And under all three: aliasing is irreversible.** Once folded, an interferer sits at a real
@@ -446,16 +448,16 @@ node's FIR and a fold is not, so flatness could be traded for rejection by lower
 corners together — but the FIR restores the response and not the SNR: the converter's noise is
 generated *after* the filter and comes back up with the signal, while the chain's own does not,
 and the converter is the larger term over the upper band (§5). The trade, integrated per strip
-after the FIR, field-referred:
+after the FIR, field-referred, the four corners lowered by one factor (`design/chain.py`):
 
 | droop at 512 kHz | `Cf1` corner | at 536.6 kHz | at 1 MHz | low strip 8–24 | middle 248–264 | high 496–512 | 5–512 kHz |
 |---|---|---|---|---|---|---|---|
-| **3 dB — as drawn** | 1.16 MHz | −3.3 | −9.6 | 3.25 pT | 1.34 pT | **1.70 pT** | **9.1 pT** |
-| 6 dB | 714 kHz | −6.5 | −16.3 | 3.25 pT | 1.47 pT | 2.36 pT (+2.9 dB) | 10.2 pT |
-| 10 dB | 496 kHz | −10.7 | −23.3 | 3.25 pT | 1.74 pT | 3.66 pT (+6.7 dB) | 12.7 pT |
+| **3 dB — as drawn** | 1.16 MHz | −3.4 | −9.6 | 3.1 pT | 1.0 pT | **9.0 pT** | **18.8 pT** |
+| 6 dB | 797 kHz | −6.5 | −16.0 | 3.1 pT | 1.1 pT | 12.6 pT (+2.9 dB) | 24.7 pT |
+| 10 dB | 571 kHz | −10.8 | −23.4 | 3.1 pT | 1.3 pT | 20.1 pT (+7.0 dB) | 37.2 pT |
 
-**Six decibels of droop buy 3.2 dB against a fold at the first folding frequency and cost the high
-strip 2.9 dB; ten buy 7.4 and cost 6.7.** The strip that pays is the one whose only job is rise
+**Six decibels of droop buy 3.1 dB against a fold at the first folding frequency and cost the high
+strip 2.9 dB; ten buy 7.4 and cost 7.0.** The strip that pays is the one whose only job is rise
 time, the folds it would be bought against are the MW carriers, which are coherent tones and go
 to the notches entire, and the low strip, where reach lives, does not move either way. The chain
 stays flat and the alias protection is the decimator's and the notches' (*Aliasing*, §5).
@@ -530,8 +532,9 @@ is the whole band — the ratio is `ω·N·A·B/e_n` in either mode. What curren
 
 **A second stage cannot improve what the first sets**, so `Rf1` decides the whole board — and it is
 sized by one number, **the clip field.** With the relay open `Rf1` **4.42 kΩ** puts it at
-≈ 690 nT on the prototype rod and the noise floor at ~9 pT, still under outdoor QRN. What range a 30
-kA stroke reaches that field at is a model output and is in §0.4, not a requirement.
+≈ 690 nT on the prototype rod and the noise floor of 10–50 kHz at ~3 pT, where the sky's own lies
+(*Sensitivity is bounded on purpose*, below). What range a 30 kA stroke reaches that field at is a
+model output and is in §0.4, not a requirement.
 
 ### The range — a latching relay at S1
 
@@ -545,12 +548,13 @@ no power. Nothing switches it in service.
 | the first pole | 1.17 MHz | 1.17 MHz |
 | **clipping field** | **≈ 690 nT** | **≈ 7.0 µT** |
 | S1 reaches its own rails, ±4.60 V, at | 1.58 µT | 15.9 µT |
-| floor, field-referred | 9.1 pT — 5.7 the chain, 7.1 the converter | **≈ 78 pT** — 27 the chain, 73 the converter |
+| floor of 10–50 kHz, field-referred | 3.1 pT | **≈ 10.8 pT** |
+| floor of 5–512 kHz | 18.8 pT — 5.6 the chain, 17.9 the converter | **≈ 183 pT** — 27 the chain, 181 the converter |
 | what an image starts with | Tesla, Pip | Steinmetz |
 
 Computed by `design/chain.py`. **The closed range costs the far horizon,** which moves in about
-ninefold with the floor: by §0.4's formula an ordinary 5 kA stroke is still ~0.5 nT at 700 km,
-16 dB above the floor, before the ground's loss and the site's own noise.
+three and a half times with the floor of 10–50 kHz: by §0.4's formula an ordinary 5 kA stroke is
+still ~0.5 nT at 700 km, 33 dB above it, before the ground's loss and the site's own noise.
 
 **It has to be S1.** With 2.2 kΩ alone S1 reaches its rails at 1.58 µT, so a resistor across `Rf2`
 buys 7 dB of range and no more. With the relay closed the converter clips first, as it does with
@@ -600,12 +604,13 @@ open one.
 
 ### S2 is ×2, and the converter is why
 
-**The rule is the smallest gain that keeps the front end's noise above the converter's**, because
-a converter that contributes nothing leaves nothing for analogue gain to rescue. **×2**: the
-ladder's series resistors are part of the gain resistance (`R1`+`R2`+`Rg` = 990 Ω per leg against
-`Rf2` = 2 kΩ, §0.2), so the ladder has no insertion loss to make back. The path's gain budget:
-rod → `Rf1` 4.42 kΩ differential → chain ×2.02 → converter, clip at ≈ 690 nT exactly as
-§0.2 sizes it.
+**The rule is the smallest gain that keeps the front end's noise above the converter's**, because a
+converter that contributes nothing leaves nothing for analogue gain to rescue. **×2** keeps it so up
+to 200 kHz, 12 dB over it in 10–50 kHz; above that the converter's noise rises too steeply for any
+gain the clip could pay for (§5). The ladder's series resistors are part of the gain resistance
+(`R1`+`R2`+`Rg` = 990 Ω per leg against `Rf2` = 2 kΩ, §0.2), so the ladder has no insertion loss to
+make back. The path's gain budget: rod → `Rf1` 4.42 kΩ differential → chain ×2.02 → converter, clip
+at ≈ 690 nT exactly as §0.2 sizes it.
 
 **And the virtual short is comfortable.** At the built `Rf1` = 4.42 kΩ it holds to ~6 MHz, an
 order past the band top.
@@ -645,7 +650,21 @@ those are few.
 ### Sensitivity is bounded on purpose
 
 **There is nothing to win below the sky and a great deal to lose.** The stop rule already says it —
-once the electronics sit under atmospheric QRN, stop — and the reason is not economy. **A receiver
+once the electronics sit under atmospheric QRN, stop. Where that is, strip by strip, the sky after
+ITU-R P.372-14, Figure 2, for a vertical field over ground, from its quietest hours (exceeded 99.5 %
+of the time) to its loudest (0.5 %):
+
+| strip, 16 kHz wide | the board | the sky |
+|---|--:|---|
+| 8–24 kHz | 3.1 pT | 0.6 to 20 pT |
+| 248–264 kHz | 1.0 pT | up to 3 pT |
+| 496–512 kHz | 9.0 pT | up to 1.5 pT |
+
+**At the bottom of the band, where a sferic has its energy and the amplitude is taken, the two are
+of one size. At the top the converter's noise decides, always:** what a pulse has there is heard
+only from near and strong, and it is the rise time's, never the reach's.
+
+The reason to stop is not economy. **A receiver
 quieter than the sky does not hear more lightning; it hears everything local instead**: mains
 switching, motors, fences, drives, the station's own converters. Every one of those becomes an
 event the classifier has to reject and a candidate for the frame budget.
@@ -658,8 +677,8 @@ the threshold is what follows a quiet site, not `Rf2`.**
 
 **What the bound costs.**
 
-- **N stays at 150 turns.** More turns buy no reception (the electronics already sit under
-  atmospheric QRN) and double every in-band carrier at S1 — the stop rule decides
+- **N stays at 150 turns.** More turns buy next to no reception where the reach is (the low strip's
+  floor is the sky's own size) and double every in-band carrier at S1 — the stop rule decides
   (`CONSTRUCTION.md`, *The stop rule*).
 - **DCF77 is in-band and harmless.** The ADS127L14 is 24-bit and holds a strong local carrier and
   a weak distant sferic 60–80 dB apart at once; with the clip at 690 nT even a station one
@@ -716,14 +735,14 @@ lots).
 
 Quad, simultaneous-sampling, 24-bit ΔΣ, differential inputs, dynamic range **101.2 dB at the board's
 operating point** (sinc4, OSR 16, max speed — the part reaches 130 dB at OSR 4096 and 4 kSPS), THD
-−115 dB. Package **RSH (QFN, 56-pin, 7 × 7 mm)**, part **ADS127L14IRSHT**. The 8-channel
-**ADS127L18** is the same package and the same pinout.
+−106 dB typical at max speed on 4.096 V (SBASAM0B, §5.5). Package **RSH (QFN, 56-pin, 7 × 7 mm)**,
+part **ADS127L14IRSHT**. The 8-channel **ADS127L18** is the same package and the same pinout.
 
 **Two digital filters, and the data-rate ceiling is the filter's, not the part's:**
 
 | filter | lowest OSR | ceiling | shape |
 |---|---|---|---|
-| **wideband, linear phase** | 32 | **512 kSPS** | flat to 0.45 × `f_DATA` |
+| **wideband, linear phase** | 32 | **512 kSPS** | flat to 0.41 × `f_DATA` |
 | **low-latency sinc4** | 12 | **1365 kSPS** max-speed · **1066 kSPS** high-speed · 533 mid · 133 low | short impulse response, −3 dB at 0.227 × `f_DATA` |
 
 **The factor of two is a divider in the clock tree, not a property of the OSR.** `CLKIN` becomes
@@ -742,11 +761,11 @@ anyway.
 
 - **Supplies:** `AVDD1 = +5.0 V`, **`AVDD2 = +1.8 V` off the processor's rail through the shielded
   2.2 µH, 2× 10 µF + 100 nF and the bead into 100 nF** — 20 µF puts the corner at ~24 kHz with a Q
-  of ~3, ~65 dB at the buck's 1 MHz (the sheet allows 1.74–5.5 V: the rail's 1.782 V at −1 % less ~8
-  mV across the two parts leaves 1.774 V), `AVSS = 0 V = AGND`, **`IOVDD = +1.8 V`** — the digital
-  interface is **1.8 V CMOS only**, and IOVDD also feeds the converter's digital core through an
-  internal regulator, so the rail carries more than pin drive. Every H7A3 pin facing the ADC
-  therefore lives in a 1.8 V domain (§8). Draw: **`AVDD1` ≤ 32 mA** including the part's own
+  of ~3, ~65 dB at the buck's 1 MHz (the sheet allows 1.74–5.5 V: the rail's low corner of 1.758 V,
+  §6, less ~8 mV across the two parts leaves 1.750 V), `AVSS = 0 V = AGND`, **`IOVDD = +1.8 V`** —
+  the digital interface is **1.8 V CMOS only**, and IOVDD also feeds the converter's digital core
+  through an internal regulator, so the rail carries more than pin drive. Every H7A3 pin facing the
+  ADC therefore lives in a 1.8 V domain (§8). Draw: **`AVDD1` ≤ 32 mA** including the part's own
   buffers, the `REF6041` 1.1 mA beside it on the same LDO (§6), **IOVDD ≤ 5 mA** — 0.8 mA a channel
   at max speed on the sinc4 (SBASAM0B §5.5, the row at OSR 32), 3.2 mA for four, and ~1.2 mA of line
   drive into the SAI pins (`DCLK` at 2²⁵ and four `DOUT` lanes on ~10 pF each); `IOVDD`'s window is
@@ -786,13 +805,13 @@ anyway.
   **The input precharge buffers are ON**, which is what makes a resistive source on these pins
   legitimate at all:
 
-  | high-speed mode | differential input current | as an input resistance |
+  | max-speed mode (SBASAM0B, §5.5) | differential input current | as an input resistance |
   |---|---|---|
-  | buffers **off** | 95 µA/V, drift 3 nA/V/°C | **10.5 kΩ** — a signal-dependent load that would also change with the speed mode |
-  | buffers **on** | **±1.5 µA**, drift 5 nA/°C | fixed current, no voltage dependence |
+  | buffers **off** | 125 µA/V, drift 5 nA/V/°C | **8 kΩ** — a signal-dependent load that would also change with the speed mode |
+  | buffers **on** | **±2 µA**, drift 20 nA/°C | fixed current, no voltage dependence |
 
-  Through the **54 Ω** source the pins actually see (`2·Rs2`), the fixed ±1.5 µA leaves **81 µV** of
-  DC offset and sub-µV/°C of drift, both out of band. The `2×` input range is offered only with the
+  Through the **54 Ω** source the pins actually see (`2·Rs2`), the fixed ±2 µA leaves **108 µV** of
+  DC offset and 1.1 µV/°C of drift, both out of band. The `2×` input range is offered only with the
   buffers off, which is one more reason not to use it.
 - **Digital: the frame-sync data port on the H7A3's SAI**, the config SPI beside it, no `DRDY`
   (§8). Mode/OSR set by the node over the config SPI at boot.
@@ -822,27 +841,28 @@ anyway.
 | 22, 28–36, 45, 51 · pad | `AVSS` | the one ground plane; 29–36, 45 and 51 take no capacitor (Table 9-3) |
 | 17, 21 | `DGND` | the same plane, joined at the converter |
 | 54 | `MODE` | **to `IOVDD`** — SPI programming mode; the pin straps `OSR0`/`OSR1`/`FLTR`/`SPEED`/`TDM`/`HDR` mean nothing in it |
-| 55 · 56 · 1 · 2 | `CS` · `SCLK` · `SDI` · `SDO` | the configuration port, SPI1 (§8) |
+| 55 · 56 · 1 · 2 | `CS` · `SCLK` · `SDI` · `SDO` | the configuration port, SPI1 (§8); 100 kΩ from `CS` to `IOVDD` |
 | 16 | `CLKIN` | MCO1, 2²⁵ |
 | 14 · 15 | `DCLK` · `FSYNC` | the data port's clocks, out (§8) |
 | 6 · 7 · 8 | `DOUT0` · `DOUT1` · `DOUT2` | the three rods' lanes, out (§8) |
 | 9 | `DOUT3` | the spare channel's lane — not connected |
 | 10 · 11 · 12 · 13 | `GPIO4` · `GPIO5` · `DIN1` · `DIN0` | **100 kΩ to `DGND` each** — TI's own layout holds these pins so none floats if it is ever programmed as an input |
 | 3 · 4 | `GPIO0` · `GPIO1` | not used in SPI mode; 100 kΩ to `DGND` |
-| 52 · 53 | `RESET` · `START` | PD1 · PD0 |
+| 52 · 53 | `RESET` · `START` | PD1 · PD0, 100 kΩ to `DGND` each: while the processor is in reset, its pins open, the converter stays in reset too |
 | 5 | `ERROR` | open-drain, **to PD2** on EXTI, falling edge; the part's own 100 kΩ pull-up to `IOVDD` holds it high, no part on the board — low is any `STATUS` flag set (below) |
 
 **The supplies need no sequencing** (§9.3): any order, any ramp, as long as no input rises above
-its own supply — which the one 5.0 V behind the front ends and the converter guarantees.
+its own supply. The front ends and the converter stand on three regulators, so the two of the front
+ends have their `ON/OFF` on the converter's `AVDD1` rail: S2 never drives an unfed input.
 
 ### The fault channel — the `ERROR` pin, and `STATUS` read on its edge
 
 **The `STATUS` register (02h) carries the device's faults, every flag in it is `R/W1C`** — the
 hardware holds the event until firmware writes a one — **and the `ERROR` pin is their OR**
 (SBASAM0B §7.4.9.1): open-drain, pulled up inside to `IOVDD`, driven low while any of the seven
-flags is set. **It lands on PD2 on EXTI, falling edge, so in operation the converter is not
-addressed at all**: no periodic read, no traffic on the configuration port beside a running
-modulator. On the edge the node reads `STATUS` once, clears it, and **marks the capture block the
+flags is set. **It lands on PD2 on EXTI, falling edge, so in operation nothing is polled**: the
+configuration port is silent beside a running modulator but for `CLK_CNT`, two bytes once a second
+(below). On the edge the node reads `STATUS` once, clears it, and **marks the capture block the
 DMA is writing** — for an event record that is the right granularity: what the record wants to know
 is that *this event* was taken under a fault, not which sample it landed on. The pin stays low while
 a flag's cause persists, so a flag that cannot be cleared keeps the edge from coming back and is
@@ -850,7 +870,7 @@ reported once, not in a loop.
 
 | bit | flag | what it witnesses |
 |---|---|---|
-| 6 | `ALV_FLAG` | analog supply low voltage — a direct witness on the +5 V rail |
+| 6 | `ALV_FLAG` | analog supply low voltage, tripped at 2.17 V typical — a witness that `AVDD1` is missing, not that it is weak |
 | 5 | `POR_FLAG` | the ADC reset itself: power-on, `IOVDD` brownout, or a commanded reset |
 | 4 | `SPI_ERR` | config-port CRC error, enabled by `SPI_CRC_EN` |
 | 3 | **`REG_ERR`** | **register-map CRC over 08h–50h**, enabled by `REG_CRC_EN` |
@@ -876,15 +896,17 @@ nothing else in the chain can see that. The register-map CRC is the only thing t
 **The data port's header byte** (`DP_STAT_EN`), one per sample per lane: `PWR_FLAG` (`ALV_FLAG` or
 `POR_FLAG`) · `ERR_FLAG` (the `ERROR` pin inverted) · **`MOD_FLAG`, modulator saturation in that
 conversion** · `RPT_DATA`, a repeated sample · `PWDN` · `CH_ID[2:0]`. There is no "settled" bit;
-what proves a lane's alignment is `CH_ID` matching the lane and `RPT_DATA` clear, and **`MOD_FLAG`
-is the hardware word for a clipped sample** (`FIRMWARE.md` §6, §9).
+what proves a lane's alignment is `CH_ID` matching the lane and `RPT_DATA` clear. **A clipped sample
+is told by its code, at full scale**: the modulator saturates only about 1 dB above it, and S2's own
+rails stand there too, so `MOD_FLAG` is the second witness (`FIRMWARE.md` §6, §9).
 
 **`CLK_CNT` (03h) is a free check that the ADC is getting the clock the MCU thinks it is sending.**
 It counts at `f_CLK / 32`, rolling over, and is enabled by `CLK_CNT_EN`. Here that is 2²⁵/32 = 2²⁰
 Hz, so **in one second it advances 1 048 576 counts — exactly 4096 × 256, so an 8-bit counter read
-one second apart returns the identical value.** Two PPS-aligned reads that differ mean the clock is
-not what it should be. That exactness is a property of the binary tree: an arbitrary clock would not
-come back to itself. **The sheet reads the counter only while the part is converting and with `SCLK`
+one second apart returns to the same value.** One count is 0.95 µs, so two reads of the program
+differ by its own delay: within 64 counts, 61 µs, the clock is right, past them it is not what it
+should be. That exactness is a property of the binary tree: an arbitrary clock would not come back
+to itself. **The sheet reads the counter only while the part is converting and with `SCLK`
 at `f_CLK / 32` or faster** — SPI1 runs at 2 MHz or more for the read, against 1.05 MHz.
 
 **Three more facts of the sheet that the boot stands on.** The part is reset by `RESET` held low for
@@ -960,8 +982,8 @@ crystal-disciplined timebase, so there is no tolerance to eat that margin.
 | noise · dynamic range · effective resolution | 66.1 µV · 92.8 dB · 16.9 b | **25.1 µV · 101.2 dB · 18.3 b** |
 | −3 dB | 238.2 kHz | 238.3 kHz — the same |
 | **frame** | 24 bit-times — **no room for the status header** | **32 bit-times = 8 status + 24 data** |
-| latency time — sync to the first settled conversion, the datasheet's table scaled to the clock | 5.19 µs | **4.79 µs** |
-| the delay of an edge — the sinc4's group delay `2 · OSR − 2` modulator cycles plus the 39-clock pipeline the latency table carries over the impulse response | 3.30 µs | **2.95 µs** — `LAT`'s converter term, `FIRMWARE.md` §5 |
+| latency time — sync to the first settled conversion, the datasheet's table scaled to the clock, with the 8 clocks the input buffers add (its note 1) | 5.51 µs | **5.03 µs** |
+| the delay of an edge — the sinc4's group delay `2 · OSR − 2` modulator cycles plus the 39-clock pipeline the latency table carries over the impulse response and the buffers' 8 | 3.62 µs | **3.19 µs** — `LAT`'s converter term, `FIRMWARE.md` §5 |
 | `DCLK` | 25.166 MHz | 33.554 MHz — under the SAI's 50 MHz slave ceiling (§8) |
 
 **2²⁰ closes two questions at once**: the status header fits because the frame
@@ -999,35 +1021,42 @@ closes the relay at S1 and sets the notches instead. **Commissioning records whi
 site receives**, in band and folded alike, beside the crosstalk matrix; the notches are set from
 that list.
 
-### Clock jitter — the datasheet's number, and why it is not this board's
+### Clock jitter — the datasheet's number, and what this board's clock costs
 
 **The datasheet asks for `CLKIN` jitter below 10 ps RMS at a 200 kHz signal frequency**, and `CLKIN`
 here is the H7A3's MCO. Aperture jitter becomes noise as `SNR = −20·log₁₀(2π · f · t_j)`, so at the
-top of the band:
+top of the band, against the 82.3 µV of the full-band product below (`design/chain.py`):
 
 | at the 512 kHz band top | full-scale sine | the real ceiling — a carrier ≥ 40 dB under clip (§0.4) |
 |---|---|---|
 | to reach the part's own 101.2 dB | 2.7 ps | — |
-| to equal the chain's 28.9 µV floor — a **3 dB** loss | 3.1 ps | **311 ps** |
-| to cost the chain 0.5 dB | 1.1 ps | 109 ps |
-| to cost the chain 0.1 dB | 0.48 ps | **48 ps** |
+| to equal the band's noise — a **3 dB** loss | 8.8 ps | **884 ps** |
+| to cost the band 0.5 dB | 3.1 ps | 309 ps |
+| to cost the band 0.1 dB | 1.3 ps | 135 ps |
 
 **Read against a full-scale sine the requirement is absurd — and no full-scale sine exists.**
 Aperture noise is proportional to the amplitude and frequency of what is present, the datasheet's
 figure is written for a full-scale tone, and §0.4's own bound says nothing man-made comes within
-40 dB of the clip (DCF77 at one kilometre). At −40 dBFS the allowances multiply by 100: **a
-PLL-driven MCO in the tens of picoseconds costs the chain under 0.1 dB.** Tesla's spectrum peaks
-at the bottom of the band besides, and jitter noise falls with the content's frequency.
+40 dB of the clip (DCF77 at one kilometre). At −40 dBFS the allowances multiply by 100. Tesla's
+spectrum peaks at the bottom of the band besides, and jitter noise falls with the content's
+frequency.
 
-**And the source's own number** (DS13195 Table 55): the PLL's cycle-to-cycle
-jitter is **±15–20 ps** at our VCO — 4.194304 MHz reference (the 2²² line clock, inside the
-2–16 MHz PLL window) × 128 = 536.9 MHz (inside the 128–560 MHz VCO range), ÷2 to the 2²⁸
-core. That lands exactly in the "tens of picoseconds" the table above prices at **under
-0.1 dB** against the −40 dBFS ceiling.
+**The source's own number is the error the clock gathers, not the step from one period to the
+next.** The PLL runs 4.194304 MHz (the 2²² line clock, inside the 2–16 MHz PLL window) × 128 =
+536.9 MHz (inside the 128–560 MHz VCO range), ÷2 to the 2²⁸ core. DS13195 Table 55 gives it
+±15–20 ps from cycle to cycle, and over the long term ±0.2 % at a 2 MHz input and ±0.8 % at 16
+without saying of what. Read as a share of the input's period, the one reading in which the two rows
+agree, that is **0.5–1 ns**: a carrier 40 dB under the clip at the very top of the band then costs
+the whole band 1.2–3.6 dB, and DCF77's at 77.5 kHz 0.1 dB at most. It is measured on the bench, with
+one clean tone.
 
 **The site's spectrum at the top of the band decides it** — the commissioning survey (§0.5): a
-site with a strong carrier high in the band reads this table one column to the left, and its
-answer is a low-jitter clock buffer fed from the same clock chain.
+strong carrier high in the band raises the floor round itself, and no filter takes that noise out
+again.
+
+**The clock's two halves are inside the part's limit, narrowly.** In max-speed mode it asks 13.2 ns
+of each (SBASAM0B, *Timing Requirements*); half of 2²⁵ is 14.9 ns, and at the 45 % the processor's
+pin is specified to (DS13195 Table 68, note 2) 13.4 are left.
 
 ### One stream, several products — the decimation belongs in firmware, not in the sample rate
 
@@ -1036,39 +1065,46 @@ jobs.** Each job wants a different bandwidth, and narrowing costs nothing but ar
 
 | product | chain | converter | total | vs the full band | field-referred |
 |---|---|---|---|---|---|
-| **5–512 kHz** — the CFD edge | 28.9 µV | 36.5 µV | 46.6 µV | 0 dB | **9.1 pT** |
-| 5–50 kHz — detection | 22.8 µV | 10.9 µV | 25.3 µV | −5.3 dB | 5.0 pT |
-| **10–50 kHz** — amplitude | 17.0 µV | 10.2 µV | **19.9 µV** | **−7.4 dB** | 3.5 pT |
-| 19–24 kHz — the SID carriers | 6.4 µV | 3.6 µV | 7.4 µV | **−16.0 dB** | 1.3 pT |
+| **5–512 kHz** — the CFD edge | 28.5 µV | 77.3 µV | 82.3 µV | 0 dB | **18.8 pT** |
+| 5–50 kHz — detection | 22.5 µV | 4.6 µV | 23.0 µV | −11.1 dB | 4.6 pT |
+| **10–50 kHz** — amplitude | 16.8 µV | 4.4 µV | **17.4 µV** | **−13.5 dB** | 3.1 pT |
+| 19–24 kHz — the SID carriers | 6.3 µV | 1.5 µV | 6.5 µV | **−22.1 dB** | 1.2 pT |
 
 Computed at the built `Rf1` = 4.42 kΩ through the §0.2 chain as drawn — the four poles at 0.81–2.05
 MHz, S1's four noise terms (`e_n` × the noise gain against the coil and its 126 pF, `4kT·Rf1`,
-`i_n·Rf1`, the 31.0 Ω), S2's own 17 nV/√Hz, and the converter as **51 nV/√Hz**, which is its 25.1 µV
-spread over the sinc4's 240 kHz noise bandwidth. **The converter's full-band figure is 36.5 µV and
-not 25.1**, because the FIR that flattens the sinc4's −15 dB at the band top lifts the converter's
-noise there by the same amount; the field column is likewise taken after the FIR, with the high-pass
-corners' loss at the bottom restored. So the converter stands 2 dB above the chain over the wide
-band and 4 dB under it in the amplitude product.
+`i_n·Rf1`, the 31.0 Ω), S2's own 17 nV/√Hz, and the converter (`design/chain.py`). **The converter's
+noise is two things.** From OSR 64 up it is flat, 22 nV/√Hz; below OSR 32 the sheet's table grows
+far faster than the bandwidth, because the modulator's own shaped noise, rising with the third
+order, comes in under the sinc4. The two terms fit every row of Table 6-2 from OSR 12 to 256 within
+2.5 %, and at OSR 16 the shaped one is 22.6 of the 25.1 µV. After the FIR, which lifts it with the
+signal, the converter's density stands so:
+
+| 10–100 kHz | 200 kHz | 256 kHz | 300 kHz | 400 kHz | 504 kHz |
+|--:|--:|--:|--:|--:|--:|
+| 22 nV/√Hz | 25 | 35 | 51 | 125 | 290 |
+
+**That is why the full-band figure is 77 µV and not 25**; the field column is likewise taken after
+the FIR, with the high-pass corners' loss at the bottom restored. The converter stands under the
+chain up to 196 kHz, 12 dB under it in the amplitude product, and 9 dB above it over the whole band,
+nearly all of that from the top 200 kHz.
 
 **Timing needs the whole band and amplitude does not**, so they do not share a filter: the edge is
 timed on stage 0 and the amplitude taken on 10–50 kHz.
 
-**The gain is smaller than the bandwidth ratio, and the reason matters.** 10–50 kHz is a sixth of
-the band but only −7.4 dB, because **the chain's own noise sits where the signal sits** — both peak
-at the bottom. The converter's contribution does fall with the bandwidth (36.5 → 10.2 µV), because
-its noise is white; the front end's does not.
+**The two noises lie at opposite ends.** 10–50 kHz is a thirteenth of the band and 13.5 dB quieter:
+the converter's part falls from 77 to 4 µV, because it sits at the top; the front end's only from 28
+to 17, because it sits where the signal does, at the bottom.
 
-**And none of this wants a faster converter**, for two separate reasons:
+**And the amplitude wants no other converter; the edge would gain from a quieter one:**
 
 - **On timing, a higher rate adds nothing.** The signal is band-limited by the RC chain, so sampling
   above twice the band top carries no further information about it — sinc interpolation reconstructs
   the waveform exactly, and the CFD already interpolates. The timing floor is the rise time (~0.7 µs
   at the 512 kHz band top) and the in-band SNR, not the sample spacing.
-- **On amplitude, a higher rate is worth under 3 dB.** Raising `f_DATA` reduces the *converter's*
-  noise folded into the band, and at the built gain the converter costs the system **4.1 dB** over
-  the full band and **1.4 dB** in the amplitude product (§5's product table) — removing all of it
-  could save at most that, and the floor it lowers is under outdoor QRN, which is the bound that
-  matters.
+- **On noise, the converter costs the whole band 10.5 dB and the amplitude product 0.3 dB.** The
+  10.5 dB weigh on the edge of a weak pulse only: at a threshold of 1 nT, a quiet site's, the pulse
+  stands 34 dB over the 18.8 pT. An edge taken from 5–350 kHz instead has the best ratio of noise to
+  rise time, 6.6 pT over two thirds of the band.
 
 **So the multi-rate architecture is free at the present 2²⁰ and should be built there.** What
 follows is a separate argument, and it is about the filter's *shape* rather than about noise.
@@ -1188,28 +1224,29 @@ not exist on this board** — nothing on it wants feedstock.
     runtime call**. The pad ceilings against `DCLK` 2²⁵ are in the I/O AC table, read below.
   - **The BOR option byte stays DISABLED** — its thresholds run 2.1–2.7 V, all above the 1.8 V
     rail; enabled, the part would never leave reset. POR/PDR supervise; PVD optional.
-  - **`VCORE` comes from the internal LDO, not the internal SMPS** — the SMPS's 1.8 V output demands
-    `VDDSMPS` ≥ 2.3 V, which a 1.8 V `VDD` (= `VDDSMPS`) cannot give. The LDO runs from 1.62 V up;
-    do not let a CubeMX default select the SMPS. **`VCAP`: 2.2 µF ±20 % on each of the two pins,
+  - **`VCORE` comes from the internal LDO**, which runs from 1.62 V up; the order code without a `Q`
+    has no step-down converter inside (DS13195, §2). **`VCAP`: 2.2 µF ±20 % on each of the two pins,
     ESR < 100 mΩ** (Table 25) — 2× 1 µF 50 V 0805 a pin.
   - **The core scale is VOS0, and it is the only one that reaches 2²⁸** — VOS1 stops at 225 MHz.
     VOS0's conditions: **`VDD` ≥ 1.71 V** and **`TJ` ≤ 105 °C** (Table 24). Both hold, the first one
     tightly: the 1.8 V rail stands **5 % above the floor**, and the POR release threshold reaches
     the same 1.71 V from below — so the buck's tolerance *plus its load-step transient* must never
-    dip under 1.71 V. A ±1 % part clears it: 1.782 V at the feedback's low corner stands **72 mV
-    over the floor**, the room for the dip of this rail's step — the MCU's peripherals coming on,
-    ~60 mA — into the output's ceramics; **the dip is measured on the bench**, the first board's
-    rail on a scope at that step. `TJ` 105 °C stands 20 °C over the enclosure's ambient ceiling.
-    `VDD`'s fall rate must stay ≥ 10 µs/V (Table 28 — shapes the bulk discharge, not the operation).
-  - **Every kernel clock clears its VOS0 ceiling**: CPU/AXI/AHB 280 MHz (ours 268.4 — 4 %
-    under), PSSI 100 MHz receive with `PDCK`/`f_HCLK` ≤ 0.4, OCTOSPI 280
-    (2²⁷ passes on the kernel side), SPI 280, **SAI kernel 150 MHz — `DCLK` 2²⁵ has
-    4.5× under it**, the slave-mode bit-clock ceiling read below, internal ADC 50 MHz.
+    dip under 1.71 V. The part's ±1 % and its divider's two 1 % resistors make 1.758 V at the low
+    corner, **48 mV over the floor**, the room for the dip of this rail's step — the MCU's
+    peripherals coming on, ~60 mA — into the output's ceramics; **the dip is measured on the
+    bench**, the first board's rail on a scope at that step. `TJ` 105 °C stands 20 °C over the
+    enclosure's ambient ceiling. `VDD`'s fall rate must stay ≥ 10 µs/V (Table 28 — shapes the bulk
+    discharge, not the operation).
+  - **Every kernel clock clears its VOS0 ceiling**: CPU/AXI/AHB 280 MHz (ours 268.4 — 4 % under),
+    PSSI 100 MHz receive with `PDCK`/`f_HCLK` ≤ 0.4, OCTOSPI 280, SPI 280, **SAI kernel 150 MHz —
+    `DCLK` 2²⁵ has 4.5× under it**, the slave-mode bit-clock ceiling read below, internal ADC 50
+    MHz.
   - **The pad side holds too** (Tables 68/69): at 1.62–2.7 V, OSPEEDR 11, a pin drives
     **66 MHz into 30 pF with HSLV off and 90 MHz with it on** (175 MHz into 10 pF) — the MCO's
     2²⁵ = 33.6 MHz CLKIN output clears it either way, and every other output on this board is
-    slower. The OCTOSPI table closes the PSRAM's clock at **2²⁶** (octal DDR caps at
-    120 MHz). **And the SAI table closes the
+    slower. The OCTOSPI table closes the PSRAM's clock at **2²⁵**: octal DDR takes 100 MHz at
+    1.8 V, but 45 MHz with a data line on PF0 or PF1, where `IO0` and `IO1` are (Table 91,
+    note 6). **And the SAI table closes the
     last word**: slave receiver takes **50 MHz** at any `VDD` in range, so `DCLK` 2²⁵ =
     33.55 MHz passes with a third of margin; its 1 ns setup / 3 ns hold are met
     source-synchronously (data moves on the falling `DCLK` edge, reads on the rising — half a
@@ -1345,15 +1382,15 @@ The figures are AP Memory's rev. 1.2 sheet.
 
 | | |
 |---|---|
-| the part | **`APS25608N-OBR-BD`** — 256 Mb (32 M × 8), octal SPI DDR, 1.62–1.98 V; **mini-BGA 24, 6 × 8 × 1.2 mm, pitch 1.0 mm, ball 0.4 mm**, package code `BD`; the standard grade, `T_C` −40…85 °C (`-OBRX-BD` is the 105 °C grade and is not needed). 200 MHz on the sheet, 2²⁶ here |
-| the balls | `CE#` A2 · `CLK` B2 · `DQS/DM` C3 · `ADQ0` D3 · `ADQ1` D2 · `ADQ2` C4 · `ADQ3` D4 · `ADQ4` D5 · `ADQ5` E3 · `ADQ6` E2 · `ADQ7` E1 · `VDD` D1, E4 · `VSS` C1, E5 · `RST#` A3 · `RFU` C2 (a second `CE#`, left open) · the rest `NC`. **`VDDQ` is `VDD` inside the part** — two supply balls, one rail |
+| the part | **`APS25608N-OBR-BD`** — 256 Mb (32 M × 8), octal SPI DDR, 1.62–1.98 V; **mini-BGA 24, 6 × 8 × 1.2 mm, pitch 1.0 mm, ball 0.4 mm**, package code `BD`; the standard grade, `T_C` −40…85 °C (`-OBRX-BD` is the 105 °C grade and is not needed). 200 MHz on the sheet, 2²⁵ here |
+| the balls | `CE#` A3 · `CLK` B2 · `DQS/DM` C3 · `ADQ0` D3 · `ADQ1` D2 · `ADQ2` C4 · `ADQ3` D4 · `ADQ4` D5 · `ADQ5` E3 · `ADQ6` E2 · `ADQ7` E1 · `VDD` D1, E4 · `VSS` C1, E5 · `RST#` A4 · `RFU` C2 (a second `CE#`, left open) · the rest `NC`. **`VDDQ` is `VDD` inside the part** — two supply balls, one rail |
 | `RESET#` | **left open** — a weak pull-up inside; the firmware resets by the Global Reset command (four clocked `CE#` lows) after the 150 µs power-up phase |
 | power-up | `CE#` tracks `VDD` within 200 mV and `CLK` stays low through the first 150 µs — the **10 kΩ pull-up on `NCS`** and the MCU's pins at reset do both; Halfsleep and deep power-down are usable only 1 ms and 500 µs after that |
 | the bus | `IO0`–`IO7` PF0–PF2 · PF3 · PG0 · PG1 · PG10 · PG11 · `DQS` PF12 · `CLK` PF4 · `NCS` PG12; `NCLK` PF5 not used, single-ended clock. Source-synchronous: no series part on the data lines or `DQS`, traces ≤ 30 mm and matched to ±5 mm over an unbroken ground — **the sheet allows 15 pF of load**, and the pads are 5–6 pF; **33 Ω at the MCU's `CLK` pad**, the house series part on a fast line. Output drive 25 Ω, the default |
 | `NCS` | **10 kΩ to the 1.8 V** — deselected while the MCU's pins are high-Z at boot, and the power-up condition above |
 | decoupling | **the sheet's two**: a low-ESR **1 µF** at the supply balls (the house 1 µF 50 V) and a **10 µF** beside the part (the house 10 µF 50 V 1206) for the self-refresh bursts — 25 mA peaks of tens of µs in standby, which the regulator does not see. No filter part: a digital load on a digital rail |
-| current | **≤ 20 mA while a record is written** (the sheet: 5 mA at 13 MHz, 19 mA at 133 MHz, 2²⁶ between them); standby **≤ 680 µA at 85 °C**, 90 µA typical at 25 °C; Halfsleep 40 µA typical, deep power-down ≤ 20 µA — none of them worth a mode on a board whose rails are sized for full load |
-| clock | 2²⁶ = 67.108864 MHz, the OCTOSPI kernel at 2²⁸ ÷ 4; DDR, so 134 MB/s on the bus — a 120 kB record is under a millisecond. **Write latency code 4 (`MR4[7:5]` = 100b, `F_max` 109 MHz)** — the default code 5 also holds, code 3 stops at 66 MHz and is under the clock. **`CE#` low ≤ 4 µs a burst (`t_CEM`)**: the OCTOSPI's `REFRESH` field caps a memory-mapped access at 268 clocks, so the peripheral breaks long DMA transfers by itself |
+| current | **≤ 20 mA while a record is written** (the sheet: 5 mA at 13 MHz, 19 mA at 133 MHz, 2²⁵ between them); standby **≤ 680 µA at 85 °C**, 90 µA typical at 25 °C; Halfsleep 40 µA typical, deep power-down ≤ 20 µA — none of them worth a mode on a board whose rails are sized for full load |
+| clock | 2²⁵ = 33.554432 MHz, the OCTOSPI kernel at 2²⁸ ÷ 8 — PF0 and PF1 hold it under 45 MHz; DDR, so 67 MB/s on the bus — a 120 kB record is two milliseconds. The default write latency, code 5, holds, and so does the shortest, code 3, `F_max` 66 MHz. **`CE#` low ≤ 4 µs a burst (`t_CEM`)**: the OCTOSPI's `REFRESH` field caps a memory-mapped access at 134 clocks, so the peripheral breaks long DMA transfers by itself |
 | when it runs | on this board while the learned classifier loads and collects — a population, above; Pip's image leaves it idle |
 
 ### The DMA budget, and where the buffers are allowed to live
@@ -1413,8 +1450,9 @@ channels and needs twice the bit-times, so fewer lanes never relieves the frame.
   (`GPIO4`, `GPIO5`, `DIN1`, `DIN0`) still carry 100 kΩ to `DGND`, as TI's own layout does, and
   `DOUT3`, the spare channel's lane, is not connected (§4, *The pins*).
 - **The channel-ID bits in the status byte check the lane**, because the lane *is* the rod: `CH_ID`
-  matching it and `RPT_DATA` clear prove the alignment, and `MOD_FLAG` marks a clipped sample
-  (§4) — the header is what frame-sync mode has in place of a `DRDY`.
+  matching it and `RPT_DATA` clear prove the alignment; a code at full scale marks a clipped sample
+  and `MOD_FLAG` is its second witness (§4) — the header is what frame-sync mode has in place of a
+  `DRDY`.
 - **A powered-down channel keeps its slot with frozen data.** The frame does not shorten and the DMA
   geometry does not change, so **Pip — this board under its own image — runs the identical data path
   and the identical buffer layout** (`pip/`).
@@ -1523,10 +1561,13 @@ at the most (SCPS264B, §7.5). Side B asks a driver of 150 Ω or less: the pin's
 
 **No translator input floats.** Every inbound line carries **100 kΩ to ground on the 3.3 V side**,
 so an empty socket — `TIME OUT` on every Tesla, and any socket on the bench — reads a defined low:
-`SD` quiet, `ALERT` quiet, `RXD` and `CLK` dead. Every outbound line carries 100 kΩ on the 1.8 V
-side for the processor's reset, when its pins are high-impedance: **`DE` and the PPS to ground** —
-the driver off and no edge — **`GAIN_SET` and `GAIN_RST` to ground**, the relays left where they
-are — **`TXD` to the 1.8 V**, a UART's idle.
+`SD` quiet, `ALERT` quiet, `RXD` and `CLK` dead. Every outbound line carries a resistor on the 1.8 V
+side for the processor's reset, when its pins are high-impedance: 100 kΩ to ground on **`DE`**, the
+driver off, and on **`GAIN_SET` and `GAIN_RST`**, the relays left where they are. **The PPS has 10
+kΩ**, because PA15 is `JTDI` and comes out of reset pulled up (RM0455 Rev 13, §11.3.1) by 30–50 kΩ
+(DS13195 Rev 8, Table 65),
+and an edge there is a false second. **Both `TXD` have 10 kΩ to the 1.8 V**, a UART's idle: the
+translator holds its inputs down with 288 kΩ and asks 30 kΩ or less against it (SCES875C, §7.3.4).
 
 **`NB IN` — the NodBus data body.**
 
@@ -1534,7 +1575,7 @@ are — **`TXD` to the 1.8 V**, a UART's idle.
 |---|---|---|
 | 1 | `CLK/PPS` | **in** — the 2²² wire clock, through `U25` onto PH0 `OSC_IN`, HSE bypass; 100 kΩ to ground on the 3.3 V side |
 | 2 | `GND` | the ground plane of the digital corner |
-| 3 | `TXD` | PB6 `USART1_TX` / `TIM4_CH1`, through `U26`; 100 kΩ to 1.8 V at the pin |
+| 3 | `TXD` | PB6 `USART1_TX` / `TIM4_CH1`, through `U26`; 10 kΩ to 1.8 V at the pin |
 | 4 | `RXD` | through `U25` onto PB7 `USART1_RX` / `TIM4_CH2` and PB3 `TIM2_CH2`; 100 kΩ to ground on the 3.3 V side |
 | 5 | `ID` | PC0 `ID_D`, `ADC12_INP10`; **10 kΩ 1 % to `VREF+`**, the 1.8 V — no translator, the reading is a ratio |
 | 6 | `ID_RET` | **not connected** — a measuring unit never meets a crossed cable |
@@ -1566,7 +1607,7 @@ always carries a Galvani board and never a crossed cable — any communication b
 |---|---|---|
 | 1 | `CLK/PPS` | **out** — PA15 `PPS_PIP`, `TIM2_CH1` compare, through `U26` and **33 Ω** at its output; Pip's second. 100 kΩ to ground at PA15 |
 | 2 | `GND` | the ground plane |
-| 3 | `TXD` | PA2 `TXD_PIP`, `USART2_TX` / `TIM15_CH1`, through `U26` — NMEA, and the ranging return; 100 kΩ to 1.8 V at the pin |
+| 3 | `TXD` | PA2 `TXD_PIP`, `USART2_TX` / `TIM15_CH1`, through `U26` — NMEA, and the ranging return; 10 kΩ to 1.8 V at the pin |
 | 4 | `RXD` | through `U25` onto PA3 `RXD_PIP`, `USART2_RX` / `TIM15_CH2` — Kronos's heartbeat and the ranging edge; 100 kΩ to ground on the 3.3 V side |
 | 5 | `ID` | PB0 `ID_PIP`, `ADC12_INP9`; **10 kΩ 1 % to `VREF+`** |
 | 6 | `ID_RET` | **not connected** — `TIME OUT` never meets a crossed cable |
@@ -1634,7 +1675,7 @@ board goes back to the H523.**
 | the converter's registers | **SPI1**, mode 1 (`CPOL` 0, `CPHA` 1), ≥ 2 MHz + `CS` PA4 | PA5 · PA6 · PA7 | the configuration port — written once at boot, `CLK_CNT` read once a second for the free-clock check, `STATUS` read on `ERROR`'s edge | mode 1, 2–10 MHz; `START` PD0, `RESET` PD1, `ERROR` PD2 on EXTI |
 | thermometers | **ADC1** | PC2 · PC3 · PC4 · PC5 | four NTCs, ratiometric to `VREF+` | 256× hardware oversampling, one DMA stream |
 | ID reads | **ADC1** | PC0 · PC1 · PB0 | `NB IN`'s data body, `PWR IN`'s power body and `TIME OUT`'s data body | read once at bring-up |
-| PSRAM | **OCTOSPI1**, port 2 | PF0–PF5 · PG0 · PG1 · PG10–PG12 · PF12 | the APS25608N, 32 MB octal DDR — the classifier's background model; a population | ≤ 2²⁶, DQS on PF12 |
+| PSRAM | **OCTOSPI1**, port 2 | PF0–PF5 · PG0 · PG1 · PG10–PG12 · PF12 | the APS25608N, 32 MB octal DDR — the classifier's background model; a population | 2²⁵, DQS on PF12 |
 | `TIME OUT`, Pip's socket | **USART2** + **TIM15** · TIM2 CH1 | PA2 · PA3 · PA15 · PE12 · PE13 | NMEA out and the PPS out, channel B outward — Kronos's capture end, this board's compare end. **Populated on every board; Tesla's image leaves it idle, Pip's serves it under Kronos's heartbeat** (`pip/FIRMWARE.md`) | 115 200 8N1; TIM15 the turnaround |
 | power body | **I2C1** through the `TCA9800` | PB8 · PB9 | the unit power board's `INA237` | 100 kHz; `ALERT` on PC8, EXTI |
 | the range relays | **GPIO** | PC6 `GAIN_SET` · PC7 `GAIN_RST` | the `DRV8210`'s two inputs, through `U26` (§2, *The range*) | one 20 ms pulse, never both |
@@ -1672,7 +1713,7 @@ free.
 | 17 | PF1 | `PS_IO1` | `OCTOSPIM_P2_IO1` | i/o | |
 | 18 | PF2 | `PS_IO2` | `OCTOSPIM_P2_IO2` | i/o | |
 | 19 | PF3 | `PS_IO3` | `OCTOSPIM_P2_IO3` | i/o | |
-| 20 | PF4 | `PS_CLK` | `OCTOSPIM_P2_CLK` | out | 2²⁶ at most — the pad table's 120 MHz octal-DDR ceiling |
+| 20 | PF4 | `PS_CLK` | `OCTOSPIM_P2_CLK` | out | 2²⁵ — the 45 MHz that PF0 and PF1 allow |
 | 21 | PF5 | `PS_NCLK` | `OCTOSPIM_P2_NCLK` | out | unused — single-ended clock; free if the drawing wants it |
 | 22 | VSS | | | | |
 | 23 | VDD | 1.8 V | | | |
@@ -1694,7 +1735,7 @@ free.
 | 39 | VDDA | 1.8 V through the shielded 2.2 µH `WPN252012H2R2MT`, 10 µF + 100 nF at the pins, `VREF+` on the same node | | | |
 | 40 | PA0 | — | | | free (ADC) |
 | 41 | PA1 | — | | | free (ADC) |
-| 42 | PA2 | `TXD_PIP` | `USART2_TX` / `TIM15_CH1` | out | `TIME OUT`, the second data body — Pip's NMEA to Kronos, through `U26`; 100 kΩ to 1.8 V |
+| 42 | PA2 | `TXD_PIP` | `USART2_TX` / `TIM15_CH1` | out | `TIME OUT`, the second data body — Pip's NMEA to Kronos, through `U26`; 10 kΩ to 1.8 V |
 | 43 | PH2 | — | | | free |
 | 44 | PH3 | — | | | free |
 | 45 | PH4 | — | | | free |
@@ -1702,7 +1743,7 @@ free.
 | 47 | PA3 | `RXD_PIP` | `USART2_RX` / `TIM15_CH2` | in | through `U25`; Kronos ranges this run, TIM15 turns the edge round |
 | 48 | VSS | | | | |
 | 49 | VDD | 1.8 V | | | |
-| 50 | PA4 | `CS_C` | GPIO | out | |
+| 50 | PA4 | `CS_C` | GPIO | out | ADS127L14 `CS`; 100 kΩ to 1.8 V |
 | 51 | PA5 | `SCLK_C` | `SPI1_SCK` | out | the converter's configuration port — a real port, written at boot |
 | 52 | PA6 | `DOUT_C` | `SPI1_MISO` | in | |
 | 53 | PA7 | `DIN_C` | `SPI1_MOSI` | out | |
@@ -1756,7 +1797,7 @@ free.
 | 101 | PD13 | `DCLK` | `SAI2_SCK_A` | in | the ADS127L14's bit clock, 2²⁵ — one net on two pins (PE5 too), 33 Ω at the converter |
 | 102 | VSS | | | | |
 | 103 | VDD | 1.8 V | | | |
-| 104 | PD14 | `PGOOD` | GPIO | in | the 1.8 V `TPS629206`'s `PG` |
+| 104 | PD14 | `PGOOD` | GPIO | in | the 1.8 V `TPS629206`'s `PG`, an open drain on the pin's own pull-up |
 | 105 | PD15 | — | | | free |
 | 106 | PG2 | — | | | free |
 | 107 | PG3 | — | | | free |
@@ -1790,12 +1831,12 @@ free.
 | 135 | VSS | | | | |
 | 136 | VDD | 1.8 V | | | |
 | 137 | PA14 | `SWCLK` | SWD | in | |
-| 138 | PA15 | `PPS_PIP` | `TIM2_CH1` output compare | out | `TIME OUT`'s `CLK/PPS`, channel B outward through `U26` and 33 Ω — Pip's second, a timer edge on the timebase; 100 kΩ to ground |
+| 138 | PA15 | `PPS_PIP` | `TIM2_CH1` output compare | out | `TIME OUT`'s `CLK/PPS`, channel B outward through `U26` and 33 Ω — Pip's second, a timer edge on the timebase; 10 kΩ to ground |
 | 139 | PC10 | — | | | free |
 | 140 | PC11 | — | | | free |
 | 141 | PC12 | — | | | free |
-| 142 | PD0 | `START` | GPIO | out | ADS127L14 `START` |
-| 143 | PD1 | `RESET` | GPIO | out | ADS127L14 `RESET` |
+| 142 | PD0 | `START` | GPIO | out | ADS127L14 `START`; 100 kΩ to ground |
+| 143 | PD1 | `RESET` | GPIO | out | ADS127L14 `RESET`; 100 kΩ to ground |
 | 144 | PD2 | `ERROR` | GPIO, EXTI2 | in | the converter's `ERROR`, falling edge — its own 100 kΩ pull-up to `IOVDD`, the same 1.8 V |
 | 145 | PD3 | — | | | free |
 | 146 | PD4 | `LED` | GPIO | out | the status LED, fitted — 1 kΩ from the 3.3 V, the pin open-drain with its pulls off, one 50 ms blink a minute while healthy, two on a fault (`../core/HARDWARE.md`) |
@@ -1816,7 +1857,7 @@ free.
 | 161 | PB3 | `RXD` | `TIM2_CH2` capture | in | the same net as PB7 — the timebase captures the start edge of the card's frame |
 | 162 | PB4 | — | | | free |
 | 163 | PB5 | — | | | free |
-| 164 | PB6 | `TXD` | `USART1_TX` / `TIM4_CH1` | out | the NodBus link — through `U26` to `NB IN`; 100 kΩ to 1.8 V |
+| 164 | PB6 | `TXD` | `USART1_TX` / `TIM4_CH1` | out | the NodBus link — through `U26` to `NB IN`; 10 kΩ to 1.8 V |
 | 165 | PB7 | `RXD` | `USART1_RX` / `TIM4_CH2` | in | through `U25`; the pins switch USART → TIM4 for the ranging instant |
 | 166 | BOOT0 | 10 kΩ to ground | | | |
 | 167 | PB8 | `SCL` | `I2C1_SCL` | i/o | through the `TCA9800` to `PWR IN` — the `INA237`; no pull-up on this side |
@@ -1838,12 +1879,12 @@ PF6–PF11 · PF13–PF15 · PG2–PG9 · PG13–PG15 · PH2–PH15 · PI0–PI1
 
 | timer | bits | kernel | pins | job |
 |---|---|---|---|---|
-| **TIM4** | 16 | 2²⁸ | CH1 → PB6, CH2 ← PB7 | the ranging turnaround: one-pulse, triggered by the capture on CH2, the return raised on CH1 after `CCR` ticks; PWM-input mode on CH2 measures the incoming pulse's width. 244 µs of range at 2²⁸ — a port past 24 km runs it at ÷4 |
+| **TIM4** | 16 | 2²⁸ | CH1 → PB6, CH2 ← PB7 | the ranging turnaround: one-pulse, triggered by the capture on CH2, the return raised on CH1 after `CCR` ticks; CH2 captures both edges, so its second reading is the incoming pulse's width. 244 µs of range at 2²⁸ — a port past 24 km runs it at ÷4 |
 | **TIM2** | 32 | 2²⁸ | CH2 capture ← PB3 · **CH3 the slot compare, internal** · CH1 compare → PA15 | the free-running timebase; the card's frame start places the round on the grid. **CH3 fires the transmit slots and is ONE channel re-armed per slot** — slots never overlap inside a round, so the NOD count costs no channels and three NODs are three compare events on the one channel, not three of them. **CH1 is Pip's PPS** on Pip's image, one edge a second on the same counter, and idle on Tesla's, where `TIME OUT` is closed. **CH4 raises the converter's `START`** on a frame boundary, its compare asking a DMA write of GPIOD's `BSRR`; no pin of the timer's own. |
 | **TIM15** | 16 | 2²⁸ | CH1 → PA2, CH2 ← PA3 | `TIME OUT`'s turnaround — Kronos fires, this board returns the edge after `CCR` ticks |
 | the strike captures | | | none — the CFD is digital on the sampled stream | no timer channel is spent on a strike; how many captures the firmware runs is its own business |
 | **TIM6** | 16 | | | the housekeeping second (`FIRMWARE.md` §12) |
-| TIM1 · TIM3 · TIM5 · TIM8 · TIM12–TIM14 · TIM16 · TIM17 · LPTIM1–LPTIM5 | | | | free |
+| TIM1 · TIM3 · TIM5 · TIM8 · TIM12–TIM14 · TIM16 · TIM17 · LPTIM1–LPTIM3 | | | | free |
 | TIM7 | 16 | | | free — the other basic timer |
 
 ### Clock tree
@@ -1857,7 +1898,7 @@ PF6–PF11 · PF13–PF15 · PG2–PG9 · PG13–PG15 · PH2–PH15 · PI0–PI1
 | APB1/2 | ÷2; the timer kernels at 2²⁸ |
 | MCO1 | PLL1_Q, prescaler 1 → **2²⁵** on PA8 — the converter's `CLKIN` |
 | SAI kernels | slaves — the bit clock comes from the converter |
-| OCTOSPI kernel | 2²⁸ ÷ 4 = 2²⁶ |
+| OCTOSPI kernel | 2²⁸ ÷ 8 = 2²⁵ |
 | the clock gone | HSI fallback and the degraded flag; the off sequence drops the clock the same way and the returning feed is the wake (`../core/PROTOCOL.md` §7) |
 
 The one PLL, integer, no fractional divider; `f_DATA` = 2²⁵ / (2 · 16) = 2²⁰ follows from the
@@ -1881,15 +1922,15 @@ the thermometers read whenever the processor runs.
 
 | Ref | Part | LCSC class | Qty |
 |---|---|---|---|
-| U1..U6 | **`THS4551IDGKR`** FDA, VSSOP-8 (2 per channel, three channels) — the `DGK`, not the 2 × 2 mm `RUN`: 0.65 mm pitch, no bottom pad, hand-reworkable, the same body as `U10`; the WQFN's lower parasitics matter at hundreds of megahertz, two decades above the 27 MHz loop | Extended, stocked | 6 |
+| U1..U6 | **`THS4551IDGKR`** FDA, VSSOP-8 (2 per channel, three channels) — the `DGK`, not the 2 × 2 mm `RUN`: 0.65 mm pitch, no bottom pad, hand-reworkable, the same body as `U10`; the WQFN's lower parasitics matter at hundreds of megahertz, the loop closes at 70; `PD`, pin 7, to the part's own +5 V | Extended, stocked | 6 |
 | U9 | **ADS127L14IRSHT** quad ΔΣ ADC | Extended, stocked | 1 |
 | K1..K3 | **TE `IM41GR`** — the range relay, one a channel, latching (§2, *The range*) | Extended `C22418567` | 3 |
 | U16 | **`DRV8210DRLR`** — the relays' driver, 0.1 µF and 10 µF at `VM`, 1 nF from each output to ground (§2) | Extended `C3681297` | 1 |
 | U10 | **`REF6041IDGKR`** — the converter's 4.096 V reference, VSSOP-8, on the `AVDD1` LDO; 1 µF on `FILT`, 22 µF on the output, 100 nF at `VIN` (§4) | Extended | 1 |
 | U14 | **STM32H7A3IIT6** — the node MCU, same PCB | Extended | 1 |
 | U15 | **`APS25608N-OBR-BD`** — the OCTOSPI PSRAM, a position: fitted for the learned classifier, open for the rule set alone; `NCS` 10 kΩ to the 1.8 V, 33 Ω at `CLK`, 1 µF + 10 µF (§8) | Extended | 0–1 |
-| U11..U13 | **`LP2985IM5X-5.0`** — 5.0 V: `AVDD1` (max-speed mode needs 4.5–5.5 V) and the front-end rails, fed from the 5.4 V, each into the house π filter (§6); `ON/OFF` to `VIN`, 1 µF at `VIN`, 10 nF on `BYPASS` | Extended `C5380652` | 3 |
-| U23 | **`TPS629206`** — 12 V → 5.4 V for the three 5 V LDOs, forced PWM at 2.5 MHz (§6) | | 1 |
+| U11..U13 | **`LP2985IM5X-5.0`** — 5.0 V: `AVDD1` (max-speed mode needs 4.5–5.5 V) and the front-end rails, fed from the 5.4 V, each into the house π filter (§6); `ON/OFF` of the converter's to `VIN`, of the two front-end ones to the `AVDD1` rail, so the front ends come up behind the converter; 1 µF at `VIN`, 10 nF on `BYPASS` | Extended `C5380652` | 3 |
+| U23 | **`TPS629206`** — 12 V → 5.4 V for the three 5 V LDOs, forced PWM at 2.5 MHz (§6); each of the three converters with its own 2.2 µH and the cell's capacitors ([the buck cell](../galvani/HARDWARE.md)) | | 1 |
 | U22 | **`TPS629206`** — 12 V → 1.8 V for the MCU, never switched, forced PWM at 1 MHz (§6) | | 1 |
 | U24 | **`TPS629206`** — 12 V → 3.3 V, the interface rail, forced PWM at 2.5 MHz (§6) | | 1 |
 | D1..D3 | **BAV199** — the coil clamp, two diodes anti-parallel across each rod's pair, on the amplifier side of `Rs1` (§0.2) | Extended — `LBAV199LT1G` `C12740` | 3 |
@@ -1898,10 +1939,11 @@ the thermometers read whenever the processor runs.
 | L1 | **`WPN252012H2R2MT`** — shielded 2.2 µH, the station's buck-noise inductor: the MCU's `VDDA`/`VREF+` off the 1.8 V, into 10 µF + 100 nF (§6, §7) | Extended `C98350` | 1 |
 | L2..L5 | **`WPN252012H2R2MT`** — the station's shielded 2.2 µH: the converter's `IOVDD` and `AVDD2`, and the channel split behind the two 5.0 V front-end LDOs (§6) | Extended `C98350` | 4 |
 | L6 | **`WPN252012H2R2MT`** — the π behind the `AVDD1` and `REF6041` LDO, 10 µF + 100 nF on each side (§6) | Extended `C98350` | 1 |
+| L7..L9 | **`WPN252012H2R2MT`** — the coils of `U22`, `U23` and `U24` (§6) | Extended `C98350` | 3 |
 | FB | **`GZ2012D601TF`** — the 0805 bead, 600 Ω at 100 MHz, behind the inductors of `IOVDD` and `AVDD2`, for what reaches past the inductor's self-resonance, 32 MHz at the least (§6) | Basic `C1017` | 2 |
 | U25, U26 | **`SN74AXC8T245`** — the direction-set translators, 1.8 V ↔ 3.3 V, `OE#` to ground: `U25` inbound, `DIR1` and `DIR2` to ground; `U26` outbound, `DIR1` to the 1.8 V and `DIR2` to ground (§8, *The Galvani sockets*) | Extended | 2 |
 | U27 | **`TCA9800DGKR`** — the I²C buffer to `PWR IN`, `VCCB` on the 1.8 V, `VCCA` and `EN` on the 3.3 V (§8); LCSC `C2677364`, under a dollar | Extended | 1 |
-| R (sockets) | `ID_D`, `ID_P`, `ID_PIP` 10 kΩ 1 % to `VREF+` ×3 · `NB IN` and `TIME OUT` `LINE_EN` 10 kΩ to 3.3 V ×2 · the inbound lines 100 kΩ to ground ×7 · the outbound lines 100 kΩ ×7 · the I²C 4.7 kΩ ×2, to 3.3 V · 33 Ω on `TIME OUT` pin 1 (§8) | Basic | — |
+| R (sockets) | `ID_D`, `ID_P`, `ID_PIP` 10 kΩ 1 % to `VREF+` ×3 · `NB IN` and `TIME OUT` `LINE_EN` 10 kΩ to 3.3 V ×2 · the inbound lines 100 kΩ to ground ×7 · outbound, 100 kΩ to ground ×4, 10 kΩ to 1.8 V on both `TXD` and to ground on the PPS · the I²C 4.7 kΩ ×2, to 3.3 V · 33 Ω on `TIME OUT` pin 1 (§8) | Basic | — |
 | `NB IN` | Galvani data body, `BX2.54-2xNA` 2×6 — NodBus (§8, *The Galvani sockets*) | — | 1 |
 | `PWR IN` | Galvani power body, `BX2.54-2xNA` 2×4 — `A_SEL` to ground, so its board is 0x40; `ENABLE` not connected (§8) | — | 1 |
 | `12V` | **`DGPS2.5R-5.0`**, two-pole — the 12 V terminals, an input and a tap, off the unit power board's terminals (§8) | — | 2 |

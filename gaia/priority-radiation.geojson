@@ -2,8 +2,8 @@
  "type": "FeatureCollection",
  "properties": {
   "title": "NIC priority — radiation / cosmic-ray neutron monitoring",
-  "note": "Green circles = best sites for the neutron heads (Helion/Gadolin) as a cosmic-ray / space-weather monitor: LOW geomagnetic cutoff (high latitude) and/or HIGH altitude, where galactic-ray flux and solar-event ground enhancements are strongest. Green bands mark the high-latitude zones. (Honest note: this is the weakest 'priority geography' — the radiation heads are mainly local/relative alarms; the space-weather case is the one place a global siting map applies.)",
-  "sources": "NMDB neutron monitor network · Sputnik/space-weather context · quark/README.md"
+  "note": "Green circles = best sites for the neutron heads (Helion/Gadolin) as a cosmic-ray / space-weather monitor: LOW geomagnetic cutoff (high latitude) and/or HIGH altitude, where galactic-ray flux and solar-event ground enhancements are strongest. Green bands stand at 60° magnetic, where the cutoff falls under 1 GV. (Honest note: this is the weakest 'priority geography' — the radiation heads are mainly local/relative alarms; the space-weather case is the one place a global siting map applies.)",
+  "sources": "NMDB neutron monitor network · IGRF-14 (IAGA) · Sputnik/space-weather context · quark/README.md"
  },
  "features": [
   {
@@ -12,80 +12,152 @@
     "type": "LineString",
     "coordinates": [
      [
-      -180,
-      66
+      -180.0,
+      64.0
      ],
      [
-      -160,
-      66
+      -170.0,
+      63.0
      ],
      [
-      -140,
-      66
+      -160.0,
+      61.8
      ],
      [
-      -120,
-      66
+      -150.0,
+      60.2
      ],
      [
-      -100,
-      66
+      -140.0,
+      58.4
      ],
      [
-      -80,
-      66
+      -130.0,
+      56.5
      ],
      [
-      -60,
-      66
+      -120.0,
+      54.6
      ],
      [
-      -40,
-      66
+      -110.0,
+      52.8
      ],
      [
-      -20,
-      66
+      -100.0,
+      51.6
      ],
      [
-      0,
-      66
+      -90.0,
+      51.0
      ],
      [
-      20,
-      66
+      -80.0,
+      51.4
      ],
      [
-      40,
-      66
+      -70.0,
+      52.6
      ],
      [
-      60,
-      66
+      -60.0,
+      54.4
      ],
      [
-      80,
-      66
+      -50.0,
+      56.2
      ],
      [
-      100,
-      66
+      -40.0,
+      58.0
      ],
      [
-      120,
-      66
+      -30.0,
+      59.5
      ],
      [
-      140,
-      66
+      -20.0,
+      60.6
      ],
      [
-      160,
-      66
+      -10.0,
+      61.5
      ],
      [
-      180,
-      66
+      0.0,
+      62.2
+     ],
+     [
+      10.0,
+      62.6
+     ],
+     [
+      20.0,
+      62.8
+     ],
+     [
+      30.0,
+      63.0
+     ],
+     [
+      40.0,
+      63.0
+     ],
+     [
+      50.0,
+      63.0
+     ],
+     [
+      60.0,
+      63.0
+     ],
+     [
+      70.0,
+      63.0
+     ],
+     [
+      80.0,
+      63.1
+     ],
+     [
+      90.0,
+      63.3
+     ],
+     [
+      100.0,
+      63.6
+     ],
+     [
+      110.0,
+      63.9
+     ],
+     [
+      120.0,
+      64.3
+     ],
+     [
+      130.0,
+      64.7
+     ],
+     [
+      140.0,
+      65.0
+     ],
+     [
+      150.0,
+      65.1
+     ],
+     [
+      160.0,
+      65.0
+     ],
+     [
+      170.0,
+      64.6
+     ],
+     [
+      180.0,
+      64.0
      ]
     ]
    },
@@ -103,80 +175,152 @@
     "type": "LineString",
     "coordinates": [
      [
-      -180,
-      -66
+      -180.0,
+      -55.0
      ],
      [
-      -160,
-      -66
+      -170.0,
+      -57.5
      ],
      [
-      -140,
-      -66
+      -160.0,
+      -60.0
      ],
      [
-      -120,
-      -66
+      -150.0,
+      -62.6
      ],
      [
-      -100,
-      -66
+      -140.0,
+      -65.1
      ],
      [
-      -80,
-      -66
+      -130.0,
+      -67.5
      ],
      [
-      -60,
-      -66
+      -120.0,
+      -69.5
      ],
      [
-      -40,
-      -66
+      -110.0,
+      -71.2
      ],
      [
-      -20,
-      -66
+      -100.0,
+      -72.5
      ],
      [
-      0,
-      -66
+      -90.0,
+      -73.5
      ],
      [
-      20,
-      -66
+      -80.0,
+      -74.1
      ],
      [
-      40,
-      -66
+      -70.0,
+      -74.4
      ],
      [
-      60,
-      -66
+      -60.0,
+      -74.3
      ],
      [
-      80,
-      -66
+      -50.0,
+      -74.0
      ],
      [
-      100,
-      -66
+      -40.0,
+      -73.4
      ],
      [
-      120,
-      -66
+      -30.0,
+      -72.4
      ],
      [
-      140,
-      -66
+      -20.0,
+      -71.1
      ],
      [
-      160,
-      -66
+      -10.0,
+      -69.4
      ],
      [
-      180,
-      -66
+      0.0,
+      -67.5
+     ],
+     [
+      10.0,
+      -65.4
+     ],
+     [
+      20.0,
+      -63.1
+     ],
+     [
+      30.0,
+      -60.7
+     ],
+     [
+      40.0,
+      -58.2
+     ],
+     [
+      50.0,
+      -55.7
+     ],
+     [
+      60.0,
+      -53.2
+     ],
+     [
+      70.0,
+      -51.0
+     ],
+     [
+      80.0,
+      -49.2
+     ],
+     [
+      90.0,
+      -47.9
+     ],
+     [
+      100.0,
+      -47.1
+     ],
+     [
+      110.0,
+      -46.8
+     ],
+     [
+      120.0,
+      -46.8
+     ],
+     [
+      130.0,
+      -47.2
+     ],
+     [
+      140.0,
+      -48.0
+     ],
+     [
+      150.0,
+      -49.1
+     ],
+     [
+      160.0,
+      -50.8
+     ],
+     [
+      170.0,
+      -52.7
+     ],
+     [
+      180.0,
+      -55.0
      ]
     ]
    },

@@ -12,39 +12,41 @@
 
 ## 1. What the firmware is
 
-**One build for one board, whatever is populated on it.** The image probes its three SPI buses
-and the I²C at boot, keeps what answers, and runs the same acquisition, the same packing and the
-same bus contract with one sensor or five. No configuration switch, no recompilation, no jumper.
+**One image for both boards, whatever is populated on them.** It probes the SPI buses and the I²C at
+boot, keeps what answers, and runs the same acquisition, the same packing and the same bus contract
+on the strip and on the plate (`HARDWARE.md`, *The two boards*). No configuration switch, no
+recompilation, no jumper.
 
 **The node is dumb on purpose.** It owns no wall clock, no storage, no policy. What it does is
-bounded and small: it locks to the wire clock, samples five sensors on that clock, levels the
-seismic axes through one matrix, packs 32 B, and fires one frame per period in its slot. The one
-piece of arithmetic on the node is the 3×3 matrix multiply per sample; the trigger's assessment, the
-recording rule and the compression are the head's; the tilt angle, the temperature correction and
-the joining of the two accelerometers are the server's.
+bounded and small: it locks to the wire clock, samples its sensors on that clock, brings the fast
+ones down to 128 a second, levels the motion through one matrix, packs 32 B, and fires one frame per
+period in its slot. Its arithmetic is two low-pass filters, one 3×3 matrix multiply a sample and one
+mean a minute, the still zero (§7). The trigger's assessment, the recording rule and the compression
+are the head's; the temperature correction and the joining of the accelerometers and the geophones
+are the server's.
 
 | | |
 |---|---|
 | bus | NodBus, type **5**, one slot; 40 B DATA at 128 frames/s, 12 B CONTROL in the gaps, `SUB` 0 |
 | clock | the spur's 2²² on `OSC_IN`, PLL to 2²⁷; every sensor clock a division of it |
-| sensors | ADXL355 (SPI1) · ICM-42688-P (SPI2) · SCL3300 (SPI3) · RM3100 (SPI3, option) · TMP117/STS35 (I3C1 in I²C legacy, option) · an NTC between the coils (ADC, option) |
-| payload | 15 axes × 2 B + 2 reserve = 32 B, fixed, zeros where a sensor is absent; the trigger and the supply are the header's flags |
-| report frame | `kind` 6, once a `REPORT_INTERVAL` (60 s), in the fourth frame-time of its own block behind the data: `VBUS` · `CURRENT` raw · the TMP117 · the coil NTC, int16 in 0.01 °C, positions 1–3 zeros; a reply owed goes first. `GET HEALTH` answers a `kind` 8 frame — the four die temperatures, then the error counters (`../core/PROTOCOL.md` §5) |
-| rates | ADXL355 and ICM at 128 Hz, phase-locked; the RM3100 polled at 32 Hz and interpolated onto the grid as Gauss's is; the SCL3300 slow, latest value carried; the supply and the board's temperatures in the `REPORT` frame once a minute, the dies' on `GET HEALTH` |
-| load | under 3 % of the M33 at 2²⁷: five SPI reads, one matrix per axis set, one CRC, one DMA transmit per period |
+| sensors | both boards: ADXL355 (SPI1) · SCH16T-K01 (SPI2) · TMP117/STS35 (I3C1 in I²C legacy, option). The strip: RM3100 (SPI3) and an NTC between its coils (ADC), option. The plate: three geophones on an ADS127L14 (SPI3 its registers, SPI4 its samples) |
+| payload | 32 B, fixed, one map a board (`BUS.md`), zeros where a sensor is absent; the trigger and the supply are the header's flags |
+| report frame | `kind` 6, once a `REPORT_INTERVAL` (60 s), in the fourth frame-time of its own block behind the data: `VBUS` · `CURRENT` raw, 0 on the strip, which has no meter · the TMP117 · the coil NTC, int16 in 0.01 °C, positions 1–3 zeros; a reply owed goes first. `GET HEALTH` answers a `kind` 8 frame — the die temperatures, then the error counters (`../core/PROTOCOL.md` §5) |
+| rates | the ADXL355 at 128 Hz, phase-locked; the SCH16T read 1024 times a second on the node's pulse and brought down 8:1; the geophones 8192 a second, 64:1; the RM3100 polled at 32 Hz and interpolated onto the grid as Gauss's is; the still zero once in 64 s; the supply and the board's temperatures in the `REPORT` frame once a minute, the dies' on `GET HEALTH` |
+| load | under 5 % of the M33 at 2²⁷: the SCH16T's seven answers 1024 times a second, ~230 000 products a second in the two filters, one matrix per axis set, one CRC, one DMA transmit per period |
 
 ## 2. Boot
 
 | # | step | what happens | if it fails |
 |---|---|---|---|
-| 1 | reset | every `CS` high, `DE` low, `LINE_EN` is tied and not a pin; IWDG started at **1 s** and fed from the main loop only | — |
-| 2 | RC | HSI; the flash cells read (§11): the persisted set (NUMBER, slot, `BUSCFG`), the levelling matrix, the ranges, the SCL3300 mode, the present-mask; the tag computed — CRC-16-CCITT over the whole 96-bit UID | a set that fails its check is no set: the node boots as fresh |
-| 3 | probe | SPI1: ADXL355 `DEVID_AD` = 0xAD, `PARTID` = 0xED · SPI2: ICM `WHO_AM_I` = 0x47 · SPI3, `CS_SCL`: SCL3300 `WHOAMI` = 0xC1 · SPI3, `CS_RM`: RM3100 `REVID` = 0x22 · I3C1 in I²C legacy: TMP117 at 0x48, `DEVICE_ID` = 0x117, or the STS35 at 0x4A · the coil NTC: a divider reading off the rails. What answers is present; what does not is absent and skipped for the whole run | **a present-mask that differs from the persisted one forces a fresh enrolment** — population is identity; the node stays on 38 400 and waits for a sweep |
-| 4 | seismic source | ADXL355 present → it is the seismic and the levelling source; absent → the ICM's accelerometer is both | neither present: the node enrols and streams the slow sensors alone, `HEALTH`, `FAULT` up says why |
-| 5 | configure | every sensor written from scratch — no sensor keeps NV state (§6): ADXL355 range, `DRDY`→`INT1`, external clock and sync; ICM `RTC_MODE`, pin 9 as `CLKIN`, accel and gyro ranges, 100 Hz ODR field, `INT1` data-ready; SCL3300 its persisted mode; RM3100 its cycle counts and continuous-measurement off; TMP117 continuous, 1 s | a sensor that does not take its configuration (read-back mismatch) is soft-reset once and then marked `NO_RESPONSE` |
-| 6 | IDs | ADC1 reads `ID_D` and `ID_P` once, ratiometric, 16× oversampled — the communication board and the power board on the node's sockets, into `HEALTH`, `FAULT` up | a ratio in no window is *unknown board*; the node runs anyway — the boards are the port's business |
-| 7 | the clock | the data body's `CLK` on `OSC_IN` validated — N clean periods at 2²² against the HSI — but **not taken**: a fresh node stays on RC at 38 400 until `BUSCFG`; a node with a persisted set locks HSE and listens on its persisted rung (§4) | no clock: RC, silent, waiting |
-| 8 | the sensor clocks | TIM1 (`EXT_CLK` 2²⁰), TIM15 (`CLKIN` 41.94304 kHz) and TIM3 (`SYNC` 128 Hz) are started **only once HSE is locked** — a sensor clocked off the HSI would latch a phase that is ±1 % off the grid and keep it | — |
+| 1 | reset | every `CS` high, `DE` low, `START_ADC` and `RST_ADC` low; IWDG started at **1 s** and fed from the main loop only | — |
+| 2 | RC | HSI; the flash cells read (§11): the persisted set (NUMBER, slot, `BUSCFG`), the levelling matrix, the geophones' matrix, the range, the present-mask; the tag computed — CRC-16-CCITT over the whole 96-bit UID | a set that fails its check is no set: the node boots as fresh |
+| 3 | probe | 250 ms after the reset, the SCH16T's turn-on time. SPI1: ADXL355 `DEVID_AD` = 0xAD, `PARTID` = 0xED · SPI2: SCH16T `ASIC_ID` = 0x21, `COMP_ID` = 0x23, the K01 · SPI3, `CS_ADC`, `RST_ADC` raised before it: ADS127L14 `DEV_ID` = 0x04, answered off its own oscillator, its state after a reset · SPI3, `CS_RM`: RM3100 `REVID` = 0x22 · I3C1 in I²C legacy: TMP117 at 0x48, `DEVICE_ID` = 0x117, or the STS35 at 0x4A · the coil NTC: a divider reading off the rails. What answers is present; what does not is absent and skipped for the whole run | **a present-mask that differs from the persisted one forces a fresh enrolment** — population is identity; the node stays on 38 400 and waits for a sweep |
+| 4 | seismic source | ADXL355 present → it is the seismic and the levelling source; absent → the SCH16T's accelerometer is both | neither present: the node enrols and streams the slow sensors alone, `HEALTH`, `FAULT` up says why |
+| 5 | configure | every sensor written from scratch — no sensor keeps NV state (§6): ADXL355 its range, `DRDY`→`INT1`, external clock and sync; SCH16T reset on `EXTRESN`, its filters, its outputs on, its status read clean and its start-up closed; ADS127L14 its `STATUS` cleared, the filter, the buffers, the port; RM3100 its cycle counts and continuous-measurement off; TMP117 continuous, 1 s | a sensor that does not take its configuration (read-back mismatch) is reset once and then marked `NO_RESPONSE` |
+| 6 | which board, and IDs | `STRIP` (PE3) low is the strip: no `ID` is read and no `INA237` polled, `SKEW` is 0. High is the plate: ADC1 reads `ID_D` and `ID_P` once, ratiometric, 16× oversampled — the communication board and the power board on its sockets. Into `HEALTH`, `FAULT` up | a ratio in no window is *unknown board*; the node runs anyway — the boards are the port's business |
+| 7 | the clock | the arriving `CLK` on `OSC_IN` validated — N clean periods at 2²² against the HSI — but **not taken**: a fresh node stays on RC at 38 400 until `BUSCFG`; a node with a persisted set locks HSE and listens on its persisted rung (§4) | no clock: RC, silent, waiting |
+| 8 | the sensor clocks | TIM1 (`EXT_CLK` 2²⁰), TIM3 (`SYNC` 128 Hz), TIM15 (`SYNC_SCH` 1024 Hz) and TIM8 (`CLKIN` 2²⁴) are started **only once HSE is locked** — a sensor clocked off the HSI would latch a phase that is ±1 % off the grid and keep it. The converter then takes `CLKIN` for its own oscillator, `CLK_SEL` 1, hears no `START` for 150 µs after it, has the checksum of its settings written and switched on (§6), and gets its `START` (§5) | — |
 
 **The boot log.** The unit keeps NIC-SDK's boot log (`BOOTLOG.md` there): a record of 64 B a start,
 the last 64 starts kept through power-off, the steps of this table its steps. **Open, until the
@@ -89,7 +91,7 @@ with a persisted set answers with the name it holds and lets the sweep validate 
 **`BUSCFG`** arrives as three broadcasts — `NODE_COUNT`, `FRAME_RATE` (the code; 7 is 128 Hz),
 `RUNG` (2²⁰ alone, 2²¹ chained). On the third the node validates the clock it has been hearing
 (N clean periods at 2²²), switches HSE onto it, locks PLL1 to 2²⁷, moves the USART to the rung,
-starts TIM1, TIM15 and TIM3, and computes its deadline: **round start + (slot − 1) × width**, the
+starts the sensor clocks (§5), and computes its deadline: **round start + (slot − 1) × width**, the
 width `4 × 40 B × 10 bits / rung` — 763 µs at 2²¹, 1.53 ms at 2²⁰. The set is written to the
 cells under one check.
 
@@ -99,8 +101,8 @@ header and `frame` = 0 at that capture **less `ROUTE`** — the origin is placed
 route early, in ticks of 2²⁷, so the grid is the card's and not the delayed one
 (`../core/PROTOCOL.md` §7). From that origin TIM2 counts the period, 2¹⁶ ticks of 2²³
 = 2²⁰ ticks of 2²⁷ = 7.8125 ms, and `frame` increments on every period, `unix.0` on every 128th.
-**The ADXL355's `SYNC` pulse train (TIM3) is started from the same origin, 0.54 frame late**
-(§5), so that what each sample describes falls exactly on a frame boundary.
+**The sensors' pulses are started from the same origin, each with its own offset** (§5), so that
+what a sample describes falls exactly on a frame boundary.
 
 **The slot.** A TIM2 compare fires the transmit: the frame is already assembled in the DMA buffer,
 `DE` (PE2, a GPIO) goes up, the USART starts at the compare, `DE` drops on the USART's
@@ -120,21 +122,21 @@ taken by every node. `TICK` is ignored by a running node.
 after its DATA frame the node switches PB6/PB7 from USART1 to TIM4, raises `DE`, and TIM4 runs
 one-pulse mode — CH2's capture of the incoming edge starts the counter, CH1 raises the return at
 `CCR` = **256 ticks** (1.91 µs, past the incoming pulse's tail and the driver's turnaround) and
-drops it at `ARR` = `CCR` + the width the card asked for; CH2 in PWM-input mode captures both edges
-of the incoming pulse and the width goes up in the next frame's `status` register on `GET`. Then the
+drops it at `ARR` = `CCR` + the width the card asked for; CH2 captures both edges, the first starts
+the counter and the second reads the incoming pulse's width, which goes up on `GET STATUS`. Then the
 pins go back to the USART. No interrupt is in the path; the constant is 256 ticks by construction.
 
-**The rejoin.** After any reset the node reads three things: is the clock there, does it hold a
-set, has it heard the phase. Clock and set → HSE locked, the USART on the persisted rung,
-listen; any frame with a good CRC proves the rung, a second of nothing tries the other one. The
-phase comes from the card's `TICK`, valid at its start-bit edge, which TIM2 CH2 captured. The
-node fires in the next round with `status` 1 REJOINED on its first frame. **The sensors are
-restarted** at that point so their phase re-locks (the ADXL355 by its `SYNC` train, the ICM by
-a standby–run cycle). No clock → RC, silent, wait for a sweep. Clock and no set → 38 400, silent,
-wait for a sweep.
+**The rejoin.** After any reset the node reads three things: is the clock there, does it hold a set,
+has it heard the phase. Clock and set → HSE locked, the USART on the persisted rung, listen; any
+frame with a good CRC proves the rung, a second of nothing tries the other one. The phase comes from
+the card's `TICK`, valid at its start-bit edge, which TIM2 CH2 captured. The node fires in the next
+round with `status` 1 REJOINED on its first frame. **The sensors are phased anew** at that point —
+the ADXL355 and the SCH16T by their pulse trains, the converter by its `START` — and until both
+filters are full, 8 frames, the frames carry `status` 4 WARMUP. No clock → RC, silent, wait for a
+sweep. Clock and no set → 38 400, silent, wait for a sweep.
 
-**`END`.** The sensors into standby (ADXL355 `POWER_CTL` standby, ICM `PWR_MGMT0` off,
-SCL3300 power-down command, RM3100 idle), the ring flushed and the answer sent, the sensor clocks
+**`END`.** The sensors at rest (ADXL355 `POWER_CTL` standby, the converter's `START` low, the SCH16T
+no longer read, RM3100 idle), the ring flushed and the answer sent, the sensor clocks
 kept running, the USART kept listening; the next CONTROL frame addressed to the node wakes it, the
 sensors are reconfigured from scratch and re-phased on the next `SYNC`-equivalent — the node waits
 for a `TICK` and restarts its sensor clocks at that edge. `END` takes no argument: what follows it
@@ -151,78 +153,89 @@ advances `frame`. The sub-second position of a sample is `frame` — 7 bits — 
 rides the wire: the sample instants are on the grid by construction, because the sensors are
 clocked off the same PLL.
 
-**128 Hz, sampled directly.** Six times the ~20 Hz seismic band, a quarter of the traffic of
-500 Hz, and 2⁷, so the sub-second index is a clean 7-bit field. The two clocked sensors' own ODR
-grids share no value below 500 Hz at their nominal clocks, so the clocks are tuned instead — each
-lands on 128 Hz by its own divider — and the node sends raw, one sample to one frame, with no
-decimation on it.
+**128 Hz**: six times the ~20 Hz seismic band, a quarter of the traffic of 500 Hz, and 2⁷, so the
+sub-second index is a clean 7-bit field.
 
-**Three sensor clocks, three timers, all integer divisions of 2²⁷:**
+**The sensor clocks, all integer divisions of 2²⁷:**
 
 | | timer | division | value | into |
 |---|---|---|---|---|
 | ADXL355 `EXT_CLK` | TIM1 CH1, PWM 50 % | ÷128 | **2²⁰ = 1.048576 MHz** | pin 13 `INT2` |
-| ADXL355 `SYNC` | TIM3 CH1, prescaler 16, `ARR` 65535, `CCR` 33; the counter preloaded so the first pulse lands **35 389 prescaled ticks = 4.219 ms** after the origin | ÷2²⁰ | **128 Hz**, a 3.9 µs pulse, **0.54 frame after each frame boundary** | pin 14 `DRDY` |
-| ICM-42688-P `CLKIN` | TIM15 CH1, PWM 50 %, `ARR` 3199 | ÷3200 | **41.94304 kHz** | pin 9 |
+| ADXL355 `SYNC` | TIM3 CH4, prescaler 16, `ARR` 65535, `CCR` 33; the counter preloaded so the first pulse lands **35 389 prescaled ticks = 4.219 ms** after the origin | ÷2²⁰ | **128 Hz**, a 3.9 µs pulse, **0.54 frame after each frame boundary** | pin 14 `DRDY` |
+| SCH16T `SYNC` | TIM15 CH1, prescaler 2, `ARR` 65535, `CCR` 8192; the counter preloaded so a pulse lands **38 483 prescaled ticks = 0.573 ms** after the origin | ÷2¹⁷ | **1024 Hz**, a 122 µs pulse | pin 20 `DRY_SYNC` |
+| ADS127L14 `CLKIN`, plate | TIM8 CH1, `ARR` 7, PWM 50 % | ÷8 | **2²⁴ = 16.777216 MHz** | pin 16 |
 
-The ADXL355 runs in full external-clock mode (`EXT_SYNC` 01, `EXT_CLK` 1): its ODR tap ÷8192 lands
-on 2²⁰ / 8192 = **128 Hz exactly**, and the `SYNC` pulse pins each sample's phase to the frame
+**One frame carries one instant.** Every field of frame `N + 4` describes the start of frame `N`: a
+fixed lag of four frames, Gauss's, and a constant the archive subtracts. Four is what the two
+filters below need; the channels that come sooner wait in the ring. It costs nothing, because the
+node holds its frames for `DELAY` anyway, never under 8 (§8).
+
+**The ADXL355** runs in full external-clock mode (`EXT_SYNC` 01, `EXT_CLK` 1): its ODR tap ÷8192
+lands on 2²⁰ / 8192 = **128 Hz exactly**, and the `SYNC` pulse pins each sample's phase to the frame
 boundary; the 2.4 % above the part's nominal 1.024 MHz is inside its working tolerance — the part's
-own internal clock is guaranteed across ~±2.6 %, and its whole grid scales with `EXT_CLK`. The ICM's
-100 Hz ODR field scales with `CLKIN`: 100 × 41 943.04 / 32 768 = **128 Hz exactly**, in the middle
-of the part's 31–50 kHz window. **Each sensor's digital filter delays what its sample describes —
-`LAT`, per sensor, from its datasheet** (`../core/PROTOCOL.md` §7). **ADXL355: 1.54 ODR cycles** —
-Table 9 of its datasheet (Rev. A), the 125 Hz row, in the external-sync mode without interpolation
-the data "represents a sample point group delay earlier in time"; at our 128 Hz that is
-**12.03 ms**. The delay is in cycles, so it does not move with the clock. **The `SYNC` train is
-placed 0.54 frame after the frame boundary** — TIM3 preloaded so its first pulse lands 35
-389 prescaled ticks (4.219 ms) after the origin — and what the sample taken at that pulse describes
-is `boundary + 0.54 − 1.54` frames = **the start of the previous frame, exactly on the grid**; the
-0.005-cycle rounding of the table is 40 µs. The ADXL355's sample that describes the start of frame
-`N` arrives during frame `N + 1` and ships in frame **`N + 2`**: a fixed lag of two frames, a
-constant of the type the archive subtracts, as Gauss's four. **ICM-42688-P: 12.9 ms at the nominal
-100 Hz ODR** — its datasheet (DS-000347 v1.9, *Group Delay @DC*, 2nd-order UI filter, the default
-order, at `UI_FILT_BW` 5 = max(400 Hz, ODR)/16, 23.8 Hz) — plus the 2nd-order anti-alias filter at
-its reset bandwidths, computed at DC as √2 / (2π · BW): 0.19 ms on the accelerometer (1163 Hz) and
-0.38 ms on the gyro (~585 Hz). Every stage runs off `CLKIN`, so at our 128 Hz the whole scales by
-100/128: **accelerometer 10.23 ms = 1.31 frame, gyro 10.38 ms = 1.33 frame**. The ICM has no sync
-pin; its ODR's phase is set by the instant it is enabled and locked to `CLKIN` from then on. So it
-is enabled at a TIM2 instant chosen to put `DRDY` **0.31 frame after the frame boundary**; the first
-`DRDY`'s timestamp (the `INT_ICM` handler reads TIM2) checks the phase, and one re-enable corrects
-it if it missed by more than 0.02 frame. From then on every ICM sample describes the start of the
-previous frame — the gyro 0.15 ms before it, 1° at 20 Hz, accepted — and ships with the ADXL355's at
-the same two-frame lag. Both sensors ride the one payload at the one lag; the ring holds the frames
-between.
+own internal clock is guaranteed across ~±2.6 %, and its whole grid scales with `EXT_CLK`. **Its
+filter delays what a sample describes** by 1.54 ODR cycles (`LAT`, `../core/PROTOCOL.md` §7) — Table
+9 of its datasheet (Rev. A), the 125 Hz row, in the external-sync mode without interpolation the
+data "represents a sample point group delay earlier in time"; at our 128 Hz that is **12.03 ms**.
+The delay is in cycles, so it does not move with the clock. With the `SYNC` train 0.54 frame after
+the boundary, what the sample taken at a pulse describes is `boundary + 0.54 − 1.54` frames = **the
+start of the previous frame, exactly on the grid**; the 0.005-cycle rounding of the table is 40 µs.
 
-**The SCL3300 has no clock input** and free-runs on its own oscillator; it is read at the
-housekeeping cadence (§6) and carried at its latest value — its time is the frame's, exact
-enough for a tilt moving over minutes.
+**The SCH16T has no clock input, and it is told when.** It runs on its own 23.6 kHz and interpolates
+its outputs to sixteen times that, so they are never older than 3 µs, and one pulse on its `SYNC`
+gives all six axes one instant. The node gives the pulse 1024 times a second and reads the six
+straight after its edge. The chip's filter `LPF5` puts what it reads 1.5 ms (gyroscope) and 1.6 ms
+(accelerometer) back, typical (Table 9 of its sheet), so the pulses stand 1.55 ms after the instants
+they are for; the 0.05 ms left are 0.4° at 20 Hz. **Its own low filters are not used**: they leave
+their delay open by 2–8 ms between typical and maximum, `LPF5` by 0.5–1 ms, and the rest is done by
+the node's filter, whose delay is exact.
 
-**The RM3100 is Gauss's channel on this board and is read Gauss's way** (`../gauss/FIRMWARE.md` §4):
+**The geophones' converter samples on `CLKIN`**: sinc4 at OSR 1024, 2²⁴ / 2048 = **8192 a second**.
+`START` rises at an instant that puts the edges of `FSYNC` on the grid of 1/8192 s counted from the
+frame boundary; EXTI11 times one `FSYNC` against TIM2, and `START` is given again if it missed by
+more than 1 µs. The sinc4 takes two samples, 0.244 ms, the amplifier's `R_F` · `C_F` 0.365 ms:
+**0.609 ms, five samples**, so the sample that comes five after the boundary describes the boundary.
+
+**Two filters from one formula bring both to 128 a second**: `h(t) = sinc(128 t) · I₀(6 √(1 −
+(t/T)²)) / I₀(6)` inside `T` = 30/1024 s, its sum 1 — 59 taps at 1024 a second for the SCH16T's six
+axes, 479 at 8192 for the three geophones, made by the image at boot. Flat to 30 Hz within 0.02 dB,
+−6 dB at 64 Hz, −63 dB from 98 Hz up; what folds into the band under 20 Hz comes from above 108 Hz
+and is 68 dB down. The filter is symmetric, so it delays every frequency alike, and it is centred on
+the boundary it is for: the last sample it needs comes 3.82 frames after it, and that makes the lag
+four.
+
+**The strip's RM3100 is Gauss's channel and is read Gauss's way** (`../gauss/FIRMWARE.md` §4):
 `POLL` on a TIM2 compare every 4th frame, **32 Hz**; `DRDY` on PD10 (EXTI10) timestamps TIM2 in its
 handler — the handler's microseconds against a 6.8 ms conversion; the sample's instant is `DRDY`
 less 3.41 ms — the middle axis's middle — the three axes as one instant; and the frame at grid
 instant `g` carries the field at **`g − 4 frames`**, interpolated linearly between the two samples
-that bracket it — the same fixed lag as Gauss, so the archive subtracts one constant for both.
+that bracket it — the same fixed lag as Gauss and as the rest of this frame.
 
 ## 6. Acquisition — one period
 
-Every period is the same sequence, driven by two interrupts and one timer compare, with the
+Every period is the same sequence, driven by the sensors' pulses and one timer compare, with the
 processor asleep in `WFI` between them.
 
 ```
    t = 0        the frame boundary; the sensors' phases from it are §5's
-   t ≈ 2.4 ms   INT_ICM  (PB2, EXTI2) ─▶ SPI2 DMA: 12 B, accel X/Y/Z + gyro X/Y/Z 16-bit
+   8 times      TIM15 SYNC edge ─▶ SPI2: 7 × 48 bits, the six axes of the SCH16T, ~45 µs
+   always       SPI4 DMA, circular: the geophones, 16 B a sample, 64 samples a period
    t = 4.2 ms   TIM3 SYNC edge ─▶ the ADXL355 samples
    t ≈ 4.3 ms   INT_ADXL (PB0, EXTI0) ─▶ SPI1 DMA: 9 B, X/Y/Z 20-bit
-   after both   the levelling: three axis sets × R_level (FMAC, 3×3) ─▶ pack ─▶ the DMA buffer
-   every 16th   SPI3: the SCL3300 (read-latest, 4 × 32-bit pipelined frames, CRC-8 checked)
-   every 4th    SPI3: the RM3100 — POLL written on the compare, DRDY (PD10) timestamped, 9 B read; interpolated to g − 4 frames (§5)
-   every 128th  I2C1: the INA237 voltage and current ─▶ VIN, the SUPPLY flag outside the window; I3C1: the TMP117 (2 B) ─▶ the REPORT frame
-   every period nq-detect on the seismic source ─▶ the ALARM flag; an axis at its range ─▶ status 6
+   after it     nq-detect on this sample ─▶ the ALARM flag; an axis at its range ─▶ status 6
+   t ≈ 6.5 ms   both filters, centred three boundaries back ─▶ the levelling ─▶ pack ─▶ DMA buffer
+   every 4th    strip, SPI3: the RM3100 — POLL written on the compare, DRDY (PD10) timestamped,
+                9 B read; interpolated to g − 4 frames (§5)
+   every 128th  plate, I2C1: the INA237's voltage and current ─▶ VIN, the SUPPLY flag outside the
+                window; both, I3C1: the TMP117 (2 B) ─▶ the REPORT frame
    every 128th  the QC verdict ─▶ status 2 + FAULT, the detail in HEALTH
+   every 8192nd the still zero (§7) ─▶ the payload
    at the slot  TIM2 compare ─▶ DE up ─▶ USART1 DMA, 40 B ─▶ DE down ─▶ the echo checked
 ```
+
+**The SCH16T answers one frame late**: each 48-bit frame asks for one output and brings the one
+asked for before it, so six axes take seven. SPI2 runs at 2²³ Hz, `CS` rises for at least 450 ns
+between frames, and every answer's CRC-8 and status bits are checked.
 
 **The sensors' configuration**, written at boot and after every wake, never trusted to survive:
 
@@ -232,43 +245,49 @@ processor asleep in `WFI` between them.
 | | ODR / filter | ÷8192 tap, LPF ~32 Hz, no HPF | 128 Hz at 2²⁰ |
 | | clock | `EXT_SYNC` 01, `EXT_CLK` 1; `DRDY` on `INT1`, `INT2` = clock in, `DRDY` pin = sync in | phase-locked to the grid (§5) |
 | | mode | measurement; standby for a range write and on `END` | a range write needs standby — one or two samples perturbed, `status` 5 CHANGED |
-| ICM-42688-P | accel range | **±8 g** (`CFG` 1: ±2 / ±8 / ±16) | twice the strongest recorded ground acceleration; the ADXL355 owns everything under 2 g |
-| | gyro range | **±15.625 dps** (`CFG` 2) | the most sensitive — seismic rotation is tiny |
-| | ODR | the 100 Hz field, in `RTC_MODE` with pin 9 = `CLKIN` | 128 Hz at 41.94304 kHz |
-| | filters | UI filter 2nd order at `UI_FILT_BW` 5, accelerometer and gyro — 23.8 Hz at the nominal 100 Hz, 30.5 Hz at our `CLKIN`, under the 64 Hz Nyquist; the anti-alias filters at their reset bandwidths; no on-chip decimation | raw 1:1, one sample one frame; the group delays are §5's `LAT` |
-| | interrupts | `INT1` data-ready, push-pull, pulse | |
-| SCL3300 | mode | **Mode 1** (±90°) or **Mode 4** (±10°), `CFG` 3, chosen once at calibration (§7) | range against resolution; a near-level install takes Mode 4's 10 Hz LPF and lowest noise. The mode commands, CRC included: Mode 1 `0xB400001F` · Mode 2 `0xB4000102` · Mode 3 `0xB4000225` · Mode 4 `0xB4000338` |
-| | read | `ACC_X/Y/Z` and `TEMP`, 32-bit pipelined frames, CRC-8 poly 0x1D checked, `RS` bits checked | |
-| RM3100 | cycle counts | **200 per axis**, as Gauss — 2.27 ms an axis, 6.8 ms the three, 13 nT a count, from the manual's 440 Hz single-axis maximum | the LR timebase is `REXT`; the count sets resolution against time |
+| SCH16T | accelerometer | ±80 m/s², 20 bits, 0.3125 mm/s² a step | twice the strongest recorded ground acceleration; the ADXL355 owns everything under 2 g |
+| | gyroscope | ±300 °/s, 20 bits, 0.625 mdps a step | |
+| | outputs | the interpolated ones, read on `SYNC` | §5 |
+| | filter | `LPF5` on all six — 235 Hz the gyroscope, 210 Hz the accelerometer | the delay is known best, and what folds from around 1024 Hz is small |
+| | start | `EXTRESN` low for 2 ms, 250 ms, the filters, the sensors on, 250 ms, the status read, the start-up closed (`EOI`), the status read twice and clean | the order of PX4's open driver, `SCH16T.cpp` |
+| ADS127L14, plate | clock | `CLK_SEL` 1, the high-speed mode | 2²⁴ lies over the mid-speed mode's 12.8 MHz and under this one's 25.6 |
+| | filter | sinc4, OSR 1024 | 8192 a second |
+| | inputs | 1×, `CHn_BUFP` and `CHn_BUFN` on, channel 3 powered down | a steady microampere on the amplifiers, whatever the signal |
+| | reference | the low range, `REFP_BUF` on | 2.5 V; 3 µA a channel off the `REF3425` |
+| | port | one lane, `DP_TDM` 01b; the status byte on; `DCLK` = `CLKIN` ÷ 8 = 2²¹ | four slots of 32 bits in `FSYNC`'s high half, taken by SPI4 as a slave with `FSYNC` its select, active high (`SSIOP` 1; RM0481 Rev 6, §58.4.7): it starts on a rise of `FSYNC`, so its first word is channel 0's |
+| | watch | `SPI_CRC_EN`, `CLK_CNT_EN` on; the CRC-16 of the settings, 08h–50h, written into 05h and 06h, then `REG_CRC_EN` | a flipped bit in the settings, a stopped clock |
+| RM3100, strip | cycle counts | **200 per axis**, as Gauss — 2.27 ms an axis, 6.8 ms the three, 13 nT a count, from the manual's 440 Hz single-axis maximum | the LR timebase is `REXT`; the count sets resolution against time |
 | | mode | single measurement on `POLL`, `DRDY` on PD10 | no continuous mode — the chip idles between polls |
-| TMP117 | mode | continuous, 1 s, 8× averaging | the board temperature — the report frame's third word |
-| the coil NTC | the divider | switched on for the conversion only, once a minute | the coils' temperature — the report frame's fourth word |
+| TMP117 | mode | continuous, 1 s, 8× averaging | the board's temperature — the report frame's third word |
+| the coil NTC, strip | the divider | switched on for the conversion only, once a minute | the coils' temperature — the report frame's fourth word |
 
-**The levelling.** Every seismic axis set — the ADXL355's, the ICM accelerometer's, the ICM
-gyro's — is multiplied by the one stored matrix `R_level` (§7) before packing; the SCL3300 and
-RM3100 vectors are multiplied by the same matrix (the board's orientation is one thing). The
-ADXL355's 20-bit values go through the multiply at full width; the FMAC does three 3×3 products
-per period in a few hundred cycles.
+**The levelling.** Every motion vector — the ADXL355's, the SCH16T's two, the geophones' — and the
+RM3100's is multiplied by the one stored matrix `R_level` (§7) before packing: the board's
+orientation is one thing. The geophones pass their own matrix `M_geo` first, which makes three coils
+one sensor on the ADXL355's axes (§7). The products are summed in 64 bits, a few hundred cycles a
+period.
 
-**The packing** (`BUS.md`): each axis to **int16** — the ADXL355 by dividing off its low 4 bits
-toward zero (`drop_bits` 4, the surviving noise ~2.3 LSB — the dither that keeps averaging honest),
-the others as they are — then **saturated** to ±32767, so an axis at its range clips and never
-wraps, and the frame says so in its `status`, 6 CLIPPED (§9). Field order: ADXL X/Y/Z · ICM accel
-X/Y/Z · ICM gyro X/Y/Z · SCL3300 X/Y/Z · RM3100 X/Y/Z · bytes 30–31 reserve, 0. An absent sensor's
-six bytes are zeros. Little-endian throughout.
+**The packing** is the board's map in `BUS.md`, little-endian throughout: the ADXL355 to **int16**
+by dividing off its low 4 bits toward zero (`drop_bits` 4, the surviving noise ~2.3 LSB — the dither
+that keeps averaging honest), the SCH16T's accelerometer to int16 by dividing by 8, its gyroscope to
+int16 as it is, the geophones to **int24** as the converter gives them, the still zero at its latest
+value — then every field **saturated** at its end, so an axis at its range clips and never wraps,
+and the frame says so in its `status`, 6 CLIPPED (§9). An absent sensor's bytes are zeros.
 
-**The supply** is the `INA237`'s voltage and current on the power body, read once a second over
-I2C1 into `VIN`; outside `VIN_WINDOW` the node sets the **SUPPLY flag** in its own header and
-holds it while it lasts — no byte is streamed (`../core/PROTOCOL.md` §5).
+**The supply** is, on the plate, the `INA237`'s voltage and current on the power body, read once a
+second over I2C1 into `VIN`; outside `VIN_WINDOW` the node sets the **SUPPLY flag** in its own
+header and holds it while it lasts — no byte is streamed (`../core/PROTOCOL.md` §5). The strip has
+no meter; the source end of its run has.
 
-**The ALARM flag** in the header is **`nq-detect`**: a short-term / long-term average ratio on the
-seismic source's vertical axis after levelling — STA **0.5 s**, LTA **30 s**, trigger at **ratio
-4**, release at **1.5** — set while the condition lasts; the node holds no window and sends no
-event, the head decides what an alarm is worth (`../core/PROTOCOL.md` §9, `EVENT`). The LTA is not
-valid for its first 30 s after `SYNC` and the flag stays 0 until it is. The QC verdict is `status`
-2 SENSOR, the `FAULT` flag and `HEALTH` (§9), as on every unit; nothing of it rides the payload.
+**The ALARM flag** in the header is **`nq-detect`** on both boards alike: a short-term / long-term
+average ratio on the ADXL355's vertical axis after levelling, its newest sample — STA **0.5 s**, LTA
+**30 s**, trigger at **ratio 4**, release at **1.5** — set while the condition lasts; the node holds
+no window and sends no event, the head decides what an alarm is worth (`../core/PROTOCOL.md` §9,
+`EVENT`). The LTA is not valid for its first 30 s after `SYNC` and the flag stays 0 until it is. The
+QC verdict is `status` 2 SENSOR, the `FAULT` flag and `HEALTH` (§9), as on every unit; nothing of it
+rides the payload.
 
-## 7. Calibration — the levelling matrix
+## 7. Calibration — the levelling matrix and the still zero
 
 On `SET CALIBRATE` from the head (a register write; the head sends it in a quiet window after
 the 30-minute settle):
@@ -279,22 +298,45 @@ the 30-minute settle):
 3. the mean is gravity: normalised it is the new Z (toward the core); the old X crossed with it,
    normalised, is the new Y; Y crossed with Z is the new X — three vectors, one 3×3 matrix, no
    trigonometry;
-4. the tilt from level is read off the same vector as `(x² + y²) / (x² + y² + z²)` compared with
-   `sin² 10°`: within 10° the SCL3300 goes to **Mode 4**, otherwise **Mode 1**; the mode is written
-   to the sensor and to `CFG` 3;
-5. the matrix and the mode are written to the flash cells, `ACK` goes up in the node's slot, and
-   the first frame levelled with the new matrix carries `status` 5 CHANGED.
+4. the SCH16T's accelerometer is averaged over the same window and levelled; what its mean differs
+   by from the ADXL355's, axis by axis, is the two chips' own difference and is kept;
+5. the matrix and the difference are written to the flash cells, `ACK` goes up in the node's slot,
+   and the first frame levelled with the new matrix carries `status` 5 CHANGED.
 
 **Vibration does not disturb it.** Gravity is DC and ground motion is zero-mean about its
 equilibrium, so a long average leaves gravity; the quiet window and the variance bound keep an
 event out of it. **One exact path**: the full rotation matrix, never a small-angle shortcut, and it
 rotates the gyro's vector like the rest — at rest the gyro has no gravity of its own and inherits
-the board's orientation. The SCL3300's mode is a hardware range chosen here once, not a second
-formula.
+the board's orientation.
+
+**The matrix also says how the unit stands.** A lean of more than 3° is set right by hand and the
+unit calibrated again (`CONSTRUCTION.md`): the coils of the geophones hang off their middle by then,
+and a MEMS' drift of sensitivity begins to look like tilt.
 
 The matrix persists across resets and is applied from boot; `HARD_RESET` puts it back to the
-identity. Recalibration is needed only if the node has moved. The tilt angle is not
-computed here — the server takes the arctangent of the SCL3300 vector.
+identity. Recalibration is needed only if the node has moved.
+
+**The still zero.** The node goes on averaging: every 8192 frames, 64 s, it has the levelled mean of
+both accelerometers. A window whose variance exceeds (10 mg)² is thrown away and the last value
+stays. From the others come five bytes of the payload:
+
+- **the tilt since the calibration**, about both axes: `asin(x/g)` and `asin(y/g)` of the ADXL355's
+  mean, `g` its length — int16 in steps of 0.0005°, ±16°;
+- **the disagreement**: the largest over the three axes of what the two means differ by now less
+  what they differed by at the calibration — uint8 in steps of 0.125 mg, 254 for 31.75 mg and more.
+
+**Read together they say whose move it was.** A tilt with the disagreement at rest is the ground's,
+because both chips felt it; a disagreement that grows is a part's. Before the first quiet window the
+tilts read 0x8000 and the disagreement 0xFF; with one accelerometer alone the tilt is that one's and
+the disagreement stays 0xFF. The average leaves 0.0001° of the ADXL355's noise; what limits the tilt
+is the drift of the part, up to 0.7° over 85 K and ~0.1–0.2° in ten years, and that is what the
+second chip is there to show.
+
+**The geophones' own matrix, `M_geo`**, puts three coils on the ADXL355's axes and scale: which way
+each one's marked terminal swings, the ±7 % of its sensitivity, how square the three stand. It is
+found by laying the geophones over the ADXL355 in 1–20 Hz on one good shake — a few jumps beside the
+block are enough — on the server or on the bench, and written once by `SET`; until then it is the
+identity.
 
 ## 8. The control plane
 
@@ -307,10 +349,10 @@ computed here — the server takes the arctangent of the SCL3300 vector.
 | `TICK` | ignored while running; the phase source on a rejoin |
 | `END` | §4 |
 | `LOAD` · `APPLY` | an image or a table into the second flash slot, and its trial boot (`../core/PROTOCOL.md` §7) |
-| `HARD_RESET` | the NUMBER to 15, the matrix to the identity, the ranges and the mode to the defaults, the present-mask cleared; then a reset — the node comes up fresh at 38 400 |
+| `HARD_RESET` | the NUMBER to 15, both matrices to the identity, the range to its default, the present-mask cleared; then a reset — the node comes up fresh at 38 400 |
 | `RESEND frame · unix.0` | the frame from the circular buffer, in the second frame-time of the slot's block, behind the data (`../core/blocks/nodbus.md`) |
 | `GET reg` | up to 24 bits under `GET`; a wider register as a DATA frame, `kind` 5, the register number first |
-| `SET reg · value` | up to 24 bits in `arg2` and the two reserve bytes; a wider register — `R_level` — arrives as a `kind` 5 frame, the register number first; written, applied, `ACK`; a setting that reaches the sensor marks the first affected frame `status` 5 CHANGED |
+| `SET reg · value` | up to 24 bits in `arg2` and the two reserve bytes; a wider one — a matrix — arrives as a `kind` 5 frame, the register number first; written, applied, `ACK`; a setting that reaches the sensor marks the first affected frame `status` 5 CHANGED |
 
 **The registers** — the house block and the house positions are the house map's
 (`../core/blocks/modbus.md`, *The house map*):
@@ -318,25 +360,24 @@ computed here — the server takes the arctangent of the SCL3300 vector.
 | register | r/w | what |
 |---|---|---|
 | `0x0002 STATUS` | r | the node state (§3), the clock state, the present-mask, the ranging width last measured |
-| `0x0003 RAW` | r | one unlevelled sample of every present sensor — 30 B, `kind` 5 |
+| `0x0003 RAW` | r | one unlevelled sample of every present sensor, the payload's fields in their order without the still zero — 24 B on the strip, 27 on the plate, `kind` 5 |
 | `0x0010 CFG 0` | r/w | ADXL355 range: 0 ±2 g · 1 ±4 g · 2 ±8 g |
-| `0x0011 CFG 1` | r/w | ICM accel range: 0 ±2 g · 1 ±8 g · 2 ±16 g |
-| `0x0012 CFG 2` | r/w | ICM gyro range: 0 ±15.625 dps up to 7 ±2000 dps |
-| `0x0013 CFG 3` | r/w | SCL3300 mode 1..4 |
+| `0x0014 R_LEVEL` | r/w | the levelling matrix, nine int16 in steps of 2⁻¹⁴, by rows; `kind` 5 |
+| `0x0015 M_GEO` | r/w | plate: the geophones' matrix, the same form |
 | `0x0020 CALIBRATE` | w | 1 starts §7 |
 | `0x0021 RANGE` | w | arms the ranging turnaround for the next block, the value the width in ticks |
 | `0x0023 SELFTEST` | w | 1 runs the self-test in the next quiet window (§9) |
 | `0x0038 REPORT` | r | answers with the `REPORT` frame itself, `kind` 6 |
-| `0x003A HEALTH` | r | answers with the `HEALTH` frame, `kind` 8: the ADXL355 · ICM · SCL3300 · MCU die temperatures, int16 0.01 °C, then the error counters |
+| `0x003A HEALTH` | r | answers with the `HEALTH` frame, `kind` 8: the ADXL355 · SCH16T · MCU die temperatures, int16 0.01 °C, then the error counters |
 | `0xFF00 VERSION` | r | firmware version |
 | `0xFF01 IDENT` | r | the house code |
 | `0xFF02 TAG` | r | the CRC-16 of the UID, then the second tag, 4 B, `kind` 5 |
 | `0xFF03 slots` | r | 1 |
 | `0xFF04 HEALTH` | r | echo/CRC misses, resends served, clock losses, IWDG resets, I²C recoveries |
-| `0xFF09 SENSORS` | r | the present-mask: bit 0 ADXL355 · 1 ICM · 2 SCL3300 · 3 RM3100 · 4 TMP117 · 5 the coil NTC |
-| `0xFF0A VIN_WINDOW` | r/w | the supply window — minimum and maximum voltage in 0.1 V, maximum current in 10 mA; the SUPPLY flag outside it. The house register every unit with a power body carries; defaults 10.0 · 20.0 V and the run's measured load with margin |
+| `0xFF09 SENSORS` | r | the present-mask: bit 0 ADXL355 · 1 SCH16T · 2 the geophones' converter · 3 RM3100 · 4 TMP117 · 5 the coil NTC |
+| `0xFF0A VIN_WINDOW` | r/w | the supply window — minimum and maximum voltage in 0.1 V, maximum current in 10 mA; the SUPPLY flag outside it. The house register every unit with a power body carries, the plate among them; defaults 10.0 · 20.0 V and the run's measured load with margin |
 | `0xFF0B REPORT_INTERVAL` | r/w | seconds between `REPORT` frames, default 60; 0 disables. The house register every unit carries |
-| `0xFF10 ID` | r | the two `ID` codes read at boot |
+| `0xFF10 ID` | r | the two `ID` codes read at boot; on the strip, which has no bodies, the code of nothing plugged in |
 | `0xFF11 ROUTE` | r/w | the run's delay in ticks of 2²⁷, signed, ranged and written by the card, persisted (`../core/PROTOCOL.md` §7) |
 | `0xFF12 SKEW` | r | the board's own delays in the unit's ticks, an image constant (`../core/PROTOCOL.md` §7) |
 | `0xFF13 DELAY` | r/w | the frames the unit holds before it sends — written by its parent at floor-up, 32 on a Bifrost port, and persisted; never below 8, the image's floor; the buffer is 192 frames deep whatever it says, and `RESEND` is answered from it (`../core/PROTOCOL.md` §7) |
@@ -352,24 +393,33 @@ present-mask — read on `GET HEALTH`; every entry other than OK raises the head
 until it clears. Held for every position from boot — *not fitted* is `NO_RESPONSE` with the
 present-mask bit clear, never indistinguishable from a fitted sensor reading zero.
 
-**Self-test, in quiet windows.** When the head asks (`SET SELFTEST`) and `nq-detect` is quiet: the
-ADXL355's and the ICM's built-in self-test — a known internal force, the datasheet-bounded delta on
-each axis — and the SCL3300's `STO` self-test output; a delta outside the bound is `SELFTEST_FAIL`.
+**Self-test, in quiet windows**, when the head asks (`SET SELFTEST`) and `nq-detect` is quiet:
+
+- **the ADXL355's own** — a known internal force, the datasheet-bounded delta on each axis;
+- **the geophones' step**, on the plate: `CAL` is driven low for 1 s, 15.5 mV push 41 µA through
+  each coil and move it by 0.13 mm; let go, it returns with a time constant of 0.29 s. The height of
+  the step gives the coil and the amplifier, the time the spring and the magnet; both are compared
+  with the first test after the installation, kept in the cells, and 20 % off is `SELFTEST_FAIL`;
+- **the SCH16T needs none**: it watches itself and says how it is in the status bits of every
+  answer (Doc.No. 11624 Rev. 6, *Features*).
+
 The stream carries the disturbed samples with `status` 4 WARMUP for the test's duration; they are
 recorded like any other, and the server leaves them out by that code.
 
-**An axis at its range is no fault.** A strong shake takes the ADXL355 past ±2 g by design, and the
-ICM carries the peak. A frame with an axis at the end of its scale — the sensor's own reading there,
-or the levelled value at ±32767 — carries `status` 6 CLIPPED and raises nothing.
+**An axis at its range is no fault.** A strong shake takes the geophones past their amplifier's
+swing at 0.2 g and the ADXL355 past ±2 g by design, and the SCH16T carries the peak. A frame with an
+axis at the end of its scale — the sensor's own reading there, the amplifier's swing, or the
+levelled value at its last step — carries `status` 6 CLIPPED and raises nothing.
 
-**Value QC looks for a sensor that fails, once a second and never per sample.** *Dead*: a seismic
-axis that reads one constant for a second, at the end of its scale or anywhere on it — its noise
-moves it by a step or two, and no ground holds an axis past its range for a second. *Inconsistent*:
-the ICM accelerometer's levelled vertical more than 5 % of g from the ADXL355's for a second, with
-neither at its range. Either is `status` 2 SENSOR and the header's `FAULT`, the detail in `HEALTH`.
-A sensor found dead is soft-reset once, reconfigured, and its next frames carry `status` 4 WARMUP; a
-second failure within a minute is `DEGRADED` in `HEALTH`, `FAULT` up. **Flag, never fake**: the raw
-value always goes up.
+**Value QC looks for a sensor that fails, once a second and never per sample.** *Dead*: an axis that
+reads one constant for a second, at the end of its scale or anywhere on it — its noise moves it by a
+step or two, and no ground holds an axis past its range for a second. *Inconsistent*: the SCH16T's
+levelled vertical more than 5 % of g from the ADXL355's for a second, with neither at its range. *By
+its own word*: an error in the status bits of the SCH16T, in the converter's status byte or on its
+`ERROR` pin. Each is `status` 2 SENSOR and the header's `FAULT`, the detail in `HEALTH`. A sensor
+found dead is reset once, reconfigured, and its next frames carry `status` 4 WARMUP; a second
+failure within a minute is `DEGRADED` in `HEALTH`, `FAULT` up. **Flag, never fake**: the raw value
+always goes up.
 
 **Watchdogs.** The IWDG at 1 s, fed from the main loop after each period's packing; a hang is a
 reset and a rejoin (§4), counted in `HEALTH`. The CSS on HSE loss: NMI, HSI, mute, sensor clocks
@@ -383,12 +433,13 @@ No rail is cycled for it.
 
 | fault | what the node does |
 |---|---|
-| a sensor absent at boot | skipped; its six bytes zero; `HEALTH` NO_RESPONSE; the present-mask records it |
-| a sensor stops answering in operation (`WHO_AM_I` read every minute fails, or no `DRDY` for 8 periods) | soft reset by register, reconfigure, `WARMUP`; on a second failure `DEGRADED`, zeros in its fields, `HEALTH`, `FAULT` up |
-| the ADXL355 lost | the ICM's accelerometer becomes the seismic and levelling source until the next boot; `HEALTH`, `FAULT` up |
+| a sensor absent at boot | skipped; its bytes zero; `HEALTH` NO_RESPONSE; the present-mask records it |
+| a sensor stops answering in operation (its identity read every minute fails, or 8 periods bring no `DRDY`, no answer with a good CRC or no `FSYNC`) | reset — the ADXL355 by register, the SCH16T by `EXTRESN`, the converter by `RESET` — reconfigure, `WARMUP`; on a second failure `DEGRADED`, zeros in its fields, `HEALTH`, `FAULT` up |
+| the converter's slots out of order — the status byte before each sample names its channel | SPI4 stopped and started, which waits for a rise of `FSYNC`; `status` 2 SENSOR for the frames it cost; counted in `HEALTH` |
+| the ADXL355 lost | the SCH16T's accelerometer becomes the seismic and levelling source until the next boot; `HEALTH`, `FAULT` up |
 | the clock lost | CSS → mute → rejoin; no frame leaves off the clock |
 | a frame's echo fails CRC | `HEALTH` counts; the frame waits in the circular buffer for `RESEND` |
-| the supply outside `VIN_WINDOW`, or the `INA237` `ALERT` high (PC8) | the SUPPLY flag in the header until it clears; the node changes nothing — the source end decides |
+| on the plate, the supply outside `VIN_WINDOW`, or the `INA237` `ALERT` high (PC8) | the SUPPLY flag in the header until it clears; the node changes nothing — the source end decides |
 | brownout | the BOR at 2.7 V resets the node; a reset is a rejoin |
 | a `SET` to a register the node does not have | `ERROR` *no such register* |
 | population changed since the persisted set | full enrolment forced — 38 400, silent, waiting for a sweep |
@@ -407,8 +458,9 @@ on its own.
 | cell | content | written |
 |---|---|---|
 | the set | NUMBER, slot, `BUSCFG` (count, rate code, rung), one check over all; `ROUTE`, `DELAY` | at enrolment; on `SET` |
-| the matrix | `R_level`, nine floats | at calibration |
-| the ranges | `CFG` 0..3 | on `SET` |
+| the matrix | `R_level`, nine floats; the two chips' difference, three | at calibration |
+| the geophones | `M_geo`, nine floats; the first test's step and time | on `SET`; at the first self-test |
+| the range | `CFG` 0 | on `SET` |
 | the mask | the present-mask | at every boot where it changed |
 | the mount | `M_mount`, nine floats, the identity by default — for a board laid out differently | never in the base build |
 
@@ -420,32 +472,34 @@ that fails its check is no set.
 | resource | used | of |
 |---|---|---|
 | USARTs | 2 — USART1 the link, USART3 the echo | 7 |
-| SPI | 3 — one per seismic sensor, the RM3100 sharing SPI3 by `CS` | 4 |
-| I²C | 1 — I2C1: the `INA237` | 3 |
+| SPI | 4 — SPI1 the ADXL355, SPI2 the SCH16T, SPI3 the RM3100 or the converter's registers, SPI4 the converter's samples | 4 |
+| I²C | 1 — I2C1: the plate's `INA237` | 3 |
 | I3C | 1 — I3C1 in I²C legacy: the TMP117 | 2 |
-| DMA channels | 9 — SPI1/2/3 RX+TX, USART1 TX, USART3 RX, ADC1 | 16 |
-| timers | TIM2 timebase · TIM4 ranging · TIM1 `EXT_CLK` · TIM3 `SYNC` · TIM15 `CLKIN` · TIM6 housekeeping | |
-| interrupts, by priority | 0 the RXD capture (TIM2 CH2) · 1 the slot compare · 2 `INT_ADXL`, `INT_ICM` · 3 the SPI DMA completions · 4 the USART idle line · 5 I2C1, I3C1 · 6 TIM6 | |
-| SRAM | circular buffer 192 × 40 B = 7.7 kB · DMA buffers · STA/LTA state · ~2 kB | 272 KB |
+| DMA channels | 10 — SPI1/2/3 RX+TX, SPI4 RX, USART1 TX, USART3 RX, ADC1 | 16 |
+| timers | TIM2 timebase · TIM4 ranging · TIM1 `EXT_CLK` · TIM3 `SYNC` · TIM15 `SYNC_SCH` · TIM8 `CLKIN` · TIM6 housekeeping | |
+| interrupts, by priority | 0 the RXD capture (TIM2 CH2) · 1 the slot compare · 2 `INT_ADXL`, TIM15's pulse · 3 the SPI DMA completions · 4 the USART idle line · 5 I2C1, I3C1 · 6 TIM6 | |
+| SRAM | circular buffer 192 × 40 B = 7.7 kB · the filters' samples, 6 × 64 and 3 × 512 words, 7.7 kB, and their halves of coefficients, 1.1 kB · DMA buffers, 2 kB of them the converter's · STA/LTA state · ~2 kB | 272 KB |
 | flash | the image · the cells 2 × 8 KB | 512 KB |
-| CPU | < 3 % at 128 Hz; `WFI` between interrupts | 2²⁷ |
+| CPU | < 5 %; `WFI` between interrupts | 2²⁷ |
 
 **No interrupt sits in a timing path.** The frame's transmit starts on a timer compare, the
-`SYNC` edge is a timer capture, the sensor clocks are timer outputs, the ranging turnaround is a
-timer alone.
+`SYNC` edge is a timer capture, the sensors' clocks and pulses are timer outputs, the converter's
+samples come by DMA, the ranging turnaround is a timer alone.
 
 ## 13. What is tested, and where
 
 **On a PC, with the pins replaced by callbacks:** the enrolment state machine against a recorded
 sweep; the deadline arithmetic for every rung and slot; the packing at every range with railed and
-negative inputs; the levelling matrix against a synthetic gravity at 20 orientations; the STA/LTA on
-a recorded event and on quiet noise; an axis at its range sent as CLIPPED and no fault, the QC on a
-stuck axis and on a diverging pair; the cells with a torn write and a full sector; the rejoin from a
-`TICK`.
+negative inputs, both boards' maps; the two filters on a sweep, their band and their delay at each
+rate; the levelling matrix against a synthetic gravity at 20 orientations; the still zero on a tilt
+both chips feel and on a drift of one; the STA/LTA on a recorded event and on quiet noise; an axis
+at its range sent as CLIPPED and no fault, the QC on a stuck axis and on a diverging pair; the cells
+with a torn write and a full sector; the rejoin from a `TICK`.
 
-**On the bench, against `HARDWARE.md`:** `EXT_CLK` at 2²⁰ ± 0 and `CLKIN` at 41.94304 kHz on a
-counter; the ADXL355's `DRDY` within one `EXT_CLK` cycle of the `SYNC` edge; ICM and ADXL355
-sample instants a constant apart over an hour; the frame's start bit within ±1 tick of the slot
+**On the bench, against `HARDWARE.md`:** `EXT_CLK` at 2²⁰, `SYNC_SCH` at 1024 Hz and `CLKIN` at 2²⁴,
+± 0 on a counter; the ADXL355's `DRDY` within one `EXT_CLK` cycle of the `SYNC` edge; the board
+shaken at 5 and 20 Hz and every channel of a frame at one instant within 0.5 ms; the geophones' step
+against its reckoned height and time; the frame's start bit within ±1 tick of the slot
 deadline; the ranging turnaround at 256 ticks ± 1 over a hundred launches; a power-cycle rejoin
 in under 4 s; 24 h at 128 Hz with zero fillers on a bench spur; the IWDG reset and rejoin after a
 forced hang.

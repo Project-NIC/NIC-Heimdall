@@ -18,6 +18,8 @@
 #define NIC_CELL_HEAD   0xFFFDu      /* the head cell: the copy's count 4 · reserved 8 */
 #define NIC_CELL_SET    0xFFFEu      /* the set's check: count 1 · reserved 3 · CRC-32 4 · reserved 4 */
 
+/* A cell the flash reports with a double error is a torn one: read gives it back as zeros, which
+ * fail the check, and 0. Not 0 is a flash that does not answer, and the cells do not open. */
 typedef struct {
     int (*read)(void *ctx, uint32_t offset, uint8_t *b, size_t n);
     int (*program)(void *ctx, uint32_t offset, const uint8_t cell[NIC_CELL]);

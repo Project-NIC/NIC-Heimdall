@@ -65,24 +65,24 @@ reason to. Going to 3.3 V buys nothing and costs a second rail scheme. The stati
 3.3 V through the level shifters.
 
 **The rate is `21 × 2²¹` = 44.040192 MSPS a channel**, 88.080384 MHz on the pins. Interleaving costs
-half the encode rate, so the binary rung would be 2²⁵; this is the highest rate that keeps an
+half the encode rate, so the binary rung would be 2²⁵; this rate keeps an
 integer sample count **per second and per frame**, is made by an integer PLL, and leaves the pins
-under the PSSI's 100 MHz.
+12 % under the PSSI's 100 MHz.
 
 **What it delivers, per channel:**
 
 | channel | electrical pulse width | samples |
 |---|---|---|
 | CsI(Tl) gamma | 1 µs | **44.0** |
-| plastic beta — `EJ-240`'s 285 ns decay on Positron's 603 ns charge stage | ~600 ns | **~26** |
-| a single microcell's rise | 54 ns | **2.38** |
+| plastic beta — `EJ-240`'s 285 ns decay on Positron's 600 ns charge stage | ~600 ns | **~26** |
+| a single microcell's recharge | 95 ns | **4.2** |
 
 The first two are what the energy is read from. **The third is not measured**: the calibration
 ruler, the one-cell step, is a cumulant statistic of the dark stream between events
 (`SCINTILLATION.md`, *The calibration chain*) and asks nothing of the sample count; the next rung
 up would leave less than 8 % of margin on the PSSI pin and nothing wants it.
 
-**No high voltage is tracked on the scintillation side.** Nothing on the two boards exceeds ~30 V
+**No high voltage is tracked on the scintillation side.** Nothing on the two boards exceeds ~36 V
 but the photomultiplier's divider, −1200 V in its own corner under `Quark-Neutron/Positron`, fed
 from Helion's kV source.
 
@@ -94,6 +94,7 @@ from Helion's kV source.
 | [`FIRMWARE.md`](FIRMWARE.md) | the firmware, described — one image on this board and Positron's |
 | [`SCINTILLATION.md`](SCINTILLATION.md) | the gamma head's physics and front end, the calibration chain, the reference tables, the bill of materials |
 | [`BUS.md`](BUS.md) | the 32 B record, Photon's and Positron's |
+| [`calc/charge_stage.py`](calc/charge_stage.py) | the charge stages' margin, noise and range, and the ruler read through them |
 
 ## Licence
 

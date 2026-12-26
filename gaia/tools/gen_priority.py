@@ -1,11 +1,54 @@
 #!/usr/bin/env python3
 """Generate NIC priority-zone GeoJSON layers, one file per phenomenon.
 simplestyle-spec so GitHub renders them natively. Coordinates are [lon, lat],
-approximate / representative (siting guide, not survey data)."""
-import json, os
+approximate / representative (siting guide, not survey data).
 
-import os as _os
-OUT = _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))
+The magnetic lines — the dip equator, the anomaly's crests, the ovals, the cosmic-ray
+zones — are computed from IGRF-14 at 2025.0, about two minutes:  pip install ppigrf"""
+import json, os
+from datetime import datetime
+import numpy as np, ppigrf
+
+OUT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+WHEN, RE = datetime(2025, 1, 1), 6371.2
+LONS = np.arange(-180, 181, 10.0)
+
+def dip_latitude(lon, lat, h=350.0):
+    """atan(tan I / 2) at the height where a satellite's path crosses the ionosphere."""
+    e, n, u = [np.ravel(x) for x in ppigrf.igrf(lon, lat, h, WHEN)]
+    return np.degrees(np.arctan2(-u, 2 * np.hypot(e, n)))
+
+def apex_latitude(lon, lat, h=110.0):
+    """The magnetic latitude, without a sign, by the top of the field line that starts at
+    height h: cos^2 = r_start / r_top."""
+    r = np.full(len(lat), RE + h)
+    th, ph = np.radians(90 - lat), np.radians(np.asarray(lon, float))
+    def unit(r, th, ph):
+        b = np.array([np.ravel(x) for x in ppigrf.igrf_gc(r, np.degrees(th), np.degrees(ph) % 360, WHEN)])
+        return b / np.sqrt((b ** 2).sum(0))
+    out, top, up = np.sign(unit(r, th, ph)[0]), r.copy(), np.ones(len(r), bool)
+    while up.any():
+        ds = 0.05 * r * out
+        a = unit(r, th, ph)
+        rm, tm, pm = r + a[0]*ds/2, th + a[1]*ds/2/r, ph + a[2]*ds/2/(r*np.sin(th))
+        b = unit(rm, tm, pm)
+        r = np.where(up, r + b[0]*ds, r)
+        th = np.where(up, th + b[1]*ds/rm, th)
+        ph = np.where(up, ph + b[2]*ds/(rm*np.sin(tm)), ph)
+        up &= r > top
+        top = np.maximum(top, r)
+    return np.degrees(np.arccos(np.sqrt((RE + h) / top)))
+
+def contour(f, target, lo, hi):
+    """[lon, lat] along which f equals target, one crossing a meridian between lo and hi."""
+    a, b = np.full(len(LONS), float(lo)), np.full(len(LONS), float(hi))
+    side = f(LONS, a) > target
+    for _ in range(10):
+        m = (a + b) / 2
+        same = (f(LONS, m) > target) == side
+        a, b = np.where(same, m, a), np.where(same, b, m)
+    return [[float(x), round(float(y), 1)] for x, y in zip(LONS, (a + b) / 2)]
 
 def fc(title, note, sources, features):
     return {"type": "FeatureCollection",
@@ -67,7 +110,7 @@ tsites = [
  pt(151,46,"Kuril Islands","Steep deep flanks close in — short cable to full-transport water",RED,"star"),
  pt(141.5,38,"Japan Pacific islet","Co-sited with the DART/GSN backbone; magnetometer + borehole seismo",RED,"star"),
  pt(128,26,"Ryukyu (Okinawa arc)","Nankai/Ryukyu front; island chain spans the strike",RED,"star"),
- pt(125,14,"Luzon east coast","Manila Trench; deep water near shore",RED,"star"),
+ pt(125,14,"Luzon east coast","Philippine Trench; deep water near shore",RED,"star"),
  pt(98,-1,"Mentawai / Nias (Sumatra)","2004 source region; outer-arc islands over the toe",RED,"star"),
  pt(110,-8,"Java south coast islet","Sunda Trench; steep shelf drop",RED,"star"),
  pt(168,-17,"Vanuatu","New Hebrides arc; dense small islands, deep between them",RED,"star"),
@@ -83,7 +126,7 @@ write("priority-tsunami.geojson", fc(
  "Red lines = major subduction trenches (tsunami sources). Red stars = recommended island-arc array sites: "
  "the magnetometer sits at the toe of the island slope (deep water within ~km), the borehole seismo drops in a "
  "pipe, the radar watches the surface — short cables, no 50 km haul to the trench. Representative, not exhaustive.",
- "USGS/Global CMT · NOAA NCEI · gauss/README.md (The array) · daedalus/README.md (offshore node)",
+ "USGS/Global CMT · NOAA NCEI · gauss/ARRAY.md · atlantis/README.md",
  tren + tsites))
 
 # ─────────────────────────────────────────────────────────────────────────
@@ -97,7 +140,11 @@ ebelts = [
    "North Anatolian Fault","Istanbul gap; classic dense-network early-warning case","#dd6b20"),
  line([[-124,40],[-122.5,38],[-121,36.5],[-119.5,35],[-118,34],[-116.5,33.5]],
    "San Andreas (California)","ShakeAlert territory; the density argument proven","#dd6b20"),
- line([[-24,66],[-28,60],[-30,52],[-33,44],[-35,36],[-32,26],[-25,14],[-18,4],[-13,-2],[-12,-12],[-13,-22],[-14,-32],[-15,-42],[-16,-50]],
+ # the axis from P. Bird's PB2002 plate boundaries, a vertex where it bends
+ line([[-17.8,68.4],[-16.7,65.9],[-23.3,63.7],[-28.8,60.4],[-33.2,57.3],[-35.2,53],[-30,52],[-27.6,47.8],[-28.9,43.6],[-30.6,38.4],
+       [-36.4,35.3],[-40.7,31.8],[-44.7,26.8],[-45.1,23],[-46.5,17.6],[-45.1,14],[-43.9,11.5],[-41.1,10],[-38.2,7.7],[-32.9,4.8],
+       [-30.7,1.6],[-25,0.6],[-20.5,-0.5],[-12.9,-1.5],[-11.2,-6.8],[-14.8,-12.7],[-12.5,-18.7],[-13.5,-30.5],[-17.1,-36.5],
+       [-16.4,-42.9],[-10.1,-48.2],[-1.4,-54.1]],
    "Mid-Atlantic Ridge","Oceanic spreading seismicity (context; sparse land)","#dd6b20"),
  line([[36,15],[38,11],[39,7],[37,3],[36,-1],[35,-5],[34,-9],[33,-13],[32,-16]],
    "East African Rift","Continental rifting; almost no dense monitoring","#dd6b20"),
@@ -119,36 +166,36 @@ write("priority-earthquake.geojson", fc(
  "Orange lines = major seismic belts; orange circles = high-exposure, under-instrumented cities. This layer is the "
  "INLAND complement to the tsunami layer: dense cheap seismographs where people live and national networks are thin — "
  "the earthquake-early-warning density argument (Japan/California) taken to places that cannot afford it.",
- "USGS · Global CMT · GEM seismic hazard · quake/README.md",
+ "USGS · Global CMT · GEM seismic hazard · P. Bird, PB2002 (the ridge) · quake/README.md",
  ebelts + espots))
 
 # ─────────────────────────────────────────────────────────────────────────
 # 3. IONOSPHERE / TEC — where GNSS-TEC (Sputnik) pays off most
 # ─────────────────────────────────────────────────────────────────────────
 PUR = "#805ad5"
-def band(lat, name, why, jitter=0):
-    return line([[lon, lat + jitter*__import__('math').sin(lon/30.0)] for lon in range(-180,181,20)],
-                name, why, PUR, width=6, opacity=0.5)
+def band(coords, name, why):
+    return line(coords, name, why, PUR, width=6, opacity=0.5)
 tec = [
- band(12,"Equatorial Ionization Anomaly — north crest","EIA crest: strongest TEC + scintillation; GNSS-TEC science hotspot"),
- band(-12,"Equatorial Ionization Anomaly — south crest","EIA crest: strongest TEC + scintillation; GNSS-TEC science hotspot"),
- band(0,"Magnetic dip equator (approx)","Equatorial electrojet / plasma bubbles seed here"),
- band(67,"Auroral oval — north (approx)","Substorm currents, GIC driver; dB/dt + TEC together"),
- band(-67,"Auroral oval — south (approx)","Southern auroral zone counterpart"),
+ band(contour(dip_latitude, 12, -45, 45),"Equatorial Ionization Anomaly — north crest","EIA crest: strongest TEC + scintillation; GNSS-TEC science hotspot"),
+ band(contour(dip_latitude, -12, -45, 45),"Equatorial Ionization Anomaly — south crest","EIA crest: strongest TEC + scintillation; GNSS-TEC science hotspot"),
+ band(contour(dip_latitude, 0, -30, 30),"Magnetic dip equator","Equatorial electrojet / plasma bubbles seed here"),
+ band(contour(apex_latitude, 67, 45, 86),"Auroral oval — north (approx)","Substorm currents, GIC driver; dB/dt + TEC together"),
+ band(contour(apex_latitude, 67, -45, -88),"Auroral oval — south (approx)","Southern auroral zone counterpart"),
 ]
 tspots = [
- pt(-60,-15,"South America (Andes–Amazon)","EIA crest + the magnetic anomaly; premier scintillation zone",PUR,"circle"),
- pt(105,10,"SE Asia","EIA crest, dense population, few open TEC nodes",PUR,"circle"),
- pt(20,5,"West/Central Africa","EIA crest, almost no coverage",PUR,"circle"),
+ pt(-56.1,-15.6,"South America (Cuiabá)","EIA crest + the magnetic anomaly; premier scintillation zone",PUR,"circle"),
+ pt(108.2,16.05,"SE Asia (Da Nang)","EIA crest, dense population, few open TEC nodes",PUR,"circle"),
+ pt(25.2,0.5,"Central Africa (Kisangani)","EIA crest, almost no coverage",PUR,"circle"),
  pt(25,69,"Fennoscandia (auroral)","EISCAT/IMAGE latitude; substorm + GIC",PUR,"circle"),
  pt(-147,65,"Alaska (auroral)","Auroral TEC + GIC on the grid",PUR,"circle"),
 ]
 write("priority-tec.geojson", fc(
  "NIC priority — ionosphere / TEC (Sputnik GNSS)",
  "Purple bands = where GNSS-TEC (NIC-Sputnik) earns most: the two Equatorial Ionization Anomaly crests (~±10–15° of the "
- "magnetic dip equator — strongest TEC, scintillation, plasma bubbles) and the auroral ovals (~67° magnetic — substorm "
- "currents, geomagnetically-induced currents, dB/dt). Bands are approximate; the dip equator and ovals move with activity.",
- "IGS · Sputnik/README.md · space-weather literature (EIA, auroral electrojet)",
+ "magnetic dip equator, drawn at 12° — strongest TEC, scintillation, plasma bubbles) and the auroral ovals (~67° magnetic — "
+ "substorm currents, geomagnetically-induced currents, dB/dt). The lines are IGRF-14's for 2025; the crests and the ovals "
+ "move with activity.",
+ "IGRF-14 (IAGA) · IGS · sputnik/README.md · space-weather literature (EIA, auroral electrojet)",
  tec + tspots))
 
 # ─────────────────────────────────────────────────────────────────────────
@@ -163,19 +210,19 @@ rspots = [
  pt(15.5,78.2,"Svalbard","High-Arctic, low cutoff; space-weather forecasting",GRN,"circle"),
  pt(90.1,30.0,"Tibetan Plateau (~4500 m)","Altitude + mid-latitude; huge open gap",GRN,"circle"),
 ]
-rband = [
- line([[lon,66] for lon in range(-180,181,20)],
+rband = [   # 60° magnetic: the vertical cutoff, 14.9 GV · cos^4, falls under 1 GV poleward of it
+ line(contour(apex_latitude, 60, 40, 86),
    "High-latitude cosmic-ray zone (north)","Low geomagnetic cutoff → strongest galactic-ray + solar-event signal",GRN,4,0.4),
- line([[lon,-66] for lon in range(-180,181,20)],
+ line(contour(apex_latitude, 60, -40, -86),
    "High-latitude cosmic-ray zone (south)","Southern counterpart",GRN,4,0.4),
 ]
 write("priority-radiation.geojson", fc(
  "NIC priority — radiation / cosmic-ray neutron monitoring",
  "Green circles = best sites for the neutron heads (Helion/Gadolin) as a cosmic-ray / space-weather monitor: LOW "
  "geomagnetic cutoff (high latitude) and/or HIGH altitude, where galactic-ray flux and solar-event ground enhancements "
- "are strongest. Green bands mark the high-latitude zones. (Honest note: this is the weakest 'priority geography' — the "
+ "are strongest. Green bands stand at 60° magnetic, where the cutoff falls under 1 GV. (Honest note: this is the weakest 'priority geography' — the "
  "radiation heads are mainly local/relative alarms; the space-weather case is the one place a global siting map applies.)",
- "NMDB neutron monitor network · Sputnik/space-weather context · quark/README.md",
+ "NMDB neutron monitor network · IGRF-14 (IAGA) · Sputnik/space-weather context · quark/README.md",
  rband + rspots))
 
 print("done")

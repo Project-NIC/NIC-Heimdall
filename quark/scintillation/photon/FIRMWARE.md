@@ -34,11 +34,11 @@ on the board is read for it.
 
 **One image, two boards, three quantities.** The converter streams both channels interleaved — 88
 080 384 words a second on the pins, **44 040 192 samples a channel**, which word is which read once
-at boot from a per-channel test pattern (§B2 step 8) — into a ring the DMA fills without end; the
-firmware finds every pulse on a decimated view of the ring, integrates it at full rate, converts its
-area to keV — the screen channel sorts its peak instead — against the single-photoelectron ladder it
-maintains from the SiPM's own dark counts, and ships one 32 B record a frame, every field an
-accumulator reset on the second — or, in list mode, every energy. It holds each SiPM's bias by a
+at the lock from a per-channel test pattern (§B2 step 12) — into a ring the DMA fills without end;
+the firmware finds every pulse on a decimated view of the ring, integrates it at full rate, converts
+its area to keV — the screen channel sorts its peak instead — against the single-photoelectron
+ladder it maintains from the SiPM's own dark counts, and ships one 32 B record a frame, every field
+an accumulator reset on the second — or, in list mode, every energy. It holds each SiPM's bias by a
 servo on the 1 p.e. peak, corrects the crystal's light yield by temperature, watches the SiPM/PIN
 ratio on the gamma board, and in a burst reads the PIN as an ion chamber. It computes no dose rate
 in sieverts and no spectrum leaves unasked.
@@ -57,18 +57,20 @@ in sieverts and no spectrum leaves unasked.
 
 | # | step | what happens | if it fails |
 |---|---|---|---|
-| 1 | reset | `CSB` high, `PDWN` (PG2) high, `SYNC` (PG3) low, the amplifiers' `PD` (PG7 · PG8) low — off, the `THS4551`'s `PD` being active-low (SBOS778) — `BIAS_EN` (PE5, and PE6) low, the DACs at 0, `DE` low; the IWDG at **1 s**; the MPU: the ring in AXI SRAM non-cacheable, the pulse state in DTCM | — |
+| 1 | reset | `CSB` high, `PDWN` (PG2) high, `SYNC` (PG3) low, the amplifiers' `PD` (PG7 · PG8) low — off, the `THS4551`'s `PD` being active-low (SBOS778) — `BIAS_EN` (PE5, and PE6) low, the DACs at 0, `DE` low; **`HSLV0` set in `SYSCFG` and the option bit `VDDIO_HSLV` read** — `MCO2` does not reach 88 MHz at 1.8 V without the two (`HARDWARE.md`, *The converter's port*); the IWDG at **1 s**; the MPU: the ring in AXI SRAM non-cacheable, the pulse state in DTCM | the option bit clear: `HEALTH` DEGRADED *option byte*; the node runs the bus alone |
 | 2 | RC | HSI; the flash cells read (§B11): the set, the mode, the constants `k` per channel, the ratio constant, the bias windows, the crystal tempco, the ladder targets; the tag | a set that fails its check is no set |
 | 3 | the rails | `PGOOD` (PH2) read | low: `HEALTH` *rail*, `FAULT` up |
 | 4 | IDs | ADC1 reads `ID_D` (PC0), `ID_P` (PC1) once, ratiometric against `VREF+` | a ratio in no window is *unknown board*; the node runs |
-| 5 | the converter | `CHIP_ID` read over SPI3; `PDWN` low; 1.8 V parallel CMOS with the output mux on (`0x14`), twos complement, **clock divider ÷2 (`0x0B`)**, test pattern off, internal reference, `0x100` = 0x07; read back; **one `SYNC` pulse** — the ÷2 divider reset to a defined state; then the test patterns for step 8: channel A (`0x05` = 01) `0x0D` = positive full scale, channel B (`0x05` = 10) negative full scale | a mismatch: `PDWN` pulsed and repeated once; then `HEALTH` DEGRADED and the node runs the bus alone |
-| 6 | the clock | the data body's `CLK` on `OSC_IN` validated at 2²² and not taken until `BUSCFG`; `ENC` never off the HSI; on the board with the photomultiplier TIM3 starts with it, 2¹⁷ Hz on `HV_CLK` (PC6) to the kV source, which runs in Burst Mode until then | no clock: RC, silent |
-| 7 | the amplifiers, the bias | `PD` high; `BIAS_EN` high with the DAC at the persisted setpoint; `IBIAS_MON` read every 100 ms until it is inside the persisted window, **2 s** | out of window: `BIAS_EN` low, `HEALTH` NO_RESPONSE *SiPM n*; the other channel runs |
-| 8 | the ring | the PSSI through one `DMA1` stream into the 1 MB ring — 524 288 half-words, moved as 262 144 words, **5.95 ms**. A stream counts 65 535 transfers at most, so it runs double-buffered over eight blocks of 32 768 words, 744 µs each: at every change of block the handler writes the address of the next but one, and at every fourth, every 2.98 ms, half the ring goes to the scan; **the A/B parity read from the first words** — positive full scale is channel A, negative is B, and the DMA's start is asynchronous to the converter, so this and not the `SYNC` is what fixes it; the test patterns cleared (`0x0D` = 0 on both); the two spare lines checked to read zero | the pattern not seen, or a spare line at one: `HEALTH` DEGRADED *bus* |
-| 9 | the PSRAM | where the cells say it is loaded: a pattern written and read back through OCTOSPI1 at 2²⁶ — the part answers or it does not | no answer, or a wrong one: `HEALTH` DEGRADED *PSRAM*; the two-record fallback runs. Not loaded is no fault: the fallback is that board's own way |
-| 10 | the thermometers | ADC1: `NTC_EN` high, the NTC dividers read once against `VREF+`, low again; the crystal's reading through the B-curve. I2C1: the `INA237` through the `TCA9800` configured; `ALERT` (PC8) an EXTI on the rising edge — high is the alarm, the 100 kΩ holds it low | a divider at either rail — open or shorted: `HEALTH` NO_RESPONSE *thermometer*; the tempco correction held at 1 |
-| 11 | the ladder | 1 s of the dark stream read (§B6) before the first energy is believed; until then events ship with `status` 4 WARMUP | no ladder in 10 s (a third cumulant at zero: no dark counts, a dead SiPM or no bias): `HEALTH` DEGRADED *ladder* for that channel |
-| 12 | enrol | §B4 | — |
+| 5 | the thermometers | ADC1: `NTC_EN` high, 10 ms, the NTC dividers read once against `VREF+`, low again; the crystal's reading through the B-curve. I2C1: the `INA237` through the `TCA9800` configured; `ALERT` (PC8) an EXTI on the rising edge — high is the alarm, the 100 kΩ holds it low | a divider at either rail — open or shorted: `HEALTH` NO_RESPONSE *thermometer*; the tempco correction held at 1, the bias window at its value for 20 °C |
+| 6 | the converter, awake | `PDWN` low, 1 ms for its reference and `VCM`; `CHIP_ID` read over SPI3 | no answer: `PDWN` pulsed and repeated once; then `HEALTH` DEGRADED and the node runs the bus alone |
+| 7 | the amplifiers, the bias | `PD` high; `BIAS_EN` high with the DAC at the persisted setpoint; `IBIAS_MON` read every 100 ms until it is inside the window, **2 s**. **The window is the persisted one × 2^((T − 20)/10)**, `T` the SiPM's own thermometer; where that puts the expected current under 250 nA, the monitor's floor, there is no lower limit | out of window: `BIAS_EN` low, `HEALTH` NO_RESPONSE *SiPM n*; the other channel runs |
+| 8 | the PSRAM | where the cells say it is loaded: a pattern written and read back through OCTOSPI1 — the part answers or it does not | no answer, or a wrong one: `HEALTH` DEGRADED *PSRAM*; the two-record fallback runs. Not loaded is no fault: the fallback is that board's own way |
+| 9 | enrol | §B4 | — |
+| | **on the way into `LOCKED`** | **`BUSCFG` is taken, and from here the converter has its clock** | |
+| 10 | the clock | the data body's `CLK` on `OSC_IN` validated at 2²² before `BUSCFG` and taken with it; `ENC` starts, and never off the HSI; on the board with the photomultiplier TIM3 starts with it, 2¹⁷ Hz on `HV_CLK` (PC6) to the kV source, which runs in Burst Mode until then | no clock: RC, silent |
+| 11 | the converter, configured | 1.8 V parallel CMOS with the output mux on (`0x14`), twos complement, **clock divider ÷2 (`0x0B`)**, internal reference, `0x100` = 0x07, **then the transfer bit, `0xFF` = 1**: nothing written to `0x08`–`0x18` acts before it (AD9251, Rev. B); read back; **one `SYNC` pulse** — the ÷2 divider reset to a defined state; then the test patterns for the next step: channel A (`0x05` = 01) `0x0D` = positive full scale, channel B (`0x05` = 10) negative full scale, and the transfer bit again | a mismatch: `PDWN` pulsed and repeated once; then `HEALTH` DEGRADED and the node runs the bus alone |
+| 12 | the ring | the PSSI through one `DMA1` stream into the 1 MB ring — 524 288 half-words, moved as 262 144 words, **5.95 ms**. A stream counts 65 535 transfers at most, so it runs double-buffered over eight blocks of 32 768 words, 744 µs each: at every change of block the handler writes the address of the next but one, and at every fourth, every 2.98 ms, half the ring goes to the scan; **the A/B parity read from the first words** — positive full scale is channel A, negative is B, and the DMA's start is asynchronous to the converter, so this and not the `SYNC` is what fixes it; the test patterns cleared (`0x0D` = 0 on both, the transfer bit); the two spare lines checked to read zero | the pattern not seen, or a spare line at one: `HEALTH` DEGRADED *bus* |
+| 13 | the ladder | 16 s of the dark stream read (§B6), 128 s with the SiPM under −20 °C, before the first energy is believed; until then events ship with `status` 4 WARMUP | no ladder by then (a third cumulant at zero: no dark counts, a dead SiPM or no bias): `HEALTH` DEGRADED *ladder* for that channel |
 
 **The boot log.** The unit keeps NIC-SDK's boot log (`BOOTLOG.md` there): a record of 64 B a start,
 the last 64 starts kept through power-off, the steps of this table its steps. **Open, until the
@@ -78,12 +80,12 @@ contract (`../../../core/PROTOCOL.md` §7) will carry.
 ## B3. The states
 
 The NOD state machine of every H7A3 unit (`../../../tesla/FIRMWARE.md` §3): `RC` → `ENROLLED` →
-`LOCKED` (`ENC` running, the ring filling, the ladder building, nothing sent) → `RUNNING` (`SYNC`
-loaded the index; records go up) · `ENDED` on `END` (`PDWN` high, `PD` low, `BIAS_EN` low, the ring
-flushed and answered, the USART listening) · the CSS NMI on a lost clock (`PDWN` high first, mute,
-the rejoin). **`Quark-Neutron/Positron` is one NOD** — one board, one clock, one converter, one
-NUMBER, one slot and one ring of records; the neutron channel is four bytes of that record
-(`BUS.md`).
+`LOCKED` (`ENC` running, the converter configured, the ring filling, the ladder building, nothing
+sent) → `RUNNING` (`SYNC` loaded the index; records go up) · `ENDED` on `END` (`BIAS_EN` low, `PD`
+low, `PDWN` high, the ring flushed and answered, the USART listening) · the CSS NMI on a lost clock
+(`PD` low and `PDWN` high first, mute, the rejoin and steps 10–13 again). **`Quark-Neutron/Positron`
+is one NOD** — one board, one clock, one converter, one NUMBER, one slot and one ring of records;
+the neutron channel is four bytes of that record (`BUS.md`).
 
 ## B4. The bus — the unit's side
 
@@ -116,14 +118,16 @@ microseconds.
    the ring ── every 2.98 ms half ──▶ THE SCAN: every 16th sample of each channel against the threshold
                                             │  (a pulse's 1.5 µs tail is ~66 samples; every 16th still sees it 4 times)
                                             ▼  on a crossing:
-                                     THE PULSE: the full-rate samples from 32 before to 128 after the crossing;
+                                     THE PULSE: the full-rate samples from 32 before to 128 after the crossing,
+                                       61 after on the block;
                                        baseline = the mean of the 32 before; area = Σ(sample − baseline)
                                        over the tail; peak; the half-peak crossing interpolated to the sample;
                                        width at half peak — the pile-up cut
                                             │
                                             ├──▶ THE LADDER (SiPM channels): the scan's every-16th samples, in 256 µs blocks
                                             │      with no crossing in them, summed over the second as Σd, Σd², Σd³, Σd⁴;
-                                            │      N = (4/3) × κ₄/κ₃ — the one-cell step in LSB, no cell resolved
+                                            │      κ₃, κ₄ averaged over 64 s; N = (4/3) × κ₄/κ₃ — the one-cell step in LSB,
+                                            │      no cell resolved
                                             │
                                             ├──▶ THE ENERGY: E = (area / N) × k, keV — k per channel from the bench (the cells);
                                             │      PIN: E = area × k_PIN; Photon: blended by the handover band
@@ -146,12 +150,15 @@ that carries it, not dropped — a burst is exactly the case where pile-up is th
 chain*). It is a statistic of the dark stream between events and resolves nothing: the scan
 already reads every 16th sample, and every **256 µs block** of them with **no threshold crossing**
 goes into four accumulators — the sample less the block's mean, to the first four powers. Once a
-second the cumulants are formed, `κ₃ = m₃` and `κ₄ = m₄ − 3m₂²`, and **`N = (4/3)·κ₄/κ₃`**, the
-one-cell step in LSB; the converter's and the amplifier's noise are Gaussian and enter neither, and
-no offset and no noise floor is subtracted. `N` is a **16-second running mean**. At 10³ events/s
+second the cumulants are formed, `κ₃ = m₃` and `κ₄ = m₄ − 3m₂²`, **and each goes into a running mean
+of 64 seconds, 512 with the SiPM under −20 °C**; the one-cell step in LSB is the ratio of the two
+means, **`N = (4/3)·κ₄/κ₃`**, never a mean of the seconds' ratios, which leans where the seconds
+scatter. The converter's and the amplifier's noise are Gaussian and enter neither, and
+no offset and no noise floor is subtracted. That holds `N` to 1 % over most of the weather and to
+2–3 % at its two ends (`SCINTILLATION.md`, the table there). At 10³ events/s
 three blocks in four are free of an event and a burst leaves none, so in a burst `N` is held. No
-known line, no reference. `N` is reported in `LADDER` and a channel whose `N` moves more than 5 %
-in a minute is `HEALTH` DEGRADED.
+known line, no reference. `N` is reported in `LADDER`, and a channel whose `N` moves in a minute by
+more than 5 % and by more than four times its scatter is `HEALTH` DEGRADED.
 
 **The bias servo** holds `N` — the one-cell step in raw LSB — at the persisted
 target: once a minute, the DAC steps by one code toward it; the loop's gain is one code a
@@ -177,7 +184,7 @@ is *in a burst*: the current-mode waveform from **10 ms before to 50 ms after** 
 int16 at 1 µs, stamped by the onset's index — is the **burst record**. It is assembled in a **120 kB
 staging block in SRAM1/2/4** (the 10 ms before it from a 20 kB pre-trigger ring of the baseline
 stream, the 50 ms after as it comes) while the front measures, and **copied to the PSRAM by MDMA
-only after the burst closes** — under a millisecond on the octal bus, so the OCTOSPI carries no
+only after the burst closes** — two milliseconds on the octal bus, so the OCTOSPI carries no
 edges during a measurement. The PSRAM holds the records as a ring of **256** (30 MB) for `GET`; two
 bursts under 60 ms apart are one record, by the same rule that opened it. **Without the PSRAM fitted
 the staging block is the record and a second 120 kB in the DTCM, copied there by MDMA, holds the one
@@ -197,7 +204,7 @@ the onset** — the recovery is the requirement the whole window rests on.
 ladder and its own `k`.
 
 **The screens**, channel 1 of the same board: **the photomultiplier's anode through a charge stage
-with τ ≈ 100 ns**, so each capture's ~200 ns prompt is a rise of its own on the output. **The scan
+with τ 100 ns**, so each capture's ~200 ns prompt is a rise of its own on the output. **The scan
 runs every 4th sample on this channel** — a rise is ~200 ns, nine samples, and every 4th still sees
 it twice. **Every rise is an event**: its peak is taken above the level the stage stood at in the
 samples just before the rise — the baseline when the channel was quiet, the previous capture's tail
@@ -271,7 +278,7 @@ The house table of every unit (`../../../tesla/FIRMWARE.md` §8), with these reg
 | `0x0011 THRESH` | r/w | per channel, the threshold: in p.e. on a SiPM channel, in multiples of the noise on the PIN |
 | `0x0012 K` | r/w | per channel, `k` in 2⁻⁴ keV per photoelectron (the PIN's in 2⁻¹⁰ keV per area count), `kind` 5 — the bench writes it |
 | `0x0013 RATIO` | r/w | `Quark-Photon`: the SiPM/PIN area ratio constant, `uint32`, the bench writes it |
-| `0x0014 BIAS` | r/w | per SiPM: the servo target for `N`, the DAC's setpoint as last settled, the `IBIAS_MON` window, `kind` 5 |
+| `0x0014 BIAS` | r/w | per SiPM: the servo target for `N`, the DAC's setpoint as last settled, the `IBIAS_MON` window at 20 °C, `kind` 5 |
 | `0x0015 TEMPCO` | r/w | β in 2⁻¹⁶/K per channel |
 | `0x0016 WINDOWS` | r/w | `Quark-Neutron/Positron`: the screen channel's threshold and height-window edge in ladder units, the bench writes them |
 | `0x0017 HANDOVER` | r/w | the two energies of the blend band, keV, default 500 · 700 |
@@ -299,10 +306,10 @@ its detail waits in `HEALTH` for the head's `GET HEALTH` (`../../../core/PROTOCO
 
 `HEALTH` per position, the house vocabulary, on `GET HEALTH`; the `FAULT` flag up while any entry
 is not OK. **Self-test on `SET SELFTEST`**: the converter's
-checkerboard pattern through every data line — `AD9251` register `0x0D` mode `0100`, the same
-register that also carries the PN sequences
-(`HARDWARE.md`, *The converter's port*); each amplifier's `PD` toggled and the channel's
-noise floor seen to move by 10 dB; each bias switched off and the singles rate seen to fall to
+checkerboard pattern through every data line — `AD9251` register `0x0D` mode `0100` and the transfer
+bit, the same register that also carries the PN sequences
+(`HARDWARE.md`, *The converter's port*); each amplifier's `PD` toggled and the channel seen to
+leave its baseline and come back to it; each bias switched off and the singles rate seen to fall to
 zero and return. Every hour on its own: the converter's registers read back, the ladder's
 validity, the handover ratio, the bias windows.
 
@@ -310,12 +317,12 @@ validity, the handover ratio, the bias windows.
 
 | trigger | action | reported |
 |---|---|---|
-| `IBIAS_MON` out of window for 1 s | `BIAS_EN` low for that SiPM, 5 s, back on; three in an hour and it stays off until `SET BIAS` | `HEALTH` NO_RESPONSE *SiPM n*, `FAULT` up |
+| `IBIAS_MON` out of its window at that temperature (§B2 step 7) for 1 s | `BIAS_EN` low for that SiPM, 5 s, back on; three in an hour and it stays off until `SET BIAS` | `HEALTH` NO_RESPONSE *SiPM n*, `FAULT` up |
 | the ladder lost — a third cumulant at zero for 10 s | the last `N` held, energies flagged `status` 4 WARMUP | `HEALTH` DEGRADED *ladder* |
 | the handover ratio off by > 10 % for a minute | flagged; energies still ship | `HEALTH` DEGRADED *handover* |
 | a list frame overflows | the 17th and later dropped | `HEALTH` |
 | the converter's read-back mismatches | reconfigured; a second mismatch is `DEGRADED` | `HEALTH` *converter registers*, `FAULT` up |
-| the CSS fires | NMI: `PDWN` high, `HV_CLK` low — the HSI's rate is outside the kV source's window — HSI, mute; the rejoin | `status` 1 REJOINED |
+| the CSS fires | NMI: `PD` low, `PDWN` high, `HV_CLK` low — the HSI's rate is outside the kV source's window — HSI, mute; the rejoin | `status` 1 REJOINED |
 | `ALERT` high on PC8 | the reading latched into `HEALTH` | `FAULT` up |
 | the IWDG expires | reset | `HEALTH` |
 
@@ -327,7 +334,8 @@ at enrolment · `ROUTE`, `DELAY`, `MODE`, `THRESH`, `HANDOVER` on `SET` · **the
 channel, the board's kind and its PSRAM loaded or not, the screen channel's threshold and
 height-window edge, in ladder units — on `SET` at characterisation, kept by `HARD_RESET`** · the
 last settled DAC setpoint per SiPM, once a day. The PSRAM holds the burst records and nothing
-persistent.
+persistent. **The option bit `VDDIO_HSLV` is set when the image goes in**, on either board: it is an
+option byte, not a cell, and the converter's clock does not get out without it.
 
 ## B12. The processor's budget
 
@@ -336,14 +344,14 @@ persistent.
 | USARTs | 2 — USART1 the link, USART3 the echo | 10 |
 | PSSI · SPI3 · I2C1 · ADC1 · DAC1 | the converter's data and registers; the `INA237` on I2C1 through the `TCA9800`; the NTC dividers, the IDs and `IBIAS_MON`; the bias setpoints | |
 | MDMA | 1 — the burst copy to the PSRAM, memory to memory, after a burst | 16 |
-| OCTOSPI | 1 — port 2, the PSRAM, 2²⁶ octal DDR, idle while the front measures | 2 |
+| OCTOSPI | 1 — port 2, the PSRAM, 2²⁵ octal DDR, idle while the front measures | 2 |
 | DMA | 4 — the PSSI into the ring, double-buffered; USART1 TX, USART3 RX, ADC1 | 16 |
 | timers | TIM2 timebase (CH2 the capture; one slot compare) · TIM3 `HV_CLK`, on the board with the photomultiplier · TIM4 ranging · TIM6 the housekeeping second | |
 | interrupts, by priority | 0 the RXD capture · 1 the slot compares · 2 the ring's block change · 3 the USART idle lines · 4 SPI3 · 5 ADC1 · 6 TIM6 | |
 | SRAM | the ring 1 MB in AXI SRAM · **the burst staging block 120 kB and the 20 kB pre-trigger ring in SRAM1/2/4** · the pulse state and the ladders in DTCM, and the second burst record there on a board without the PSRAM · the event queues 2 × 256 × 8 B · the histograms 2 × 256 × 4 B · the circular buffer 192 × 40 B = 7.7 kB, in SRAM1/2/4 beside the burst block, where the link's DMA reaches it | 1.4 MB |
 | PSRAM | the burst ring, 256 × 120 kB, written only after a burst | 32 MB |
 | flash | the image · the cells 2 × 8 KB | 2 MB |
-| CPU | the scan ~5 % (2.75 M compares a second per channel); the pulses ~2 % at 10³ events/s (a 160-sample integration each); the screen channel's every-4th scan, ~4 %, and its peak sort, a compare an event; the ladder ~1 %; the servo, the ratio and the summary under 1 %; the burst copy in a burst only | 2²⁸ |
+| CPU | the scan ~5 % (2.75 M compares a second per channel); the pulses ~2 % at 10³ events/s (a 160-sample integration each, 93 on the block); the screen channel's every-4th scan, ~4 %, and its peak sort, a compare an event; the ladder ~1 %; the servo, the ratio and the summary under 1 %; the burst copy in a burst only | 2²⁸ |
 
 **No interrupt sits in a timing path.** An event's time is a sample index; the ring holds
 5.95 ms; the scan runs a half behind the DMA and never catches it.
@@ -351,15 +359,15 @@ persistent.
 ## B13. What is tested, and where
 
 **On a PC, with the pins replaced by callbacks:** the scan and the integration against a synthetic
-ring — a 1 µs pulse at 300 p.e., a 54 ns single cell, two pulses 400 ns apart (piled up), a burst of
+ring — a 1 µs pulse at 300 p.e., a 95 ns single cell, two pulses 400 ns apart (piled up), a burst of
 200 pulses in a frame; **the peak sort on the screen channel — a gamma under the threshold, an
 epithermal capture, a thermal capture, a capture on the previous one's tail measured from that tail,
 two 200 ns apart counted twice from the peak, each landing in its window or over range**; the ladder
 from a synthetic dark stream at 10⁵ and at 10⁷ cells a second, with crosstalk, an offset and the
-converter's noise, `N` within 2 % of the step put in; the servo's one-code step; the handover blend
-and the ratio alarm; the dose baseline and the burst copy; the record's accumulators and Σ(bands)
-equal to the count; the list packing and the frame-0 layout; the NOD's queue and slot; the register
-map; the cells.
+converter's noise, `N` over 64 seconds within 3 % of the step put in; the servo's one-code step; the
+handover blend and the ratio alarm; the dose baseline and the burst copy; the record's accumulators
+and Σ(bands) equal to the count; the list packing and the frame-0 layout; the NOD's queue and slot;
+the register map; the cells.
 
 **On the bench, against `HARDWARE.md` and `SCINTILLATION.md`:** the checkerboard through every line;
 `N` read on each SiPM at the bench bias and stable to 1 % over an hour at constant temperature, and

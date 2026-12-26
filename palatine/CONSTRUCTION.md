@@ -33,6 +33,9 @@ shovel. Move the precise work indoors and the field job collapses to bore, drive
 - **It is not serviceable, and that is the trade.** A dead sensor at depth means digging the tube
   out. A serviceable column would cost exactly the depth accuracy the patrona exists for, so it is
   not built that way.
+- **Each Ceres is numbered on the bench, alone on an arm, before it goes into the tube**: fresh ones
+  share their type's default address, and two of them on one arm answer over each other
+  (`FIRMWARE.md` §6). Its NUMBER and its depth are marked on the end of its cable.
 - **A bundle of cables surfaces at the head**, one per sensor. A Ceres is a sealed glass dish at its
   depth with its board inside, lying flat in the packed sand; what surfaces is its flat four-wire
   cable (`../ceres/HARDWARE.md`, *The bowl*).
@@ -62,12 +65,13 @@ seasons; the tube is set against the terrain as well as a collar allows. The tub
 
 ## The snow radar's shroud
 
-**The radar sits recessed at the top of a short smooth-bore plastic tube**, ~0.3 m long, Ø 110 or
-125 mm, aimed straight down and truly vertical, **its mouth flared with a concentric PVC increaser
-to Ø 160 mm**. Snow and rime build on the rim and never on the lens, and the bore keeps the near
-field clear. It works because the beam is 3°: at the 0.3 m mouth it is ~1.6 cm wide
-(`r = 0.3 · tan 1.5°`), so it clears the bore many times over — a 26 GHz radar's 8–10° beam would
-scrape it.
+**The radar sits recessed at the top of a short smooth-bore plastic tube**, ~0.3 m long, Ø 125 mm,
+aimed straight down and truly vertical, **its mouth flared with a concentric PVC increaser to Ø 160
+mm**. Snow and rime build on the rim and never on the lens, and the bore keeps the near field clear.
+**The lens stands centred in the bore, because the beam is as wide as the lens there**: 3° at 80 GHz
+takes a lens of 75–90 mm (θ ≈ 60–70° · λ/D), and the beam keeps that width for the first 3–4 m
+(2·D²/λ), so in a Ø 125 pipe, ~119 mm inside, ~15 mm stay clear on each side; a Ø 110 pipe leaves
+half of that.
 
 - **The flare is a small horn**: it eases the launch into free space with less reflection than a
   sharp pipe end, and a wide mouth opening downward resists bridging and drips meltwater clear,

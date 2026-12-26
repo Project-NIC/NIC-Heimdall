@@ -77,21 +77,20 @@ hold off: every board hangs on the pack, and one on its own source at a live sta
 ## Under-clocked processors, a terminator plug, one consumable, finish by product class — corrected
 
 Three lines were wrong: nothing is underclocked, the processor rate is one number per tier
-(`../core/POWER.md` §1); there is no terminator plug, the 80.6 Ω is a jumper on the boards at a
-run's two ends; and the pack is a consumable beside Pluvius's pump tube. The finish named a trade
-class and a price — a cool-roof coating (SRI ~102–107) or a 2K polyurethane white, ~1–2 k Kč — with
-road-marking paint as the cheap option. **A station built
-on any continent cannot be told a trade class and a Czech price**; the section gives properties
-with their standards, substrates with primers, and a site check. Road-marking paint went too: made
-for asphalt, it holds on nothing here without primer and its near-IR reflectance is published
-nowhere.
+(`../core/POWER.md` §1); there is no terminator plug, the 80.6 Ω is a jumper on the board where a
+pair ends at a receiver; and the pack is not alone, Chinook's cells and counters wear out too. The
+finish named a trade class and a price — a cool-roof coating (SRI ~102–107) or a 2K polyurethane
+white, ~1–2 k Kč — with road-marking paint as the cheap option. **A station built on any continent
+cannot be told a trade class and a Czech price**; the section gives properties with their standards,
+substrates with primers, and a site check. Road-marking paint went too: made for asphalt, it holds
+on nothing here without primer and its near-IR reflectance is published nowhere.
 
 ## The thermometer's shield on the sensor mast — superseded by a post of its own
 
 The shield hung on the mast under the wind sensor and antennas. It fails WMO siting twice: classes 2
 and 3 allow no shade with the sun above 7°, and a shield under a pipe is shaded whenever the sun
 passes behind it; and **at 2 m on the strike terminal it is inside side-flash range**. It stands on
-a 2 m non-conductive post 2–3 m poleward of the mast. The wind stays on the mast top as class 4S,
+a 2 m non-conductive post 2–3 m equatorward of the mast. The wind stays on the mast top as class 4S,
 which a 2–3 m anemometer is by WMO's definition.
 
 ## The battery in a structure of its own — shelved

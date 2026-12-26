@@ -71,7 +71,7 @@ Two of these, loop A and loop B, part for part the same. Values are for one side
 is fitted twice.
 
 ```
- IN∓ ─▶ S1 THS4520 ─[97.6]─┬─[820n]─┬─[820n]─┬─[820n]─┬─[97.6]─||3.3n─[100]─▶ S2 THS4541 ─▶ §4
+ IN∓ ─▶ S1 THS4520 ─[97.6]─┬─[820n]─┬─[820n]─┬─[820n]─┬─[97.6]─||3.3n─▶ S2 THS4541 ─▶ §4
         Rf1 590 ∥ 6.8p     24p      47p      47p      18p                     Rf2 1.58k ∥ 1p
                            (the four capacitors stand across the pair)        relays across Rf2
 ```
@@ -83,7 +83,7 @@ is fitted twice.
 | series, each side, at both ends of the ladder | 97.6 Ω 1 % | the ladder's ends |
 | the coils, three a side | 820 nH, Sunlord `SDWL2012CR82JSTF`, 0805, 5 %, on ceramic | Q at least 23 at 50 MHz, own resonance at 250 MHz or above |
 | across the pair | 24 · 47 · 47 · 18 pF C0G, 0603 | the first before the first coil, the last behind the third |
-| `Cin` · `Rg` | 3.3 nF C0G · 100 Ω | keeps S1's offset out of S2; the band's lower end |
+| `Cin` | 3.3 nF C0G | keeps S1's offset out of S2; the band's lower end. S2's input resistor is the ladder itself, 2 × 97.6 Ω |
 | S2 | **`THS4541`**, 3.3 V, about 1.65 V | the rest of the gain; drives the converter |
 | `Rf2` · `Cf2` | 1.58 kΩ 1 % · 1 pF C0G | ×8, the base |
 | the first relay's leg | 82 Ω, the contact, 1.5 kΩ ∥ 2.2 pF | ×4 |
@@ -196,8 +196,12 @@ command, and stays where it is without power. Both contacts of a pair close toge
 | 58 | `RBIAS` | 10 kΩ 1 % to ground |
 | 0 | the pad under it | ground, soldered |
 
-**Each input pin has a `BAV199`** to `AVDD` and to ground, for what goes past the supply when S2
-clips.
+**Two `BAV199` stand across each pair of inputs, one each way round,** for the time when S2 clips.
+On 3.3 V it can drive each side 1.45 V from the middle, and the pins bear −0.3 V to `AVDD` + 0.2 V
+(Rev B, Table 6). A `BAV199` from end to end is two diodes in series, at most 2.1 V at the 15 mA
+that then flow through the 27 Ω (onsemi BAV199LT1/D); so no pin goes below −0.15 V or over 1.95 V.
+At full scale each diode has 0.5 V and carries nothing that counts. Diodes to the supply and to
+ground would not do: at their 0.9 V the pin is already past its limit.
 
 **What is written into it at the start:** CMOS at 1.8 V, both channels on channel A's pins, two's
 complement (`0x14`); the clock halved (`0x0B`); channel B's outputs off; every register read back.
@@ -363,6 +367,9 @@ the module stands more than 3 dB out of the floor.
 
 **The H523 at 1.8 V:** its `VDD` goes from 1.71 V (DS14540 Rev 3, Table 19). The option bit
 `BORH_EN` stays 0, or its lowest level, 2.10 V, would hold the chip in reset for ever (Table 23).
+**The option bit `IO_VDD_HSLV` is set when the chip is programmed on the board:** without it the
+`HSLV` of PA8 cannot be set and 2²⁷ would not get out (RM0481 Rev 6, §13.3.17). A chip with it set
+never stands above 2.7 V, which would damage it.
 `VDDA` and `VREF+` are one node behind the shielded 2.2 µH `L1`.
 
 **The module's 5 V** is the cell of Jansky's board, part for part ([*The module's 5
@@ -400,7 +407,7 @@ so both bodies are unit-end sockets and no processor pin switches anything on th
 | part | `DIR1` · `DIR2` | lines | unused |
 |---|---|---|---|
 | **`U25`** `SN74AXC8T245`, inbound, 3.3 → 1.8 V | both to ground | `NB IN`: `CLK`, `RXD`, `RXD_ECHO`, `SD` · `PWR IN`: `ALERT` · the module's `CON_RX`; each 100 kΩ to ground on the 3.3 V side | two, to ground |
-| **`U26`** the same, outbound, 1.8 → 3.3 V | `DIR1` to the 1.8 V, `DIR2` to ground | `NB IN`: `TXD`, `DE` · `PD_AMP` · the relays' four lines · `CON_TX`; each with its 100 kΩ on the 1.8 V side | none |
+| **`U26`** the same, outbound, 1.8 → 3.3 V | `DIR1` to the 1.8 V, `DIR2` to ground | `NB IN`: `TXD`, `DE` · `PD_AMP` · the relays' four lines · `CON_TX`; each with its 100 kΩ to ground on the 1.8 V side, `TXD` with 10 kΩ up to it | none |
 | **`U27`** `TCA9800` | — | `PWR IN`: `SDA`, `SCL`; side A to the socket, `VCCA` and `EN` on the 3.3 V, 4.7 kΩ to 3.3 V; side B to the processor, `VCCB` on the 1.8 V, **no pull-up on it** | — |
 
 | pin | `NB IN`, 2×6 | pin | `PWR IN`, 2×4 |
@@ -522,7 +529,7 @@ Rev 3, Tables 13, 14 and 15. Every signal is 1.8 V logic.
 | 89 | PB3 | `RXD` | `TIM2_CH2` capture | in | the same net as PB7: the start edge of the card's frame |
 | 90 | PB4 | — | | | free |
 | 91 | PB5 | — | | | free |
-| 92 | PB6 | `TXD` | `USART1_TX` / `TIM4_CH1` | out | through `U26` to `NB IN`, and the ranging return; 100 kΩ to 1.8 V |
+| 92 | PB6 | `TXD` | `USART1_TX` / `TIM4_CH1` | out | through `U26` to `NB IN`, and the ranging return; 10 kΩ to 1.8 V |
 | 93 | PB7 | `RXD` | `USART1_RX` / `TIM4_CH2` | in | through `U25`; the pins switch to TIM4 for the ranging instant |
 | 94 | BOOT0 | 10 kΩ to ground | | |  |
 | 95 | PB8 | `SCL` | `I2C1_SCL` | i/o | through `U27` to `PWR IN`; no pull-up on this side |
@@ -553,7 +560,7 @@ PA10 · PA11 · PA12 · PA15 · PC10 · PC11 · PC12 · PD0 · PD1 · PD2 · PD3
 | HSE | 2²², bypass, the wire clock |
 | PLL1 | M 1 · N 128 → VCO 2²⁹ · P 4 → **2²⁷** the core, AHB and APB · Q 4 → **2²⁷** |
 | MCO1 | PLL1_Q, prescaler 1 → 2²⁷ on PA8, to `U7` |
-| `SPI1`, `SPI4` kernel | the APB clock, 2²⁷; SPI4's clock is a thirty-second of it, 4.2 MHz |
+| `SPI1`, `SPI4` kernel | HSE, 2²², as `per_ck` and as `hse_ck`: the port takes 100 MHz at VOS1 (DS14540 Rev 3, Table 20), and PLL1's outputs are 2²⁷. `SPI1` is a slave and runs on the module's clock; `SPI4`'s is half of 2²², 2.1 MHz |
 | the core's scale | VOS1, the internal LDO, 2.2 µF on each `VCAP` |
 | the clock gone | HSI fallback and the degraded flag; MCO1 stops, and the converter with it (`../core/PROTOCOL.md` §7) |
 
@@ -582,16 +589,16 @@ PA10 · PA11 · PA12 · PA15 · PC10 · PC11 · PC12 · PD0 · PD1 · PD2 · PD3
 | U14 | **STM32H523VET6**, LQFP100 — the time, the clock, the bus | 1 |
 | U16, U17 | **`DRV8210DRLR`** — the relays' drivers | 2 |
 | U22, U23 | **`TPS629206`** — 1.8 V and 4.0 V | 2 |
-| U25, U26 | **`SN74AXC8T245`** — the translators | 2 |
+| U25, U26 | **`SN74AXC8T245`** — the translators, `OE` to ground | 2 |
 | U27 | **`TCA9800`** — the I²C to `PWR IN` | 1 |
 | U28 | **MYIR `MYC-LR3576J`**, 4 GB, 32 GB, −40…+85 °C, some USD 147 | 1 |
 | U29 | **`TPS62903`** — the module's 5 V | 1 |
 | K1–K4 | **TE `IM41GR`** — the gain of S2, two a loop | 4 |
 | D1–D4 | **`ES1D`** — the clamps | 4 |
-| D5–D8 | **`BAV199`** — the converter's inputs | 4 |
+| D5–D8 | **`BAV199`** — across the converter's inputs, two a pair | 4 |
 | L10–L21 | **Sunlord `SDWL2012CR82JSTF`**, 820 nH, 5 % — the filters | 12 |
 | L7, L8 | **Coilcraft `XGL4020-222ME`**, 2.2 µH — `U29` and the filter in its feed | 2 |
-| L1, L2 | **`WPN252012H2R2MT`**, 2.2 µH shielded — the H523's `VDDA`, the converter's `DRVDD` | 2 |
+| L1–L4 | **`WPN252012H2R2MT`**, 2.2 µH shielded — the H523's `VDDA`, the converter's `DRVDD`, the coils of `U22` and `U23` | 4 |
 | FB | **`GZ2012D601TF`** — the amplifiers, `AVDD`, `DRVDD` | 9 |
 | R, C | as in §3, §4, §8 and *Pins*; the 2 Ω `CRCW2512-HP` ×4 | — |
 | RT1 | `NCP18XH103F03RB` with 10 kΩ 1 % — the board's thermometer | 1 |

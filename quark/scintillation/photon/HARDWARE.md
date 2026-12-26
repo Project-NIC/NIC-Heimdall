@@ -24,7 +24,7 @@ board of its own rather than sharing Positron's.
 
 | sensor | front end | on the board |
 |---|---|---|
-| **SiPM** | **`THS4551`** alone — the anode on its summing node | converter channel 1 |
+| **SiPM** | **`THS4551`** alone — the anode on its inverting input, one feedback path (*The charge stage*) | converter channel 1 |
 | **PIN**, 1–4 segments | **`LTC6268`** → CR + pole-zero 1.5 µs → **`THS4551`** | converter channel 2 |
 
 **The ratio between them is fixed across the range** — about 306 000× — because one photon becomes
@@ -60,18 +60,65 @@ share a board and why this board is not the other one.
 |---|---|
 | processor | **STM32H7A3IIT6** — the converter asks for it, not the arithmetic |
 | converter | **`AD9251-80`** on the PSSI, interleaved output — **21 × 2²¹ = 44.040192 MSPS a channel, 88.080384 MHz on the pins**, two channels. *(The LFCSP-64 footprint and the register map are the family's, so a build may drop in a sibling: `AD9648`, the same 0.98 LSB of noise at less power; `AD9258` and the 16-bit `AD9268`, ~3–4 dB better SNR at 3–5× the power; `AD9650`, 16-bit, 82 dBFS at 328 mW a channel. Nothing here asks for it — the energy is an area over tens of samples and the resolution is the scintillator's — so the base part stays)* |
-| **channel 1 — SiPM** | **`THS4551` and nothing else.** The anode lands on its summing node — the virtual ground a SiPM requires — with **`Cf` 1 nF C0G ∥ `Rf` 1.5 kΩ** in both feedback arms, τ 1.5 µs, and `VOCM` off the converter's own `VCM`. **One microcell is a step of 3.66 LSB** — the size of the ruler, and the reason `Cf` is 1 nF and not more (`SCINTILLATION.md`, *The calibration chain*) |
-| **channel 2 — PIN** | **`LTC6268`** charge amplifier (dual: **`LTC6269`**) on each of 1–4 segments → CR + pole-zero at 1.5 µs → **`THS4551`** sum and gain |
-| **PIN bias** | off the SiPM's `LT3571` output, **1 MΩ + 100 nF C0G 100 V** at the common cathode — ~25 V (*The SiPM bias supply*) |
+| **channel 1 — SiPM** | **`THS4551` and nothing else.** The anode lands on its inverting input with **`Cf` 2 nF C0G ∥ `Rf` 750 Ω** back to it from one output, τ 1.5 µs; the other input and `VOCM` stand on the converter's own `VCM`, so the anode's node is the virtual ground a SiPM requires (*The charge stage*, below). **One microcell is a step of 3.66 LSB** — the size of the ruler, and the reason `Cf` is 2 nF and not more (`SCINTILLATION.md`, *The calibration chain*) |
+| **channel 2 — PIN** | **`LTC6268`** charge amplifier (dual: **`LTC6269`**) on each of 1–4 segments, its other input on `VCM` → the CR at 1.5 µs with its pole-zero, **1 nF ∥ 47 kΩ, then 1.5 kΩ** a segment → the inverting input of the second **`THS4551`**, sum and gain: `Rf` **37.4 kΩ** from the one output, 50 a segment |
+| **PIN bias** | off the `LT3571`'s `APD` pin, **1 MΩ + 100 nF C0G 100 V** at the common cathode — ~25 V (*The SiPM bias supply*) |
 | **the guard ring** | **populated, and this is the board that needs it.** The PIN node is picofarads on megohms and its signal is ~9 000 electrons; surface leakage across a PCB in an enclosure where water condenses is the same order. Drawn once, around the `LTC6268` input |
-| at the converter's pins | 24.9 Ω ×2 in series + **150 pF differential** (corner 21.2 MHz), 200 Ω ×2 to `VCM` behind 0.1 µF ×2 — the termination and the DC bias in one pair of parts |
+| at the converter's pins | 24.9 Ω ×2 in series + **150 pF differential** (corner 21.2 MHz), **coupled DC**: the amplifiers' `VOCM` is the converter's own 0.9 V, so no capacitor and no bias resistor stands there — the PIN's current mode passes, and a pulse leaves no undershoot under the next |
+| the converter's own pins | `RBIAS` (58) **10 kΩ 1 %** to ground · `SENSE` (56) to ground and `VREF` (55) 1 µF + 100 nF — the inner 1.0 V, 2 V from peak to peak · `CLK−` (2) 100 nF to ground · `VCM` (57) 100 nF to ground · `OEB` (47) and the pad to ground · channel 1 on `VIN+A` · `VIN−A` (51 · 52), channel 2 on `VIN+B` · `VIN−B` (62 · 61) (AD9251, Rev. B) |
 | **no shaping amplifier** | shaping is digital, on the H7A3. Nothing is stretched in analogue |
 
 **Why 21.2 MHz is the whole anti-alias filter.** Nyquist is **22.02 MHz** and the fastest
-feature in any channel is the ~54 ns single-cell pulse at ~6.5 MHz. The corner sits between the
+feature in any channel is a single cell's ~95 ns recharge at ~3.7 MHz. The corner sits between the
 two, so it passes every signal whole and folds nothing back. **`THS4541` is not needed**: the
 150 pF absorbs the sample-and-hold kickback and the series arms only recharge it across the whole
-period, so the driver's bandwidth serves the ≤ 6.5 MHz signal and not the encode rate.
+period, so the driver's bandwidth serves the ≤ 3.7 MHz signal and not the encode rate.
+
+### The charge stage — one feedback path
+
+```
+                 ┌──[ Rs ]──[ Cf ]──┐
+                 ├──────[ Rf ]──────┤
+   detector ─────┼──▶ IN−     OUT+ ─┴──[ 24.9 Ω ]──┬──▶ one pin
+                 │      THS4551                 [ 150 pF ]
+          the parts     IN+   OUT− ────[ 24.9 Ω ]──┴──▶ the other pin
+         at the node    VOCM
+                 │        │
+                GND      VCM, 0.9 V
+```
+
+**The driven input is held, and nothing else is.** The feedback comes from `OUT+` to `IN−` alone;
+`IN+` and `VOCM` stand on the converter's `VCM`. The two outputs move from 0.9 V by the same amount,
+one up and one down, so a charge `Q` is a step of `2Q/Cf` between them and the detector's node stays
+where it is, behind 2/(2π·GBW·`Cf`) = 1.2 Ω. **Feedback in both arms would hold nothing**: with the
+second input idle both inputs follow the idle side's output, the anode moves by half of the signal
+and the charge divides with the chip's own 3.4 nF.
+
+| channel | `Cf` | `Rf` | `Rs` | at the node, to ground | τ | the least phase margin | noise at the pins |
+|---|---|---|---|---|---|---|---|
+| the crystal's SiPM | **2 nF** — 2× 1 nF C0G | **750 Ω** | 15 Ω | 4.7 Ω + 10 nF | 1.5 µs | 63° | 1.6 LSB |
+| the block's SiPM, on Positron | **3 nF** — 2× 1.5 nF C0G | **200 Ω** | 15 Ω | 4.7 Ω + 10 nF | 600 ns | 56° | 1.5 LSB |
+| the photomultiplier, on Positron | **20 pF** C0G | **4.99 kΩ** | — | 33 pF C0G | 100 ns | 66° | 1.4 LSB |
+
+- **`Rs` and the parts at the node are the loop's margin**, not a filter. Without them the chip's
+  3.4 nF and the amplifier's own 8 Ω of output turn the loop past 180°. TI's sheet asks for 10–15 Ω
+  in series with a feedback capacitor over 100 pF and draws the same pair at the input (SBOS778D,
+  §10.1.3 and Figure 10-14). [`calc/charge_stage.py`](calc/charge_stage.py) computes the margins and
+  the noise over the spread of the chip's wiring.
+- **What one path costs is noise**: the amplifier's 15 nV/√Hz of output common mode, which two equal
+  arms would cancel, shows in the signal. It is in the table; with the converter's own 1.1 LSB the
+  floor is 1.9 LSB.
+- **TI describes the circuit and asks for a test before it is relied on** (SLOA054E, Figure 12).
+  The first board gets it: a step of charge into each node with no ringing on the outputs, and the
+  node itself still within a millivolt on a 662 keV peak.
+- **The polarity is made at the outputs, so every pulse is positive.** A SiPM's anode drives current
+  into the node and `OUT+` falls: `OUT−` goes to `VIN+`. A photomultiplier's anode delivers
+  electrons and the PIN's amplifier inverts, so on those channels `OUT+` goes to `VIN+`.
+- **`VCM` reaches each amplifier through 100 Ω into 1 µF + 100 nF at its pins**, and the
+  `LTC6268`s' non-inverting inputs the same way.
+- **The pins cannot be overdriven.** The outputs' sum is held at 1.8 V and neither goes under 0.2 V,
+  so the other stops at 1.6 V, inside the pins' `AVDD` + 0.2 V. The amplifiers' `PD` is low, by
+  100 kΩ to ground, until the converter runs.
 
 ### The converter's port — PSSI, and the processor owns both instants
 
@@ -94,6 +141,11 @@ divider is set to ÷2** (register `0x0B`), so the part samples at **44.040192 MS
 the same edges the PSSI reads on. The sampling grid is the station's clock tree and nothing else;
 **the converter's `DCOA` and `DCOB` are left unconnected.**
 
+**The pin gives this rate only in its low-voltage mode.** At 1.8 V PC9 reaches 85 MHz into 10 pF
+with `HSLV` off and 175 MHz with it on (DS13195, Tables 68 and 69). **The option bit `VDDIO_HSLV` is
+set when the chip is programmed**, and the firmware sets `HSLV0`, PC9's group, at boot; one without
+the other does nothing.
+
 **Why not the converter's own `DCO`: the interleaved output is double data rate.** The datasheet's
 Figure 3 (*CMOS Interleaved Output Timing*) puts `DCOA` at the encode rate, one period per sample,
 with channel A's word on one level of it and channel B's on the other — the data changes on
@@ -104,22 +156,27 @@ is what turns the part's DDR into the PSSI's SDR, and the part is built for it: 
 (Figure 54). At ÷2 the duty cycle stabiliser is not needed — the sheet asks for it only at ratios
 other than 1, 2 and 4.
 
+**Nothing written to `0x08`–`0x18` acts before the transfer bit**, `0xFF` = 1 (AD9251, Rev. B,
+*Transfer Register Map*). It follows every group of writes, the test patterns' setting and clearing
+too; without it the part runs as it came up, undivided at 88 MSPS and not interleaved.
+
 **`SYNC` gives the divider a defined state; the test pattern says which word is which.** A ÷2
-divider has two states, so at start-up the firmware pulses `SYNC` (PG3) once with `0x100` set to
-*master sync enable · clock divider sync enable · next sync only*, and the divider resets to its
-initial state — the part synchronises the pulse internally, and with one converter no external
-alignment to `t_SSYNC`/`t_HSYNC` is needed. What the reset cannot tell the firmware is which word
-of its DMA ring is channel A, because the ring's start is asynchronous to the converter; so at
-boot channel A's test pattern is set to positive full scale and channel B's to negative (`0x0D`
-is a per-channel register through `0x05`), the ring's first words are read, and the parity is
-known for as long as the stream runs (`FIRMWARE.md` B2).
+divider has two states, so once the clock runs the firmware pulses `SYNC` (PG3) once with `0x100`
+set to *master sync enable · clock divider sync enable · next sync only*, and the divider resets to
+its initial state — the part synchronises the pulse internally, and with one converter no external
+alignment to `t_SSYNC`/`t_HSYNC` is needed. What the reset cannot tell the firmware is which word of
+its DMA ring is channel A, because the ring's start is asynchronous to the converter; so before the
+stream is used channel A's test pattern is set to positive full scale and channel B's to negative
+(`0x0D` is a per-channel register through `0x05`), the ring's first words are read, and the parity
+is known for as long as the stream runs (`FIRMWARE.md` B2).
 
 | | |
 |---|---|
 | PC9 `MCO2` (PLL2 `P` ÷ 4) → `74AUC2G34` → converter `CLK+` **and** PA6 `PSSI_PDCK` | **88.080384 MHz** — the word rate on both |
 | the converter's divider, `0x0B` | **÷2 → 21 × 2²¹ = 44.040192 MSPS a channel** — the encode, the grid |
 | `DCOA` · `DCOB` | unconnected |
-| `SYNC` PG3 | one pulse at start; `0x100` = 0x07; the A/B parity from the per-channel test pattern |
+| `SYNC` PG3 | one pulse once the clock runs; `0x100` = 0x07; the A/B parity from the per-channel test pattern |
+| the transfer bit, `0xFF` | 1 after every group of writes |
 
 **The timing, off the sheet's three numbers.** A ÷2 divider clocks on the input's rising edges, so
 both edges of the internal encode — and with them every word change of the interleaved output — fall
@@ -165,10 +222,10 @@ dynamic performance.
 
 **The clock is not a question either.** The converter's aperture jitter is **0.1 ps rms**; the
 encode comes from the processor's PLL and brings tens of picoseconds of its own (±25 ps typical a
-period at a VCO of 400 MHz, DS13195). On a channel whose fastest feature is at 6.5 MHz, 25 ps moves
-a full-scale sample by a thousandth, under the noise of the light itself. The `-80` grade's floor is
-a **12.5 ns** clock period against the 22.7 ns encode here, and the 9-clock pipeline and the CMOS
-timing are specified identically across every grade of the family.
+period at a VCO of 400 MHz, DS13195). On a channel whose fastest feature is at 3.7 MHz, 25 ps moves
+a full-scale sample by under a thousandth, less than the noise of the light itself. The `-80`
+grade's floor is a **12.5 ns** clock period against the 22.7 ns encode here, and the 9-clock
+pipeline and the CMOS timing are specified identically across every grade of the family.
 
 **DCMI and PSSI are one block, and only one runs.** They share the pads — the alternate-function
 table writes them as one entry, `DCMI_Dn`/`PSSI_Dn` — share one AHB3 master port, one FIFO and one
@@ -176,14 +233,14 @@ DMA request, and `PSSI_CR.ENABLE` with `DCMI_CR.ENABLE` must not both be set to 
 the PSSI and carries no camera, so nothing competes.
 
 **The rate is not a power of two, and that is what buys the samples back.** Interleaving costs half
-the encode rate, so the binary rung below 2²⁶ would be 2²⁵ and **1.8 samples** across the ~54 ns
-single-cell pulse. 21 × 2²¹ is the highest rate that keeps an integer sample count per second
-**and** per frame, is reachable by an integer PLL, and leaves the pins under the PSSI's ceiling:
-**2.38 samples**, 31 % more. The 9-clock pipeline is **204 ns**.
+the encode rate, so the binary rung below 2²⁶ would be 2²⁵ and **3.2 samples** across a single
+cell's ~95 ns. 21 × 2²¹ keeps an integer sample count per second **and** per frame, comes out of an
+integer PLL and leaves the pins 12 % under the PSSI's ceiling, where the next rung, 22 × 2²¹, leaves
+under 8 %: **4.2 samples**, 31 % more. The 9-clock pipeline is **204 ns**.
 
 **Nyquist stays above the anti-alias corner.** 22.02 MHz against the network's 21.2 MHz — 3.7 % of
 margin, which is thin but on the right side, so the capacitors do not move. The fastest feature in
-any channel is still the ~54 ns pulse at ~6.5 MHz, well below both.
+any channel is the single cell's ~95 ns at ~3.7 MHz, well below both.
 
 **Nothing else about this port is open.** The bench tests are the converter's own PN 23 (`0x0D` =
 `0101`) run through all fourteen lines and the checkerboard (`FIRMWARE.md` B13).
@@ -208,13 +265,13 @@ column. Every pin below is either assigned or listed free — nothing is left to
 | the frame anchor | **TIM2** (32-bit) | PB3 ← `RXD` on CH2 | the card's frame start on the grid | never reset, read as differences |
 | echo receiver | **USART3**, RX only | PB11 `RXD_ECHO` | hears the board's own frames; `PGOOD` and the LED on PH2 and PH3 | |
 | the converter's data | **PSSI**, 16-bit receive, 14 lines used | `D0`–`D13` on PH9–PH12 · PH14 · PH15 · PI0–PI4 · PI6 · PI7 · PF11, the encode on PA6 | the AD9251's interleaved output — A and B alternating on one 14-bit port at twice the encode rate — into AXI SRAM through DMA | 88.08 M words/s, 44.04 MSPS a channel |
-| the converter's clock | `MCO2` on PC9, PLL2's `P` output, through a `74AUC2G34` to the converter's `CLK+` and to `PSSI_PDCK` PA6 | PC9 · PA6 | **88.080384 MHz on both** — the word rate; the converter's own divider ÷2 makes the 44.040192 MSPS encode, the grid; `DCOA`/`DCOB` unconnected | `MCO2` at prescaler 1 — a timer cannot make it: 2²⁸ / (21 × 2²²) = 64/21, no integer divider |
-| the converter's registers | **SPI3**, half-duplex + `CSB` PD2 | PC10 `SCLK` · PC12 `SDIO` | the AD9251's three-wire port, written at boot | ≤ 10 MHz; `PDWN` PG2, `SYNC` PG3, `ORA`/`ORB` PG4/PG5, `OEB` tied low, `DCOA`/`DCOB` unconnected |
-| SiPM bias | **DAC1** · GPIO · **ADC1** | PA4 `BIAS_SET` · PE5 `BIAS_EN` · PC3 `IBIAS_MON` | the `LT3571`: setpoint, enable, current monitor | the servo's setpoint is `N`, the one-cell step, in raw LSB |
-| the amplifiers | GPIO | PG7 · PG8 | the two `THS4551`s' `PD` | |
-| thermometers | **ADC1** | `NTC_X` PA0 · `NTC_S` PA1 · `NTC_P` PA2 · `NTC_EN` PF6 | **three NTCs of one kind, never in the data** — the crystal's rides the minute's `REPORT` frame, the other two the `HEALTH` frame: at the **scintillation crystal** — the one the correction uses, its light-yield tempco and the DCR figure — the leaded `NXFT15XH103FA2B` bonded to the crystal; at the **SiPM** and at the **PIN** the 0603 `NCP18XH103F03RB` beside the part, which no correction consumes today and which are there because the parts carry no sensor of their own and a bias law written on temperature is then firmware and not a board (`SCINTILLATION.md`). the station's divider: 10 kΩ from `NTC_EN` to the pin, the NTC from the pin to `VSSA`, **3 kΩ + 100 nF at the ADC pin**, read against `VREF+` so the rail drops out (`../../../tesla/HARDWARE.md` §7) | `NTC_EN` high for the conversion only; no bus, no edges, nothing to blank |
+| the converter's clock | `MCO2` on PC9, PLL2's `P` output, through a `74AUC2G34` to the converter's `CLK+` and to `PSSI_PDCK` PA6 | PC9 · PA6 | **88.080384 MHz on both** — the word rate; the converter's own divider ÷2 makes the 44.040192 MSPS encode, the grid; `DCOA`/`DCOB` unconnected | `MCO2` at prescaler 1, the pin at speed 11 with `HSLV` on (*The converter's port*) — a timer cannot make it: 2²⁸ / (21 × 2²²) = 64/21, no integer divider |
+| the converter's registers | **SPI3**, half-duplex + `CSB` PD2 | PC10 `SCLK` · PC12 `SDIO` | the AD9251's three-wire port, written once the clock runs, each group closed by the transfer bit | ≤ 10 MHz; `PDWN` PG2, `SYNC` PG3, `ORA`/`ORB` PG4/PG5, `OEB` tied low, `DCOA`/`DCOB` unconnected |
+| SiPM bias | **DAC1** · GPIO · **ADC1** | PA4 `BIAS_SET` · PE5 `BIAS_EN` · PC3 `IBIAS_MON` | the `LT3571`: setpoint, enable, current monitor (*The SiPM bias supply*) | the servo's setpoint is `N`, the one-cell step, in raw LSB |
+| the amplifiers | GPIO | PG7 · PG8 | the two `THS4551`s' `PD` | low is off; 100 kΩ to ground on each |
+| thermometers | **ADC1** | `NTC_X` PA0 · `NTC_S` PA1 · `NTC_P` PA2 · `NTC_EN` PF6 | **three NTCs of one kind, never in the data** — the crystal's rides the minute's `REPORT` frame, the other two the `HEALTH` frame: at the **scintillation crystal** — the one the correction uses, its light-yield tempco and the DCR figure — the leaded `NXFT15XH103FA2B` bonded to the crystal; at the **SiPM** and at the **PIN** the 0603 `NCP18XH103F03RB` beside the part, which no correction consumes today and which are there because the parts carry no sensor of their own and a bias law written on temperature is then firmware and not a board (`SCINTILLATION.md`). the station's divider: 10 kΩ from `NTC_EN` to the pin, the NTC from the pin to `VSSA`, **3 kΩ + 100 nF at the ADC pin**, read against `VREF+` so the rail drops out (`../../../tesla/HARDWARE.md` §7) | `NTC_EN` high from 10 ms before the conversions, low after them; no bus, no edges, nothing to blank |
 | ID reads | **ADC1** | PC0 · PC1 | one resistor per body, against 10 kΩ 1 % to `VREF+`, the 1.8 V | read once at bring-up |
-| PSRAM | **OCTOSPI1**, port 2 | PF0–PF5 · PG0 · PG1 · PG10–PG12 · PF12 | the `APS25608N`, 32 MB octal DDR (*The PSRAM*, below) | 2²⁶, DQS on PF12; **the bus is silent while the front measures** — written only after a burst closes |
+| PSRAM | **OCTOSPI1**, port 2 | PF0–PF5 · PG0 · PG1 · PG10–PG12 · PF12 | the `APS25608N`, 32 MB octal DDR (*The PSRAM*, below) | 2²⁵, DQS on PF12; **the bus is silent while the front measures** — written only after a burst closes |
 | power body | **I2C1** through the `TCA9800` | PB8 · PB9 | the unit power board's `INA237`, alone on its controller — the bus stops at the connector and never reaches the front end, so this read is not blanked | 100 kHz; `ALERT` on PC8 |
 | clock in | **HSE bypass** | PH0 | the data body's `CLK`, 2²², through the translator | PH1 unconnected |
 | debug | **SWD** | PA13 · PA14 | | no JTAG, no trace |
@@ -245,11 +302,11 @@ that sleep sleep by their own pins — the converter's `PDWN`, the amplifiers' `
 | 17 | PF1 | `PS_IO1` | `OCTOSPIM_P2_IO1` | i/o | |
 | 18 | PF2 | `PS_IO2` | `OCTOSPIM_P2_IO2` | i/o | |
 | 19 | PF3 | `PS_IO3` | `OCTOSPIM_P2_IO3` | i/o | |
-| 20 | PF4 | `PS_CLK` | `OCTOSPIM_P2_CLK` | out | 2²⁶ — the pad table's 120 MHz octal-DDR ceiling; 33 Ω at the pad |
+| 20 | PF4 | `PS_CLK` | `OCTOSPIM_P2_CLK` | out | 2²⁵ — octal DDR with data lines on PF0 and PF1 stops at 45 MHz; 33 Ω at the pad |
 | 21 | PF5 | `PS_NCLK` | `OCTOSPIM_P2_NCLK` | out | unused — single-ended clock |
 | 22 | VSS | | | | |
 | 23 | VDD | 1.8 V | | | |
-| 24 | PF6 | `NTC_EN` | GPIO | out | the three NTC dividers' top, high for the conversion only — PF3 is the PSRAM's `IO3` |
+| 24 | PF6 | `NTC_EN` | GPIO | out | the three NTC dividers' top, high from 10 ms before the conversions — PF3 is the PSRAM's `IO3` |
 | 25 | PF7 | — | | | free |
 | 26 | PF8 | — | | | free |
 | 27 | PF9 | — | | | free |
@@ -260,7 +317,7 @@ that sleep sleep by their own pins — the converter's `PDWN`, the amplifiers' `
 | 32 | PC0 | `ID_D` | `ADC12_INP10` | in | the data body's `ID` — 10 kΩ 1 % to `VREF+`, the 1.8 V, so the reading is a ratio |
 | 33 | PC1 | `ID_P` | `ADC12_INP11` | in | the power body's `ID`, the same way |
 | 34 | PC2 | — | | | free (ADC) |
-| 35 | PC3 | `IBIAS_MON` | `ADC12_INP13` | in | the bias converter's current monitor — telemetry, a flag and not a measurement. On LQFP176 the pin is `PC3_C`: `INP13` through the `SYSCFG` analog switch, or `ADC2_INP1` direct (DS13195 Table 7) |
+| 35 | PC3 | `IBIAS_MON` | `ADC12_INP13` | in | the bias converter's current monitor, off the middle of its 150 kΩ + 330 kΩ, 10 nF at the pin — telemetry, a flag and not a measurement. On LQFP176 the pin is `PC3_C`: `INP13` through the `SYSCFG` analog switch, or `ADC2_INP1` direct (DS13195 Table 7) |
 | 36 | VDD | 1.8 V | | | |
 | 37 | VSSA | | | | |
 | 38 | VREF+ | the `VDDA` node — the ADC reference, strapped to `VDDA` | | | |
@@ -336,14 +393,14 @@ that sleep sleep by their own pins — the converter's `PDWN`, the amplifiers' `
 | 108 | PG4 | `ORA` | GPIO | in | channel A overrange — polled per block, not an interrupt |
 | 109 | PG5 | `ORB` | GPIO | in | channel B overrange |
 | 110 | PG6 | — | | | free |
-| 111 | PG7 | `PD_AMP1` | GPIO | out | channel 1's `THS4551` `PD` |
-| 112 | PG8 | `PD_AMP2` | GPIO | out | channel 2's `THS4551` `PD`; the `LTC6268`s have no power-down and sit on the clean rail, which is never switched |
+| 111 | PG7 | `PD_AMP1` | GPIO | out | channel 1's `THS4551` `PD`, 100 kΩ to ground |
+| 112 | PG8 | `PD_AMP2` | GPIO | out | channel 2's `THS4551` `PD`, 100 kΩ to ground; the `LTC6268`s run whenever the clean rail does |
 | 113 | VSS | | | | |
 | 114 | VDD33USB | tied to `VDD` | | | USB unused |
 | 115 | PC6 | — | | | free |
 | 116 | PC7 | — | | | free |
 | 117 | PC8 | `ALERT` | GPIO, EXTI | in | through the translator — the power body's `INA237`; 100 kΩ to ground on the 3.3 V side, high = alarm |
-| 118 | PC9 | `ENC` | `MCO2` — PLL2 `P` | out | **88.080384 MHz** — through a `74AUC2G34` tight against the converter, one gate to its `CLK+` (÷2 inside → the 44.04 encode, the grid), one to `PDCK` |
+| 118 | PC9 | `ENC` | `MCO2` — PLL2 `P` | out | **88.080384 MHz** — speed 11, `HSLV0` on; through a `74AUC2G34` tight against the converter, one gate to its `CLK+` (÷2 inside → the 44.04 encode, the grid), one to `PDCK` |
 | 119 | PA8 | — | | | free |
 | 120 | PA9 | — | | | free |
 | 121 | PA10 | — | | | free |
@@ -411,7 +468,7 @@ PF7–PF10 · PF13–PF15 · PG6 · PG9 · PG13–PG15 · PH4–PH8 · PH13 · P
 
 | timer | bits | kernel | pins | job |
 |---|---|---|---|---|
-| **TIM4** | 16 | 2²⁸ | CH1 → PB6, CH2 ← PB7 | the ranging turnaround: one-pulse, triggered by the capture on CH2, the return raised on CH1 after `CCR` ticks; PWM-input mode on CH2 measures the incoming pulse's width. 244 µs of range at 2²⁸ — a port past 24 km runs it at ÷4 |
+| **TIM4** | 16 | 2²⁸ | CH1 → PB6, CH2 ← PB7 | the ranging turnaround: one-pulse, triggered by the capture on CH2, the return raised on CH1 after `CCR` ticks; CH2 captures both edges, so its second reading is the incoming pulse's width. 244 µs of range at 2²⁸ — a port past 24 km runs it at ÷4 |
 | **TIM2** | 32 | 2²⁸ | CH2 capture ← PB3 | the free-running timebase; the capture of the card's frame start places the round on the grid |
 | TIM1 · TIM3 · TIM5 · TIM8 · TIM12–TIM17 · LPTIM1–LPTIM5 | | | | free |
 | **TIM6** | 16 | 2²⁸ | no pin | **the housekeeping second**: the ladder's one-second scan and the `IBIAS_MON` read, at the lowest interrupt priority (`FIRMWARE.md`) |
@@ -424,7 +481,8 @@ station and does not change for a board whose processor runs 1.8 V. **Fixed-dire
 translators** — two `SN74AXC8T245`, one a direction (1.2–3.6 V, push-pull on both sides, ns-class
 edges), the inbound with `DIR1` and `DIR2` to ground, the outbound with `DIR1` to 1.8 V and `DIR2`
 to ground — carry the connector's lines — **2 out** (`TXD`, `DE`), **5 in** (`RXD`, `RXD_ECHO`,
-`CLK` into `OSC_IN`, `SD`, `ALERT`); **a `TCA9800`**
+`CLK` into `OSC_IN`, `SD`, `ALERT`); on the processor's side `TXD` has 10 kΩ to 1.8 V and `DE`
+100 kΩ to ground, so a board in reset neither talks nor drives; **a `TCA9800`**
 carries `SDA`/`SCL` to the power board's `ISO1642`: side A to the socket, `VCCA` and `EN` on the
 3.3 V, 4.7 kΩ to 3.3 V; side B to the processor, `VCCB` on the 1.8 V, **with no pull-up**, the part
 having its own current source there. It is a buffer because the `ISO1642` pulls low only to
@@ -490,7 +548,7 @@ resistors: no processor pin switches anything on either body. Every logic line c
 | APB1/2 | ÷2; the timer kernels at 2²⁸ |
 | PLL2 | M 1 · N 84 · **P 4** → VCO 352.321536 MHz — inside the wide VCO's 128–560 MHz, the only range a 4.19 MHz input may drive — `P` **21 × 2²² = 88.080384 MHz**, out on `MCO2` (PC9) as the converter's clock and the PSSI's `PDCK`. Integer, off the same 2²² reference; no fractional divider |
 | the converter's clock | **88.080384 MHz** on PC9 `MCO2` to the converter's `CLK+` and to `PSSI_PDCK` alike; the converter's ÷2 makes the **44.040192 MSPS** encode — the grid; nothing comes back from the converter |
-| OCTOSPI kernel | 2²⁸ ÷ 4 = **2²⁶** — the PSRAM's clock, octal DDR |
+| OCTOSPI kernel | 2²⁸ ÷ 8 = **2²⁵** — the PSRAM's clock, octal DDR |
 | the clock gone | HSI fallback and the degraded flag; the off sequence drops the clock the same way and the returning feed is the wake (`../../../core/PROTOCOL.md` §7) |
 
 Two integer PLLs off the one 2²² reference and no fractional divider anywhere. The encode is not a
@@ -500,21 +558,21 @@ multiply and one shift, with no remainder.
 ### The PSRAM — a position on the board
 
 **`APS25608N-OBR-BD`, 32 MB octal PSRAM, 1.8 V, on OCTOSPI1 port 2 in octal DDR memory-mapped mode
-at 2²⁶** — the drawing carries the position whether or not it is loaded. **32 MB is the smallest
+at 2²⁵** — the drawing carries the position whether or not it is loaded. **32 MB is the smallest
 octal part made at this speed**; a smaller one would not be cheaper. The figures are the sheet's (AP
 Memory rev. 1.2).
 
 | | |
 |---|---|
-| the part | **`APS25608N-OBR-BD`** — 256 Mb (32 M × 8), octal SPI DDR, 1.62–1.98 V; **mini-BGA 24, 6 × 8 × 1.2 mm, pitch 1.0 mm, ball 0.4 mm**, package code `BD`; the standard grade, `T_C` −40…85 °C (`-OBRX-BD` is the 105 °C grade and is not needed). 200 MHz on the sheet, 2²⁶ here |
-| the balls | `CE#` A2 · `CLK` B2 · `DQS/DM` C3 · `ADQ0` D3 · `ADQ1` D2 · `ADQ2` C4 · `ADQ3` D4 · `ADQ4` D5 · `ADQ5` E3 · `ADQ6` E2 · `ADQ7` E1 · `VDD` D1, E4 · `VSS` C1, E5 · `RST#` A3 · `RFU` C2 (a second `CE#`, left open) · the rest `NC`. **`VDDQ` is `VDD` inside the part** — two supply balls, one rail |
+| the part | **`APS25608N-OBR-BD`** — 256 Mb (32 M × 8), octal SPI DDR, 1.62–1.98 V; **mini-BGA 24, 6 × 8 × 1.2 mm, pitch 1.0 mm, ball 0.4 mm**, package code `BD`; the standard grade, `T_C` −40…85 °C (`-OBRX-BD` is the 105 °C grade and is not needed). 200 MHz on the sheet, 2²⁵ here |
+| the balls | `CE#` A3 · `CLK` B2 · `DQS/DM` C3 · `ADQ0` D3 · `ADQ1` D2 · `ADQ2` C4 · `ADQ3` D4 · `ADQ4` D5 · `ADQ5` E3 · `ADQ6` E2 · `ADQ7` E1 · `VDD` D1, E4 · `VSS` C1, E5 · `RST#` A4 · `RFU` C2 (a second `CE#`, left open) · the rest `NC`. **`VDDQ` is `VDD` inside the part** — two supply balls, one rail |
 | `RESET#` | **left open** — a weak pull-up inside; the firmware resets by the Global Reset command (four clocked `CE#` lows) after the 150 µs power-up phase |
 | power-up | `CE#` tracks `VDD` within 200 mV and `CLK` stays low through the first 150 µs — the **10 kΩ pull-up on `NCS`** and the MCU's pins at reset do both; Halfsleep and deep power-down are usable only 1 ms and 500 µs after that |
 | the bus | `IO0`–`IO7` PF0–PF2 · PF3 · PG0 · PG1 · PG10 · PG11 · `DQS` PF12 · `CLK` PF4 · `NCS` PG12; `NCLK` PF5 not used, single-ended clock. Source-synchronous: no series part on the data lines or `DQS`, traces ≤ 30 mm and matched to ±5 mm over an unbroken ground — **the sheet allows 15 pF of load**, and the pads are 5–6 pF; **33 Ω at the MCU's `CLK` pad**, the house series part on a fast line. Output drive 25 Ω, the default |
 | `NCS` | **10 kΩ to the 1.8 V** — deselected while the MCU's pins are high-Z at boot, and the power-up condition above |
 | decoupling | **the sheet's two**: a low-ESR **1 µF** at the supply balls (the house 1 µF 50 V) and a **10 µF** beside the part (the house 10 µF 50 V 1206) for the self-refresh bursts — 25 mA peaks of tens of µs in standby, which the regulator does not see. No filter part: a digital load on a digital rail |
-| current | **≤ 20 mA while a record is written** (the sheet: 5 mA at 13 MHz, 19 mA at 133 MHz, 2²⁶ between them); standby **≤ 680 µA at 85 °C**, 90 µA typical at 25 °C; Halfsleep 40 µA typical, deep power-down ≤ 20 µA — none of them worth a mode on a board whose rails are sized for full load |
-| clock | 2²⁶ = 67.108864 MHz, the OCTOSPI kernel at 2²⁸ ÷ 4; DDR, so 134 MB/s on the bus — a 120 kB record is under a millisecond. **Write latency code 4 (`MR4[7:5]` = 100b, `F_max` 109 MHz)** — the default code 5 also holds, code 3 stops at 66 MHz and is under the clock. **`CE#` low ≤ 4 µs a burst (`t_CEM`)**: the OCTOSPI's `REFRESH` field caps a memory-mapped access at 268 clocks, so the peripheral breaks long DMA transfers by itself |
+| current | **≤ 20 mA while a record is written** (the sheet: 5 mA at 13 MHz, 19 mA at 133 MHz, 2²⁵ between them); standby **≤ 680 µA at 85 °C**, 90 µA typical at 25 °C; Halfsleep 40 µA typical, deep power-down ≤ 20 µA — none of them worth a mode on a board whose rails are sized for full load |
+| clock | 2²⁵ = 33.554432 MHz, the OCTOSPI kernel at 2²⁸ ÷ 8: port 2 takes 100 MHz in octal DDR at 1.8 V, but 45 MHz with data lines on PF0 and PF1, where `IO0` and `IO1` are (DS13195, Table 91, note 6). DDR, so 67 MB/s on the bus — a 120 kB record is two milliseconds. The default write latency, code 5, holds, and so does the shortest, code 3, `F_max` 66 MHz. **`CE#` low ≤ 4 µs a burst (`t_CEM`)**: the OCTOSPI's `REFRESH` field caps a memory-mapped access at 134 clocks, so the peripheral breaks long DMA transfers by itself |
 | when it runs | **only after a burst closes** (`FIRMWARE.md` §B6): the record is staged in SRAM1/2/4 while the front measures and copied by MDMA afterwards, so the octal bus carries no edges during a measurement |
 
 ### Analogue and reference
@@ -527,9 +585,11 @@ parts*).
 nF; `VSSA` to the ground plane at one point — the LQFP176 bonds `VREF−` to `VSSA` inside. The two
 `ID` inputs are read single-ended against `VREF+`, and their 10 kΩ 1 % pull-ups hang on `VREF+`
 itself, so the reading is a ratio and the rail's tolerance drops out; the data body's 3.3 V is not
-used for the `ID` on this board. The arrived 12 V and the input current are the power body's
-`INA237`, over I2C1. The bias current monitor on PC3 and the DAC on PA4 are inside the servo loop,
-so neither the reference's value nor its drift reaches the measurement.
+used for the `ID` on this board. **The DAC asks for 1.80 V on both at the least** (DS13195, Tables
+22 and 96), which is why the 1.8 V rail stands at 1.86 V (*The rails*). The arrived 12 V and the
+input current are the power body's `INA237`, over I2C1. The bias current monitor on PC3 and the DAC
+on PA4 are inside the servo loop, so neither the reference's value nor its drift reaches the
+measurement.
 
 ## The rails — one tree for the two boards
 
@@ -539,13 +599,13 @@ board 12 V and nothing lower**, so every rail below that is made here.
 
 | rail | part | off | what stands on it |
 |---|---|---|---|
-| **4.0 V** | **`TPS629206`**, forced PWM at 2.5 MHz, `MODE/S-CONF` 9.1 kΩ, `R1` 390 kΩ / `R2` 68 kΩ → 4.041 V; never switched | the 12 V | the two 3.3 V LDOs and the `LT3571` — ~200 mA at the ceiling, 33 % of the part |
-| **clean 3.3 V** | **`TPS7A2033`** | the 4.0 V | the `THS4551`s, the `LTC6268` where it is fitted, and the converter's analogue side — its ~50 mA through the `TPS7A2018` the largest share. **Each amplifier takes it through the bead `GZ2012D601TF`, 100 nF on either side of it — the first beside the LDO's output capacitor, the second at its supply pin**: the LDO rejects 45 dB at 1 MHz and less above, and the bead holds what the LDO passes in the tens of MHz where the front works |
+| **4.0 V** | **`TPS629206`**, forced PWM at 2.5 MHz, `MODE/S-CONF` 9.1 kΩ, `R1` 390 kΩ / `R2` 68 kΩ → 4.041 V; never switched | the 12 V | the two 3.3 V LDOs and the `LT3571` — ~300 mA at the ceiling with four `LTC6268`s and an optical board, half of the part |
+| **clean 3.3 V** | **`TPS7A2033`** | the 4.0 V | the `THS4551`s, the `LTC6268`s — 16 mA each, 23 mA at most, so four are the largest share — and the converter's analogue side, ~62 mA through the `TPS7A2018`: ≤ 160 mA of the part's 300. **Each amplifier takes it through the bead `GZ2012D601TF`, 100 nF on either side of it — the first beside the LDO's output capacitor, the second at its supply pin**: the LDO rejects 45 dB at 1 MHz and less above, and the bead holds what the LDO passes in the tens of MHz where the front works |
 | **3.3 V, ordinary** | a second **`TPS7A2033`** | the 4.0 V | the station interface and the plugged communication board |
-| **1.8 V** | **`TPS629206`**, forced PWM at 1 MHz, `MODE/S-CONF` 22 kΩ, `R1` 300 kΩ / `R2` 150 kΩ → 1.800 V — ~205 mA at the ceiling, 34 % of the part | the 12 V | **the H7A3 entire** — `VDDA`/`VREF+` behind the shielded 2.2 µH `WPN252012H2R2MT` into 10 µF + 100 nF, the buck-noise inductor of `../../../core/POWER.md`; 12 → 1.8 V at 1 MHz is 150 ns of on-time against the part's 40 ns |
+| **1.8 V** | **`TPS629206`**, forced PWM at 1 MHz, `MODE/S-CONF` 22 kΩ, `R1` 300 kΩ / `R2` **143 kΩ** → **1.86 V**, 1.82 V at the low corner, over the 1.80 V the processor's DAC asks for; every load on it takes 1.98 V — ~205 mA at the ceiling, 34 % of the part | the 12 V | **the H7A3 entire** — `VDDA`/`VREF+` behind the shielded 2.2 µH `WPN252012H2R2MT` into 10 µF + 100 nF, the buck-noise inductor of `../../../core/POWER.md`; 12 → 1.8 V at 1 MHz is 150 ns of on-time against the part's 40 ns |
 | the converter's `DRVDD` · `IOVDD` | **no regulator** — the 1.8 V through **the shielded 2.2 µH into 10 µF + 100 nF, then the bead `GZ2012D601TF` into 100 nF at the pin** — the bead for what lies above the inductor's self-resonance, 32 MHz at the least: words at 88 MHz put a data line's fundamental at 44 MHz at most, and the output edges' harmonics above it | the 1.8 V | |
 | the PSRAM | **no regulator** — the 1.8 V on its two `VDD` balls, 1 µF at the balls and 10 µF beside the part | the 1.8 V | ≤ 20 mA while a record is written, ≤ 680 µA standing (*The PSRAM*) |
-| the converter's analogue `VDD` | **`TPS7A2018`** | the clean 3.3 V | a quiet 1.8 V of its own — the `AD9251`'s `AVDD`, 1.7–1.9 V: **~50 mA** for the two channels at 44 MSPS — the sheet gives 49.5 / 52.8 mA typical / maximum for the -40 grade at 40 MSPS and 80.5 / 85.5 for the -80 at 80, and the analogue core's power scales with the clock — so ≤ 57 mA at the ceiling: 19 % of the part, (3.3 − 1.8) V × 57 mA = 86 mW in the LDO. The sheet asks separate supplies for `AVDD` and `DRVDD`, which this board has. The analogue side is the converter's hungry supply and it stands on its regulator: the `TPS7A2018`'s output capacitor, then **the bead `GZ2012D601TF` into 100 nF at every `AVDD` pin** — 57 mA through 0.30 Ω is 17 mV, inside `AVDD`'s 1.7–1.9 V; `DRVDD` behind the bead carries ≤ 11 mA |
+| the converter's analogue `VDD` | **`TPS7A2018`** | the clean 3.3 V | a quiet 1.8 V of its own — the `AD9251`'s `AVDD`, 1.7–1.9 V: **~62 mA** for the two channels at 44 MSPS — the -80 grade's own curve gives ~111 mW there (AD9251, Rev. B, Figure 57), and 80.5 / 85.5 mA typical / maximum at 80 MSPS — so ≤ 66 mA at the ceiling: 22 % of the part, (3.3 − 1.8) V × 66 mA = 99 mW in the LDO. The sheet asks separate supplies for `AVDD` and `DRVDD`, which this board has. The analogue side is the converter's hungry supply and it stands on its regulator: the `TPS7A2018`'s output capacitor, then **the bead `GZ2012D601TF` into 100 nF at every `AVDD` pin** — 66 mA through 0.30 Ω is 20 mV, inside `AVDD`'s 1.7–1.9 V; `DRVDD` behind the bead carries ≤ 11 mA |
 
 **Everything rides 1.8 V on purpose.** `DRVDD` would take 3.3 V and buys nothing for it but a second
 rail scheme ([`../../README.md`](../../README.md)). **The station interface stays 3.3 V** through
@@ -560,7 +620,7 @@ sleeps, sleeps by its own pin — the converter's `PDWN`, the amplifiers' `PD`.
 **`LT3571`, 16-lead 3 × 3 mm QFN, off the 4.0 V rail** (the part takes 2.7–20 V). One per SiPM:
 one on `Quark-Photon`, one on `Quark-Neutron/Positron` with a second position drawn and
 unpopulated — the photomultiplier brings its own kV. Boost with an integrated switch, Schottky
-and high-side current monitor, output to 75 V; ours makes **~27 V**.
+and high-side current monitor, output to 75 V; ours makes **~33 V**, of which the chip gets ~27 V.
 
 **Its switching frequency is fixed by `R_T` and not moved by the load**, which is the reason a
 separate converter exists at all rather than a processor with an internal SMPS: one fixed line is
@@ -572,37 +632,44 @@ amplifier is the filter and the distance — the family rule — and not the cho
 |---|---|---|
 | `V_IN` | the **4.0 V** rail | 2.7–20 V window; the rail exists for the LDOs anyway |
 | `SHDN` | `BIAS_EN` **through an `SN74AXC` translator** | the pin wants **≥ 1.5 V** and draws **50–65 µA**; a 1.8 V GPIO clears it by 0.25 V and that is not margin worth keeping |
-| `R_T` | **12 kΩ, JLCPCB Basic, → 1 MHz** (0.85–1.15 MHz over temperature) | the sheet's characterised point (3571fa, Table 1 and the electrical table). The maximum duty there is 85 % guaranteed over temperature against the 87 % a continuous-conduction boost would need at the window's 30.6 V top — **and it does not bind, because the cell runs discontinuous**: the on-time is set by the energy a cycle delivers, a fraction of the period at a SiPM's microamperes |
-| `L` | **4.7 µH, `I_SAT` ≥ 0.6 A**, shielded | **discontinuous conduction**, the sheet's route to low output ripple: `L < D·V_IN / (f·I_LIMIT)` with `D = (V_OUT + 1 − V_IN)/(V_OUT + 1)`. The tight corner is the bottom of the window, 23.8 V (`D` 0.84), at the fast oscillator corner, 1.15 MHz, and the high current limit, 0.57 A: **L < 5.1 µH**. `I_SAT` clears the 0.57 A limit; the 4.0 V rail's own soft start keeps the power-up inrush through the Schottky under it |
+| `R_T` | **12 kΩ, JLCPCB Basic, → 1 MHz** (0.85–1.15 MHz over temperature) | the sheet's characterised point (3571fa, Table 1 and the electrical table). The maximum duty there is 85 % guaranteed over temperature against the 89 % a continuous-conduction boost would need at the window's 36 V top — **and it does not bind, because the cell runs discontinuous**: the on-time is set by the energy a cycle delivers, a fraction of the period at a SiPM's microamperes |
+| `L` | **4.7 µH, `I_SAT` ≥ 0.6 A**, shielded | **discontinuous conduction**, the sheet's route to low output ripple: `L < D·V_IN / (f·I_LIMIT)` with `D = (V_OUT + 1 − V_IN)/(V_OUT + 1)`. The tight corner is the bottom of the window, 30 V (`D` 0.87), at the fast oscillator corner, 1.15 MHz, and the high current limit, 0.57 A: **L < 5.3 µH**. `I_SAT` clears the 0.57 A limit; the 4.0 V rail's own soft start keeps the power-up inrush through the Schottky under it |
 | `C_IN` | **1 µF X7R** at `V_IN` | the sheet's value |
-| `R1` / `R2` (feedback) | **330 kΩ / 10 kΩ**, JLCPCB Basic | `V_OUT = V_CTRL × (1 + R1/R2)` = `V_CTRL × 34.0`. 79 µA of divider current at 27 V, against a 100 nA `FB` bias — 0.13 %, so the divider owns the node |
+| `VREF` · `SYNC` | 10 nF to ground · to ground | the sheet's least on the reference pin; no outside clock |
+| `R1` / `R2` (feedback) | **390 kΩ / 10 kΩ** | `V_OUT = V_CTRL × (1 + R1/R2)` = `V_CTRL × 40`. 82 µA of divider current at 33 V, against a 100 nA `FB` bias — 0.12 %, so the divider owns the node |
+| `MONIN` · `APD` | `MONIN` to `V_OUT`, **the chip's cathode to `APD`** through the filter below | the current monitor stands between the two and drops a fixed **5 V**, 4.8–5.2 V: what flows to the chip is what it reads, and `V_OUT` stands 5 V over the bias |
+| `MON` | **150 kΩ + 330 kΩ** in series to ground, PC3 between them with 10 nF, a **`BAV199`** from `MON` to the 1.8 V | the pin sources a fifth of the chip's current: at +60 °C, ~17 µA, it is 1.6 V, 1.1 V at the processor. At every start the monitor fills the reservoir at its 30 mA limit and `MON` pushes 6 mA toward a clamp of its own at 11.5 V; the diode takes that and PC3 stays under 2.0 V |
 | `C_OUT` at the `VOUT` pin | **0.22 µF X7R 100 V** | the datasheet's rule: *less* capacitance above 25 V out, for loop stability |
-| filter to the SiPM | **2 × 49R9** | **two independent jobs** — switching noise out, and the converter's loop separated from the reservoir below |
-| reservoir at the SiPM | **4.7 µF X7R 100 V ∥ 100 nF C0G 100 V** | the charge economy's number. **100 V rated at 27 V applied** — a 50 V part loses ~40 % of its value to DC bias derating and that is directly a gain error |
+| filter to the SiPM | **2 × 49R9** | **two independent jobs** — switching noise out, and the monitor's loop separated from the reservoir below; the sheet asks for a resistor there |
+| reservoir at the SiPM | **4.7 µF X7R 100 V ∥ 100 nF C0G 100 V** | the charge economy's number. **100 V rated at 28 V applied** — a 50 V part loses ~40 % of its value to DC bias derating and that is directly a gain error |
 
 **The divider sets the window; the DAC sets the point.** `CTRL` accepts **0 to 1 V** and the chip
 regulates `FB` to equal it; **above 1.2 V it reverts to its own 1 V reference and the servo loses
-the knob**, so `BIAS_SET` is driven, never left floating. With the divider above:
+the knob**, so `BIAS_SET` is driven, never left floating. With the divider above, the monitor's
+5 V and the chip's anode at the amplifier's 0.9 V:
 
-| `CTRL` | bias |
-|---|---|
-| 0.70 V | 23.8 V |
-| **0.79 V** | **26.9 V** — nominal |
-| 0.90 V | 30.6 V |
+| `CTRL` | `V_OUT` | at `APD` | across the chip |
+|---|---|---|---|
+| 0.75 V | 30.0 V | 25.0 V | 24.1 V |
+| **0.82 V** | **32.8 V** | **27.8 V** | **26.9 V** — nominal, 2.5 V over the breakdown |
+| 0.90 V | 36.0 V | 31.0 V | 30.1 V |
 
-That window covers the **±0.25 V** part-to-part `V_br` spread and the **2.15 V** of tempco over
-−40…+60 °C with room at both ends. **One DAC code is 15 mV of bias** — under one kelvin of that
-tempco, which is what lets the servo step one code a minute and never hunt
+That window covers the **±0.25 V** part-to-part `V_br` spread, the monitor's ±0.2 V and the
+**2.15 V** of tempco over −40…+60 °C with room at both ends. **One DAC code is 18 mV of bias** —
+under one kelvin of that tempco, which is what lets the servo step one code a minute and never hunt
 (`FIRMWARE.md`, *The bias servo*).
 
-**`IBIAS_MON` is telemetry and its bands are the part's**: 250 nA – 10 µA needs `V_MONIN` above 10
-V, 10 µA – 2.5 mA above 20 V. At 27 V with a SiPM drawing ~1.5 µA the reading sits inside the first
-band at both ends. **It is not the servo's sensor** — the servo reads `N`, the one-cell step, out of
-the converter's own ring, and this pin answers the bring-up window and the fault only.
+**`IBIAS_MON` is telemetry and its bands are the part's**: ±7.5 % from 250 nA to 10 µA, ±3 % from
+there to 2.5 mA; the second asks for `V_MONIN` over 20 V and has 30–36 V. The chip's dark current
+doubles every 10 K — ~17 nA at −40 °C, ~1.5 µA at 25 °C, ~17 µA at +60 °C — so below about 0 °C the
+reading is under the part's floor and says only that nothing leaks; the window the firmware holds it
+to moves with the chip's own thermometer (`FIRMWARE.md` B2). **It is not the servo's sensor** — the
+servo reads `N`, the one-cell step, out of the converter's own ring, and this pin answers the
+bring-up window and the fault only.
 
-**The PIN rides this supply on `Quark-Photon`.** Its common cathode takes the `LT3571`'s output
+**The PIN rides this supply on `Quark-Photon`.** Its common cathode takes the `APD` pin
 ahead of the SiPM's 2 × 49R9 filter, through **1 MΩ** and **100 nF C0G 100 V** to ground at the
-cathode — ~25 V of reverse bias, no second converter, and the board stays under 30 V. The bias sets
+cathode — ~25 V of reverse bias, no second converter, and the board stays under 40 V. The bias sets
 the diode's capacitance and nothing else; the threshold that costs is ~360 keV on the quadrant
 against the handover's 500 keV (`SCINTILLATION.md`, *The PIN's bias*).
 

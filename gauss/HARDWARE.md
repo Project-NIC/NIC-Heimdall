@@ -90,9 +90,11 @@ PLL because what is steered has to be what is measured.
 - **The trim curve is not monotonic, and the firmware must know it.** Table 43 gives the step as
   *negative* at particular codes — −0.25 % typical at every multiple of 32, −0.8 % at 64, 192, 320
   and 488, and −1.8 % typical and −5.2 % minimum at 128, 256 and 384; that last one is close to
-  twice the whole `FRACN` window. So `HSITRIM` is never binary-searched and never left sitting on a
-  multiple of 32: every candidate code is measured on the gate, which costs one frame, and a code
-  that lands on one of those boundaries is stepped off it.
+  twice the whole `FRACN` window. **The codes are those of `HSICAL[8:0]`** (the table's note 3), the
+  sum of the factory's value and the seven bits of `HSITRIM`, which the same register gives back
+  (RM0481 Rev 6, §11.8.2). So `HSITRIM` is never binary-searched, and after every step `HSICAL` is
+  read: every candidate code is measured on the gate, which costs one frame, and a code whose sum
+  lands on a multiple of 32 is stepped off it.
 
 **Holdover — the rung gone.** Missing edges on `ETR` are the loss event: the loop freezes on its
 last `FRACN` code, the holdover table takes over, and the degraded flag is set until the rung
@@ -152,8 +154,8 @@ inductor — no LDO.** The 12 V is the unit power board's island output on the b
 
 | position | part and value |
 |---|---|
-| 12 V input | **5× 10 µF 50 V 1206 + 100 nF, ceramic only** — a pressure-balanced body takes no hybrid polymer and no electrolytic (`../galvani/README.md`, *Pressure boards and land boards*); the pod draws tens of milliamperes and the unit power board's regulated 12 V has no transil clamp to reserve against |
-| the buck | the house cell: `RT` 7.50 kΩ → 2.08 MHz, auto mode; 4.7 µH shielded, `I_SAT` ≥ 3.5 A; `C_IN` 4.7 µF 50 V + 100 nF; `C_OUT` 3× 10 µF 50 V 1206 + 100 nF; `VCC` 1 µF; `BOOT` 100 nF; `R_FBT` 30 kΩ / `R_FBB` 13 kΩ → 3.31 V; `C_FF` 22 pF C0G; `PGOOD` to PD14 |
+| 12 V input | **5× 10 µF 50 V 1206 + 100 nF, ceramic only** — a pressure-balanced body takes no hybrid polymer and no electrolytic (`../galvani/README.md`, *Pressure boards and land boards*); the pod draws tens of milliamperes, and the 50 V parts stand over the 19.9 V at which the unit power board's one `5.0SMDJ12A` clamps at its rated pulse |
+| the buck | the house cell: `RT` 7.50 kΩ → 2.08 MHz, auto mode; 4.7 µH shielded, `I_SAT` ≥ 4 A; `C_IN` 4.7 µF 50 V + 100 nF; `C_OUT` 3× 10 µF 50 V 1206 + 100 nF; `VCC` 1 µF; `BOOT` 100 nF; `R_FBT` 30 kΩ / `R_FBB` 13 kΩ → 3.31 V; `C_FF` 22 pF C0G; `PGOOD` to PD14 |
 | `L1`…`L4` | **`WPN252012H2R2MT`** — 2.2 µH shielded, `DCR` 0.12 Ω max, 2.5 × 2.0 × 1.2 mm |
 | behind `L1` | 10 µF + 100 nF |
 | behind `L2` | 10 µF + 100 nF, then `VDDA` and `VREF+` with 1 µF + 100 nF at the pins |
@@ -193,7 +195,7 @@ beside it.
 
 ## The RM3100 — the chipset build and the parts around it
 
-Built from the chipset, as on Quake: the **`13156` ASIC, two `13104` Sen-XY-f coils and one
+Built from the chipset, as on Quake's strip: the **`13156` ASIC, two `13104` Sen-XY-f coils and one
 `13101` Sen-Z-f**, sequential along the tube, axes orthogonal — the field is homogeneous over
 20 cm, so position is free and orientation is not.
 
@@ -203,7 +205,8 @@ Built from the chipset, as on Quake: the **`13156` ASIC, two `13104` Sen-XY-f co
   reference circuit — a gain term that cancels to first order in the ± difference and is absorbed by
   the gain calibration and the temperature regression; the precision family right, a tighter grade
   not needed.
-- **33 Ω in series on every SPI line.**
+- **33 Ω in series on every SPI line; `I2CEN`, pin 22, to ground**, which makes the port an SPI
+  (PNI's manual, Table 4-1).
 - **An NTC thermal-epoxied between the coils** — the chip's own temperature, what the drift
   regression needs — and **a `TMP117`/`STS35` on the tube wall**, fitted by site (*The sensor*,
   below).
@@ -341,9 +344,9 @@ PD0–PD3 · PD5–PD8 · PD10–PD13 · PD15 · PE0 · PE3 · PE5–PE15 · PH0
 
 | timer | bits | kernel | pins | job |
 |---|---|---|---|---|
-| **TIM4** | 16 | 2²⁷ | CH1 → PB6, CH2 ← PB7 | the ranging turnaround: one-pulse, triggered by the capture on CH2, the return raised on CH1 after `CCR` ticks; PWM-input mode on CH2 measures the incoming pulse's width |
+| **TIM4** | 16 | 2²⁷ | CH1 → PB6, CH2 ← PB7 | the ranging turnaround: one-pulse, triggered by the capture on CH2, the return raised on CH1 after `CCR` ticks; CH2 captures both edges, so its second reading is the incoming pulse's width |
 | **TIM2** | 32 | the rung on `ETR` (PA15), external clock mode 2 | CH2 capture ← PB3; CH3/CH4 compares, no pin | **the grid**: the counter runs on the segment's rung and a compare every 2ⁿ ticks is the sample instant — at 2¹⁹, 4096 ticks is 128 Hz; the capture of Argus's frame start anchors the slot |
-| **TIM3** | 16 | 2²⁷ | CH2 capture ← PB5 | the RM3100's `DRDY` as a time on the grid — the conversion's end, not the interrupt's |
+| **TIM3** | 16 | 2²⁷ ÷ 64 = 2²¹ | CH2 capture ← PB5 | the RM3100's `DRDY` as a time on the grid — the conversion's end, not the interrupt's. One turn is 31.25 ms, the poll's own period, so none is ever counted |
 | **TIM5** | 32 | 2²⁷ | no pin — latched by `TIM2`'s frame compare over the internal trigger | **the discipline loop's gate**: the core counted against the rung, 1 048 576 counts a frame at 0.95 ppm each, or a second's worth at 0.0075 ppm (*The rung disciplines the core*) |
 | TIM1 · TIM8 · TIM12 · TIM15 · LPTIM1 · LPTIM2 | | | | free |
 | TIM6 · TIM7 | 16 | | | free — the basic timers |
@@ -517,7 +520,7 @@ that averaging cannot touch. **The pod ships the deviation and does no analysis*
 | NTC 10 kΩ 1 % + 10 kΩ 1 % | 1 | between the coils; the divider switched from PC3 |
 | `TMP117` or `STS35` + 2× 4.7 kΩ | 1 | the wall, I2C2, by site |
 | `LMR43610R3RPER` | 1 | the 3.3 V |
-| 4.7 µH shielded, `I_SAT` ≥ 3.5 A | 1 | the buck's inductor |
+| 4.7 µH shielded, `I_SAT` ≥ 4 A | 1 | the buck's inductor |
 | 30 k · 13 k · 22 pF C0G · 7.50 kΩ | 1 set | the divider, `C_FF`, `RT` for 2.08 MHz |
 | 4.7 µF 50 V + 100 nF · 1 µF · 100 nF | 1 set | `VIN` · `VCC` · `BOOT` |
 | 3× 10 µF 50 V 1206 + 100 nF | 1 set | the 3.3 V node |

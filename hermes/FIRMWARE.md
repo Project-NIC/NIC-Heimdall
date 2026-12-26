@@ -92,7 +92,7 @@ which units a station takes is its builder's; the card is the same for all of th
 |---|---|---|
 | **485 Modbus RTU** — the MPPT world's standard, and many BMS | USART1, the `THVD1450` | holding and input registers (functions 03 and 04), 9 600–115 200 8N1, a slave address per unit; two units may share the pair |
 | **a TTL UART with the vendor's frame** — the BMS world's standard | USART2, 3.3 V | a sync byte, an address, a command, a payload, a checksum; 9 600 the common rate |
-| **CAN**, 250 or 500 kb/s | FDCAN1, the `TCAN334` | the battery-to-inverter protocols, vendor identifiers carrying the pack's figures without a request |
+| **CAN**, 250 or 500 kb/s | FDCAN1, the `TCAN3414` | the battery-to-inverter protocols, vendor identifiers carrying the pack's figures without a request |
 | **I²C** | I2C3 through the `PCA9306` | a part that offers one |
 
 A unit with no bus but Bluetooth or a cloud is not a unit this card can read, and is not bought.

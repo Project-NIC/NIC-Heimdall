@@ -21,7 +21,7 @@ detection share one board in one sealed plastic box, the rods inside it.
 - **the time**, by constant-fraction discrimination on the rising edge, to ±0.48 µs on the
   network's clock — what lets the network locate a stroke by time of arrival;
 - **the signed amplitude**, logarithmic, in a field of 128 dB at 0.016 dB a step — room for the
-  receiver's 98 dB, from a ~9 pT floor to a ~690 nT clip, or to ~7 µT with the range relay closed;
+  receiver's 107 dB, from a ~3 pT floor to a ~690 nT clip, or to ~7 µT with the range relay closed;
 - **the class** — lightning, power-line arcing, or unknown — decided on the node, because only the
   node has the raw stream and the mains phase under it;
 - where the supplement NOD is armed, **four more bytes**: a raw azimuth, the rise time and two

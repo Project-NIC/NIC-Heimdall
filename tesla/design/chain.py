@@ -13,9 +13,11 @@ frequency, the way the document reasons about them:
            pair), Rg into S2's summing node — solved as the circuit, not as poles
   S2       ×Rf2 ∥ Cf2 on that current, and its own 17 nV/√Hz at the output
   relay    closed, a second leg across each Rf1 and Cf1, 242 Ω and 560 pF (HARDWARE.md §2)
-  ADC      51 nV/√Hz — 25.1 µV over the sinc4's 240 kHz noise bandwidth; the sinc4 shapes signal and
-           this noise alike and the node's FIR flattens the whole response, so the floor is
-           integrated 5–512 kHz after that flattening
+  ADC      two terms, fitted to SBASAM0B Table 6-2 from OSR 12 to 256 within 2.5 %: 21.9 nV/√Hz, flat,
+           and the modulator's shaped noise, a third-order rise that the decimation leaves as
+           sin⁶(π·f/f_DATA), scaled so that the two make the sheet's 25.1 µV at OSR 16. The sinc4
+           attenuates the signal towards the band top and the node's FIR lifts it back, this noise
+           with it, so the floor is taken after that flattening
 
 Every figure is differential, as the document writes them. µ_eff and L come from rod_calc.py, so
 the floor and the clip follow the rod actually built.
@@ -40,7 +42,8 @@ PARTS = dict(               # HARDWARE.md §0.2, differential where the document
     Cin=33e-9, R1=270.0, C1=330e-12, R2=390.0, C2=330e-12, Rg=330.0,   # per leg; C1, C2 across the pair
     Rf2=2000.0, Cf2=68e-12,                    # S2, per leg
     e_s2=17e-9,                                # S2's own noise at its output
-    e_adc=25.1e-6 / math.sqrt(240e3),          # the converter, input-referred density
+    e_adc=21.9e-9, n_adc=25.1e-6,              # the converter: its flat density, its whole noise
+    f_data=2.0 ** 20, osr=16,                  # the sinc4
     V_fs=4.096,                                # ±4.096 V differential
     f_lo=5e3, f_hi=512e3,
 )
@@ -78,11 +81,28 @@ def stages(f, L, R_loop, p=PARTS):
     return Zf1, A2, Zf1, Zsrc
 
 
+def sinc4(f, p=PARTS):
+    """|H|² of the sinc4 at f."""
+    x = math.pi * f / (p['f_data'] * p['osr'])
+    s = math.sin(x)
+    return 1.0 if abs(s) < 1e-12 else (math.sin(p['osr'] * x) / (p['osr'] * s)) ** 8
+
+
+def adc(p=PARTS):
+    """The converter's noise density at its input, V²/Hz at f, after the FIR has flattened the sinc4."""
+    fd = p['f_data']
+    flat = lambda f: p['e_adc'] ** 2 * sum(sinc4(f + k * fd, p) for k in range(p['osr']))
+    n = 2000
+    white = sum(flat((i + 0.5) * fd / 2 / n) for i in range(n)) * fd / 2 / n
+    top = (p['n_adc'] ** 2 - white) / (fd / 2 * 5 / 16)       # ∫ sin⁶ over half the rate is 5/16 of it
+    return lambda f: (flat(f) + top * math.sin(math.pi * f / fd) ** 6) / sinc4(f, p)
+
+
 def analyse(nAmu, L, R_loop, p=PARTS, points=4000):
     """The chain for an antenna of N·A·µ_eff (m²), inductance L and loop resistance R_loop."""
     f_lo, f_hi = p['f_lo'], p['f_hi']
     fs = [f_lo * (f_hi / f_lo) ** (i / (points - 1)) for i in range(points)]
-    rows = []
+    rows, noise = [], adc(p)
     for f in fs:
         w = 2 * math.pi * f
         Zf1, A2, _, Zsrc = stages(f, L, R_loop, p)
@@ -92,17 +112,17 @@ def analyse(nAmu, L, R_loop, p=PARTS, points=4000):
         s1 = (p['e_n'] * ng) ** 2 + 4 * KB * T_K(p) * p['Rf1'] * abs(Zf1 / p['Rf1']) ** 2 \
             + (p['i_n'] * abs(Zf1)) ** 2 + 4 * KB * T_K(p) * R_loop * abs(Zf1 / Zcoil) ** 2
         chain = s1 * abs(A2) ** 2 + p['e_s2'] ** 2          # V²/Hz at the converter's input
-        rows.append((f, T, chain, p['e_adc'] ** 2))
+        rows.append((f, T, chain, noise(f)))
     # the flat transfer the FIR restores everything to, and the one the clip is read at: mid-band,
     # where the corners are far on either side (30 kHz, rod_calc.py's reference)
     T0 = min(rows, key=lambda r: abs(r[0] - 30e3))[1]
 
-    def integ(lo, hi, which):
+    def integ(lo, hi, which, volts=False):
         acc, prev = 0.0, None
         for f, Tf, ch, ad in rows:
             if f < lo or f > hi:
                 continue
-            v = {'chain': ch, 'adc': ad}[which] / Tf ** 2        # field-referred, T²/Hz
+            v = {'chain': ch, 'adc': ad}[which] / (1 if volts else Tf ** 2)     # V²/Hz, or T²/Hz of field
             if prev:
                 acc += 0.5 * (v + prev[1]) * (f - prev[0])
             prev = (f, v)
@@ -114,6 +134,9 @@ def analyse(nAmu, L, R_loop, p=PARTS, points=4000):
     for name, lo, hi in (('band', f_lo, f_hi), ('low', 8e3, 24e3), ('middle', 248e3, 264e3), ('high', 496e3, 512e3)):
         c, a = integ(lo, hi, 'chain'), integ(lo, hi, 'adc')
         out[name] = dict(chain=c, adc=a, total=math.hypot(c, a))
+    out['between'] = lambda lo, hi: dict(
+        T=math.hypot(integ(lo, hi, 'chain'), integ(lo, hi, 'adc')),
+        chain=integ(lo, hi, 'chain', True), adc=integ(lo, hi, 'adc', True))
     return out
 
 
@@ -145,9 +168,60 @@ def report(name, length_mm, dia_mm, mu_i, L_mH=None, p=PARTS):
     return r
 
 
+def tables(r):
+    """HARDWARE.md §5's products, and §2's cost of a strip's height."""
+    print("   product          chain   converter   total µV    field pT")
+    for lo, hi in ((5, 512), (5, 50), (10, 50), (19, 24)):
+        x = r['between'](lo * 1e3, hi * 1e3)
+        print(f"   {lo:>3}–{hi:<3} kHz     {x['chain'] * 1e6:6.1f} {x['adc'] * 1e6:9.1f} "
+              f"{math.hypot(x['chain'], x['adc']) * 1e6:11.1f} {x['T'] * 1e12:11.2f}")
+    print("   upper edge   a 16 kHz strip   5 kHz up to it")
+    for hi in (24, 64, 128, 264, 320, 384, 448, 512):
+        print(f"   {hi:>6} kHz {r['between']((hi - 16) * 1e3, hi * 1e3)['T'] * 1e12:12.2f} pT "
+              f"{r['between'](5e3, hi * 1e3)['T'] * 1e12:13.2f} pT")
+    print()
+
+
+def droop():
+    """HARDWARE.md §2's trade: the four corners lowered together by one factor."""
+    nAmu, L, R, _ = antenna(200, 10, 800, 2.5)
+    print("   droop at 512 kHz   Cf1 corner   536.6 kHz    1 MHz     low  middle    high    5–512 kHz")
+    for k in (1.0, 1.457, 2.035):
+        p = dict(PARTS, **{c: PARTS[c] * k for c in ('Cf1', 'C1', 'C2', 'Cf2')})
+        r = analyse(nAmu, L, R, p)
+
+        def gain(f):
+            Zf1, A2, _, _ = stages(f, L, R, p)
+            return abs(1j * f / (R + 2j * math.pi * f * L) * Zf1 * A2)
+        loss = [20 * math.log10(gain(f) / gain(30e3)) for f in (512e3, 536.6e3, 1e6)]
+        print(f"   {-loss[0]:13.1f} dB {1e-3 / (2 * math.pi * p['Rf1'] * p['Cf1']):8.0f} kHz {loss[1]:8.1f} dB"
+              f" {loss[2]:6.1f} dB" + "".join(f" {r[s]['total'] * 1e12:7.1f}" for s in ('low', 'middle', 'high'))
+              + f" {r['band']['total'] * 1e12:9.1f} pT")
+    print()
+
+
+def jitter(r):
+    """HARDWARE.md §5's clock jitter, against the whole band's noise at the converter."""
+    x = r['between'](5e3, 512e3)
+    total, full = math.hypot(x['chain'], x['adc']), PARTS['V_fs'] / math.sqrt(2)
+    print("   jitter that costs the band, at 512 kHz: a full-scale sine, a carrier 40 dB under it")
+    for loss in (3.01, 0.5, 0.1):
+        t = total * math.sqrt(10 ** (loss / 10) - 1) / (full * 2 * math.pi * 512e3)
+        print(f"   {loss:5.1f} dB {t * 1e12:8.2f} ps {t * 1e14:8.0f} ps")
+    for f in (512e3, 77.5e3):
+        for t in (0.5e-9, 1e-9):
+            n = full / 100 * 2 * math.pi * f * t
+            print(f"   {t * 1e9:.1f} ns on a carrier 40 dB under the clip at {f / 1e3:5.1f} kHz: {n * 1e6:5.1f} µV, "
+                  f"the band {20 * math.log10(math.hypot(total, n) / total):.1f} dB up")
+    print()
+
+
 if __name__ == "__main__":
     print("NIC-Tesla — the chain from the parts of HARDWARE.md §0.2\n")
-    report("prototype 200 × 10 mm, L the design value (2.5 mH) — HARDWARE.md §0.4", 200, 10, 800, 2.5)
+    built = report("prototype 200 × 10 mm, L the design value (2.5 mH) — HARDWARE.md §0.4", 200, 10, 800, 2.5)
+    tables(built)
+    droop()
+    jitter(built)
     report("the same, the range relay closed — HARDWARE.md §2", 200, 10, 800, 2.5, CLOSED)
     report("prototype 200 × 10 mm, L from rod_calc.py", 200, 10, 800)
     report("Amidon R33 190 × 12.7 mm, L from rod_calc.py", 190, 12.7, 800)

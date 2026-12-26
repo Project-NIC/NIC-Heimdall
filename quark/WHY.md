@@ -120,7 +120,18 @@ low-noise-gain node · `OPA859` — its 3.3 nV buys ~10 keV of threshold, under 
 resolution, for a line item beside the `LTC6268`.
 
 **`THS4541` as the converter driver.** The 150 pF at the pins absorbs the kickback, so the driver
-serves the ≤ 6.5 MHz signal, not the encode rate; the 1.35 mA `THS4551` covers it.
+serves the ≤ 3.7 MHz signal, not the encode rate; the 1.35 mA `THS4551` covers it.
+
+**Feedback in both arms of the charge stage, the second input idle.** It holds nothing: both inputs
+follow the idle side's output, the anode moves by half of the signal and the chip's 3.4 nF takes
+most of the charge — a cell at a third of its step and a tail 2.7 times as long. **A 3.3 nF on the
+idle input gives the step back** and even the lower noise, 1.1 LSB against 1.6, but the anode still
+moves by 11–15 % of the output, up to 0.23 V of the 2.5 V of overvoltage, and the energy bends with
+it. One path holds the node (`scintillation/photon/HARDWARE.md`, *The charge stage*).
+
+**0.1 µF and 200 Ω to `VCM` ahead of the converter's pins.** A high-pass at 8 kHz: the PIN's current
+mode would not pass and every pulse would leave an undershoot under the next. The amplifiers stand
+on the converter's own `VCM`, so there is nothing to block.
 
 **Three-stage chains, and a separate charge stage on the SiPM channels.** Two op-amps per channel is
 the ceiling and the SiPM needs one, the `THS4551`; the extra stage was only uniformity with module
@@ -143,7 +154,7 @@ is the PSSI.
 
 ## Converters not taken
 
-**The MCU's own ADC** at 3.6 MSPS: 3.6 samples across a 1 µs CsI pulse, none across a 54 ns
+**The MCU's own ADC** at 3.6 MSPS: 3.6 samples across a 1 µs CsI pulse, none across a 95 ns
 microcell. Its 16 bits did not matter: **a histogram cares about DNL**, and 14 bits into 1024
 channels average four codes each. Superseded by the `AD9251-80`.
 
@@ -248,9 +259,9 @@ input multiplier (`fHSE_ext` 16–48 MHz), sampling is no faster (the same PSSI 
 
 **STM32V863** in LQFP176 with 2 MB of eNVM — a candidate, not a decision: this tier's body, its own
 non-volatile memory, `fHSE_ext` 4–50 MHz. **Two unpublished numbers decide it**: the parallel camera
-interface's clock ceiling, which must take 2²⁶ = 67.108864 MHz, and the timers', which must take 2²⁸
-(at 240 MHz the ranging resolution halves). None of it, `fHSE_ext` included, is from a datasheet;
-order code, GPDMA ring, the ePCM's 1000-write endurance and programming after reflow are
+interface's clock ceiling, which must take the converter's 88.080384 MHz, and the timers', which
+must take 2²⁸ (at 240 MHz the ranging resolution halves). None of it, `fHSE_ext` included, is from a
+datasheet; order code, GPDMA ring, the ePCM's 1000-write endurance and programming after reflow are
 unpublished.
 
 ## Digital thermometers — a `TMP117` on `Quark-Tubes` and on the H7A3 boards — superseded by NTCs
@@ -313,20 +324,20 @@ channel per level — so **a one-edge PSSI would have read one channel**. Now `M
 for `CLK+` and `PDCK` through a `74AUC2G34`, the converter divides by two, `SYNC` fixes the A/B
 parity; `DCOA` and `DCOB` are unconnected.
 
-## The clean-singles ladder, `Cf` 10 nF on the gamma SiPM — superseded by the cumulant ruler at 1 nF
+## The clean-singles ladder on the gamma SiPM — superseded by the cumulant ruler and a tenfold step
 
 The 1 p.e. ladder histogrammed clean single pulses under 4 p.e. from a 1 ms stretch a second, `N`
-the peak spacing; the charge stage was `Cf` 10 nF ∥ `Rf` 150 Ω, set by 14 MeV at `Q/Cf`.
+the peak spacing; the charge stage's scale was set by 14 MeV, a cell at 0.37 LSB.
 
 Two numbers killed it. A 6 × 6 mm SiPM at 25 °C fires ~3·10⁶ cells a second, so on a 1.5 µs tail
-four or five always decay under any one (a lone cell: e⁻⁹): **there are no clean singles**. And at
-10 nF a cell is 0.37 LSB against 1.29 LSB of converter noise, beyond any filter. Replaced by
+four or five always decay under any one (a lone cell: e⁻⁹): **there are no clean singles**. And
+0.37 LSB stands against 1.9 LSB of the channel's noise, beyond any filter. Replaced by
 Campbell's theorem: a random train of identical pulses has cumulants `λ·Nⁿ·∫hⁿ`, so `N =
 (4/3)·κ₄/κ₃` of the raw stream between events, Gaussian noise adding to neither. Variance over mean
-lost: they carry the amplifier offset (DC noise gain 14) and the converter floor, both drifting with
+lost: they carry the amplifier's offset and the channel's floor, both drifting with
 temperature, and a bias-off reference waits ten seconds for the reservoir to discharge. The ratio
-needs cell variance above the converter's, so `Cf` became 1 nF ∥ 1.5 kΩ (step 3.66 LSB), on Positron
-1.5 nF ∥ 402 Ω; the range lost above ~3.3 MeV was already the PIN's.
+needs the cell's step above that floor, so it became 3.66 LSB, on Positron 2.44; the range lost
+above ~3.5 MeV was already the PIN's.
 
 ## An isolation buffer before the converter on the SiPM channel — dropped
 

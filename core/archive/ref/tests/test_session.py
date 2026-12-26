@@ -58,6 +58,13 @@ def main():
         for p in resumed:
             part.take(chain2.verify(session.unframe(p[:-1])[1]))
         assert bytes(part.image) == image, name
+        if resumed:                                     # the same resume to a server without the file
+            lost, body = Server(), Chain(KEY, nonce2, htag2).verify(session.unframe(resumed[0][:-1])[1])
+            try:
+                lost.take(body)
+                raise AssertionError("a packet with no header taken by an empty server")
+            except ValueError as e:
+                assert "no header" in str(e) and lost.image is None
         # a packet forged, dropped, reordered or replayed into another session fails
         if len(packets) >= 2:
             for bad in (lambda ps: [ps[0][:20] + bytes([ps[0][20] ^ 1]) + ps[0][21:]] + ps[1:],

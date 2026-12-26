@@ -34,7 +34,7 @@ mini-NOD on an Argus segment, publishing four derived channels on the mini frame
 |---|---|
 | processor | **STM32H523** — the burst counting needs it; a slave-class part is too slow |
 | **inputs — 18 pins, and no interrupt is shared** | **a build uses 3 + 13 with Gadolin/Rhodion, 3 + 2 with a He³/BF₃ tube.** Three GM tubes on timer inputs, the neutron detector on the rest — the He³ head's two comparators on two timers |
-| high voltage | **one potted ~400 V module for every GM tube in the assembly** — Photon's three and the Gadolin/Rhodion ring's thirteen — on one bus with a 100 nF reservoir at the module and a per-tube RC before `Ra` (*The one 400 V source*, below); the He³ tube and `Neutron`'s photomultiplier take the kV source, a module of the same construction that Helion owns (`helion/HARDWARE.md`). Pot the electronics, leave the tubes bare, because potting attenuates beta. **The module is the kV source's construction with no ladder stage fitted** — the `LT8331` flyback, its winding's 400 V straight out (`helion/HARDWARE.md` §2) |
+| high voltage | **one potted ~400 V module for every GM tube in the assembly** — Photon's three and the Gadolin/Rhodion ring's thirteen — on one bus with a 100 nF reservoir at the module and a per-tube RC before `Ra` (*The one 400 V source*, below); the He³ tube and `Neutron`'s photomultiplier take the kV source, a module of the same construction that Helion owns (`helion/HARDWARE.md`). Pot the electronics, leave the tubes bare, because potting attenuates beta. **The module is the kV source's construction with one diode in the ladder's place** — the `LT8331` flyback, its winding's 400 V straight out (`helion/HARDWARE.md` §2) |
 | **13 tubes on EXTI — K4** | Gadolin/Rhodion, 1 centre + 12 in a ring. **Software interrupts because the merge compares arrival times**, so one particle lit across several tubes counts once |
 | **timer inputs** | Photon's three GM tubes of one type — K1 bare, K2 β-stopped, K3 behind Pb (`HEADS.md`) — and a He³/BF₃ tube on K4 and K4A where fitted — the neutron threshold and the LLD — counted without the core noticing |
 | thermometers | **five NTCs of one kind, never in the data** — the board's rides the minute's `REPORT` frame: one on this board for the block, one on each head's board — K1 · K2 · K3 on the GM tubes' boards, K4 on the He³ preamplifier — and the correction is applied here, per channel, before the counts are published. Gadolin/Rhodion's ring reads the board's. No digital part and no bus |
@@ -56,9 +56,10 @@ that channel reads the board's sensor — one corrected count cannot carry thirt
 and a thermometer per ring tube would be a diagnostic bought with thirteen pins (`../WHY.md`).
 
 **Five NTCs of one kind, on `ADC1`.** The part is **`NCP18XH103F03RB`** — Murata, 0603, 10 kΩ ±1 %
-at 25 °C, B 3380 K ±1 %, −40…+125 °C, JLCPCB basic `C8545` — on the pattern Gauss and Quake carry
-between the coils: a ratiometric divider against a 10 kΩ 1 % fixed resistor, the divider's top on
-**`NTC_EN`, PE7**, high for the conversion only, read against `VREF+` so the rail drops out. `NTC_B`
+at 25 °C, B 3380 K ±1 %, −40…+125 °C, `C13564` — on the pattern Gauss and Quake carry between the
+coils: a ratiometric divider against a 10 kΩ 1 % fixed resistor, the divider's top on **`NTC_EN`,
+PE7**, high 10 ms before the first conversion and low after the last — the RC at the pin settles
+with 0.8 ms at 25 °C and 1.3 ms at −40 °C — read against `VREF+` so the rail drops out. `NTC_B`
 on PC3 is the board's own, the block's ambient; `NTC_1`…`NTC_4` on PA0–PA3 are the four heads',
 K1 to K4 in that order, two wires each on the head cable, the fixed resistor and the station's
 **3 kΩ + 100 nF at the ADC pin** on this board, so that what a tube's discharge couples into the
@@ -70,22 +71,33 @@ dropped, not believed (`FIRMWARE.md` §A6). One GPIO feeds five 20 kΩ dividers 
 
 **The one 400 V source.** Every GM tube of a build — Photon's K1–K3 and, where the ring is fitted,
 Gadolin/Rhodion's thirteen — is the same `SI-22G` class on the same plateau, so one module feeds
-them all and Gadolin carries no source of its own. The load never decides it: a GM pulse is ~50 pC
-(3.1·10⁸ e⁻), a tube at its ~5 000 CPS ceiling, set by the SBM-20's ~190 µs dead time (the SI-22G's
-is not found), draws 250 nA, sixteen tubes all at the ceiling 4 µA — 1.6 mW at 400 V — and the
-monitor divider and the bleeder are the whole standing draw at a few µA. **The sag is met at the
-tube and not at the module**: a pulse is taken from the tube's own 100 nF, 0.5 mV of its 400 V, and
-is put back through `R_iso` over a tenth of a second. **The module's reservoir is the same part,
-100 nF, 630 V polypropylene film**: the ring's one-particle salvo of thirteen tubes, 0.65 nC, would
-move it 7 mV if all of it came from there. **It is small on purpose**: a full build of sixteen tubes
-holds 0.14 J on the bus, where tens of microfarads would hold joules at 400 V and stay charged for
-most of an hour through a string of a few microamps. The bus is still charged for minutes after
-power-off and is shorted before it is touched. **Per tube, on the bus side: an
-`R_iso` of ~1 MΩ and 100 nF to ground, then `Ra` per the tube's sheet at the anode** — the RC is
+them all and Gadolin carries no source of its own. The load never decides it: a pulse takes what the
+tube's own 10 pF gives up, 0.6–2.3 nC by how far the discharge pulls it under its start at 285–335 V
+(`calc/gm_pulse.py`), a tube at its ~5 000 CPS ceiling, set by the SBM-20's ~190 µs dead time (the
+SI-22G's is not found), at most 12 µA, sixteen tubes all at the ceiling 0.18 mA — 74 mW at 400 V —
+and the two dividers below are the whole standing draw, 16 µA. **The sag is met at the tube and not
+at the module**: a pulse is taken from the tube's own 100 nF, 23 mV of its 400 V at the most, and is
+put back through `R_iso` over a tenth of a second. **The module's reservoir is the same part, 100
+nF, 630 V polypropylene film**: the ring's one-particle salvo of thirteen tubes would move it 0.3 V
+if all of it came from there. **It is small on purpose**: a full build of sixteen tubes holds 0.14 J
+on the bus, where tens of microfarads would hold joules at 400 V. The bus takes a minute and a half
+to fall under 60 V after power-off and is shorted before it is touched. **Per tube, on the bus side:
+an `R_iso` of ~1 MΩ and 100 nF to ground, then `Ra` per the tube's sheet at the anode** — the RC is
 what keeps one tube's discharge off the others' cathodes through their own capacitance, and it
 stands before `Ra` because anything between `Ra` and the anode is charge that dumps into the
-discharge. `HV_EN` and `HV_MON` are the module's; the bus and the anode strings are wire, terminals
-and the per-tube parts on the head boards (`HEADS.md`, `gadolin/HARDWARE.md`).
+discharge. The bus and the anode strings are wire, terminals and the per-tube parts on the head
+boards (`HEADS.md`, `gadolin/HARDWARE.md`).
+
+**What the module has of its own** — everything else is the kV source's (`helion/HARDWARE.md` §2):
+
+| | value | why |
+|---|---|---|
+| the winding | both secondaries in series into **one HV diode** of the ladder's kind | the whole 400 V is the flyback pulse, 20 V back at the primary under the clamp's 62 V |
+| `FBX` string | **3 × 47 MΩ 1206** (`C163361`) over **510 kΩ** (`C23192`) **+ a 100 kΩ trimmer** `3314J-1-104E` (`C51284`) | 404 V at mid-travel, 371–444 V across it, for the fitted tube's plateau; 2.8 µA, 134 V on each part |
+| the monitor | **3 × 10 MΩ 1206** (`C275643`) down to PC2, **180 kΩ 1 % + 100 nF** there | **2.39 V at 400 V**, still under 3.3 V at the clamp's 543 V; 13 µA, and it is the bleeder: 1.7 µF of bus in 51 s |
+| the clamp | **one `SMAJ440CA`** (`C5353155`) across the output | an open `FBX` string would run the output over the films' 630 V in a quarter of a second; the part stands 440 V and conducts at 492–543 V, ~0.5 W until `HV_EN` drops (`FIRMWARE.md` §A8) |
+| `HV_EN` | to the `LT8331`'s `EN/UVLO`, **100 kΩ to ground** on this board | off through a reset and without a program |
+| `SYNC/MODE` | to ground, Burst Mode | the load is microamps |
 
 ## The processor — `Quark-Tubes`: pins, timers, clock tree
 
@@ -100,12 +112,12 @@ assigned or listed free — nothing is left to guess.*
 | the mini link | **USART1** + **TIM4** | PB6 `TXD` · PB7 `RXD` | NodBus mini behind an Argus, type 2 | the pins switch USART → TIM4 for the ranging instant |
 | the grid | **TIM2** (32-bit) | PA15 `CLK_SEG` on `ETR` · PB3 ← `RXD` on CH2 | the segment's rung is the counter's clock; Argus's frame start is the anchor | external clock mode 2; a compare per frame latches the five counters |
 | echo receiver | **USART3**, RX only | PD9 `RXD_ECHO` | hears the board's own frames | |
-| K1 · K2 · K3 | **TIM3** · **TIM8** · **TIM1**, CH1 as external clock | PB4 · PC6 · PE9 | the three GM tubes, counted in hardware — the core never sees a pulse | external clock mode 1, 16-bit counters read every frame and cleared on the second |
+| K1 · K2 · K3 | **TIM3** · **TIM8** · **TIM1**, CH1 as external clock | PB4 · PC6 · PE9 | the three GM tubes, counted in hardware — the core never sees a pulse | external clock mode 1 on the falling edge, 16-bit counters read every frame and cleared on the second |
 | K4 | **TIM15**, CH1 as external clock | PE5 | the He³/BF₃ tube where fitted — the neutron threshold's count | same |
 | K4A | **TIM12**, CH1 as external clock | PB14 | the He³ head's LLD count, γ + n — the tube's health beside `K4` (`helion/HARDWARE.md` §4) | same |
-| the neutron ring | **EXTI** 0 · 1 · 2 · 3 · 4 · 5 · 6 · 7 · 8 · 9 · 10 · 11 · 12 | PD0 · PD1 · PD2 · PD3 · PC4 · PD5 · PD6 · PD7 · PD8 · PC9 · PD10 · PD11 · PD12 | Gadolin/Rhodion, 1 centre + 12 ring — software interrupts because the merge compares arrival times | rising edge; the handler reads TIM2 for the arrival time |
+| the neutron ring | **EXTI** 0 · 1 · 2 · 3 · 4 · 5 · 6 · 7 · 8 · 9 · 10 · 11 · 12 | PD0 · PD1 · PD2 · PD3 · PC4 · PD5 · PD6 · PD7 · PD8 · PC9 · PD10 · PD11 · PD12 | Gadolin/Rhodion, 1 centre + 12 ring — software interrupts because the merge compares arrival times | falling edge; the handler reads TIM2 for the arrival time |
 | high voltage | GPIO · **ADC1** | PE6 `HV_EN` · PC2 `HV_MON` | the ~400 V module | |
-| thermometers | **ADC1** | `NTC_B` PC3 the board's; `NTC_1`…`NTC_4` PA0–PA3 the four heads', K1–K4; `NTC_EN` PE7 | five `NCP18XH103F03RB` dividers, corrected here, never in the data — the board's in the `REPORT` frame (*The thermometers sit on the head boards*) | the dividers on for the conversion only; read every 10 s |
+| thermometers | **ADC1** | `NTC_B` PC3 the board's; `NTC_1`…`NTC_4` PA0–PA3 the four heads', K1–K4; `NTC_EN` PE7 | five `NCP18XH103F03RB` dividers, corrected here, never in the data — the board's in the `REPORT` frame (*The thermometers sit on the head boards*) | the dividers on 10 ms before the conversions; read every 10 s |
 | power body | **I2C1** | PB8 · PB9 | the unit power board's `INA237`, alone on its controller, 4.7 kΩ pull-ups to 3.3 V | 100 kHz; `ALERT` on PB13, 100 kΩ to ground, high = alarm |
 | ID reads | **ADC1** | PC0 · PC1 | one resistor per body, against 10 kΩ | read once at bring-up |
 | clock | **HSI, disciplined by the rung** | no pin — PH0 · PH1 free | there is no crystal on this board (*The rung disciplines the core*, below) | `TIM5` gates the core against the rung, `FRACN` steers the PLL |
@@ -124,7 +136,7 @@ EXTI and sits on PB13, above the ring's 0–12: PC8 is EXTI8 and tube 9 is on PD
 | 2 | PE3 | — | | | free |
 | 3 | PE4 | `SD` | GPIO | in | the data body's optical no-light — 100 kΩ to ground; a copper board leaves it unpopulated |
 | 4 | PE5 | `K4` | `TIM15_CH1`, external clock | in | the He³/BF₃ tube where fitted — the charge preamplifier's discriminated pulse |
-| 5 | PE6 | `HV_EN` | GPIO | out | the ~400 V module's enable |
+| 5 | PE6 | `HV_EN` | GPIO | out | the ~400 V module's enable — 100 kΩ to ground |
 | 6 | VBAT | — | | | tied to `VDD`; no RTC anywhere |
 | 7 | PC13 | — | | | free (tamper/RTC pin, unused) |
 | 8 | PC14 | — | | | free — no 32 kHz crystal |
@@ -136,7 +148,7 @@ EXTI and sits on PB13, above the ring's 0–12: PC8 is EXTI8 and tube 9 is on PD
 | 14 | NRST | reset | |  | 100 nF, no pull beyond the internal |
 | 15 | PC0 | `ID_D` | `ADC12_INP10` | in | the data body's `ID` |
 | 16 | PC1 | `ID_P` | `ADC12_INP11` | in | the power body's `ID` |
-| 17 | PC2 | `HV_MON` | `ADC12_INP12` | in | the module's monitor output, where the part has one |
+| 17 | PC2 | `HV_MON` | `ADC12_INP12` | in | the module's monitor, 30 MΩ inside it over 180 kΩ + 100 nF here — 2.39 V at 400 V |
 | 18 | PC3 | `NTC_B` | ADC | in | the board's NTC, on its divider — the block's ambient |
 | 19 | VSSA | | | | |
 | 20 | VREF− | | | | |
@@ -157,7 +169,7 @@ EXTI and sits on PB13, above the ring's 0–12: PC8 is EXTI8 and tube 9 is on PD
 | 35 | PB0 | — | | | free (ADC) |
 | 36 | PB1 | — | | | free (ADC) |
 | 37 | PB2 | — | | | free |
-| 38 | PE7 | `NTC_EN` | GPIO | out | the five dividers' top, high for the conversion only |
+| 38 | PE7 | `NTC_EN` | GPIO | out | the five dividers' top, high from 10 ms before the conversions |
 | 39 | PE8 | — | | | free |
 | 40 | PE9 | `K3` | `TIM1_CH1`, external clock | in | GM tube 3, behind Pb |
 | 41 | PE10 | — | | | free |
@@ -209,7 +221,7 @@ EXTI and sits on PB13, above the ring's 0–12: PC8 is EXTI8 and tube 9 is on PD
 | 87 | PD6 | `T7` | GPIO, EXTI6 | in | Gadolin/Rhodion tube 7, the ring |
 | 88 | PD7 | `T8` | GPIO, EXTI7 | in | Gadolin/Rhodion tube 8, the ring |
 | 89 | PB3 | `RXD` | `TIM2_CH2` capture | in | the same net as PB7 — the timebase captures the start edge of Argus's frame |
-| 90 | PB4 | `K1` | `TIM3_CH1`, external clock | in | GM tube 1, bare — the cathode's pulse through 100 kΩ, a `BAV99` at the pin |
+| 90 | PB4 | `K1` | `TIM3_CH1`, external clock | in | GM tube 1, bare — the transistor beside the tube pulls it low, 100 kΩ to 3.3 V |
 | 91 | PB5 | — | | | free |
 | 92 | PB6 | `TXD` | `USART1_TX` / `TIM4_CH1` | out | the NodBus mini link, to the data body |
 | 93 | PB7 | `RXD` | `USART1_RX` / `TIM4_CH2` | in | the pins switch USART → TIM4 for the ranging instant |
@@ -224,16 +236,16 @@ EXTI and sits on PB13, above the ring's 0–12: PC8 is EXTI8 and tube 9 is on PD
 **42 GPIO used, 38 free** (PA4–PA12 · PB0–PB2 · PB5 · PB10 · PB12 · PB15 · PC5 · PC7–PC8 · PC10–PC15
 · PD13 · PD15 · PE0 · PE3 · PE8 · PE10–PE15 · PH0–PH1).
 
-**The thirteen ring lines and `K1`–`K3` have a `BAV99` each at the pin,** sixteen of one circuit, to
-the 3.3 V and to ground: a line comes in through 100 kΩ from the tube's board, the diode stops it at
-~4 V, and 400 V on the line is 4 mA into the rail. The H523's `FT` pins have no diode to the rail of
-their own and stand 6.0 V at the most (DS14540, Tables 16 and 17).
+**The thirteen ring lines and `K1`–`K3` have 100 kΩ to the 3.3 V each at the pin,** sixteen of one
+circuit: a line is the open collector of the `MMBT3904` beside its tube (`gadolin/HARDWARE.md` §3),
+low while a pulse lasts. It never carries more than the 3.3 V it is pulled to, and a head that is
+not fitted leaves its line high and counts nothing.
 
 ### Timers
 
 | timer | bits | kernel | pins | job |
 |---|---|---|---|---|
-| **TIM4** | 16 | 2²⁷ | CH1 → PB6, CH2 ← PB7 | the ranging turnaround: one-pulse, triggered by the capture on CH2, the return raised on CH1 after `CCR` ticks; PWM-input mode on CH2 measures the incoming pulse's width |
+| **TIM4** | 16 | 2²⁷ | CH1 → PB6, CH2 ← PB7 | the ranging turnaround: one-pulse, triggered by the capture on CH2, the return raised on CH1 after `CCR` ticks; CH2 captures both edges, so its second reading is the incoming pulse's width |
 | **TIM2** | 32 | the rung on `ETR` (PA15), external clock mode 2 | CH2 capture ← PB3; CH3/CH4 compares, no pin | **the grid**: the counter runs on the segment's rung, not on the core, and a compare per frame is the latch instant for the five counters — at 2¹⁹, 4096 ticks is 128 Hz; the capture of Argus's frame start anchors the slot |
 | **TIM3** | 16 | `K1` on CH1, external clock mode 1 | | GM tube 1 — the counter is the count |
 | **TIM8** | 16 | `K2` on CH1, external clock mode 1 | | GM tube 2 |
@@ -269,10 +281,10 @@ parts*).
 at the pins; `VREF−` and `VSSA` to the ground plane at one point. The two `ID` inputs are read
 single-ended against `VREF+`, and the 10 kΩ 1 % pull-up of each `ID` resistor hangs on `VREF+`
 itself, so the reading is a ratio and the rail's tolerance drops out. The arrived 12 V and the input
-current are the power body's `INA237`, over I2C1 — no divider on this board. The HV monitor on
-PC2 is read through the module's own divider, against the same reference. The five NTC dividers hang
-on `NTC_EN` and are read against `VREF+` the same way — a ratio, since the GPIO's high level and
-`VREF+` are both the 3.3 V.
+current are the power body's `INA237`, over I2C1 — no divider on this board. The HV monitor on PC2
+is read through the module's own divider, against the same reference; the pin's 200 nA of leakage at
+the most is 1.5 % of it. The five NTC dividers hang on `NTC_EN` and are read against `VREF+` the
+same way — a ratio, since the GPIO's high level and `VREF+` are both the 3.3 V.
 
 ### The rung disciplines the core
 
@@ -290,9 +302,10 @@ turnaround, and those are what the loop is for.
 - **`HSITRIM` lands the HSI inside that window at bring-up, and steps again whenever `FRACN`
   passes a guard band a quarter of the window from either edge** — a land board's HSI drifts
   −2 / +1 % over the year, more than `FRACN` pulls, and the UART sees the 0.24 % step for a few
-  frames, a tenth of its tolerance. One step is 0.24 % typical, but the curve goes negative at
-  multiples of 32 and as far as −5.2 % at 128, 256 and 384 (DS14540 Rev 3, Table 43), so each
-  candidate code is measured on the gate and a code on one of those boundaries is stepped off.
+  frames, a tenth of its tolerance. One step is 0.24 % typical, but the curve goes negative where
+  `HSICAL[8:0]`, the factory's value plus `HSITRIM`, is a multiple of 32, and as far as −5.2 % at
+  128, 256 and 384 (DS14540 Rev 3, Table 43, note 3), so each candidate code is measured on the
+  gate, `HSICAL` is read back, and a sum on one of those boundaries is stepped off.
 - **A land board sees −40…+60 °C and the loop does not mind**: the reference is half a million
   edges a second and never stops while the node runs, and the HSI's temperature drift is slow
   against a one-frame gate. **There is no holdover table** — unlike a sonde, this board has no

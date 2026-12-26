@@ -15,10 +15,10 @@ nothing is deleted from it.
 
 ## `EJ-200` as the block material — superseded by `EJ-240`
 
-A fast plastic dumps its light inside one SiPM microcell recovery (54 ns), so the cell count is a
+A fast plastic dumps its light inside one SiPM microcell recovery (95 ns), so the cell count is a
 hard ceiling: Rh-106 at 3 541 keV landed at **28.5 % occupancy**, against the ~30 % where the
-response bends. `EJ-240`'s 285 ns decay spreads the light over five recoveries and drops it to
-**3.1 %**. It costs 37 % of the light, 4.0 → 5.0 % FWHM at Y-90; saturation bends the very endpoint
+response bends. `EJ-240`'s 285 ns decay spreads the light over three recoveries and drops it to
+**3.4 %**. It costs 37 % of the light, 4.0 → 5.0 % FWHM at Y-90; saturation bends the very endpoint
 the channel fits, so the slower plastic wins here.
 
 ## The 25 × 25 × 2 mm tile — superseded by the 25 mm block
@@ -64,22 +64,20 @@ against the tile's ~4 %. **It stays small** — hundredths of a count a second a
 under the 19.8 % gamma. Pulse-shape discrimination would clean it (variant C in
 `../neutron/WHY.md`), except below roughly 1 MeV of neutron energy.
 
-## The charge stage's `Rf · Cf` — 1.5 µs inherited, 3.3 nF at 601 ns — superseded by 1.5 nF ∥ 402 Ω
+## The charge stage's scale — a cell at 0.37 LSB and at 1.11 — superseded by 2.44 LSB at 600 ns
 
-First the gamma head's 150 Ω × 10 nF = 1.5 µs, so both of Photon's channels hand the converter the
-same pulse. Here, with `Cf` at 10 nF, full scale sat at 14 MeV and the 1 p.e. peak at 0.37 LSB. With
-no PIN and no crystal on this board nothing wants a long tail: `Cf` is the range, `Rf` the tail.
+First the gamma head's 1.5 µs, so that every scintillation channel hands the converter the same
+pulse, with a cell at 0.37 LSB. With no PIN and no crystal on this board nothing wants a long tail:
+`Cf` is the scale, `Rf` the tail.
 
-Then 3.3 nF ∥ 182 Ω, τ 601 ns, with `Q/Cf` putting 4.8 MeV at full scale, the 1 p.e. peak at 1.11
-LSB, and two windows, for events and the p.e. ladder, their ratio folded into `k`. It went because
+Then 600 ns and a cell at 1.11 LSB, with two windows, for events and the p.e. ladder, their ratio
+folded into `k`. It went because
 **the ladder from resolved cells does not exist at a 6 × 6 mm SiPM's dark rate**, and 1.11 LSB is
-under the converter's noise anyway (`../../WHY.md`, *The clean-singles ladder*). The ruler is a
-windowless cumulant ratio and wants the one-cell step well above 1.29 LSB: 1.5 nF ∥ 402 Ω gives 2.44
-LSB at 603 ns. The range at `Q/Cf` falls to 2.2 MeV, but the 4.8 MeV figure had ignored the slow
-light: `EJ-240`'s 285 ns into a 600 ns tail peaks at 0.51 of `Q/Cf`, so Rh-106 lands at 83 % of full
-scale at 1.5 nF (38 % at 3.3 nF). The range ends at 4.3 MeV and the muon's 5.1 MeV is over it: it is
-counted and vetoed, not measured, and the one-cell step is the only ruler. 1 nF ∥ 604 Ω was not
-taken: it clips Rh-106 above 2.85 MeV.
+under the channel's noise anyway (`../../WHY.md`, *The clean-singles ladder*). The ruler is a
+windowless cumulant ratio and wants the one-cell step above that noise: 2.44 LSB. `EJ-240`'s 285 ns
+and the cell's own 95 ns ahead of a 600 ns tail peak at 0.49 of the full step, so the range ends at
+7.1 MeV: Rh-106 lands at half of it and the muon at 72 %. The crystal's 3.66 LSB a cell was not
+taken: the range would end at 4.7 MeV and the muon would clip.
 
 ## Pulse-shape discrimination on the beta channel — not read
 

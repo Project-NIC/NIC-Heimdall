@@ -150,7 +150,7 @@ nobody at an automatic station opens); **three concentric plastic pipes on polya
 a chimney**, for a fraction of the material, and are WMO's own named alternative (§2.5.2). A black
 inner shell went: at ε ~0.95 the wall passes the element, by long-wave exchange, every tenth of a
 degree it sits off the air. The mast mount went: shaded whenever the sun passed behind the pipe,
-and within side-flash range of the strike terminal; the shield has its own post, poleward of the
+and within side-flash range of the strike terminal; the shield has its own post, equatorward of the
 mast (`../daedalus/CONSTRUCTION.md`).
 
 ## The barometer in the enclosure — superseded

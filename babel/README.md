@@ -30,7 +30,7 @@ its identity, its house block and zeros, and a profile per fitted sensor is adde
 | | |
 |---|---|
 | class | house MOD — a Modbus RTU slave on a **Palatine** arm; there is no NodBus build |
-| type code | **none.** Each fitted position answers as its own slave on the type of **its quantity**, `TYPE«2 \| NUMBER`; `0xFF01 IDENT` says the slaves are one board. **A board with nothing fitted answers once on ModBus type 4, bare**, with its identity and zeros (`MODBUS.md`) |
+| type code | **none.** Each fitted position answers as its own slave on the type of **its quantity**, `TYPE«2 \| NUMBER`; `0xFF02 TAG` says the slaves are one board. **A board with nothing fitted answers once on ModBus type 4, bare**, with its identity and zeros (`MODBUS.md`) |
 | positions | up to **four** sensors, one address each |
 | sensor interfaces | I²C · SPI · UART · 1-Wire · 2× GPIO · a clock output, all 3.3 V |
 | MCU | `STM32H523VE`, LQFP100 |
@@ -46,7 +46,7 @@ its identity, its house block and zeros, and a profile per fitted sensor is adde
    ┌────┴────────────────────────────────────────┐
    │ BABEL — H523 · LMR43610 → 3.3 V             │──▶ I²C · SPI · UART · 1-Wire · 2× GPIO · a clock ──▶ up to four sensors
    │ THVD1450 · 2× 10 Ω + SM712 · 2× 5.0SMDJ18A  │    one ModBus address per fitted position,
-   └─────────────────────────────────────────────┘    0xFF01 IDENT says they are one board
+   └─────────────────────────────────────────────┘    0xFF02 TAG says they are one board
 ```
 
 ## Files

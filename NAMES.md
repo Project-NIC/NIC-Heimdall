@@ -35,7 +35,7 @@ change with a board's name.
 | [**Proteus**](proteus/) | Steinmetz's middle name | the head, the clock, a Bifrost and Hermes on one small PCB |
 | [**Atlantis**](atlantis/) | the island of Plato's tale, sunk under the sea | the water build |
 | [**Quake**](quake/) | earthquakes | the seismograph node |
-| **Barrel** · **DoubleBarrel** · **TripleBarrel** · **QuadroBarrel** | a barrel, and its multiples | the pipe body in steps of 25 cm, the name the multiple (`quake/CONSTRUCTION.md`) |
+| **Barrel** · **DoubleBarrel** · **TripleBarrel** · **QuadroBarrel** | a barrel, and its multiples | the pipe body in steps of 25 cm, the name the multiple (`gauss/CONSTRUCTION.md`) |
 | [**Tesla**](tesla/) | Nikola Tesla: lightning | the lightning node |
 | [**Pip**](tesla/pip/) | *the pips*, the six beeps of the BBC Greenwich Time Signal since 1924, and what every transmitter in the band sounds like: a notch cut into the carrier once a second | Tesla's board for the longwave carriers and longwave time |
 | [**Steinmetz**](tesla/steinmetz/) | Charles Proteus Steinmetz, who wrote the arithmetic of transients on lines | Tesla's board for faults on power lines |

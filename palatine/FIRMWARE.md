@@ -109,8 +109,8 @@ frame held in the 192-frame circular buffer it is sent from.
 TUNNEL** frames in the gaps are the arms' (§7). `TICK` ignored while running; the phase source
 on a rejoin. **Ranging** on `SET RANGE`: after the next DATA frame PB6/PB7 switch to TIM4, `DE`
 up, one-pulse mode — CH2's capture starts the counter, CH1 raises the return at `CCR` =
-**256 ticks** of 2²⁷ (1.91 µs) and drops it at the width the card asked for; CH2 in PWM-input
-mode captures the incoming pulse's width for `STATUS`; the pins go back. No interrupt in the
+**256 ticks** of 2²⁷ (1.91 µs) and drops it at the width the card asked for; CH2 captures the
+falling edge too, the incoming pulse's width for `STATUS`; the pins go back. No interrupt in the
 path. **The arms are never ranged** — ModBus carries no clock and no ranging
 (`../core/blocks/modbus.md`).
 
@@ -167,17 +167,17 @@ since `SYNC`, modulo 3600, and the head sees the hour of the schedule land where
 | tag | for a house MOD, the tag read at commissioning; 0 for a bought sensor |
 | quirk | the exception entry of `../core/blocks/modbus.md`, *The learning mode*: a save register, a config window — carried, not used at run time |
 
-**The poll.** Each arm runs its own state machine on its own USART and DMA, all four
-concurrently: take the next due entry of this arm; `DE` up; the 8 B request (address, function,
-start, count, CRC-16) by DMA; `DE` down after the last stop bit; wait for the reply — a frame
-ends when the line is idle for the RTU gap on TIM5 — with a **timeout of 100 ms** for a bought
-sensor and 20 ms for a house MOD; check the CRC; on a good reply write the block into the ring
-(§7) under the entry's address; on a bad CRC or a timeout retry **once**, then mark the entry
-*missed* this round and count it in `HEALTH`; the RTU gap; the next entry. An entry is due in
-the second where the schedule's second minus its phase is a whole number of its intervals; an arm
-serves the entries due in a second in roster order. At 19 200 a 15-register read is 8 B out and
-35 B back, **~25 ms with the gaps** — the time of a read is its own, 8 + 5 + 2 × count bytes at the
-arm's rate plus two RTU gaps.
+**The poll.** Each arm runs its own state machine on its own USART and DMA, all four concurrently:
+take the next due entry of this arm; `DE` up; the 8 B request (address, function, start, count,
+CRC-16) by DMA; `DE` down after the last stop bit, and what the arm's board sent back of it dropped;
+wait for the reply — a frame ends when the line is idle for the RTU gap on TIM5 — with a **timeout
+to the reply's first byte of 100 ms** for a bought sensor and 20 ms for a house MOD; check the CRC;
+on a good reply write the block into the ring (§7) under the entry's address; on a bad CRC or a
+timeout retry **once**, then mark the entry *missed* this round and count it in `HEALTH`; the RTU
+gap; the next entry. An entry is due in the second where the schedule's second minus its phase is a
+whole number of its intervals; an arm serves the entries due in a second in roster order. At 19 200
+a 15-register read is 8 B out and 35 B back, **~25 ms with the gaps** — the time of a read is its
+own, 8 + 5 + 2 × count bytes at the arm's rate plus two RTU gaps.
 
 **The schedule — the reads spread over the hour, so no second is crowded.** Each arm keeps a
 table of 3600 one-second cells, each holding the read time already placed in it. When `SET
@@ -201,16 +201,17 @@ be cut is on an ungated arm; the head chooses at commissioning.
 
 **The sweep — house MODs only.** At boot after the verify, and on `SWEEP`, each fitted arm's USART
 reads `0xFF01 IDENT` at the **default address of every house type**, `TYPE«2 | 3` for TYPE 4..61 —
-58 reads, **~1.5 s an arm** at 19 200, the four arms in parallel. A MOD answering at a default is
-given **the lowest NUMBER of its type not in the roster**, written into its house register `0xFF05
-NUMBER` (FC06), read back at the new address, and added to the roster under its type's profile with
-the tag it reports; the head is told by `FAULT` and `HEALTH` and reads the roster. **The numbers
-stay the head's**: this node sees its own arms only, so a NUMBER already taken elsewhere in the
-station the head changes with the same write, through the tunnel. A Babel presents each fitted
-position as its own slave on its quantity's type; each takes a NUMBER of that type, and the shared
-`IDENT` is what the head uses to know they are one board (`../babel/MODBUS.md`). **A bought sensor
-is never swept for and never written to by this firmware**: its address is written in the learning
-session, by the head, through the tunnel.
+58 reads, **~1.5 s an arm** at 19 200, the four arms in parallel. **A type that answered is read
+again after its number is written, until it is silent**: a Babel's second position of one quantity
+stands at 3 behind the first. A MOD answering at a default is given **the lowest NUMBER of its type
+not in the roster**, written into its house register `0xFF05 NUMBER` (FC06), read back at the new
+address, and added to the roster under its type's profile with the tag it reports; the head is told
+by `FAULT` and `HEALTH` and reads the roster. **The numbers stay the head's**: this node sees its
+own arms only, so a NUMBER already taken elsewhere in the station the head changes with the same
+write, through the tunnel. A Babel presents each fitted position as its own slave on its quantity's
+type; each takes a NUMBER of that type, and the shared `TAG` is what the head uses to know they are
+one board (`../babel/MODBUS.md`). **A bought sensor is never swept for and never written to by this
+firmware**: its address is written in the learning session, by the head, through the tunnel.
 
 **The learning session** (`SET PROV arm · rate`): the arm's polling pauses, its USART takes the
 commanded rate, and the arm becomes tunnel passthrough only; the head tunnels the type's FC06

@@ -66,7 +66,7 @@ static enum nic_gatt_result write_all(const uint8_t *b, size_t n, nic_gatt_cmd *
 int main(void)
 {
     /* the contract's example */
-    static const nic_st_sensor quake[4] = {{0, "ICM", 0}, {1, "ADXL355", 2}, {2, "SCL3300", 0}, {3, "RM3100", 0}};
+    static const nic_st_sensor quake[4] = {{0, "ADXL355", 2}, {1, "SCH16T", 0}, {3, "RM3100", 0}, {4, "TMP117", 0}};
     static const nic_st_sensor pal[2] = {{1, "AIR1", 0}, {9, "SOIL1", 0}};
     static const nic_st_node nodes[2] = {{1, 5, NIC_BUS_NODBUS, 0, "Quake", quake, 4},
                                          {2, 6, NIC_BUS_NODBUS, 1, "Palatine", pal, 2}};
@@ -79,8 +79,8 @@ int main(void)
     const char *want =
         "{\"go\":false,\"counter\":41,\"nodes\":["
         "{\"n\":1,\"bus\":\"nodbus\",\"type\":5,\"label\":\"Quake\",\"ok\":false,\"sensors\":["
-        "{\"id\":0,\"name\":\"ICM\",\"h\":0},{\"id\":1,\"name\":\"ADXL355\",\"h\":2},"
-        "{\"id\":2,\"name\":\"SCL3300\",\"h\":0},{\"id\":3,\"name\":\"RM3100\",\"h\":0}]},"
+        "{\"id\":0,\"name\":\"ADXL355\",\"h\":2},{\"id\":1,\"name\":\"SCH16T\",\"h\":0},"
+        "{\"id\":3,\"name\":\"RM3100\",\"h\":0},{\"id\":4,\"name\":\"TMP117\",\"h\":0}]},"
         "{\"n\":2,\"bus\":\"nodbus\",\"type\":6,\"label\":\"Palatine\",\"ok\":true,\"sensors\":["
         "{\"id\":1,\"name\":\"AIR1\",\"h\":0},{\"id\":9,\"name\":\"SOIL1\",\"h\":0}]}],"
         "\"corr\":{\"total_ns\":13150,\"terms\":["
@@ -178,24 +178,35 @@ int main(void)
         "{\"cmd\":\"set\",\"bus\":\"can\",\"type\":5,\"n\":1,\"reg\":19,\"v\":\"0200\"}",
         "{\"cmd\":\"set\",\"bus\":\"nodbus\",\"type\":5,\"n\":1,\"v\":\"0200\"}",
         "{\"cmd\":\"mirror\",\"bus\":\"nodbus\",\"type\":5}"};
+    static const int range[][4] = {                     /* bus, type, NUMBER, taken: each bus's own ends */
+        {0, 14, 15, 1}, {0, 15, 1, 0}, {0, 5, 0, 0}, {1, 1, 1, 1}, {1, 61, 1, 0},
+        {2, 61, 3, 1}, {2, 62, 0, 0}, {2, 3, 0, 0}, {2, 4, 4, 0}};
+    for (int i = 0; i < 9; i++) {
+        static const char *bus[] = {"nodbus", "mini", "modbus"};
+        char line[80];
+        snprintf(line, sizeof line, "{\"cmd\":\"mirror\",\"bus\":\"%s\",\"type\":%d,\"n\":%d}",
+                 bus[range[i][0]], range[i][1], range[i][2]);
+        n = command((uint32_t)(55 + i), line, 0, NIC_MSG_COMMAND, w);
+        CHECK(write_all(w, n, &c, &why) == (range[i][3] ? NIC_GW_TAKEN : NIC_GW_BAD));
+    }
     for (int i = 0; i < 5; i++) {
-        n = command((uint32_t)(55 + i), bad[i], 0, NIC_MSG_COMMAND, w);
+        n = command((uint32_t)(64 + i), bad[i], 0, NIC_MSG_COMMAND, w);
         CHECK(write_all(w, n, &c, &why) == NIC_GW_BAD);
     }
     char longv[400] = "{\"cmd\":\"set\",\"bus\":\"nodbus\",\"type\":5,\"n\":1,\"reg\":19,\"v\":\"";
     for (int i = 0; i < 2 * 157; i++) strcat(longv, "a");
     strcat(longv, "\"}");
-    n = command(60, longv, 0, NIC_MSG_COMMAND, w);
+    n = command(69, longv, 0, NIC_MSG_COMMAND, w);
     CHECK(write_all(w, n, &c, &why) == NIC_GW_TAKEN && c.vlen == 157 && c.v[156] == 0xAA);
     longv[strlen(longv) - 2] = 0;
     strcat(longv, "aa\"}");
-    n = command(61, longv, 0, NIC_MSG_COMMAND, w);
+    n = command(70, longv, 0, NIC_MSG_COMMAND, w);
     CHECK(write_all(w, n, &c, &why) == NIC_GW_BAD);                              /* 158 B */
 
     /* a field unit's key: the server's bytes (../archive/ref/session.py) unwrapped, and the write
      * that puts it into Iris 0x20, unit 7 */
 #define FK "01020304050607086618d5486511cf52da20155ee82d9993d1182865507a0c0d"
-    n = command(62, "{\"cmd\":\"fieldkey\",\"n\":0,\"unit\":7,\"k\":\"" FK "\"}", 0, NIC_MSG_COMMAND, w);
+    n = command(71, "{\"cmd\":\"fieldkey\",\"n\":0,\"unit\":7,\"k\":\"" FK "\"}", 0, NIC_MSG_COMMAND, w);
     CHECK(write_all(w, n, &c, &why) == NIC_GW_TAKEN && c.kind == NIC_GC_FIELDKEY && c.iris == 0x20 && c.unit == 7);
     uint8_t fk[16] = {0}, pkg[NIC_TUN_MAX];
     CHECK(nic_cmd_field_key(&head, c.iris, c.unit, c.v, fk) == 0);
@@ -223,7 +234,7 @@ int main(void)
         "{\"cmd\":\"fieldkey\",\"n\":0,\"unit\":7,\"k\":\"" FK "00\"}",
         "{\"cmd\":\"fieldkey\",\"n\":0,\"unit\":7}"};
     for (int i = 0; i < 7; i++) {
-        n = command((uint32_t)(63 + i), badk[i], 0, NIC_MSG_COMMAND, w);
+        n = command((uint32_t)(72 + i), badk[i], 0, NIC_MSG_COMMAND, w);
         CHECK(write_all(w, n, &c, &why) == NIC_GW_BAD);
     }
 

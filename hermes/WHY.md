@@ -36,12 +36,12 @@ link — `ID`, I²C, `ALERT`, 3.3 V, return. The card takes 3.3 V there, `ID` at
 `ALERT` on PC8 pulled low on a threshold, released by reading `ALERT_CAUSE`. The power body says
 **high = alarm**, 100 kΩ to ground on the host so an empty socket is quiet; PC8 is push-pull to it.
 
-## The `SN65HVD230` on the CAN face — superseded by the `TCAN334`
+## The `SN65HVD230` and the `TCAN334` on the CAN face — superseded by the `TCAN3414`
 
-`SN65HVD230`: standby on `RS` at ~0.4 mA, −4 to +16 V. `TCAN334`: **15 µA standby with bus
-wake**, ±14 V and ±12 kV IEC 61000-4-2 on the bus, dominant time-outs against a hung H523. The
-`TCAN332`, normal mode only, draws 3.5 mA recessive always. 55 mA dominant against ~17 mA raised
-the pin budget from 50 to 100 mA and the polyfuse from 0.1 to 0.15 A.
+`SN65HVD230`: standby on `RS` at ~0.4 mA, −4 to +16 V on the bus. `TCAN334`: microamps of standby
+with bus wake, but **±14 V on the bus pins under a clamp that stands off 24 V**: a CAN wire on the
+pack is already past it. The `TCAN3414` is the same eight pins at ±58 V. 55 mA dominant against
+~17 mA raised the pin budget from 50 to 100 mA and the polyfuse from 0.1 to 0.15 A.
 
 ## An isolated 485 face — not taken
 

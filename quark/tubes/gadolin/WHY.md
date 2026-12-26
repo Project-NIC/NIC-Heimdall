@@ -32,7 +32,7 @@ film, feedback pair, snubber) and a `TPS7A2033` 3.3 V rail for a `74AHC1G14` Sch
 `BAV99` pairs; the counting H523 on an HSE crystal, reading PA0–PA12.
 
 **One 400 V module on `Quark-Tubes` feeds every GM tube** (`../HARDWARE.md`, *The one 400 V
-source*); the cathode pulse enters a GPIO behind a resistor and a `BAV99`, so no Schmitt; thirteen
+source*); the cathode pulse turns on one transistor beside the tube, so no Schmitt; thirteen
 wires retired the diodes; the counting board, crystal-less, reads PD0–PD12 with PC4 and PC9
 (`../HARDWARE.md`).
 
@@ -64,3 +64,12 @@ The lines leaned on a diode to the rail inside the H523 and on 5 mA of injection
 such diode, stands 6.0 V at the most and allows no positive injection (DS14540, Tables 16 and 17):
 400 V through 100 kΩ would lift it until it broke. A Zener to ground was the other way; at the
 microamps of a pulse it conducts well under its voltage and eats the edge.
+
+## The cathode straight into the pin behind that `BAV99` — superseded by a transistor at the tube
+
+`Rk` stood at 100 kΩ on the premise that the whole 400 V falls on `Ra` in a pulse, 40 µA and ~4 V. A
+GM tube does not fall to nothing: it stops 65–230 V under its supply (`SI-22G`), so the cathode
+gives 5–23 µA, and with the body's and the wire's capacitance the smallest pulses came to 1.3–1.7 V
+against the pin's 2.31 V (`../calc/gm_pulse.py`). A larger `Rk` alone, with the wire on it, slows
+the edge past the merge's window. The transistor turns on at ~0.6 V, takes an arc to ground instead
+of into the rail, and leaves a logic wire that a head not fitted holds high.

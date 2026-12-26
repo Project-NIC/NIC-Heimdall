@@ -15,7 +15,7 @@
 **Scintillators read by electronics, on two boards.** A crystal, a plastic block or a screen turns
 a particle into a flash of light; a SiPM, a PIN diode or a photomultiplier turns the light into a
 pulse; the board digitises the pulse as a waveform, and its area is the deposited energy. So this
-side gives **counts and energy**, where the tubes give counts. Nothing on it runs above ~30 V
+side gives **counts and energy**, where the tubes give counts. Nothing on it runs above ~36 V
 except `Neutron`'s photomultiplier.
 
 | unit | quantity | sensing part | board | on the bus |

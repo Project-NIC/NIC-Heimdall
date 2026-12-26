@@ -133,7 +133,8 @@ hour, 10 kJ/m² a day · UV index 0.1 · snow depth 1 mm.
 temperature and humidity, the pressure reduced to sea level from the station's elevation, the
 three-hour pressure tendency from three `HOUR` rows, the sunshine duration from the `MIN`
 irradiance by whatever pyranometric method the reader takes, the snow's water equivalent, and the
-period classification of `CLIMATE.md` from the `DAY` rows.
+period classification of `CLIMATE.md` from the `MIN` rows' temperature and the `DAY` rows'
+precipitation.
 
 ## How the statistics are made
 

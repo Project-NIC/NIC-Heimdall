@@ -18,20 +18,22 @@ sea build unchanged.
 
 | | **land** | **sea** |
 |---|---|---|
-| the tube | **PPR or HT pipe**, ~40 mm class, fusion-welded end caps | **PVDF pipe** of the same profile, fusion-welded end caps |
+| the tube | **HT pipe of 40 mm or PPR of 50**, fusion-welded end caps | **PVDF pipe** of the same profile, fusion-welded end caps |
 | the entry | a multi-stage cable gland, IP68, sealed with sealant | a **glued gland at the bottom**, the cable water-blocked |
 | the fill | optional | **oil or petroleum jelly, vacuum-degassed, no gas anywhere; no bladder** |
 | where | in air: a non-ferrous stake in the grass, a well or a borehole above the water | under water: a flooded well, a lake, the sea floor **beside Pascal, to ~250 m** |
 
-**The deep build — 1 to 8 km — is Atlantis's** (`../atlantis/README.md`): the same tube and fill
-taken to 800 bar, shelved for cost.
+**The deep build — 1 to 4.7 km — is Atlantis's** (`../atlantis/README.md`): the same tube and fill
+taken to 500 bar, shelved for cost.
 
 **The profile is set by the coils, not by strength.** The two transverse coils (~15 mm long,
-unverified: PNI gives it only in a drawing) want a bore of at least ~18–20 mm; ~40 mm is the
-comfortable standard that also takes the Galvani boards. Diameter and wall are the builder's choice
-within that. **The length is set by the distance**: the tube is up to a metre long, ~80 cm between
-the Galvani boards at the cable end and the coils at the tip. Quake's bodies are the same pipe in
-the Barrel family's 25 cm steps (`../quake/CONSTRUCTION.md`).
+unverified: PNI gives it only in a drawing) want a bore of at least ~18–20 mm; the Galvani boards
+want 34 (`../galvani/HARDWARE.md`): HT or PVDF of 40 mm, PPR of 50. Diameter and wall are the
+builder's choice within that. **The length is set by the distance**: the tube is up to a metre long,
+~80 cm between the Galvani boards at the cable end and the coils at the tip.
+
+**The pipe goes in steps of 25 cm and its name is the multiple**: Barrel 25 cm · DoubleBarrel 50 ·
+TripleBarrel 75 · QuadroBarrel 100.
 
 ## The land build
 
@@ -98,8 +100,9 @@ that suits the run** (`../galvani/README.md`, *Pressure boards and land boards*)
 
 ## Inside the pod
 
-**Two boards in the tube, wired and potted together**: the Galvani boards at the cable end —
-supply, isolation, protection, the link — and the sensor board at the tip. **The order is the
+**Three pieces in the tube, wired and potted together**: at the cable end the Galvani boards —
+supply, isolation, protection, the link — and beside them the pod's own board with the buck, its
+inductors and the processor; at the tip the magnetometer with its coils. **The order is the
 layout rule**: the buck at the cable end, the coils at the tip, and every centimetre between them
 is 1/r³ of interference (`HARDWARE.md`). **Two thermometers at the tip** — one on the wall, one
 between the coils.

@@ -2,7 +2,7 @@
 
 # Quake: construction
 
-**How it is built.**
+**How the strip and the plate are built and set in the ground.**
 
 ↑ [Quake](README.md) · [NIC-Heimdall](../README.md)
 
@@ -10,114 +10,132 @@
 
 ---
 
-## The seat — a hole, coupled to the ground
+## What holds for both
 
-**A Quake is seated in a hole, coupled to solid ground, never bolted to the mast.** A borehole is
-the better seat and not a workaround: quieter, thermally stable a few metres down, and better
-coupled — what professional networks do with posthole instruments.
+- **Coupling is the pass/fail.** A seismograph measures the thing it is fixed to; one that can move
+  against the ground makes the record worthless. Rock first, then a concrete that sits on firm
+  ground; soft ground amplifies and carries the surface's noise.
+- **Never on the mast, never on a wooden or upper floor**: those are what it would record. In a
+  house it goes to the cellar or the foundation, away from the lift, the washing machine and the
+  heating.
+- **Within 3° of level** — a pocket spirit level is good to a fraction of that. The levelling matrix
+  takes the rest (`FIRMWARE.md` §7). More than 3° leaves a geophone's coil off its middle by over
+  0.6 mm of its 2, and turns a MEMS' drift of sensitivity into a tilt that is not there.
+- **North comes from outside.** The unit cannot find it: the axes are laid by a line scribed on the
+  body, against a map, a house wall whose direction is known, or left unknown where detection is the
+  job. A compass lies beside iron.
+- **Half an hour to settle, then the calibration** — one command, 64 s of quiet (`FIRMWARE.md` §7).
+  In fresh concrete it is repeated when the concrete has hardened.
+- **Which one where**: the plate where the ground is quiet — rock, a cellar on the edge of a
+  village, a hole of its own; the strip where the street sets the floor anyway, or where all there
+  is to drill is a hole.
 
-- **Depth: ~20 m drilled, or a posthole of a few metres for most of the benefit.** At 20 m the
-  groundwater pressure is ~2 bar, which a sealed tube takes with orders of margin; no pressure
-  vessel.
-- **Rock first; soil where the geology offers none.** Soft ground amplifies and carries surface
-  noise, so the same instrument reads a higher floor on sediment. It is a preference and not a
-  gate — a properly driven tube in soil is a working station.
-- **Coupling is the pass/fail**: a tube that moves against the ground makes the record worthless.
-  Hard rock is **drilled and the liner grouted in**; soft coral or sediment takes the liner
-  **driven into an undersized hole** — the best coupling, and it wants tough HDPE, because
-  fibreglass cracks under driving.
-- **The liner is non-magnetic** — fibreglass, laminate, HDPE or PVC, never steel: steel distorts
-  the magnetometer's DC field, shields it with eddies, and corrodes.
-- **The node is a cartridge in the liner**, clamped or wedged, as professional borehole
-  seismometers are: the liner stays coupled for good, and a fault is served by pulling the
-  cartridge.
-- **Seated within ~10° of vertical.** The levelling matrix takes the rest (`FIRMWARE.md` §7), and
-  inside 10° the inclinometer runs its fine range. Vertical comes from gravity, azimuth from the
-  magnetometer where it is fitted, or is left unknown where detection is the job.
-
-## The body — the Barrel family
-
-**A length of ~40 mm plastic pipe** (DN40, ID ~34 mm is the worked example; the exact pipe is the
-builder's), **two boards inside, wired together**: the power and communication boards at the
-cable end, and the sensor board — the H523, the MEMS, the thermometers — at the far end. The
-cable enters through a gland; there is no connector on the node.
+## The strip — a tube in a drilled hole
 
 ```
-[gland] → [power and communication boards] → [H523 and its buck] → [ADXL355 · ICM · SCL3300 · RM3100 — the quiet end]
- the noisy end, ~0.2 W of heat                                        rigidly mounted, far from the switcher
+  the hole, 35 mm ┌───────────────────────────────────────────────────────────────┐
+     two cables ══╡ cap │ feed · line │ processor │ ADXL355 · SCH16T │ …… │ RM3100 │ cap
+                  └───────────────────────────────────────────────────────────────┘
+                    0        100          130            160          265      300 mm
 ```
 
-**The magnetometer picks the length.** Near field falls as 1/r³, and length is the only lever on
-the sources a measurement window cannot average away: the node's own 128 Hz current draw and its
-transmit bursts pass such a window untouched, where a 140 kHz switcher is already ~53 dB down.
+- **The hole**: 35 mm, ~40 cm deep — a masonry bit of 35 × 520 mm in a hammer drill — into rock, a
+  foundation, a cellar's floor or a thick wall; **straight down or exactly level, never slanting**.
+  Slanted, both of the sensor's axes carry gravity, and every drift of its sensitivity reads as
+  tilt: at 10° half as much again as upright, at 45° nearly four times.
+- **The tube**: pressure pipe of PVC-U, 32 × 1.6 mm, 28.8 mm inside, a glued cap at the far end. No
+  metal: steel would bend the magnetometer's field.
+- **The tube is grouted in along its whole length.** 1.5 mm all round is a thin gap: a fluid fine
+  cement grout, or the injection mortar sold for rebar, pushed in from the bottom; the tube's
+  outside is roughened first. Where there is nothing to drill, the tube stands in a block of
+  concrete like the plate's.
+- **The board rests in plastic discs**, 28.5 mm across with a slot for it, every 10 cm. Between two
+  of them it bends at ~185 Hz, over its whole length it would at ~21, inside the band. **The disc at
+  the sensors is glued to the board and to the tube**, so they move with the ground and not with the
+  gel; every disc has notches for the gel to pass.
+- **The cable is soldered on**, no connector: the Cat 6 for the data and two wires of 1.5–2.5 mm²
+  for the feed, both let through the head cap and tied to the first disc, so a pull never reaches
+  the pads. They end where the builder likes: run on unbroken to the station, or in a buried joint
+  box filled with gel. The strip takes copper and 48 V, to 500 m, best under 250
+  (`../galvani/README.md`, *Reach*).
+- **Before the gel, a small cap goes over the SCH16T**, glued round its edge to the board: the gel
+  is liquid when poured, and in under the chip's lid it would shift the reading.
+- **The fill is the station's two-part silicone gel** (`../daedalus/CONSTRUCTION.md`), poured from
+  the head with the tube upright, up to the cap. It keeps water and air off the board and holds
+  nothing; it peels, but the board does not come out of its glued disc whole — **a finished strip is
+  replaced, not mended**, so it runs for a day on the bench before it is closed.
+- **The axes** are printed on the board, and the same cross is scribed on the head cap.
 
-**One profile in steps of 25 cm, and the name is the multiple**: Barrel 25 cm · DoubleBarrel
-50 cm · TripleBarrel 75 cm · QuadroBarrel 100 cm.
+**What the tube leaves for parts.** The board, 25 mm wide, lies 6.5 mm under the middle of the bore;
+over it a part 10 mm wide may be 18 mm high, 13 mm wide 17, 20 mm wide 15.
 
-| body | length | sensor to switcher | fitted |
-|---|---|---|---|
-| DoubleBarrel | 50 cm | ~40 cm | Quake without the magnetometer |
-| QuadroBarrel | 100 cm | ~90 cm | Quake with the RM3100 |
+## The plate — three geophones on rock or concrete
 
-Even the short body clears the magnetometer's single-digit nT target, so **the length is picked
-by the hole and the handling**. What length does not fix is **the feed run along the tube, the
-nearest radiator the sensor has: it is twisted**, which drops its residual ~200× under the board's
-own loop.
+**The block.** On bare rock the plate stands on the rock. Elsewhere on a block of concrete of 40 ×
+40 × 30 cm, cast into the undisturbed ground, vibrated so no bubble stays, without reinforcement. In
+a cellar the floor is cut out for it and the block touches neither the floor nor the wall: the gap
+is filled with soft asphalt, so the house's steps stay in the house. Outdoors it lies at the bottom
+of a concrete well ring with a lid, 10 m and more from the house and the trees.
 
-- **The noise gradient is the geometry.** Every source of heat and interference sits at the cable
-  end; past the sensors flows only µA–mA of clean rail current, and the sensor half burns ~15 mW —
-  no self-heating.
-- **The tube does not absorb ground motion — it moves with the ground as one piece.** A seismic
-  wave at 20 Hz is over 10 m long even in soft soil and hundreds of metres in rock; a metre of
-  tube is a point on it. The plastic's own damping only calms the tube's resonances.
-- **What length does to the tube is its bending modes, and the ground removes them.** DN40 PVC,
-  40 × 3 mm, E ≈ 3 GPa, filled with gel and carrying its boards, ~1.6 kg/m, first mode:
+**The plate**: a triangle with sides of 200 mm, a 13 mm hole in each corner, 30 mm from the tip, the
+corners rounded.
 
-  | length | free at both ends | held at one end, hanging | in contact along its length |
-  |---|---|---|---|
-  | 25 cm | 605 Hz | 95 Hz | ≥ ~400 Hz |
-  | 50 cm | 151 Hz | 24 Hz | ≥ ~400 Hz |
-  | 75 cm | 67 Hz | 10.5 Hz | ≥ ~400 Hz |
-  | 100 cm | 38 Hz | 6 Hz | ≥ ~400 Hz |
+| material | thick | weight | rings with 2 kg on it at | 10 K move a hole against the concrete by |
+|---|--:|--:|--:|--:|
+| **ordinary steel, zinc or paint** — the base | 10 mm | 1.4 kg | 1.1 kHz | 1.7 µm |
+| **glass laminate, G10 or FR-4** — the other | 20 mm | 0.7 kg | 1.1 kHz | 3.4 µm |
+| stainless A2 | 10 mm | 1.4 kg | 1.1 kHz | 5.1 µm |
+| aluminium | 15 mm | 0.8 kg | 1.4 kHz | 11 µm |
 
-  In contact, the tube is a beam on an elastic foundation and the ground's stiffness sets the mode,
-  not the length: ~10 MPa of loose sand puts it at ~400 Hz, ~100 MPa of grout or compacted backfill
-  at ~1.3 kHz. **So every body is in contact with the ground along its whole length** — grouted,
-  driven, or in compacted backfill — **and only a Barrel may hang free**, its 95 Hz above the ~32 Hz
-  of the band carried; from 50 cm up a hanging tube rings inside the seismic band.
-- **The seismic sensors sit at the deep end**, where the coupling is best and the cable with the
-  surface's noise is furthest away.
-- **The seismic sensors are hard-mounted to the tube**, screwed to an insert or bulkhead. A sensor
-  floating in fill is a spring-mass system, and fill creep is slow tilt — on the parts that read the
-  tilt.
-- **The sensor half is a non-ferrous zone**: brass or nylon hardware only.
-- **The fill is the station's two-part silicone dielectric gel** (`../daedalus/CONSTRUCTION.md`):
-  it cures soft at room temperature without shrinking, and it peels, so the node re-opens.
-  It fills around the sensors against moisture and voids; it holds nothing.
-- **The axis mapping follows the orientation** — a vertical bore and a horizontal trench map the
-  ADXL355 and SCL3300 axes differently, and the mapping is set at installation.
+All four are stiff enough, the band ends at 64 Hz. Steel moves with the concrete and is cut
+anywhere; laminate never rusts and takes the earthing away. **No PVC, nylon or polyethylene**: they
+creep under a nut, and a creeping foot is a slow tilt. **No paint under the nuts**, for the same
+reason.
 
-## Depth — air is free, water costs bars
+**The feet are three M10 rods** in expansion anchors in the block: a nut and a large washer under
+the plate to level it, a washer and a nut on top to fix it, the gap under the plate at most 30 mm.
+Three and not four, because three always stand. Levelled with a level of 0.5 mm/m, the upper nuts
+are tightened last and the level read once more.
 
-**The MEMS parts are cavity packages** — the ADXL355's hermetic LCC, the SCL3300, the ICM, each
-~1 atm inside. The fill passes hydrostatic pressure straight to them; the pipe wall protects
-nothing, and a MEMS output shifts with package stress long before anything breaks.
+**The stack**, from the plate up:
 
-- **In air** — a dry bore, above the water table: no depth limit from the node; the run's reach
-  is the limit.
-- **Submerged: ~30–50 m of water column (3–5 bar)**, the offsets re-zeroed after deployment.
-- **Deeper is the oil-filled, pressure-balanced build, and it is not Quake's**: its MEMS are
-  cavities. A pressure seismic front is a coil geophone or a hydrophone, or the MEMS kept in a
-  1 atm housing.
+1. **the geophones** — one upright, two lying square to each other along the scribed axes — each in
+   two half shells of laminate or aluminium, 44 mm across and 22 mm along the body, bored to 25.4 mm
+   and drawn together by M4 screws into the plate. So 5 mm of air is left between them, the posts
+   and the cover; shells as long as the body would leave less than 1;
+2. **three steel hex posts**, M3, 45 mm long, 78 mm apart, towards the corners, and on them **the
+   sensor board**, round, 98 mm;
+3. on the same posts, drawn out by 40 mm more, **a disc of 2 mm laminate**, 98 mm, and on its two
+   faces **the two Galvani boards**, joined to the sensor board by their ribbons: the communication
+   board under it, the power board on top, so its converter is farthest from the geophones. The
+   power board on a 300 V run is the pod's, **`G-300-U-6`**, 30 × 90 mm (`../galvani/HARDWARE.md`),
+   on a 48 V run `G-48-U`. Over the disc a board may be 80 × 55 mm; under it, between the posts, 68
+   × 67 or 80 × 44.
 
-**The wall thermometer is fitted by depth.** In a shallow burial of 1–2 m it is left off — soil
-temperature there is Palatine's. In a borehole 50–100 m down it is fitted: the mK record of the
-ground at depth is a channel no other unit has there.
+~120 mm in all, and on its posts it rings at ~540 Hz.
 
-## The cable
+**The plate is earthed, the electronics float.** The anchors tie a metal plate to the ground, while
+the unit's circuits hang free of it at the end of their run (`../galvani/README.md`, *The cable, the
+ground and the termination*). So under every geophone lies 1–2 mm of glass laminate, and round each
+post the board has no copper within 10 mm. A laminate plate needs neither.
 
-**UTP Cat 6, outdoor, UV-stable jacket, and the feed's own two-core cable, each on its own
-gland** — or the hybrid of both in one jacket. Both land on the power and communication boards
-inside the tube, and the node's board sees logic only. The spur is point-to-point; the 80.6 Ω
-termination is a jumper on the communication board at each end, set at commissioning. There is no
-inline connector outside the enclosure: outdoors, a hanging junction is the part that fails.
+**The board is lacquered, except the SCH16T**, which is masked first. The coating is for damp, and
+it stops at the geophones' pads until their wires are soldered.
+
+**The cover is a piece of sewer pipe**, KG DN110 of PVC-U, 110 × 3.2 mm, 13 cm of it below its
+socket. It stands inside the three rods, so the nuts stay outside it. Its cut end is glued to the
+plate all round with a neutral-cure silicone or an MS polymer — **never an acetoxy one, whose acid
+would stay inside** — and three small angles hold it by screws besides. **The socket is up and the
+pipe's own plug closes it**, on its rubber ring and by hand, so the boards can be reached. The cable
+glands go through the plug; outside, the cables are tied down to the plate, inside they have slack
+enough to lift the plug. A bag of silica gel goes in. **Over it all goes a box of polystyrene**, 5
+cm thick, against draughts and the day's warmth, which tilt the plate.
+
+**The cables** are the station's: the Cat 6 or the fibre and the feed's two wires, as the pair of
+Galvani boards asks. The 80.6 Ω termination is a jumper on the communication board.
+
+## Water
+
+The strip is closed and filled, and half a metre of water over it is 0.05 bar; its place may be wet.
+The plate's cover is tight against damp and drips, **not against standing water**: its hole has a
+drain or its lid keeps the rain out.

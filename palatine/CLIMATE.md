@@ -10,10 +10,10 @@
 
 ---
 
-What a finished month, half-year or year is called against the climate of the place — the
-vocabulary a period of Palatine's data is labelled with; a mode-B Palatine's `DAY` rows are the
-input (`WMO.md`). The boundary tables are configuration;
-nothing here is a firmware constant.
+What a finished month, half-year or year is called against the climate of the place — the vocabulary
+a period of Palatine's data is labelled with; the input is a mode-B Palatine's `MIN` rows for the
+temperature and its `DAY` rows for the precipitation (`WMO.md`). The boundary tables are
+configuration; nothing here is a firmware constant.
 
 ## Describing a period — the WMO classification
 

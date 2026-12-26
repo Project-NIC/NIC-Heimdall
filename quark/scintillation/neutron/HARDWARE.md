@@ -21,7 +21,7 @@ Helion, the He³ / BF₃ tube on `Quark-Tubes` (`../../tubes/helion/`).
 `750311681`, both secondaries in series, into a half-wave Cockcroft-Walton ladder of 400 V stages,
 `FBX`-regulated across the real output (`../../tubes/helion/HARDWARE.md` §2, which owns it whole).
 **This head's build of it**: **negative** — the ladder's diodes turned round — populated to **three
-stages**, 1600 V ceiling, the `FBX` divider with the negative build's bottom leg for **~−1200 V**;
+stages**, the `FBX` divider with the negative build's bottom leg for **~−1200 V**;
 **an external clock on `SYNC`, 2¹⁷ Hz**, from one of the board's timers through a translator to 3.3
 V, because the divider's 102 µA sits where Burst Mode's envelope would be in the kHz; the 1.8 kΩ /
 100 pF damper across the primary. The source's board stands on the enclosure wall, cabled to the
@@ -58,10 +58,10 @@ of a thermal flux before the PMMA is counted. The prompt scintillation decays in
 ZnS tail reaches 10 % at 80 µs** (Scintacor's figure), which is what the readout's peak sort is
 built for.
 
-**Why two.** One screen on a 1/v cross-section captures the thermal population and nothing above
-it; the second, behind the moderator, adds the epithermal decade and lifts the head's capture
-fraction above ~15 %. The two are read as two counts — the thermal and the epithermal — so the
-head says not only *a neutron* but which population it came from.
+**Why two.** One screen on a 1/v cross-section captures the thermal population and nothing above it;
+the second, behind the moderator, adds the epithermal decade and lifts the head's capture of the
+thermal flux from 36 % to ~46 %. The two are read as two counts — the thermal and the epithermal —
+so the head says not only *a neutron* but which population it came from.
 
 **A third layer is open to a build**: thin screen · PMMA · thin screen · PMMA · thin screen against
 the window, every screen a thin one so each passes the light of those outside it. Each layer adds
@@ -76,19 +76,19 @@ thread-seal tape with no adhesive, at least 0.5 mm in total — and the outer fa
 screen's own aluminium backing.
 **The layers are fitted to the tube's window, whatever tube is chosen** — nothing crosses an air
 gap, so the stack must lie on the glass over its whole face: on a 5-inch tube with a curved
-faceplate the screens and the PMMA are heated and formed to it; a tube with a flat cover glass —
-the 3.5-inch class — takes the stack flat, which is what put those tubes on the candidate list.
+faceplate the screens and the PMMA are heated and formed to it; a tube with a flat outer face —
+the `R1307-01`, the `9390B` — takes the stack flat.
 
 **Why the second screen is `ZnS` too, and not a transparent film.** A transparent `⁶Li` film with
 enough lithium to capture does not exist as a part: the transparent `⁶Li` plastics are laboratory
-materials at 0.4–3 % `⁶Li` by weight, and at that loading half a millimetre captures ~2 % of the
-thermal neutrons and nothing epithermal; the one transparent `⁶Li` material sold is glass
-(`WHY.md`). A `ZnS` layer is opaque above ~0.3 mm and translucent below it, so a thin second
-screen passes the outer screen's light attenuated by a fixed factor — which the height windows
-absorb, and which is one more thing that separates the two screens' heights. **On a flat window
-only**, a **`GS20` `⁶Li` glass disc of 0.5 mm** is the alternative second screen: transparent at
-450 nm, ~50 % capture of what reaches it, ~10× less light per capture than `ZnS`; rigid, so it
-never forms to a faceplate.
+materials at 0.4–3 % `⁶Li` by weight, where half a millimetre captures 2 % of the thermal neutrons
+at the lower loading and 12 % at the higher, and nothing epithermal; the one transparent `⁶Li`
+material sold is glass (`WHY.md`). A `ZnS` layer is opaque above ~0.3 mm and translucent below it,
+so a thin second screen passes the outer screen's light attenuated by a fixed factor — which the
+height windows absorb, and which is one more thing that separates the two screens' heights. **On a
+flat window only**, a **`GS20` `⁶Li` glass disc of 0.5 mm** is the alternative second screen:
+transparent at 450 nm, ~50 % capture of what reaches it, ~10× less light per capture than `ZnS`;
+rigid, so it never forms to a faceplate.
 
 ### The optical joint — and the `ZnS` never touches the window
 
@@ -114,7 +114,7 @@ rigid cement is ruled out.
 ### Polarity — negative HV, anode at ground
 
 **The cathode sits at −1200 V and the anode at ground**, so the anode goes through its series
-resistor straight into the transimpedance stage's virtual ground. **There is no HV coupling
+resistor straight into the charge stage's held input. **There is no HV coupling
 capacitor anywhere in the signal path.**
 
 The cost is a photocathode at full HV inside a grounded shield, and that is what the shield's **air
@@ -148,7 +148,7 @@ curved too deeply for the stack to be formed to it, so a 9″ is out.
 
 **Between the two 3″ tubes the choice turns on one question.** `XP3462` leads on everything that is
 *written down*: it quotes the pulsed linearity where Hamamatsu does not, takes 2 kV so the ladder's
-third and fourth stages stay available, doubles the continuous anode rating, is linear-focused
+fourth and fifth stages stay available, doubles the continuous anode rating, is linear-focused
 rather than box-and-grid, and its mu-metal shield (`MS153`) and socket (`FE2019`) are catalogue
 accessories. `R1307-01` leads on temperature — **−80 °C against −30** — and on the window. **The
 window does not decide it.** Lime glass carries more potassium and thorium than borosilicate, but
@@ -247,17 +247,19 @@ the BOM states the value *at that bias*, not the marked one, and the last dynode
                       GND
                                          the divider, above
                                               │
-          anode at 0 V ──[ 1 k ]──┬───────────┴──────────▶  THS4551 charge stage, Cf ‖ Rf, τ ≈ 100 ns
+          anode at 0 V ──[ 1 k ]──┬───────────┴──────────▶  THS4551 charge stage, Cf ‖ Rf, τ 100 ns
                                   │                         then the AD9251
                            clamp diodes
-                            to the rails
+                          to the rails, and
+                          33 pF to ground
 ```
 
 **No coupling capacitor anywhere in the signal path** — that is what the negative polarity buys. The
-anode sits at ground and goes through its series resistor straight into the transimpedance stage's
-virtual ground.
+anode sits at the amplifier's own 0.9 V and goes through its series resistor straight into the
+charge stage's held input (`../photon/HARDWARE.md`, *The charge stage*); it delivers electrons, so
+`OUT+` goes to the converter's `VIN+` and the pulse is positive.
 
-**`Rf` 10 kΩ ∥ `Cf` 10 pF — τ ≈ 100 ns**, which is the bandwidth this channel wants: the time
+**`Rf` 4.99 kΩ ∥ `Cf` 20 pF — τ 100 ns**, which is the bandwidth this channel wants: the time
 constant smooths the anode's **train of single-photoelectron spikes** into an envelope the converter
 can digitise, and stays short enough that each capture's ~200 ns prompt is a rise of its own on the
 output (`../photon/SCINTILLATION.md`, *The chain into the converter*). The series resistor is
@@ -356,7 +358,7 @@ sealed box is the *cause*, because its breathing pumps moisture in past any impe
 - **An ePTFE pressure-equalising vent** into an M12 hole — any membrane vent of the class: an
   expanded-PTFE membrane, oleophobic, IP68 to IEC 60529 with the vent fitted; it passes air and
   vapour and blocks liquid. It also keeps radon at outdoor concentration instead of letting it
-  accumulate onto the screen (`../photon/SCINTILLATION.md`, *Alpha*).
+  accumulate onto the screen (*Alpha, and why a film settles it*, below).
 - **An IP68 gland** for the cable. **Two holes, not one.**
 - **Padding inside.** The envelope is glass and it is the only mechanically fragile part in the
   station — hail, transport, and the mast's own movement.
@@ -506,10 +508,14 @@ softening point are the second objection.
 The anode signal is a **train of single-photoelectron spikes** — 8 ns FWHM on a `9390B` — several
 hundred of them, dense through the ~200 ns prompt and sparse down the `ZnS` tail, which is at 10 %
 at 80 µs. **The channel follows its envelope**: a `THS4551` charge stage, the anode on its summing
-node, **`Rf` 10 kΩ ∥ `Cf` 10 pF, τ ≈ 100 ns**, so a capture's prompt is a rise of its own and the
+node, **`Rf` 4.99 kΩ ∥ `Cf` 20 pF, τ 100 ns**, so a capture's prompt is a rise of its own and the
 tail decays behind it. **One `Cf` on every head; the tube's gain is set by its high voltage**, the
-`FBX` tap trimmed so a capture in the brighter screen peaks at ~70 % of the `AD9251`'s range — the
-tubes' own spread, 1048–1451 V for one gain, is what the trim absorbs.
+`FBX` tap trimmed so a capture in the brighter screen peaks at ~70 % of the `AD9251`'s range. **The
+tubes' own spread, 1048–1451 V for one gain, is the build's to take and not the trimmer's**: the
+fixed part of the tap's bottom leg is chosen to the tube, 0.80 V over the output's share of the
+625 MΩ — 477 kΩ at mid-travel for −1048 V, 345 kΩ for −1451 V, where the ladder has its fourth stage
+— and the trimmer's ±6 % moves the gain by 1.5 either way (`../../tubes/helion/HARDWARE.md`,
+*Regulation*).
 
 **Every rise is an event, and its peak is the measure.** The firmware takes the prompt's peak above
 the level the stage stood at just before the rise — on a quiet baseline that is the baseline, on a

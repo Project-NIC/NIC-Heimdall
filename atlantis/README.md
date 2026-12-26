@@ -25,7 +25,7 @@ differ:
 | cable | **one sea cable**, the feed in the data cable's jacket — two conductors, or one with the return through the sea (`../galvani/README.md`, *Under water*); copper pairs to 1 km, glass beyond | **50–100 km** armoured hybrid, ship-laid — 100 km is the ceiling, set by the module (*The link*) |
 | feed | **300 V** on a sea return; 48 V serves on two conductors over a copper run | **300 V** |
 | the boards | the Galvani boards in their pressure build, the module that suits the run | the same |
-| depth | 150–200 m ≈ 15–20 bar | placed at 1.7–4.7 km ≈ 170–470 bar; the build rated to 8 km ≈ 800 bar |
+| depth | 150–200 m ≈ 15–20 bar | placed at 1.7–4.7 km ≈ 170–470 bar; the build rated to 500 bar, as its boards are |
 
 **Tier 2 is shelved for cost, not for physics.** The electronics are the family's 300 V pair and
 the 2 Mb/s glass module; **the cable is the project** — 50–100 km of armoured hybrid, ship-laid, is
@@ -45,8 +45,8 @@ worked to the arithmetic below so that, if the tier ever wakes, nothing is deriv
 
 The coastal tsunami sites carry a **down-looking radar sea-gauge**, and it needs a mast a town can
 host and keep (`../gaia/SITING.md`, rule 4). **A depth gauge on the wet end measures the same thing
-from underneath**: a 30 bar gauge, the `Bar30XT`, ~300 m of water, far past the ~30 m column a
-tsunami site needs. That removes the mast, which is most of what a coastal station costs to keep.
+from underneath**: a 30 bar gauge, the `Bar30XT`, good to ~300 m and standing in 150–200 m. That
+removes the mast, which is most of what a coastal station costs to keep.
 **It is Pascal** (`../pascal/README.md`), NodBus mini type 3 — how it is anchored, how deep it goes
 and why it is burst-sampled are there.
 
@@ -55,7 +55,12 @@ and why it is burst-sampled are there.
 **Four, eight, twelve — and the ceiling is the laying.** The Tier 1 sondes stand in a ring round
 the islet, Pascal and Gauss alike, 150–200 m down its steep flank. Tier 2's deep sondes at the toe
 of the slope stand as a 4–5-sonde fan on the source-facing sector instead, and keep the ring of
-eight only where two arcs reach the island (`../gaia/SITING.md`, rule 4):
+eight only where two arcs reach the island (`../gaia/SITING.md`, rule 4).
+
+**In the shallow ring the wave is Pascal's.** A Gauss at 200 m hears about a third of the wave's
+magnetic signal, 0.3–0.7 nT against the 1–1.5 nT it is left with in that band
+(`../gauss/ARRAY.md`): there it is the site's magnetometer, for the slow field and the currents,
+and it reads the wave only from the toe of the slope.
 
 | sondes | spacing | what a front from any bearing meets |
 |---|---|---|
@@ -77,13 +82,16 @@ fusion-spliced, sealed inside the fill.**
 
 **The enemy at depth is a trapped gas bubble** — it compresses, shifts and stresses the pot — so the
 build is **a PVDF tube, oil or petroleum jelly, vacuum-degassed: no gas anywhere, and no bladder.**
-At 800 bar, the build's rating, the fill compresses ~4–5 % of its volume and the PVDF ~2.7 %, and
-the cold floor adds ~0.5 %; the wall takes the ~2.5–3 % difference by flexing in — a round Ø 40 wall
-of 2 mm at ~1 % hoop strain, the fill ~20 bar under the sea — and a wall flattened hot (PVDF forms
-at ~150–160 °C) takes it softer still. **Hydrogen is kept out by construction**: no sacrificial
-anode at the pod, the fibre in a hermetic tube, the fill degassed, no high-strength steel. The
-thermometer then reads the true isothermal cavity temperature. **The shallow gauge pod and the deep
-sonde differ in wall thickness and loadout, not in construction.**
+At 500 bar, the build's rating, a silicone oil gives up 4.4 % of its volume (Shin-Etsu KF-96,
+*Performance Test Results*, Fig. 15-2) and a mineral oil ~3 %, the PVDF ~1.7 %, and the cold floor
+adds 0.5–1 %. **The wall takes the 2–4 % that is left by going oval**: a Ø 40 tube of 2 mm gives way
+at 7–10 bar of difference, so the fill never stands further under the sea than that, and its Ø 36
+bore closes to 30–32 mm one way and opens to 40–42 the other. The boards lie along the long axis. A
+wall flattened hot (PVDF forms at ~150–160 °C) takes it softer still and says beforehand which way
+it goes. **Hydrogen is kept out by construction**: no sacrificial anode at the pod, the fibre in a
+hermetic tube, the fill degassed, no high-strength steel. The thermometer then reads the true
+isothermal cavity temperature. **The shallow gauge pod and the deep sonde differ in wall thickness
+and loadout, not in construction.**
 
 **Only air-cavity parts are excluded, and the pod has none.** The laser driver, the receiver and the
 processor are solid-body ICs and take the pressure like the rest of the potting; the tilt sensor
@@ -95,12 +103,13 @@ arriving on the link (`../core/blocks/clocks.md`, *The two sondes carry no cryst
 **A 1×9 module cannot go to depth**: it is an air-cavity package with a receptacle, and a gas cavity
 behind a lid of that area is the one thing the pod forbids; potting it from the outside does not fix
 a cavity inside the package. **What goes in the pod is the pressure-tolerant form of the same
-module, asked of the maker** — a **fibre-pigtailed hermetic laser and photodiode, a coaxial Ø 5.6 mm
-TO-can** with the fibre leaving axially: the die and its lens are sealed behind glass inside the
-metal can, the oil touches only the inert metal and glass exterior (an inert fill, silicone oil),
-and the hydrostatic pressure is balanced by the oil, so the only stressed cavity is the can's small
-window. **The design envelope is the deep build**: ~470 bar at the deepest placement inside the 100
-km reach, 170–400 bar where most sondes sit (`../gaia/bathy-per-site.csv`). The pigtail is
+module, asked of the maker**: the laser and the photodiode **fibre-pigtailed, in a package with no
+gas in it** — the die, its lens and the fibre's end under optical gel or the fill itself, so the
+pressure passes through and nothing has to hold it. **The hermetic TO-can of the catalogues is not
+that part**: it is a gas cavity behind glass, and a window 0.25 mm thick over 1.6 mm (Mitsubishi
+`ML562G84`'s sheet for the thickness) would stand 360–580 MPa at 470 bar, where glass is good for
+under 100. **The design envelope is the deep build**: ~470 bar at the deepest placement inside the
+100 km reach, 170–400 bar for the middle half (`../gaia/bathy-per-site.csv`). The pigtail is
 fusion-spliced to the cable fibre and led out through a potted subsea fibre penetrator; bare glass
 is oil- and pressure-proof.
 
@@ -166,7 +175,7 @@ between bursts:
 | `STM32H523`, one UART and SPI | ~30–60 mA |
 | `RM3100`, `INA237` + `ISO1642`, the rest | ~10 mA |
 | **on the 3.3 V** | **~0.5–0.6 W** |
-| **at the cable**, through the buck and the island at ~85 % | **~0.6–0.7 W** |
+| **at the cable**, through the buck and the unit power board, 0.39 W of it the board's leakage clamp | **~1.0–1.1 W** |
 
 **`VccT` and `VccR` are separate supplies with separate grounds**, so the one-way clock link needs
 no one-way part: the pod populates `VccR` only and the head `VccT` only. The clock link cannot be
@@ -219,18 +228,19 @@ carries it past about 40 km — which is why the long link is a mini segment.
 **Concept-grade: these figures pick the cable class, they are not a survey**; a real deployment
 measures its own site. Where the sonde sits is set by the magnetometer — full transport signal at
 the **toe of the island's own slope**, and the plateau beyond buys ~0 % (`../gauss/ARRAY.md`) — so
-the cable length is whatever the local bathymetry says the toe is. Real bathymetry (ETOPO) for 121
-of the 168 coastal sites is `../gaia/bathy-per-site.csv`:
+the cable length is whatever the local bathymetry says the toe is. Real bathymetry (ETOPO1) for 126
+of the 177 coastal sites is `../gaia/bathy-per-site.csv`, and `../gaia/tools/gen_bathy.py` prints
+this table with it:
 
 | | |
 |---|---|
-| cable to the full-signal toe | **median 120 km** (min 32, max 258) — inside 100 km at 40 sites |
-| what 20 km of cable buys | median **195 m** of water — only 15 steep sites reach ≥ 1 000 m |
-| what 50 km buys | median **1 141 m** — 64 sites ≥ 1 000 m, 27 ≥ 2 000 m |
-| **what 100 km buys — the reach** | median **2 940 m** — 102 sites ≥ 1 000 m, 85 ≥ 2 000 m; the median site at ~80 % of its toe's depth |
-| shelf sites, still under 300 m of water at 100 km | **13** |
+| cable to the full-signal toe | **median 116 km** (min 30, max 258) — inside 100 km at 47 sites |
+| what 20 km of cable buys | median **293 m** of water — only 22 steep sites reach ≥ 1 000 m |
+| what 50 km buys | median **1 342 m** — 73 sites ≥ 1 000 m, 36 ≥ 2 000 m |
+| **what 100 km buys — the reach** | median **3 114 m** — 108 sites ≥ 1 000 m, 90 ≥ 2 000 m; the median site at 81 % of its toe's depth |
+| shelf sites, still under 300 m of water at 100 km | **11** |
 | sonde pressure, typical | 1.7–4.0 km ≈ **170–400 bar** (~470 bar at the deepest) |
-| cable per site, the maximum | **500 km** — 4–5 sondes, each a run of its own to its toe or to 100 km (800 km at a two-arc ring); median 430 km |
+| cable per site, the maximum | **500 km** — 4–5 sondes, each a run of its own to its toe or to 100 km (800 km at a two-arc ring); median 400 km |
 
 **The reach is 100 km** — the module's (*The link*), with the power worked at 105 km for the route
 slack (*Reach*). **Tier 2 is a selection, built site by site**, so the budget is per site, never a
@@ -238,13 +248,14 @@ whole-network total. Nothing fits 20 km. **The reach levers**, in order, where t
 it:
 
 1. **Islet-first** — the shore station on an islet on the slope (`../gaia/SITING.md`).
-2. **Knee siting** — ~85 % of the signal sits just below the toe, at a fraction of the cable.
-3. **One mid-run splice.**
+2. **Knee siting** — three quarters of the toe's depth keeps ~85 % of the signal for a median 10 km
+   less cable, and puts 72 sites inside the reach in place of 47.
 
-**In the water the medium is one module: the 2 Mb/s, from a metre to 100 km**, in its
-pressure-tolerant form. The 10 Mb/s module is a 1×9 with an air cavity and stays on land. **Depth is
-paid, not dodged** — the toe sits at 3–4.7 km, 300–470 bar, which is what drives the oil-filled
-build; an islet shortens the cable, never the pressure.
+**In the water, on glass, the medium is one module: the 2 Mb/s, to 100 km**, in its
+pressure-tolerant form; a near pod runs on copper pairs to 1 km. The 10 Mb/s module is a 1×9 with an
+air cavity and stays on land. **Depth is paid, not dodged** — the toe sits at 3–4.7 km at nine sites
+in ten, 300–470 bar, which is what drives the oil-filled build; an islet shortens the cable, never
+the pressure.
 
 ## The minimal island node — one thing, done well
 
@@ -258,10 +269,10 @@ or soil data.
   sees it.
 - **The magnetometer is the deep upgrade** — a sonde at the toe of the island slope
   (`../gauss/ARRAY.md`), where the bottom drops off steep and close — even so the full-transport
-  toe is 32 km of cable at the steepest coastal site and 120 at the median (*How far out*, above).
-- **A seismometer in a pipe** — Quake's DN40 borehole sonde (`../quake/CONSTRUCTION.md`), dropped
-  down a bored pipe in the rock and wedged. It is the **earliest warning of the three**: the P-wave
-  arrives minutes ahead of the water.
+  toe is 30 km of cable at the steepest coastal site and 116 at the median (*How far out*, above).
+- **A seismometer in a hole** — Quake's strip in its tube (`../quake/CONSTRUCTION.md`), grouted into
+  a hole drilled in the rock. It is the **earliest warning of the three**: the P-wave arrives
+  minutes ahead of the water.
 - **Housekeeping is tiny** — barometric pressure, temperature and tilt. Pressure is a real
   meteotsunami and storm-surge discriminator for a few cents; temperature and tilt say the platform
   is alive and upright. No rain gauge, no wind mast, no soil probes.

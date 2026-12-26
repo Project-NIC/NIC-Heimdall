@@ -100,9 +100,9 @@ enters the analysis.
 **The site places them, not the design.** PV inverters switch across 16–100 kHz, MW carriers fold
 in from above, and what is clean in Bohemia is occupied in Texas, on Kamchatka or in Australia. A
 station is commissioned with a spectrum in hand and each strip goes anywhere inside 5–512 kHz; at
-binary centres the mixers cost nothing (±1, ±j) and the CORDIC makes an off-grid centre nearly
-free. What a strip's height costs in alias protection is the table in `HARDWARE.md` §2 — the
-high strip at its default is the exposed one, and moving it down buys protection back fast.
+binary centres the mixers cost nothing (±1, ±j), and anywhere else their sine comes out of a table.
+What a strip's height costs in alias protection is the table in `HARDWARE.md` §2 — the high strip at
+its default is the exposed one, and moving it down buys protection back fast.
 
 **Moving a strip is a `SET`**, one register a strip (`FIRMWARE.md` §8), and it is a config in the
 archive: every feature is computed in the strips, so a record means something only against the

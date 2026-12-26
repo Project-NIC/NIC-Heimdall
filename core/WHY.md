@@ -331,7 +331,7 @@ A 2²² rung would clear the H523's external-clock input (from 4 MHz, DS14540 Re
 feed `OSC_IN` as HSE bypass, `M` 1 · `N` 64 to 2²⁸, without `FRACN` or `HSITRIM`. **The glass
 refuses it**: off copper a mini segment runs `G-O-2-100`, a 2 Mb/s module; 2¹⁹ is 1.05 Mb/s of
 transitions, 2²² is 8.4 Mb/s. Hence `G-O-2-100`'s 2¹⁹ on the `ID` scale and on all four Argus
-segments; Gauss's deep form is 8 km of cable, so neither sonde could raise it.
+segments; Gauss's deep form runs on the same module's glass, so neither sonde could raise it.
 
 ## `SLEEP` — the two-mode sleep opcode, and sleep as an operating mode
 

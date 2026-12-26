@@ -22,15 +22,15 @@ is in [`CONSTRUCTION.md`](CONSTRUCTION.md); the shared neutron physics is in
                        GADOLIN READOUT (13 GM tubes → 13 wires out)
  ┌────────────────────────────────────────────────────────────────────────────────────────┐
  │  13× SI-22G tube ─┬─[Ra from HV]──● anode                                              │
- │  (1 central +     │               ● cathode ─[Rk to GND]─┬─[Rs]─► PDx (EXTI)           │
- │   12 ring)        │                                      └ (BAV99 at the pin)          │
+ │  (1 central +     │               ● cathode ─┬─[Rk]─ GND                               │
+ │   12 ring)        │                          └─[Rs]─ MMBT3904 ─ collector ─► PDx (EXTI)│
  │                                                                                        │
  │  HV: the ~400 V bus from Quark-Tubes' module ──► 13× [R_iso 1 MΩ + 100 nF] ──► 13× Ra  │
  │      (no source on this board — one module feeds every GM tube of the assembly)        │
  │                                                                                        │
- │  NO MCU, NO RAIL, NO SOURCE: the 13 cathode lines leave the board on 13 wires and      │
+ │  NO MCU, NO RAIL, NO SOURCE: the 13 open collectors leave the board on 13 wires and    │
  │  land on Quark-Tubes' EXTI pins, where the merge and the count run. Nothing on this    │
- │  board takes 12 V.                                                                     │
+ │  board takes 12 V or 3.3 V.                                                            │
  └────────────────────────────────────────────────────────────────────────────────────────┘
    The tubes + Gd/Rh converter + moderator are the CONSTRUCTION.md assembly, wired to the board.
 ```
@@ -42,9 +42,9 @@ is in [`CONSTRUCTION.md`](CONSTRUCTION.md); the shared neutron physics is in
 SI-22G runs on its GM plateau at **~400 V** — the same tube and the same plateau as Photon's three,
 so **the ring takes the one 400 V module on `Quark-Tubes`** over a bus, and this board carries no
 converter, no rectifier, no filter bank and no feedback divider (`../HARDWARE.md`, *The one 400 V
-source*). The load is nothing — thirteen tubes at their ~5 000 CPS ceiling are 3.3 µA — and the sag
-is met by each tube's own `C_iso`, 0.5 mV a pulse, so the ring's one-particle salvo of thirteen
-pulses is thirteen small dips and not one on the bus.
+source*). The load is nothing — thirteen tubes at their ~5 000 CPS ceiling are 0.15 mA — and the sag
+is met by each tube's own `C_iso`, 23 mV a pulse at the most, so the ring's one-particle salvo of
+thirteen pulses is thirteen small dips and not one on the bus.
 
 | Part | Sets | Value | Note |
 |---|---|---|---|
@@ -56,52 +56,52 @@ pulses is thirteen small dips and not one on the bus.
 different plateau and a different `Ra`, and both are set where the module and the tube are
 (`../HARDWARE.md`, `../HEADS.md`).
 
-The GM pulse is a volt-level edge with no charge front to keep at the tube, so the detector, this
-board and `Quark-Tubes` are one assembly: the bus arrives on two terminals, the thirteen pulse
-wires leave, and nothing else crosses.
+The GM pulse is made a logic edge beside its tube, with no charge front to keep, so the detector,
+this board and `Quark-Tubes` are one assembly: the bus arrives on two terminals, the thirteen pulse
+wires and their ground leave, and nothing else crosses.
 
 ---
 
 ## 3. Per-tube front-end — ×13, no caps on the pulse pin
 
-Cathode readout straight into a GPIO — a dual diode at the pin clips the overshoot:
+Cathode readout into one transistor beside the tube, its collector the wire:
 
 ```
-   HV ──[ Ra ]── anode ●═════ SI-22G ═════● cathode ──[ Rk ]── GND
-                                                  │
-                                                  └──[ Rs ]──► PDx / PC4 / PC9 (EXTI)   (`BAV99` clips)
+   HV ──[ Ra ]── anode ●═════ SI-22G ═════● cathode ──┬──[ Rk ]── GND
+                                                      │
+                                                      └──[ Rs ]──▶ base  MMBT3904  emitter ── GND
+                                                                         collector ──► PDx / PC4 / PC9 (EXTI), 100 kΩ to 3.3 V there
 ```
 
 | Part | Sets | Start value | Note |
 |---|---|---|---|
 | **Ra** (anode) | current limit + self-quench | **the tube's sheet** — `SI-22G` 10 MΩ, as **3 × 3.3 MΩ 0805 in series** | stands at the 400 V: one 0805 is rated 150 V, three in series self-balance to 450 V |
-| **Rk** (cathode) | the pulse develops across it | **100 kΩ** | the discharge current is bounded by `Ra` — 40 µA at 400 V / 10 MΩ — so the edge is ~4 V, clipped by the diode at the rail; 47 kΩ would give ~2 V, under the H523's `V_IH` of 0.7 × 3.3 V |
-| **Rs** (series to the pin) | the clamp's current | **100 kΩ** | a few microamps in service; a full 400 V arc onto the line is 4 mA, which the diode takes to the rail |
-| **`BAV99`**, ×13 | the overshoot clip | to 3.3 V and to ground, on `Quark-Tubes`, at the pin | the line stops at ~4 V, under the pin's 6.0 V limit. **The H523's `FT` pins have no diode to the rail of their own** (DS14540, Tables 16 and 17) |
+| **Rk** (cathode) | the pulse develops across it | **330 kΩ**, 1206 (`C2933677`) | a discharge pulls the tube's own voltage down by 65–230 V (`SI-22G`; 50 V at the least on the `SBM-20`) and `Ra` puts it back: the cathode gives that voltage over `Ra`, 5–23 µA, and never the 40 µA of the whole 400 V |
+| **Rs** (series to the base) | the arc's current | **3 × 33 kΩ 0805 in series** (`C17633`) | microamps in service; the full 400 V on the cathode is 4 mA into the base and to ground, 133 V on each part |
+| **`MMBT3904`** (`C20526`), ×13 | the pulse into a logic edge | emitter to ground, the collector the wire | it turns on at 0.5–0.8 V, 0.2–1.6 µs after the discharge, and holds the line low for 6–64 µs, from −40 to +60 °C and with 10–50 pF of the tube's body against ground (`../calc/gm_pulse.py`) |
 
 **`Ra`, `Rk` and the plateau are the tube's.** Every GM tube has its own anode resistor and its own
 plateau; the values here are `SI-22G`'s, and a build on another tube sets the three from that
 tube's sheet — the plateau at the module, `Ra` and `Rk` here. **Every resistor that stands at
-the 400 V is three 0805 parts in series** — `R_iso` as 3 × 330 kΩ, `Ra` as above — because one
-0805 is rated 150 V working.
+the 400 V is three 0805 parts in series** — `R_iso` as 3 × 330 kΩ, `Ra` and `Rs` as above — because
+one 0805 is rated 150 V working.
 
-**No capacitor on the pulse line** — a capacitor with `Rs` rounds the edge and swallows counts.
+**No capacitor at the base** — a capacitor with `Rs` rounds the edge and swallows counts.
 
 ---
 
 ## 4. MCU — none, and no low rail with it
 
-**This board carries no MCU.** The 13 cathode lines leave the board on 13 wires and land on
+**This board carries no MCU.** The 13 open collectors leave the board on 13 wires and land on
 **Quark-Tubes' EXTI**, where the merge and the count run (`README.md`). The board's whole electrical
-content is 13× `R_iso`/`C_iso`/`Ra`/`Rk`/`Rs` and the wiring; the clamp that catches the overshoot
-is a `BAV99` at each receiving pin, on Quark-Tubes. **Nothing here wants 3.3 V**, so the board
-carries no LDO and no logic rail.
+content is 13× `R_iso`/`C_iso`/`Ra`/`Rk`/`Rs` and a transistor, and the wiring. **Nothing here wants
+3.3 V** — the lines are pulled up at the far end — so the board carries no LDO and no logic rail.
 
-## 5. Output — 13 wires, and the length is the constraint
+## 5. Output — 13 wires
 
 The 13 lines run **across the assembly** to Quark-Tubes, not down a cable to a node: Quark-Tubes and
-this board are one build (`../README.md`). Keep them short and away from the HV bus; `Rs` at this
-end is what limits the clamp current at the far one (§3).
+this board are one build (`../README.md`). They are logic lines, 100 kΩ up at the far end, with a
+ground wire beside them; keep them away from the HV bus, which couples into them.
 
 ---
 
@@ -128,15 +128,16 @@ boards*).
 
 ## 8. Bench criterion
 
-The edge on the fitted tube clears the H523's `V_IH`, and the clamp current stays microamps in
-service — on a scope, per tube type.
+On a scope, per tube type: the line falls within 2 µs of the discharge, stays low 4 µs or more on
+the smallest pulses, and gives one edge a pulse.
 
 ## 9. Bill of materials
 
 | Ref | Part | Note |
 |---|---|---|
 | R_iso/C_iso | per-tube bus RC ×13 | `R_iso` 3 × 330 kΩ 0805, `C_iso` 100 nF 630 V film |
-| Ra/Rk/Rs | per-tube front end ×13 | `Ra` 3 × 3.3 MΩ 0805, `Rk` 100 kΩ, `Rs` 100 kΩ |
+| Ra/Rk/Rs | per-tube front end ×13 | `Ra` 3 × 3.3 MΩ 0805, `Rk` 330 kΩ 1206, `Rs` 3 × 33 kΩ 0805 |
+| Q | the pulse's transistor ×13 | `MMBT3904` `C20526` |
 | J* | 13× tube terminals, the 13 lines to Quark-Tubes, the 400 V bus in | — |
 
 Off-board: the **detector assembly** (13× SI-22G + Gd/Rh converter + moderator + graphite —

@@ -286,8 +286,8 @@ slave per fitted sensor position** — and a board with nothing fitted answers o
 bare**, so it is on the bus with its identity and zeros — registering after start by what is
 populated, and each takes **the type of the quantity it measures** — a thermometer is a thermometer
 whether it sits on a Babel or arrived as a bought box. What tells the master that several of those
-slaves are one board is `0xFF01 IDENT` in the house block, which every house MOD already carries:
-the addresses say what each sensor is, IDENT says what it is plugged into. **`babel/` stays a
+slaves are one board is `0xFF02 TAG` in the house block, which every house MOD already carries:
+the addresses say what each sensor is, `TAG` says what it is plugged into. **`babel/` stays a
 project; it stopped being a type.**
 
 **Our own units carry one quantity, and a paired second one on `0x0001` where a bought unit of
@@ -718,10 +718,10 @@ schedule agreed in advance: a missing sensor wastes nothing and a new one redeal
 value a minute against 128 frames a second the bandwidth is not a consideration: **a whole station's
 weather set is a handful of blocks a second against 128 payloads.**
 
-**The line is where the data comes from, not how fast it is.** A front whose *own* sensors stream
-at full rate keeps fixed offsets — Quake's three axes are six bytes a frame, and 4 B of record
-overhead each would be absurd. **A front that collects from elsewhere uses records, all the way
-across its payload.**
+**The line is where the data comes from, not how fast it is.** A front whose *own* sensors stream at
+full rate keeps fixed offsets — Quake's axes are two or three bytes each in every frame, and 4 B of
+record overhead each would be absurd. **A front that collects from elsewhere uses records, all the
+way across its payload.**
 
 | front | fixed offsets | records |
 |---|---|---|
@@ -1106,8 +1106,13 @@ by the unit's next acknowledgement.
   each, take turns**: from a full one the live set is copied to the other, and that sector's head
   cell — id `0xFFFD`, the copy's count — is written last and puts it in use. The old sector is
   erased only when its turn comes again, so power lost at any point loses nothing — a potted sonde's
-  calibration cannot be made again on the site. The head holds the authority over what it sets and
-  re-seeds that at boot: the flash copy makes a boot silent, not possible. **The persisted set —
+  calibration cannot be made again on the site. **A torn cell may not even read:** two wrong bits
+  raise an NMI on the H5 (`ECCD`; RM0481 Rev 6, §7.9.10) and a bus error on the H7A3 (`DBECCERR`;
+  RM0455 Rev 13, §4.7.6). Either is a cell that fails its check and comes back as zeros: on the H5
+  the handler clears the flag and the instruction cache, on the H7A3 the cells are read under
+  `FAULTMASK` with `BFHFNMIGN` set (PM0253 Rev 6, §4.3.7). A crash there would return at every boot.
+  The head holds the authority over what it sets and re-seeds that at boot: the flash copy makes a
+  boot silent, not possible. **The persisted set —
   number, slot, BUSCFG — carries one check over the whole set, and a set that fails it is no set**:
   the unit boots as fresh (§3). The check is a cell of its own, id `0xFFFE`: the set's count, then a
   CRC-32 over each member's id and value in order, written after the members. **The live set is

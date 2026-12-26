@@ -30,7 +30,6 @@ folds back onto them ([`HARDWARE.md`](HARDWARE.md) §3).
 |---|---|---|
 | time stations: `WWV`, `WWVH`, `BPM` | 2500 · 5000 · 10 000 · 15 000, `WWV` also 20 000 and 25 000 | level, the layer's movement, the minute as text |
 | `RWM` | 4996 · 9996 · 14 996 | the same |
-| `CHU` | 3330 · 7850 · 14 670 | the same |
 | the amateurs' beacons, five frequencies, eighteen stations in turn | 14 100 · 18 110 · 21 150 · 24 930 · 28 200 | the mark and four powers; the place is in the program, so the path is known |
 | `WSPR` | near the lower edge of each amateur band | the mark, the place, the power |
 | `NAVTEX` | 4209.5 | the warnings as text |

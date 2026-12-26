@@ -76,19 +76,21 @@ channel, K3,** stays lead-first — there the lead is **both** armour and filter
 
 ### The high-voltage part — three tubes, counting on `Quark-Tubes`
 
-**Tube, HV and the cathode's two resistors, and nothing else.** The pulses go to `Quark-Tubes`'s
-H523 and land straight on hardware timer inputs, so counting them costs no CPU at all.
+**Tube, HV, the cathode's two resistors and one transistor, and nothing else.** The pulses go to
+`Quark-Tubes`'s H523 and land straight on hardware timer inputs, so counting them costs no CPU at
+all.
 
 **The pulse is read at the cathode, and the HV never reaches the signal wire:** it stands on the
 board's anode string alone. The anode is wired from the ~400 V module through the anode resistor.
 **The front end is the ring's, the same for all sixteen tubes** (`gadolin/HARDWARE.md` §3): the
-cathode goes to ground through `Rk` 100 kΩ, the volts across it go down the wire through `Rs`
-100 kΩ, and a `BAV99` at the pin on `Quark-Tubes` clips them to the rail. There is no comparator,
-no stretcher and no capacitor on the line: the pulse is microseconds long and the timer input's own
-filter is enough. **The anode string is the family's**: on the bus
+cathode goes to ground through `Rk` 330 kΩ, the volts across it turn on an `MMBT3904` through `Rs`,
+and its collector pulls the wire to `Quark-Tubes` low. **The wire is a logic line**, pulled up at
+the far end, so neither its length nor what it runs beside loads the pulse. There is no comparator,
+no stretcher and no capacitor: the line is low for microseconds and the timer input's own filter is
+enough. **The anode string is the family's**: on the bus
 side an `R_iso` of ~1 MΩ and 100 nF to ground, then **`Ra` per the tube's sheet at the anode
 itself**, on two pads at the tube — everything between `Ra` and the anode is capacitance that dumps
-into the discharge, ~50 pF a metre of wire, which is charge of the pulse's own order, and the RC
+into the discharge, ~50 pF a metre of wire against the tube's own 4–10 pF, and the RC
 before it is what keeps this tube's discharge off the other tubes on the one 400 V bus
 (`HARDWARE.md`, *The one 400 V source*). **The tube board carries the channel's thermometer**: an
 `NCP18XH103F03RB` NTC, 0603, reflow-soldered, two wires on the head cable to the divider on
@@ -158,6 +160,6 @@ board.
   is the segment's cable. The direct wires from the tubes to `Quark-Tubes` are the design, not a
   shortcut: the K counts must co-stamp at 1/128 s, which polling cannot give.
 - **Board:** the **tube board, one per tube** — the anode string's `R_iso`, `C_iso` and `Ra`,
-  the cathode's `Rk` and `Rs`, and the NTC; **no source on it**, the 400 V being the
+  the cathode's `Rk`, `Rs` and transistor, and the NTC; **no source on it**, the 400 V being the
   one module on `Quark-Tubes` (`HARDWARE.md`, *The one 400 V source*). This document is the
   record to draw from.

@@ -44,11 +44,11 @@ document differs, this section wins.**
     **10 Mb/s** module. A 2²² square wave is 8.39 M transitions a second and fits it; 2²³ would
     want ~16.8 Mb/s, where no DC-coupled part exists. **That module is on the station for the
     clock channel and no other.**
-- **Reception on a node:** 2²² on HSE **straight into the PLL, `M` 1** → VCO 2²⁸ → SYSCLK 2²⁷ on
-  an H523, VCO 2²⁹ → 2²⁸ on an H7A3 (`clocks.md`). An integer PLL's loop filter smooths the
-  cable's edge jitter; a fractional PLL is out — it adds spurs of its own. **What is decided is the
-  wire frequency.** **The PLL input window is 2–16 MHz on both parts** (H523 DS14540 Rev 3
-  Table 46, H7A3 DS13195 Table 55), and 2²² sits in it as it stands.
+- **Reception on a node:** 2²² on HSE **straight into the PLL, `M` 1** → VCO 2²⁸ → SYSCLK 2²⁷ on an
+  H523 (VCO 2²⁹ on Jansky and Marconi), VCO 2²⁹ → 2²⁸ on an H7A3 (`clocks.md`). An integer PLL's
+  loop filter smooths the cable's edge jitter; a fractional PLL is out — it adds spurs of its own.
+  **What is decided is the wire frequency.** **The PLL input window is 2–16 MHz on both parts**
+  (H523 DS14540 Rev 3 Table 46, H7A3 DS13195 Table 55), and 2²² sits in it as it stands.
 - **Kronos hands the cards 2²²** — its PLL's Q output, 2²⁸ ÷ 64. **A Bifrost passes it to its
   ports undivided**: the clock that arrives on the ribbon leaves on the card's `MCO1` at prescaler
   1, through the port buffer, so every spur carries Kronos's own edge. An Argus takes 2²² off its
@@ -116,15 +116,15 @@ THE CLOCK, END TO END — 2²³ is what is COUNTED, 2²² is what is TRANSMITTED
 
 ## The link under the protocol
 
-The link is the common Galvani base — channel A the data, channel B the clock, the two bodies,
-the barrier, the ladder (`../../galvani/README.md`). NodBus adds channel B populated with the wire
+The link is the common Galvani base — channel A the data, channel B the clock, the two bodies, the
+barrier, the ladder (`../../galvani/README.md`). NodBus adds channel B populated with the wire
 clock, TDMA fired off it, the ranging pulse, and the 40 B / 16 B frame pair. ModBus rides the same
 base with channel B unpopulated; a Galvani board never knows which protocol is speaking. **All of
 the 485 is on the Galvani board**: no node, card or clock board carries a 485 link, and inside the
-enclosure there is none — UART and I²C as wires, the clock and PPS to a unit as wires behind a
-buffer, and Kronos's time bus received on `THVD1450`s used only as receivers of a pair that never
-leaves the box. The cable is outdoor UTP Cat 6, glanded into the enclosure onto a board-mounted
-socket, never an inline connector outside.
+enclosure there is none — UART and I²C as wires, the clock to a unit as a wire behind a buffer, the
+PPS through 33 Ω, and Kronos's time bus received on `THVD1450`s used only as receivers of a pair
+that never leaves the box. The cable is outdoor UTP Cat 6, glanded into the enclosure onto a
+board-mounted socket, never an inline connector outside.
 
 - **Every NodBus run is full duplex.** The feed travels in a 2-core cable of its own (2× 1.5 mm²
   or 2.5 mm², 300/500 V class), so the four pairs of every copper run are **data TX · clock ·
@@ -164,14 +164,16 @@ socket, never an inline connector outside.
   receiver paralleled onto the TX channel** — on copper the TX pair's own `ISO1450`, its `RE#` held
   low, a receive-only tap into a second UART's RX on glass. On a point-to-point link the card's own
   CRC check covers the unit anyway, and running the echo there too keeps one code path
-  (`../PROTOCOL.md` §3).
+  (`../PROTOCOL.md` §3): **on the crossed cable in the box, which has no conductor for the echo, 4.7
+  kΩ from `TXD` to `RXD_ECHO` on the unit's board is its echo**, and a seated communication board's
+  receiver drives over it.
 - **Termination: 10 Ω in series on both legs of every pair on every board, and 80.6 Ω across the
-  pair behind them, put in by a jumper at both ends of a run** — on a chain, the board at the
-  source end and the last unit's. The cable is UTP, so the target is ~100 Ω differential, and the
-  two 10 Ω legs complete it: **the fitted part is 80.6 Ω, not 100 Ω.** The 10 Ω is a surge
-  resistor first — it sits on every board, terminated or not, and halves the `SM712`'s current
-  before the tube fires; that it completes the end board's ~100 Ω follows from it. 120 Ω belongs to
-  dedicated 485 cable, which the station does not use.
+  pair behind them, put in by a jumper where a pair ends at a receiver** — at the source end on the
+  units' pair, on the last unit of the segment on all three. The cable is UTP, so the target is ~100
+  Ω differential, and the two 10 Ω legs complete it: **the fitted part is 80.6 Ω, not 100 Ω.** The
+  10 Ω is a surge resistor first — it sits on every board, terminated or not, and holds the
+  `SM712`'s current while the tube strikes; that it completes the ~100 Ω follows from it. 120 Ω
+  belongs to dedicated 485 cable, which the station does not use.
 - **Protection: an `SM712` at each pair**, behind the 10 Ω legs, on the Galvani board; the tube and
   the rest of the ladder are the source end's (`../../galvani/README.md`, *The protection ladder*).
 - **In the box the clock to a unit is a buffered wire**, 33 Ω at the source; half a metre of

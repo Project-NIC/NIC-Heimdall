@@ -82,6 +82,11 @@ the enclosure without a barrier and pays entry treatment instead — its arreste
 board. A radiation head's pulse leads stay inside its assembly: the head counts on its own
 processor and answers on a bus, so what leaves is an ordinary bus behind an ordinary board.
 
+**One unit carries its end of the run on its own board: Quake's strip.** Its tube has no room for
+two boards beside a third, so `G-I-N-025`'s unit end and an isolated converter from 48 V are laid
+out on the strip itself (`../quake/HARDWARE.md`, *The strip*) — the same barrier and the same
+clamps, for copper and 48 V alone.
+
 ### The in-box link — a cable, not a board
 
 What an in-box link carries is plain logic between two host boards: no transceiver, no
@@ -91,7 +96,8 @@ requirement; the `CLK` series resistor sits at its source, on the host board.
 **Every socket in the station has the same pinout, so the in-box cable is CROSSED**: `TXD` to
 `RXD`, `ID` to `ID_RET`; `CLK/PPS` and `GND` straight. Everything that is an output on both hosts
 (`DE`, `LINE_EN`, `B_DIR`) and everything that has no partner on a host (`RXD_ECHO`, `SD`,
-`3.3 V`) is not in the cable. **Six wires — conductors 1 to 6 of the data connector, `CLK/PPS` ·
+`3.3 V`) is not in the cable. A unit's echo check reads its own `TXD` there, through 4.7 kΩ on its
+board. **Six wires — conductors 1 to 6 of the data connector, `CLK/PPS` ·
 `GND` · `TXD` · `RXD` · `ID` · `ID_RET` — and the crossing is two adjacent pairs, 3–4 and 5–6,
 swapped at one end**: a six-way ribbon pressed straight into one `FC-12P` at pins 1–6 and, at the
 other, split between conductors 2–3, 4–5 and 6 and re-pressed with each of the two pairs turned
@@ -134,8 +140,8 @@ is the enclosure's, not a board's.
 
 **The two ends of a run are not alike on the 12 V, and the current is why.** A unit power board
 *hands out* 12 V on its terminals — 0.3 A to a unit at 3 W, 3.33 A off a `G-300-U-40`. A source
-power board *takes in* the 12 V it makes the feed from: `G-48-S` takes 28.4 W in, 2.4 A at a 12 V
-pack and 2.6 A at the 11 V floor; `G-300-S` takes 50.6 W in, 4.6 A at the same floor; `G-24-S` ~3 A
+power board *takes in* the 12 V it makes the feed from: `G-48-S` takes 28.7 W in, 2.4 A at a 12 V
+pack and 2.5 A at the 11 V floor; `G-300-S` takes 52 W in, 4.8 A at the same floor; `G-24-S` ~3 A
 while its load runs; `G-12-S` 0.5 A. None of it is a ribbon current, which is why no board of the
 family puts 12 V on a ribbon at all.
 
@@ -160,10 +166,10 @@ rather than voltage, the host goes out there on a fed run and its leaves stay sh
 start-up peak and running load are measured and the source board's `INA237` is programmed to
 them with margin — the host's per-port register, rewritten when a sensor is added. There is no
 load class between the measurement and the cell: a far end at 3 W gets a trip near 4 W, one at
-21 W near 24. **What the cell delivers is the wall**: `G-48-S` ~26 W and `G-48-U` ~25 W on the far
-side, so a 48 V run carries up to ~23 W at its far end; `G-300-S` ~47 W, of which `G-300-U-40`
-delivers 40 W and `G-300-U-6` 6 W. **300 V buys reach, not watts**: a far end further out than
-the 48 V table carries goes to 300 V; a load past ~23 W on 48 V needs a different cell.
+20 W near 24. **What the cell delivers is the wall**: `G-48-S` ~25 W, of which `G-48-U` hands out up
+to ~21 W at the far end; `G-300-S` ~47 W, of which `G-300-U-40` delivers 40 W and `G-300-U-6` 6 W.
+**300 V buys reach first**: a far end further out than the 48 V table carries goes to 300 V, and so
+does a load past ~20 W.
 
 **One source board may feed several unit boards.** Every unit board takes the feed in on one
 terminal pair and hands it on, straight through, on the other, so units chain on one feed cable.
@@ -344,7 +350,8 @@ say what typically hangs there.
 | Tesla / Pip | `NB IN` · `PWR IN` · `TIME OUT` · `ROD X` · `ROD Y` · `ROD Z` · `12V` |
 | Jansky | `NB IN` · `PWR IN` · `TIME OUT` · `ROD X` · `ROD Y` · `ROD Z` · `12V` |
 | Marconi | `NB IN` · `PWR IN` · `LOOP A` · `LOOP B` · `12V` |
-| Quake · Quark-Photon | `NB IN` · `PWR IN` · `12V` |
+| Quake's plate · Quark-Photon | `NB IN` · `PWR IN` · `12V` |
+| Quake's strip, closed in its tube | none: the cable is soldered to the board |
 | Quark-Neutron/Positron | `NB IN` · `PWR IN` · `HV` · `HV CLK` · `12V` |
 | Gauss · Pascal | `MINI IN` · `PWR IN` · `12V` |
 | Quark-Tubes | `MINI IN` · `PWR IN` · `K1`…`K4` · `RING` · `HV GM` · `12V` |
@@ -421,15 +428,15 @@ A host that only ever stands behind a Galvani board carries no number and never 
 `ISO1642` carrying its I²C both ways and `ALERT` up across the barrier; `A_SEL` crosses it down onto
 `A0`.** The host reads bus voltage and current over the connector and programs the thresholds from
 what `ID` said was seated. **The measuring side runs on an island the board makes for itself from
-the host's 3.3 V on the power connector** — `SN6505B` + `750313734` + 2× `PMEG10020ELR`, the same
-cell as a communication board's line-side supply and the same 5 kV winding, always on and never
-behind `ENABLE`, so a dark port reads as 0 V and not as silence. Every board of the family therefore
-has one supply, the host's 3.3 V, and makes its own isolated copy of it where it needs one. **The
-shunt is a 1210 metal-element sense resistor on the ±40.96 mV range** — 50 mΩ on 48 V and 12 V, 200
-mΩ on 300 V, 20 mΩ on 24 V — and **`VBUS` is a divider with a 100 kΩ bottom leg on 48 V (100 kΩ top)
-and 300 V (3× 1 MΩ), the pin straight on 12 V and 24 V**, 10 nF on the pin everywhere; conversion
-4.12 ms × 128, 16 bits without noise, `ALERT` within 4 ms. **`G-300-S` alone carries a second
-`INA237`, the leak watch**, reading the tube's centre through 9 MΩ and 8 MΩ of ordinary 1206
+the host's 3.3 V on the power connector** — `SN6505B` + `750313734` + 2× `PMEG10020ELR`, a
+communication board's line-side supply but for the diodes and with the same 5 kV winding, always on
+and never behind `ENABLE`, so a dark port reads as 0 V and not as silence. Every board of the family
+therefore has one supply, the host's 3.3 V, and makes its own isolated copy of it where it needs
+one. **The shunt is a 1210 metal-element sense resistor on the ±40.96 mV range** — 50 mΩ on 48 V and
+12 V, 200 mΩ on 300 V, 20 mΩ on 24 V — and **`VBUS` is a divider with a 100 kΩ bottom leg on 48 V
+(100 kΩ top) and 300 V (3× 1 MΩ), the pin straight on 12 V and 24 V**, 10 nF on the pin everywhere;
+conversion 4.12 ms × 128, 16 bits without noise, `ALERT` within ~12 ms. **`G-300-S` alone carries a
+second `INA237`, the leak watch**, reading the tube's centre through 9 MΩ and 8 MΩ of ordinary 1206
 resistors — the source end of a 300 V run is the one place it can be measured, and the one place it
 must be.
 
@@ -467,12 +474,13 @@ over the bus, executed by the processor that owns the thing.
 `ENABLE` GPIO boots low. The family's converters are no-opto flybacks: they read the output through
 the transformer on the primary side, which is what deletes the optocoupler and the fourth wire
 across the barrier — and it means no loop holds an unloaded output down: below the cell's minimum
-load the rail climbs until the transil conducts and sits at its knee. Nothing is destroyed, the
-far end's parts are rated against that clamp, but the rail is no longer the voltage on the label
-and a device plugged onto an already-running empty port meets the risen one. **So: wire the run,
-establish what is on the far end, then enable the port.** In service a port is either running with
-its full load or dark with its converter stopped; the empty enabled port is the one state where
-the operator, and not the design, keeps the rail at its rating.
+load the rail climbs until the transil conducts and sits at its knee. On 48 V nothing is destroyed,
+the far end's parts are rated against that clamp; the 300 V boards are rated at the steady rail
+(`HARDWARE.md`) and an empty 300 V port is not to be left enabled at all. Either way the rail is no
+longer the voltage on the label and a device plugged onto an already-running empty port meets the
+risen one. **So: wire the run, establish what is on the far end, then enable the port.** In service
+a port is either running with its full load or dark with its converter stopped; the empty enabled
+port is the one state where the operator, and not the design, keeps the rail at its rating.
 
 **No board switches its own processor's rail and no rail on any board has its `EN` on a pin**;
 what a board switches off, it switches at its parts. **Nothing switches an optical module**: a
@@ -516,7 +524,7 @@ is fitted, not which board it is:**
 | | gas tube | series | transil |
 |---|---|---|---|
 | **every board at a SOURCE end** | **yes** — three-electrode, to the common earthing point | yes | yes |
-| **every board at a UNIT end** | **none** | yes | yes |
+| **every board at a UNIT end** | **none** | 10 Ω on a data pair, nothing on a feed | yes |
 | **an optical board, either end** | — | — | — nothing electrical arrives on a fibre |
 | **a MOD on a ModBus arm** | none | 2× 10 Ω | `SM712` on the pair, 2× `5.0SMDJ18A` on the 12 V |
 
@@ -531,20 +539,21 @@ strap unconnected, and branch spacing stops one strike taking all four branches
 (`../daedalus/CONSTRUCTION.md`).
 
 **The parts — one tube family, six transil codes, one series pair.** The tube is Bourns's
-three-electrode `2036-xx-SM`: **`2036-07-SM`** on 48 V and every data pair, **`2036-30-SM`** on 300
-V. **A three-electrode tube does not strike both gaps at once** — one goes, the other follows, and
-for a few hundred nanoseconds the whole difference stands across the pair; that is what the series
-element and the transil are for, and both are fitted at every position. The transils are the
-`5.0SMDJ` family, two in parallel at every position that meets a cable: **`5.0SMDJ54A`** on 48 V
+three-electrode `2036-xx-SM`: **`2036-07-SM`** on 48 V and one on every data pair, **`2036-30-SM`**
+on 300 V. **A three-electrode tube does not strike both gaps at once** — one goes, the other
+follows, and for a few hundred nanoseconds the whole difference stands across the pair; that is what
+the series element and the transil are for, and both are fitted behind every tube. The transils are
+the `5.0SMDJ` family, two in parallel at every position that meets a cable: **`5.0SMDJ54A`** on 48 V
 (clamp ~87 V, which every downstream rating follows) · **`5.0SMDJ350A`** on 300 V (~565 V) ·
 **`5.0SMDJ18A`** on the unregulated 12 V (`G-12-S`'s output, a MOD's input) · **one `5.0SMDJ12A`**
 on a unit board's regulated 12 V output, which meets no cable · **`5.0SMDJ28A`** on 24 V · **one
 `5.0SMDJ14A`** across every 12 V input in the enclosure, behind its fuse (*The rails*). A data pair
-takes **2× 10 Ω and an `SM712`**, on every copper board and on every MOD. **The 75 V tube quenches
-itself on a 48 V feed; the 300 V tube does not** — there a fired tube is a short across the feed
-until the converter's current limit holds it and the source end takes the feed away: the `INA237`
-sees the collapse, raises `ALERT`, the host drops `ENABLE`. That sequence is mandatory, because a
-struck tube held in a continuous arc is a dead tube.
+takes **2× 10 Ω and an `SM712`**, on every copper board and on every MOD, and on a copper board **2×
+10 Ω more between the array and the transceiver**, whose pins stand less than the array clamps.
+**The 75 V tube quenches itself on a 48 V feed; the 300 V tube does not** — there a fired tube is a
+short across the feed until the converter's current limit holds it and the source end takes the feed
+away: the `INA237` sees the collapse, raises `ALERT`, the host drops `ENABLE`. That sequence is
+mandatory, because a struck tube held in a continuous arc is a dead tube.
 
 **The board is the sacrificial part.** The line cable lands on the board, the ladder lives on the
 board, and at a source end the tube dumps to the common earthing point through a mm²-class strap a
@@ -573,14 +582,20 @@ a builder takes whichever the market offers; the base build is the two cables.
 | green | **signal ground** — both cores; every line-side island ties its GND here |
 | brown | **data RX A/B** — the master's channel, one driver, never turns |
 
+**The colours are the unit's, and the crossing is at the source board's terminals.** A board's
+terminals say what the board does on them, `TX` or `RX`. At a unit orange lands on `TX` and brown on
+`RX`; at the source end orange lands on `RX` and brown on `TX`. Blue and green go straight.
+
 **The ground is its own pair, both cores, and carries no feed current, ever.** TIA-485's −7…+12 V
 common-mode window is defined against the transceiver's local ground, so an isolated island must
-have that reference brought to it, and a reference that carries supply current is no reference.
-**The ground bonds to the feed return at exactly ONE point — the source end.** A second bond
+have that reference brought to it, and a reference that carries supply current is no reference. **On
+a 48 V run the ground bonds to the feed return at exactly ONE point — the source end; on a 300 V run
+at none.** There the feed return floats ~150 V under the earth, the bond would carry the data pairs
+to it and fire their tubes in service, so the green pair alone ties the islands. A second bond
 anywhere turns the ground into a parallel feed return; a unit-end island ties its line-side GND to
 the green pair and to nothing else. On a ModBus arm a bought sensor bonds its data reference to its
-supply minus internally — that is the far bond, so there the station island is the end that
-follows. On glass the two fibres run full duplex by construction and the module is dark when idle.
+supply minus internally — that is the far bond, so there the station island is the end that follows.
+On glass the two fibres run full duplex by construction and the module is dark when idle.
 
 **A ModBus arm is a different cable: four wires in one jacket — `A`, `B`, 12 V, GND** — because a
 bought sensor comes with that cable already on it. At the station it is stripped and split into
@@ -592,18 +607,19 @@ has to stand far away is a NodBus or NodBus mini unit behind a spur, and a plot 
 longer arm is served by the host going out to it on a fed run.
 
 **Termination.** Every 485 pair on every copper board carries **2× 10 Ω in series, always** — they
-sit in front of the `SM712` and halve its current before the tube fires, and the receive input is
-≥ 12 kΩ, so 20 Ω of series costs a quarter of the amplitude against a margin of several times the
-receiver threshold. **The terminating resistor, 80.6 Ω across the pair behind the 10 Ω, is fitted
-on the first and the last board of a segment and on no board between** — point-to-point that is
-both ends, on a chain the board at the source end and the last unit's. 80.6 + 2 × 10 is the ~100 Ω
-the UTP wants; not 120 Ω, which belongs to dedicated 485 cable this project does not use. **The
-resistor is on the board and a JUMPER on a 2-pin 2.54 mm header puts it across the pair — one
-header per pair**: three on `G-I-N-025`, one on `G-I-M-005`. The jumper is set at commissioning
-with the cable, and a lost jumper fails to the harmless side — an unterminated short segment
-usually still runs, where a resistor left on a middle board puts a third ~100 Ω across the line and
-nothing in the field shows it on a meter. On a ModBus arm at 19 200 Bd, to its 50 m cap, the
-jumper is left open at the source end and the far end is the bought sensor's own affair; only an
+sit in front of the `SM712` and hold its current while the tube strikes, and the receive input is ≥
+12 kΩ, so a pair that is only listened to loses nothing in them. **The terminating resistor, 80.6 Ω
+across the pair at the `SM712`, stands where a pair ends at a receiver**: at the source end on the
+units' pair alone, on the last unit of a segment on all three, on a board between on none —
+point-to-point the unit is the last. A pair that only the source end drives takes none there: the
+resistor would load the driver and quiet nothing (`HARDWARE.md`, *The line side, read*). 80.6 + 2 ×
+10 is the ~100 Ω the UTP wants; not 120 Ω, which belongs to dedicated 485 cable this project does
+not use. **The resistor is on the board and a JUMPER on a 2-pin 2.54 mm header puts it across the
+pair — one header per pair**: three on `G-I-N-025`, one on `G-I-M-005`. The jumper is set at
+commissioning with the cable, and a lost jumper fails to the harmless side — an unterminated short
+segment usually still runs, where a resistor left on a middle board puts a third ~100 Ω across the
+line and nothing in the field shows it on a meter. On a ModBus arm at 19 200 Bd, to its 50 m cap,
+the jumper is left open at the source end and the far end is the bought sensor's own affair; only an
 arm run faster than that closes it (`../core/blocks/modbus.md`). **No inline connector outside the
 enclosure** — nothing on the wet side has contacts; the glands follow the cables, two where the
 board chains, one where it ends. A potted sonde has no terminal, is always the last unit on its
@@ -638,6 +654,9 @@ the source board's `INA237` sees the draw rise past its programmed load; a small
 difference between the source end and the sum of the unit boards on the run. **With the sea as the
 return, the source boards of several runs may share one anode**: the conductor is the negative, the
 shunt sits in it, and each board's `INA237` reads its own run's current alone.
+**And the source board's own strap stays unmade there**: with the sea as the return one conductor
+stands at the whole 300 V against the earth, where the tube is chosen for half of it, and it would
+strike in service and not go out. The electrode is the run's path to earth.
 
 ### Reach
 
@@ -653,7 +672,7 @@ the computed one**, and a mixed run is capped by its shortest branch.
 
 **The far end is one load, and the builder adds it up**: a measuring unit is 2 to 3 W by what is
 fitted, an optical communication board about 0.5 W, a bought device on the 12 V tap whatever it
-draws, a host with four ModBus arms ~7 W with an ordinary set of sensors and up to ~21 W with the
+draws, a host with four ModBus arms ~7 W with an ordinary set of sensors and up to ~24 W with the
 arms on their limit. **The tables say what the unit board delivers at 12 V**, with the source
 cell's ceiling, the copper's `I²R` and the unit board's efficiency already inside. The method: the
 source cell supplies `P_s` at `V₀`, draws `I = P_s/V₀`, the copper takes `I²R`; where the cable is
@@ -661,31 +680,31 @@ long enough that a constant-power load cannot be fed at all, the criterion `V_en
 binds instead and `P = 0.1875·V₀²/R`; the run delivers the smaller of the two less the unit board's
 loss. Loop resistance, both cores at 20 °C: **22.93 Ω/km on 1.5 mm², 13.76 Ω/km on 2.5 mm²**.
 
-**48 V** — `G-48-S` at ~26 W into `G-48-U` at ~90 %:
+**48 V** — `G-48-S` at ~25 W into `G-48-U` at ~85 %:
 
 | length | 1.5 mm² | 2.5 mm² |
 |---|---|---|
-| 100 m | **22.8 W** | 23.0 W |
-| 250 m | **21.9 W** | 22.5 W |
-| 500 m | **20.4 W** | **21.6 W** |
-| 1 km | 17.0 W | 19.8 W |
-| 2 km | 8.5 W | 14.1 W |
-| 5 km | 3.4 W | 5.7 W |
+| 100 m | **20.5 W** | 20.7 W |
+| 250 m | **19.7 W** | 20.2 W |
+| 500 m | **18.4 W** | **19.4 W** |
+| 1 km | 15.8 W | 17.9 W |
+| 2 km | 8.0 W | 13.3 W |
+| 5 km | 3.2 W | 5.3 W |
 
-**300 V** — `G-300-S` at ~47 W into a `G-300-U` at ~91.5 %:
+**300 V** — `G-300-S` at ~47 W into a `G-300-U-40` at ~90.5 %:
 
 | length | 1.5 mm² | 2.5 mm² |
 |---|---|---|
-| 1 km | **42.5 W** | 42.7 W |
-| 5 km | 40.4 W | 41.5 W |
-| 10 km | 37.9 W | 39.9 W |
-| 20 km | 32.7 W | 36.9 W |
-| 30 km | 22.4 W | 33.8 W |
-| 50 km | 13.5 W | 22.4 W |
-| **100 km — the ceiling** | **6.7 W** | **11.2 W** |
+| 1 km | **42.0 W** | 42.2 W |
+| 5 km | 40.0 W | 41.0 W |
+| 10 km | 37.4 W | 39.5 W |
+| 20 km | 32.3 W | 36.4 W |
+| 30 km | 22.2 W | 33.4 W |
+| 50 km | 13.3 W | 22.2 W |
+| **100 km — the ceiling** | **6.7 W** | **11.1 W** |
 
 **The load follows the distance.** The 40 W a `G-300-U-40` declares is a near-field figure and the
-table is what arrives: at 5 km on 2.5 mm² the run still carries it, at 20 km it is 37 W, at 50 km
+table is what arrives: at 5 km on 2.5 mm² the run still carries it, at 20 km it is 36 W, at 50 km
 22. When a run is extended, the far end's declared watts are re-checked against the new length.
 On 48 V the copper 485 caps the run at 500 m long before the feed does, so the rows past it are for
 an all-glass build. **One hop ends at 100 km, and the laser is what ends it**: `G-O-2-100`'s long
@@ -698,8 +717,8 @@ on. Past that it is another station.
 **Where the watts go.** Two fractions hold at every voltage and cross-section: at the maximum
 distance (`V_end` = 75 % `V₀`) the cable drops 25 % of `V₀` and burns 33 % of what the far end gets;
 at the recommended distance, half of it, 10.4 % and 11.7 %. A 300 V run on 2.5 mm² at 10 km,
-worked: battery → `G-300-S` 50.6 W in, 47.0 out; the copper, 138 Ω loop at 0.157 A, 3.4 W;
-`G-300-U-40` → 12 V, 39.9 W out — 79 % battery to the far end's 12 V. The same watts at the same
+worked: battery → `G-300-S` 52.0 W in, 47.0 out; the copper, 138 Ω loop at 0.157 A, 3.4 W;
+`G-300-U-40` → 12 V, 39.5 W out — 76 % battery to the far end's 12 V. The same watts at the same
 distance on 48 V would need 39× the copper. When the distance is not enough, the answers in order
 are a bigger cross-section, then 300 V, then a battery on site — never a bigger island.
 
@@ -714,11 +733,11 @@ are a bigger cross-section, then 300 V, then a battery on site — never a bigge
 | the far end | communication | power |
 |---|---|---|
 | a measuring unit at ordinary distance | `G-I-N-025` | 48 V |
-| Jansky, a supply of 8 W, and Marconi, of 20 W | as any unit by its distance | 48 V with `G-48-U`; from 300 V `G-300-U-40`, the 6 W board being too small |
+| Jansky, a supply of 8 W, and Marconi, of 20 W | as any unit by its distance | 48 V with `G-48-U`, for Marconi's 20 W to ~250 m on 2.5 mm²; past that and from 300 V `G-300-U-40`, the 6 W board being too small |
 | the same past 500 m, to 10 km | `G-O-10-10` | 48 V; 300 V where 48 does not carry the load |
 | a mini-NOD segment that outgrows copper | `G-O-2-100` | 48 V; past what 48 V carries, `G-300-U-6` |
-| a ModBus arm — bought sensors, a MOD | `G-I-M-005` at the source end; the sensor brings its own 485 | the arm's 12 V: `G-12-S` at the station, a unit board's tap on a fed run |
-| a load that is not a sensor (a pump) | none — it is a load, not a unit | `G-24-S` on the host's dedicated power socket, up to ~33 W |
+| a ModBus arm — bought sensors, a MOD | `G-I-M-005` at the source end; the sensor brings its own 485 | the arm's 12 V: `G-12-S`, off the battery wire at the station, off the unit board's tap on a fed run |
+| a load that is not a sensor (a pump) | none — it is a load, not a unit | `G-24-S` on the host's dedicated power socket, up to ~29 W |
 | a remote Argus, its segments optical | `G-O-10-10` | 300 V — the loadout asks for it, not the distance |
 | a clock run to Kronos — a remote Sputnik, Pip, Jansky | a communication board with channel B at each end, inward at Kronos | none — the far end is fed by its own NodBus run |
 | a pod under water, near — to 1 km | `G-I-N-025`, a unit end and so no tube — the pressure build — the pairs in the sea cable | 48 V on two conductors, `G-48-U`; 300 V, `G-300-U-6`, on a sea return — *Under water* |
@@ -734,7 +753,7 @@ site and the remote Argus's budget is its five near ends plus whatever its outgo
 re-transforms: `G-300-S` at the station feeds `G-300-U-40` at the remote Argus, whose 12 V terminals
 are the site's wire — the Argus card's terminals, then four `G-300-S` for the outgoing runs, tap
 after tap, 3.33 A on the wire and never on a ribbon; reach resets at every such site. Four optical
-ports alone draw ~2.6 W (4 × 578 mW on 3.3 V ÷ 0.9), a tenth of `G-48-S`'s ~26 W, and the whole card
+ports alone draw ~2.6 W (4 × 578 mW on 3.3 V ÷ 0.9), a tenth of `G-48-S`'s ~25 W, and the whole card
 ~3.2 W — before its segments' units are counted — **a remote Argus is a 300 V run by its sum, not by
 a rule.**
 
@@ -766,7 +785,7 @@ Makes the 48 V feed for one run from the 12 V it taps off the wire.
 ```
  12 V off the wire, two terminals ─▶ EMI choke ─▶ LT3748 · ISC165N15NM6 ─▶ 750310988 ─▶ V5N22 ─┐
                                    boundary mode, no burst    1:4.42               │ THE BARRIER
-                                   R_SENSE 9.1 mΩ                                  ▼
+                                   R_SENSE 9 mΩ                                    ▼
                                                               2× 5.0SMDJ54A ─▶ chokes 22 µH ═════════════▶ the feed, 2-core
                                                                                                 2036-07-SM ─▶ ⏚ common earthing point
  INA237 + ISO1642 on the output · the host side on the port's 3.3 V · ENABLE drives the LT3748's EN
@@ -774,14 +793,14 @@ Makes the 48 V feed for one run from the 12 V it taps off the wire.
 
 - **in:** 12 V on its terminals; 3.3 V and `ENABLE` off the power connector · **out:** 48 V on a
   2-core cable; `SDA · SCL · ALERT` back
-- **rating:** **~26 W delivered** at the pack's working corner; 28.4 W in. The ceiling is the
+- **rating:** **~25 W delivered** at the pack's working corner; 28.7 W in. The ceiling is the
   winding's 15 A of saturation: in boundary mode the inductance cancels and only the reflected
   voltage moves the watts per ampere, and this is the one 12 V → 48 V winding in the catalogue. 41
-  kHz at full load; no burst mode, so a minimum load of 0.65 W
-- **parts:** `5.0SMDJ14A` across the 12 V input · `LT3748` · `ISC165N15NM6` · `750310988` ·
-  `V5N22-M3` · `US3M`, the blocking diode · `INA237` · `ISO1642` · the island `SN6505B` ·
-  `750313734` · 2× `PMEG10020ELR` · 2× `5.0SMDJ54A` · `2036-07-SM` · 2× 22 µH chokes · the EMI choke
-  and the bulk
+  kHz at full load; no burst mode, so a minimum load of 0.82 W
+- **parts:** `5.0SMDJ14A` across the 12 V input · `LT3748` · `ISC165N15NM6` · `750310988` · 2×
+  `V5N22-M3`, the rectifier and the leakage clamp · `US3M`, the blocking diode · `INA237` ·
+  `ISO1642` · the island `SN6505B` · `750313734` · 2× `PMEG10020ELR` · 2× `5.0SMDJ54A` ·
+  `2036-07-SM` · 2× 22 µH chokes · the EMI choke and the bulk
 - **`ID`:** 15 kΩ, 0.60
 
 ### `G-300-S` — power, source, 300 V
@@ -799,16 +818,16 @@ are a different drawing.
  INA237 + ISO1642 on the output · a second INA237, the run against earth — the leak watch · ENABLE drives the LT3748's EN
 ```
 
-- **in:** 12 V on its terminals — 4.2 A at 12 V, 4.6 A at the 11 V floor; 3.3 V and `ENABLE` off the
+- **in:** 12 V on its terminals — 4.3 A at 12 V, 4.8 A at the 11 V floor; 3.3 V and `ENABLE` off the
   power connector · **out:** 300 V on a 2-core cable; `SDA · SCL · ALERT` back
-- **rating:** **~47 W delivered, one number**, 50.6 W in — the same board at the station and at a
-  remote Argus. The shunt allows ~66 W and the `INA237` threshold holds the 47; 145 kHz at full
-  load, no burst mode, so a minimum load of 0.63 W. The winding's 1000 V AC insulation is accepted
+- **rating:** **~47 W delivered, one number**, 52 W in — the same board at the station and at a
+  remote Argus. The shunt allows ~63 W and the `INA237` threshold holds the 47; 141 kHz at full
+  load, no burst mode, so a minimum load of 0.78 W. The winding's 1000 V AC insulation is accepted
   for the concept; a production run orders a custom-insulated winding
 - **parts:** `5.0SMDJ14A` across the 12 V input · `LT3748` · `ISC165N15NM6` · `750310349` · 2×
-  `US3M`, the rectifier and the blocking diode · 2× `INA237` · `ISO1642` · the island `SN6505B` ·
-  `750313734` · 2× `PMEG10020ELR` · 2× `5.0SMDJ350A` · `2036-30-SM` · 2× 22 µH chokes · the EMI
-  choke and the bulk
+  `US3M`, the rectifier and the blocking diode · `V5N22-M3` in the leakage clamp · 2× `INA237` ·
+  `ISO1642` · the island `SN6505B` · `750313734` · 2× `PMEG10020ELR` · 2× `5.0SMDJ350A` ·
+  `2036-30-SM` · 2× 22 µH chokes · the EMI choke and the bulk
 - **`ID`:** 18 kΩ, 0.65
 
 ### `G-48-U` — power, unit, 48 V
@@ -828,19 +847,20 @@ board's ladder, to the next unit on a chained segment.
 
 - **in:** 48 V through the gland · **out:** 12 V on the two terminals; `SDA · SCL · ALERT` on the
   connector; the host's 3.3 V feeds the isolator's host side
-- **rating:** **~25 W** at 12 V; what arrives is capped by the source cell's ~26 W, not by this
-  board, and the shunt allows ~50 W. 455 kHz at full load, clamped at 1.05 MHz below about 10 W;
-  minimum load 0.24 W. Nothing to switch: the unit makes its own rails from the 12 V
+- **rating:** **24 W** at 12 V, and ~21 W of it behind a `G-48-S`, whose ~25 W are the cap and not
+  this board; the shunt allows ~49 W. 447 kHz at full load, held at the controller's 1.05 MHz below
+  about 10 W; minimum load 0.29 W, less than the leakage clamp's own 0.65. Nothing to switch: the
+  unit makes its own rails from the 12 V
 - **a pressure board** — ceramic and solid parts only
-- **parts:** `LT3748` · `ISC165N15NM6` · `750311607` · `V10P10-M3` · `INA237` · `ISO1642` · the
-  island `SN6505B` · `750313734` · 2× `PMEG10020ELR` · 2× `5.0SMDJ54A` · `5.0SMDJ12A` on the 12 V
-  output · the ceramic bulk
+- **parts:** `LT3748` · `ISC165N15NM6` · `750311607` · `V10P10-M3` · `V5N22-M3` in the leakage clamp
+  · `INA237` · `ISO1642` · the island `SN6505B` · `750313734` · 2× `PMEG10020ELR` · 2× `5.0SMDJ54A`
+  · `5.0SMDJ12A` on the 12 V output · the ceramic bulk
 - **`ID`:** 24 kΩ, 0.70
 
 ### `G-300-U-6` · `G-300-U-40` — power, unit, 300 V
 
 **Two boards, and what splits them is the enclosure, not the watts**: `G-300-U-6` is a pod's
-board, where a 40 mm pipe is the whole volume and its winding is 8.6 mm tall against 23.5;
+board, where a 40 mm pipe is the whole volume and its winding is 9 mm tall against 23.5;
 `G-300-U-40` is a 12 V bus of that size anywhere. Everything else is common — the same `LT8316`,
 the same `FCD260N65S3`, the same 300 V ladder, the same connectors, the same telemetry. They
 differ in the winding, in `R_SNS` and in the rectifier.
@@ -856,26 +876,28 @@ differ in the winding, in `R_SNS` and in the rectifier.
 
 | | **`G-300-U-6`** | **`G-300-U-40`** |
 |---|---|---|
-| the winding | **`11338-T195`** — CEEH178, 14:1:1.7, 1000 µH, 19 × 17.4 × 8.6 mm SMD, basic 3000 V AC | **`11328-T078`** — PQ2620, 8:1:1, 670 µH, 31 × 28.5 × 23.5 mm PIN, reinforced 3 kV |
-| `R_SNS` | **120 mΩ** | **58 mΩ** |
-| rated output | **6 W** at 12 V | **40 W** at 12 V — the source's ~47 W less this board's 3.6 W of loss, declared under the 11 V corner |
-| the rectifier | **`V10P10-M3`**, 100 V / 10 A — 33 V of reverse stress, 0.5 A | **`V10P10-M3`**, 100 V / 10 A — 50 V of reverse stress, 3.33 A, two thirds of the board's loss |
-| `f` at full load | 140 kHz, the part's clamp — discontinuous | 91 kHz |
-| on the FET's drain | 472 V of its 650; **550 V on its RCD clamp** — `US3M`, 100 nF 1 kV, 2× 38.3 kΩ — fitted, for the winding's 34 µH of leakage | 402 V of its 650 |
+| the board | **30 × 90 mm**, parts on both faces — a bore of 34 mm takes it | the enclosure's own |
+| the winding | **`11338-T195`** — CEEH178, 14:1:1.7, 1000 µH, 24.5 × 18 × 9 mm SMD, basic 3000 V AC | **`11328-T078`** — PQ2620, 8:1:1, 670 µH, 31 × 28.5 × 23.5 mm PIN, reinforced 3 kV |
+| `R_SNS` | **120 mΩ** | **56 mΩ** |
+| rated output | **6 W** at 12 V | **40 W** at 12 V — declared under the 42.6 W the source's ~47 W leave after this board's 4.4 W of loss |
+| the rectifier | **`V10P10-M3`**, 100 V / 10 A — 33 V of reverse stress, 0.5 A | **`V10P10-M3`**, 100 V / 10 A — 50 V of reverse stress, 3.33 A, more than half of the board's loss |
+| `f` at full load | 140 kHz, the part's clamp — discontinuous | 90 kHz |
+| on the FET's drain | 472 V of its 650; **550 V on its RCD clamp** — `US3M`, 100 nF 1 kV, 2× 39 kΩ — for the winding's 34 µH of leakage | 402 V of its 650; **501 V on its RCD clamp** — the same with 2× 18 kΩ, for 8 µH |
 | **the bulk bank** | **5× 1 µF 500 V X7R 2220** — ceramic, **a pressure board** | **4× 1 µF 630 V polypropylene film + 100 nF 1 kV X7R 1812** — **land only**; a pressure build takes `G-300-U-6`'s bank and recalculates |
 | **`ID`** | **30 kΩ**, 0.75 | **39 kΩ**, 0.80 — the one place the two boards differ outside the power train, and they must, because a host may not ask a 6 W board for 40 W |
 
 - **in:** 300 V through the gland · **out:** 12 V on the two terminals; `SDA · SCL · ALERT` on the
   connector
-- **standing loss:** none worth the name — `LT8316` draws 12 µA on `V_IN` off and 75 µA on `BIAS` in
-  burst, milliwatts at 300 V, and the island its 1.5 mA on the host's 3.3 V; it bursts down to 3.5
-  kHz, so the minimum load is ~1 % of the rating
+- **standing loss:** the leakage clamp's, 0.39 W on `G-300-U-6` and 0.28 W on `G-300-U-40` whatever
+  the load. The `LT8316` itself draws 12 µA on `V_IN` off and 75 µA on `BIAS` in burst, milliwatts
+  at 300 V, and the island its 1.5 mA on the host's 3.3 V; it bursts down to 3.5 kHz, so the minimum
+  load is ~1 % of the rating
 - **parts, `G-300-U-6`:** `LT8316` · `FCD260N65S3` · `11338-T195` · `V10P10-M3` · the RCD clamp,
   `US3M` · `INA237` · `ISO1642` · the island `SN6505B` · `750313734` · 2× `PMEG10020ELR` · 2×
   `5.0SMDJ350A` · `5.0SMDJ12A` on the 12 V output · the ceramic bank
-- **parts, `G-300-U-40`:** `LT8316` · `FCD260N65S3` · `11328-T078` · `V10P10-M3` · `INA237` ·
-  `ISO1642` · the island `SN6505B` · `750313734` · 2× `PMEG10020ELR` · 2× `5.0SMDJ350A` ·
-  `5.0SMDJ12A` on the 12 V output · the film bank
+- **parts, `G-300-U-40`:** `LT8316` · `FCD260N65S3` · `11328-T078` · `V10P10-M3` · the RCD clamp,
+  `US3M` · `INA237` · `ISO1642` · the island `SN6505B` · `750313734` · 2× `PMEG10020ELR` · 2×
+  `5.0SMDJ350A` · `5.0SMDJ12A` on the 12 V output · the film bank
 
 ### `G-12-S` — the isolated 12 V, source
 
@@ -902,7 +924,8 @@ wants watts is a feed at 48 V or 300 V, never this board at a lower one.
   A out is ~0.45 A through the switches, and a 0.5 A limit would droop the rated load on a low part.
   **The overload is the `INA237`'s, not the OCP's** — the part's OCP shortens pulses rather than
   switching off and would hold an overload until thermal shutdown, so `ALERT` past 0.4 A takes
-  `ENABLE` away; the OCP is left the start into a sensor's input capacitors and a short
+  `ENABLE` away; the OCP is left a short, and the start into the sensors' input capacitors is the
+  soft start's, ~9 ms on `C_SS`
 - **parts:** `5.0SMDJ14A` across the 12 V input · `SN6507` · `750319691` · 2× `PMEG10020ELR` ·
   `INA237` · `ISO1642` · the island `SN6505B` · `750313734` · 2× `PMEG10020ELR` · 2× `5.0SMDJ18A` ·
   `2036-07-SM` · the chokes, the EMI choke and the bulk
@@ -929,7 +952,7 @@ host raises it for the duration of the load's run, and otherwise the cell stands
 - **in:** 12 V off the wire on two terminals, ~3 A while the load runs (36 W in at the working
   corner); `ENABLE` and 3.3 V off the power connector · **out:** 24 V on one two-pole
   `DGPS2.5R-5.0`; `SDA · SCL · ALERT` back
-- **rating:** **~33 W delivered** at the pack's working corner — `I_pk` 9.0 A at 10 mΩ, 112 kHz at
+- **rating:** **~29 W delivered** at the pack's working corner — `I_pk` 9.0 A at 10 mΩ, 112 kHz at
   full load. What the port declares is the load's, a programmed `INA237` threshold: **over** the
   limit is a stalled load, **under** the minimum a load running dry or a cut cable — two thresholds
   the host programs. The current limit is the cell's own `R_SENSE`; a stalled motor is delivered
@@ -938,18 +961,19 @@ host raises it for the duration of the load's run, and otherwise the cell stands
   2× `5.0SMDJ28A` on the 24 V. What stands at the load's end is the load's own affair: a bare motor
   takes two leaded transils on its lugs, a controlled one a small board of its own
 - **parts:** `5.0SMDJ14A` across the 12 V input · `LT3748` · `ISC165N15NM6` · `750311592` ·
-  `V10P10-M3` · `US3M`, the blocking diode · `INA237` · `ISO1642` · the island `SN6505B` ·
-  `750313734` · 2× `PMEG10020ELR` · 2× `5.0SMDJ28A` · `2036-07-SM` · 2× 22 µH chokes · the bulk
+  `V10P10-M3` · `V5N22-M3` in the leakage clamp · `US3M`, the blocking diode · `INA237` · `ISO1642`
+  · the island `SN6505B` · `750313734` · 2× `PMEG10020ELR` · 2× `5.0SMDJ28A` · `2036-07-SM` · 2× 22
+  µH chokes · the bulk
 - **`ID`:** 4.3 kΩ, 0.30
 
 ### `G-I-N-025` — communication, 485 on copper, NodBus
 
 Carries the NodBus over copper, **both ends of the run, one board**: data full duplex, the echo
 receiver, and the clock or the PPS on channel B. The socket sets which end it stands at — `B_DIR`
-and `LINE_EN` strapped or driven there — and a source end fits the tube and its strap.
+and `LINE_EN` strapped or driven there — and a source end fits the tubes and their strap.
 
 ```
- the host ── data connector ──▶ 3.3 V from the host ─┬─▶ SN6505B ─▶ 750313734 ─▶ PMEG10020ELR ─▶ isolated 3.3 V
+ the host ── data connector ──▶ 3.3 V from the host ─┬─▶ SN6505B ─▶ 750313734 ─▶ 2× MBR0520L ─▶ isolated 3.3 V
               LINE_EN drives the SN6505B's EN │             420 kHz      1:1.1          THE BARRIER    │
                                               │                                                        ▼
                                               └── the ID resistor · B_DIR strap read       ISO1450 ── TX + the echo, RE# on
@@ -958,17 +982,18 @@ and `LINE_EN` strapped or driven there — and a source end fits the tube and it
                                                                                                      D and R both on the CLK/PPS pin;
                                                                                                      DE and RE# on B_DIR
                                                                                                      │
-                                                                                SM712 ─▶ 2× 10 Ω ══ 80.6 Ω behind a jumper ══▶ TX · clock · RX
-                                                                                                 2036-07-SM ─▶ ⏚ common earthing point, at the source end only
+                                                        2× 10 Ω ─▶ SM712 ∥ 80.6 Ω behind a jumper ─▶ 2× 10 Ω ══▶ TX · clock · RX
+                                                                                                 a 2036-07-SM each ─▶ ⏚ common earthing point, at the source end only
  four two-pole DGPS2.5R-5.0, eight poles, one pole to a net · three termination jumpers, one per pair
 ```
 
 - **in:** 3.3 V and logic from the host · **out:** three 485 pairs on the data cable
 - **draw, on the host's 3.3 V:** ~75 mA at a source end, ~18 mA at a unit end, ~130 mA mid-burst;
   the line side alone 57 / 5 mA
-- **at a source end:** the tube and its earth strap fitted; at a unit end left off — the same board
-- **parts:** `SN6505B` · `750313734` · 2× `PMEG10020ELR` · 3× `ISO1450` · 3× `SM712` · 6× 10 Ω · 3×
-  80.6 Ω with their headers and jumpers · `2036-07-SM` · `DGPS2.5R-5.0` × 4
+- **at a source end:** the tubes and their earth strap fitted; at a unit end left off — the same
+  board
+- **parts:** `SN6505B` · `750313734` · 2× `MBR0520LT1G` · 3× `ISO1450` · 3× `SM712` · 12× 10 Ω · 3×
+  80.6 Ω with their headers and jumpers · 3× `2036-07-SM` · `DGPS2.5R-5.0` × 4
 - **`ID`:** 6.8 kΩ, 0.40
 
 ### `G-I-M-005` — communication, 485 on copper, ModBus
@@ -982,16 +1007,16 @@ host turns it frame by frame, there is no clock channel and `B_DIR` is unconnect
 of an arm there is no board at all: a bought sensor and a MOD bring their own 485.
 
 ```
- the host ── data connector ──▶ 3.3 V from the host ──▶ SN6505B ─▶ 750313734 ─▶ PMEG10020ELR ─▶ isolated 3.3 V ─▶ ISO1450 ── A/B, DE from the host
+ the host ── data connector ──▶ 3.3 V from the host ──▶ SN6505B ─▶ 750313734 ─▶ 2× MBR0520L ─▶ isolated 3.3 V ─▶ ISO1450 ── A/B, DE from the host
               LINE_EN drives the SN6505B's EN                           THE BARRIER                              │
-                                                                                               SM712 ─▶ 2× 10 Ω ══ 80.6 Ω behind a jumper ══▶ the pair
+                                                                       2× 10 Ω ─▶ SM712 ∥ 80.6 Ω behind a jumper ─▶ 2× 10 Ω ══▶ the pair
                                                                                                             2036-07-SM ─▶ ⏚ common earthing point
 ```
 
 - **in:** 3.3 V and logic from the host · **out:** the arm's pair on eight poles, `DGPS2.5R-5.0` × 4
   — four positions, 4× `A` and 4× `B`
 - **draw, on the host's 3.3 V:** ~9 mA listening, ~60 mA asking
-- **parts:** `SN6505B` · `750313734` · 2× `PMEG10020ELR` · `ISO1450` · `SM712` · 2× 10 Ω · 80.6 Ω
+- **parts:** `SN6505B` · `750313734` · 2× `MBR0520LT1G` · `ISO1450` · `SM712` · 4× 10 Ω · 80.6 Ω
   with its header and jumper · `2036-07-SM` · `DGPS2.5R-5.0` × 4
 - **`ID`:** 8.2 kΩ, 0.45
 
@@ -1022,10 +1047,10 @@ Carries the NodBus over fibre to 10 km with the 10 Mb/s module — the 2²² clo
 
 ### `G-O-2-100` — communication, glass, 2 Mb/s
 
-The same board with the 2 Mb/s module in the seat — **one part, and it reaches from a metre of
-fibre to 100 km**: its receiver takes −39 to 0 dBm. Channel B runs the lower rung, 2¹⁹, enough for
-a mini-NOD, and turns round like `G-O-10-10`'s. A board of its own because the module is a different
-drawing.
+The same board with the 2 Mb/s module in the seat — **one part, and it reaches from a metre of fibre
+to 100 km**, the BiDi pair to 80: its receiver takes −39 to 0 dBm. Channel B runs the lower rung,
+2¹⁹, enough for a mini-NOD, and turns round like `G-O-10-10`'s. A board of its own because the
+module is a different drawing.
 
 **The module has no minimum length but no margin at zero**: it sits exactly on its overload
 ceiling with no fibre in front of it, so on a short run a fixed optical attenuator is fitted

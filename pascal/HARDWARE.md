@@ -20,7 +20,7 @@
 | **STM32H523**, LQFP100 | the whole unit — the mini link, the grid, the gauge, the payload |
 | **the gauge** | **Blue Robotics `Bar30XT`** — a Keller 4LD transmitter, 0–30 bar, I²C, pressure and temperature, in a 316L body with an M10 thread, screwed through a hole in the tube and sealed (`CONSTRUCTION.md`); its steel membrane meets the water and the fill stays out of the measurement; its four leads land on I2C3 |
 | **`TMP117`** | the wall thermometer, on the same I²C — thermally coupled to the tube wall, the bottom-water record |
-| **`LMR43610R3RPER`** at 3.3 V | the one rail, off the 12 V on the board's two terminals — the unit power board's island output at the far end of the run. The house cell: `RT` 7.50 kΩ → 2.08 MHz, auto mode; 4.7 µH shielded, `I_SAT` ≥ 3.5 A; `R_FBT` 30 kΩ / `R_FBB` 13 kΩ, `C_FF` 22 pF C0G; `C_IN` 4.7 µF + 100 nF; `C_OUT` 3× 10 µF 1206 + 100 nF; `VCC` 1 µF; `BOOT` 100 nF (`../galvani/HARDWARE.md`, *The buck cell*). **The 12 V input bank is 5× 10 µF 50 V 1206 + 100 nF, ceramic only** — a pressure-balanced body takes no hybrid polymer and no electrolytic |
+| **`LMR43610R3RPER`** at 3.3 V | the one rail, off the 12 V on the board's two terminals — the unit power board's island output at the far end of the run. The house cell: `RT` 7.50 kΩ → 2.08 MHz, auto mode; 4.7 µH shielded, `I_SAT` ≥ 4 A; `R_FBT` 30 kΩ / `R_FBB` 13 kΩ, `C_FF` 22 pF C0G; `C_IN` 4.7 µF + 100 nF; `C_OUT` 3× 10 µF 1206 + 100 nF; `VCC` 1 µF; `BOOT` 100 nF (`../galvani/HARDWARE.md`, *The buck cell*). **The 12 V input bank is 5× 10 µF 50 V 1206 + 100 nF, ceramic only** — a pressure-balanced body takes no hybrid polymer and no electrolytic |
 | **no crystal** | this body is oil-filled and pressure-balanced, and a crystal is a sealed gas cavity: the core and the UART run on the **HSI disciplined by the rung through the PLL** (*The rung disciplines the core*) |
 | the Galvani **data body** and **power body** | the mini link and the feed's telemetry; the unit-end boards are potted in beside it |
 
@@ -227,7 +227,7 @@ PD0–PD3 · PD5 · PD8 · PD10–PD13 · PD15 · PE0 · PE3 · PE5–PE15 · PH
 
 | timer | bits | kernel | pins | job |
 |---|---|---|---|---|
-| **TIM4** | 16 | 2²⁷ | CH1 → PB6, CH2 ← PB7 | the ranging turnaround: one-pulse, triggered by the capture on CH2, the return raised on CH1 after `CCR` ticks; PWM-input mode on CH2 measures the incoming pulse's width |
+| **TIM4** | 16 | 2²⁷ | CH1 → PB6, CH2 ← PB7 | the ranging turnaround: one-pulse, triggered by the capture on CH2, the return raised on CH1 after `CCR` ticks; CH2 captures both edges, so its second reading is the incoming pulse's width |
 | **TIM2** | 32 | the rung on `ETR` (PA15), external clock mode 2 | CH2 capture ← PB3; CH3/CH4 compares, no pin | **the grid**: the counter runs on the segment's rung — this board has no crystal at all — and a compare every 2ⁿ ticks is the sample instant — at 2¹⁹, 4096 ticks is 128 Hz; the capture of Argus's frame start anchors the slot |
 | **TIM5** | 32 | 2²⁷ | no pin — latched by `TIM2`'s frame compare over the internal trigger | **the discipline loop's gate**: the core counted against the rung, 1 048 576 counts a frame at 0.95 ppm each, or a second's worth at 0.0075 ppm (*The rung disciplines the core*) |
 | TIM1 · TIM3 · TIM8 · TIM12 · TIM15 · LPTIM1 · LPTIM2 | | | | free |
@@ -299,9 +299,11 @@ PLL because what is steered has to be what is measured.
 - **The trim curve is not monotonic, and the firmware must know it.** Table 43 gives the step as
   *negative* at particular codes — −0.25 % typical at every multiple of 32, −0.8 % at 64, 192, 320
   and 488, and −1.8 % typical and −5.2 % minimum at 128, 256 and 384; that last one is close to
-  twice the whole `FRACN` window. So `HSITRIM` is never binary-searched and never left sitting on a
-  multiple of 32: every candidate code is measured on the gate, which costs one frame, and a code
-  that lands on one of those boundaries is stepped off it.
+  twice the whole `FRACN` window. **The codes are those of `HSICAL[8:0]`** (the table's note 3), the
+  sum of the factory's value and the seven bits of `HSITRIM`, which the same register gives back
+  (RM0481 Rev 6, §11.8.2). So `HSITRIM` is never binary-searched, and after every step `HSICAL` is
+  read: every candidate code is measured on the gate, which costs one frame, and a code whose sum
+  lands on a multiple of 32 is stepped off it.
 
 **Holdover — the rung gone.** Missing edges on `ETR` are the loss event: the loop freezes on its
 last `FRACN` code, the holdover table takes over, and the degraded flag is set until the rung
@@ -335,7 +337,7 @@ baud is inside tolerance and waits for nothing else.
 | | |
 |---|---|
 | HSE | **not fitted, and the position is deleted rather than left open.** A crystal is a hermetic gas cavity by construction, and **this body is oil-filled, vacuum-degassed and pressure-balanced, with no gas anywhere**: the same rule that keeps a 1×9 optical module off this sonde; pressure pulls the frequency first and crushes the lid after |
-| the core and the UART | **HSI, disciplined by the rung through the PLL** — the loop is written out above (*The rung disciplines the core*). `TIM5` gates the core against the rung, the correction goes into `FRACN`, and `HSITRIM` steps one code whenever `FRACN` nears the edge of its window. **The rung cannot clock the core directly** — `OSC_IN`'s external-clock input is specified from 4 MHz and 2¹⁹ is 0.524 MHz, and the PLL's own input floor is 2 MHz. **There is no fallback part**: a clock multiplier off the rung was weighed and dropped on power (`../core/WHY.md`) |
+| the core and the UART | **HSI, disciplined by the rung through the PLL** — the loop is written out above (*The rung disciplines the core*). `TIM5` gates the core against the rung, the correction goes into `FRACN`, and `HSITRIM` steps one code whenever `FRACN` nears the edge of its window. **The rung cannot clock the core directly** — `OSC_IN`'s external-clock input is specified from 4 MHz and 2¹⁹ is 0.524 MHz, and the PLL's own input floor is 1 MHz (DS14540 Rev 3, Table 47). **There is no fallback part**: a clock multiplier off the rung was weighed and dropped on power (`../core/WHY.md`) |
 | PLL1 | source HSI, `HSIDIV` 1 · **M 8 → an 8 MHz reference** · N 33 + `FRACN` (nominal ratio 33.554432, so `FRACN` sits near 4542 and is not near zero) · P 2 → VCO 2²⁸, `P` 2²⁷. **The binary SYSCLK is made by the loop, not by an oscillator's value** — the HSI's nominal is 64.000000 MHz, 8.000000 behind `M`, and nothing about it is binary |
 | SYSCLK, AHB, APB1/2, timer kernel | **2²⁷ = 134.217728 MHz** |
 | **the grid** | **TIM2 on the segment's rung**, `ETR` on PA15 — **2¹⁹, and it is not a per-segment choice**: an Argus hands all four segments one number, its role's, and 2¹⁹ is what the mini tier's weakest medium carries (`../bifrost/HARDWARE.md`, `../galvani/README.md`) — divided to the sample rate by whole powers of two; nothing local is in the time path and there is no crystal to be in it |
@@ -423,7 +425,7 @@ the unit power board's island output lands on the input. No 12 V rides either bo
 | `TMP117` | 1 | the wall, I2C3 |
 | 4.7 kΩ | 2 | I2C3 |
 | `LMR43610R3RPER` | 1 | the 3.3 V |
-| 4.7 µH shielded, `I_SAT` ≥ 3.5 A | 1 | the buck's inductor |
+| 4.7 µH shielded, `I_SAT` ≥ 4 A | 1 | the buck's inductor |
 | 30 k · 13 k · 22 pF C0G · 7.50 kΩ | 1 set | the divider, `C_FF`, `RT` for 2.08 MHz |
 | 4.7 µF 50 V + 100 nF · 1 µF · 100 nF | 1 set | `VIN` · `VCC` · `BOOT` |
 | 3× 10 µF 50 V 1206 + 100 nF | 1 set | the 3.3 V node |

@@ -87,9 +87,10 @@ centre, and `FRACN` runs back. The HSI drifts −2 / +1 % over the junction rang
 can pull, so a land board of the mini tier would otherwise run `FRACN` onto its rail between spring
 and winter — on the sea floor the step may never fire; the UART sees a 0.24 % step for a few frames,
 a tenth of its tolerance, and the grid sees nothing. **It is searched by measurement, never by
-assuming the curve rises** — the step is 0.24 % typical but goes *negative* at multiples of 32, and
-as far as −5.2 % at 128, 256 and 384 (`HARDWARE.md`). A candidate code is written, one gate is
-taken, and a code landing on one of those boundaries is stepped off it.
+assuming the curve rises** — the step is 0.24 % typical but goes *negative* where `HSICAL[8:0]`, the
+factory's value plus `HSITRIM`, is a multiple of 32, and as far as −5.2 % at 128, 256 and 384
+(`HARDWARE.md`). A candidate code is written, `HSICAL` read back, one gate taken, and a sum on one
+of those boundaries is stepped off.
 
 **Holdover — two tables, both built, one chosen at the bench.** While the rung is present the
 loop stores `FRACN` against the **raw reading** of each of the H523's two temperature sensors —

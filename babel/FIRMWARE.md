@@ -39,8 +39,8 @@ the `STATUS` bits. The engine knows nothing about sensors; a profile knows nothi
 | 1 | reset | `DE` (PE2) low; MCO1 off; the IWDG at **2 s** | — |
 | 2 | clock | the 2²⁴ crystal validated against the HSI (±1 %); PLL1 M 2 · N 32 · P 2, SYSCLK 2²⁷ | no crystal: the HSI, `HEALTH` counts it, the board serves |
 | 3 | cells | read (§8): per position its NUMBER and its profile's settings, the rate; the tag — CRC-16-CCITT over the 96-bit UID | a set that fails its check is no set: every position at NUMBER 3, the rate 19 200 |
-| 4 | the probe | each compiled profile probes its position once — an I²C address acknowledged and an identity register matching, a SPI identity, a UART banner, a 1-Wire ROM — with the profile's own timeout, 100 ms at most | a position that does not answer is **not fitted**: no slave, no address |
-| 5 | the slaves | one slave instance per position that answered, at `TYPE«2 \| NUMBER`, the house block filled, `IDENT` the same on all | no position answered: **one slave on type 4, bare** — the house block, `SENSORS` 0, `VALUE` 0 with VALID clear |
+| 4 | the probe | each compiled profile probes its position once — an I²C address acknowledged and an identity register matching, a SPI identity, a UART banner, a 1-Wire ROM — after the start-up time its part's sheet gives and with the profile's own timeout, 100 ms at most | a position that does not answer is **not fitted**: no slave, no address |
+| 5 | the slaves | one slave instance per position that answered, at `TYPE«2 \| NUMBER`, the house block filled, `TAG` the same on all | no position answered: **one slave on type 4, bare** — the house block, `SENSORS` 0, `VALUE` 0 with VALID clear |
 | 6 | the arm | USART1 at the persisted rate, DMA RX into a 64 B buffer, the RTU gap on TIM6; the slaves listen | — |
 | 7 | the reads | each profile's first read; the values valid from then on | a failed read: SENSOR_FAULT on that slave, the value held |
 
@@ -77,7 +77,8 @@ write is executed by every slave and not answered. Functions served: **03** read
 read input (the same registers), **06** write one, **16** write many. A read across a block returns
 the contiguous run as it stands; a write to a read-only register, or to an address the block does
 not hold, returns exception **02**. `DE`, a GPIO, high for the reply only and down on the USART's
-transmission-complete; the reply starts after the gap and never before.
+transmission-complete; the reply starts after the gap and never before. **What came in while `DE`
+was high is the board's own reply, and is thrown away as `DE` falls** (`../core/blocks/modbus.md`).
 
 **The sweep.** A slave at NUMBER **3** is what the host looks for (`../palatine/FIRMWARE.md` §6):
 a read of `0xFF01 IDENT` at `TYPE«2 | 3` answers, the host writes `0xFF05 NUMBER` with FC06,
@@ -87,8 +88,8 @@ neither answers cleanly; the operator plugs them in one at a time, as with any b
 
 **Two positions of one quantity on one board are numbered one after the other**, for they cannot be
 plugged in singly: the second is silent while the first stands at 3, and answers there once the
-first has its number. The host's sweep repeats until nothing answers at 3, so both are found in one
-round.
+first has its number. The host reads a type's default again after every number it gives, until the
+type is silent, so both are found in one round.
 
 **The rate.** 19 200 from the bench. Where the arm runs at 9 600, the learning session writes
 `0xFF08 RATE`; the board persists it and boots at that rate ever after
@@ -109,8 +110,8 @@ faster than it is read repeats.
 | `0x0000` `VALUE` · `0x0001` `VALUE2` · `0x0002` `STATUS` · `0x0003` `RAW` | the reading, its pair, VALID/SENSOR_FAULT, the raw — `MODBUS.md` |
 | `0x0004`… | the part's further values |
 | `0x0010`… | the part's settings, persisted on write |
-| `0xFF00 VERSION` · `0xFF01 IDENT` · `0xFF02 TAG` | the engine's; `IDENT` the same on every slave of one board |
-| `0xFF04 HEALTH` | CRC misses, exceptions returned, sensor read failures, boots |
+| `0xFF00 VERSION` · `0xFF01 IDENT` · `0xFF02 TAG` | the engine's; `TAG` the same on every slave of one board |
+| `0xFF04 HEALTH` | frames with a bad CRC, exceptions returned, sensor reads failed, `PGOOD` seen low — one register, the bits in `../core/blocks/modbus.md` |
 | `0xFF05 NUMBER` rw | this slave's NUMBER, written by the sweep |
 | `0xFF06 BOOT_COUNT` · `0xFF07 STATUS` | the engine's |
 | `0xFF08 RATE` rw | the arm's rate code, 9 600 or 19 200, persisted |
@@ -142,6 +143,6 @@ block; a write to a read-only register; a broadcast write; the sweep's renumberi
 switch; a truncated frame; a profile's driver against recorded sensor exchanges.
 
 **On the bench, against `HARDWARE.md`:** a bare board answering on type 4 with zeros; a
-four-position board coming up as four slaves with one `IDENT`; a position left empty coming up as
+four-position board coming up as four slaves with one `TAG`; a position left empty coming up as
 three; the sweep numbering each on its own type from a Palatine; 24 h of polling at 19 200 with zero
 CRC misses on a bench arm.

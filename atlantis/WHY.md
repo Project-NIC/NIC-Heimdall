@@ -59,5 +59,22 @@ The cable and depth budget was read at a ~50 km reach default, with the arithmet
 for margin: 1–2 km of water, 100–200 bar, ≈ 25–50 % of the transport signal, 41 shelf sites dead at
 any sane cable, and ~3 600 km of cable for the whole build, a figure the per-site bathymetry never
 supported. **The 1550 nm module reaches 100 km**, so the reach is the module's: the median site sits
-at ~2.9 km, ≈ 80 % of the signal, and 13 sites stay on the shelf. Tier 2 is a selection, so the
-cable is budgeted per site: at most 500 km, 800 km at a two-arc ring.
+in ~3.1 km of water, ≈ 88 % of the signal, and 11 sites stay on the shelf. Tier 2 is a selection, so
+the cable is budgeted per site: at most 500 km, 800 km at a two-arc ring.
+
+## A hermetic TO-can in the pod — superseded
+
+The laser and the photodiode were to go down in a fibre-pigtailed coaxial can, the oil round it
+"balancing" the pressure. **Oil outside does nothing for the gas inside**: the window alone holds
+the sea off, hundreds of megapascals in a quarter of a millimetre of glass. The maker is asked for a
+package without gas.
+
+## A build rated to 8 km, 800 bar — superseded
+
+The boards the pod carries are built for 350–500 bar, and the deepest placement inside the module's
+reach is ~470. The one rating is 500 bar.
+
+## A mid-run splice as a way to reach further — not one
+
+The reach is the module's 100 km and its 33 dB; a splice joins two lengths of cable and takes a
+little from the budget.

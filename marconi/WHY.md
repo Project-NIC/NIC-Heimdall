@@ -31,7 +31,7 @@ clamp and its two amplifiers were right and carry over.
 **What was tried on it for a longer record:** halving the rate on the way in wants a filter of some
 65 taps, four times what its core can do; a second external memory gave 31 ms in place of 7.8, 6 dB
 on the weakest stations and still a burst; a narrower band to 12 MHz would have lost `WWV` on 15
-and `CHU` on 14.67 MHz.
+and `RWM` on 14.996 MHz.
 
 **Its transform in whole numbers of 16 bits** left its rounding 89 dB under a full tone, where a bin
 holds 103 to 129. Floating point took its place.

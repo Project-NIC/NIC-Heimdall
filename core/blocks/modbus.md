@@ -53,10 +53,10 @@ bus and has no fast form**: what is fast is on NodBus or on mini, behind a card.
 - **Termination: NONE on a ModBus arm at the standard 19 200, at any length up to the 50 m cap**
   (*Two rates, one protocol*, below); only an arm run faster than that is terminated, on the Galvani
   board it leaves through. So no plug and no shunt on an ordinary arm. What the line carries instead
-  is **2× 10 Ω series + SM712** at the transceiver — resistors that are the protection, and which an
-  unterminated bus can afford where a terminated NodBus cannot.
-- **Protection: SM712** at the block's transceiver, never on the
-  host board. The 10 Ω above are **surge resistors, not matching** — one value on every board of
+  is an **`SM712` at the terminal and 2× 10 Ω behind it**, in front of the transceiver — resistors
+  that are the protection and cost an unterminated bus nothing.
+- **Protection: the `SM712` stands on the board that carries the transceiver**, never on the
+  host's. The 10 Ω above are **surge resistors, not matching** — one value on every board of
   ours; nothing on this bus is matched to anything.
 - **No protection on the sealed COTS sensors.**
 
@@ -82,24 +82,25 @@ THE LEAF, AND WHO IS ALLOWED TO CARRY ONE
 ```
 
 **Slow = the arm's isolated 12 V, minimal margins.** **A house MOD on an arm is fed like a bought
-sensor — the arm's isolated 12 V, a `G-12-S`'s at the station or the unit board's 12 V terminal on a
-fed run, on four wires: `A`, `B`, 12 V, GND — and makes its own rails on board.** **Every MOD
-carries the basic set, and only the basic set:** on the pair its own `THVD1450`, 2× 10 Ω and an
-`SM712` (JLCPCB Basic: ProTek's `PSM712-LF-T7`, `C32677`); on the 12 V input **2× `5.0SMDJ18A`** and
-a buck that outlives their clamp — **the `LMR43610`, 36 V in**, so a transil firing on the input
-does not take the rail with it. No tube and no choke on a MOD: the barrier and the ladder stay on
-the arm's `G-12-S`, and a MOD on a 48 V or 300 V unit board keeps the two transils anyway — they
-cost nothing and the input is the same input. An all-digital MOD's input stage is therefore **that
-buck at 3.3 V** — Babel is that board, and so are Ceres and Sakura, whose front takes the same 3.3 V
-behind its own inductors (`../../ceres/HARDWARE.md`). A MOD with a clean analog rail adds a second
-buck and the LDOs it needs — Pluvius: a second `LMR43610` to 5.5 V and an `LP2985-5.0` at 5.0 V
-behind it, into the house π filter, for the converter's analog side. **The feed is the arm's
-isolated 12 V** — `G-12-S`'s at the station, the unit power board's terminal on a fed run — and it
-follows the battery through the barrier's ratio (~11.5–16.2 V on the pin): a sensor is chosen for
-that window, and a COTS part that cannot run there is not the part — there is no boost at a leaf.
-The hard voltages in the station are the feeds, 48 V or 300 V (`../../galvani/README.md`). The
-margins are cut deliberately: this bus carries sleepy COTS-class sensors polled at leisure, and
-over-engineering it costs money at every station for nothing.
+sensor — the arm's isolated 12 V, its `G-12-S`'s, on four wires: `A`, `B`, 12 V, GND — and makes its
+own rails on board.** **Every MOD carries the basic set, and only the basic set:** on the pair its
+own `THVD1450`, 2× 10 Ω and an `SM712` (JLCPCB Basic: ProTek's `PSM712-LF-T7`, `C32677`); on the 12
+V input **2× `5.0SMDJ18A`** and a buck that outlives their clamp — **the `LMR43610`, 36 V in**, so a
+transil firing on the input does not take the rail with it. No tube and no choke on a MOD: the
+barrier and the ladder stay on the arm's `G-12-S`. **Who drives the line hears itself**, a MOD with
+`RE#` tied low and the host through its board alike, **and throws it away: what came in while `DE`
+was high is dropped when `DE` falls.** The reply to an FC06 is byte for byte its request, so a slave
+that parsed its own would answer itself without end. An all-digital MOD's input stage is therefore
+**that buck at 3.3 V** — Babel is that board, and so are Ceres and Sakura, whose front takes the
+same 3.3 V behind its own inductors (`../../ceres/HARDWARE.md`). A MOD with a clean analog rail adds
+a second buck and the LDOs it needs — Pluvius: a second `LMR43610` to 5.67 V and an `LP2985-5.0` at
+5.0 V behind it, into the house π filter, for the converter's analog side. **The feed is the arm's
+isolated 12 V**, its `G-12-S`'s, and at the station it follows the battery through the barrier's
+ratio (~11.5–16.2 V on the pin): a sensor is chosen for that window, and a COTS part that cannot run
+there is not the part — there is no boost at a leaf. The hard voltages in the station are the feeds,
+48 V or 300 V (`../../galvani/README.md`). The margins are cut deliberately: this bus carries sleepy
+COTS-class sensors polled at leisure, and over-engineering it costs money at every station for
+nothing.
 
 ## The register model — the options Modbus RTU offers
 
@@ -156,10 +157,10 @@ ModBus alike (`../PROTOCOL.md` §9); a unit answers the ones its bus has and an 
 | register | name | bus | width on NodBus | contents |
 |---|---|---|---|---|
 | `0xFF00` | `VERSION` ro | both | 2 B | the firmware version |
-| `0xFF01` | `IDENT` ro | both | 2 B | the house code — the same on every slave one board presents |
-| `0xFF02` | `TAG` ro | both | 4 B | CRC-16-CCITT of the 96-bit UID, then the second tag (`../PROTOCOL.md` §2) |
+| `0xFF01` | `IDENT` ro | both | 2 B | the house code — the station's, the same on all of its units |
+| `0xFF02` | `TAG` ro | both | 4 B | CRC-16-CCITT of the 96-bit UID, then the second tag (`../PROTOCOL.md` §2) — the same on every slave one board presents, which is how the host knows they are one |
 | `0xFF03` | `slots` ro | NodBus | 1 B | the NUMBERs and slots the unit takes, 1 to 5 |
-| `0xFF04` | `HEALTH` ro | both | `kind` 5 | the counters — the unit's own list in its profile |
+| `0xFF04` | `HEALTH` ro | both | `kind` 5 | the counters — the unit's own list in its profile. On ModBus one register, from the boot: bits 0–4 frames with a bad CRC · 5–9 exceptions returned · 10–14 sensor reads failed, each stopping at 31 · bit 15 a rail's `PGOOD` seen low |
 | `0xFF05` | `NUMBER` rw | ModBus | — | the slave's NUMBER, written by the sweep; on NodBus `ASSIGN_ADDR` does it |
 | `0xFF06` | `BOOT_COUNT` ro | ModBus | — | boots since the cells were last written |
 | `0xFF07` | `STATUS` ro | ModBus | — | the engine's state |

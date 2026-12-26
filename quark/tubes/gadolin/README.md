@@ -42,11 +42,11 @@ the neutron-**energy** response and the Gd↔tube coupling. The **same skeleton*
 its 42 s activation delay is a **non-issue** because the strike time comes from Tesla, so you
 separate **time** (Tesla) from **count** (Rh) and integrate from T0.
 
-- **Efficiency ~1 %** (the gamma is only weakly caught) — but the parts are **cheap, tough and
+- **Efficiency ~1–2 %** (the gamma is only weakly caught) — but the parts are **cheap, tough and
   gamma-tolerant**: no He³, no toxic BF₃, no photomultiplier. As always, the **network** is the
   instrument, not the single tube.
 - **Variant:** an **activation foil** (`¹⁰³Rh(n,γ)¹⁰⁴Rh` → delayed hard beta; family **(c)**) trades
-  speed for ~30× more counts per capture. The same readout.
+  speed for ~7× more counts per capture. The same readout.
 - **It avoids scarce He³.**
 
 ## In the network
@@ -73,8 +73,8 @@ For **Rh**, the readout is the same; the activation tail is read downstream, whe
 times are (`CONSTRUCTION.md` §6).
 
 **Front end, per tube:** the anode string from the 400 V bus, the cathode resistor the pulse
-develops across, and a series resistor into the pin, where a `BAV99` clips the overshoot; no
-capacitor on the pulse line ([`HARDWARE.md`](HARDWARE.md) §3).
+develops across, and a series resistor into a transistor beside the tube, whose collector is the
+wire ([`HARDWARE.md`](HARDWARE.md) §3).
 
 ## Files
 

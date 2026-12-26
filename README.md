@@ -93,7 +93,7 @@ tutorial.
 
 | | measures | the sensing part | MCU |
 |---|---|---|---|
-| **[Quake](quake/)** | ground motion and local events, plus tilt; optionally the slow magnetic field | MEMS `ADXL355` + `ICM-42688-P` on independent SPIs, `SCL3300` for inclination, an `RM3100` population — strong-motion, not an observatory seismometer; the *DoubleBarrel* tube for burial | STM32H523 |
+| **[Quake](quake/)** | ground motion and local events, plus tilt; one of its two builds the slow magnetic field, the other the faintest local quakes | two MEMS in both: the quiet `ADXL355`, and `SCH16T-K01` with ±8 g and a gyroscope. **The strip** — one board in a tube in a drilled hole, an `RM3100` by population. **The plate** — three geophones and an `ADS127L14`, for quiet ground | STM32H523 |
 | **[Tesla](tesla/)** | VLF sferics — lightning, the fast B-field, TGF timing; the same board is Pip and Steinmetz under their own images | **three ferrite rods** at 120° on a frustum, a differential transimpedance front end, a quad 24-bit ΔΣ converter (`ADS127L14`) at 2²⁰ SPS, its own DSP | STM32H7A3 |
 | **[Pip](tesla/pip/)** | the D-region — VLF/LF carrier levels (SID), and longwave time for a station without GNSS | **Tesla's board under its own image**; NodBus type 12. Held back by transmitter coverage, finished as a description | STM32H7A3 |
 | **[Steinmetz](tesla/steinmetz/)** | line faults on power lines — arc, corona, partial discharge — from a vehicle at 80–100 km/h or a site | **Tesla's board under its own image**; NodBus type 13. In a vehicle it hangs on a Proteus in the cabin over one hybrid cable | STM32H7A3 |
@@ -279,7 +279,7 @@ board first, that layer second.
 | the protocol's core | [`core/proto/`](core/proto/) — the frames, the addresses, CONTROL and the roster; `LOAD`, the stream and the trial boot; a card's data path; the head's ingest, uplink, live packet, its two cards, the mirror, the ModBus tunnel, the modem's values frame, the handset's GATT side, the power and the console — C99, `make check`, `make cross` |
 | the archive's reference library | [`core/archive/ref/`](core/archive/ref/) — MLF and NRC, the recording and send rules, the uplink session, in Python and in C writing the same bytes (`core/archive/ref/tests/test_c.py`), NRC measured on open recordings |
 | the exporters | [`core/archive/export/`](core/archive/export/) — Heimdall's glue to NIC-SDK's miniSEED + StationXML and IAGA-2002; CSV and SQL; read from the archive after the fact |
-| the calculations behind the documents | [`gaia/tools/`](gaia/tools/) the siting maps · [`gauss/models/`](gauss/models/) the shallow-water siting model · [`tesla/design/`](tesla/design/) the rod worksheet, its field solve and the chain's clip and floor · [`njord/calc/`](njord/calc/) Njord's power and reach |
+| the calculations behind the documents | [`gaia/tools/`](gaia/tools/) the siting maps · [`gauss/models/`](gauss/models/) the shallow-water siting model · [`tesla/design/`](tesla/design/) the rod worksheet, its field solve and the chain's clip and floor · [`njord/calc/`](njord/calc/) Njord's power and reach · [`quark/tubes/calc/`](quark/tubes/calc/) a GM tube's pulse at its transistor |
 
 ### The tree
 

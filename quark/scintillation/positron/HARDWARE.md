@@ -24,8 +24,9 @@ tube against the β-stopped K2, 0.5–1 m over the plate, and the plate is in ev
 ## One SiPM channel on `Quark-Neutron/Positron`
 
 **A 25 × 25 × 25 mm plastic block — `EJ-240`, the SLOW plastic** — PTFE-wrapped, with the **SiPM
-directly on one face** and into **`THS4551`** alone — the anode on the amplifier's summing node,
-which is the virtual ground a SiPM requires. **There is no wavelength-shifting fibre**: a fibre
+directly on one face** and into **`THS4551`** alone — the anode on the amplifier's inverting input,
+which its one feedback path holds as the virtual ground a SiPM requires
+(`../photon/HARDWARE.md`, *The charge stage*). **There is no wavelength-shifting fibre**: a fibre
 exists to collect from a thin tile's edge, and a 25 mm face takes a 6 × 6 mm SiPM directly. The
 block's own 430 nm therefore reaches the SiPM's PDE peak with no shift to green to pay for.
 
@@ -33,7 +34,7 @@ block's own 430 nm therefore reaches the SiPM's PDE peak with no shift to green 
 photons/MeV, **decay constant 285 ns**, rise 19.5 ns, −60…+60 °C with the light output flat from
 −60 to +20 °C and 95 % of it at +60 °C. A fast plastic hands the SiPM all its light inside one
 microcell recovery, so the cell count is a hard limit; 285 ns spreads it, the cells recycle, and
-**Rh-106 — the hardest release beta at 3 541 keV — falls from 28.5 % of the cells to 3.1 %**.
+**Rh-106 — the hardest release beta at 3 541 keV — falls from 28.5 % of the cells to 3.4 %**.
 
 **Thickness is what makes this a spectrometer instead of a counter.** Plastic is 1.023 g/cm³, so
 25 mm is **2.56 g/cm²**, and the electron ranges decide everything:
@@ -41,7 +42,7 @@ microcell recovery, so the cell count is a hard limit; 285 ns spreads it, the ce
 | | range | in 25 mm |
 |---|---|---|
 | Sr-90, 0.546 MeV | 0.18 g/cm² — 1.8 mm | contained |
-| Kr-85, 0.687 MeV | 0.28 g/cm² — 2.8 mm | contained |
+| Kr-85, 0.687 MeV | 0.25 g/cm² — 2.5 mm | contained |
 | **Y-90, 2.28 MeV** — the hardest beta this unit is built for | **1.1 g/cm² — 10.7 mm** | **contained** |
 | full containment holds to | ~2.5 g/cm² | **~5 MeV** |
 
@@ -51,11 +52,11 @@ its containment limit. This block has no such limit inside the band that matters
 
 **The cosmic muon is the veto, and 25 mm is what separates it.** A minimum-ionising particle
 crossing 2.56 g/cm² leaves **~5.1 MeV**, cleanly a factor of two above Y-90's 2.28 MeV endpoint, so
-it stands clear of the beta band. **It is over the channel's range**, which ends at 4.3 MeV (`Cf`,
-below): a muon is counted over range, in the top band, and nothing a beta does lands there, the
-hardest of them, Rh-106, ending at 3.54 MeV. No energy is read from it and none is needed — the
+it stands clear of the beta band. **It is inside the channel's range**, which ends at 7.1 MeV (`Cf`,
+below): a muon is counted in the top band, and nothing a beta does lands there, the
+hardest of them, Rh-106, ending at 3.54 MeV. Its energy scales nothing — the
 channel's ruler is the one-cell step. On a fast plastic that deposit sat near 41 % cell occupancy,
-past the ~30 % where the response begins to bend; on `EJ-240` it is near **4.5 %**, and a fully
+past the ~30 % where the response begins to bend; on `EJ-240` it is near **5 %**, and a fully
 contained **Y-90** beta near **2 %** (`WHY.md`, `../photon/SCINTILLATION.md`), so the whole beta
 band is linear.
 
@@ -89,23 +90,24 @@ that kind.
 
 | | value | |
 |---|---|---|
-| **`Cf`** | **1.5 nF** C0G, E12 | the ruler — one microcell a step of **2.44 LSB**; the range — `Q/Cf` puts **2.2 MeV** at full scale, and the slow light's peak is 0.51 of `Q/Cf`, so the range ends at **4.3 MeV** and Rh-106's 3 541 keV lands at 83 % of it |
-| **`Rf`** | **402 Ω**, E96 | `τ = Rf·Cf` = **603 ns** |
-| **window, events** | **1 375 ns** | the optimum of `signal/√T` against the scintillator's own 285 ns |
+| **`Cf`** | **3 nF** — 2× 1.5 nF C0G, with 15 Ω in series | the ruler — one microcell a step of **2.44 LSB**; the range — the slow light's peak is 0.49 of the full step, so it ends at **7.1 MeV**, with the muon's 5.1 MeV at 72 % of it and Rh-106's 3 541 keV at half |
+| **`Rf`** | **200 Ω** | `τ = Rf·Cf` = **600 ns** |
+| at the node, to ground | **4.7 Ω + 10 nF** C0G | the loop's margin (`../photon/HARDWARE.md`, *The charge stage*) |
+| **window, events** | **61 samples after the crossing**, 1.4 µs | the optimum of `signal/√T` against this pulse, flat to 2 % from 1.25 to 1.9 µs |
 
 **`Cf` is set by the ruler and `Rf` is the tail — two knobs, both set here.** The one-cell step
-`Q/Cf` must stand well above the converter's 1.29 LSB of noise for the dark stream's cumulants to
-be read (`../photon/SCINTILLATION.md`, *The calibration chain*); 1.5 nF puts it at 2.44 LSB and
-the ruler at 2–3 % a second, 1 % on the running mean. The ruler has no window: it is a statistic of
-the stream and resolves no cell. What 1.5 nF costs is the noise gain against the SiPM's 3.4 nF,
-3.3 — the channel's floor 1.35 LSB — and the range above 2.2 MeV at `Q/Cf`, which `EJ-240`'s
-285 ns light gives back by halving the peak; the noise on this channel is still the converter's and
-not the amplifier's.
+`2Q/Cf` must stand clear of the channel's noise, 1.9 LSB, for the dark stream's cumulants to
+be read (`../photon/SCINTILLATION.md`, *The calibration chain*); 3 nF puts it at 2.44 LSB and
+the ruler at 2 % a second at room temperature, ~2 % at −40 °C on the long running mean. The ruler
+has no window: it is a statistic of
+the stream and resolves no cell. The range follows from the light: ~960 cells an MeV, `EJ-240`'s
+285 ns and a cell's own 95 ns ahead of the 600 ns tail
+([`../photon/calc/charge_stage.py`](../photon/calc/charge_stage.py)).
 
 **`THRESH` is set for `EJ-240`'s slow light.** The light arrives over 285 ns, so the same charge
-makes a pulse whose **peak is 49 % lower** than a fast plastic's; the area is untouched, convolution
+makes a pulse whose **peak is 30 % lower** than a fast plastic's; the area is untouched, convolution
 preserves it, but the trigger fires on amplitude and a threshold set for a fast plastic would count
-from twice the energy.
+from 1.4 times the energy.
 
 **No pulse shape is read on this channel**: `EJ-240` carries no discriminating slow component and
 the energy is the area of the digitised pulse, so the tail is set for the ballistic deficit alone
@@ -117,15 +119,15 @@ would throw away half the betas before measuring any of them. Plastic thick is r
 any thickness is not (`WHY.md`).
 
 **It shares its board with the `Neutron` channel, on one topology with its own feedback values.**
-The photomultiplier's anode and the block's SiPM both put a charge into a summing node, and the
+The photomultiplier's anode and the block's SiPM both put a charge into an inverting input, and the
 quantity is a scale factor in firmware; both channels are charge stages — the block's read for its
 area, the screens' for each rise's peak (*`Quark-Neutron/Positron`*, below). **One box carries both
 and answers as ONE NOD** — `Positron`, type 11, with `Neutron`'s two counts, thermal and epithermal,
 in bytes 8–11 of the record (`../photon/BUS.md`): the screens and the peak sort give counts and no
 energy, so four bytes are the whole channel. **Type 10 is reserved for `Neutron`.**
 
-**No `LTC6268` and no guard ring on this board.** There is no PIN here, and the block's channel is
-the same order as Helion's 1.25 million electrons, which swallows surface leakage whole
+**No `LTC6268` and no guard ring on this board.** There is no PIN here, and one cell of the block's
+SiPM alone is 2.8 million electrons, which swallows surface leakage whole
 (*`Quark-Neutron/Positron`*, below).
 
 **The head looks down at the 1 m × 1 m plastic deposition plate**, window down, 0.5–1 m above it.
@@ -223,23 +225,26 @@ cable out of the unit is the Galvani data body's.
 ## `Quark-Neutron/Positron` — one channel Neutron, one channel Positron
 
 **One front end, drawn once and copied — the topology; the feedback values are the channel's.** The
-photomultiplier's anode and the block's SiPM put the same kind of charge into the same summing node,
-a `THS4551` with `Rf` ∥ `Cf` in both arms, so the quantity is a scale factor in firmware. Both
+photomultiplier's anode and the block's SiPM each stand on the inverting input of a `THS4551` with
+`Rf` ∥ `Cf` back to it from one output (`../photon/HARDWARE.md`, *The charge stage*), so the
+quantity is a scale factor in firmware. **The signs are opposite and the outputs' pair takes it**:
+the tube's anode delivers electrons, so `OUT+` goes to the converter's `VIN+`; the SiPM's drives
+current in, so `OUT−` does — and every pulse is positive. Both
 channels are charge stages; what differs is the time constant, the scale and the reading — the
 block's **area**, the screens' **peak**: the neutron channel follows the photomultiplier's train
-with **`Rf` 10 kΩ ∥ `Cf` 10 pF, τ ≈ 100 ns**, every rise an event read by its peak, the tube's gain
-set by its HV (`../neutron/HARDWARE.md`, *The readout*); the beta block's channel is `Cf` 1.5 nF ∥
-`Rf` 402 Ω, τ 603 ns. Two channels, one topology, one BOM line for the amplifier; a build that later
+with **`Rf` 4.99 kΩ ∥ `Cf` 20 pF, τ 100 ns**, every rise an event read by its peak, the tube's gain
+set by its HV (`../neutron/HARDWARE.md`, *The readout*); the beta block's channel is `Cf` 3 nF ∥
+`Rf` 200 Ω, τ 600 ns. Two channels, one topology, one BOM line for the amplifier; a build that later
 wants them on two boards moves a copy and changes nothing else.
 
 | | |
 |---|---|
 | processor | **STM32H7A3IIT6**, same part, same converter |
 | converter | **`AD9251-80`** on the PSSI, interleaved — **44.040192 MSPS** a channel, two channels |
-| **channel 1 — Neutron** | **`THS4551`** — the photomultiplier's anode, the `⁶LiF/ZnS(Ag)` screen read by the tube on Helion's kV source (`../neutron/HARDWARE.md`) — the two-screen stack, thermal and epithermal; charge stage, `Rf` 10 kΩ ∥ `Cf` 10 pF, τ ≈ 100 ns — a threshold in photoelectrons takes the gamma out and two height windows tell epithermal and thermal apart |
-| **channel 2 — Positron** | **`THS4551`** — the 25 mm plastic block, SiPM straight on the face, no fibre; charge stage, `Cf` 1.5 nF ∥ `Rf` 402 Ω, τ 603 ns — one cell 2.44 LSB |
+| **channel 1 — Neutron** | **`THS4551`** — the photomultiplier's anode, the `⁶LiF/ZnS(Ag)` screen read by the tube on Helion's kV source (`../neutron/HARDWARE.md`) — the two-screen stack, thermal and epithermal; charge stage, `Rf` 4.99 kΩ ∥ `Cf` 20 pF, τ 100 ns, 33 pF at the node, on `VIN±A` — a threshold in photoelectrons takes the gamma out and two height windows tell epithermal and thermal apart |
+| **channel 2 — Positron** | **`THS4551`** — the 25 mm plastic block, SiPM straight on the face, no fibre; charge stage, `Cf` 3 nF ∥ `Rf` 200 Ω, τ 600 ns, on `VIN±B` — one cell 2.44 LSB |
 | **no `LTC6268`** | there is no PIN on this board. **The part is absent, not unpopulated** |
-| **no guard ring** | nothing here needs one: the photomultiplier's anode pulse and the block's are both of the order of a He³ capture's 1.25 million electrons, which swallow surface leakage whole |
+| **no guard ring** | nothing here needs one: a capture is ~10⁸ electrons at the photomultiplier's anode and a Y-90 beta ~6·10⁹ at the block's SiPM, which swallow surface leakage whole |
 | at the converter's pins | the same RC network as `Quark-Photon`, unchanged |
 
 **One box, ONE NOD.** A fitted board answers as **`Positron`, type 11**, and `Neutron`'s two counts,
@@ -265,14 +270,14 @@ column. Every pin below is either assigned or listed free — nothing is left to
 | the frame anchor | **TIM2** (32-bit) | PB3 ← `RXD` on CH2 | the card's frame start on the grid | never reset, read as differences |
 | echo receiver | **USART3**, RX only | PB11 `RXD_ECHO` | hears the board's own frames; `PGOOD` and the LED on PH2 and PH3 | |
 | the converter's data | **PSSI**, 16-bit receive, 14 lines used | `D0`–`D13` on PH9–PH12 · PH14 · PH15 · PI0–PI4 · PI6 · PI7 · PF11, the encode on PA6 | the AD9251's interleaved output — A and B alternating on one 14-bit port at twice the encode rate — into AXI SRAM through DMA | 88.08 M words/s, 44.04 MSPS a channel |
-| the converter's clock | `MCO2` on PC9, PLL2's `P` output, through a `74AUC2G34` to the converter's `CLK+` and to `PSSI_PDCK` PA6 | PC9 · PA6 | **88.080384 MHz on both** — the word rate; the converter's own divider ÷2 makes the 44.040192 MSPS encode, the grid; `DCOA`/`DCOB` unconnected (`../photon/HARDWARE.md`, *The converter's port*) | `MCO2` at prescaler 1 — a timer cannot make it: 2²⁸ / (21 × 2²²) = 64/21, no integer divider |
-| the converter's registers | **SPI3**, half-duplex + `CSB` PD2 | PC10 `SCLK` · PC12 `SDIO` | the AD9251's three-wire port, written at boot | ≤ 10 MHz; `PDWN` PG2, `SYNC` PG3, `ORA`/`ORB` PG4/PG5, `OEB` tied low, `DCOA`/`DCOB` unconnected |
-| SiPM bias | **DAC1** ×2 · GPIO ×2 · **ADC1** ×2 | PA4/PA5 `BIAS_SET` · PE5/PE6 `BIAS_EN` · PC3/PC4 `IBIAS_MON` | one `LT3571` fitted, Positron's; channel 1's position is drawn and unpopulated — the photomultiplier brings its own kV | the servo's setpoint is `N`, the one-cell step, in raw LSB |
+| the converter's clock | `MCO2` on PC9, PLL2's `P` output, through a `74AUC2G34` to the converter's `CLK+` and to `PSSI_PDCK` PA6 | PC9 · PA6 | **88.080384 MHz on both** — the word rate; the converter's own divider ÷2 makes the 44.040192 MSPS encode, the grid; `DCOA`/`DCOB` unconnected (`../photon/HARDWARE.md`, *The converter's port*) | `MCO2` at prescaler 1, the pin at speed 11 with `HSLV` on — a timer cannot make it: 2²⁸ / (21 × 2²²) = 64/21, no integer divider |
+| the converter's registers | **SPI3**, half-duplex + `CSB` PD2 | PC10 `SCLK` · PC12 `SDIO` | the AD9251's three-wire port, written once the clock runs, each group closed by the transfer bit | ≤ 10 MHz; `PDWN` PG2, `SYNC` PG3, `ORA`/`ORB` PG4/PG5, `OEB` tied low, `DCOA`/`DCOB` unconnected |
+| SiPM bias | **DAC1** ×2 · GPIO ×2 · **ADC1** ×2 | PA4/PA5 `BIAS_SET` · PE5/PE6 `BIAS_EN` · PC3/PC4 `IBIAS_MON` | one `LT3571` fitted, Positron's, on PA5 · PE6 · PC4 (`../photon/HARDWARE.md`, *The SiPM bias supply*); channel 1's position is drawn and unpopulated — the photomultiplier brings its own kV | the servo's setpoint is `N`, the one-cell step, in raw LSB |
 | the kV source's clock | **TIM3** CH1 | PC6 | 2¹⁷ Hz to the `LT8331`'s `SYNC` (`../../tubes/helion/HARDWARE.md`, *Regulation*) | half duty, low when the board is off the station's clock |
-| the amplifiers | GPIO | PG7 · PG8 | the two `THS4551`s' `PD` | |
-| thermometers | **ADC1** | `NTC_S` PA0 · `NTC_P` PA1 · `NTC_EN` PF6 | **two NTCs of one kind, never in the data** — the SiPM's rides the minute's `REPORT` frame, the photomultiplier's the `HEALTH` frame: the 0603 `NCP18XH103F03RB` beside the **block's SiPM**, the leaded `NXFT15XH103FA2B` at the **photomultiplier's base**, on the board's underside by the socket — no correction consumes them today; they are there because the parts carry no sensor of their own and a bias law written on temperature is then firmware and not a board (`../photon/SCINTILLATION.md`). the station's divider: 10 kΩ from `NTC_EN` to the pin, the NTC from the pin to `VSSA`, **3 kΩ + 100 nF at the ADC pin**, read against `VREF+` so the rail drops out (`../../../tesla/HARDWARE.md` §7) | `NTC_EN` high for the conversion only; no bus, no edges, nothing to blank |
+| the amplifiers | GPIO | PG7 · PG8 | the two `THS4551`s' `PD` | low is off; 100 kΩ to ground on each |
+| thermometers | **ADC1** | `NTC_S` PA0 · `NTC_P` PA1 · `NTC_EN` PF6 | **two NTCs of one kind, never in the data** — the SiPM's rides the minute's `REPORT` frame, the photomultiplier's the `HEALTH` frame: the 0603 `NCP18XH103F03RB` beside the **block's SiPM**, the leaded `NXFT15XH103FA2B` at the **photomultiplier's base**, on the board's underside by the socket — no correction consumes them today; they are there because the parts carry no sensor of their own and a bias law written on temperature is then firmware and not a board (`../photon/SCINTILLATION.md`). the station's divider: 10 kΩ from `NTC_EN` to the pin, the NTC from the pin to `VSSA`, **3 kΩ + 100 nF at the ADC pin**, read against `VREF+` so the rail drops out (`../../../tesla/HARDWARE.md` §7) | `NTC_EN` high from 10 ms before the conversions, low after them; no bus, no edges, nothing to blank |
 | ID reads | **ADC1** | PC0 · PC1 | one resistor per body, against 10 kΩ 1 % to `VREF+`, the 1.8 V | read once at bring-up |
-| PSRAM | **OCTOSPI1**, port 2 | PF0–PF5 · PG0 · PG1 · PG10–PG12 · PF12 | the `APS25608N`, 32 MB octal DDR (*The PSRAM*, below) | 2²⁶, DQS on PF12; **the bus is silent while the front measures** — unloaded on this board |
+| PSRAM | **OCTOSPI1**, port 2 | PF0–PF5 · PG0 · PG1 · PG10–PG12 · PF12 | the `APS25608N`, 32 MB octal DDR (*The PSRAM*, below) | 2²⁵, DQS on PF12; **the bus is silent while the front measures** — unloaded on this board |
 | power body | **I2C1** through the `TCA9800` | PB8 · PB9 | the unit power board's `INA237`, alone on its controller — the bus stops at the connector and never reaches the front end, so this read is not blanked | 100 kHz; `ALERT` on PC8 |
 | clock in | **HSE bypass** | PH0 | the data body's `CLK`, 2²², through the translator | PH1 unconnected |
 | debug | **SWD** | PA13 · PA14 | | no JTAG, no trace |
@@ -303,11 +308,11 @@ that sleep sleep by their own pins — the converter's `PDWN`, the amplifiers' `
 | 17 | PF1 | `PS_IO1` | `OCTOSPIM_P2_IO1` | i/o | |
 | 18 | PF2 | `PS_IO2` | `OCTOSPIM_P2_IO2` | i/o | |
 | 19 | PF3 | `PS_IO3` | `OCTOSPIM_P2_IO3` | i/o | |
-| 20 | PF4 | `PS_CLK` | `OCTOSPIM_P2_CLK` | out | 2²⁶ — the pad table's 120 MHz octal-DDR ceiling; 33 Ω at the pad |
+| 20 | PF4 | `PS_CLK` | `OCTOSPIM_P2_CLK` | out | 2²⁵ — octal DDR with data lines on PF0 and PF1 stops at 45 MHz; 33 Ω at the pad |
 | 21 | PF5 | `PS_NCLK` | `OCTOSPIM_P2_NCLK` | out | unused — single-ended clock |
 | 22 | VSS | | | | |
 | 23 | VDD | 1.8 V | | | |
-| 24 | PF6 | `NTC_EN` | GPIO | out | the two NTC dividers' top, high for the conversion only — PF3 is the PSRAM's `IO3` |
+| 24 | PF6 | `NTC_EN` | GPIO | out | the two NTC dividers' top, high from 10 ms before the conversions — PF3 is the PSRAM's `IO3` |
 | 25 | PF7 | — | | | free |
 | 26 | PF8 | — | | | free |
 | 27 | PF9 | — | | | free |
@@ -337,7 +342,7 @@ that sleep sleep by their own pins — the converter's `PDWN`, the amplifiers' `
 | 51 | PA5 | `BIAS_SET2` | `DAC1_OUT2` | out | channel 2's — Positron's SiPM |
 | 52 | PA6 | `PDCK` | `PSSI_PDCK` | in | **88.080384 MHz** — the read clock, the second gate of the `74AUC2G34` off `MCO2`; a short trace |
 | 53 | PA7 | — | | | free (ADC) |
-| 54 | PC4 | `IBIAS_MON2` | `ADC12_INP4` | in | channel 2's |
+| 54 | PC4 | `IBIAS_MON2` | `ADC12_INP4` | in | channel 2's, off the middle of its 150 kΩ + 330 kΩ, 10 nF at the pin |
 | 55 | PC5 | — | | | free (ADC) |
 | 56 | PB0 | — | | | free (ADC) |
 | 57 | PB1 | — | | | free (ADC) |
@@ -394,14 +399,14 @@ that sleep sleep by their own pins — the converter's `PDWN`, the amplifiers' `
 | 108 | PG4 | `ORA` | GPIO | in | channel A overrange — polled per block, not an interrupt |
 | 109 | PG5 | `ORB` | GPIO | in | channel B overrange |
 | 110 | PG6 | — | | | free |
-| 111 | PG7 | `PD_AMP1` | GPIO | out | channel 1's `THS4551` `PD` |
-| 112 | PG8 | `PD_AMP2` | GPIO | out | channel 2's |
+| 111 | PG7 | `PD_AMP1` | GPIO | out | channel 1's `THS4551` `PD`, 100 kΩ to ground |
+| 112 | PG8 | `PD_AMP2` | GPIO | out | channel 2's, 100 kΩ to ground |
 | 113 | VSS | | | | |
 | 114 | VDD33USB | tied to `VDD` | | | USB unused |
 | 115 | PC6 | `HV_CLK` | `TIM3_CH1` (AF2) | out | 2¹⁷ Hz, the kV source's clock — through the outbound translator, 33 Ω, to `HV CLK`; 100 kΩ to ground at the pin |
 | 116 | PC7 | — | | | free |
 | 117 | PC8 | `ALERT` | GPIO, EXTI | in | through the translator — the power body's `INA237`; 100 kΩ to ground on the 3.3 V side, high = alarm |
-| 118 | PC9 | `ENC` | `MCO2` — PLL2 `P` | out | **88.080384 MHz** — through a `74AUC2G34` tight against the converter, one gate to its `CLK+` (÷2 inside → the 44.04 encode, the grid), one to `PDCK` |
+| 118 | PC9 | `ENC` | `MCO2` — PLL2 `P` | out | **88.080384 MHz** — speed 11, `HSLV0` on; through a `74AUC2G34` tight against the converter, one gate to its `CLK+` (÷2 inside → the 44.04 encode, the grid), one to `PDCK` |
 | 119 | PA8 | — | | | free |
 | 120 | PA9 | — | | | free |
 | 121 | PA10 | — | | | free |
@@ -469,7 +474,7 @@ PF7–PF10 · PF13–PF15 · PG6 · PG9 · PG13–PG15 · PH4–PH8 · PH13 · P
 
 | timer | bits | kernel | pins | job |
 |---|---|---|---|---|
-| **TIM4** | 16 | 2²⁸ | CH1 → PB6, CH2 ← PB7 | the ranging turnaround: one-pulse, triggered by the capture on CH2, the return raised on CH1 after `CCR` ticks; PWM-input mode on CH2 measures the incoming pulse's width. 244 µs of range at 2²⁸ — a port past 24 km runs it at ÷4 |
+| **TIM4** | 16 | 2²⁸ | CH1 → PB6, CH2 ← PB7 | the ranging turnaround: one-pulse, triggered by the capture on CH2, the return raised on CH1 after `CCR` ticks; CH2 captures both edges, so its second reading is the incoming pulse's width. 244 µs of range at 2²⁸ — a port past 24 km runs it at ÷4 |
 | **TIM2** | 32 | 2²⁸ | CH2 capture ← PB3 | the free-running timebase; the capture of the card's frame start places the round on the grid |
 | **TIM3** | 16 | 2²⁸ | CH1 → PC6 | the kV source's clock: PWM, period 2048, compare 1024 — 2¹⁷ Hz at half duty; the output held low off the station's clock (`../photon/FIRMWARE.md`, B2) |
 | TIM1 · TIM5 · TIM8 · TIM12–TIM17 · LPTIM1–LPTIM5 | | | | free |
@@ -553,7 +558,7 @@ A header and not the 12 V's terminal, so that the 12 V cannot be put on it: `SYN
 | APB1/2 | ÷2; the timer kernels at 2²⁸ |
 | PLL2 | M 1 · N 84 · **P 4** → VCO 352.321536 MHz — inside the wide VCO's 128–560 MHz, the only range a 4.19 MHz input may drive — `P` **21 × 2²² = 88.080384 MHz**, out on `MCO2` (PC9) as the converter's clock and the PSSI's `PDCK`. Integer, off the same 2²² reference; no fractional divider |
 | the converter's clock | **88.080384 MHz** on PC9 `MCO2` to the converter's `CLK+` and to `PSSI_PDCK` alike; the converter's ÷2 makes the **44.040192 MSPS** encode — the grid; nothing comes back from the converter |
-| OCTOSPI kernel | 2²⁸ ÷ 4 = **2²⁶** — the PSRAM's clock, octal DDR |
+| OCTOSPI kernel | 2²⁸ ÷ 8 = **2²⁵** — the PSRAM's clock, octal DDR |
 | the clock gone | HSI fallback and the degraded flag; the off sequence drops the clock the same way and the returning feed is the wake (`../../../core/PROTOCOL.md` §7) |
 
 Two integer PLLs off the one 2²² reference and no fractional divider anywhere. The encode is not a
@@ -563,21 +568,21 @@ multiply and one shift, with no remainder.
 ### The PSRAM — a position on the board
 
 **`APS25608N-OBR-BD`, 32 MB octal PSRAM, 1.8 V, on OCTOSPI1 port 2 in octal DDR memory-mapped mode
-at 2²⁶** — the drawing carries the position whether or not it is loaded. **32 MB is the smallest
+at 2²⁵** — the drawing carries the position whether or not it is loaded. **32 MB is the smallest
 octal part made at this speed**; a smaller one would not be cheaper. The figures are the sheet's (AP
 Memory rev. 1.2).
 
 | | |
 |---|---|
-| the part | **`APS25608N-OBR-BD`** — 256 Mb (32 M × 8), octal SPI DDR, 1.62–1.98 V; **mini-BGA 24, 6 × 8 × 1.2 mm, pitch 1.0 mm, ball 0.4 mm**, package code `BD`; the standard grade, `T_C` −40…85 °C (`-OBRX-BD` is the 105 °C grade and is not needed). 200 MHz on the sheet, 2²⁶ here |
-| the balls | `CE#` A2 · `CLK` B2 · `DQS/DM` C3 · `ADQ0` D3 · `ADQ1` D2 · `ADQ2` C4 · `ADQ3` D4 · `ADQ4` D5 · `ADQ5` E3 · `ADQ6` E2 · `ADQ7` E1 · `VDD` D1, E4 · `VSS` C1, E5 · `RST#` A3 · `RFU` C2 (a second `CE#`, left open) · the rest `NC`. **`VDDQ` is `VDD` inside the part** — two supply balls, one rail |
+| the part | **`APS25608N-OBR-BD`** — 256 Mb (32 M × 8), octal SPI DDR, 1.62–1.98 V; **mini-BGA 24, 6 × 8 × 1.2 mm, pitch 1.0 mm, ball 0.4 mm**, package code `BD`; the standard grade, `T_C` −40…85 °C (`-OBRX-BD` is the 105 °C grade and is not needed). 200 MHz on the sheet, 2²⁵ here |
+| the balls | `CE#` A3 · `CLK` B2 · `DQS/DM` C3 · `ADQ0` D3 · `ADQ1` D2 · `ADQ2` C4 · `ADQ3` D4 · `ADQ4` D5 · `ADQ5` E3 · `ADQ6` E2 · `ADQ7` E1 · `VDD` D1, E4 · `VSS` C1, E5 · `RST#` A4 · `RFU` C2 (a second `CE#`, left open) · the rest `NC`. **`VDDQ` is `VDD` inside the part** — two supply balls, one rail |
 | `RESET#` | **left open** — a weak pull-up inside; the firmware resets by the Global Reset command (four clocked `CE#` lows) after the 150 µs power-up phase |
 | power-up | `CE#` tracks `VDD` within 200 mV and `CLK` stays low through the first 150 µs — the **10 kΩ pull-up on `NCS`** and the MCU's pins at reset do both; Halfsleep and deep power-down are usable only 1 ms and 500 µs after that |
 | the bus | `IO0`–`IO7` PF0–PF2 · PF3 · PG0 · PG1 · PG10 · PG11 · `DQS` PF12 · `CLK` PF4 · `NCS` PG12; `NCLK` PF5 not used, single-ended clock. Source-synchronous: no series part on the data lines or `DQS`, traces ≤ 30 mm and matched to ±5 mm over an unbroken ground — **the sheet allows 15 pF of load**, and the pads are 5–6 pF; **33 Ω at the MCU's `CLK` pad**, the house series part on a fast line. Output drive 25 Ω, the default |
 | `NCS` | **10 kΩ to the 1.8 V** — deselected while the MCU's pins are high-Z at boot, and the power-up condition above |
 | decoupling | **the sheet's two**: a low-ESR **1 µF** at the supply balls (the house 1 µF 50 V) and a **10 µF** beside the part (the house 10 µF 50 V 1206) for the self-refresh bursts — 25 mA peaks of tens of µs in standby, which the regulator does not see. No filter part: a digital load on a digital rail |
-| current | **≤ 20 mA while a record is written** (the sheet: 5 mA at 13 MHz, 19 mA at 133 MHz, 2²⁶ between them); standby **≤ 680 µA at 85 °C**, 90 µA typical at 25 °C; Halfsleep 40 µA typical, deep power-down ≤ 20 µA — none of them worth a mode on a board whose rails are sized for full load |
-| clock | 2²⁶ = 67.108864 MHz, the OCTOSPI kernel at 2²⁸ ÷ 4; DDR, so 134 MB/s on the bus — a 120 kB record is under a millisecond. **Write latency code 4 (`MR4[7:5]` = 100b, `F_max` 109 MHz)** — the default code 5 also holds, code 3 stops at 66 MHz and is under the clock. **`CE#` low ≤ 4 µs a burst (`t_CEM`)**: the OCTOSPI's `REFRESH` field caps a memory-mapped access at 268 clocks, so the peripheral breaks long DMA transfers by itself |
+| current | **≤ 20 mA while a record is written** (the sheet: 5 mA at 13 MHz, 19 mA at 133 MHz, 2²⁵ between them); standby **≤ 680 µA at 85 °C**, 90 µA typical at 25 °C; Halfsleep 40 µA typical, deep power-down ≤ 20 µA — none of them worth a mode on a board whose rails are sized for full load |
+| clock | 2²⁵ = 33.554432 MHz, the OCTOSPI kernel at 2²⁸ ÷ 8: port 2 takes 100 MHz in octal DDR at 1.8 V, but 45 MHz with data lines on PF0 and PF1, where `IO0` and `IO1` are (DS13195, Table 91, note 6). DDR, so 67 MB/s on the bus — a 120 kB record is two milliseconds. The default write latency, code 5, holds, and so does the shortest, code 3, `F_max` 66 MHz. **`CE#` low ≤ 4 µs a burst (`t_CEM`)**: the OCTOSPI's `REFRESH` field caps a memory-mapped access at 134 clocks, so the peripheral breaks long DMA transfers by itself |
 | when it runs | **not in the base build** — the position is loaded on `Quark-Photon` for the burst records (`../photon/FIRMWARE.md` §B6); this board's image writes nothing there and the footprint stays open |
 
 ### Analogue and reference

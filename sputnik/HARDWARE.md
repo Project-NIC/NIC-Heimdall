@@ -76,7 +76,7 @@ in-box cable instead — the NodBus socket to a card's port, the time port to Kr
 | 4 | `RXD` | PB7, `USART1_RX` / `TIM4_CH2`, and PB3, `TIM2_CH2` capture, on the same net |
 | 5 | `ID` | PC0 `ID_D`, ADC, **10 kΩ 1 % to `VREF+`** |
 | 6 | `ID_RET` | **3.3 kΩ to ground** — Sputnik, 0.25, landing on the card's `ID` across a crossed cable |
-| 7 | `RXD_ECHO` | PD9, `USART3_RX` — the echo check |
+| 7 | `RXD_ECHO` | PD9, `USART3_RX` — the echo check; **4.7 kΩ from `TXD`**: in the box, where the cable leaves this pin out, the board hears itself, and a seated communication board drives over it |
 | 8 | `DE` | PE2, GPIO |
 | 9 | `B_DIR` | **tied to ground** — this end listens on channel B |
 | 10 | `LINE_EN` | **10 kΩ to 3.3 V**, no processor pin |
@@ -226,7 +226,7 @@ PC3–PC5 · PC9–PC15 · PD0–PD3 · PD5–PD8 · PD11–PD13 · PD15 · PE0 
 
 | timer | bits | kernel | pins | job |
 |---|---|---|---|---|
-| **TIM4** | 16 | 2²⁷ | CH1 → PB6, CH2 ← PB7 | the ranging turnaround: one-pulse, triggered by the capture on CH2, the return raised on CH1 after `CCR` ticks; PWM-input mode on CH2 measures the incoming pulse's width |
+| **TIM4** | 16 | 2²⁷ | CH1 → PB6, CH2 ← PB7 | the ranging turnaround: one-pulse, triggered by the capture on CH2, the return raised on CH1 after `CCR` ticks; CH2 captures both edges, so its second reading is the incoming pulse's width |
 | **TIM2** | 32 | 2²⁷ | CH2 capture ← PB3, CH1 capture ← PA15 | the free-running timebase; the card's frame start places the round on the grid, and the UM980's PPS captured on the same counter is the receiver's epoch on that grid — what `BUS.md`'s epoch is stamped against |
 | **TIM3** | 16 | 2²⁷ | CH1 → PC6, CH2 ← PC7 | the clock run's turnaround: Kronos fires, this board returns the edge after `CCR` ticks |
 | TIM1 · TIM5 · TIM8 · TIM12 · TIM15 · LPTIM1 · LPTIM2 | | | | free |
@@ -321,14 +321,16 @@ and not supported by the module's firmware.
 | 13 · 22 · 23 `RSV` and every `NC` | | open, as the sheet requires |
 
 **The antenna feed — the sheet's figure 3-2, on the board's own bias rail.** The antenna's LNA takes
-its supply over the coax from **`ANT_BIAS`, a branch of the 3.3 V behind its own shielded 2.2 µH
-`WPN252012H2R2MT` with the house π pair and a 100 mA polyfuse** — its own rail, so that what the
-coax brings in lands on this branch and not on the module's `VCC`. From there: **`L_FEED` 68 nH
-0603 RF inductor** onto the antenna node; **100 nF ∥ 100 pF** at the bias side of the inductor;
-**`C_BLK` 100 pF** from the antenna node into `ANT_IN`; on the antenna node an ESD part rated for
-the GHz line, **`TPD1E05U06`** (0.5 pF); on the bias a TVS of the rail's class, **`SMF5.0A`**. The
-kiloampere part of the coax's protection is the two DC-pass gas arrestors of the cabling section,
-not these.
+its supply over the coax from **`ANT_BIAS`, 5.0 V from an `LMR43610` of its own** (*Power*) through
+the shielded 2.2 µH `WPN252012H2R2MT` with the house π pair and a 100 mA polyfuse — its own rail, so
+that what the coax brings in lands on this branch and not on the module's `VCC`. **Not 3.3 V**: the
+antennas below ask 3.3 V at least at their own socket and take 45–60 mA (Harxon's sheets of the
+three), and the fuse, the coil and the coax would each take their part of it. From there: **`L_FEED`
+68 nH 0603 RF inductor** onto the antenna node; **100 nF ∥ 100 pF** at the bias side of the
+inductor; **`C_BLK` 100 pF** from the antenna node, then **a π pad of three 0402 resistors and a
+second 100 pF** into `ANT_IN`; on the antenna node an ESD part rated for the GHz line,
+**`TPD1E05U06`** (0.5 pF); on the bias a TVS of the rail's class, **`SMF5.0A`**. The kiloampere part
+of the coax's protection is the two DC-pass gas arrestors of the cabling section, not these.
 
 - **UART** to the STM32H523 (one enclosure — no RS-485 to the receiver): COM1 the node's own GNSS
   processing, **COM2 the lean time stream, relayed by the H523 onto the clock run** — so the
@@ -354,8 +356,11 @@ TEC). Key parameters:
 - **Band coverage** 1165–1300 MHz (L5 / L2 / E5 / E6 / B2 / B3) **and** 1525–1610 MHz
   (L1 / E1 / B1 / G1). No S-band element: the UM980 tracks NavIC on L5 alone.
 - **Active LNA** ~38–40 dB — **the sheet's optimum is 18–36 dB at `ANT_IN`**, so the coax loss is
-  counted in, and a short run with a 40 dB antenna takes a 3–6 dB inline pad at the board — powered
-  over the coax from the board's `ANT_BIAS`, 3.3 V (*GNSS Receiver*, the feed network).
+  counted in, and what is over it goes in the pad behind `C_BLK` (*GNSS Receiver*, the feed
+  network): 0 Ω and two empty places as built; 292 · 17.6 · 292 Ω for 3 dB, 150 · 37.4 · 150 Ω for
+  6 dB with a 40 dB antenna on a short run, 68 · 154 · 68 Ω for 16 dB with a 50 dB one. **Never a
+  plain pad in the coax**: it would load and drop the antenna's supply. The bias is the board's
+  `ANT_BIAS`, 5.0 V.
 - **Phase-centre stability** and **multipath rejection** — the dominant low-elevation
   TEC error; low-elevation satellites are **flagged as lower-quality but not gated out**
   (all satellites are taken — `BUS.md`, *Rate and bandwidth*).
@@ -364,7 +369,7 @@ TEC). Key parameters:
 |---|---|---|
 | Research / best | Tallysman VeroStar VSP6037L, Harxon HX-CSX601A | full-GNSS + L-band, excellent multipath rejection |
 | Mid | Beitian BT-300 / BT-200 | full multi-band, good value |
-| Survey / choke-ring | Harxon HX-CHX600A | best phase-centre stability for fixed installs |
+| Survey / choke-ring | Harxon HX-CGX601A | best phase-centre stability for fixed installs; Ø379 mm, 10.5 kg, 50 dB of gain — the 16 dB pad |
 
 ---
 
@@ -443,18 +448,20 @@ moving the signal.
 ## Power
 
 **Sputnik takes 12 V on its two terminals — two two-pole `DGPS2.5R-5.0`, an input and a tap — and
-makes its one rail from it.** What reaches it is the 12 V — the battery wire tapped on its own
+makes its two rails from it.** What reaches it is the 12 V — the battery wire tapped on its own
 terminals through its own fuse in the enclosure's fuse field, sized by the construction, where it
 shares the head's enclosure, the unit power board's 12 V where it stands outside — behind one
-**`5.0SMDJ14A`** across the input, and **one `LMR43610` at 3.3 V** on the board feeds everything
-(`../galvani/README.md`). No protection ladder: that lives on the Galvani boards, and the 485 begins
-there. The buck's `MODE` strap is auto — nothing on this board listens in a band.
+**`5.0SMDJ14A`** across the input. **One `LMR43610` at 3.3 V** feeds the whole board
+(`../galvani/README.md`), **a second one at 5.0 V the antenna alone** — the same cell with `R_FBT`
+30 kΩ and `R_FBB` 7.5 kΩ (`../galvani/HARDWARE.md`, *The buck cell*). No protection ladder: that
+lives on the Galvani boards, and the 485 begins there. The buck's `MODE` strap is auto — nothing on
+this board listens in a band.
 
 **Everything on this board runs off that 3.3 V, the UM980 included.**
 
 **The GNSS module takes the same rail.** It draws 145 mA typical and 180 mA at most, with an inrush
 into its own capacitors at power-on, and the `LMR43610` is a 1 A part — enough for the H523, the
-module, the antenna's bias and the sockets. The module asks ≤ 50 mV of ripple on its 3.0–3.6 V; the
+module and the sockets. The module asks ≤ 50 mV of ripple on its 3.0–3.6 V; the
 buck's own ripple into its 10 µF bank and the three 10 µF at the module's pins is millivolts. A
 linear stage in front of it would pay ~0.35 W for noise performance the module is not known to need.
 **The bench criterion**: the UM980's C/N₀ on the board's 3.3 V against a linear-fed 3.3 V, the same

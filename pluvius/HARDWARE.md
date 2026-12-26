@@ -243,7 +243,7 @@ rule are the same on both:
 
 | | flow | power | 18 L · a litre | tubing |
 |---|---|---|---|---|
-| **`KPHM600`** — **the build** | **≥ 600 ml/min** brushless, ≥ 540 brushed at 24 V (its manual, CPBZ-KPHM600-01) | **12 W, 0.4 A at 24 V** | **~30 min** · ~100 s | `B17`, BPT, ID 6.4 × OD 9.6 mm, 1000 h |
+| **`KPHM600`** — **the build** | **≥ 600 ml/min** brushless, ≥ 540 brushed at 24 V (its manual, CPBZ-KPHM600-01) | **12 W** rated, 0.4 A at 24 V on water with no back pressure | **~30 min** · ~100 s | `B17`, BPT, ID 6.4 × OD 9.6 mm, 1000 h |
 | **`KPHM900`** — the option | **700–900 ml/min** at 300 rpm, three rollers | **22 W** — 1.5 A on the 12 V line, **~0.9 A at 24 V by the watts**; the maker publishes no 24 V current line | **~23 min** · ~70 s | `B24`, BPT, ID 6.4 × OD 11.4 mm, 1000 h |
 
 **The motor** decides whether the head brings its own pulse and how it ages. Every other section of
@@ -386,8 +386,9 @@ pumps on for it, so its `EMPTY` stands ~150 g higher (`FIRMWARE.md` §5; `../pal
 - **the runs and the ceilings:** this board runs the head a minute at a time and reads the
   weight between runs (*Detecting a dead drain*); a cycle ends at 10 minutes on this board and at
   12 on Palatine — the head is never told a duration, the ceilings only catch a bit that stuck. A
-  cycle a ceiling ends starts again if the weight is still above `THRESH`, so a full vessel is
-  emptied in instalments
+  cycle a ceiling ends starts again if the weight is still above `THRESH`, **once Palatine has
+  dropped the 24 V and written `HEAD` 0**, so a full vessel is emptied in instalments and
+  Palatine's own ceiling counts each one from its start
 - **standing loss:** none — the power board stands off with `ENABLE` low between drains, minutes a
   year of running (*The head*)
 - **the cable:** 2-core, 2× 1.5 mm² is plenty, on `DGPS2.5R-5.0` at both ends, in the arm's conduit;
@@ -465,15 +466,17 @@ bottom is one out at the top, and the head occludes when it stops, so nothing si
 **The tube is a thermoplastic elastomer and never silicone.** `PharMed BPT`, `Norprene` or
 `Tygon LFL`: an order more flex life than silicone and far less **compression set** — and a set is
 exactly what walks the volume per revolution. Both heads ship on `BPT`, `B17` on the 600 and `B24`
-on the 900, rated 1000 h. **The tube is a consumable** — at minutes a year of running even a 200 h
+on the 900, rated 1000 h. **The hours never run out** — at minutes a year of running even a 200 h
 tube outlives the station, so it is chosen on cold behaviour and set, never on rated hours.
 
 **Freezing.** The head sits at the gauge, above ground, at most in a box with the electronics, and
 at −40 °C that box freezes; nothing is built to stop it, because when the vessel is ice there is
 nothing to pump. **Draining happens above freezing; below it the unit accumulates**, which the
-18 L reserve also serves — 900 mm of rain. The thermometers say when it freezes and the
-firmware starts no drain then, so the head never runs outside the maker's 0–40 °C; a head with
-control wires empties its tube after every cycle, so nothing stands in it to freeze. **No heater,
+18 L reserve also serves — 900 mm of rain. **No drain is started while the lower of the two
+thermometers is under 0 °C**: `TEMP1` beside the cell is at the head's temperature, while the water
+`TEMP2` stands in holds 0 °C for a day as it freezes; so the head never runs outside the maker's
+0–40 °C. A head with control wires empties its tube after every cycle, so nothing stands in it to
+freeze. **No heater,
 no winter mode.** **The vessel may ice over and thaw as it likes — weight is weight.** What that
 costs, in WMO's terms (chapter 6, §6.3.1): **below 0 °C the gauge reads the water equivalent of
 what fell when it melts, not when it fell**, and **wet snow can cap the orifice** — a blocked catch
@@ -492,7 +495,7 @@ mm of rain. A polled arm carries no clock — a local 2²⁴ crystal, one RS-485
 ```
    four wires ── A · B · 12 V · GND        the arm's isolated 12 V
        │
-       ├── A/B ──▶ 2× 10 Ω series + SM712 ──▶ THVD1450 ──▶ the MCU's USART   (any arm)
+       ├── A/B ──▶ SM712 ──▶ 2× 10 Ω series ──▶ THVD1450 ──▶ the MCU's USART   (any arm)
        │
        ├── 12 V ─▶ 2× 5.0SMDJ18A, bulk ─▶ LMR43610 ─▶ 3.3 V ──┬─▶ the MCU and the THVD1450 — they do not care
        │                                                   └─▶ 2.2 µH + 10 µF + 100 nF ─▶ ADS1235 DVDD — a converter's digital supply, no LDO
@@ -562,7 +565,7 @@ at 5 V) and 7 Ω on the N side (the CJ `2N7002` at 5 V and 50 mA), 14 mA through
 the two phases differ a little and the combination of the pair absorbs that too. The excitation
 polarity reverses between conversions and the pair is combined, which cancels **thermocouple EMFs**
 across the cell and its wiring (µV-class, a gram on a 30 kg span, weather-dependent), **the
-converter's own offset and its 1/f drift** — exactly where a once-a-minute measurement lives — and
+converter's own offset and its 1/f drift** — exactly where a weight read over hours lives — and
 **parasitic DC** in the wiring — and no DC stands across the cell's joints, so moisture on a
 terminal neither corrodes nor polarises it. With the ratiometric reference beside it, the front's
 drift is chopped out rather than specified out, which is why the electronics need not be a precision
@@ -574,7 +577,8 @@ purchase; what remains is the cell's ageing, and the drain policy handles that.
 converter itself, once per conversion. **The start-conversion delay is `DELAY[3:0]` = 0110, 189
 µs**: the sheet asks for at least 15 time constants of the input and reference filters, and the
 slower of them is the signal side — the bridge's 350 Ω plus the two 100 Ω legs into 10.5 nF, 5.8 µs,
-so 87 µs — which 189 µs clears twice over; a once-a-minute measurement pays nothing for the margin.
+so 87 µs — which 189 µs clears twice over, and at 19 conversions a second it costs 0.4 % of the
+time.
 A reversal that has not settled before the conversion would put the error back.
 
 ### ADS1235 front-end (6-wire load cell, `CELL`)
@@ -591,7 +595,7 @@ A reversal that has not settled before the conversion would put the error back.
   sub-regulator's output. **`AVDD`** 5.0 V and **`DVDD`** 3.3 V: 1 µF + 100 nF at each pin. The
   sheet's values (SBAS824). **`CLKIN`** to `DGND`: the internal oscillator.
 - PGA 64×. `AVDD` and the excitation share the one LDO, so the ratiometric cancellation holds;
-  the LDO runs whenever the 12 V is there and the converter sleeps by `PWDN#`.
+  the LDO and the converter run whenever the 12 V is there, `PWDN#` held high.
 
 ### Connectors
 

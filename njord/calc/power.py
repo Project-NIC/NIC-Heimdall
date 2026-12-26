@@ -25,7 +25,7 @@ def radio_mAs(sf, tx_mA, bw=125e3):
 SLEEP_uA = 4.3 + 0.8 + 1.62 + 0.55            # nRF54LM20A · nPM1300 · Wio-SX1262 · BMP585 deep standby — the SHT45s' branches switched off
 SENSE_uAs = 2 * 0.4 + 1.3                     # two SHT45 · BMP585 — a reading each, from the 1 Hz figures
 MCU_mA, MCU_S = 5.0, 0.1                      # the processor running, 0.1 s a wake — GUESS both, to be measured
-CELL_mAh = 1300 * 0.6                         # the cell is open (../ratatoskr/HARDWARE.md §1): an 18650's 1 300 mAh, the lower bound, ~60 % of it between 2.7 and 3.6 V (GUESS)
+CELL_mAh = 1300 * 0.72                        # the cell is open (../ratatoskr/HARDWARE.md §1): an 18650's 1 300 mAh, the lower bound, 72 % of it between 2.75 and 3.6 V (../../core/POWER.md §3)
 
 print("RATATOSKR — a day")
 for label, sf, tx, bw in (("B, 5 mW SF7/250 (14 dBm's current the ceiling)", 7, 45, 250e3),

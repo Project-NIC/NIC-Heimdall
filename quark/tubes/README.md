@@ -32,8 +32,8 @@ Two physically different jobs share one moderator / reflector / lead assembly (`
 - **Neutrons.** A neutron is uncharged — it must first be converted. Two routes, both
   on cheap **stainless-wall SI-22G** GM tubes (family **(b)** and **(c)** in
   `../NEUTRONS.md`):
-  prompt **gamma from ¹⁵⁷Gd capture** (~1 % efficiency, but allows a sub-ms
-  coincidence window) or **delayed hard beta from an activation foil** (~30× more
+  prompt **gamma from ¹⁵⁷Gd capture** (~2–4 % of the captures, but allows a sub-ms
+  coincidence window) or **delayed hard beta from an activation foil** (~7× more
   efficient per capture, but delayed by a half-life). Efficiency is honestly **~1–2 %**;
   the network, not the single node, is the instrument.
 
@@ -95,9 +95,9 @@ form on any detector: **generate HV at the head end and run it up the cable; at 
 sits only the detector — plus a read-amp where the signal needs one.** What is allowed to travel
 is set by *signal integrity*, not convenience:
 
-- **A robust volt-level pulse (GM tubes — Photon, Gadolin) goes straight down the cable.** No
-  charge front to protect, so the whole detector head stays put and **only the HV source peels
-  off** ([`gadolin/HARDWARE.md`](gadolin/HARDWARE.md) §2).
+- **A GM pulse (Photon, Gadolin) goes down the cable as a logic edge**, made by one transistor at
+  the tube. No charge front to protect, so the whole detector head stays put and **only the HV
+  source peels off** ([`gadolin/HARDWARE.md`](gadolin/HARDWARE.md) §2).
 - **A charge front (the He³ tube) must be converted at the tube.** The transimpedance stage sits
   millimetres from the cathode; the cable carries the kV up, the 3.3 V up and the comparators'
   pulse down ([`helion/HARDWARE.md`](helion/HARDWARE.md) §1). The kV source stays on its own board.
@@ -145,6 +145,7 @@ tubes/        Quark-Tubes — the board and the unit  mini 2
 | [`HEADS.md`](HEADS.md) | the GM head (K1–K3, filters, the tube board, the background at commissioning) |
 | [`helion/`](helion/) | Helion — the He³/BF₃ head on K4 and the kV source |
 | [`gadolin/`](gadolin/) | the Gadolin/Rhodion ring — its board and its construction |
+| [`calc/`](calc/) | a GM pulse at the cathode and in its transistor (`gm_pulse.py`), run as it stands |
 
 ## Licence
 

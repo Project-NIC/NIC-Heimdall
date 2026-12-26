@@ -255,7 +255,7 @@ same way (`../galvani/README.md`, *The rails*). **One rail, 3.3 V, off the house
 rail comes from the Mayak or a card.
 
 **`LMR43610R3RPER`**: `RT` 7.50 kΩ → 2.08 MHz, auto mode by the `R3` order code; 4.7 µH
-shielded, `I_SAT` ≥ 3.5 A; `R_FBT` 30 kΩ / `R_FBB` 13 kΩ → 3.31 V, `C_FF` 22 pF C0G across
+shielded, `I_SAT` ≥ 4 A; `R_FBT` 30 kΩ / `R_FBB` 13 kΩ → 3.31 V, `C_FF` 22 pF C0G across
 `R_FBT`; `C_IN` 4.7 µF 50 V + 100 nF at `VIN`; `C_OUT` 3× 10 µF 1206 + 100 nF; `VCC` 1 µF;
 `BOOT` 100 nF to `SW`; `PGOOD` to PD14 through 100 kΩ to 3.3 V. The 12 V node carries 47 µF 50 V
 hybrid polymer + 10 µF 50 V 1206 + 100 nF at the terminals.
@@ -436,7 +436,7 @@ ratio and the rail's tolerance drops out.
 | `TMP117` | 1 | beside the TCXO, I2C3 |
 | `DS91C176TMAX/NOPB`, SOIC-8 | 2 | the time bus's drivers, CLK and PPS |
 | `LMR43610R3RPER` | 1 | 12 V → 3.3 V |
-| 4.7 µH shielded, `I_SAT` ≥ 3.5 A | 1 | the buck |
+| 4.7 µH shielded, `I_SAT` ≥ 4 A | 1 | the buck |
 | `BX2.54-2xNA`, 2×5 | 1 | the time connector |
 | `BX2.54-2xNA`, 2×6 | 2 | `TIME IN 1`, `TIME IN 2` |
 | `DGPS2.5R-5.0`, two-pole | 2 | the 12 V, input and tap |

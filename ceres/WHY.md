@@ -100,8 +100,9 @@ ceramics; the ring follows the tallest part.
 
 ## Epoxy as the one fill — superseded by the condition
 
-The fill was named epoxy; the build needs one that is inert and takes up little water. Low-uptake
-epoxy is the reference, and any compound meeting both serves.
+The fill was named epoxy; the build needs one that is inert, takes up little water and stays soft. A
+flexible low-uptake epoxy is the reference, and any compound meeting the three serves. A hard one
+pulls the measuring glass past its long-term strength ~15 K above the temperature it was poured at.
 
 ## The 47 µF hybrid polymer on the 12 V input — superseded by ceramics
 
@@ -122,7 +123,7 @@ against a node of the 100 pF class. Now `CURVE` at `0x0020–0x003F` and `C` in 
 
 ## One switch a detector, `IN−` on `VOCM` — superseded by the crossed pair
 
-With `IN−` fixed at 1.65 V and `IN+` moving from 0.41 to 2.89 V, the converter's common mode ran
-from 1.03 to 2.27 V, and the H523 wants it within 10 % of half of `VREF+`, 1.49 to 1.82 V. Reading
+With `IN−` fixed at 1.65 V and `IN+` behind its RC moving up to 2.26 V, the converter's common mode
+ran up to 1.96 V, and the H523 wants it within 10 % of half of `VREF+`, 1.49 to 1.82 V. Reading
 one input against ground would keep the part inside its sheet at half the signal. The second switch
 is cents and gives twice.

@@ -46,8 +46,8 @@ no spectrum (`BUS.md`).
 | 2 | RC | **there is no crystal on this board** — the HSI runs the core and the UART through PLL1 (`M` 8, N 33 + `FRACN`, SYSCLK 2²⁷), free-running for now and disciplined by the rung from step 8 on (§A5); the flash cells read (§A9): the set, the payload mode, the tube type, the temperature coefficient, the HV setpoint window; the tag computed — CRC-16-CCITT over the 96-bit UID | a set that fails its check is no set |
 | 3 | the rail | `PGOOD` (PD14) read | low: `HEALTH` *rail*, `FAULT` up |
 | 4 | IDs | ADC1 reads `ID_D`, `ID_P` once, ratiometric | a ratio in no window is *unknown board*; the node runs |
-| 5 | the counters | TIM3, TIM8, TIM1, TIM15, TIM12 in external clock mode 1 on their CH1, input filter **4 samples of 2²⁷** (30 ns — a GM pulse is microseconds), counters cleared; the thirteen EXTI lines armed on the rising edge | — |
-| 6 | the thermometers | the five NTC dividers read once on ADC1, `NTC_EN` high for the conversions, 16× oversampled — a divider at full scale is an open pair, and the answers are the map of which head has its own; a head without one uses the board's. I2C1: the `INA237` configured; `ALERT` (PB13) an EXTI on the rising edge — high is the alarm, the 100 kΩ holds it low | not one answers: `HEALTH` NO_RESPONSE *thermometer*, the correction held at 1; one of several silent: the channel falls back to the board's sensor and `HEALTH` DEGRADED *thermometer* |
+| 5 | the counters | TIM3, TIM8, TIM1, TIM15, TIM12 in external clock mode 1 on their CH1, counters cleared: the three GM tubes' on the **falling edge**, input filter **8 samples of 2²²** (1.9 µs — a pulse holds its line low 6 µs at the least), the He³ head's two on the rising edge, **4 samples of 2²⁷** (30 ns); the thirteen EXTI lines armed on the falling edge | — |
+| 6 | the thermometers | the five NTC dividers read once on ADC1, `NTC_EN` high 10 ms before the first conversion, 16× oversampled — a divider at full scale is an open pair, and the answers are the map of which head has its own; a head without one uses the board's. I2C1: the `INA237` configured; `ALERT` (PB13) an EXTI on the rising edge — high is the alarm, the 100 kΩ holds it low | not one answers: `HEALTH` NO_RESPONSE *thermometer*, the correction held at 1; one of several silent: the channel falls back to the board's sensor and `HEALTH` DEGRADED *thermometer* |
 | 7 | HV | `HV_EN` high; `HV_MON` (PC2) read every 100 ms until it enters the persisted window, **2 s** at most | not in window: `HV_EN` low, `HEALTH` NO_RESPONSE *HV*, the node enrols and ships zeros |
 | 8 | the rung | the segment's rung on `ETR` (PA15) counted against the core for 10 ms: 2¹⁹ ± 3 %, the mini tier's one rung, and **the ratio sets `HSITRIM` coarsely**, landing the HSI inside `FRACN`'s pull range, stepped again whenever `FRACN` nears the edge of its window; the `FRACN` loop then takes over and runs for the board's life (§A5) | no edges: the core holds at its last code, silent, waiting |
 | 9 | enrol | §A4 | — |
@@ -117,16 +117,19 @@ path. A bin boundary is a compare on that counter, 2ⁿ ticks apart; `frame` inc
 **the discipline loop** — `TIM5` counting SYSCLK, latched by TIM2's frame compare, must read 1 048
 576 a frame (0.95 ppm a count, 0.0075 ppm on the one-second gate); the error is integrated into
 `FRACN` with the PLL running and dithered between two codes where it is finer than one; `HSITRIM` is
-set at bring-up by measurement, never by assuming the curve rises, stepped off the multiples of 32,
-and stepped one code toward the centre whenever `FRACN` nears the edge of its window — a land board
-drifts more over a year than `FRACN` alone can pull (`HARDWARE.md`, *The rung disciplines the
-core*). **No holdover table**: a lost rung mutes the node, the loop freezes on its last code, and on
-the rejoin it closes on the one-frame gate before the first frame goes out.
+set at bring-up by measurement, never by assuming the curve rises, stepped off the codes that bring
+`HSICAL` to a multiple of 32, and stepped one code toward the centre whenever `FRACN` nears the edge
+of its window — a land board drifts more over a year than `FRACN` alone can pull (`HARDWARE.md`,
+*The rung disciplines the core*). **No holdover table**: a lost rung mutes the node, the loop
+freezes on its last code, and on the rejoin it closes on the one-frame gate before the first frame
+goes out.
 
 **The thirteen-tube merge** reads TIM2 at every EXTI edge — a 1.9 µs grain at 2¹⁹ — and
 counts one neutron when one or more tubes fire within a **window of 16 µs** of the
 first: the arrival times are compared, not the pulses. A window opens on any edge, closes at
-16 µs, and every edge inside it is the same particle. The handler is 30 cycles.
+16 µs, and every edge inside it is the same particle. **An edge within 200 µs of the same line's
+last one opens nothing**: the tube is dead that long, and a line's slow rise at the end of a pulse
+may give a second edge. The handler is 40 cycles.
 
 ## A6. Acquisition — one bin
 
@@ -223,7 +226,8 @@ The H523's flash, in the node contract's append-only cells (`../../core/PROTOCOL
 USART1 · USART3; TIM2 on the rung; TIM3 · TIM8 · TIM1 · TIM15 · TIM12 counting; TIM4 ranging; TIM6
 the rung watchdog; fourteen EXTI; I2C1; ADC1 — under 2 % of the core at the ring's worst rate, a few
 thousand interrupts a second; `WFI` otherwise. **On a PC:** the merge against a synthetic ring
-pattern — thirteen edges within 10 µs counting once, two particles 20 µs apart counting twice; the
+pattern — thirteen edges within 10 µs counting once, two particles 20 µs apart counting twice, a
+line's second edge 50 µs after its first counting nothing; the
 derived arithmetic, a negative difference among it; the bin read at the compare; the register map;
 the cells. **On the bench:** a pulse generator into each timer input counted to the pulse over 10⁶
 pulses; the merge on a ring with a source; HV in window within 2 s of enable; the node in its slot

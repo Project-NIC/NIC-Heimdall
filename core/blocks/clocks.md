@@ -26,13 +26,14 @@ measures it.**
 | **NodBus units** — Quake, Tesla/Pip, Jansky, Marconi, the two scintillation `Quark` boards, Palatine, Sputnik | **none** | HSE bypass off the data body's `CLK`, 2²² |
 | **NodBus mini** — **Gauss, Pascal, `Quark-Tubes`** | **none** | **HSI into the PLL, the rung steering `FRACN`** — one clock tree across the tier |
 | **ModBus MODs** — Pluvius, Babel, Sakura, Ceres | **the house crystal**, 2²⁴ `SWXBEABVF0-16.777216` | HSE → PLL, M 2 · N 32; a polled arm carries no clock at all |
-| **Hermes** | **the house crystal**, 2²⁴ | HSE into SYSCLK, no PLL but for the FDCAN's 2²⁶ |
+| **Hermes** | **the house crystal**, 2²⁴ | HSE into SYSCLK, no PLL but for the FDCAN's 16.000 MHz |
 | **Njord** — the field units, Arke, Iris, Huginn | **their modules' own crystals**, 32.768 kHz the beat | not on the station's time: the receiver keeps the beat and the arrival is stamped (`../../njord/LINK.md` §5) |
 | the Linux modules on Jansky and Marconi | **the module's own crystal** | they only compute; no time of the station is taken from them |
 | sensor clocks, detector heads, `RM3100` | **none** | derived on `MCO` or a timer; the `RM3100`'s timebase is a resistor |
 
 **Every H523 board in the station but Hermes (2²⁴, straight off its crystal) runs SYSCLK 2²⁷ =
-134.217728 MHz off VCO 2²⁸, and every H7A3 board 2²⁸ off VCO 2²⁹** — what differs is only where the
+134.217728 MHz off VCO 2²⁸ — Jansky and Marconi, whose PLL also makes a converter's clock, off
+2²⁹ — and every H7A3 board 2²⁸ off VCO 2²⁹** — what differs is only where the
 PLL's input comes from. **On the mini tier that binary output is made by the loop and not by an
 oscillator's value**: the source is a 64 MHz RC whose nominal is not binary at all, and `FRACN` is
 what holds the VCO on 2²⁸.
@@ -72,7 +73,7 @@ crystal.**
 |---|---|---|
 | Bifrost / Argus | **none** | Kronos's 2²² on `OSC_IN` off the time bus, or the up port's; the card multiplies it and keeps no oscillator of its own |
 | NodBus units (Quake, Tesla/Pip, Jansky, Marconi, the two scintillation `Quark` boards, Palatine, Sputnik) | **none** | HSE bypass off the data body's `CLK`; the internal RC covers boot and handshake, where the 38k4 base rate tolerates ±1 % with margin |
-| sensor clocks — ADXL `EXT_CLK`, ICM `CLKIN`, the converters' `ENC` | derived on `MCO` or a timer | they inherit the wire; no local part anywhere |
+| sensor clocks — the ADXL355's `EXT_CLK`, the ADS127L14's `CLKIN`, the converters' `ENC` | derived on `MCO` or a timer | they inherit the wire; no local part anywhere |
 | detector heads (Photon, Helion, Gadolin/Rhodion) | **none — the heads carry no MCU** | they hand `Quark-Tubes` pulses on its EXTI lines and keep no time; the counting and the binning are the board's, on the rung it captures |
 | `RM3100` | **no oscillator — `REXT` is its timebase** | thin-film 0.1 %, 10–25 ppm: the sonde's precision "oscillator" is a resistor |
 
@@ -95,7 +96,7 @@ deep the body goes.
 these are potted or oil-filled bodies that pass hydrostatic pressure straight through to the
 parts; the tube wall protects nothing. It is the same rule that keeps a 1×9 optical module out of
 a sonde. **And the numbers close it**: a lid's stress goes as `p·(span/thickness)²`, so a 0.1 mm
-lid over a 2.5 mm span sees **~310 MPa at 5 bar, ~2 GPa at 30 bar and tens of GPa at 800 bar**
+lid over a 2.5 mm span sees **~310 MPa at 5 bar, ~2 GPa at 30 bar and ~30 GPa at 500 bar**
 against a few hundred MPa of yield. **Depth is not a grade question and no vendor rates it** —
 past the shallow envelope the part simply goes, and short of it it is still pulled off frequency
 by a stress nobody specifies. **So the position is deleted in both builds, not graded per build**
@@ -120,7 +121,7 @@ dropped on power (`../WHY.md`); if the loop falls short, the answer is a better 
 
 **What sets a sonde's depth is the cavity inventory and the mechanics, never the clock.** The sea
 build of both goes to **~250 m** (`../../gauss/CONSTRUCTION.md`), inside the 30 bar of Pascal's own
-gauge; the deep build to 8 km, where at 800 bar no sealed cavity of any size survives, is Atlantis's
+gauge; the deep build to 500 bar, where no sealed cavity of any size survives, is Atlantis's
 and shelved. The question to ask of every part is the same one: *does it contain gas?* The crystal
 did and is gone; a 1×9 optical module does and is already refused; MEMS packages do, which is why
 Gauss dropped the inclinometer; the MCU, the transils, the thermometer and the `RM3100` do not. What

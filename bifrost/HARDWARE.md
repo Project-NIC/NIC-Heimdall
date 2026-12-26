@@ -203,7 +203,7 @@ assigned or listed free — nothing is left to guess.*
 | timebase | **TIM2** (32-bit) | PA15 `PPS_K` capture on CH1 | free-running at 2²⁷; CH2–CH4 internal compares for the frame grid | never reset, read as differences |
 | the port clock | **MCO1** ← HSE | PA8; the gates' `OE_1`–`OE_4` on PE9 · PB14 · PB15 · PD8 | **one output for all four ports**, into the quad buffer's strapped inputs; the number is the card's role — **2²² on a Bifrost, 2¹⁹ on an Argus**, named by `ATTN`; each port's gate opened by its own `OE` | `MCO1SEL` = HSE, `MCO1PRE` **1** or **8** |
 | time bus label | **I2C1**, multi-master | PB8 `SCL` · PB9 `SDA` | Kronos's coarse second and quality, the Mayak's seed | 100 kHz |
-| power boards | **I2C3 · I3C1 · I3C2**, master on each — the label keeps I2C1 | I2C3 PD6 `SCL` · PD7 `SDA` · **I3C1 PD12 `SCL` · PD13 `SDA`** · **I3C2 PC10 `SCL` · PC11 `SDA`**, the two I3C in I²C legacy | the five ports' `INA237`s — **at most two sockets to a controller, because `A_SEL` is one bit and two boards on a bus are 0x40 and 0x41**: the up port and down port 1 on I3C1, down ports 2 and 3 on I2C3, down port 4 alone on I3C2. Each port's `A_SEL` is strapped in its socket, the first of a pair low and the second high (`../galvani/README.md`). **Not I2C2**: its only `SCL` pad is PB10 and its usable `SDA` pads are PB12, which is port 3's `TXD`, and PB3, which is `JTDO/TRACESWO` — the I3C pairs cost neither 100 kHz; **4.7 kΩ to 3.3 V on `SDA` and `SCL` of each of the three pairs**; **an `ALERT` pin per port, five of them, no wire-OR, each 100 kΩ to ground**: `ALERT_0` PC8 for the up port, `ALERT_1`–`ALERT_4` on PD4 · PD5 · PD10 · PD11 — **EXTI 8 · 4 · 5 · 10 · 11, five different numbers**, EXTI being shared by pin number across ports. Each rides its board's `ISO1642` channel B and is **high on alarm**, so a dark port reads quiet. A stuck `ALERT` on a wire-OR blinds every other port; a pin each makes it one board's fault |
+| power boards | **I2C3 · I3C1 · I3C2**, master on each — the label keeps I2C1 | I2C3 PD6 `SCL` · PD7 `SDA` · **I3C1 PD12 `SCL` · PD13 `SDA`** · **I3C2 PC10 `SCL` · PC11 `SDA`**, the two I3C in I²C legacy | the five ports' `INA237`s — **at most two sockets to a controller, because `A_SEL` is one bit and two boards on a bus are 0x40 and 0x41**: the up port and down port 1 on I3C1, down ports 2 and 3 on I2C3, down port 4 alone on I3C2. Each port's `A_SEL` is strapped in its socket, the first of a pair low and the second high (`../galvani/README.md`). **Not I2C2**: its only `SCL` pad is PB10 and its usable `SDA` pads are PB12, which is port 3's `TXD`, and PB3, which is `JTDO/TRACESWO` — the I3C pairs cost neither. 100 kHz: I3C1 and I3C2 take their clock from the HSI (`I3C1SEL`, `I3C2SEL` 10), since off 2²⁷ their 8-bit dividers end at 262 kHz (RM0481 Rev 6, §11.8.43 and §54.15.22); **4.7 kΩ to 3.3 V on `SDA` and `SCL` of each of the three pairs**; **an `ALERT` pin per port, five of them, no wire-OR, each 100 kΩ to ground**: `ALERT_0` PC8 for the up port, `ALERT_1`–`ALERT_4` on PD4 · PD5 · PD10 · PD11 — **EXTI 8 · 4 · 5 · 10 · 11, five different numbers**, EXTI being shared by pin number across ports. Each rides its board's `ISO1642` channel B and is **high on alarm**, so a dark port reads quiet. A stuck `ALERT` on a wire-OR blinds every other port; a pin each makes it one board's fault |
 | ID reads | **ADC1** | ten channels, a data-body and a power-body `ID` per port, below | one resistor per body, against 10 kΩ | read once at bring-up, before a port is fed |
 | clock in | **HSE bypass** | PH0 `OSC_IN` | the two joined 3-state buffers, one enabled by `ATTN`: 2²² either way — the time bus's (Bifrost) or the up port's (Argus) | PH1 unconnected |
 | debug | **SWD** | PA13 `SWDIO` · PA14 `SWCLK` | | no JTAG, no trace |
@@ -388,7 +388,7 @@ fitted once however many sockets share it; every `ALERT` **100 kΩ to ground, hi
 | 4 | `RXD` | PA1, `UART4_RX` / `TIM5_CH2` |
 | 5 | `ID` | PB0, `ADC12_INP9`, 10 kΩ 1 % to `VREF+` |
 | 6 | `ID_RET` | **1.8 kΩ 1 % to ground — 0.15, a card** |
-| 7 | `RXD_ECHO` | PD9, `USART3_RX` |
+| 7 | `RXD_ECHO` | PD9, `USART3_RX` — the echo check; **4.7 kΩ from `TXD`**: in the box, where the cable leaves this pin out, the board hears itself, and a seated communication board drives over it |
 | 8 | `DE` | PE15, GPIO |
 | 9 | `B_DIR` | **tied to ground** — this end listens on channel B |
 | 10 | `LINE_EN` | 10 kΩ to 3.3 V, no processor pin |
@@ -527,7 +527,7 @@ and a source power board takes the host side of its isolator from the same pins.
 
 **`LMR43620` — the down ports' cell**, the house cell one size up (`../galvani/HARDWARE.md`, *The
 buck cell*): `RT` 7.50 kΩ → 2.08 MHz, auto; **4.7 µH shielded, `I_SAT` ≥
-3.5 A**; `R_FBT` 30 kΩ / `R_FBB` 13 kΩ → 3.31 V, `C_FF` 22 pF C0G; `C_IN` 4.7 µF 50 V + 100 nF;
+4 A**; `R_FBT` 30 kΩ / `R_FBB` 13 kΩ → 3.31 V, `C_FF` 22 pF C0G; `C_IN` 4.7 µF 50 V + 100 nF;
 `C_OUT` 3× 10 µF 1206 + 100 nF; `VCC` 1 µF; `BOOT` 100 nF; `PGOOD` to PD14 through 100 kΩ.
 
 **The time-bus receivers are `THVD1450`, `RE#`, `DE` and `D` tied low**, on the processor's rail.
@@ -643,14 +643,14 @@ after `CCR` ticks and drops it at `ARR` — a pulse of programmed delay and prog
 of the unit's grid clock, with no CPU in the path. Before the measuring frame the processor switches
 the two pins' alternate functions from the USART to the timer and raises `DE`; after it, back. The
 constant is an exact number of ticks, known by construction; the jitter is the synchroniser's one
-tick — 7.45 ns on an H523 at 2²⁷, 3.73 ns on an H7A3 at 2²⁸. **The same timer, in PWM-input mode on
-the same `RXD`, captures both edges of the incoming pulse**, so the unit reports the width it
-received as a number in its next frame; the card's double capture on the return gives the up-path
-width, and the two together are what a loop would have given summed — separated by direction
+tick — 7.45 ns on an H523 at 2²⁷, 3.73 ns on an H7A3 at 2²⁸. **The same input channel captures both
+edges of the incoming pulse**, the first starting the counter, so the second reads the width, and
+the unit reports it as a number in its next frame; the card's double capture on the return gives the
+up-path width, and the two together are what a loop would have given summed — separated by direction
 instead. No board carries a loop.
 
 **What that asks of a board's pin-out, and nothing else:** `RXD` and `TXD` on channels of the
-same timer, `RXD` on CH1 or CH2. Every STM32 in the station has the mode; it is a line in each
+same timer, `RXD` on CH1 or CH2. Every STM32 in the station can do it; it is a line in each
 `HARDWARE.md`.
 
 **The H523 in LQFP100 has exactly the five pairs the card needs** (DS14540 Rev 3, Table 13;
@@ -756,7 +756,7 @@ microsecond.
 | `SN74LVC126A`, `RGY` | 1 | the port-clock buffer, one gate a down port |
 | `LMR43620` | 1 | the down ports' 3.3 V |
 | `TPS629206` | 2 | the processor's and the up port's 3.3 V |
-| 4.7 µH shielded, `I_SAT` ≥ 3.5 A | 1 | the `LMR43620` |
+| 4.7 µH shielded, `I_SAT` ≥ 4 A | 1 | the `LMR43620` |
 | 2.2 µH shielded, `WPN252012H2R2MT` (`C98350`) | 4 | the `TPS629206`s · `VDDA`, `VREF+` |
 | `BX2.54-2xNA`, 2×6 | 5 | the data bodies — the up port and four down |
 | `BX2.54-2xNA`, 2×4 | 5 | the power bodies |
@@ -769,7 +769,7 @@ microsecond.
 | 1.8 kΩ, 1 % | 1 | `ID_RET` on the up port — 0.15, a card |
 | 10 kΩ, 1 % | 10 | the `ID` pull-ups to `VREF+` |
 | 10 kΩ | 2 | the up port's `LINE_EN` to 3.3 V · `BOOT0` to ground |
-| 4.7 kΩ | 6 | I3C1, I2C3, I3C2 — one pair each |
+| 4.7 kΩ | 7 | I3C1, I2C3, I3C2 — one pair each; the up port's `TXD` to `RXD_ECHO` |
 | 100 kΩ | 20 | `EN_1`–`EN_4` · `OE_1`–`OE_4` · `SD_UP`, `SD_1`–`SD_4` · `ALERT_0`–`ALERT_4` to ground · `ATTN` to ground · `PGOOD` up |
 | 7.50 kΩ · 30 kΩ · 13 kΩ, 1 % · 22 pF C0G | 1 each | the `LMR43620`'s `RT`, divider and `C_FF` |
 | 680 kΩ · 150 kΩ, 1 % · 18 kΩ | 2 each | the `TPS629206`s' divider and `MODE/S-CONF` |

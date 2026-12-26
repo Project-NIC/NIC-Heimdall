@@ -3,8 +3,10 @@
 
 For every coastal-array site in ../proposed-network.geojson:
   1. fetch an ETOPO1 tile around the site (2-arc-min stride ~= 3.7 km,
-     cached in bathy_cache/ so reruns are free),
-  2. walk LANDWARD (against the threat bearing) to find the real shore,
+     cached in bathy_cache/ by the site's coordinates, so reruns are free),
+  2. walk LANDWARD (against the threat bearing) to find land, then SEAWARD
+     to the last dry sample: the real shore, also where the marker itself
+     lies inland,
   3. walk SEAWARD from that shore along the threat bearing, profile the
      depth, and find the toe of the slope (the gauss siting rule: full
      transport signal at the toe, the plateau beyond buys nothing) —
@@ -16,9 +18,10 @@ Needs outbound HTTPS to coastwatch.pfeg.noaa.gov (ERDDAP) — allow the
 domain in the environment's network policy. On 403/timeouts the script
 says so and stops; partial progress is kept in the cache.
 
-The doctrine this implements: atlantis/README.md "the cable and depth budget" — this
+The doctrine this implements: atlantis/README.md "How far out, and how deep" — this
 script replaces the geography-grade per-arc ranges with measured
-per-site numbers. Coordinates are still schematic (the siting guide),
+per-site numbers, and gen_network.py, run once more after it, writes them into
+the markers. Coordinates are still schematic (the siting guide),
 so treat results as planning-grade, not survey.
 """
 import csv, json, math, os, sys, time, urllib.request, urllib.error
@@ -47,10 +50,10 @@ def fetch(url, tries=4):
             if i == tries - 1: raise
             time.sleep(2 ** (i + 1))
 
-def tile(idx, lon, lat):
+def tile(lon, lat):
     """One cached ETOPO tile around (lon,lat); dateline-split when needed.
     Returns (lats_sorted, lons_sorted, {(lat,lon): alt})."""
-    fn = os.path.join(CACHE, f"site_{idx:03d}.csv")
+    fn = os.path.join(CACHE, f"{lon:.3f}_{lat:.3f}.csv")
     if not os.path.exists(fn):
         la0, la1 = max(-89.9, lat - BOX_DEG), min(89.9, lat + BOX_DEG)
         spans = []
@@ -92,9 +95,9 @@ def walk(lon, lat, bearing_deg, km):
     dlon = km * math.sin(b) / (111.32 * math.cos(math.radians(lat)) or 1e-9)
     return lon + dlon, lat + dlat
 
-def site_numbers(idx, lon, lat, tb):
-    lats, lons, grid = tile(idx, lon, lat)
-    # 1. landward: find the real shore (first land sample against the threat)
+def site_numbers(lon, lat, tb):
+    lats, lons, grid = tile(lon, lat)
+    # 1. landward: the first land sample against the threat
     shore = None
     d = 0.0
     while d <= LAND_MAX_KM:
@@ -105,6 +108,15 @@ def site_numbers(idx, lon, lat, tb):
     if shore is None:
         return None                            # no land within reach — flagged
     sx, sy, _ = shore
+    # ... and from it seaward to the water: the last dry sample is the shore
+    d = STEP_KM
+    while d <= SEA_MAX_KM:
+        a = sample(lats, lons, grid, *walk(sx, sy, tb, d))
+        if a is not None and a < 0: break
+        d += STEP_KM
+    else:
+        return None                            # no sea within reach — flagged
+    sx, sy = walk(sx, sy, tb, d - STEP_KM)
     # 2. seaward profile from the shore along the threat bearing
     prof = []
     d = STEP_KM
@@ -152,7 +164,7 @@ def main():
         p = f["properties"]; lon, lat = f["geometry"]["coordinates"]
         tb = float(p["threat-sector"].split()[1].rstrip("°"))
         try:
-            r = site_numbers(n, lon, lat, tb)
+            r = site_numbers(lon, lat, tb)
         except Exception as e:
             print(f"[{n:3d}] FETCH FAILED ({e}) — is coastwatch.pfeg.noaa.gov "
                   f"allowed in the network policy?", file=sys.stderr)
@@ -182,6 +194,21 @@ def main():
         dep = sorted(x["sonde_depth_m"] for x in rs)
         print(f"{t:40s} n={len(rs):3d}  cable med {cab[len(cab)//2]:4d} km "
               f"(min {cab[0]}, max {cab[-1]})  depth med {dep[len(dep)//2]:5d} m")
+    # the table of atlantis/README.md, "How far out, and how deep"
+    from statistics import median
+    cab = [r["cable_km"] for r in ok]
+    print(f"\nto the toe: median {median(cab):.0f} km (min {min(cab)}, max {max(cab)}), "
+          f"{sum(c <= 100 for c in cab)} sites within 100 km")
+    for km in (20, 50, 100):
+        v = [r[f"depth_at_{km}km"] for r in ok]
+        print(f"{km:3d} km buys: median {median(v):.0f} m, {sum(x >= 1000 for x in v)} sites >= 1000 m, "
+              f"{sum(x >= 2000 for x in v)} >= 2000 m, {sum(x < 300 for x in v)} under 300 m")
+    share = median(min(1, r["depth_at_100km"] / r["sonde_depth_m"]) for r in ok)
+    haul = [r["sondes"] * min(100, r["cable_km"]) for r in ok]
+    put = [min(r["sonde_depth_m"], r["depth_at_100km"]) for r in ok]
+    print(f"at 100 km the median site has {share:.0%} of its toe's depth; "
+          f"cable a site median {median(haul):.0f} km, at most {max(haul)}; "
+          f"the deepest sonde within 100 km {max(put)} m")
     print(f"wrote {out}")
 
 if __name__ == "__main__":

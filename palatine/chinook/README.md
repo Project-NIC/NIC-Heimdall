@@ -47,8 +47,9 @@ them on an arm; `SENSORS.md` says what to buy by setting and what each must meet
   19 200, and a roster entry with the unit's register run; a bought unit is verified by answering.
 - **The station clock on every reading**, so a CO rise sits on the same second as the strike that
   lit it where Tesla is fitted.
-- **Gating per unit** at the arm's power board between reads, where the part tolerates it — a heated
-  unit or a fan-and-optics unit may not.
+- **Gating per arm**, at its power board between reads: the counter, the NDIR and the PID share a
+  gated arm, the electrochemical cells and anything heated stand on one that is always fed
+  (`SENSORS.md`).
 - **Nothing else**: no correction on the node, no air board, no heated chamber in the base.
 
 ## The block

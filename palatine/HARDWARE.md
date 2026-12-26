@@ -43,7 +43,7 @@ Every pin is assigned or listed free.
 | arm 3 | **UART4** | PC10 · PC11 · PE10 · PE12 | same | |
 | arm 4 | **UART5**, `SWAP` set | PB12 · PB13 · PE13 · PE14 | same | |
 | `PWR EXT` — the switched supply body | GPIO · **ADC1** · **I2C1** | PD1 `EN_X` · PA0 `ID_X` | **the fifth power body, on its own**: a source power board switched by `ENABLE` for Pluvius's pump, on the switched 24 V board (`../galvani/README.md`) | `EN_X` carries a 100 kΩ pull-down — a reset leaves the load off; the board's `INA237` on I2C1 beside the up port's, its `ALERT` a pin of its own |
-| power bodies | **I2C1 · I2C3 · I3C1**, master on each | I2C1 PB8 `SCL` · PB9 `SDA` · I2C3 PD6 `SCL` · PD7 `SDA` · **I3C1 PD12 `SCL` · PD13 `SDA`, in I²C legacy** | six `INA237`s — the up port's, the four arm power boards and the `PWR EXT` body's board — **two sockets to a controller, and two is the ceiling**: `A_SEL` is one bit, so a bus carries 0x40 and 0x41 and nothing more (`../galvani/README.md`). The up port and `PWR EXT` on I2C1, arms 1 and 2 on I2C3, arms 3 and 4 on I3C1; in each pair the first socket's `A_SEL` is strapped low and the second's high. **I2C2 does not exist on this board**: its only `SCL` pad is PB10 and both its `SDA` pads are taken — PB12 by arm 4's `TXD`, PB3 by the `RXD` capture — so the third controller is I3C1, which is I²C-capable and has PD12/PD13 to itself | 100 kHz; **an `ALERT` pin per socket, six of them, no wire-OR**: `ALERT_P` PC8 · `ALERT_1` PC9 · `ALERT_2` PD10 · `ALERT_3` PD11 · `ALERT_4` PC12 · `ALERT_X` PD2 — **EXTI 8 · 9 · 10 · 11 · 12 · 2, six different numbers**, because EXTI is shared by pin number across ports and the board's seventh EXTI user is `BUTTON` on PD5 |
+| power bodies | **I2C1 · I2C3 · I3C1**, master on each | I2C1 PB8 `SCL` · PB9 `SDA` · I2C3 PD6 `SCL` · PD7 `SDA` · **I3C1 PD12 `SCL` · PD13 `SDA`, in I²C legacy** | six `INA237`s — the up port's, the four arm power boards and the `PWR EXT` body's board — **two sockets to a controller, and two is the ceiling**: `A_SEL` is one bit, so a bus carries 0x40 and 0x41 and nothing more (`../galvani/README.md`). The up port and `PWR EXT` on I2C1, arms 1 and 2 on I2C3, arms 3 and 4 on I3C1; in each pair the first socket's `A_SEL` is strapped low and the second's high. **I2C2 does not exist on this board**: its only `SCL` pad is PB10 and both its `SDA` pads are taken — PB12 by arm 4's `TXD`, PB3 by the `RXD` capture — so the third controller is I3C1, which is I²C-capable and has PD12/PD13 to itself | 100 kHz, I3C1 with its clock from the HSI (`I3C1SEL` 10), since off 2²⁷ its 8-bit dividers end at 262 kHz (RM0481 Rev 6, §11.8.43 and §54.15.22); **an `ALERT` pin per socket, six of them, no wire-OR**: `ALERT_P` PC8 · `ALERT_1` PC9 · `ALERT_2` PD10 · `ALERT_3` PD11 · `ALERT_4` PC12 · `ALERT_X` PD2 — **EXTI 8 · 9 · 10 · 11 · 12 · 2, six different numbers**, because EXTI is shared by pin number across ports and the board's seventh EXTI user is `BUTTON` on PD5 |
 | ID reads | **ADC1** | eleven channels, below | one resistor per body: two on the up port, two per arm, one on `PWR EXT` | read once at bring-up, before a body is fed |
 | clock in | **HSE bypass** | PH0 | the data body's `CLK`, 2²² | PH1 unconnected |
 | debug | **SWD** | PA13 · PA14 | | no JTAG, no trace |
@@ -182,7 +182,7 @@ to its card instead of a communication board.
 | 4 | `RXD` | PB7, `USART1_RX` / `TIM4_CH2`, and PB3, `TIM2_CH2` capture, on the same net |
 | 5 | `ID` | PC0 `ID_D`, ADC, **10 kΩ 1 % to `VREF+`** |
 | 6 | `ID_RET` | **2.4 kΩ to ground** — Palatine, 0.20, landing on the card's `ID` across a crossed cable |
-| 7 | `RXD_ECHO` | PD9, `USART3_RX` — the echo check |
+| 7 | `RXD_ECHO` | PD9, `USART3_RX` — the echo check; **4.7 kΩ from `TXD`**: in the box, where the cable leaves this pin out, the board hears itself, and a seated communication board drives over it |
 | 8 | `DE` | PE2, GPIO |
 | 9 | `B_DIR` | **tied to ground** — this end listens on channel B |
 | 10 | `LINE_EN` | **10 kΩ to 3.3 V**, no processor pin — the line side runs whenever the unit does |
@@ -260,7 +260,7 @@ every arm is dark until the firmware feeds it. Four identical positions; per arm
 
 | timer | bits | kernel | pins | job |
 |---|---|---|---|---|
-| **TIM4** | 16 | 2²⁷ | CH1 → PB6, CH2 ← PB7 | the ranging turnaround: one-pulse, triggered by the capture on CH2, the return raised on CH1 after `CCR` ticks; PWM-input mode on CH2 measures the incoming pulse's width |
+| **TIM4** | 16 | 2²⁷ | CH1 → PB6, CH2 ← PB7 | the ranging turnaround: one-pulse, triggered by the capture on CH2, the return raised on CH1 after `CCR` ticks; CH2 captures both edges, so its second reading is the incoming pulse's width |
 | **TIM2** | 32 | 2²⁷ | CH2 capture ← PB3 | the free-running timebase; the capture of the card's frame start places the round on the grid |
 | TIM1 · TIM3 · TIM8 · TIM12 · TIM15 · LPTIM1 · LPTIM2 | | | | free — the arms' USARTs share pins with them and use none |
 | **TIM5** | 32 | 2²⁷ ÷ 128 | none | the RTU frame gaps and the reply timeouts of the four arms, a compare each |
@@ -307,16 +307,17 @@ from a density, never a measurement here; a site without a radar has no snow blo
 **Four RS-485 Modbus RTU arms, one USART each; the STM32H523 is the master on all four.** No line
 side on this board: an arm leaves through a ModBus communication board — always, because the far end
 of an arm is a bought sensor or a MOD and never a host, so no crossed cable lands on an arm — and
-the sensors on it take their 12 V from an arm power board at the station or the unit board's 12 V
-terminal on a fed run (`../galvani/README.md`). **The arm connectors sit on this board: four Galvani
-port positions, one per arm, and a fifth power body on its own, `PWR EXT`** — an arm's position is
-the same two bodies a card's port carries (`../galvani/README.md`, *The connectors*): a 12-pin data
-cable to the communication board, an 8-pin power cable to the power board. **The 12 V is not on the
-board**: each arm power board taps the 12 V wire on its own terminals, from the tap on this board's
-terminals and then board to board. The I²C on it (`SDA` · `SCL` · `ALERT`) reaches all **six** power
-sockets — the four arms, `PWR EXT`, and the up port's own, where the feed board sits on a fed run —
-but **not on one bus: two sockets to a controller**, the up port and `PWR EXT` on I2C1, arms 1 and 2
-on I2C3, arms 3 and 4 on I3C1. `ENABLE` is one GPIO per arm, so an arm's 12 V switches on its own.
+the sensors on it take their 12 V from the arm's own power board, at the station and on a fed run
+alike (`../galvani/README.md`). **The arm connectors sit on this board: four Galvani port positions,
+one per arm, and a fifth power body on its own, `PWR EXT`** — an arm's position is the same two
+bodies a card's port carries (`../galvani/README.md`, *The connectors*): a 12-pin data cable to the
+communication board, an 8-pin power cable to the power board. **The 12 V is not on the board**: each
+arm power board taps the 12 V wire on its own terminals — in the box behind a fuse of its own, on a
+fed run, whose source limits its own current, from the tap on this board's terminals and then board
+to board. The I²C on it (`SDA` · `SCL` · `ALERT`) reaches all **six** power sockets — the four arms,
+`PWR EXT`, and the up port's own, where the feed board sits on a fed run — but **not on one bus: two
+sockets to a controller**, the up port and `PWR EXT` on I2C1, arms 1 and 2 on I2C3, arms 3 and 4 on
+I3C1. `ENABLE` is one GPIO per arm, so an arm's 12 V switches on its own.
 
 **A jammed board takes its own pair down and nothing else, and `ALERT` is one pin per socket** —
 `ALERT_P` PC8 · `ALERT_1`–`ALERT_4` PC9 · PD10 · PD11 · PC12 · `ALERT_X` PD2, **EXTI 8 · 9 · 10 ·
@@ -349,14 +350,15 @@ on the Galvani board, not on this one.
 The universal station and the farmers' build, with a recommended type for each, are `SENSORS.md`.
 
 **What feeds the sensors.** A bought sensor, and a house MOD alike, is powered from **the isolated
-12 V an arm power board makes at the station, or the unit board's 12 V terminal on a fed run** —
-nominally 12 V, at the station it follows the pack through the isolator (`../galvani/README.md`).
+12 V its arm's power board makes** — nominally 12 V; at the station it follows the pack through the
+isolator (`../galvani/README.md`).
 **No sensor rail on this board.** A sensor that cannot run on a 12 V that wanders with the pack is
-not the sensor; the wide-input ModBus class runs to 24–30 V and covers it. **Gating is per sensor,
-and it follows the part**: a hungry sensor is switched at its arm power board's `ENABLE` between
-reads where the part tolerates it, and some do not — a radar can lose its settling and calibration
-when cut, some reduce power instead, some pulse on their own — so the read interval and the gating
-are commissioning settings, never a number this document fixes (`../core/blocks/modbus.md`).
+not the sensor; the wide-input ModBus class runs to 24–30 V and covers it. **Gating is per arm,
+and it follows the parts on it**: `ENABLE` cuts the whole arm between reads, so the hungry sensors
+that tolerate it share one arm and those that do not stand on another — a radar can lose its
+settling and calibration when cut, some reduce power instead, some pulse on their own — and the read
+interval and the gating are commissioning settings, never a number this document fixes
+(`../core/blocks/modbus.md`).
 
 ### Four arms, and what decides the number
 
@@ -400,7 +402,8 @@ never reaches them.
 | Wind direction (free if combined) | 0x05 |
 | Pyranometer | 0x06 |
 | UV | 0x07 |
-| a site's own sensor | 0x08 on |
+| Snow radar | 0x08 |
+| a site's own sensor | 0x09 on |
 
 (**Wind reserves two addresses, 0x04 + 0x05:** a **combined** speed+direction unit uses **0x04** and
 leaves **0x05** free; **two separate** units take both. The list stops well short of 0x0F, which is
@@ -429,13 +432,13 @@ moisture on `0x0000` and the soil temperature on `0x0001` (`../ceres/README.md`)
 
 **Babel has no type and no address of its own.** Each of its fitted positions answers as its own
 slave on **the type of the quantity it measures**, so a board carrying a thermometer and a
-hygrometer spends one address in each of those two types — and `0xFF01 IDENT` is what tells the
-master the two are one board (`../babel/MODBUS.md`).
+hygrometer spends one address in each of those two types — and `0xFF02 TAG`, made of the
+processor's own number, is what tells the master the two are one board (`../babel/MODBUS.md`).
 
 **Only the bought half is ever written.** A fresh bought sensor answers at its factory address;
 the commissioning pass finds it on the scan and writes it to its row above, one sensor at a
-time. **Ours are never written and never scanned for** — the address falls out of the identity,
-so a replaced box comes up on the same one.
+time. **Ours are found by the sweep at their type's default address and numbered by it**, never by
+hand (`FIRMWARE.md` §6).
 
 ---
 
@@ -482,7 +485,7 @@ are independent*). There is no class to declare; the ceiling is the iron:
 | four arms at 0.4 A | **~19 W** |
 | the node itself, through its buck | ~1.5 W |
 | the four arm power boards' own loss, at ~85 % | ~3.3 W |
-| **four arms on their limit and the node** | **~24 W**, inside the 48 V unit power board's ~25 W on a fed run |
+| **four arms on their limit and the node** | **~24 W** — more than 48 V delivers at any length (`../galvani/README.md`, *Reach*), so a fed run that is to carry them is a 300 V one on `G-300-U-40` |
 
 An arm asked for more than its cell gives **droops**: the `SN6507` shortens its pulses, the arm's
 12 V sags with the current on the limit, and the arm's own `INA237` sees the sag
@@ -497,13 +500,13 @@ An arm asked for more than its cell gives **droops**: the `SN6507` shortens its 
 | pyranometer | 30 mA |
 | UV | 20 mA |
 | barometer | 20 mA |
-| 2× Ceres | 40 mA |
+| 2× Ceres — ~20 mA each for the 53 ms of a read | ~1 mA |
 | Pluvius | ~50 mA |
 | snow radar, 1.5 W | 125 mA |
-| **the sensors** | **~400 mA, 5 W** |
+| **the sensors** | **~375 mA, 4.5 W** |
 | the node itself, through its buck | ~125 mA, **1.5 W** |
-| the sensors through four arm power boards at ~85 % | **+0.9 W** |
-| **the node and its four arms** | **~7.4 W** |
+| the sensors through four arm power boards at ~85 % | **+0.8 W** |
+| **the node and its four arms** | **~6.8 W** |
 
 **What hangs on `PWR EXT` is not in this table.** Its board taps the 12 V wire and its watts are the
 load's own — Pluvius's head is ~12 W for minutes a year, switched on by `EN_X` and off again — and

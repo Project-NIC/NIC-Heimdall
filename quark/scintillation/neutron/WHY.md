@@ -34,14 +34,14 @@ tens to hundreds of µs of wandering, the die-away the frame rate constrains
 
 **B.** ~1.5 mm steel or 4 mm aluminium stops every beta in the band (Y-90's 2.28 MeV ranges
 1.1 g/cm²) and nearly passes fast neutrons: bare minus covered is beta, covered is fast neutrons
-with their recoil spectrum, the tube head's `K1 − K2` trick (`../photon/HARDWARE.md`). The cover
+with their recoil spectrum, the tube head's `K1 − K2` trick (`../../tubes/HEADS.md`). The cover
 also takes ~8 % of 662 keV gammas and far more below 100 keV, so the subtraction needs a calibrated
 correction, and gamma noise in both blocks does not subtract.
 
 **C.** A recoil proton excites a stronger slow component than an electron, read as late-window over
 total charge. It fails below ~1 MeV, where quenched proton light is ~0.1 MeV electron-equivalent;
-`EJ-276` gives ~14 % less light than `EJ-200`. The bench question: the `AD9251` samples every 30 ns,
-the slow component lasts 100–300 ns — comfortable on a liquid, marginal on a plastic, beyond
+`EJ-276` gives ~14 % less light than `EJ-200`. The bench question: the `AD9251` samples every 22.7
+ns, the slow component lasts 100–300 ns — comfortable on a liquid, marginal on a plastic, beyond
 calculation. Flammability does not bar liquid: `EJ-301`/`NE-213` flashes near 26 °C but `EJ-309`
 near 144 °C with nearly as good PSD, in sealed cells with the sensor potted in.
 
@@ -86,8 +86,8 @@ photocathode the size of the screen needs no body (`HARDWARE.md`).
 
 A single `⁶LiF/ZnS(Ag)` screen on the window: a second behind a moderator adds only the epithermal
 decade, which the lightning population does not carry. Replaced by the stack — thermal screen, PMMA
-moderator, thin gadolinium-free `⁶Li` screen at the window — for capture above ~15 % and two counts
-naming the neutron's population (`HARDWARE.md`).
+moderator, thin gadolinium-free `⁶Li` screen at the window — for a capture of ~46 % against 36 % and
+two counts naming the neutron's population (`HARDWARE.md`).
 
 ## The shape match on the anode — superseded by the area windows
 
@@ -100,11 +100,11 @@ the three**.
 
 Wanted: thin, flexible, `⁶Li`-loaded without gadolinium, clear at the outer screen's 450 nm.
 Transparent `⁶Li` plastics (lithium methacrylate and salicylate loadings, the LLNL films) are
-laboratory materials at 0.4–3 % `⁶Li` by weight — a 0.5 mm film captures ~2 % thermal, nothing
-epithermal. `EJ-270` is 0.5 % `⁶Li` in rigid PVT cylinders and cubes. The flexible siloxane `⁶LiF`
-composites (Padova) are `ZnS` again, not for sale. Clear and lithium-rich is glass — `GS20`,
-`Eu:LiCAF` — and rigid. The second screen is a thin `⁶LiF/ZnS(Ag)` on clear polyester, the glass
-disc the flat-window alternative (`HARDWARE.md`).
+laboratory materials at 0.4–3 % `⁶Li` by weight — a 0.5 mm film captures 2 to 12 % thermal, nothing
+epithermal, and none is sold. `EJ-270` is 0.5 % `⁶Li` in rigid PVT cylinders and cubes. The flexible
+siloxane `⁶LiF` composites (Padova) are `ZnS` again, not for sale. Clear and lithium-rich is glass —
+`GS20`, `Eu:LiCAF` — and rigid. The second screen is a thin `⁶LiF/ZnS(Ag)` on clear polyester, the
+glass disc the flat-window alternative (`HARDWARE.md`).
 
 ## The charge stage's τ and the area sort — superseded twice
 

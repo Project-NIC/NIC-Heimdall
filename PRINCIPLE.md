@@ -118,7 +118,7 @@ Modbus is universal (the cost is worth the robustness).
 | **The head, the clock, two cards, Palatine and Hermes on one PCB** | **Mimir** (mini-Heimdall) | `mimir/` | — six sections on one PCB: two NodBus ports, four mini segments, four arms, a spare MasterNOD, Ethernet and USB | **one PCB, no type** — ESP32-S31 + 5× STM32H523 |
 | **BMS/MPPT converter** | **Hermes** | `hermes/` | — the bought power boards' bus (485 Modbus RTU, UART, I²C, CAN) → one register block on the Mayak's LP I²C | **house card, no bus type** — **STM32H523** at 16.8 MHz on the Mayak's power body, fed 3.3 V by the head, `ID` 0.90; not a NodBus node, not a ModBus slave |
 | **Optical bridge card** | **Bifrost** | `bifrost/` | — the light-bridge: station trunk ↔ up to 4 spurs to remote units, copper or fibre (per-spur master, ranging, spur→network time mapping) | **NodBus type 2 `Bifrost`** — house **STM32H523** bridge card — **six USARTs of seven**, one trunk with its echo receiver + four spur ports; every unit hangs behind one. **The same board is Argus** |
-| Seismograph node | **Quake** | `quake/` | ground motion (MEMS + precision accel) | **NOD, NodBus type 5 `Quake`** |
+| Seismograph node | **Quake** | `quake/` | ground motion — two MEMS accelerometers and a gyroscope, on one of its two builds three geophones | **NOD, NodBus type 5 `Quake`** |
 | Base / meteo node | **Palatine** | `palatine/` | temp/RH, pressure, wind, solar, UV, soil | **NOD, NodBus type 6 `Palatine`** |
 | Weighing rain gauge | **Pluvius** | `pluvius/` | precipitation by mass (load cell + ADS1235) | **MOD, ModBus type 5 `Pluvius`** — **STM32H523** |
 | Leaf-wetness sensor | **Sakura** | `ceres/sakura/` | leaf surface wetness (capacitive) + the temperature at the plate | **MOD, ModBus type 7 `Sakura`** — **STM32H523** |
@@ -152,6 +152,6 @@ The battery rail is the station's 12 V, a star from the enclosure's fuse field, 
 every board makes its own low rails from it. A fed run leaves the enclosure at **48 V**, or **300
 V** where 48 does not carry the load that far, made by a Galvani source cell and converted back to
 12 V by the unit board at the far end. A run's trip point is measured at commissioning and
-programmed into an `INA237` at the source end, under the cell's ceiling — ~26 W at 48 V, ~47 W at
+programmed into an `INA237` at the source end, under the cell's ceiling — ~25 W at 48 V, ~47 W at
 300 V. Copper to 500 m, glass beyond. **The concept is built on what is normally on sale**: stock
 outdoor Cat 6, not a specialist cable (`galvani/README.md`).

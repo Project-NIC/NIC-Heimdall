@@ -10,7 +10,12 @@ Three rules:
 The directional rule: the 50-year tsunami source map is
 closed (the known trenches), so a coastal array is a 4-5-sonde fan on the
 source-facing sector only — never a ring; the lee shore is wave shadow.
-Cabled seas (S-net/DONET, NEPTUNE, GeoNet) keep only interop hubs.
+Cabled seas (S-net, DONET and N-net off Japan, NEPTUNE off Cascadia) keep only
+interop hubs.
+
+The coastal markers take their cable and depth from ../bathy-per-site.csv, which
+gen_bathy.py measures from this script's own output: after a change of the arcs run
+this, gen_bathy.py, and this once more.
 
 City data: GeoNames via the `all-the-cities` npm package. Regenerate the input with
     node -e "const c=require('all-the-cities');require('fs').writeFileSync('cities20k.json',
@@ -18,7 +23,7 @@ City data: GeoNames via the `all-the-cities` npm package. Regenerate the input w
       p:x.population,lon:x.loc.coordinates[0],lat:x.loc.coordinates[1]}))))"
 and drop cities20k.json next to this script.
 """
-import json, math, os
+import csv, json, math, os
 from collections import Counter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -74,21 +79,20 @@ seis=list(cand.values())
 #      the wave arrives from the trench side, so instrument ONLY the
 #      source-facing sector — an island's lee shore sees diffraction (a swirl
 #      behind the island, not a front) and correctly gets nothing. A 5-sonde
-#      sector fan replaces the 10-sonde ring (gauss/README.md budget:
+#      sector fan replaces the 10-sonde ring (gauss/ARRAY.md:
 #      4 = common-mode reference + bearing, +1 margin);
 #   b) where a DART buoy already watches the deep-water leg upstream
 #      (<= ~6 deg), 4 sondes suffice — far-field detection exists, the fan
 #      confirms and bearings the wave locally;
 #   c) arcs already under cabled national tsunami nets keep only every 3rd
-#      site as an interop hub (siting rule 1: don't pile on).
-CABLED = {"Nankai–Ryukyu Trench":        "S-net/DONET",
-          "Cascadia Subduction Zone":    "ONC NEPTUNE",
-          "Hikurangi Trench (New Zealand)": "GeoNet"}
-def cabled_net(trench, lat):
-    if trench in CABLED: return CABLED[trench]
-    # Japan segment of the Japan–Kuril–Kamchatka line is S-net water;
-    # the Kuril/Kamchatka stretch further north runs bare.
+#      site as an interop hub (siting rule 1: don't pile on). GeoNet's offshore
+#      net is DART buoys, no cable: Hikurangi keeps its sites (dart_near).
+def cabled_net(trench, lon, lat):
+    # the Japanese cables run from Hokkaido to Kyushu: the Kurils to the north
+    # and the Ryukyus to the south-west lie bare
     if trench.startswith("Japan–Kuril") and lat < 44.5: return "S-net"
+    if trench.startswith("Nankai") and lon > 131: return "DONET/N-net"
+    if trench.startswith("Cascadia"): return "ONC NEPTUNE"
     return None
 
 darts=[tuple(f["geometry"]["coordinates"]) for f in
@@ -149,8 +153,14 @@ def second_threat(x,y,trench,tb,r=8.0):
 def town_near(x,y,r=1.0):
     return any(math.hypot(x-c["lon"],y-c["lat"])<=r for c in cities)
 
-# Per-arc cable & depth budget (atlantis/README.md: the cable and depth budget —
-# geography-grade reference, not survey data). cable = shore -> slope toe.
+# Cable (shore -> slope toe) and toe depth: measured per site where the marker lies by
+# a real coast; else the arc's own range, geography-grade.
+def measured():
+    fn = os.path.join(GAIA, "bathy-per-site.csv")
+    if not os.path.exists(fn): return {}
+    return {(float(r["lon"]), float(r["lat"])): (r["cable_km"], f"{float(r['sonde_depth_m'])/1000:.1f}")
+            for r in csv.DictReader(open(fn, encoding="utf-8")) if r["cable_km"]}
+MEASURED = measured()
 def cable_depth(trench, lon, lat):
     if trench.startswith("Philippine"):
         return ("50–80","4–6") if lat>=13 else ("20–40","4–6")   # Manila / E Mindanao
@@ -168,8 +178,8 @@ def cable_depth(trench, lon, lat):
             "Hikurangi Trench (New Zealand)":("60–100","2.5–3.5")}[trench]
 
 # The islet-first lever (SITING.md): where a real islet sits
-# seaward on the slope, the shore station goes ON the islet — the mainland
-# haul collapses to ~10–30 km. Named real islets on the expensive tail; the
+# seaward on the slope, the shore station goes ON the islet and the
+# haul shortens. Named real islets on the expensive tail; the
 # nearest computed site snaps to each. Lobos de Afuera (PE) was here and failed
 # the slope test — shelf-locked, 210 km to the toe (../WHY.md).
 ISLETS = [("Isla Mocha (CL)",        -73.90, -38.37),
@@ -181,7 +191,7 @@ for x,y,trench,az in ARC_T:
     k=(round(x/1.5),round(y/1.5))
     if k in seen: continue
     seen.add(k)
-    net=cabled_net(trench,y)
+    net=cabled_net(trench,x,y)
     if net:
         if cab_ct[trench]%3: cab_ct[trench]+=1; continue   # cabled sea: hubs only
         cab_ct[trench]+=1
@@ -254,8 +264,8 @@ for i,(x,y,trench,tb,sondes,net,multi,radar) in enumerate(sites):
     islet=islet_at.get(i)
     name="arc site"
     cab,dep=cable_depth(trench,x,y)
-    if islet:
-        name,x,y=islet; cab="10–30 (islet-first)"
+    if islet: name,x,y=islet
+    cab,dep=MEASURED.get((round(x,3),round(y,3)),(cab,dep))
     sector=f"{compass(tb)} {tb:03.0f}°"
     if multi:
         why=(f"island/coast array — {sondes} sondes as a RING: reachable from two arcs "
@@ -264,13 +274,13 @@ for i,(x,y,trench,tb,sondes,net,multi,radar) in enumerate(sites):
     else:
         why=(f"island/coast array — {sondes} sondes in a {sector} sector fan facing {trench}; "
              f"the lee shore is wave shadow, no sondes (SITING.md: the directional rule; "
-             f"gauss/README.md: The array)")
+             f"gauss/ARRAY.md)")
         if sondes==4: why+=" — DART watches the deep-water leg upstream, 4 suffice"
     if net: why+=f" — interop hub only, {net} already cables this sea"
     if not radar: why+=(" — no radar sea-gauge: bare exposed shore drowns/de-masts a surface "
                         "gauge; the slope-toe magnetometer IS the gauge here")
     if islet: why+=(" — islet-first: the shore station sits on this named islet, deep water "
-                    "next door, the mainland haul collapses (SITING.md: the islet-first lever)")
+                    "closer in, the haul shorter (SITING.md: the islet-first rule)")
     why+=f" — cable ~{cab} km to the toe at {dep} km depth"
     pt(x,y,"#c53030","coastal array",name,loadout_coastal(radar),sondes,why,
        props={"threat-sector":sector,"trench":trench,
@@ -300,12 +310,12 @@ obj={"type":"FeatureCollection","properties":{
    f"Coastal arrays follow the DIRECTIONAL RULE: the 50-year source map is the known trenches, so each "
    f"site is a 5-sonde fan on the source-facing sector only (4 where DART watches the deep leg upstream); "
    f"the lee shore is wave shadow and gets nothing; an island reachable from TWO arcs keeps the ring "
-   f"(8 sondes); cabled seas (S-net/DONET, NEPTUNE, GeoNet) keep only interop hubs. The radar sea-gauge "
+   f"(8 sondes); cabled seas (S-net, DONET and N-net, NEPTUNE) keep only interop hubs. The radar sea-gauge "
    f"goes only where a real town (<= ~100 km) can host and keep the mast — a bare exposed shore drowns or "
    f"de-masts a surface gauge, so elsewhere the slope-toe magnetometer is the gauge. Each coastal marker "
-   f"carries its CABLE-KM (shore -> slope toe, per-arc budget) and TOE-DEPTH-KM; where a real islet sits "
-   f"seaward on the slope the station snaps to it by name (islet-first: the mainland haul collapses to "
-   f"~10-30 km). "
+   f"carries its CABLE-KM (shore -> slope toe) and TOE-DEPTH-KM, one number where measured on ETOPO1 "
+   f"(bathy-per-site.csv), the arc's own range where the schematic line lies too far from land; where a real "
+   f"islet sits seaward on the slope the station snaps to it by name. "
    f"Totals: {n_seis:,} seismic towns ({u_seis:,} nodes) + {n_coast:,} coastal arrays "
    f"({u_coast:,} sondes, {n_hub} of the sites hubs on cabled seas, {n_multi} multi-threat rings, "
    f"radar at {n_radar}) + {n_back:,} backbone = "

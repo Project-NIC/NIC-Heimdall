@@ -29,7 +29,7 @@ the chip, that is the station's magnetometer and no Gauss is built.
 | MCU | `STM32H523`, LQFP100 — no crystal: the core runs on the HSI disciplined by the segment's rung |
 | payload, 8 B | bytes **0–5** the three axes, `int16` deviation from the baseline; **6–7** reserve. The trigger is the **ALARM** flag in the header, the supply the **SUPPLY** flag |
 | once a minute | the **`REPORT` frame** in the slot's fourth frame-time: `VBUS` · `CURRENT` · the wall `TMP117` · the coil NTC |
-| body | a ~40 mm tube, **two builds**: land — PPR or HT pipe, one multi-stage gland, no connector, the caps fused; sea — PVDF pipe, oil or petroleum jelly, a glued gland at the bottom, to ~250 m (`CONSTRUCTION.md`); the deep build is Atlantis's |
+| body | a tube of 40 to 50 mm, **two builds**: land — HT or PPR pipe, one multi-stage gland, no connector, the caps fused; sea — PVDF pipe, oil or petroleum jelly, a glued gland at the bottom, to ~250 m (`CONSTRUCTION.md`); the deep build is Atlantis's |
 | feed | 12 V from the unit power board at the pod end; the run 48 V or 300 V by its length, and the communication module that suits it — the family's pressure builds under water |
 | draw | ~0.5–1 W by the communication module |
 

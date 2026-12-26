@@ -85,10 +85,10 @@ differential ADCs (`ceres/HARDWARE.md`), the ranging return wants a fast timer o
 (`bifrost/HARDWARE.md`, *Ranging*), and one part number across the station is one firmware base
 and one set of tooling (`core/WHY.md`, *A slave-class MCU*).
 
-- **STM32H523 — the station nodes** (need RAM/buffers/compute; have **CORDIC + FMAC**):
+- **STM32H523 — the station nodes** (need RAM, buffers and compute):
   - **Palatine** — buffer memory for the meteo node and the ModBus master for the bought sensors.
     Radiation is not its job — **Quark-Tubes** counts the detector heads (its own row below).
-  - **Quake** — seismic recomputations (filtering / STA-LTA / baseline).
+  - **Quake** — the filters down to 128 a second, the levelling, STA/LTA, the still zero.
   - **Sputnik** — memory to buffer the GNSS epoch across frames.
   - **Jansky and Marconi** — the network's time, the converter's clock, the bus; the module
     computes.
@@ -158,15 +158,15 @@ the temperature comes from a sensor the station already has.**
   or on a wall the board touches, a **digital part on I²C — `TMP117` or `STS35`, two makers, one
   fitted** (TMP117: ±0.1 °C max over −20…+50 °C, ±0.15 to +70, 16 bit, 3.5 µA at 1 Hz, WSON 2×2;
   STS35: ±0.1 °C typical over 20…60 °C, 0.01 °C, −40…+125 °C, DFN-8; addresses 0x48 and 0x4A, so one
-  driver tells them apart) — Quake's and Gauss's wall, Kronos's TCXO, Pascal's tube wall, Pluvius's
-  cell — and Ceres's and Sakura's plate, on the board under the glass, because there the temperature
-  is a product and the front end is off while it is read. **Inside a sensing volume, or at the end
-  of a lead that only corrects, an NTC on the board's ADC** — 10 kΩ, 1 %, ratiometric against the
-  ADC's own reference so the reference cancels, the divider switched from a GPIO for the conversion
-  only: Tesla's rods, between Gauss's and Quake's coils, in Pluvius's vessel, **on `Quark-Tubes` and
-  its four heads, five of one kind** — a board that spends its pins on inputs and whose temperature
-  only corrects (`quark/tubes/HARDWARE.md`) — **and on every H7A3 measuring board: Photon's crystal,
-  SiPM and PIN, Positron's block and photomultiplier base, Tesla's rods**, where
+  driver tells them apart) — Quake's board, Gauss's wall, Kronos's TCXO, Pascal's tube wall,
+  Pluvius's cell — and Ceres's and Sakura's plate, on the board under the glass, because there the
+  temperature is a product and the front end is off while it is read. **Inside a sensing volume, or
+  at the end of a lead that only corrects, an NTC on the board's ADC** — 10 kΩ, 1 %, ratiometric
+  against the ADC's own reference so the reference cancels, the divider switched from a GPIO for the
+  conversion only: Tesla's rods, between Gauss's and Quake's coils, in Pluvius's vessel, **on
+  `Quark-Tubes` and its four heads, five of one kind** — a board that spends its pins on inputs and
+  whose temperature only corrects (`quark/tubes/HARDWARE.md`) — **and on every H7A3 measuring board:
+  Photon's crystal, SiPM and PIN, Positron's block and photomultiplier base, Tesla's rods**, where
   nothing asks for a digital part's 0.1 °C and a resistor puts no bus edge beside a front end
   (`quark/WHY.md`). Two order codes: `NCP18XH103F03RB` on a board, `NXFT15XH103FA2B` at the end of a
   lead; 3 kΩ + 100 nF at the ADC pin. It is 0.3–0.5 °C absolute uncalibrated and 0.1 °C after one
@@ -183,8 +183,8 @@ the temperature comes from a sensor the station already has.**
   always fitted, always reported; no bought soil thermometer in the base, and a thermometer at
   another depth or height is the site's own bought unit on an arm (`ceres/README.md`).
 - **Ratatoskr** (`njord/ratatoskr/`) — **an `SHT45` on each probe**: the air's temperature and
-  humidity are its product, as a bought T/RH pod's are, not a correction; no other thermometer on
-  the unit.
+  humidity are its product, as a bought T/RH pod's are, not a correction. The cell has a thermistor
+  of its own for the charger, 10 kΩ on the nPM1300.
 - **Gadolin** — **none**: Geiger-plateau counting is temperature-stable; classic dosimeters omit
   it, correctly.
 - **Photon's GM tubes and Helion** — **one NTC on each head's board**, K1 · K2 · K3 on the GM

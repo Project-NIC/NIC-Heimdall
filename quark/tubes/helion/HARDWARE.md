@@ -21,7 +21,7 @@ when it is captured, `³He(n,p)³H`, the reaction fires off a proton and a trito
 MeV**, and *those* ionise the gas and make the pulse (family **(a)**, a prompt charged product —
 `../../NEUTRONS.md`).
 
-**Efficiency ~70–96 %** against the Gadolin ring's ~1 %; He³ is scarce since 2008 and the head
+**Efficiency ~70–96 %** against the Gadolin ring's ~1–2 %; He³ is scarce since 2008 and the head
 needs a charge front end, which is the price of that. The fill is a populate-time choice (§5).
 
 ## 1. The chain — a transimpedance stage, a gain stage, two comparators
@@ -84,30 +84,32 @@ the ceiling; the `FBX` ratio sets the voltage under it.**
 
 | stages fitted | ceiling | build |
 |---|---|---|
-| 2 | 1200 V | — |
-| **3** | **1600 V** | **the photomultiplier**, tapped at −1200 V with the diodes turned round (*Regulation*), the third stage the headroom for a gain step; **the He³ tube** at its fill's 1300–1600 V |
-| 4 | 2000 V | a BF₃ or a high-voltage He³ fill |
+| **3** | **1200 V** | **the photomultiplier**, at −1200 V with the diodes turned round (*Regulation*) |
+| **4** | **1600 V** | **the He³ tube** at its fill's 1300–1600 V |
+| 5 | 2000 V | a BF₃ or a high-voltage He³ fill |
 
 One board and one BOM cover the three. **Every ladder part works at 400 V**, five times inside the
 2 kV film; the output reservoir sits across the whole output and is a 3 kV part. The stage is
 never lengthened to save parts: at a fixed output, halving the stage count doubles the stage
 voltage and puts it on the winding, and the winding is the one part that is not to be stressed.
 
-**Half-wave, four positions at most.** The load is microamps, so ripple and droop are nothing and a
+**Half-wave, five positions at most.** The load is microamps, so ripple and droop are nothing and a
 full-wave ladder would be parts without a job. What the ladder's parts must do:
 
 | part | value | why this and not the obvious |
 |---|---|---|
-| **diodes** | HV fast rectifier, **5 kV**, `2CL` class | 5 kV against ~1 kV of PIV; fast because the ladder runs at the converter's frequency. Two figures matter here that do not in a converter with µF behind the diode: **reverse leakage** — at µA of load a leaky diode takes the voltage, and `I_R` doubles every 10 °C — and **junction capacitance**, 1 pF on a `2CL69A` (HVGT, at 0 V): nothing against the ladder's 47 nF, but 400 pF each at the primary, through 1:20 squared |
+| **diodes** | HV fast rectifier, **5 kV**, `2CL` class | 5 kV against the stage's 400 V; fast because the ladder runs at the converter's frequency. Two figures matter here that do not in a converter with µF behind the diode: **reverse leakage** — at µA of load a leaky diode takes the voltage, and `I_R` doubles every 10 °C — and **junction capacitance**, 1 pF on a `2CL69A` (HVGT, at 0 V): nothing against the ladder's 47 nF, but 400 pF each at the primary, through 1:20 squared |
 | **ladder capacitors** | **47 nF · 2 kV · polypropylene film** (`MMKP82` / `C82` class), one value at every position | film holds its value at full voltage; an HV ceramic loses most of its marked value under DC bias and the ladder with it. One value because at µA of load nothing tapers; 47 nF because it swamps the diodes' capacitance and holds the output through the quarter-cycle a half-wave ladder on a flyback conducts. Through-hole on a generic footprint by pitch |
 | **output reservoir** | **22 nF · 3 kV film** | across the whole output, where a 2 kV part at 2000 V has no margin |
-| **output clamp** | a gas discharge tube across the output, **2.5 kV** class | the one protection against an open loop — an open `FBX` string runs the converter to its current limit and the ladder above its film's rating; no standing current, nothing in the measurement |
+| **output clamp** | **`SMAJ400CA`** (`C132232`) in series across the output, **one a stage** | the one protection against an open `FBX` string, which runs the converter at its current limit, under a watt, and the output over whatever hangs on it. Three conduct at 1 341–1 482 V, under the `R1307-01`'s 1 500 V, four at 1 788–1 976 V, five at 2 235–2 470 V; they stand 400 V each with 1 µA at the most, and hold the fault for as long as it lasts |
 | **bleeder** | none — the `FBX` string is the bleeder | below |
 
-**Stored energy is under 0.1 J** (½CV² on each 47 nF at its 400 V, and on the 22 nF reservoir at the
-full 1–2 kV) — a bite, not a hazard, and there is no crowbar. **The output stays charged for minutes
-after power-off**: the string drains it with τ ≈ 30 s, and the output is shorted before it is
-touched.
+**What is stored is 0.04–0.09 J in the source and with the head's 100 nF (§1) 0.12–0.19 J at
+1300–1600 V, 0.28 J at 2 kV** — treated as lethal, as every high voltage of the unit
+(`../../README.md`, *Safety*), and there is no crowbar. **The tube's build stays charged for minutes
+after power-off**: the string drains it with τ ≈ 84 s, under 60 V in four to five minutes, and the
+output is shorted before it is touched. The head's 100 nF is a 3 kV film like the reservoir. The
+photomultiplier's own divider, 11.8 MΩ, empties its build in seconds.
 
 ### The transformer — `750311681`, and its two secondaries go in series
 
@@ -124,9 +126,10 @@ touched.
 | `RDC` | 0.22 Ω primary, 28.5 Ω per secondary | 0.05 V at the divider's current |
 | temperature | −40 … +125 °C | |
 
-**Both secondaries in series, 1:20.** The 160 V pulse reflects to the primary as 8 V: the drain
-sits at ~20 V and is clamped at 74 V against a switch rated 140 V, and `BZX55C62`'s 62 V stands
-7.7× above the reflection, so the clamp conducts only on the leakage spike. On one secondary, 1:10,
+**Both secondaries in series, 1:20.** The flyback pulse is what a stage has over its 240 V, 85–190 V
+over all the builds and their trimmers, and reflects to the primary as 4–9 V: the drain sits at
+16–21 V and is clamped at 74 V against a switch rated 140 V, and `BZX55C62`'s 62 V stands 6.6× above
+the reflection, so the clamp conducts only on the leakage spike. On one secondary, 1:10,
 the on-time gives 120 V, the pulse would be 280 V and the reflection 28 V, 2.2× under the zener;
 the series pair is the margin. One transformer with two secondaries, not two transformers.
 
@@ -146,31 +149,37 @@ pin regulates the true output at 1.600 V** (1.568–1.632 V; line regulation 0.0
 and flyback mix, the diodes' leakage and the battery's droop are all corrected. The He³ tube's gas
 gain is ∝ e^V and does not tolerate the sag a primary-side-sensed supply leaves.
 
-- **`FBX` divider: `R_top` 625 MΩ / `R_bottom` 470 kΩ + a 50 kΩ trimmer** — 500 kΩ at mid-travel,
-  ratio 1251, 1.600 V × 1251 = **2 kV**; Basic `C23178` and Bourns `3314J-1-503E` (`C50895`), sealed
-  cermet; standing current **3.2 µA**, 6 mW at 2 kV; τ of the bleed with 47 nF ≈ 30 s. The string is
-  13× 47 MΩ and 15 MΩ in series, 626 MΩ, and the ratio is a tap on it, one per ladder length.
+- **`FBX` divider: `R_top` 625 MΩ**, a string of 13× 47 MΩ (`C163361`) and 15 MΩ (`C488660`), 1206
+  parts of 200 V with 160 V on each at the most, **and a bottom leg with a trimmer** — Bourns
+  `3314J`, sealed cermet — one leg a build:
+
+  | build | bottom leg | output at mid-travel | across the trimmer |
+  |---|---|---|---|
+  | **the He³ tube**, `SNM-18`, four stages | **680 kΩ** (`C25822`) **+ 100 kΩ** (`3314J-1-104E`, `C51284`) | 1 370 V | 1 284–1 472 V, the tube's 1 275–1 500 V |
+  | a fill for five stages | **470 kΩ** (`C23178`) **+ 50 kΩ** (`3314J-1-503E`, `C50895`) | 2.02 kV | 1.92–2.13 kV |
+  | **the photomultiplier**, negative, three stages | **390 kΩ + the 50 kΩ** | −1 206 V | −1 137 to −1 283 V |
+
+  The standing current is 2–3 µA, 6 mW at 2 kV.
 - **The `FBX` pin's own current is ±10 nA at most** (`LT8331` sheet: `FBX` pin current at 1.6 V, −10
   … +10 nA over temperature), so across 625 MΩ it is **≤ 6.25 V, 0.3 % of 2 kV**, and the
   reference's own tolerance is 2 %. Both are a static offset: **the trimmer in the bottom leg sets
-  the target on the bench**, at the 1.6 V end — 2.13–1.92 kV across its travel, the kV never under
-  the screwdriver, a drop of lacquer after; its ±100 ppm/°C on a tenth of the leg is ~10 ppm/°C of
-  the output, and a lifted wiper lowers it. What drifts afterwards — the string's tempco on the
+  the target on the bench**, at the 1.6 V end, the kV never under the screwdriver, a drop of lacquer
+  after; its ±100 ppm/°C on a tenth of the leg is ~10 ppm/°C of the output, and a lifted wiper
+  lowers it. What drifts afterwards — the string's tempco on the
   gain, ∝ e^V on the tube and V^5.5 on the photomultiplier — is absorbed by the floating thresholds
   and the ladder like every other slow drift. The full 1250 MΩ string would double the offset and
   the bleed time for 1.6 µA saved; not taken (`WHY.md`).
 - **The string is the minimum load, the bleeder and the sense in one.** A converter with no load
   cannot hold its output: the smallest energy it delivers in a cycle has to go somewhere or the
-  voltage walks up, and the 3.2 µA of the string is where it goes. That is half of why `LT8331` is
+  voltage walks up, and the 2–3 µA of the string is where it goes. That is half of why `LT8331` is
   the part — a controller wanting a stiffer divider would need a dummy load, and on a supply whose
   tube draws ~zero that dummy load would be the power budget.
 - **The photomultiplier's build is negative: −1200 V at its cathode, the anode at ground.** The
   winding and the ladder's stages are the same; **every diode of the ladder is turned round**, so
-  the output is negative, and the films and the discharge tube have no polarity. `FBX` regulates a
+  the output is negative, and the films and the transils have no polarity. `FBX` regulates a
   negative output at **−0.80 V** (`LT8331`'s sheet, the pin's current ±10 nA there too), so the
-  string's ratio is another: `R_top` 625 MΩ, `R_bottom` **390 kΩ + the 50 kΩ trimmer**, 415 kΩ at
-  mid-travel, ratio 1507 → **−1206 V**, −1283 to −1137 V across the trimmer; standing current 1.9
-  µA; the pin's 10 nA is 6 V, 0.5 %. The two builds are one board and differ in the way the diodes
+  bottom leg is another, 415 kΩ at mid-travel, ratio 1507; standing current 1.9 µA; the pin's 10 nA
+  is 6 V, 0.5 %. The two builds are one board and differ in the way the diodes
   are soldered, in the bottom leg and in the number of stages.
 - **`SYNC/MODE` is set by the build.** The He³ tube draws ~3 µA: **`GND`, Burst Mode** — 6 µA of
   quiescent current on a supply that runs all day, and the sheet's low-ripple light-load mode. The
@@ -180,6 +189,8 @@ gain is ∝ e^V and does not tolerate the sag a primary-side-sensed supply leave
   wants under 0.6 V and above 2.4 V, 6 V at most. **`SYNC` has 100 kΩ to ground on both builds**: it
   is the tube's `GND`, and a clock that is missing leaves the photomultiplier's source in Burst
   Mode, running. Pulse-skipping (`INTVCC`) is not used.
+- **`EN/UVLO` goes to the 12 V input**: the source runs while the unit has its 12 V, and no pin of a
+  processor switches it.
 - **`RT` is 255 kΩ 1 % 0603, to ground, on both builds** — ~120 kHz of the part's own. The clock has
   to stay within 0.95–1.25× of that frequency. The sheet gives 100 kHz for 301 kΩ in one table and
   324 kΩ in another; over both, the part's −8/+7 % and the resistor's 1 %, 255 kΩ is 107–134 kHz and

@@ -209,7 +209,7 @@ smaller win there.
 |---|---|---|
 | Signal window | ~**ms**, near-zero background | smeared over ~**minutes**, full background |
 | Single-strike SNR | **best** (2–3 counts significant) | weaker (√-background penalty) |
-| Per-capture detection | ~**1 %** (gamma → GM) | ~**25 %** (every beta that crosses the wall counts; §3) |
+| Per-capture detection | ~**2–4 %** (gammas → GM) | ~**25 %** (every beta that crosses the wall counts; §3) |
 | Spectrum | thermal | **+ epithermal** (1.26 eV resonance → grabs faster neutrons) |
 | Moderation need | full | **less** (activates epithermal) |
 | Best at | one strike | **accumulated / statistical** fluence |
@@ -218,7 +218,7 @@ The Rh **42 s ½-life is a smooth exponential** (activity ∝ e^(−t/61 s), **d
 **not** a fixed delay. It is fine for **TGF correlation** because the precise strike time **T0
 already comes from Tesla** — you **separate TIME (Tesla) from COUNT (Rh)** and run a
 **matched-filter integral** from T0 (weight counts by the decay curve). So the delay is a
-**non-issue for this network**; the real cost is background smearing, largely offset by the ~25 %
+**non-issue for this network**; the real cost is background smearing, partly offset by the ~25 %
 per-capture efficiency and the broader spectrum.
 
 ### Why *rhodium* specifically (not silver / vanadium / manganese)
@@ -295,7 +295,7 @@ The activation-target comparison (Ag / Rh / V / Mn) is in [`../../NEUTRONS.md`](
 | `SI-22G` GM tube | 13 (1 centre + 12 in the ring) | Soviet surplus |
 | HDPE / PP — the moderator, the core and the outer shell together | ~4 kg — ~3.7 L at the start dimensions (§2), the tube bores taken out; ~3 kg where the core is cast in wax | industrial supplier |
 | Gd₂O₃ powder, < 10 µm — the Gd converter, the HDPE route | 10 g — 1 % of the ~1 kg core | — |
-| GdCl₃ — for the Gd stearate, the wax route | 10 g — ~35 g of stearate, 3–4 % of the core (`../../NEUTRONS.md`) | — |
+| GdCl₃ — for the Gd stearate, the wax route | ~15 g anhydrous, ~21 g as the hexahydrate — ~56 g of stearate, 5.6 % of the core (`../../NEUTRONS.md`) | — |
 | stearin (stearic acid) | 50 g | hobby shop / pharmacy |
 | carnauba wax — the wax route's core | ~0.7 kg | hobby shop |
 | rosin — the same | ~0.3 kg | hobby shop / soldering |

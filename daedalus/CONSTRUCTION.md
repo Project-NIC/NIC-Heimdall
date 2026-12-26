@@ -13,9 +13,10 @@
 **Only what every station shares**: the structures and what hangs on them, what the station is
 protected against, grounding, cable routing and the drawn cables, the enclosures, the vault, the
 finish and service. **A seat, a sonde or a sensor tube belongs to the unit that uses it** — the
-borehole is `../quake/CONSTRUCTION.md`'s, the soil seat `../palatine/CONSTRUCTION.md`'s, everything
-in the water `../atlantis/README.md`'s; the pack and the thermal case are `../core/POWER.md`'s. The
-rule throughout: **classic, cheap, off the shelf, adapted by the builder.**
+drilled hole and the block are `../quake/CONSTRUCTION.md`'s, the soil seat
+`../palatine/CONSTRUCTION.md`'s, everything in the water `../atlantis/README.md`'s; the pack and the
+thermal case are `../core/POWER.md`'s. The rule throughout: **classic, cheap, off the shelf, adapted
+by the builder.**
 
 ## The structures — a low mast for the sensors, and the rest on whatever the site has
 
@@ -33,7 +34,8 @@ exposed transition, and a penetration or a wrap seam is where surface creepage k
 Cable jacket plus conduit wall stack to the **~10 kV standoff target**: PVC holds ~20 kV/mm in
 bulk, and the surface path from the steel to a conductor runs the length of the conduit into the
 box. **No inner plastic liner in the pipe** — it traps water against the steel and rusts the mast
-from inside (`WHY.md`); a drain hole at the foot of the tube instead. So when the mast takes a
+from inside (`WHY.md`); the tube ends open on gravel instead, the concrete round its foot and not
+under it, so what gets in drains out, and the conduits leave there. So when the mast takes a
 strike and rings at kV, the surge stays on the steel and the signals stay clean. This internal
 insulation is what makes grounding rule 1 below (every structure IS earthed) safe for the
 electronics: the steel can take the strike because the copper never touches it.
@@ -60,15 +62,16 @@ class: temperature, precipitation, wind and radiation each take their own, 1 (a 
    plume reads the panel. Artificial surfaces may cover at most 10 % of the circle of 10 m around
    the shield and 5 % of the circle of 5 m; the vault's lid, ~1 m², is far under both. Grass it over
    anyway — a station measures the ground it stands on.
-2. **The shield stands on a post of its own, on the poleward side of everything taller than it.**
+2. **The shield stands on a post of its own, on the equatorward side of everything taller than it.**
    Classes 2 and 3 allow no shade on the shield while the sun is higher than 7°, so anything above
-   the shield's 2 m must stand at least **8× its excess height** away (1/tan 7°), or on the side
-   the sun never reaches above 7° — north of it in the northern hemisphere, south of it in the
-   southern. The sensor post is a 2 m non-conductive or white-coated tube **2–3 m from the mast on
-   its poleward side**, the panel's top stays below 2 m, and the mast, the one thing taller, is on
-   the sunward side of nothing. A shield on the mast would be shaded every time the sun passed
-   behind the pipe and would stand within side-flash range of the strike terminal (*The radiation
-   heads*, below): the same argument that moved the dose-rate heads off the mast moves the
+   the shield's 2 m must stand at least **8× its excess height** away (1/tan 7°), or on the side the
+   sun never reaches above 7° — north of it in the northern hemisphere, south of it in the southern.
+   The sensor post is a 2 m non-conductive tube, white-coated, **2–3 m from the mast on its
+   equatorward side**, the panel's top stays below 2 m, and the mast never stands between the shield
+   and the sun. **Marconi's loops reach 4–4.8 m**: they stand on the shield's poleward side too, or
+   16–22 m from it. A shield on the mast would be shaded every time the sun
+   passed behind the pipe and would stand within side-flash range of the strike terminal (*The
+   radiation heads*, below): the same argument that moved the dose-rate heads off the mast moves the
    thermometer off it. The shield's build is `../palatine/SITING.md`.
 3. **The rain gauge ≥ 2 m from any structure** (side-flash) **and ≥ 2× the height of any obstacle
    above its orifice** — a panel, a shield, a tree, a fence; a bare pipe with small heads on it is
@@ -80,8 +83,11 @@ class: temperature, precipitation, wind and radiation each take their own, 1 (a 
    assumes 10 m, and a lower sensor is class 4 or 5 with the flag S whatever the terrain. The 10 m
    value is derived by the logarithmic profile with the roughness length of the upwind terrain,
    which the commissioning survey records (`../palatine/SITING.md`); it is a corrected local wind,
-   never a potential wind. Obstacles ≤ 4 m are ignored at class 1–2 and ≤ 6 m at class 4, so nothing
-   on the plot counts as one; a site that wants the reference height builds a 10 m mast (`WHY.md`).
+   never a potential wind. Class 4 lets a single obstacle under 6 m go only for a sensor at 10 m; at
+   2–3 m whatever is wider than 10° seen from the mast stands 2.5 times its height away (WMO-No. 8,
+   Vol. I, Annex 1.D, §4). That is 5 m for the panel's frame under 2 m, and rule 1 puts it further.
+   A post, a pipe and a thin loop are not obstacles. A site that wants the reference height builds a
+   10 m mast (`WHY.md`).
 5. **Global radiation and UV at the mast top on the equatorward arm, nothing above them**: class
    1 is no shade with the sun above 5° and no reflecting obstacle (albedo > 0.5) above 5° elevation
    and wider than 10°; the anemometer goes on the poleward arm, higher, where the sun above 5° never
@@ -96,7 +102,8 @@ class: temperature, precipitation, wind and radiation each take their own, 1 (a 
 8. **Runs between structures go buried, in ≥ 5 kV insulated conduit, in one trench with the
    bond conductor** (*Cable routing*).
 
-The plot is set by rule 1 alone — about 10 m across — and every other placement is the builder's.
+The plot is set by rule 1 — about 10 m across, or the 16–22 m of rule 2 where Marconi's loops cannot
+stand poleward of the shield — and every other placement is the builder's.
 **The classes are re-read at every change of the surroundings and at least every five years, and
 they are written into Palatine's `SITING` register, the terrain's roughness into `ROUGH`, and
 carried by the head as the station's metadata beside its coordinates** (`../palatine/SITING.md`): a
@@ -106,7 +113,7 @@ reader comparing stations needs them as much as the values.
 
 | unit | where | consequence |
 |---|---|---|
-| air temperature and humidity, the barometer | **the sensor post**, 2 m, poleward of the mast — the T/RH probe, or the T/RH/P unit, in the passive shield of `../palatine/SITING.md`; the ground thermometer 5 cm above the grass at its foot | the isolated Modbus arm (`../galvani/README.md`). **The barometer is never in a sealed box**: WMO (Vol. I, chapter 3) puts indoor errors above 1 hPa and wind pumping at 2–3 hPa, and the cure is a static head in open air — the shield is one |
+| air temperature and humidity, the barometer | **the sensor post**, 2 m, equatorward of the mast — the T/RH probe, or the T/RH/P unit, in the passive shield of `../palatine/SITING.md`; the ground thermometer 5 cm above the grass at its foot | the isolated Modbus arm (`../galvani/README.md`). **The barometer is never in a sealed box**: WMO (Vol. I, chapter 3) puts indoor errors above 1 hPa and wind pumping at 2–3 hPa, and the cure is a static head in open air — the shield is one |
 | wind | the mast top, poleward arm | rule 4; the Modbus arm |
 | GNSS antenna | mast-top just below the wind sensor, or a post by the vault — the shortest coax | coax + two DC-pass arresters (`../core/blocks/gps-pps.md`) |
 | global radiation and UV | the mast top, equatorward arm, nothing above them | rule 5; the Modbus arm |
@@ -117,7 +124,7 @@ reader comparing stations needs them as much as the values.
 | solar panel | its own low frame, ≥ 10 m from the shield (rule 1), its top below 2 m (rule 2) | the string travels at string voltage to the vault, arresters ahead of the MPPT (`../core/POWER.md`); the 12 V never leaves the vault |
 | rain gauge | on the ground, rule 3 | a ModBus arm: its four-wire cable, and the head's 24 V on a 2-core of its own from `G-24-S`, both buried (`../pluvius/HARDWARE.md`) |
 | Tesla, Pip, Jansky | ground level, own frustum, away from the mast | one plastic box, the spur its only penetration (`../tesla/CONSTRUCTION.md`) |
-| Marconi | its own mast, not metal in its first half metre, the loops 3 m or more over the ground or a roof and as far from switched supplies as the cable allows | the board in the box under the loops, the spur straight down (`../marconi/CONSTRUCTION.md`) |
+| Marconi | its own mast, not metal in its first half metre, poleward of the shield or 16–22 m from it (rule 2), the loops 3 m or more over the ground or a roof and as far from switched supplies as the cable allows | the board in the box under the loops, the spur straight down (`../marconi/CONSTRUCTION.md`) |
 | radiation heads | **own ~1 m post beside the station** | below |
 
 **The radiation heads get a post of their own, not the mast.** The dose-rate norm asks for ~1 m
@@ -135,7 +142,7 @@ buried head reads the snow, not the sky.
 ```
 THE STATION IN SECTION — the mast takes the strike, the plastic keeps it out of the copper
 
-                 wind ─┐   T/RH post, 2 m, poleward                 rain gauge, rule 3
+                 wind ─┐   T/RH post, 2 m, equatorward              rain gauge, rule 3
              GNSS ant ─┤   2–3 m   ▯ ← the shield   panel on a low  ┌──┐ orifice 1 m
        snow radar arm ─┤           │   2–3 m off     frame, ≥ 10 m   │  │
      pyranometer, UV ──┤║▓║        │   the mast      from the shield └┬─┘
@@ -149,8 +156,8 @@ THE STATION IN SECTION — the mast takes the strike, the plastic keeps it out o
                         ▓   ┌────────────────────────────────────────────┐   structure in
                         └──▶│ vault, 1–2 m, lid + polystyrene:           │   concrete is
                             │ three IP68 boxes side by side —            │   bonded: one
-                            │ battery (vented) · power (MPPT, BMS, fuse) │   earth system
-                            │ · logic (Mayak, Kronos, cards, Palatine)   │   per site
+                            │ battery (vented) · power (MPPT, BMS) ·     │   earth system
+                            │ logic (fuse field, Mayak, Kronos, cards)   │   per site
                             │ one common earthing point,                 │
                             │ a short strap to earth                     │
                             └────────────────────────────────────────────┘
@@ -439,7 +446,7 @@ inside the enclosure.
 | the cable | ends | topology |
 |---|---|---|
 | **the port cables** — host → its Galvani boards | **two ribbons** of 1.27 mm flat cable: a **12-pin data** cable to the communication board, an **8-pin power** cable to the power board. **`FC-12P` / `FC-8P` IDC sockets** onto **`BX2.54-2xNA`** headers, the socket's strain-relief cover folded and a tie behind it — nothing latches (`../galvani/README.md`) | straight through, one cable per board |
-| **the 12 V wire** — the battery rail, from the fuse field to every board that makes its own rails: Mayak, Kronos, each card, Palatine, Sputnik, each `G-48-S` / `G-300-S` / `G-12-S` / `G-24-S` | 2.5 mm², two two-pole terminals per board — an input and a tap (`DGPS2.5R-5.0`, two two-pole blocks); between the vault's boxes one 2.5 mm² pair through a gland | a star from the fuse field, one fuse a board; no board carries it across itself |
+| **the 12 V wire** — the battery rail, from the fuse field to every board that makes its own rails: Mayak, Kronos, each card, Palatine, Sputnik, each `G-48-S` / `G-300-S` / `G-12-S` / `G-24-S` | 2.5 mm², two two-pole terminals per board — an input and a tap (`DGPS2.5R-5.0`, two two-pole blocks); between the vault's boxes one 2.5 mm² pair through a gland, with a fuse of its own in the power box | a star from the fuse field in the logic box, one fuse a board; no board carries it across itself |
 | **the in-box link** — host ↔ host: a card to Palatine or Sputnik where either shares the enclosure, Kronos to Sputnik's time port, **and the MasterNOD trunk, Mayak ↔ card, ×4, which is the same cable** | the **12-pin data** body at both ends, **crossed**: `TXD`↔`RXD`, `ID`↔`ID_RET`; `CLK/PPS` and `GND` straight — **6 wires** — the 12 V off the wire on each host's own terminals (`../galvani/README.md`, *The connectors*). **A ribbon of another colour, an `X` label at both ends**: the cable from a host to a Galvani board is straight, and the two must be told apart on sight | point to point, crossed |
 | **the 12 V wire at a remote Argus** — a `G-300-U-40`'s terminals → the Argus → its four `G-300-S` | the same terminals, tap after tap | a chain of taps |
 | **the time bus**, Kronos → the cards and the Mayak | **one 10-pin ribbon** (`FC-10P` onto `BX2.54-2xNA`) off Kronos's connector, an IDC tap per card and for the Mayak, **30–40 cm in all**; every node carries 2× 10 Ω per pair and a jumpered 80.6 Ω, fitted on Kronos and on the last node only; `CLK` and `PPS_K` as M-LVDS pairs, `DS91C176` drivers and `THVD1450` receivers, `SDA · SCL · ATTN` beside them | one bus along the card row, no terminator plug |
@@ -457,13 +464,14 @@ one pinout. The `CLK` series resistor sits at its **source**, on the host board,
 *The in-box link*).
 
 **The fuses belong to the cabling and not to a board**: PV → MPPT (a fuse or a hydraulic-magnetic
-breaker at ~1.1×), MPPT → pack, pack → BMS, and behind the BMS the enclosure's fuse field, **one
-fast-acting cartridge to a board**, rated to open only on a real fault (`../galvani/README.md`,
-*The rails*). No board carries a fuse of its own; each supply's current limit is its own. **No
-rating is written here, on purpose**: a fuse's rated current is not its breaking current, the fault
-current comes from the pack, the BMS trip point and the cross-section run to the fuse field, and a
-fuse protects the cable as much as the load — so it is sized per install, on the branch's total
-input power and its thinnest wire, and never one size for the station.
+breaker at ~1.1×), MPPT → pack, pack → BMS, behind the BMS the pair to the logic box, and there the
+enclosure's fuse field, **one fast-acting cartridge to a board**, rated to open only on a real fault
+(`../galvani/README.md`, *The rails*). No board carries a fuse of its own; each supply's current
+limit is its own. **No rating is written here, on purpose**: a fuse's rated current is not its
+breaking current, the fault current comes from the pack, the BMS trip point and the cross-section
+run to the fuse field, and a fuse protects the cable as much as the load — so it is sized per
+install, on the branch's total input power and its thinnest wire, and never one size for the
+station.
 
 **What a cable's entry carries, and it is four things:** where it goes from and to · whether
 anything crosses inside it or it is straight through · the **recommended** length and conductor
@@ -482,8 +490,8 @@ the trunk — but service does.
 ## Enclosure — classic IP68, three boxes
 
 - **A classic IP68 box**, plastic by default, **metal variant when more ruggedness is wanted** —
-  and **three of them side by side: battery · power (MPPT, BMS, the fuses) · logic**
-  (Mayak, Kronos, the cards, Palatine, Sputnik, gel-topped). Three boxes are one box
+  and **three of them side by side: battery · power (MPPT, BMS, the pack's fuses) · logic** (the
+  fuse field, Mayak, Kronos, the cards, Palatine, Sputnik, gel-topped). Three boxes are one box
   electrically — the 12 V crosses on a metre of 2.5 mm² — and separate for what is not
   electrical: a battery fault stays in its own box.
 - **The battery box vents.** A LiFePO₄ cell that fails off-gases, and a sealed IP68 box holds the
@@ -506,7 +514,8 @@ the trunk — but service does.
   does nothing for the leads**: without a feedthrough filter or a common-mode choke at the entry,
   the cable carries the current straight back out and the box shields the quiet part.
 - **Cable entries: cable glands to IEC 62444, metric M16 or M20** — the PG9 and PG11 of older
-  European stock take the same holes — **polyamide, UV-stabilised, IP68 to IEC 60529**, each one
+  European stock measure 15.2 and 18.6 mm over the thread and take holes of their own —
+  **polyamide, UV-stabilised, IP68 to IEC 60529**, each one
   sized so the cable's outer diameter sits inside its clamping range, the thread set in sealant.
   Run the cable through plastic insulating grommets/glands where it passes the structure.
 - **If it goes in the ground, over-seal it:** sealant over the glands **and** round the box
@@ -535,12 +544,14 @@ Quark-Tubes is outside and does not count; nor do the units themselves.
 plastic rails that take a screw at each end — so the plate carries the guides and the guides carry
 the cards. Nothing is fastened board by board and a card is pulled by hand.
 
-**Pitch: 20 mm.** No board in the family carries a tall component, so the pitch could be tighter —
-what holds it at 20 mm is the **1×9 optical module** on the glass boards, and a pitch that varies
-by card position is a build error waiting to happen.
+**Pitch: 20 mm, and a `G-300-S` takes two slots.** Its transformer stands 23 mm over the board
+(EE35/18/10, `../galvani/BOM.md`), 24.6 mm with it. Every other winding in the enclosure is under
+14 mm and fits one. The slots themselves do not vary: a pitch that changes by card position is a
+build error waiting to happen.
 
 **An 800 × 600 plate holds it with room.** 800 mm at 20 mm pitch is **40 slots a row**, so 53 boards
-is **one row and a stub of a second**. Board height sets the row spacing; at the family's ~100 mm
+is **one row and a stub of a second**, and with a `G-300-S` on every run, up to 17 slots more, it
+still stays inside two. Board height sets the row spacing; at the family's ~100 mm
 that is ~250 mm of the 600, leaving the rest for the glands and the cable loops; the pack stands in
 its own vented box.
 
@@ -571,13 +582,21 @@ The thermal case is `../core/POWER.md` §4; mechanically it is deliberately crud
 **Check the water table, and drain accordingly.** Where groundwater is **low**, let water leave: an
 **openable shaft** with the bottom open or a **French drain (trativod)** under it, and the boxes
 **slightly raised** so water soaks away before pooling. Where it is **high**, lean on the
-sealed-plug + IP68 route (a bog is fine — the seal, not dryness, protects the box). Either way the
-electronics never depend on the shaft staying dry.
+sealed-plug + IP68 route: the seal, not dryness, protects the box. Either way the electronics never
+depend on the shaft staying dry.
+
+**A sealed shaft in high groundwater floats, so it is held down.** Ø 1 m × 1.5 m with the water at
+grade is lifted by 1 180 kg, against ~230 kg of a plastic pipe with the pack and the boxes in it.
+It stands on a slab wider than itself, tied to its foot, with the soil put back on the ledge: 1.4 ×
+1.4 × 0.15 m of concrete and the soil over it, both weighed under water, hold 1.9 times the lift. In
+a bog the soil adds nothing and the concrete does it alone, ~2.1 t for 1.2 times. **The boxes are
+strapped down too**: in a flooded shaft one of 0.6 × 0.4 × 0.3 m lifts 72 kg.
 
 ## Above-ground option — a roof is enough
 
-**Above ground is the build for a full cabinet station and for an LTO pack; a LiFePO₄ pack above
-ground charges only through a BMS that derates below 0 °C** (`../core/POWER.md`). The
+**Above ground is the build for a full cabinet station and for an LTO pack. A LiFePO₄ pack above
+ground takes its charge by its cell's own rule in the cold**: a standard cell none below 0 °C, a
+LiFeYPO₄ at most 0.1 C down to about −10 °C (`../core/POWER.md`). The
 weatherproofing is a simple **canopy / roof (stříška)** — or a small "little house" — over it,
 **glands at the bottom** so water can't track in, and the reflective finish (below). That is the
 whole weatherproofing.
@@ -605,7 +624,7 @@ polyurethane topcoats**; that is where to look, not a requirement.
 |---|---|---|
 | **total solar reflectance**, 300–2500 nm, **near-IR included** | **≥ 0.80 new, ≥ 0.70 after three years of exposure** | ASTM C1549 (reflectometer) or ASTM E903 / ISO 9050 (spectrophotometer); the aged figure to ASTM D7897 or a three-year weathered rating. **A sheet that quotes only visible reflectance, whiteness or L\* says nothing about the near-IR** — half the sun's energy, invisible, and the reason many white paints reflect the visible and still cook — **and is not accepted** |
 | **thermal emittance** | **≥ 0.85** | ASTM C1371 or ASTM E408 — why matt white beats bare shiny metal, which reflects but barely emits |
-| **solar reflectance index** | **≥ 100**, which follows from the two above | ASTM E1980 |
+| **solar reflectance index** | **≥ 98**, which follows from the two above | ASTM E1980, medium wind |
 | **colour** | **pure white, untinted** — rutile TiO₂ as the white | the tin: a base white with nothing added. An off-white or "warm white" is tinted with carbon black, which absorbs the near-IR the white reflects |
 
 **The durability — exterior, and rated for it:**
@@ -617,7 +636,7 @@ polyurethane topcoats**; that is where to look, not a requirement.
 | temperature | **service range containing −40 … +80 °C**; **no crack on a 10 mm mandrel at −20 °C** | the sheet; ISO 1519 on a coated offcut after a night at that temperature. A steel mast runs at 70 °C under the coat before it is white and a winter night takes it the other way |
 | water, frost, salt | water-resistant and freeze-thaw stable on the sheet; **steel at the sea takes a paint system to ISO 12944 category C5, durability high; inland C3** | the sheet; ISO 12944 names the system, its primer and its thickness per category |
 | dirt pickup | **low dirt pickup** — grime is reflectance lost, and the aged-reflectance line above is what measures it | ASTM D3719, or the aged figure |
-| adhesion | **class 0 or 1 in a cross-cut test, on every substrate of the build, with its primer**, after seven days of cure and again after 24 h in water | ISO 2409 or ASTM D3359, on an offcut of each material — a knife, a ruler and a roll of tape, done anywhere |
+| adhesion | **ISO 2409 class 0 or 1, or ASTM D3359 class 5B or 4B, on every substrate of the build, with its primer**, after seven days of cure and again after 24 h in water; the two scales run opposite ways | a cross-cut test on an offcut of each material — a knife, a ruler and a roll of tape, done anywhere |
 | cure | **air-cures at the site's temperature** — no oven and no baking schedule | the sheet; a factory finish that was baked is accepted, below |
 
 **The substrates — what each one takes under the coat.** A white coat that peels in a year is a
@@ -663,10 +682,11 @@ conductivity, HV and galvanic problems.
   ZA class** (`../galvani/HARDWARE.md`), and none at all on a pressure board. Nothing runs hot, so
   there is no obvious wear-out mechanism; barring a strike, years with nothing to touch.
 - **The one genuinely stressed part** is the **RS-485 termination** — the 10 Ω in series on both
-  legs, and the 80.6 Ω put across by its jumper at the two ends of a run — and even that only cooks
-  **after a surge**, which the isolation and the sacrificial front contain.
-- **The consumables are the pack and Pluvius's pump tube** — a peristaltic tube rated ~1000 h
-  (`../pluvius/HARDWARE.md`); nothing else on the station is replaced on a schedule.
+  legs, and the 80.6 Ω put across by its jumper where a pair ends at a receiver — and even that only
+  cooks **after a surge**, which the isolation and the sacrificial front contain.
+- **The consumables are the pack, and Chinook's cells and counters where they hang**
+  (`../palatine/chinook/README.md`); nothing else on the station is replaced on a schedule.
+  Pluvius's pump tube runs minutes a year and outlives it.
 - **What decides life is build quality, not silicon.** With the cabling pulled **inside the mast**,
   the real failure path is an all-outside box where **UV degrades the cable behind the glands** — so
   get the **PCB, the terminals/glands, and the cable jacket** right (plus the reflective finish) and

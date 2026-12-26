@@ -36,15 +36,19 @@ Everything that can be got right indoors:
 The physical build, in the order the ground dictates:
 
 1. **The vault** — dig, drop the shaft (ring / thick pipe), set the drainage per the **water table**
-   (low → open bottom / French drain, boxes raised; high → sealed plug + IP68), lid + polystyrene
-   slab (`../daedalus/CONSTRUCTION.md`, `POWER.md` §4).
+   (low → open bottom / French drain, boxes raised; high → sealed plug + IP68, the shaft on its
+   slab and the boxes strapped down), lid + polystyrene slab (`../daedalus/CONSTRUCTION.md`,
+   `POWER.md` §4).
 2. **The mast** — pipe ~1.5 m down / ~2 m up; run the cabling **inside** it, insulated from the
    metal (`../daedalus/CONSTRUCTION.md`, *The mast*), and land every SPD common and the internal
    system's bonding conductor on the **one common earthing point** (`../daedalus/CONSTRUCTION.md`).
-3. **Mount the heads** — met sensors in the shield, the GNSS + lightning antennas, the radiation
-   heads, the solar panel — on the mast brackets. Only the sensors are exposed; the head, the
-   battery and Quake go in the vault.
-4. **Cable + seal** — pull the runs through the PG glands, seal them (bog-proof), land the data
+3. **Mount the heads, each where its distances put it** (`../daedalus/CONSTRUCTION.md`, *The
+   structures*): the wind sensor, the GNSS antenna and the pyranometer on the mast, the
+   shield on its own post equatorward of it, the panel on its frame ≥ 10 m from the shield, the
+   radiation heads on theirs at ~1 m, Tesla on the ground, a Quake into its hole or onto its block
+   (`../quake/CONSTRUCTION.md`). Only the sensors are exposed; the head and the battery go in the
+   vault.
+4. **Cable + seal** — pull the runs through the glands, seal them (bog-proof), land the data
    cable, the feed's own 2-core cable and the antenna coax. Fit the battery, the BMS and the fuse
    field, one fuse to a board (`../daedalus/CONSTRUCTION.md`).
 
@@ -60,7 +64,7 @@ Power on and walk the station up on the app — no laptop:
 3. **Clock lock** — confirm Kronos reports **LOCKED**, every card **LABELLED**, and every unit
    **synced** — the shared clock is up end to end.
 4. **Level Quake** — send the **calibrate** command; virtual levelling records the current gravity
-   vector as the reference zero (a bubble level to ±1–2° is plenty — the matrix takes the rest,
+   vector as the reference zero (it stands within 3° by a spirit level, the matrix takes the rest,
    `../quake/FIRMWARE.md` §7). Only needed where a Quake is fitted.
 5. **Survey the delays** — enter the **antenna coax** delay (≤ 7 m → ~35 ns, negligible — usually
    just note it). The spur cable delays, which are what keep the cross-node budget at distance, are

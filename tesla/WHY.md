@@ -43,7 +43,7 @@ cheap; headroom is not.
 
 **`Rf1` = 22 kΩ (the sensitive build), and its noise table.** The knee of the noise curve, blind
 circle 27 km. The 490 nT clip turned ~28 dB of excess sensitivity into headroom, the noise five-fold
-lower; **the floor stays under outdoor QRN**.
+lower; **the amplitude's floor stays at the sky's own**.
 
 ## Converter and rates
 
@@ -56,8 +56,8 @@ lowest OSR misses the operating rate. The sinc4 is short, linear-phase, its droo
 constant.
 
 **A faster or better converter.** Timing gains nothing — the band is limited and the CFD
-interpolates; amplitude gains 4 dB over the full band, 1.4 dB in the amplitude product, **under
-outdoor QRN either way**.
+interpolates; the amplitude product would gain 0.3 dB. The whole band would gain 10 dB, all of it
+above 200 kHz, **where only near and strong pulses are heard**.
 
 **A simultaneous SAR instead of the ΔΣ — dropped.** A 2 MSPS part is a 2²⁰ part without the sinc4
 before the fold. The next rungs:
@@ -68,14 +68,16 @@ before the fold. The next rungs:
 | single 18-bit 5 MSPS | `AD7960`, `LTC2387-18` | ~99 dB, 2²² with margin | **one channel a package**, four on one `CNV`; the `AD7960` is LVDS |
 | 20-bit 40 MSPS | `AD4080` | 20 bits, 2²⁵ | one channel, LVDS, its own price and power class |
 
-Four `LTC2387-18` would bring the floor to ~6.4 pT from 9.1, under QRN either way. **The decimation
-decides it:** the sinc4 decimates in hardware; four SARs would hand the H7A3 64 MB/s at its serial
-ports' limit and 16.8 million samples a second to filter — ~17 cycles a sample. It cannot, and four
-tens-of-dollars parts replace one.
+Four `LTC2387-18` would bring the whole band's floor to ~6.4 pT from 18.8, all of it at the top, and
+the amplitude's nowhere. **The decimation decides it:** the sinc4 decimates in hardware; four SARs
+would hand the H7A3 64 MB/s at its serial ports' limit and 16.8 million samples a second to filter —
+~17 cycles a sample. It cannot, and four tens-of-dollars parts replace one.
 
-**The converter's full-band noise as 25.1 µV — superseded.** That is the sinc4 over its own 240 kHz
-noise bandwidth; the FIR that flattens the −15 dB droop lifts the noise with the signal. Over
-5–512 kHz: converter 36.5 µV, chain 28.9 µV, **floor 6.4 pT, not 4.4** (`HARDWARE.md` §5).
+**The converter's noise as white — wrong.** 25.1 µV over the sinc4's 240 kHz reads as 51 nV/√Hz, and
+gives 9 pT for the band and 1.7 pT for the high strip. The sheet's table says otherwise: between OSR
+64 and 12 the noise grows twelvefold for five times the bandwidth. It is 22 nV/√Hz and the
+modulator's shaped noise, and the FIR lifts that with the signal: **18.8 and 9.0 pT**
+(`HARDWARE.md` §5).
 
 **The converter's "internal 4.096 V reference" — a misreading.** The `ADS127L14`'s `REFP`/`REFN`
 are required inputs (SBASAM0B §7.3.2); the `REF6041` took the position. The same read fixed the
@@ -86,7 +88,7 @@ float position plus CRC, 40 bits, overflows a 32 bit-time frame.
 
 **`AVDD2` on its own `TPS7A2018` off the 3.3 V interface rail — superseded.** The range was read as
 1.8–5 V; at the sheet's 1.74–5.5 V the processor's 1.8 V through the 2.2 µH, 10 µF and bead arrives
-at **1.774 V at the worst corner**. The LDO is gone.
+at **1.750 V at the worst corner**. The LDO is gone.
 
 **`STATUS` polled once a capture block — superseded by the `ERROR` pin.** 200 polls a second burst
 beside a running modulator for an event that almost never comes. `ERROR`, the OR of the seven flags,
@@ -122,7 +124,8 @@ trigger's classifier would decide it.
 
 **STM32V863, LQFP176 with 2 MB of eNVM — a footnote until its datasheet exists.** The tier's
 package, its own non-volatile memory, `fHSE_ext` 4–50 MHz (the 2²² wire straight onto `OSC_IN`),
-`T_J` 140 °C. **Two unpublished numbers decide it:** the 16-bit parallel
+`T_J` 140 °C. ST's presentation of the series names a CORDIC and an FMAC, which the H7A3 has not:
+the strips' mixers would leave the core. **Two unpublished numbers decide it:** the 16-bit parallel
 interface's clock ceiling (it must take 2²⁶) and the timers' against the 2²⁸ kernels; then the order
 code, a GPDMA ring in hardware, the ePCM's 1000-write endurance, and programming after reflow.
 
@@ -140,9 +143,9 @@ times edges: **flat delay outranks stopband**.
 a digital notch. **The datasheet's 2 × 22 Ω + 2.2 nF** answers a kickback the precharge buffers
 already remove; unpopulated.
 
-**Droop at the band top traded for fold rejection — closed.** 6 dB of droop at 512 kHz buys 3.2 dB
+**Droop at the band top traded for fold rejection — closed.** 6 dB of droop at 512 kHz buys 3.1 dB
 at the first fold for 2.9 dB of high-strip noise, the converter's noise rising with the signal after
-the FIR; 10 dB buys 7.4 for 6.7. **The rise-time strip pays, for MW carriers the notches remove
+the FIR; 10 dB buys 7.3 for 7.0. **The rise-time strip pays, for MW carriers the notches remove
 anyway.** The chain stays flat (`HARDWARE.md` §2).
 
 ## Antenna
@@ -151,8 +154,8 @@ anyway.** The chain stays flat (`HARDWARE.md` §2).
 **four axes at 90° give two distinct responses**; three at 120° give three, and a better worst-case
 dip, on one channel fewer. A fourth at 45° would buy ~0.6 dB.
 
-**300 turns (+6 dB).** Already under atmospheric QRN, the 6 dB buys no reception and doubles every
-in-band carrier at S1. Once under the sky, stop.
+**300 turns (+6 dB).** Where the reach is, at the bottom of the band, the floor is already the sky's
+own size, so the 6 dB buys next to no reception and doubles every in-band carrier at S1.
 
 ## Temperature and the reference
 
@@ -188,8 +191,8 @@ The supplement is four whole bytes in a NOD of its own (`BUS.md`, *The supplemen
 two magnitude bits and **broke the station's shared rule** — word A 16 bits of context, word B a
 14-bit quantity << 2 | type. Now 16 bits of 2⁻²⁰ s ticks, sign + 13 bits at 2⁻⁶ dB and 2 type bits:
 nothing straddles a byte, and the rounding is the budget's largest term (`../core/WHY.md`).
-**Linear amplitude stays rejected** — 13 bits over 490 nT is a 59.8 pT LSB against a 6.4 pT floor;
-98 dB linear needs 17 bits. **The sign bit stays** — the stroke's polarity, which the TOA-derived
+**Linear amplitude stays rejected** — 13 bits over 690 nT is an 84 pT LSB against a 3.1 pT floor;
+107 dB linear needs 18 bits. **The sign bit stays** — the stroke's polarity, which the TOA-derived
 azimuth cannot recover and the ±CG correlation with Quark's TGFs needs.
 
 **`LAT`'s converter term as the datasheet's latency time — superseded.** 4.79 µs (22 ticks with the
@@ -262,12 +265,11 @@ port's `ENABLE`, which at the source power board removes the whole feed.
   `l/d` × 1.088, which matches the solve within 3 %.
 - **The clip at 490 nT and the floor at 6.4 pT** — computed on an antenna of `N·A·µ_eff` ≈ 2.34 m²,
   µ_eff ≈ 200 on the 200 × 10 mm prototype. On the solved 140 (1.65 m²) the same `Rf1` and the same
-  2.5 mH clip at ≈ 690 nT and float at ≈ 9.1 pT — every field-referred figure × 1.41, the µV figures
-  and the 98 dB unchanged — and the blind circle closes to 2.9–4.3 km. `design/chain.py` computes
-  both from the parts; run on the old antenna it returns the old 490 nT and 6.4 pT within 2 %.
+  2.5 mH clip at ≈ 690 nT — every field-referred figure × 1.41, the µV figures unchanged — and the
+  blind circle closes to 2.9–4.3 km. `design/chain.py` computes both from the parts.
 - **`Rf1` re-sized to ~6.34 kΩ to keep the clip at 490 nT** — weighed and not taken: `Cf1` would
-  follow to ~22 pF and the floor fall to ~7.3 pT, a cascade through the chain for a clip nothing
-  needs lower. `Rf1` stays 4.42 kΩ and the clip is ≈ 690 nT; the 9.1 pT floor is under QRN.
+  follow to ~22 pF, a cascade through the chain for a clip nothing needs lower and 0.1 pT in the
+  amplitude's band. `Rf1` stays 4.42 kΩ and the clip is ≈ 690 nT.
 - **The `ADS117L14`**, the 16-bit sibling — three bits below the `ADS127L14`, under this chain.
 - **A pipeline converter** — no oversampling; ~12.5 ENOB at 80–125 MSPS, 11–14 dB lost.
 - **The NTC read over 20 ms** — one 50 Hz period; 100 ms spans whole periods of 50 and 60 Hz.

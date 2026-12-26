@@ -92,10 +92,12 @@ evaporation shows in `WEIGHT` alone.
 ## 5. The drain
 
 1. **Start**: `WEIGHT` above `THRESH` for 3 s, or `DRAIN` written 1. **`STATUS` bit 1 `PUMP` set** —
-   the request; `PUMP_REV` zeroed. Palatine reads the bit in its next poll, raises `ENABLE` on the
-   `PWR EXT` body and writes `HEAD` (`0x0014`) 1 (`HARDWARE.md`, *The switch*). Until `HEAD` is 1
-   the unit weighs and waits — nothing times out, the vessel is a buffer and the host may be busy or
-   the body taken; a wait past 60 s is counted in `HEALTH`.
+   the request; `PUMP_REV` zeroed. **It is not raised again after a cycle until `HEAD` has been
+   written 0**: Palatine reads this register every ten seconds, and a request that came back sooner
+   would look to it like the old one. Palatine reads the bit in its next poll, raises `ENABLE` on
+   the `PWR EXT` body and writes `HEAD` (`0x0014`) 1 (`HARDWARE.md`, *The switch*). Until `HEAD` is
+   1 the unit weighs and waits — nothing times out, the vessel is a buffer and the host may be busy
+   or the body taken; a wait past 60 s is counted in `HEALTH`.
 2. **Running**, from `HEAD` = 1: **`RUN` driven high — on a head with control wires that is what
    turns it** (`HARDWARE.md`, *The head's tail*); every second — `PUMP_REV` from TIM3's captures;
    **the dead-drain window: if the 3 s median has fallen by less than `DEAD_G` over the last 5 s
@@ -106,10 +108,10 @@ evaporation shows in `WEIGHT` alone.
    at or below `EMPTY` is step 3, above it and fallen is another minute, not fallen is the fault —
    so no run is a duration the head was told. A cycle is also ended by a **ceiling of 10 minutes**,
    a backstop against a stuck bit and not a duration: the ceiling clears `PUMP` without
-   `DRAIN_TIMEOUT`, and if `WEIGHT` is still above `THRESH` the next cycle starts three seconds
-   later, so a full vessel after a dead head is emptied in instalments — and by `DRAIN` written 0.
-   `HEAD` written 0 by the host mid-cycle — its `INA237` saw a stall or a dry run, or its own
-   ceiling — ends the cycle the same way, `DRAIN_TIMEOUT` set.
+   `DRAIN_TIMEOUT`, and if `WEIGHT` is still above `THRESH` the next cycle starts once `HEAD` is 0,
+   so a full vessel after a dead head is emptied in instalments — and by `DRAIN` written 0. `HEAD`
+   written 0 by the host mid-cycle — its `INA237` saw a stall or a dry run, or its own ceiling —
+   ends the cycle the same way, `DRAIN_TIMEOUT` set.
 3. **Stop**: the median at or below `EMPTY`: `RUN` released. **`EMPTY` is the base the vessel is
    never pumped under**: ~100 ml of water over the intake in the base build — some 250 g in all, for
    ~150 ml stand under the tubes' ends, 5 mm over ~300 cm² — and where oil is floated on the vessel,
@@ -191,7 +193,7 @@ A write to a read-only register returns the Modbus exception 02.
 | `DRDY#` late by more than 100 ms | the converter reset and reconfigured | `ADC_FAULT` while it lasts, `HEALTH` |
 | a count at full scale | the sample dropped; three running is `ADC_FAULT` | `HEALTH` |
 | a pickup step of more than 20 % in ml/rev between dry cycles | the coefficient held at the old value | `HEALTH` *slipped tube* |
-| `TEMP2` below 0 °C — the vessel freezing | no drain is started; the accumulation runs on | `FROZEN` while it lasts, `RATE` UNSETTLED |
+| the lower of `TEMP1` and `TEMP2` below 0 °C, an absent one left out — the head or the vessel freezing | no drain is started; the accumulation runs on | `FROZEN` and `RATE` UNSETTLED while it is the vessel, `TEMP2`, or `TEMP1` where `TEMP2` is not fitted |
 | the IWDG expires | reset; the drive is off by the pull, the cycle in progress is lost and the vessel is weighed as it stands | `BOOT_COUNT` |
 
 ## 9. Persistence

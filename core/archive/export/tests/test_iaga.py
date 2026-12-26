@@ -106,6 +106,29 @@ def argus():
     print("an Argus's two sondes, each by its position, a missing one a gap")
 
 
+def faulty():
+    """A unit with one of its two sensors dead for two seconds: its zeros are no samples, and a zero
+    the other one measured in the same frames is."""
+    fields = [LayoutField(2 * c, 2, True, False, c, 0, 0, 1, 0, b"AB"[c:c + 1], b"") for c in range(2)]
+    w = hmlf.Writer(Header(0x11, 1, T0, 0x123456, 0, [
+        hmlf.unit_section(1, 1, 1, 1, 1, 32), hmlf.layout_section(1, 1, 1, 0, fields), hmlf.time_section(18)]))
+    recs = []
+    for i in range(320):
+        dead = 64 <= i < 128
+        a, b = 0 if dead else 500 + i, i % 3 - 1                  # B crosses zero every third sample
+        recs.append((T0 + 18 + i // 32, i % 32, 0, 2 if dead else 0, 0,
+                     a.to_bytes(2, "little", signed=True) + b.to_bytes(2, "little", signed=True) + bytes(28)))
+    assert w.segment(recs)
+    path = os.path.join(tempfile.mkdtemp(), "faulty.mlf")
+    open(path, "wb").write(bytes(w.image))
+    g = mlfseries.load_glue(os.path.join(HERE, "..", "glue.py"))
+    assert [(x[0], x[1]) for x in mlfseries.series([path], g, "A")[2]] == [
+        (T0 * 32 + i, 500 + i) for i in range(320) if not 64 <= i < 128]
+    assert [x[1] for x in mlfseries.series([path], g, "B")[2]] == [i % 3 - 1 for i in range(320)]
+    print("a faulty sensor's zeros a gap, the other sensor's zeros its values")
+
+
 if __name__ == "__main__":
     argus()
+    faulty()
     main()

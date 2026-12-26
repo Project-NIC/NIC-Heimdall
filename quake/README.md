@@ -12,24 +12,49 @@
 
 ---
 
-**Quake is the station's seismograph: NodBus type 5, a NOD.** A sealed tube seated in a hole in
-rock or soil, left alone for years. It measures ground acceleration on two accelerometers at
-different ranges, rotation on a gyro, tilt and drift on an inclinometer, and — by population —
-the magnetic field and the temperature of the ground at depth. 128 samples a second, 40 B a
-frame, levelled on the node.
+**Quake is the station's seismograph: NodBus type 5, a NOD**, set in the ground and left alone for
+years. It measures the ground's acceleration on two accelerometers of different range, its rotation
+on a gyroscope and its slow tilt from both accelerometers, 128 samples a second, 40 B a frame,
+levelled on the node.
 
-**MEMS, not geophones.** A MEMS proof mass resonates in the kHz range, far above the seismic band
-below 20 Hz; the part is sealed on one die, calibrated at the factory, digital, three axes in one
-package — one chip where a geophone build takes three coils.
+## Two builds
+
+One processor, one firmware, one payload; two boards for two kinds of place.
+
+| | **the strip** | **the plate** |
+|---|---|---|
+| what it is | everything on one board of 25 × 300 mm, in a plastic tube 32 mm thick | three geophones and their amplifiers on a three-sided plate, 200 mm a side, under a piece of sewer pipe |
+| besides the shared sensors | a magnetometer at the tip, by population | the geophones, whose own noise lies under the quietest ground |
+| set in | a drilled hole of 35 mm, 40 cm deep | rock, or a block of concrete of its own |
+| where it pays | in a town, where the street hides what a geophone would hear; and where a hole is all there is | on quiet ground |
+| the run | copper and 48 V, to 500 m | any the station has: copper or glass, 48 or 300 V |
+
+**Both carry** Analog Devices' `ADXL355`, quiet to ±2 g, and Murata's `SCH16T-K01`, an accelerometer
+to ±8 g and a gyroscope in one. **They answer for each other**: the tilt is the first one's mean
+over a quiet minute, and the difference between the two rides beside it, so a chip that drifts is
+told from ground that leans.
+
+**Geophones beside the MEMS, not instead of them.** In 1–20 Hz the ADXL355 has 98 µg of its own
+noise, the ground in a quiet hole 0.2, the geophones 0.02. But a coil runs out of travel, at 28 mg
+at 1 Hz and at 0.2 g from 8 Hz up; the ADXL355 takes over there and the SCH16T past 2 g. All of them
+go up in every frame, and the server takes the finest that is still inside its range.
 
 ## What one node sees
 
-**A strong-motion and local-event instrument, not an observatory seismometer.** The MEMS noise
-floor — ~25 µg/√Hz on the precise part — sits well above a geophone's, so one node catches:
+From which magnitude a quake at a given distance stands five times over the floor, in 1–20 Hz —
+**reckoned, not measured**:
 
-- felt local quakes, roughly **M ≥ 3 within ~50 km**;
-- larger regional events, roughly **M ≥ 4.5 out to a few hundred km**;
-- not the small distant event a geophone would — an M3 at 150 km is under the floor.
+| the floor | 10 km | 30 km | 50 km | 100 km | 200 km | 300 km |
+|---|--:|--:|--:|--:|--:|--:|
+| **the strip**, its own noise, 98 µg | 2.7 | 3.2 | 3.5 | 3.9 | 4.5 | 5.2 |
+| **the plate** in a quiet hole, 0.2 µg | −0.1 | 0.4 | 0.7 | 1.1 | 1.7 | 2.1 |
+| **the plate** in a home at night, 0.65 µg | 0.4 | 0.9 | 1.2 | 1.6 | 2.2 | 2.6 |
+| **the plate** in a home by day, 4.4 µg | 1.3 | 1.8 | 2.1 | 2.5 | 3.0 | 3.5 |
+
+*The strength of a quake over the distance: below M4.6 a fit to records of Central Europe's networks
+in GEOFON, above M6 the relation of Akkar, Sandıkkaya and Bommer (2014), between them their mean;
+elsewhere the ground carries it differently. The floors: the ADXL355's sheet, professional stations
+of the same networks, and homes with a Raspberry Shake.*
 
 **The network is the instrument**: many nodes on a dense grid recover what one cannot, and the
 shared hardware clock aligns them to **±1 µs** where a hobby seismograph on NTP holds ±10 ms —
@@ -38,22 +63,22 @@ which is what makes arrival-time and cross-node work possible.
 ## How it hangs on the station
 
 **Every Quake is alone on its own Bifrost spur — point-to-point, full duplex, the unit end of the
-run.** The node carries no line part: a power board for its feed and a communication board for its
-medium sit in the tube at the cable end, and the run — copper or glass, 48 V or 300 V — changes
-nothing on the Quake's own board. The clock is Kronos's, carried on the spur's clock pair; the node
-locks to it, clocks its sensors from it, and fires its frame in its slot. **Installed at any angle
-within ~10° of vertical**: one calibration command and the node levels itself from the gravity
-vector.
+run.** The clock is Kronos's, carried on the spur's clock pair; the node locks to it, clocks its
+sensors from it, and fires its frame in its slot. **Set within 3° of level**: one calibration
+command, and the node levels itself from the gravity vector.
 
 ```
-   a Bifrost spur ══ the feed + the data pairs ══▶ power board + communication board ──┐
-                                                                                       │ NB IN · PWR IN · 12V
-                                                        ┌──────────────────────────────┴──────┐
-                                                        │ QUAKE — H523, type 5, 40 B a frame  │
-                                                        │ ADXL355 · ICM-42688-P · SCL3300     │
-                                                        │ RM3100 and TMP117 by population     │
-                                                        │ an NTC between the coils            │
-                                                        └─────────────────────────────────────┘
+   THE STRIP — one board in a tube
+
+   a Bifrost spur ══ 48 V + three pairs ══▶ converter · line │ H523 │ ADXL355 · SCH16T │ … │ RM3100
+
+
+   THE PLATE — a stack in a piece of pipe
+
+                                        ┌ power board         ┐
+   a Bifrost spur ══ the feed + data ══▶└ communication board ┘── NB IN · PWR IN · 12V ──┐
+                                                                                         │
+            three geophones ──▶ amplifiers · ADS127L14 ──▶ H523 · ADXL355 · SCH16T ◀─────┘
 ```
 
 ![Priority belts and cities](coverage.svg)
@@ -66,10 +91,10 @@ vector.
 
 | file | contents |
 |---|---|
-| [`HARDWARE.md`](HARDWARE.md) | the board — sensors, supply, the processor's pins, timers and clock tree, the bodies, the parts |
-| [`FIRMWARE.md`](FIRMWARE.md) | the firmware, described — boot, the bus, time, acquisition, calibration, registers, faults |
-| [`BUS.md`](BUS.md) | the payload, the 16-bit wire format, the report frame, storage |
-| [`CONSTRUCTION.md`](CONSTRUCTION.md) | the seat in the ground, the Barrel family and its bending modes, depth, the cable |
+| [`HARDWARE.md`](HARDWARE.md) | the two boards — sensors, the strip's converter and line, the plate's geophone front, the supply, the processor's pins, timers and clock tree, the parts |
+| [`FIRMWARE.md`](FIRMWARE.md) | the firmware, described — boot, the bus, time, acquisition, calibration and the still zero, registers, faults |
+| [`BUS.md`](BUS.md) | the payload of each board, how many bits an axis, the report frame, storage |
+| [`CONSTRUCTION.md`](CONSTRUCTION.md) | the strip's tube and its hole, the plate, its block, its stack and its cover |
 | [`WHY.md`](WHY.md) | the graveyard — rejected alternatives and superseded states |
 
 ## Licence

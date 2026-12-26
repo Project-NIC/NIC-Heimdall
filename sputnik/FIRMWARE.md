@@ -113,9 +113,9 @@ unix.0` is answered from it in the second frame-time of that NUMBER's block, beh
 frame addressed to any of the five NUMBERs is the node's. `TICK` ignored while running; the
 phase source on a rejoin. **Ranging** on `SET RANGE`: after the next DATA frame PB6/PB7 switch
 to TIM4, `DE` up, one-pulse mode — CH2's capture starts the counter, CH1 raises the return at
-`CCR` = **256 ticks** of 2²⁷ (1.91 µs) and drops it at the width the card asked for; CH2 in
-PWM-input mode captures the incoming pulse's width for `STATUS`; the pins go back. No interrupt
-in the path.
+`CCR` = **256 ticks** of 2²⁷ (1.91 µs) and drops it at the width the card asked for; CH2
+captures the falling edge too, the incoming pulse's width for `STATUS`; the pins go back. No
+interrupt in the path.
 
 **The rejoin** after any reset: clock and a persisted set → HSE locked, the USART on the rung,
 listen; a good CRC proves the rung, a second of nothing tries the other; the phase from a

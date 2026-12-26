@@ -40,6 +40,6 @@ print()
 for name, metres, parts in (("down", 1.0, 1), ("up", 1.0, 1)):
     cb = 100e-12 * metres + 10e-12 * parts + 20e-12
     rmax = 1000e-9 / (0.8473 * cb)
-    rmin = (2.4 - 0.4) / 3e-3
-    print(f"I2C branch {name}: {metres:.1f} m, {cb*1e12:.0f} pF — pull-ups {rmin/1e3:.2f}–{rmax/1e3:.1f} kΩ at 2.4 V;"
+    rmin = (2.525 - 0.4) / 3e-3               # the probe's own 2.5 V, 1 % up
+    print(f"I2C branch {name}: {metres:.1f} m, {cb*1e12:.0f} pF — pull-ups {rmin/1e3:.2f}–{rmax/1e3:.1f} kΩ at 2.5 V;"
           f" 2.2 kΩ gives a {0.8473*2.2e3*cb*1e9:.0f} ns rise")

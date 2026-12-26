@@ -23,17 +23,17 @@ space and are indexed below with the rest; a number is never issued twice.
 | # | Decision | now lives in |
 |---|---|---|
 | D2 | Quake: one sensor per SPI | `../quake/HARDWARE.md` |
-| D3 | Quake: the sensors free-run on their own clocks, configured once | `../quake/FIRMWARE.md` §5 · `../quake/WHY.md` |
-| D4 | Quake: 128 Hz by tuning the sensor clocks, not the nominal grid | `../quake/FIRMWARE.md` §5 |
+| D3 | Quake: every sensor clocked or triggered off the node's clock, configured at boot | `../quake/FIRMWARE.md` §5 · `../quake/WHY.md` |
+| D4 | Quake: 128 Hz exactly — the ADXL355's clock tuned to it, the faster sensors filtered down to it | `../quake/FIRMWARE.md` §5 |
 | D5 | Quake: the phase from a common start, the time from the sample index | `../quake/FIRMWARE.md` §4–5 |
 | D8 | Quake: the levelling is computed and applied on the node | `../quake/FIRMWARE.md` §7 |
-| D11 | Quake: every sensor in one orientation, no per-unit alignment | `../quake/HARDWARE.md` |
-| D14 | Quake: 16 bits an axis on the wire | `../quake/BUS.md` |
-| D15 | Quake: the SCL3300 as a second, independent tilt reading | `../quake/HARDWARE.md` |
-| D16 | Quake: the ranges, and the ICM as the seismic fallback | `../quake/HARDWARE.md` |
-| D17 | Quake: the SCL3300 read slowly; ranges are deployment settings | `../quake/FIRMWARE.md` §6 |
-| D18 | Quake: the tilt angle on the server; compression at storage | `../quake/FIRMWARE.md` §7 · `../quake/BUS.md` |
-| D21 | Quake: only the ranges are tunable at run time | `../quake/FIRMWARE.md` §8 |
+| D11 | Quake: every chip in one orientation; only the geophones are aligned, by a matrix | `../quake/HARDWARE.md` · `../quake/FIRMWARE.md` §7 |
+| D14 | Quake: 16 bits an axis on the wire, 24 a geophone | `../quake/BUS.md` |
+| D15 | Quake: the second accelerometer as the witness on the tilt | `../quake/HARDWARE.md` · `../quake/FIRMWARE.md` §7 |
+| D16 | Quake: the ranges, and the SCH16T as the seismic fallback | `../quake/HARDWARE.md` · `../quake/FIRMWARE.md` §2 |
+| D17 | Quake: the tilt a mean over 64 s; the range is a deployment setting | `../quake/FIRMWARE.md` §6–7 |
+| D18 | Quake: the tilt angle on the node; compression at storage | `../quake/FIRMWARE.md` §7 · `../quake/BUS.md` |
+| D21 | Quake: only the ADXL355's range is tunable at run time | `../quake/FIRMWARE.md` §8 |
 | D22 | Quake: the supply and the temperatures off the payload | `../quake/BUS.md` · `../quake/WHY.md` |
 
 *(The station-wide numbers follow.)*
@@ -92,5 +92,5 @@ space and are indexed below with the rest; a number is never issued twice.
 | D63 | NIC-Pip — NodBus type 12 on Tesla's board under its own image, the SID channel and a longwave time source on Kronos's second socket; the Bifrost formats rather than relays | `../tesla/pip/README.md` · `../bifrost/README.md` |
 | D65 | Configuration lives in the MCU's own flash, in fixed cells | `PROTOCOL.md` §7 |
 | D66 | One status LED a board, fitted, blinking — never a standing light; start-up time is not a budget | `HARDWARE.md` |
-| D68 | Every ModBus address is one we put there; **ours are computed, bought ones are written**. **Babel has no type**: it answers as one slave per fitted sensor position, each on the type of its quantity, and IDENT says they are one board — our own units never multiplex several sensors into one block | `PROTOCOL.md` §2 · `../babel/MODBUS.md` |
+| D68 | Every ModBus address is one we put there; **ours are computed, bought ones are written**. **Babel has no type**: it answers as one slave per fitted sensor position, each on the type of its quantity, and `TAG` says they are one board — our own units never multiplex several sensors into one block | `PROTOCOL.md` §2 · `../babel/MODBUS.md` |
 | D69 | The feed — 48 V, or 300 V — goes in a cable of its own, so every NodBus class runs full duplex; the one-cable half-duplex build is deleted (`../galvani/WHY.md`) | `../galvani/README.md` — *The doctrine* |

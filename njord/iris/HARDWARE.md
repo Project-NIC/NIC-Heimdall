@@ -100,3 +100,5 @@ day and the clear sky by night.
 - **The two antennas' isolation**, measured in both boxes.
 - **The `W5500`'s own parts** — its bias resistor, its line's terminations with this jack — from its
   maker's reference circuit when the board is drawn.
+- **The jack's range**: its sellers list the `HR911105A` at 0…+70 °C; for a box on a mast its
+  maker's sheet decides, or a jack made for −40 °C takes its place.

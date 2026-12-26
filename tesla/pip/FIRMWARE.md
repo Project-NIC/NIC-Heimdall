@@ -189,11 +189,11 @@ eLoran alone recovers the second's phase and holds the date it last had.
 **The path.** For each transmitter the great-circle distance from `POSITION` — written by the head,
 from the station's own GNSS or typed once — divided by the groundwave velocity, **3.33 µs per km**,
 is the nominal delay; it is subtracted from the received second mark, and so is the chain's own
-latency **`LAT`** — the converter's 2.95 µs at sinc4, OSR 16 (the sinc4's group delay plus the
-datapath pipeline, from its datasheet, `../FIRMWARE.md` §5), plus the front end's group delay at the
-carrier's frequency from the computed chain in `../HARDWARE.md` §2, a constant per carrier held in
-the image, no bench (`../../core/PROTOCOL.md` §7). What the nominal misses — ground conductivity,
-the skywave's share — is what the learning holds.
+latency **`LAT`** — the converter's 3.19 µs at sinc4, OSR 16 (the sinc4's group delay, the datapath
+pipeline and the input buffers, from its datasheet, `../FIRMWARE.md` §5), plus the front end's group
+delay at the carrier's frequency from the computed chain in `../HARDWARE.md` §2, a constant per
+carrier held in the image, no bench (`../../core/PROTOCOL.md` §7). What the nominal misses — ground
+conductivity, the skywave's share — is what the learning holds.
 
 **Learning, while `QUALITY` says `LOCKED`.** For every tracked carrier, every second, the
 phase against the grid minus the nominal delay is the path residual; it is averaged over

@@ -230,7 +230,7 @@ the unit ceiling is the cards' (sixteen slots a card, thirty-two a station —
 |---|---|
 | UART0–3 | **4× MasterNOD link** — one per Bifrost trunk (NodBus framing point-to-point; each Bifrost presents its devices ×N) |
 | LP UART | **not used** (`WHY.md`) |
-| **LP I²C** | **Hermes, the BMS/MPPT converter**: a small H523 card as an I²C slave on a **power body**, one block read a minute, never gated; its far side is **485 Modbus RTU on `THVD1450`**, a plain 3.3 V UART the second face, I²C out and CAN (`TCAN334`) fitted and asleep until a part wants them; 3.3 V from this board through a 0.15 A polyfuse, the H523 at 16.8 MHz with the unused peripherals off (`../hermes/README.md`). **On the LP I²C because the LP core polls it in survival mode** — the LP I²C is a master, which is all this link needs, and `ALERT` is on an LP GPIO so the LP core wakes on it. **The `SHT45` sits on the same bus as a second slave**, on the board, no pin of its own |
+| **LP I²C** | **Hermes, the BMS/MPPT converter**: a small H523 card as an I²C slave on a **power body**, one block read a minute, never gated; its far side is **485 Modbus RTU on `THVD1450`**, a plain 3.3 V UART the second face, I²C out and CAN (`TCAN3414`) fitted and asleep until a part wants them; 3.3 V from this board through a 0.15 A polyfuse, the H523 at 16.8 MHz with the unused peripherals off (`../hermes/README.md`). **On the LP I²C because the LP core polls it in survival mode** — the LP I²C is a master, which is all this link needs, and `ALERT` is on an LP GPIO so the LP core wakes on it. **The `SHT45` sits on the same bus as a second slave**, on the board, no pin of its own |
 | **GPIO: PPS-K → timer capture** | **THE time transfer in — the only one.** The PPS-K edge (off the time bus's PPS pair, through the head's own `THVD1450` receiver), captured by the head, is what marks the second; the bus label only *names* the second the edge already marked. |
 | I²C — the time bus | **ESP ↔ Kronos, multi-master, one bus in a star with the cards.** Kronos writes the label once a minute, and on a change of quality, to all; the head writes when it has something — the coarse seed, the position, a remote change — and reads quality and status as registers. Not a time path; nothing time-critical ever rides it (gps-pps). |
 | USB-Serial-JTAG | console / service, on the 1×4 header; the same cable powers a dead head (*Power*) |
@@ -542,7 +542,7 @@ nothing.**
 | `LMR43610R3RPER` | 1 | the 3.3 V rail, 3.44 V — `LMR43620` on the same footprint where the modem is LTE-M; the house cell (`../galvani/HARDWARE.md`, *The buck cell*) |
 | 20 kΩ 1 % · 8.2 kΩ 1 % · 22 pF C0G | 1 each | `R_FBT` · `R_FBB` · `C_FF` — 3.44 V; JLCPCB Basic `C4184` · `C25981` · `C1653` |
 | 7.50 kΩ | 1 | `RT`, 2.08 MHz |
-| 4.7 µH shielded, `I_SAT` ≥ 3.5 A | 1 | the buck's inductor |
+| 4.7 µH shielded, `I_SAT` ≥ 4 A | 1 | the buck's inductor |
 | 4.7 µF 50 V X7R 1206 + 100 nF 50 V | 1 + 1 | `C_IN` |
 | 3× 10 µF 50 V X5R 1206 + 100 nF 50 V | 3 + 1 | `C_OUT` |
 | 1 µF 50 V 0805 · 100 nF 50 V | 1 · 1 | `VCC` · `BOOT` |

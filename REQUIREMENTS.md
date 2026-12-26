@@ -23,6 +23,6 @@ parts. What is not set yet is marked **open**.
 | unattended | a station runs alone; it is commissioned from a phone at the open enclosure ([`mayak/handset/`](mayak/handset/README.md)) |
 | the data | light enough to process on a home machine; handed to the networks that already exist ([`core/INTEROP.md`](core/INTEROP.md)) |
 | the parts | commodity parts, on sale normally; a bought sensor specified by what it must meet, never by type ([`PARTS.md`](PARTS.md)) |
-| a network | up to 65 535 stations in a 2-byte domain, at mesoscale spacing, ~29 km |
+| a network | a 3-byte identity a station, 16.7 million at the most; at mesoscale spacing, ~29 km, the whole planet takes ~178 000 ([README](README.md#what-it-costs)) |
 | cost, parts only | the base ~$3–4 k, a full station ~$7–9 k, ±2× ([README](README.md#what-it-costs)) |
 | size, weight | **open**: they follow from the build ([`daedalus/`](daedalus/README.md)) |

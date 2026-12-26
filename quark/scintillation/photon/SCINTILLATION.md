@@ -10,7 +10,7 @@
 
 ---
 
-**Nothing on the two boards exceeds ~30 V but the photomultiplier's divider**, −1200 V in its own
+**Nothing on the two boards exceeds ~36 V but the photomultiplier's divider**, −1200 V in its own
 corner under `Quark-Neutron/Positron`. The one kilovolt source on this side feeds it, Helion's kV
 module on its own board (`../../tubes/helion/HARDWARE.md` §2). What replaces the tube side's high
 voltage on the boards is a crystal, a photosensor and a converter.
@@ -91,18 +91,19 @@ figure below scales with it — the weakest number in this document.
 ### The charge economy, and why the bias decoupling is a microfarad
 
 **The SiPM's gain is its cell's stored charge**: `Q = C·ΔV` = 179 fF × 2.5 V = **0.447 pC**,
-2.79·10⁶ electrons. Each cell sits behind its own ~300 kΩ quench resistor, so cells do not feed each
-other on a 54 ns scale; **the reservoir is the capacitor at the chip.** The transient, from a part
-drawing ~1.5 µA at rest:
+2.79·10⁶ electrons. Each cell recharges with 95 ns (onsemi, MICROC-SERIES/D Rev. 10, Table 1), so it
+sits behind its own ~530 kΩ and cells do not feed each other on that scale; **the reservoir is the
+capacitor at the chip.** The transient, from a part drawing ~1.5 µA at rest — over the crystal's
+microsecond, and as the bound, all the light in one flash:
 
-| event | cells | charge | **peak current** |
-|---|---|---|---|
-| 662 keV | 947 | 0.42 nC | 7.9 mA |
-| 2.6 MeV | 3 742 | 1.68 nC | 31 mA |
-| **muon, 14 MeV** | 20 005 | 8.95 nC | **167 mA** |
+| event | cells | charge | current in `CsI(Tl)` | in one flash |
+|---|---|---|---|---|
+| 662 keV | 947 | 0.42 nC | 0.4 mA | 4.5 mA |
+| 2.6 MeV | 3 742 | 1.67 nC | 1.7 mA | 18 mA |
+| **muon, 14 MeV** | 20 005 | 8.94 nC | **8.9 mA** | 94 mA |
 
-It comes from the capacitor millimetres away, which refills over ~10 µs — **and its sag is a gain
-error**, gain being proportional to overvoltage:
+It comes from the capacitor millimetres away, which refills through the filter in under a
+millisecond — **and its sag is a gain error**, gain being proportional to overvoltage:
 
 | decoupling | 662 keV | **muon 14 MeV** | ceiling at 1 % gain error |
 |---|---|---|---|
@@ -126,9 +127,9 @@ a pulse see less than the early ones:
 | 100 Ω | 42 mV = 1.7 % | 894 mV = 35.8 % |
 | 50 Ω | 21 mV = 0.8 % | 447 mV = 17.9 % |
 | 10 Ω | 4.2 mV = 0.2 % | 89 mV = 3.6 % |
-| **TIA (virtual ground)** | **0** | **0** |
+| **the charge stage, 1.2 Ω** | **0.4 mV = 0.01 %** | over its range — the PIN's event |
 
-**The readout is a transimpedance stage**: the chip never sees its own signal. The price is noise
+**The readout is a charge stage**: the chip never sees its own signal. The price is noise
 gain against the die's 3.4 nF terminal capacitance. The pulse is not stretched at the chip nor
 shaped after it — it is **sampled**, and the shaping is arithmetic on the H7A3.
 
@@ -146,25 +147,25 @@ among independent cells, so each handles a twentieth of a photon per event:
 | **muon 14 MeV** | 4.22 | 237 ns |
 | a TGF at 100× | 19.96 | **50 ns** |
 
-Recovery is ~54 ns (179 fF against ~300 kΩ), so faster recharge buys nothing at ordinary energies.
+Recovery is 95 ns, so faster recharge buys nothing at ordinary energies.
 **It cannot be made faster anyway**: carriers trapped on lattice defects release over tens to
 hundreds of ns, and a cell re-armed before they clear fires spuriously — the recovery is set to
-outlast them. A cell recovering in 54 ns inside a 1 µs decay fires up to ~19 times an event:
+outlast them. A cell recovering in 95 ns inside a 1 µs decay fires up to ~11 times an event:
 
 | | ceiling |
 |---|---|
 | instantaneous flash, sensor alone on the face | 3.5 MeV |
 | side-by-side split, instantaneous | 13.3 MeV |
-| with recycling over a 1 µs decay | upper bound ~246 MeV |
+| with recycling over a 1 µs decay | upper bound ~140 MeV |
 
 **The ceiling lies between the bounds** — past ~30 % occupancy the response bends, and the
 saturation curve below is what reads it.
 
 **A fast scintillator would hit the cell count hard, which is why the beta block is `EJ-240`.** A 2
 ns plastic lands all its light before any cell recovers: Y-90 at 2.28 MeV near 18 % and the muon
-(~5.1 MeV through 2.56 g/cm²) near 41 %, past the bend. 285 ns spreads the light over five
-recoveries — Y-90 near 2 %, the muon 4.5 %, Rh-106 3.1 %, all linear. The muon is over that
-channel's 4.3 MeV range and is its veto, not a ruler (`../positron/HARDWARE.md`).
+(~5.1 MeV through 2.56 g/cm²) near 41 %, past the bend. 285 ns spreads the light over three
+recoveries — Y-90 near 2 %, the muon 5 %, Rh-106 3.4 %, all linear. The muon lands at ~70 % of that
+channel's 7.1 MeV and is its veto, not a ruler (`../positron/HARDWARE.md`).
 
 **A PTFE-wrapped crystal is an integrating sphere**: the light leaves the window nearly uniformly
 wherever the event happened, the residue inside the 7 % resolution. **The saturation correction is
@@ -218,16 +219,17 @@ decides.**
 - **`LTC6268`** (dual **`LTC6269`**) — the charge amplifier on every PIN segment and nothing else;
   already Helion's part. Unity-gain stable, 500 MHz GBW, 4.3 nV/√Hz, **5.5 fA/√Hz and 3 fA bias**.
 - **`THS4551`** — the differential driver on every converter input, and **on a SiPM channel the
-  whole front end**: the anode on its summing node, `Cf` ∥ `Rf` in both arms, the outputs into the
-  RC at the converter pins, `VOCM` from the converter's `VCM`. 135 MHz GBW, 3.3 nV/√Hz, 1.35 mA. The
+  whole front end**: the anode on its inverting input, `Cf` ∥ `Rf` back to it from one output, the
+  other input and `VOCM` on the converter's `VCM`, both outputs into the RC at the converter pins
+  (`HARDWARE.md`, *The charge stage*). 130 MHz GBW, 3.4 nV/√Hz, 1.35 mA. The
   150 pF at the pins takes the sample-and-hold's kickback, so the driver's bandwidth serves the ≤
-  6.5 MHz signal, not the encode rate.
+  3.7 MHz signal, not the encode rate.
 
 | channel | stage 1 | stage 2 |
 |---|---|---|
-| SiPM, the crystal | — | `THS4551` as the charge stage: **`Cf` 1 nF ∥ `Rf` 1.5 kΩ**, tail **1.5 µs** — one microcell a step of **3.66 LSB**. The block's channel on Positron is the same stage at 1.5 nF ∥ 402 Ω, 603 ns, one cell 2.44 LSB; the photomultiplier's at 10 pF ∥ 10 kΩ, τ ≈ 100 ns — their boards' values |
+| SiPM, the crystal | — | `THS4551` as the charge stage: **`Cf` 2 nF ∥ `Rf` 750 Ω**, tail **1.5 µs** — one microcell a step of **3.66 LSB**. The block's channel on Positron is the same stage at 3 nF ∥ 200 Ω, 600 ns, one cell 2.44 LSB; the photomultiplier's at 20 pF ∥ 4.99 kΩ, τ 100 ns — their boards' values |
 | PIN, 1–4 segments | `LTC6268` a segment, `Cf` 10 pF C0G ∥ `Rf` 4.7 MΩ, then a **CR differentiator with pole-zero, τ = 1.5 µs** | `THS4551` sums the segments at its virtual ground, gain ~50 |
-| dose duty | the crystal PIN in current mode | |
+| dose duty | the crystal PIN in current mode, coupled DC all the way: 7.2 MΩ from a segment's current to the converter's pins | |
 
 **Every channel hands the converter the same pulse — unipolar, ~1.5 µs, back on the baseline within
 ~5 µs** — so one trigger and one area algorithm serve all. The PIN is a bought part, **the quadrant,
@@ -241,18 +243,18 @@ population**, one `LTC6269` to two segments.
   shaping costs ~220 e⁻ at 10 MΩ, ~380 at 4.7 MΩ, ~1 900 at 200 kΩ. So `Rf` stays 4.7 MΩ, its 47 µs
   tail lives only at the `LTC6268`'s output, and the CR with its pole-zero resistor trims what the
   chain sees to 1.5 µs without undershoot. Three passive parts a channel.
-- **The gain is stage 2's.** At ×50 the `THS4551` keeps 2.7 MHz against 1 MHz of pulse content; the
-  muon's 29 fC lands at 145 mV ≈ 1 200 LSB over a ~10 LSB floor.
-- **Speed is `GBW × Cf`.** The `THS4551` with 1 nF holds the SiPM node to `I/(2π·GBW·Cf)`, 1.2 Ω: 9
-  mV at a 662 keV peak (0.4 % of overvoltage), ~20 mV at a real muon, 200 mV = 8 % only under the
-  instantaneous-flash bound — which is the PIN's event by design. **`Cf` is set by the ruler, not by
-  the range**: the one-cell step `Q/Cf` must stand several LSB above the converter's 1.29 LSB of
-  noise for the cumulants below to be read, and 1 nF puts it at 3.66 LSB. At 10 nF it was 0.37 LSB
-  and no statistic recovers a step a third of the noise. What 1 nF costs: the noise gain against the
-  die's 3.4 nF rises to 4.4 and the channel's floor to 1.41 LSB; the node's residual impedance is
-  1.2 Ω against 0.12; and full scale on this channel falls to **~3.3 MeV** at the slow light's peak,
-  above the 700 keV where the PIN takes the energy over. The muon rails the amplifier, the charge
-  parks on the node and `Rf` sweeps it in ~5 µs — the dose duty asks for 10 ms.
+- **The gain is stage 2's.** At ×50 the `THS4551` keeps 2.5 MHz with one segment and 0.65 MHz with
+  four, against a pulse that rises in a microsecond; the muon's 29 fC lands at 145 mV ≈ 1 200 LSB
+  over a ~10 LSB floor.
+- **Speed is `GBW × Cf`.** The `THS4551` with 2 nF holds the SiPM node to `2I/(2π·GBW·Cf)`, 1.2 Ω:
+  0.4 mV at a 662 keV peak, 2 mV at the range's end, under a thousandth of the overvoltage. **`Cf`
+  is set by the ruler, not by
+  the range**: the one-cell step `2Q/Cf` must stand clear of the channel's noise for the cumulants
+  below to be read, and 2 nF puts it at 3.66 LSB over 1.9. At 20 nF it would be 0.37 LSB, and no
+  statistic recovers a step a fifth of the noise. What 2 nF costs: full scale on this channel is
+  **~3.5 MeV** at the slow light's peak, well above the 700 keV where the PIN takes the energy over.
+  A muon rails the amplifier, the charge parks on the node and `Rf` sweeps it in ~7 µs — the dose
+  duty asks for 10 ms.
 
 ### The noise budget, and what the threshold is
 
@@ -284,7 +286,8 @@ diode's capacitance; the ~400 e⁻ under it is the resistor and the leakage, whi
 
 **The threshold passes the handover's 500 keV with the diode at ~78 °C.** Above that a pulse the PIN
 does not cross is the SiPM's alone, up to ~580 keV at +85 °C, still under the 700 keV where the SiPM
-bends.
+bends. **The leakage reaches the converter too**, the channel being coupled DC: 0.17 V of its 1 V at
++60 °C, and the whole of it at ~140 nA, about +80 °C, where the channel stops.
 
 **The diode is rated −40 °C or it is not fitted.** The catalogue 10 × 10 mm PINs stop at −20 °C
 (Hamamatsu `S3590`/`S8650`, First Sensor `PS100-6`) or −10 °C (OSI `PIN-10DP`) — the epoxy package,
@@ -294,8 +297,8 @@ with its PIN**; Excelitas `VTH3020`, a chip-on-board die, is the one to ask abou
 ### The PIN's bias
 
 **The PIN rides the SiPM's bias, through 1 MΩ and 100 nF C0G 100 V to the common cathode**, taken
-off the `LT3571`'s output ahead of the SiPM's 2 × 49R9 filter. The bias sets the capacitance and
-nothing else. A 15 mV servo step a minute reaches the node as ~10 pA; the RC divides the switching
+off the `LT3571`'s `APD` pin ahead of the SiPM's 2 × 49R9 filter. The bias sets the capacitance and
+nothing else. An 18 mV servo step a minute reaches the node as ~10 pA; the RC divides the switching
 line by ~10⁶. **A second `LT3571` at 50–70 V** would buy a 230 keV threshold nobody consumes and put
 a switcher beside the quietest node on the board.
 
@@ -308,11 +311,11 @@ The `AD9251`'s sample-and-hold kicks charge back 44 million times a second; the 
 the 24.9 Ω arms recharge it over the whole period, and the residue is synchronous — a pedestal the
 baseline subtracts. No isolation buffer on the SiPM channel (`../../WHY.md`).
 
-**The output must sink the SiPM's transient through `Cf`**: `THS4551` ±45 mA at 25 °C, ±30 mA over
-temperature, against 8–31 mA on real CsI events. The 167 mA instantaneous-flash bound exceeds every
-amplifier; past the limit the charge parks on the node for tens of ns and is swept after —
-conserved, at the cost of a transient sag on that one event class. A burst past that is the PIN's by
-design.
+**The output must sink the SiPM's transient through `Cf`**: `THS4551` ±35 mA at 25 °C and ±30 mA
+over temperature on this supply (SBOS778D, §7.6), against 0.4 mA at 662 keV in the crystal and 9 mA
+at a muon. A muon's worth of light in one flash, 94 mA, exceeds every amplifier; past the limit the
+charge parks on the node and is swept after — conserved, at the cost of a transient sag on that one
+event class. A burst past that is the PIN's by design.
 
 ### Two boards, and the PIN is what separates them
 
@@ -335,13 +338,12 @@ SiPM -> THS4551 charge stage (tail 1.5 µs) ----------------------+ the RC at th
 PIN segment(s) -> LTC6268 -> CR+pole-zero 1.5 µs -> THS4551 sum+gain --+
 ```
 
-**Nothing is stretched; the shaping is digital**, on the H7A3. **The converter's front end**:
-the `AD9251` takes **2 V<sub>PP</sub> differential into an unbuffered
-switched-capacitor sample-and-hold about `VCM` = 0.9 V**, so the pins carry **24.9 Ω ×2 in series
-plus 150 pF differential**, a corner at 21.2 MHz, and **200 Ω ×2 to `VCM` behind 0.1 µF ×2** as
-termination and bias. **That network is the anti-alias filter**: Nyquist is 22.02 MHz at 21 × 2²¹,
-the fastest feature the ~54 ns single-cell pulse at ~6.5 MHz, and 21.2 MHz passes it whole and folds
-nothing back.
+**Nothing is stretched; the shaping is digital**, on the H7A3. **The converter's front end**: the
+`AD9251` takes **2 V<sub>PP</sub> differential into an unbuffered switched-capacitor sample-and-hold
+about `VCM` = 0.9 V**, so the pins carry **24.9 Ω ×2 in series plus 150 pF differential**, a corner
+at 21.2 MHz, and nothing else: the amplifiers' `VOCM` is that same `VCM`, so the coupling is DC.
+**That network is the anti-alias filter**: Nyquist is 22.02 MHz at 21 × 2²¹, the fastest feature a
+single cell's ~95 ns at ~3.7 MHz, and 21.2 MHz passes it whole and folds nothing back.
 
 ## The dose duty rides the crystal PIN
 
@@ -396,7 +398,7 @@ MeV on the crystal's scale, near the hydrogen line in an untriggered spectrum; i
 ## The calibration chain — no voltage reference
 
 **The one-cell step is the ruler.** A microcell delivers a fixed 0.447 pC, so every dark count is
-the same step at the amplifier's output, `N` = `Q/Cf` in LSB, in the same units as every pulse.
+the same step at the amplifier's output, `N` = `2Q/Cf` in LSB, in the same units as every pulse.
 **Dividing an event's area by `N` gives its photoelectrons** up to a shape constant, and
 `E = (area/N)·k`, with `k` in keV per photoelectron measured once per head on the bench by the same
 arithmetic, so the constant is inside it.
@@ -408,21 +410,26 @@ Campbell's theorem: a train of identical pulses at random times has cumulants `�
 **the ratio of two consecutive cumulants is `N` times a shape constant, whatever the rate**. The
 ruler takes the fourth over the third — `N = (4/3)·κ₄/κ₃` for the exponential tail — because the
 converter's and the amplifier's noise are Gaussian and add nothing to either: **no offset, no noise
-floor and no reference enters it**; the mean would carry the amplifier's offset at a DC noise gain
-of 14 and the variance the converter's floor, and both drift with temperature. The stream is read
+floor and no reference enters it**; the mean would carry the amplifier's offset and the variance the
+channel's floor, and both drift with temperature. The stream is read
 between events, in blocks the scan found no threshold crossing in; crosstalk and afterpulsing are
-the part's constants and sit in `k` like the shape. What it delivers, by simulation at 44 MSPS with
-the converter's 1.29 LSB:
+the part's constants and sit in `k` like the shape. How far one second's `N` scatters, simulated as
+the firmware takes it, over the channel's 1.9 LSB floor
+([`calc/charge_stage.py`](calc/charge_stage.py)):
 
-| dark rate | Photon, 1 nF, one second | Positron, 1.5 nF, one second |
-|---|---|---|
-| 10⁵ /s | 2 % | 2 % |
-| 3·10⁵ – 10⁶ /s | 1–2 % | 2–3 % |
-| 3·10⁶ /s | 4 % | 2 % |
-| 10⁷ /s | ~8 % | 5 % |
+| dark rate | the typical chip at | Photon, 3.66 LSB a cell | Positron, 2.44 LSB a cell |
+|---|---|---|---|
+| 2·10⁴ /s | −40 °C | 4 % | 46 % |
+| 10⁵ /s | −15 °C | 1 % | 8 % |
+| 10⁶ /s | 18 °C | 2 % | 2 % |
+| 3·10⁶ /s | 34 °C | 4 % | 2 % |
+| 10⁷ /s | 52 °C | 7 % | 3 % |
+| 3·10⁷ /s | 67 °C | 19 % | 6 % |
 
-The warm end is the weak one — at `λτ` ≫ 1 the stream goes Gaussian and the cumulants shrink — and
-the 16-second running mean the firmware carries brings every row under 1–2 %.
+**Both ends are weak**: in the cold the pulses are few and the converter's noise fills the stream,
+in the heat, at `λτ` ≫ 1, the stream goes Gaussian and the cumulants shrink. The firmware averages
+the cumulants, over 64 seconds and in the cold over 512, and takes the ratio of the averages: under
+1 % from −15 to +50 °C, 2–3 % at the two ends.
 
 **The ratio cancels** the converter reference, the amplifier gain and the SiPM gain. **It does not
 cancel** the PDE's dependence on overvoltage (~5 %/V near 2.5 V), removed by holding the
@@ -455,8 +462,8 @@ path; the bias converter's current monitor is telemetry.
 
 **The ruler is read between events, digitally from the anode.** A 25 mm cube sees ~10³ events/s of
 ~3 µs, busy 0.3 %, against ~3·10⁶ dark counts/s — at 330 ns mean spacing on a 1.5 µs tail no cell
-is seen alone, which is why the ruler is a cumulant ratio and not a histogram. The cell's own 54 ns
-rise gets 2.38 samples at 21 × 2²¹ and nothing in the chain measures it: an event is an area over
+is seen alone, which is why the ruler is a cumulant ratio and not a histogram. The cell's own 95 ns
+gets 4.2 samples at 21 × 2²¹ and nothing in the chain measures it: an event is an area over
 its tail and the ruler is a statistic of the stream.
 
 ## Reference — the numbers this head is built against
@@ -555,7 +562,7 @@ for the head-against-head contamination check, which downstream accounts for.
 | | what it is | this station |
 |---|---|---|
 | **when it arrived** | the leading edge a trigger sits on | **nanoseconds**, at a few hundred photoelectrons |
-| **when the next can be taken** | the amplifier's reset, `Rf · Cf` | 1.5 µs on the gamma board, 603 ns on the block, ~100 ns on the screens |
+| **when the next can be taken** | the amplifier's reset, `Rf · Cf` | 1.5 µs on the gamma board, 600 ns on the block, 100 ns on the screens |
 | **when a moderated neutron is captured** | die-away in the moderator | **tens to hundreds of µs** |
 
 **Only the first is a timestamp**, and a neutron timed against a stroke is limited by the third.
@@ -609,7 +616,7 @@ materials `../../tubes/gadolin/CONSTRUCTION.md` §8.
 | bias decoupling | **4.7 µF ∥ 100 nF at the chip** + 2× 49R9 filter | pennies, not optional |
 | PIN charge amplifiers | `LTC6268` / dual `LTC6269`, one section a segment, 1–4 by population | ~$4 a segment |
 | segmented PIN | the quadrant (4 segments, 10 × 10 mm), rated −40 °C inside its assembly | — |
-| converter drivers | `THS4551` + 24.9 Ω ×2 / 150 pF / 200 Ω ×2 at the pins | ~$2.30 each |
+| converter drivers | `THS4551`, its feedback pair and the parts on its node, 24.9 Ω ×2 / 150 pF at the pins | ~$2.30 each |
 | converter | **`AD9251-80`** at 21 × 2²¹ a channel | — |
 | MCU | **`STM32H7A3IIT6`**, −40…+85 °C | — |
 | thermometers | three NTCs on ratiometric dividers, 3 kΩ + 100 nF at the ADC pin — the leaded `NXFT15XH103FA2B` bonded to the crystal, the 0603 `NCP18XH103F03RB` at the SiPM and the PIN | small |

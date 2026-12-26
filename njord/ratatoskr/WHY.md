@@ -57,8 +57,16 @@ the probe. The station's ESD rule at both ends.
 The leads fed from `BUCK1` at 2.4 V: a struck lead would reach the MCU's rail, and its protection
 could stand no more than 3.6 V. Left for `VSYS` on the leads and an LDO on each probe. The
 `TPS7A2024` there wanted a 10 Ω behind the TVS, which the heater's current would drop 0.3–0.6 V
-across; TI's `TLV704` is made at no 2.4 V and asks 2.5 V in; Microchip's `MCP1703A` asks 2.7 V. The
-`LP2985-N` kept.
+across; TI's `TLV704` is made at 1.8 V and from 3.0 V up, nothing between; Microchip's `MCP1703A`
+asks 2.7 V in. The `LP2985` kept, at 2.5 V: TI makes it at 1.8 and 2.5 V and nothing between
+(SLVS522S, the package addendum).
+
+## The nPM1300's load switches for the leads
+
+Two of them are in the chip and would save two transistors and two diodes. But they stand 5.5 V
+where the lead's `SMF6.0A` clamps at 10.3 V, they are inside the chip that makes the processor's
+rail and the radio's, and they have no current limit once they are on. Left for an `AO3401A` and a
+Schottky diode a lead.
 
 ## The barometer only at the station; a GNSS on every unit
 

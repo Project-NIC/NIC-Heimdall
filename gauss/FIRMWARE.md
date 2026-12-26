@@ -60,10 +60,11 @@ interpolated from the first two polls after it, with `status` 4 WARMUP on the fr
 **TIM2 counts the rung** (external clock mode 2 on `ETR`); a compare every 2ⁿ ticks — every frame,
 4096 ticks at 2¹⁹ — is the grid — its origin the `SYNC` edge less the written `ROUTE`, scaled to the
 rung by a shift (`../core/PROTOCOL.md` §7) — and every 4th of them fires a `POLL`. **`DRDY` is
-captured on TIM3 CH2**, whose counter runs on the trimmed 2²⁷: the capture is converted to the grid
+captured on TIM3 CH2**, whose counter runs on the trimmed 2²⁷ ÷ 64 and turns over once in 31.25 ms,
+the poll's own period, so no turn can hide in a conversion: the capture is converted to the grid
 by the offset between the two counters, read once per poll as the pair (TIM2, TIM3) latched by the
-`POLL` compare itself — a fixed few ticks of core time between the two reads, ±1 tick of 2²⁷, 7.5
-ns, against a conversion of milliseconds. So every sample carries two numbers on one grid: when it
+`POLL` compare itself — a fixed few ticks of core time between the two reads, ±1 tick of 2²¹, 0.48
+µs, against a conversion of milliseconds. So every sample carries two numbers on one grid: when it
 was asked for and when it was done (`HARDWARE.md`, *Timers*), and the sample's instant is the middle
 of its conversion. **At cycle count 200 an axis takes 2.27 ms** — the manual's maximum single-axis
 rate of 440 Hz (Table 3-1; 1600 Hz at 50, 850 at 100) — and the three axes are measured in sequence,
@@ -101,9 +102,9 @@ the centre, and `FRACN` runs back. The HSI drifts −2 / +1 % over the junction 
 `FRACN` can pull, so a pod on a stake in air would otherwise run `FRACN` onto its rail between
 spring and winter; the UART sees a 0.24 % step for a few frames, a tenth of its tolerance, and the
 grid sees nothing. **It is searched by measurement, never by assuming the curve rises** — the step
-is 0.24 % typical but goes *negative* at multiples of 32, and as far as −5.2 % at 128, 256 and 384
-(`HARDWARE.md`). A candidate code is written, one gate is taken, and a code landing on one of those
-boundaries is stepped off it.
+is 0.24 % typical but goes *negative* where `HSICAL[8:0]`, the factory's value plus `HSITRIM`, is a
+multiple of 32, and as far as −5.2 % at 128, 256 and 384 (`HARDWARE.md`). A candidate code is
+written, `HSICAL` read back, one gate taken, and a sum on one of those boundaries is stepped off.
 
 **Holdover — two tables, both built, one chosen at the bench.** While the rung is present the
 loop stores `FRACN` against the **raw reading** of each of the H523's two temperature sensors —

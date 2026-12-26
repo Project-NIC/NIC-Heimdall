@@ -44,6 +44,9 @@ parts, values, pins and the arithmetic behind them. How a station works is in
 - Jansky's and Marconi's Linux modules: their draw, what starts Marconi's camera input and
   its debug mode in the kernel's driver, how a new program reaches them, and how much of a module
   the work takes ([`jansky/`](jansky/README.md), [`marconi/`](marconi/README.md)),
+- Quake's geophones: how far a lying one may lean, and what a steel plate under it does to its
+  sensitivity, which its sheet does not say; and which coating the `SCH16T-K01` allows
+  ([`quake/`](quake/README.md)),
 - figures whose sheet is not at hand, marked in place: the UM980's signal list, the SI-22G's dead
   time, the RM3100 coils' length, the draw and the pads of Kronos's TCXO,
 - the firmware against each unit's `FIRMWARE.md`, the board first: the card's and Argus's masters,
@@ -60,6 +63,9 @@ What only a built board can tell:
 - Tesla: the loop's self-resonance on the first wound rod; `Rf1` and the clip radius against the
   wound rod's measured `N·A_eff`; the `ADS127L14`'s 39-clock pipeline; the latency of `START`'s
   rise behind its compare,
+- Quake: which of a geophone's terminals is the plus; the geophones' own noise behind their
+  amplifiers; whether every channel of a frame describes one instant, on a shaken board; at what the
+  strip rings in its grout and the plate on its block,
 - the island beside a receiver: `G-48-U`'s light-load end, and how much of the cell's comb couples
   into Tesla's chain input,
 - Tesla's board: S1's step in both positions of the range relay,

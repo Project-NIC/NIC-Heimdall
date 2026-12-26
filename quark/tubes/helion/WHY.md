@@ -26,7 +26,7 @@ enough; `Rf` 10 MΩ with a 0.5 pF trim as the whole `Cf` — `Rf` follows the tu
 
 The window stood on 100 nA of tube leakage, setting the 10 MΩ ceiling, and a collection of
 "microseconds", setting the 4.7 MΩ floor. **The sheets give 4–8 µs** (electrons from along the
-proton–triton track, the ions inducing the rest), so τ 4.7–10 µs would have peaked at 55–75 % of
+proton–triton track, the ions inducing the rest), so τ 4.7–10 µs would have peaked at 48–82 % of
 `Q/Cf`; and **a proportional tube's insulation is above 10¹² Ω at bias — a nanoampere, not a
 hundred**. `Rf` moved to 22–47 MΩ (τ 22–47 µs, peak 84–96 %, ceiling 23–50 nA of leakage), `C47`
 to 4.7 nF so the high-pass loses under a tenth of the longer tail. The same figures closed the
@@ -38,10 +38,17 @@ A ×4 Cockcroft-Walton on a 325–400 V base, 1300–1600 V for a standard He³ 
 re-tapped to 2 × 250 V for 2000 V; the `FBX` string at 1250 MΩ / 1 MΩ; a gas discharge tube across
 the output as an option; the HV source on its own board as a recommendation. **Re-tapping put the
 extra voltage on the winding, the one part not to be stressed.** With the stage at 400 V, the stage
-count (2, 3 or 4 for 1200, 1600 or 2000 V) sets the ceiling and the `FBX` ratio the voltage under
+count (3, 4 or 5 for 1200, 1600 or 2000 V) sets the ceiling and the `FBX` ratio the voltage under
 it: one board and one BOM cover every fill and the photomultiplier, the winding at 400 V whatever
 the output. The 1250 MΩ string doubled the `FBX` offset and bleed time to save 1.6 µA. The options
 became decisions: the clamp fitted, the source its own board (`HARDWARE.md` §2).
+
+## A gas discharge tube as the output's clamp — superseded by transils, one a stage
+
+One of the 2.5 kV class stood across the output on every build. Its strike is ±20 %, 2.0–3.0 kV:
+over the photomultiplier's 1 500 or 2 000 V, so it guarded nothing there, and at its low end on the
+2 kV build's own working voltage. Bidirectional transils in series follow the ladder: 400 V of
+stage, 400 V of part.
 
 ## 1 MΩ at the cathode, no clamp — superseded by 47 kΩ behind a `BAV199`
 

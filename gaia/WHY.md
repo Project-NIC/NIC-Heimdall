@@ -17,8 +17,8 @@ nothing is deleted from it.
 
 Every coastal array site took a full ring of ten sondes. **The tsunami source map is closed** — the
 known subduction arcs — so the threat bearing is computable, and the lee shore sees diffraction,
-not a wave front. A 4–5-sonde fan on the source-facing sector replaced the ring: ~800 sondes do
-what ~1 900 did. The ring stays only on an island within reach of two arcs.
+not a wave front. A 4–5-sonde fan on the source-facing sector replaced the ring: 847 sondes do
+what 1 770 would. The ring stays only on an island within reach of two arcs.
 
 ## Lobos de Afuera as Peru's islet — failed the slope test
 
@@ -32,13 +32,13 @@ the antenna "outside or at a window". **The GNSS receiver lives in the enclosure
 mast cannot see the sky is sited wrong**; Pip stands outside as the SID channel and a second time
 source.
 
-## A ground channel in the storm network — out of reach
+## A ground channel in the storm network — only where a plate stands
 
-The storm's microseisms (0.1–0.3 Hz, sub-micrometre inland) lie far below Quake's MEMS noise, and
-a seismic MEMS is still short of the ~50 ng/√Hz they need. A 2 Hz geophone would see them, but its
-element alone is hundreds of dollars and its amplifier, shielding and quiet site several thousand
-crowns more: too much for a side channel. Infrasound wants a differential gauge, another price
-class again.
+The storm's microseisms (0.1–0.3 Hz, sub-micrometre inland) lie far below any MEMS' noise, and a
+seismic MEMS is still short of the ~50 ng/√Hz they need. The geophones of Quake's plate hear them:
+10 ng of their own noise in that band against ~50 ng of a wave of 0.3 µm, reckoned. But a plate asks
+for quiet ground and a block of its own, which not every station of the storm network has.
+Infrasound wants a differential gauge, another price class again.
 
 ## The storm network as a capability of its own — it is not
 

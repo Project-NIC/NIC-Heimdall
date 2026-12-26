@@ -51,10 +51,10 @@ One full document per line; a document **may span several notifications** (reass
 ```json
 {"go":false,"counter":41,"nodes":[
   {"n":1,"bus":"nodbus","type":5,"label":"Quake","ok":false,"sensors":[
-    {"id":0,"name":"ICM","h":0},
-    {"id":1,"name":"ADXL355","h":2},
-    {"id":2,"name":"SCL3300","h":0},
-    {"id":3,"name":"RM3100","h":0}
+    {"id":0,"name":"ADXL355","h":2},
+    {"id":1,"name":"SCH16T","h":0},
+    {"id":3,"name":"RM3100","h":0},
+    {"id":4,"name":"TMP117","h":0}
   ]},
   {"n":2,"bus":"nodbus","type":6,"label":"Palatine","ok":true,"sensors":[
     {"id":1,"name":"AIR1","h":0},{"id":9,"name":"SOIL1","h":0}

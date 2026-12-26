@@ -340,7 +340,9 @@ class Server:
             self.image[:len(p["header"])] = p["header"]
             end = len(self.image) - self.pad
             self.image[end:end + len(p["header"])] = p["header"]
-        if not self.pad and self.image is not None:     # a file the server held before: its header says
+        if self.image is None:                          # a resume of a file the server has not got
+            raise ValueError("session: no header, and no file to add to: ask from the beginning")
+        if not self.pad:                                # a file the server held before: its header says
             self.pad = hmlf.padded(hmlf.parse_header(self.image).length)
         for index, entry, cobs in p["objects"]:
             e = hmlf.parse_entry(entry)

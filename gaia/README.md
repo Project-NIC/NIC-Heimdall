@@ -52,17 +52,17 @@ in GitHub's viewer and in the combined map.
 | [`SITING.md`](SITING.md) | the six siting rules, the two deployment roles, the two tiers, density and loadout, the computed first wave, the islet-first rule, the storm network, why the network can be placed |
 | [`DATA.md`](DATA.md) | the public datasets the maps stand on |
 | [`WHY.md`](WHY.md) | the graveyard |
-| [`proposed-network.geojson`](proposed-network.geojson) | **the deployment** — the computed first wave, marker by marker, each with its loadout and unit count; coastal markers carry the threat bearing, the cable length to the slope toe and the toe depth, and snap to a named islet where one sits seaward on the slope |
+| [`proposed-network.geojson`](proposed-network.geojson) | **the deployment** — the computed first wave, marker by marker, each with its loadout and unit count; coastal markers carry the threat bearing, the cable length to the slope toe and the toe depth (one number where measured, a range where not), and snap to a named islet where one sits seaward on the slope |
 | [`existing-systems.geojson`](existing-systems.geojson) | a representative subset of today's global networks — DART · GSN · INTERMAGNET · IGS · CTBTO |
-| [`priority-tsunami.geojson`](priority-tsunami.geojson) | the major subduction trenches and the island-arc array sites, each with the sector its fan points at |
+| [`priority-tsunami.geojson`](priority-tsunami.geojson) | the major subduction trenches and the island arcs where the arrays earn most |
 | [`priority-earthquake.geojson`](priority-earthquake.geojson) | the continental seismic belts and the high-exposure, under-instrumented cities |
-| [`priority-tec.geojson`](priority-tec.geojson) | where GNSS-TEC earns most — the equatorial anomaly crests and the auroral ovals |
+| [`priority-tec.geojson`](priority-tec.geojson) | where GNSS-TEC earns most — the equatorial anomaly's crests along the magnetic equator and the auroral ovals, computed from IGRF-14 |
 | [`priority-radiation.geojson`](priority-radiation.geojson) | the best sites for the neutron heads as a cosmic-ray monitor — low geomagnetic cutoff, high altitude; the weakest priority geography |
-| [`storm-network.geojson`](storm-network.geojson) | the storm network, variant 1 — fifty-one stations computed against what each instrument sees of a storm (GNSS within 500 km, pressure on the coasts, HF reflections and VLF paths across the basins, Tesla round them), over the basins and a 500 km margin; each marker with what it reads (`SITING.md`, *The storm network*) |
+| [`storm-network.geojson`](storm-network.geojson) | the storm network, variant 1 — fifty stations computed against what each instrument sees of a storm (GNSS within 500 km, pressure on the coasts, HF reflections and VLF paths across the basins, Tesla round them), over the basins and a 500 km margin; each marker with what it reads (`SITING.md`, *The storm network*) |
 | [`cyclone-basins.geojson`](cyclone-basins.geojson) | the seven tropical-cyclone basins the storm network stands round, outlined by hand, each with a typical track and its arrow — a sketch of where and which way, not a climatology |
 | [`longwave-transmitters.geojson`](longwave-transmitters.geojson) | the 34–120 kHz services Pip can hear — blue the time-code stations (DCF77 · MSF · WWVB · RBU · BPC · JJY), a full date once a minute on a caesium-derived carrier; amber eLoran at 100 kHz, time to ~100 ns and no calendar. The circles are nominal free-field reach; the receiver's surroundings decide (`SITING.md`, rule 6). Most of the planet has no longwave time |
-| [`bathy-per-site.csv`](bathy-per-site.csv) | measured bathymetry for 121 of the 168 coastal sites (ETOPO); 47 are schematic trench lines too far from real land, and Slab2 is the fix (`DATA.md`) |
-| `tools/` | `gen_network.py` · `gen_priority.py` · `gen_bathy.py` · `gen_coverage_svg.py` · `gen_storm.py` — the scripts that compute the layers |
+| [`bathy-per-site.csv`](bathy-per-site.csv) | measured bathymetry for 126 of the 177 coastal sites (ETOPO1); 51 are schematic trench lines too far from real land, and Slab2 is the fix (`DATA.md`) |
+| `tools/` | `gen_network.py` · `gen_priority.py` · `gen_bathy.py` · `gen_coverage_svg.py` · `gen_storm.py` — the scripts that compute the layers; plain Python, `gen_priority.py` with `numpy` and `ppigrf` |
 | `index.html` · `vendor/` | the combined map |
 
 ## Licence
