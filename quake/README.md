@@ -17,6 +17,10 @@ years. It measures the ground's acceleration on two accelerometers of different 
 on a gyroscope and its slow tilt from both accelerometers, 128 samples a second, 40 B a frame,
 levelled on the node.
 
+> **Do you measure the ground's shaking?** A tube in a drilled hole 40 cm deep, or an instrument
+> on a block of concrete: which will a volunteer really install at home?
+> → [answer on GitHub](https://github.com/Project-NIC/NIC-Heimdall/issues/new?title=Quake%3A%20Do%20you%20measure%20the%20ground%27s%20shaking%3F&body=Do%20you%20measure%20the%20ground%27s%20shaking%3F%20A%20tube%20in%20a%20drilled%20hole%2040%20cm%20deep%2C%20or%20an%20instrument%20on%20a%20block%20of%20concrete%3A%20which%20will%20a%20volunteer%20really%20install%20at%20home%3F%0A%0AAnswer%3A%20) · [by e-mail](mailto:n.i.c.laboratories@gmail.com?subject=Quake%3A%20Do%20you%20measure%20the%20ground%27s%20shaking%3F&body=Do%20you%20measure%20the%20ground%27s%20shaking%3F%20A%20tube%20in%20a%20drilled%20hole%2040%20cm%20deep%2C%20or%20an%20instrument%20on%20a%20block%20of%20concrete%3A%20which%20will%20a%20volunteer%20really%20install%20at%20home%3F%0A%0AAnswer%3A%20)
+
 ## Two builds
 
 One processor, one firmware, one payload; two boards for two kinds of place.

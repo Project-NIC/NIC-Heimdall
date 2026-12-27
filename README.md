@@ -68,6 +68,38 @@ handed to the networks that already exist (`core/INTEROP.md`).
 The pages are written for experienced builders: they give the topology and the reasoning, not a
 tutorial.
 
+## Do you know this?
+
+Nothing is built yet, so an answer can still change the design. One sentence is enough, “not worth
+it” too. GitHub needs an account, e-mail does not.
+
+- **Have you had electronics outdoors for five years or more?** What failed first?
+  → [answer on GitHub](https://github.com/Project-NIC/NIC-Heimdall/issues/new?title=NIC-Heimdall%3A%20Have%20you%20had%20electronics%20outdoors%20for%20five%20years%20or%20more%3F&body=Have%20you%20had%20electronics%20outdoors%20for%20five%20years%20or%20more%3F%20What%20failed%20first%3F%0A%0AAnswer%3A%20) · [by e-mail](mailto:n.i.c.laboratories@gmail.com?subject=NIC-Heimdall%3A%20Have%20you%20had%20electronics%20outdoors%20for%20five%20years%20or%20more%3F&body=Have%20you%20had%20electronics%20outdoors%20for%20five%20years%20or%20more%3F%20What%20failed%20first%3F%0A%0AAnswer%3A%20)
+- **Do you measure the ground's shaking?** A tube in a drilled hole 40 cm deep, or an instrument
+  on a block of concrete: which will a volunteer really install at home?
+  → [answer on GitHub](https://github.com/Project-NIC/NIC-Heimdall/issues/new?title=NIC-Heimdall%3A%20Do%20you%20measure%20the%20ground%27s%20shaking%3F&body=Do%20you%20measure%20the%20ground%27s%20shaking%3F%20A%20tube%20in%20a%20drilled%20hole%2040%20cm%20deep%2C%20or%20an%20instrument%20on%20a%20block%20of%20concrete%3A%20which%20will%20a%20volunteer%20really%20install%20at%20home%3F%0A%0AAnswer%3A%20) · [by e-mail](mailto:n.i.c.laboratories@gmail.com?subject=NIC-Heimdall%3A%20Do%20you%20measure%20the%20ground%27s%20shaking%3F&body=Do%20you%20measure%20the%20ground%27s%20shaking%3F%20A%20tube%20in%20a%20drilled%20hole%2040%20cm%20deep%2C%20or%20an%20instrument%20on%20a%20block%20of%20concrete%3A%20which%20will%20a%20volunteer%20really%20install%20at%20home%3F%0A%0AAnswer%3A%20)
+- **Do you watch for frost in an orchard?** Is the temperature at 5 cm and 2 m every ten minutes
+  enough, or do you need the wind and the dew point too?
+  → [answer on GitHub](https://github.com/Project-NIC/NIC-Heimdall/issues/new?title=NIC-Heimdall%3A%20Do%20you%20watch%20for%20frost%20in%20an%20orchard%3F&body=Do%20you%20watch%20for%20frost%20in%20an%20orchard%3F%20Is%20the%20temperature%20at%205%20cm%20and%202%20m%20every%20ten%20minutes%20enough%2C%20or%20do%20you%20need%20the%20wind%20and%20the%20dew%20point%20too%3F%0A%0AAnswer%3A%20) · [by e-mail](mailto:n.i.c.laboratories@gmail.com?subject=NIC-Heimdall%3A%20Do%20you%20watch%20for%20frost%20in%20an%20orchard%3F&body=Do%20you%20watch%20for%20frost%20in%20an%20orchard%3F%20Is%20the%20temperature%20at%205%20cm%20and%202%20m%20every%20ten%20minutes%20enough%2C%20or%20do%20you%20need%20the%20wind%20and%20the%20dew%20point%20too%3F%0A%0AAnswer%3A%20)
+
+<details>
+<summary><b>More questions</b></summary>
+
+- **Do you have a box of electronics outdoors?** What really helps against condensation inside?
+  → [answer on GitHub](https://github.com/Project-NIC/NIC-Heimdall/issues/new?title=NIC-Heimdall%3A%20Do%20you%20have%20a%20box%20of%20electronics%20outdoors%3F&body=Do%20you%20have%20a%20box%20of%20electronics%20outdoors%3F%20What%20really%20helps%20against%20condensation%20inside%3F%0A%0AAnswer%3A%20) · [by e-mail](mailto:n.i.c.laboratories@gmail.com?subject=NIC-Heimdall%3A%20Do%20you%20have%20a%20box%20of%20electronics%20outdoors%3F&body=Do%20you%20have%20a%20box%20of%20electronics%20outdoors%3F%20What%20really%20helps%20against%20condensation%20inside%3F%0A%0AAnswer%3A%20)
+- **Do you run something outdoors on a small solar panel?** What fails first in winter: the
+  battery in the frost, snow on the panel, or something else?
+  → [answer on GitHub](https://github.com/Project-NIC/NIC-Heimdall/issues/new?title=NIC-Heimdall%3A%20Do%20you%20run%20something%20outdoors%20on%20a%20small%20solar%20panel%3F&body=Do%20you%20run%20something%20outdoors%20on%20a%20small%20solar%20panel%3F%20What%20fails%20first%20in%20winter%3A%20the%20battery%20in%20the%20frost%2C%20snow%20on%20the%20panel%2C%20or%20something%20else%3F%0A%0AAnswer%3A%20) · [by e-mail](mailto:n.i.c.laboratories@gmail.com?subject=NIC-Heimdall%3A%20Do%20you%20run%20something%20outdoors%20on%20a%20small%20solar%20panel%3F&body=Do%20you%20run%20something%20outdoors%20on%20a%20small%20solar%20panel%3F%20What%20fails%20first%20in%20winter%3A%20the%20battery%20in%20the%20frost%2C%20snow%20on%20the%20panel%2C%20or%20something%20else%3F%0A%0AAnswer%3A%20)
+- **Do you have a long cable outdoors?** What has survived a lightning stroke nearby, and what has
+  not?
+  → [answer on GitHub](https://github.com/Project-NIC/NIC-Heimdall/issues/new?title=NIC-Heimdall%3A%20Do%20you%20have%20a%20long%20cable%20outdoors%3F&body=Do%20you%20have%20a%20long%20cable%20outdoors%3F%20What%20has%20survived%20a%20lightning%20stroke%20nearby%2C%20and%20what%20has%20not%3F%0A%0AAnswer%3A%20) · [by e-mail](mailto:n.i.c.laboratories@gmail.com?subject=NIC-Heimdall%3A%20Do%20you%20have%20a%20long%20cable%20outdoors%3F&body=Do%20you%20have%20a%20long%20cable%20outdoors%3F%20What%20has%20survived%20a%20lightning%20stroke%20nearby%2C%20and%20what%20has%20not%3F%0A%0AAnswer%3A%20)
+- **Have you measured soil moisture for years?** What did the sensor in the ground die of?
+  → [answer on GitHub](https://github.com/Project-NIC/NIC-Heimdall/issues/new?title=NIC-Heimdall%3A%20Have%20you%20measured%20soil%20moisture%20for%20years%3F&body=Have%20you%20measured%20soil%20moisture%20for%20years%3F%20What%20did%20the%20sensor%20in%20the%20ground%20die%20of%3F%0A%0AAnswer%3A%20) · [by e-mail](mailto:n.i.c.laboratories@gmail.com?subject=NIC-Heimdall%3A%20Have%20you%20measured%20soil%20moisture%20for%20years%3F&body=Have%20you%20measured%20soil%20moisture%20for%20years%3F%20What%20did%20the%20sensor%20in%20the%20ground%20die%20of%3F%0A%0AAnswer%3A%20)
+- **Do you use data from other people's stations?** What must a station meet before you trust it?
+  → [answer on GitHub](https://github.com/Project-NIC/NIC-Heimdall/issues/new?title=NIC-Heimdall%3A%20Do%20you%20use%20data%20from%20other%20people%27s%20stations%3F&body=Do%20you%20use%20data%20from%20other%20people%27s%20stations%3F%20What%20must%20a%20station%20meet%20before%20you%20trust%20it%3F%0A%0AAnswer%3A%20) · [by e-mail](mailto:n.i.c.laboratories@gmail.com?subject=NIC-Heimdall%3A%20Do%20you%20use%20data%20from%20other%20people%27s%20stations%3F&body=Do%20you%20use%20data%20from%20other%20people%27s%20stations%3F%20What%20must%20a%20station%20meet%20before%20you%20trust%20it%3F%0A%0AAnswer%3A%20)
+
+</details>
+
 ## The parts
 
 ### The head, and what hangs off it

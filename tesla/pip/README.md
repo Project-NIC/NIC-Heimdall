@@ -31,6 +31,9 @@ not a date without a time-code station, and a severe solar event takes GNSS and 
 As the SID channel it is useful wherever a carrier is heard, which is most land. `FIRMWARE.md` says
 what the program does; it is written after the board.
 
+> **Do you follow VLF or LF transmitters?** Which ones do you still receive reliably in Europe?
+> → [answer on GitHub](https://github.com/Project-NIC/NIC-Heimdall/issues/new?title=Pip%3A%20Do%20you%20follow%20VLF%20or%20LF%20transmitters%3F&body=Do%20you%20follow%20VLF%20or%20LF%20transmitters%3F%20Which%20ones%20do%20you%20still%20receive%20reliably%20in%20Europe%3F%0A%0AAnswer%3A%20) · [by e-mail](mailto:n.i.c.laboratories@gmail.com?subject=Pip%3A%20Do%20you%20follow%20VLF%20or%20LF%20transmitters%3F&body=Do%20you%20follow%20VLF%20or%20LF%20transmitters%3F%20Which%20ones%20do%20you%20still%20receive%20reliably%20in%20Europe%3F%0A%0AAnswer%3A%20)
+
 ## How it hangs on the station
 
 **The board is Tesla's, identical to the last part** — the rods, the chain, the converter, the

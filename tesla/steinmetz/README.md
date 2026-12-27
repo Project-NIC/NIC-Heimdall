@@ -18,6 +18,10 @@ arcing, corona, partial discharge — and nothing else runs beside it. The unit 
 vehicle roof at 80–100 km/h and on a mast at a static site; nothing is fitted or removed between the
 two.
 
+> **Do you look after power lines?** Would you use a survey made from a passing car, or is it done
+> better another way?
+> → [answer on GitHub](https://github.com/Project-NIC/NIC-Heimdall/issues/new?title=Steinmetz%3A%20Do%20you%20look%20after%20power%20lines%3F&body=Do%20you%20look%20after%20power%20lines%3F%20Would%20you%20use%20a%20survey%20made%20from%20a%20passing%20car%2C%20or%20is%20it%20done%20better%20another%20way%3F%0A%0AAnswer%3A%20) · [by e-mail](mailto:n.i.c.laboratories@gmail.com?subject=Steinmetz%3A%20Do%20you%20look%20after%20power%20lines%3F&body=Do%20you%20look%20after%20power%20lines%3F%20Would%20you%20use%20a%20survey%20made%20from%20a%20passing%20car%2C%20or%20is%20it%20done%20better%20another%20way%3F%0A%0AAnswer%3A%20)
+
 - **The board is Tesla's to the last part.** The program starts with the range relay closed, **the
   front 20 dB down**, so the line overhead sits inside the range and the floor stands about three
   and a half times higher (`../HARDWARE.md` §2), and with its strips set to the line's own carriers

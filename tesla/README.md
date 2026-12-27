@@ -17,6 +17,10 @@ differential front end, a ΔΣ converter at 1.4 MSPS a rod, an STM32H523 that ke
 bus, and a small Linux module that runs the detection, share one board in one sealed plastic box,
 the rods inside it.
 
+> **Do you run a lightning receiver?** How do you tell an arcing insulator on a power line from
+> distant lightning?
+> → [answer on GitHub](https://github.com/Project-NIC/NIC-Heimdall/issues/new?title=Tesla%3A%20Do%20you%20run%20a%20lightning%20receiver%3F&body=Do%20you%20run%20a%20lightning%20receiver%3F%20How%20do%20you%20tell%20an%20arcing%20insulator%20on%20a%20power%20line%20from%20distant%20lightning%3F%0A%0AAnswer%3A%20) · [by e-mail](mailto:n.i.c.laboratories@gmail.com?subject=Tesla%3A%20Do%20you%20run%20a%20lightning%20receiver%3F&body=Do%20you%20run%20a%20lightning%20receiver%3F%20How%20do%20you%20tell%20an%20arcing%20insulator%20on%20a%20power%20line%20from%20distant%20lightning%3F%0A%0AAnswer%3A%20)
+
 **What it measures** — every impulse in 5 kHz – 512 kHz, and for each one:
 
 - **the time**, by constant-fraction discrimination on the rising edge, written in steps of 0.95 µs

@@ -64,6 +64,37 @@ je vlastností nasazení, ne stanice: data se předávají sítím, které už e
 
 Stránky jsou psané pro zkušené stavitele: dávají topologii a zdůvodnění, ne návod.
 
+## Víte to?
+
+Nic z toho ještě není postavené, takže odpověď může návrh změnit. Stačí jedna věta, i „nemá to
+cenu“. GitHub chce účet, e-mail ne.
+
+- **Máte venku elektroniku pět let a déle?** Co odešlo jako první?
+  → [odpovědět na GitHubu](https://github.com/Project-NIC/NIC-Heimdall/issues/new?title=NIC-Heimdall%3A%20M%C3%A1te%20venku%20elektroniku%20p%C4%9Bt%20let%20a%20d%C3%A9le%3F&body=M%C3%A1te%20venku%20elektroniku%20p%C4%9Bt%20let%20a%20d%C3%A9le%3F%20Co%20ode%C5%A1lo%20jako%20prvn%C3%AD%3F%0A%0AOdpov%C4%9B%C4%8F%3A%20) · [e-mailem](mailto:n.i.c.laboratories@gmail.com?subject=NIC-Heimdall%3A%20M%C3%A1te%20venku%20elektroniku%20p%C4%9Bt%20let%20a%20d%C3%A9le%3F&body=M%C3%A1te%20venku%20elektroniku%20p%C4%9Bt%20let%20a%20d%C3%A9le%3F%20Co%20ode%C5%A1lo%20jako%20prvn%C3%AD%3F%0A%0AOdpov%C4%9B%C4%8F%3A%20)
+- **Měříte otřesy země?** Trubka ve vyvrtané díře 40 cm hluboko, nebo přístroj na bloku betonu: co
+  dobrovolník doma opravdu osadí?
+  → [odpovědět na GitHubu](https://github.com/Project-NIC/NIC-Heimdall/issues/new?title=NIC-Heimdall%3A%20M%C4%9B%C5%99%C3%ADte%20ot%C5%99esy%20zem%C4%9B%3F&body=M%C4%9B%C5%99%C3%ADte%20ot%C5%99esy%20zem%C4%9B%3F%20Trubka%20ve%20vyvrtan%C3%A9%20d%C3%AD%C5%99e%2040%20cm%20hluboko%2C%20nebo%20p%C5%99%C3%ADstroj%20na%20bloku%20betonu%3A%20co%20dobrovoln%C3%ADk%20doma%20opravdu%20osad%C3%AD%3F%0A%0AOdpov%C4%9B%C4%8F%3A%20) · [e-mailem](mailto:n.i.c.laboratories@gmail.com?subject=NIC-Heimdall%3A%20M%C4%9B%C5%99%C3%ADte%20ot%C5%99esy%20zem%C4%9B%3F&body=M%C4%9B%C5%99%C3%ADte%20ot%C5%99esy%20zem%C4%9B%3F%20Trubka%20ve%20vyvrtan%C3%A9%20d%C3%AD%C5%99e%2040%20cm%20hluboko%2C%20nebo%20p%C5%99%C3%ADstroj%20na%20bloku%20betonu%3A%20co%20dobrovoln%C3%ADk%20doma%20opravdu%20osad%C3%AD%3F%0A%0AOdpov%C4%9B%C4%8F%3A%20)
+- **Hlídáte mráz v sadu?** Stačí teplota v 5 cm a ve 2 m každých deset minut, nebo je potřeba i
+  vítr a rosný bod?
+  → [odpovědět na GitHubu](https://github.com/Project-NIC/NIC-Heimdall/issues/new?title=NIC-Heimdall%3A%20Hl%C3%ADd%C3%A1te%20mr%C3%A1z%20v%20sadu%3F&body=Hl%C3%ADd%C3%A1te%20mr%C3%A1z%20v%20sadu%3F%20Sta%C4%8D%C3%AD%20teplota%20v%205%20cm%20a%20ve%202%20m%20ka%C5%BEd%C3%BDch%20deset%20minut%2C%20nebo%20je%20pot%C5%99eba%20i%20v%C3%ADtr%20a%20rosn%C3%BD%20bod%3F%0A%0AOdpov%C4%9B%C4%8F%3A%20) · [e-mailem](mailto:n.i.c.laboratories@gmail.com?subject=NIC-Heimdall%3A%20Hl%C3%ADd%C3%A1te%20mr%C3%A1z%20v%20sadu%3F&body=Hl%C3%ADd%C3%A1te%20mr%C3%A1z%20v%20sadu%3F%20Sta%C4%8D%C3%AD%20teplota%20v%205%20cm%20a%20ve%202%20m%20ka%C5%BEd%C3%BDch%20deset%20minut%2C%20nebo%20je%20pot%C5%99eba%20i%20v%C3%ADtr%20a%20rosn%C3%BD%20bod%3F%0A%0AOdpov%C4%9B%C4%8F%3A%20)
+
+<details>
+<summary><b>Další otázky</b></summary>
+
+- **Máte venku krabici s elektronikou?** Co opravdu pomáhá proti rosení uvnitř?
+  → [odpovědět na GitHubu](https://github.com/Project-NIC/NIC-Heimdall/issues/new?title=NIC-Heimdall%3A%20M%C3%A1te%20venku%20krabici%20s%20elektronikou%3F&body=M%C3%A1te%20venku%20krabici%20s%20elektronikou%3F%20Co%20opravdu%20pom%C3%A1h%C3%A1%20proti%20rosen%C3%AD%20uvnit%C5%99%3F%0A%0AOdpov%C4%9B%C4%8F%3A%20) · [e-mailem](mailto:n.i.c.laboratories@gmail.com?subject=NIC-Heimdall%3A%20M%C3%A1te%20venku%20krabici%20s%20elektronikou%3F&body=M%C3%A1te%20venku%20krabici%20s%20elektronikou%3F%20Co%20opravdu%20pom%C3%A1h%C3%A1%20proti%20rosen%C3%AD%20uvnit%C5%99%3F%0A%0AOdpov%C4%9B%C4%8F%3A%20)
+- **Napájíte venku něco malým solárním panelem?** Co v zimě selže první: baterie v mrazu, sníh na
+  panelu, nebo něco jiného?
+  → [odpovědět na GitHubu](https://github.com/Project-NIC/NIC-Heimdall/issues/new?title=NIC-Heimdall%3A%20Nap%C3%A1j%C3%ADte%20venku%20n%C4%9Bco%20mal%C3%BDm%20sol%C3%A1rn%C3%ADm%20panelem%3F&body=Nap%C3%A1j%C3%ADte%20venku%20n%C4%9Bco%20mal%C3%BDm%20sol%C3%A1rn%C3%ADm%20panelem%3F%20Co%20v%20zim%C4%9B%20sel%C5%BEe%20prvn%C3%AD%3A%20baterie%20v%20mrazu%2C%20sn%C3%ADh%20na%20panelu%2C%20nebo%20n%C4%9Bco%20jin%C3%A9ho%3F%0A%0AOdpov%C4%9B%C4%8F%3A%20) · [e-mailem](mailto:n.i.c.laboratories@gmail.com?subject=NIC-Heimdall%3A%20Nap%C3%A1j%C3%ADte%20venku%20n%C4%9Bco%20mal%C3%BDm%20sol%C3%A1rn%C3%ADm%20panelem%3F&body=Nap%C3%A1j%C3%ADte%20venku%20n%C4%9Bco%20mal%C3%BDm%20sol%C3%A1rn%C3%ADm%20panelem%3F%20Co%20v%20zim%C4%9B%20sel%C5%BEe%20prvn%C3%AD%3A%20baterie%20v%20mrazu%2C%20sn%C3%ADh%20na%20panelu%2C%20nebo%20n%C4%9Bco%20jin%C3%A9ho%3F%0A%0AOdpov%C4%9B%C4%8F%3A%20)
+- **Vede vám venku dlouhý kabel?** Co přežilo blesk poblíž a co ne?
+  → [odpovědět na GitHubu](https://github.com/Project-NIC/NIC-Heimdall/issues/new?title=NIC-Heimdall%3A%20Vede%20v%C3%A1m%20venku%20dlouh%C3%BD%20kabel%3F&body=Vede%20v%C3%A1m%20venku%20dlouh%C3%BD%20kabel%3F%20Co%20p%C5%99e%C5%BEilo%20blesk%20pobl%C3%AD%C5%BE%20a%20co%20ne%3F%0A%0AOdpov%C4%9B%C4%8F%3A%20) · [e-mailem](mailto:n.i.c.laboratories@gmail.com?subject=NIC-Heimdall%3A%20Vede%20v%C3%A1m%20venku%20dlouh%C3%BD%20kabel%3F&body=Vede%20v%C3%A1m%20venku%20dlouh%C3%BD%20kabel%3F%20Co%20p%C5%99e%C5%BEilo%20blesk%20pobl%C3%AD%C5%BE%20a%20co%20ne%3F%0A%0AOdpov%C4%9B%C4%8F%3A%20)
+- **Měříte roky vlhkost půdy?** Na co čidlo v zemi nakonec umřelo?
+  → [odpovědět na GitHubu](https://github.com/Project-NIC/NIC-Heimdall/issues/new?title=NIC-Heimdall%3A%20M%C4%9B%C5%99%C3%ADte%20roky%20vlhkost%20p%C5%AFdy%3F&body=M%C4%9B%C5%99%C3%ADte%20roky%20vlhkost%20p%C5%AFdy%3F%20Na%20co%20%C4%8Didlo%20v%20zemi%20nakonec%20um%C5%99elo%3F%0A%0AOdpov%C4%9B%C4%8F%3A%20) · [e-mailem](mailto:n.i.c.laboratories@gmail.com?subject=NIC-Heimdall%3A%20M%C4%9B%C5%99%C3%ADte%20roky%20vlhkost%20p%C5%AFdy%3F&body=M%C4%9B%C5%99%C3%ADte%20roky%20vlhkost%20p%C5%AFdy%3F%20Na%20co%20%C4%8Didlo%20v%20zemi%20nakonec%20um%C5%99elo%3F%0A%0AOdpov%C4%9B%C4%8F%3A%20)
+- **Používáte data z cizích měřicích stanic?** Co musí stanice splnit, abyste jí věřili?
+  → [odpovědět na GitHubu](https://github.com/Project-NIC/NIC-Heimdall/issues/new?title=NIC-Heimdall%3A%20Pou%C5%BE%C3%ADv%C3%A1te%20data%20z%20ciz%C3%ADch%20m%C4%9B%C5%99ic%C3%ADch%20stanic%3F&body=Pou%C5%BE%C3%ADv%C3%A1te%20data%20z%20ciz%C3%ADch%20m%C4%9B%C5%99ic%C3%ADch%20stanic%3F%20Co%20mus%C3%AD%20stanice%20splnit%2C%20abyste%20j%C3%AD%20v%C4%9B%C5%99ili%3F%0A%0AOdpov%C4%9B%C4%8F%3A%20) · [e-mailem](mailto:n.i.c.laboratories@gmail.com?subject=NIC-Heimdall%3A%20Pou%C5%BE%C3%ADv%C3%A1te%20data%20z%20ciz%C3%ADch%20m%C4%9B%C5%99ic%C3%ADch%20stanic%3F&body=Pou%C5%BE%C3%ADv%C3%A1te%20data%20z%20ciz%C3%ADch%20m%C4%9B%C5%99ic%C3%ADch%20stanic%3F%20Co%20mus%C3%AD%20stanice%20splnit%2C%20abyste%20j%C3%AD%20v%C4%9B%C5%99ili%3F%0A%0AOdpov%C4%9B%C4%8F%3A%20)
+
+</details>
+
 ## Části
 
 ### Centrála a co na ní visí

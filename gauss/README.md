@@ -18,6 +18,10 @@ magnetometer (`RM3100`) with two thermometers and an H523 in a sealed tube, repo
 **deviation from a stored baseline**. Tesla listens to the fast field, Gauss to the slow one — the
 two units of the same quantity.
 
+> **Do you work with the Earth's magnetic field?** Are data from an RM3100 in the ground of use to
+> you, or only a fluxgate's?
+> → [answer on GitHub](https://github.com/Project-NIC/NIC-Heimdall/issues/new?title=Gauss%3A%20Do%20you%20work%20with%20the%20Earth%27s%20magnetic%20field%3F&body=Do%20you%20work%20with%20the%20Earth%27s%20magnetic%20field%3F%20Are%20data%20from%20an%20RM3100%20in%20the%20ground%20of%20use%20to%20you%2C%20or%20only%20a%20fluxgate%27s%3F%0A%0AAnswer%3A%20) · [by e-mail](mailto:n.i.c.laboratories@gmail.com?subject=Gauss%3A%20Do%20you%20work%20with%20the%20Earth%27s%20magnetic%20field%3F&body=Do%20you%20work%20with%20the%20Earth%27s%20magnetic%20field%3F%20Are%20data%20from%20an%20RM3100%20in%20the%20ground%20of%20use%20to%20you%2C%20or%20only%20a%20fluxgate%27s%3F%0A%0AAnswer%3A%20)
+
 **It is fitted when no other sensor in the build carries a magnetometer.** Where a Quake carries
 the chip, that is the station's magnetometer and no Gauss is built.
 

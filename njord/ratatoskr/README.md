@@ -17,6 +17,10 @@ point while 2 m stays drier, and 150 m across a road, tall trees against low one
 a few units, one in the middle and one in each corner, catch the frost pockets, the dew and the
 leaf's wet hours that the fungal models want.
 
+> **Do you run something outdoors on a small solar panel?** What fails first in winter: the
+> battery in the frost, snow on the panel, or something else?
+> → [answer on GitHub](https://github.com/Project-NIC/NIC-Heimdall/issues/new?title=Ratatoskr%3A%20Do%20you%20run%20something%20outdoors%20on%20a%20small%20solar%20panel%3F&body=Do%20you%20run%20something%20outdoors%20on%20a%20small%20solar%20panel%3F%20What%20fails%20first%20in%20winter%3A%20the%20battery%20in%20the%20frost%2C%20snow%20on%20the%20panel%2C%20or%20something%20else%3F%0A%0AAnswer%3A%20) · [by e-mail](mailto:n.i.c.laboratories@gmail.com?subject=Ratatoskr%3A%20Do%20you%20run%20something%20outdoors%20on%20a%20small%20solar%20panel%3F&body=Do%20you%20run%20something%20outdoors%20on%20a%20small%20solar%20panel%3F%20What%20fails%20first%20in%20winter%3A%20the%20battery%20in%20the%20frost%2C%20snow%20on%20the%20panel%2C%20or%20something%20else%3F%0A%0AAnswer%3A%20)
+
 | | |
 |---|---|
 | where | the box at 1 m on a tree or a 3 m pole in an auger's hole; the panel at ~3 m; the antenna at the top |

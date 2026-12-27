@@ -18,6 +18,10 @@ a card, a unit, Palatine — talks to either over a short ribbon and neither kno
 transport hangs on the far side. Everything that leaves an enclosure is isolated, the mast runs
 included; inside an enclosure a link is a cable and there is no supply board at all.
 
+> **Do you have a long cable outdoors?** What has survived a lightning stroke nearby, and what has
+> not?
+> → [answer on GitHub](https://github.com/Project-NIC/NIC-Heimdall/issues/new?title=Galvani%3A%20Do%20you%20have%20a%20long%20cable%20outdoors%3F&body=Do%20you%20have%20a%20long%20cable%20outdoors%3F%20What%20has%20survived%20a%20lightning%20stroke%20nearby%2C%20and%20what%20has%20not%3F%0A%0AAnswer%3A%20) · [by e-mail](mailto:n.i.c.laboratories@gmail.com?subject=Galvani%3A%20Do%20you%20have%20a%20long%20cable%20outdoors%3F&body=Do%20you%20have%20a%20long%20cable%20outdoors%3F%20What%20has%20survived%20a%20lightning%20stroke%20nearby%2C%20and%20what%20has%20not%3F%0A%0AAnswer%3A%20)
+
 **Eleven boards, named by what they do.** Communication, named by what is on the cable, the rate and
 the reach: **`G-I-N-025`** 485 on copper for NodBus · **`G-I-M-005`** 485 on copper for ModBus ·
 **`G-O-10-10`** glass, 10 Mb/s to 10 km · **`G-O-2-100`** glass, 2 Mb/s, one module from a metre to

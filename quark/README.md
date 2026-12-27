@@ -28,6 +28,10 @@
 > builds: the GM tubes behind graded lead on Quark-Tubes, the crystal on Quark-Scintillation —
 > one quantity, measured both ways.
 
+> **Do you measure radiation?** In a dense network, is counting enough, or is it the γ spectrum
+> that makes it worth having?
+> → [answer on GitHub](https://github.com/Project-NIC/NIC-Heimdall/issues/new?title=Quark%3A%20Do%20you%20measure%20radiation%3F&body=Do%20you%20measure%20radiation%3F%20In%20a%20dense%20network%2C%20is%20counting%20enough%2C%20or%20is%20it%20the%20%CE%B3%20spectrum%20that%20makes%20it%20worth%20having%3F%0A%0AAnswer%3A%20) · [by e-mail](mailto:n.i.c.laboratories@gmail.com?subject=Quark%3A%20Do%20you%20measure%20radiation%3F&body=Do%20you%20measure%20radiation%3F%20In%20a%20dense%20network%2C%20is%20counting%20enough%2C%20or%20is%20it%20the%20%CE%B3%20spectrum%20that%20makes%20it%20worth%20having%3F%0A%0AAnswer%3A%20)
+
 | unit | quantity | Quark-Tubes — high voltage | Quark-Scintillation — low voltage |
 |---|---|---|---|
 | **Photon** | γ + X-ray | three GM tubes, K1 bare · K2 β-stopped · K3 behind Pb ([`tubes/HEADS.md`](tubes/HEADS.md)) | CsI(Tl) + SiPM + PIN on `Quark-Photon`, type 9 ([`scintillation/photon/`](scintillation/photon/)) |

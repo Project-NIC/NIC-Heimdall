@@ -21,6 +21,9 @@ finished, compensated value. Several units lie in the ground in a **patrona**, a
 bench and knocked into the ground as one piece (`../palatine/CONSTRUCTION.md`, *The soil column*),
 which is what makes the depth repeatable between stations.
 
+> **Have you measured soil moisture for years?** What did the sensor in the ground die of?
+> → [answer on GitHub](https://github.com/Project-NIC/NIC-Heimdall/issues/new?title=Ceres%3A%20Have%20you%20measured%20soil%20moisture%20for%20years%3F&body=Have%20you%20measured%20soil%20moisture%20for%20years%3F%20What%20did%20the%20sensor%20in%20the%20ground%20die%20of%3F%0A%0AAnswer%3A%20) · [by e-mail](mailto:n.i.c.laboratories@gmail.com?subject=Ceres%3A%20Have%20you%20measured%20soil%20moisture%20for%20years%3F&body=Have%20you%20measured%20soil%20moisture%20for%20years%3F%20What%20did%20the%20sensor%20in%20the%20ground%20die%20of%3F%0A%0AAnswer%3A%20)
+
 | | |
 |---|---|
 | class | **house MOD** — a Modbus RTU slave on a Palatine arm, **ModBus type 6**, address `6«2 \| NUMBER`, 0x18 for unit 0; no clock, the host stamps the reading when it polls |

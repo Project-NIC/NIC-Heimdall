@@ -16,6 +16,10 @@
 back to the ground from the ionosphere, so how the world's transmitters are heard says what the
 ionosphere is doing. Marconi hears the whole band at once, from two crossed loops, all the time.
 
+> **Do you listen on short waves?** Which transmitters have kept a steady level and frequency for
+> years?
+> → [answer on GitHub](https://github.com/Project-NIC/NIC-Heimdall/issues/new?title=Marconi%3A%20Do%20you%20listen%20on%20short%20waves%3F&body=Do%20you%20listen%20on%20short%20waves%3F%20Which%20transmitters%20have%20kept%20a%20steady%20level%20and%20frequency%20for%20years%3F%0A%0AAnswer%3A%20) · [by e-mail](mailto:n.i.c.laboratories@gmail.com?subject=Marconi%3A%20Do%20you%20listen%20on%20short%20waves%3F&body=Do%20you%20listen%20on%20short%20waves%3F%20Which%20transmitters%20have%20kept%20a%20steady%20level%20and%20frequency%20for%20years%3F%0A%0AAnswer%3A%20)
+
 **What it measures:**
 
 - **stations** — the level of up to 1024 of them once a second, and of a time station also how the

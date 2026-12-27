@@ -18,6 +18,9 @@ Pascal measures the same wave from underneath (`../atlantis/README.md`). Its add
 computed one, `TYPE«4 | NUMBER`, **0x31** for unit 1; it ships 4 B of pressure a frame, the
 wave-period mean, and its temperatures and the arrived feed once a minute (`FIRMWARE.md`).
 
+> **Have you left an instrument on the sea floor for a year?** Which housing and which cable held?
+> → [answer on GitHub](https://github.com/Project-NIC/NIC-Heimdall/issues/new?title=Pascal%3A%20Have%20you%20left%20an%20instrument%20on%20the%20sea%20floor%20for%20a%20year%3F&body=Have%20you%20left%20an%20instrument%20on%20the%20sea%20floor%20for%20a%20year%3F%20Which%20housing%20and%20which%20cable%20held%3F%0A%0AAnswer%3A%20) · [by e-mail](mailto:n.i.c.laboratories@gmail.com?subject=Pascal%3A%20Have%20you%20left%20an%20instrument%20on%20the%20sea%20floor%20for%20a%20year%3F&body=Have%20you%20left%20an%20instrument%20on%20the%20sea%20floor%20for%20a%20year%3F%20Which%20housing%20and%20which%20cable%20held%3F%0A%0AAnswer%3A%20)
+
 **The body is Gauss's sea build with one hole in it**: a PVDF tube, a glued gland at the bottom, a
 water-blocked cable, filled with oil or petroleum jelly, no bladder (`../gauss/CONSTRUCTION.md`),
 and through its wall the pressure gauge in a threaded stainless housing, whose steel face is the

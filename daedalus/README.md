@@ -16,6 +16,9 @@
 vault and the finish — **everything a station has that is not a board and not a measurement.**
 The rule throughout: **classic, cheap, off-the-shelf, adapted by the builder.**
 
+> **Do you have a box of electronics outdoors?** What really helps against condensation inside?
+> → [answer on GitHub](https://github.com/Project-NIC/NIC-Heimdall/issues/new?title=Daedalus%3A%20Do%20you%20have%20a%20box%20of%20electronics%20outdoors%3F&body=Do%20you%20have%20a%20box%20of%20electronics%20outdoors%3F%20What%20really%20helps%20against%20condensation%20inside%3F%0A%0AAnswer%3A%20) · [by e-mail](mailto:n.i.c.laboratories@gmail.com?subject=Daedalus%3A%20Do%20you%20have%20a%20box%20of%20electronics%20outdoors%3F&body=Do%20you%20have%20a%20box%20of%20electronics%20outdoors%3F%20What%20really%20helps%20against%20condensation%20inside%3F%0A%0AAnswer%3A%20)
+
 **It holds only what every station shares.** A seat, a sonde or a sensor tube belongs to the unit
 that uses it, and a board belongs to its own project — a page here may name one it houses and never
 describes it.

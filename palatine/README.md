@@ -22,6 +22,9 @@ station's weather logger**, computing the WMO statistics and shipping a row a mi
 hour and day (`WMO.md`). **The weather is Palatine's; what the air is made of is Chinook's**
 (`chinook/`), whose bought units hang on these same arms.
 
+> **Do you use data from private weather stations?** What must a station meet before you trust it?
+> → [answer on GitHub](https://github.com/Project-NIC/NIC-Heimdall/issues/new?title=Palatine%3A%20Do%20you%20use%20data%20from%20private%20weather%20stations%3F&body=Do%20you%20use%20data%20from%20private%20weather%20stations%3F%20What%20must%20a%20station%20meet%20before%20you%20trust%20it%3F%0A%0AAnswer%3A%20) · [by e-mail](mailto:n.i.c.laboratories@gmail.com?subject=Palatine%3A%20Do%20you%20use%20data%20from%20private%20weather%20stations%3F&body=Do%20you%20use%20data%20from%20private%20weather%20stations%3F%20What%20must%20a%20station%20meet%20before%20you%20trust%20it%3F%0A%0AAnswer%3A%20)
+
 | | |
 |---|---|
 | class | **NOD** — NodBus **type 6**, one slot, address `0x6n`; behind a Bifrost spur |

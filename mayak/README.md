@@ -21,6 +21,9 @@ front's payload**: a seismic sample and a GNSS chunk are bytes under a TYPE, kep
 rule that compares bytes, and the server reads them. It reads the pack through Hermes once a minute
 and is the one thing in the station that puts the units down in order before a deficit takes them.
 
+> **Have you had electronics outdoors for five years or more?** What failed first?
+> → [answer on GitHub](https://github.com/Project-NIC/NIC-Heimdall/issues/new?title=Mayak%3A%20Have%20you%20had%20electronics%20outdoors%20for%20five%20years%20or%20more%3F&body=Have%20you%20had%20electronics%20outdoors%20for%20five%20years%20or%20more%3F%20What%20failed%20first%3F%0A%0AAnswer%3A%20) · [by e-mail](mailto:n.i.c.laboratories@gmail.com?subject=Mayak%3A%20Have%20you%20had%20electronics%20outdoors%20for%20five%20years%20or%20more%3F&body=Have%20you%20had%20electronics%20outdoors%20for%20five%20years%20or%20more%3F%20What%20failed%20first%3F%0A%0AAnswer%3A%20)
+
 ## How it hangs on the station
 
 - **Down: four trunks, one card each.** Point-to-point MasterNOD links at 2²¹, plain UART levels on

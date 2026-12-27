@@ -19,6 +19,10 @@ drains the vessel and every drain hands back a fresh mark, so the reading is an 
 a mark refreshed every cycle and the cell's absolute accuracy never enters it. **Snow is not
 weighed** — the radar on Palatine's arm measures it; hail falls in, melts and is weighed.
 
+> **Do you keep a rain gauge?** What spoils its reading most often: leaves, insects, frost, or
+> something else?
+> → [answer on GitHub](https://github.com/Project-NIC/NIC-Heimdall/issues/new?title=Pluvius%3A%20Do%20you%20keep%20a%20rain%20gauge%3F&body=Do%20you%20keep%20a%20rain%20gauge%3F%20What%20spoils%20its%20reading%20most%20often%3A%20leaves%2C%20insects%2C%20frost%2C%20or%20something%20else%3F%0A%0AAnswer%3A%20) · [by e-mail](mailto:n.i.c.laboratories@gmail.com?subject=Pluvius%3A%20Do%20you%20keep%20a%20rain%20gauge%3F&body=Do%20you%20keep%20a%20rain%20gauge%3F%20What%20spoils%20its%20reading%20most%20often%3A%20leaves%2C%20insects%2C%20frost%2C%20or%20something%20else%3F%0A%0AAnswer%3A%20)
+
 **Weight is the one measure every phase of precipitation arrives in.** Ice weighs what its water
 weighs, so the gauge measures through a frost where a tipping bucket stops at 0 °C; drizzle, hail
 and dew land as mass; evaporation shows as a loss, visible and accounted for; and nothing moves

@@ -16,6 +16,10 @@ every ten minutes, from small units on their own panel and cell, joined to Heimd
 the internet over LoRa at 868 MHz. Nothing fast rides it: EU 868's air carries tens of bits a second
 on average, where a seismometer needs kilobits.
 
+> **Do you watch for frost in an orchard?** Is the temperature at 5 cm and 2 m every ten minutes
+> enough, or do you need the wind and the dew point too?
+> → [answer on GitHub](https://github.com/Project-NIC/NIC-Heimdall/issues/new?title=Njord%3A%20Do%20you%20watch%20for%20frost%20in%20an%20orchard%3F&body=Do%20you%20watch%20for%20frost%20in%20an%20orchard%3F%20Is%20the%20temperature%20at%205%20cm%20and%202%20m%20every%20ten%20minutes%20enough%2C%20or%20do%20you%20need%20the%20wind%20and%20the%20dew%20point%20too%3F%0A%0AAnswer%3A%20) · [by e-mail](mailto:n.i.c.laboratories@gmail.com?subject=Njord%3A%20Do%20you%20watch%20for%20frost%20in%20an%20orchard%3F&body=Do%20you%20watch%20for%20frost%20in%20an%20orchard%3F%20Is%20the%20temperature%20at%205%20cm%20and%202%20m%20every%20ten%20minutes%20enough%2C%20or%20do%20you%20need%20the%20wind%20and%20the%20dew%20point%20too%3F%0A%0AAnswer%3A%20)
+
 | unit | what it is | where it stands | MCU |
 |---|---|---|---|
 | **[Iris](iris/)** | the receiver: on a Palatine arm, ModBus type 8, every field unit a multi-sensor behind its address; two radios, one for far and small data, one for near and large | at the station, its antenna on the mast | `nRF54LM20A` with Wi-Fi, a `WM02C20C` module |

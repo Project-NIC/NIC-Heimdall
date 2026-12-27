@@ -18,6 +18,10 @@ observables of every tracked satellite on three frequencies — pseudorange, car
 5 Hz, from which the **total electron content** of every path overhead is computed, and with
 Palatine's surface met the **precipitable water vapour**.
 
+> **Do you work with the electron content from GNSS?** Is a receiver of the UM980's class good
+> enough, or are its biases too large?
+> → [answer on GitHub](https://github.com/Project-NIC/NIC-Heimdall/issues/new?title=Sputnik%3A%20Do%20you%20work%20with%20the%20electron%20content%20from%20GNSS%3F&body=Do%20you%20work%20with%20the%20electron%20content%20from%20GNSS%3F%20Is%20a%20receiver%20of%20the%20UM980%27s%20class%20good%20enough%2C%20or%20are%20its%20biases%20too%20large%3F%0A%0AAnswer%3A%20) · [by e-mail](mailto:n.i.c.laboratories@gmail.com?subject=Sputnik%3A%20Do%20you%20work%20with%20the%20electron%20content%20from%20GNSS%3F&body=Do%20you%20work%20with%20the%20electron%20content%20from%20GNSS%3F%20Is%20a%20receiver%20of%20the%20UM980%27s%20class%20good%20enough%2C%20or%20are%20its%20biases%20too%20large%3F%0A%0AAnswer%3A%20)
+
 **The same receiver is the station's GNSS time source.** Its PPS and a lean NMEA stream go to Kronos
 on the board's second socket; on a station with a Sputnik nothing else is fitted, and a station
 without one fits Polaris (`../kronos/polaris/`). Kronos stays the authority that disciplines and
