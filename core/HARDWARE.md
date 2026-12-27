@@ -22,12 +22,12 @@ this page is how they assemble into a working node and station.
 
 | Item | Part | Why |
 |---|---|---|
-| MCU | **STM32H523** | The house NODE MCU (the full assignment map — H523 nodes, cards and slave MODs, H7A3 DSP boards, two Linux modules, ESP32-S31 head — is `../PARTS.md`'s): Cortex-M33 at 2²⁷ Hz, 134 MHz off the timebase, + FPU (the on-node levelling matrix multiply, CRC unit), plenty of SPI/UART/timers, 272 KB SRAM for every front that is not DSP-tier — Tesla, Pip and the scintillation boards are the H7A3's, and on Jansky and Marconi a Linux module computes beside it; one part / one firmware family across the node boards (no MCU zoo); ~€1 over a value-line H5 at no power penalty; its image updated over the bus by `LOAD` and `APPLY` (`PROTOCOL.md` §7) |
+| MCU | **STM32H523** | The house NODE MCU (the full assignment map — H523 nodes, cards and slave MODs, the Linux modules beside some of them, ESP32-S31 head — is `../PARTS.md`'s): Cortex-M33 at 2²⁷ Hz, 134 MHz off the timebase, + FPU (the on-node levelling matrix multiply, CRC unit), plenty of SPI/UART/timers, 272 KB SRAM for every front; where a whole band or every pulse is taken at once — Tesla's light board, Jansky, Marconi, the scintillation boards — a Linux module computes beside it; one part / one firmware family across the node boards (no MCU zoo); ~€1 over a value-line H5 at no power penalty; its image updated over the bus by `LOAD` and `APPLY` (`PROTOCOL.md` §7) |
 | Bus port | **none on this board — the two Galvani bodies** | **no transceiver sits on a node.** A node is a measuring unit and stands at the unit end of a run: behind it are a **power board and a communication board**, and 485 or glass starts there. The line front, the barrier, the ladder and the feed are those boards'; the node carries the data body and the power body, and the 12 V reaches it on its own terminals and on neither ribbon (`../galvani/README.md`). **One unit departs: Quake's strip** carries its end of the run on its own board (`../quake/HARDWARE.md`, *The strip*) |
 | LDO input | **2 V over the highest input** | every LDO's operating input stands at least 2 V above the highest voltage it sees, surges and plug-in peaks included: the `TPS7A2033` on its 4.0 V, the `TPS7A2018` on 3.3 V, the `LP2985` on 5.4–5.7 V, the `TPS7A4101` under a ~45 V clamp |
 | Quiet-rail LDO | **TPS7A2033** | a clean 3.3 V off a 4.0 V branch, only where a part without a regulator of its own feeds an analogue path (`../galvani/HARDWARE.md`, *The low rails*) |
 | 5 V analogue LDO | **LP2985-5.0** | every 5 V analogue rail — Pluvius's ratiometric bridge and converter, Tesla's converter, reference and front end — behind a buck at 5.4–5.7 V and into the house π filter (`../pluvius/HARDWARE.md`, `../tesla/HARDWARE.md`) |
-| Rails | **12 V on two terminals; the node makes its own** | the unit power board's island output on the node's own two two-pole Degson `DGPS2.5R-5.0` terminals, an input and a tap — 12 V and nothing lower. The node carries **`LMR43610` → 3.3 V**, and where its LDOs want feedstock a second **`LMR43610` → 4.0 V**, side by side on the 12 V; a 5 V analogue board adds a second `LMR43610` at 5.4–5.7 V and its 5 V LDO; an H7A3 board makes its 1.8 V and its analogue feed on two `TPS629206` straight off the 12 V (`../galvani/HARDWARE.md`, *The low rails*, *The buck cell*). The ranging return is the node's timer: `RXD` and `TXD` on channels of one timer, `RXD` on CH1/CH2 (`../bifrost/HARDWARE.md`, *Ranging*) |
+| Rails | **12 V on two terminals; the node makes its own** | the unit power board's island output on the node's own two two-pole Degson `DGPS2.5R-5.0` terminals, an input and a tap — 12 V and nothing lower. The node carries **`LMR43610` → 3.3 V**, and where its LDOs want feedstock a second **`LMR43610` → 4.0 V**, side by side on the 12 V; a 5 V analogue board adds a second `LMR43610` at 5.4–5.7 V and its 5 V LDO; Quake makes both on `TPS629206`s; a board with a Linux module makes its processor's rail and its analogue feed on `TPS629206`s straight off the 12 V, the module's 5 V on a `TPS62903` (`../galvani/HARDWARE.md`, *The low rails*, *The buck cell*). The ranging return is the node's timer: `RXD` and `TXD` on channels of one timer, `RXD` on CH1/CH2 (`../bifrost/HARDWARE.md`, *Ranging*) |
 
 The node reaches its sensors only through SPI/UART/GPIO **callbacks** supplied by the
 board HAL (the front's glue), so the portable `nic-*` core never touches a register.
@@ -89,13 +89,14 @@ THE NODE, WIRED — one drawing, because the node itself never changes
 The backbone every node hangs on: outdoor UTP Cat 6, four pairs, into the board through a **gland
 onto the Galvani board's field terminals** — there is no inline connector outside the enclosure
 (`../galvani/README.md`, *The cable, the ground and the termination*). **All of it lives on the
-Galvani board.**
+Galvani board, but for Quake's strip, which carries its end itself.**
 
-- **Inside the enclosure no link carries 485** — a host-to-host link (the Mayak, a card, Palatine,
-  Sputnik) is a crossed in-box cable of plain logic, UART and I²C, the clock as a wire behind a
-  buffer and the PPS as one through 33 Ω; Kronos's time bus to the cards is M-LVDS, non-isolated
-  (`../kronos/HARDWARE.md`). A unit that shares the enclosure — Palatine, Sputnik — takes such a
-  cable instead of its Galvani boards. 485 begins where a Galvani board begins.
+- **Inside the enclosure no link between the boards carries 485** — a host-to-host link (the Mayak,
+  a card, Palatine, Sputnik) is a crossed in-box cable of plain logic, UART and I²C, the clock as a
+  wire behind a buffer and the PPS as one through 33 Ω; Kronos's time bus to the cards is M-LVDS,
+  non-isolated (`../kronos/HARDWARE.md`). A unit that shares the enclosure — Palatine, Sputnik —
+  takes such a cable instead of its Galvani boards. The one 485 in the box is Hermes's own, to the
+  BMS and the MPPT (`POWER.md`).
 - **Data** — an **ISO1450** on the block, always, one to a pair: on the TX pair it drives with its
   receiver on, which is the echo; on the RX pair it only receives; on the clock channel it turns
   with `B_DIR`; one on every ModBus leaf; 1×9 modules on glass. **The feed travels in a 2-core cable
@@ -107,8 +108,7 @@ Galvani board.**
   source end's host and never by a unit.
 - **Clock pair** — the same part, carrying the station's network clock (born on **Kronos**,
   GPSDO-disciplined, fanned out through the Bifrosts — the clock's single source of truth is
-  `blocks/nodbus.md`, *The network clock*); the node takes `CLK` off the connector, wired straight
-  to **OSC_IN**.
+  `blocks/nodbus.md`, *The network clock*); the node takes `CLK` off the connector into **OSC_IN**.
 - **Termination** — 10 Ω series on both legs at every copper board, and **80.6 Ω** across the pair
   behind them, put across by a jumper on a 2-pin header where a pair ends at a receiver: at the
   source end on the units' pair, on the last unit of a segment on all three, on no board between;
@@ -150,34 +150,36 @@ neutral-cure, −40 °C, bubble-free).
 
 ## One package — every H523 board is the 100-pin body
 
-The cross-switching pins stayed deleted (DE stays — one pin per port, re-scoped as the driver's
-power gate, `blocks/nodbus.md`), and the whole pin budget — six serial ports, I²C, the capture
-inputs, MCO, SWD and the service resets — fits **LQFP100 on every H523 board**: Kronos, Bifrost,
-nodes, Palatine, Quark-Tubes alike. One footprint, one layout block, no 144/64 juggling. **PB13 and
-PB14 leave reset as the USB-C pins `UCPD1_CC1` and `CC2`, with the dead battery's pull-down on
-them**: every H523 image sets `UCPD_DBDIS` in `PWR_UCPDR` among its first writes, before either pin
-is used (RM0481 Rev 6, §10.11.10). **The DSP tier is the same rule one size up: `STM32H7A3IIT6`,
-LQFP176, on Tesla and both scintillation boards alike** — one footprint for the three boards.
-**Njord's boards are the one exception** (`../PARTS.md`): they carry Nordic's `nRF54LM20A` in a
-bought module, a unit on one cell asleep at microamps, the receiver with Wi-Fi beside it.
+The whole pin budget — six serial ports, I²C, the capture inputs, MCO, SWD and the service resets —
+fits **LQFP100 on every H523 board**: Kronos, Bifrost, nodes, Palatine, Quark-Tubes alike. One
+footprint, one layout block, no 144/64 juggling. **PB13 and PB14 leave reset as the USB-C pins
+`UCPD1_CC1` and `CC2`, with the dead battery's pull-down on them**: every H523 image sets
+`UCPD_DBDIS` in `PWR_UCPDR` among its first writes, before either pin is used (RM0481 Rev 6,
+§10.11.10). **Neither is a fast output:** as an SPI's clock PB13 goes to 3 MHz, and as a slave's
+data PB14 to 6 (DS14540 Rev 3, Table 109). The unit that carries a module under Linux has the same
+H523 beside it. **Njord's boards are the one exception** (`../PARTS.md`): they carry Nordic's
+`nRF54LM20A` in a bought module, a unit on one cell asleep at microamps, the receiver with Wi-Fi
+beside it.
 
 ## No FPGA and no CPLD — anywhere
 
-**The H523 and the H7A3 run the units, and nothing else on a measuring board keeps time.** Jansky
-and Marconi, which take a whole band at once, carry a bought module under Linux beside the H523 —
-the `AM6252` and the `RK3576J`. **The module only computes**: it takes the samples and gives back
-results; the network's clock, the converter's clock, the time marks and the bus are the H523's, so
-a module that stops costs its results and never the station's time.
+**The H523 runs the units, and nothing else on a measuring board keeps time.** The boards that take
+a whole band or every pulse at once — Tesla's light board, Jansky, Marconi, the two scintillation
+boards — carry a bought module under Linux beside it, with an `RK3506J`, an `AM6254` or an
+`RK3576J`. **The module only computes**: it takes the samples and gives back results; the network's
+clock, the converter's clock, the time marks and the bus are the H523's, so a module that stops
+costs its results and never the station's time.
 
 A gate array adds a programmable part of another kind, a toolchain, a configuration memory, its own
-rails and sequencing, and a second language for work the H7A3 already does in software. It also
+rails and sequencing, and a second language for work the module already does in software. It also
 leaves the station's one verification discipline: every unit's firmware is a described,
 host-testable C layer, and an HDL block is not tested that way.
 
 ## Every bus that meets a cable or a connector — the same three parts, in the same order
 
 **From the terminal inward: the transil, the series resistors, the transceiver or the pin.** One
-rule for every bus on every board, so nothing is chosen per position:
+rule for every bus on every board, so nothing is chosen per position; a 485 pair that leaves the
+station has a further 10 Ω a leg on the cable's side of the transil, against the surge:
 
 | the bus | the transil, at the terminal | the series resistors | the termination, where the bus needs one |
 |---|---|---|---|
@@ -199,16 +201,15 @@ never a number in a document.
 ## One LED a board, fitted, and it blinks — never a standing light, never a DNP footprint
 
 **Every board carries exactly one status LED, fitted, on the pin its table names (`LED`, PD4 on an
-H523, PD3 on a Bifrost card, the named pin on an H7A3), through 1 kΩ from the 3.3 V rail: ~1.2 mA
-while lit.** The pin sinks it, **open drain with both internal pulls off**, and so it needs no
-transistor on a processor fed from 1.8 V either: an `FT` pin takes up to its lowest supply + 3.6 V,
-5.4 V there, and + 4.0 V as its absolute maximum, so 3.3 V is allowed even with the processor unfed
-(ST DS13195 Rev 8, Tables 19, 22 and 65, for PD4 and PH3; DS14540 Rev 3, Table 13, for the H523).
-The firmware owns it and the code is the same everywhere: **one 50 ms blink a minute says alive and
-healthy** — 1 µA on average, nothing against a sleeping board's milliwatts; **two blinks say a fault
-is flagged in `HEALTH`**; dark is dead or unfed. A standing light is never written: at 2–10 mA it
-would rival a unit's idle draw. **A bicolour red/green part on a second pin is a board's own
-choice** where a builder wants red for the fault; the base is one green.
+H523, PD3 on a Bifrost card), through 1 kΩ from the 3.3 V rail: ~1.2 mA while lit.** The pin sinks
+it, **open drain with both internal pulls off**, and so it needs no transistor on a processor fed
+from 1.8 V either: an `FT` pin takes up to its lowest supply + 3.6 V, 5.4 V there, and + 4.0 V as
+its absolute maximum, so 3.3 V is allowed even with the processor unfed (DS14540 Rev 3, Tables 13,
+16 and 19). The firmware owns it and the code is the same everywhere: **one 50 ms blink a minute
+says alive and healthy** — 1 µA on average, nothing against a sleeping board's milliwatts; **two
+blinks say a fault is flagged in `HEALTH`**; dark is dead or unfed. A standing light is never
+written: at 2–10 mA it would rival a unit's idle draw. **A bicolour red/green part on a second pin
+is a board's own choice** where a builder wants red for the fault; the base is one green.
 
 **No footprint is left DNP for the bench.** A footprint left for later is one nobody ever fits or
 ever removes, so a part is either on the board for good or not on it — and the LED count is one,
@@ -270,7 +271,7 @@ THE HEAD — three boards in one box, and every wire between them
               two microSD cards, one a mirror · the modem · Wi-Fi · BLE · USB
 
 
-   No link in this box is 485. The trunks are plain logic, the clock on a crossed in-box
+   No link between these boards is 485. The trunks are plain logic, the clock on a crossed in-box
    cable is a wire behind a buffer and the PPS one through 33 Ω, Kronos's time bus to the
    cards is driven M-LVDS (DS91C176) and received by THVD1450 — a 485 part used only as a
    receiver — non-isolated, and the two I²C buses carry names rather than instants.

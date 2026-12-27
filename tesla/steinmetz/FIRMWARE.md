@@ -10,13 +10,17 @@
 
 ---
 
-**The image is Tesla's — the ring, the ladder, the strips, the detector, the CFD, the source
-tracker, the three NODs, the control plane (`../FIRMWARE.md` §4–§8) — with four changes: the two
+**The program is Tesla's — the ring, the ladder, the strips, the detector, the CFD, the source
+tracker, the three NODs, the control plane (`../FIRMWARE.md` §4–§8) — with five changes: the two
 type bits mean line classes, the floor record moves to type 3, the class is decided over a source
-and not an event, and the reset values are the grid's.** The announce is type 13; Steinmetz #1 is
-`0xD1`. Nothing else runs on the core. **The amplitude keeps Tesla's scale:** the image divides by
-the gain of the range the relay stands in (`HARDWARE.md`), so a level means the same field on
-either. **The boot log** is kept as Tesla keeps it, its open point with it (`../FIRMWARE.md` §2).
+and not an event, a source's pulse goes into the first NOD too, and the reset values are the
+grid's.** All five are in the module; the STM32H523 runs the same program as on Tesla and knows
+Steinmetz by the board's TYPE, 13 (`../FIRMWARE.md` §1). Steinmetz #1 is `0xD1`. **The amplitude
+keeps Tesla's scale:** the program divides by the gain of the range the relay stands in
+(`HARDWARE.md`), so a level means the same field on either. **The boot log** is kept as Tesla keeps
+it, its open point with it (`../FIRMWARE.md` §2). **The load** is reckoned as Tesla's
+(`../FIRMWARE.md` §12): 121 to 215 % of the module's three cores' 300, the count running over two
+mains cycles, the grid's and the railway's.
 
 ## The three NODs — always three
 
@@ -26,63 +30,67 @@ every frame whether or not it has content; an empty payload is zeros, exactly as
 
 | NOD | address | what the 32 B payload carries |
 |---|---|---|
-| **1 — events** | `0xD1` | up to eight 4 B event records: word A the 16-bit backward offset in ticks of 2⁻²⁰ s, word B `sign << 15 \| magnitude << 2 \| type`, **type 0 arc · 1 corona · 2 partial discharge · 3 UFO**. An event carries the class of the source it belongs to; an impulse locked to no source is UFO |
-| **2 — sources and the floor** | `0xD2` | one 4 B record per tracked source every 32nd frame, the layout of NOD 1, the latest pulse and the source's class; up to eight sources. **The floor once a second: type 3, word A = 0, word B the detector's rolling background as 14-bit log in 2⁻⁶ dB** — a UFO is never a tracked source, so a type 3 record in this NOD is the floor and nothing else |
-| **8 — the supplement** | `0xD8` | per event, slot for slot with NOD 1 in the same frame: azimuth (uint8, 0..255 over 180°, the frustum's own frame) · rise time (uint8, logarithmic) · `t(mid) − t(lo)` · `t(hi) − t(lo)` (int8 each, whole ticks, saturated). The two deltas are the modal split on the line, 0.52–1.04 µs a kilometre — **the distance to the fault along the line from one unit**; the azimuth and the rise time as on Tesla |
+| **1 — events** | `0xD1` | up to eight 4 B event records: word A the 16-bit backward offset in ticks of 2⁻²⁰ s, word B `sign << 15 \| magnitude << 2 \| type`, **type 0 arc · 1 corona · 2 partial discharge · 3 UFO**. The pulse that goes into NOD 2 as a source's state goes here as well, with the source's class, so that it has its row in NOD 8; an impulse locked to no source is UFO |
+| **2 — sources and the floor** | `0xD2` | one 4 B record per tracked source every 32nd frame, the layout of NOD 1, the latest pulse and the source's class; up to eight sources. **The floor once a second: type 3, word A = 0, word B the noise between 5 and 50 kHz as on Tesla, 14-bit log in 2⁻⁶ dB**; the zero tells it from a source that is still UFO, whose pulse is never so young |
+| **8 — the supplement** | `0xD8` | per event, slot for slot with NOD 1 in the same frame: azimuth (uint8, 0..255 over 180°, the frustum's own frame) · rise time (uint8, logarithmic) · `t(mid) − t(lo)` · `t(hi) − t(lo)` (int8 each, whole ticks, saturated; −128 where a strip has no edge). The two deltas are the modal split on the line, 0.52–1.04 µs a kilometre — **the distance to the fault along the line from one unit**; the azimuth and the rise time as on Tesla |
 
 The record shapes, the backward offset, the filling of a frame and of its supplement, `NUMBER > 7`
 as the supplement's mark — all `../BUS.md` and `../FIRMWARE.md` §7, unchanged.
 
 ## The classes
 
-**A source is classified, an event inherits.** Tesla's source tracker locks a train of impulses
-to a fundamental learned from the background — 50 or 60 Hz and their harmonics, DC traction's
-300 or 600 Hz — over 0.3 s of intervals, and gives it a slot; Steinmetz reads the slot's
-features over the seconds that follow and assigns the class, which every further event of that
-slot carries. The features are Tesla's: the phase of each pulse within the mains cycle, the
-amplitude against the rolling background, the rise time, the decay.
+**A source is classified, an event inherits.** Tesla's source tracker finds a train of impulses by
+the count over the mains cycle (`../FIRMWARE.md` §7), here over the cycles of 16.7 and 25 Hz too,
+and gives it a slot; Steinmetz reads the slot's features over the seconds that follow and assigns
+the class, which every further event of that slot carries. The features are Tesla's: how the pulses
+lie in the cycle and of which sign, the amplitude against the background, the rise time, the decay.
 
-| class | locked to the mains | amplitude | phase of the pulses | shape |
-|---|---|---|---|---|
-| **0 arc** | yes | at or above 8 × background | at the voltage peaks, both polarities | rise under a microsecond to microseconds; the rate holds or grows over seconds |
-| **1 corona** | yes | between 4 and 8 × background | concentrated on the negative peak, 270° | regular intervals within the half-cycle |
-| **2 partial discharge** | yes | small, regular | clustered in the rising quadrants, 0–90° and 180–270°, both polarities | fixed phase from cycle to cycle |
-| **3 UFO** | no | any | — | a stroke, a vehicle, a switch, anything not locked |
+**The unit cannot know the voltage's phase**, because nothing in it touches the line. What it does
+know is how many groups of pulses a cycle holds, how far apart they lie and which way each one's
+field points. A gap breaks down near both peaks of the voltage, the current once one way and once
+the other, and now and then at one of the peaks alone (ARRL, *Power Line Noise FAQ*; *T&D World*, *A
+smarter approach to resolving powerline noise*); corona keeps to one half of the cycle.
 
-**The 8 is a constant of the image**, the multiple that keeps wet corona out of Tesla's table; it is
-not `SRC_MULT`, which stands at 4 here so that corona earns a slot at all (below).
+| class | in the mains cycle | amplitude | shape |
+|---|---|---|---|
+| **0 arc** | groups in pairs, half a cycle apart and of opposite signs; now and then one of a pair alone | at or above 8 × background | rise under a microsecond to microseconds; the rate holds or grows over seconds |
+| **1 corona** | one group for a phase and none half a cycle away, all of one sign | between 4 and 8 × background | regular intervals within the group |
+| **2 partial discharge** | groups in pairs, half a cycle apart and of opposite signs, each at its place from cycle to cycle | small, regular | — |
+| **3 UFO** | no part fuller than the rest | any | a stroke, a vehicle, a switch, anything not locked |
+
+**The 8 is a constant of the program**, the multiple that keeps wet corona out of Tesla's table; it
+is not `SRC_MULT`, which stands at 4 here so that corona earns a slot at all (below).
 
 A source that locks but fits no row stays UFO until it does. No lightning class: a stroke is
 impulsive and unlocked and is UFO.
 
-**The vehicle's own sources are rejected by geometry, not by spectrum.** Every event already
-carries its azimuth from the three rods and its two strip deltas; the node keeps both per slot
-beside the histogram. A source on the vehicle — ignition, an inverter, a motor — sits at one
-azimuth with zero deltas and stays there however the rate, the amplitude and the spectrum move
-with the engine, while every source on a line walks through azimuth as the vehicle passes it and
-carries a modal split. **A slot whose azimuth has not moved by more than one step and whose deltas
-have stayed at zero for 10 s while the head reports motion is the vehicle's**: it is dropped from
-the table, its events ship as UFO, and the slot is free. At a static site the rule is off, because
-nothing moves.
+**The vehicle's own sources are told by geometry, not by spectrum, and the server tells them.**
+Every pulse sent has its azimuth and its two strip deltas beside it, and the server has the
+vehicle's track. A source on the vehicle — ignition, an inverter, a motor — sits at one azimuth with
+zero deltas and stays there however the rate, the amplitude and the spectrum move with the engine,
+while every source on a line walks through azimuth as the vehicle passes it and carries a modal
+split. On the unit it holds a slot only while it keeps step with the grid, and loses it 2 s after.
 
-**The phase histogram.** For each of the eight slots the node keeps a histogram of its pulses over
-the mains cycle — **36 bins of 10°, a count and a summed amplitude per bin**, decaying with a time
-constant of 10 s — and decides the class from it. The histogram is not emitted; it answers `GET
-PHASE_HIST n` with `kind` 5 register frames, one slot per read — its 72 B paged over three, so the
-server can see the pattern behind a class it doubts. It costs ~1 % of the core.
+**The histogram.** For each of the eight slots the node keeps the count's own **36 parts of 10°, the
+pulses in each and the signed sum of their amplitudes**, decaying with a time constant of 10 s, and
+decides the class from it. The sign is taken along the source's direction, which is followed across
+180° as the vehicle passes. The histogram is not emitted; it answers `GET PHASE_HIST n` with `kind`
+5 register frames, one slot per read — its 72 B paged over three, so the server can see the pattern
+behind a class it doubts.
 
-## The registers the image fixes
+## The registers the program fixes
 
 Tesla's registers (`../FIRMWARE.md` §8), with these reset values:
 
 | register | Tesla | Steinmetz |
 |---|---|---|
-| `SRC_FMIN` | 100 Hz | **33 Hz** — the grid-only floor; 16.7 Hz traction's 33 Hz envelope is tracked |
+| `SRC_FMIN` | 100 Hz | **33 Hz** — the railways' cycles of 16.7 and 25 Hz are counted beside the grid's |
 | `DET_MULT` | 4 | 4 |
 | `SRC_MULT` | 8 | **4** — corona is a product here, not a nuisance, and earns a slot |
-| `STRIP_LO` · `STRIP_MID` · `STRIP_HI` | 8–24 · 248–264 · 496–512 kHz | **on the line**: one below the PLC band, one inside it, one past the line traps, set under the line at commissioning |
+| `TASKS` | one NOD, no supplement | **7** — all three NODs |
+| `STRIP_LO` · `STRIP_MID` · `STRIP_HI` | 8–24 · 248–264 · 496–512 kHz | the same: one below the line's own carriers, one among them, one past the traps that end them; **set anew under the line** at commissioning |
 | `0x001C GAIN` | 0, the range relay open | **1, closed** — the front 20 dB down (`HARDWARE.md`) |
-| `0x001B PHASE_HIST` n | — | **new, read only**: the slot's histogram, 36 × (uint8 count, uint8 log amplitude), `kind` 5, paged |
+| `0x001B PHASE_HIST` n | — | **new, read only**: the slot's histogram, 36 × (uint8 count in steps of 4, the sign and a 7-bit log amplitude in 1 dB), `kind` 5, paged |
 
 Each is a register and a `SET`, and a change is an archive epoch, as on Tesla.
 
@@ -98,7 +106,7 @@ at 5 Hz the head reads `POSITION` five times a second and the fixes are 5.6 m ap
 28 m. The pulse and the time do not move with it. The server's trigonometry carries a 5 m position
 error without noticing, which is why 1 Hz is the default and 5 Hz a choice, not a requirement.
 
-## What the image leaves idle
+## What the program leaves out
 
-`TIME OUT` is not served; the carrier tracker, the lightning branch and the sferic shapes of the
-universal image are not in the binary. The board's second data body stays populated and dark.
+`TIME OUT` is not served; Pip's carrier trackers and the lightning branch of Tesla's classifier are
+not in it. The board's second data body stays populated and dark.

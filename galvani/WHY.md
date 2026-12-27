@@ -220,14 +220,14 @@ buck is sold for core-voltage scaling (0.6–2 V, input ≤ 5.5 V), not for 3.3 
 | `MP8862` | 65 % at 10 mA; a buck-boost nothing needs |
 | `BQ2579x` | a charger, needing firmware from the first millisecond |
 | `MPQ7920` | 2.7–5.5 V in — the phone-PMIC class |
-| `MPQ70240/1` | the standard OTP starts buck 3 at 1.2 V and the H7A3 on it never boots to rewrite it; a custom code is an FAE |
+| `MPQ70240/1` | the standard OTP starts buck 3 at 1.2 V and a 1.8 V processor on it never boots to rewrite it; a custom code is an FAE |
 | `MAX5073` | non-synchronous, 45 % at 0.2 A; no I²C |
 | `TPS62932/3` | ±6 % spread spectrum always on; the FPWM code trades `PG` for `SS` and has no PFM. Reserve if price decides |
 
 The wish — enable, mode, power-good, current per rail — the station has in the house buck's `MODE`,
 `EN`, `PGOOD` and the `INA238`. It left a `TPS62821` second stage, since superseded (*`TPS62821` as
-the H7A3 boards' second stage*). An outside suggestion of 1 µH and a `VBIAS` pin on the `LMR43610`:
-1.35 A of ripple, and no such pin.
+the second stage to 1.8 V*). An outside suggestion of 1 µH and a `VBIAS` pin on the `LMR43610`: 1.35
+A of ripple, and no such pin.
 
 ## The station feed cell's 12 V on the ribbon — superseded by a keyed lead
 
@@ -634,11 +634,11 @@ it passes the edge with ~17 pF where a buffer regenerates it. The card's `74AUP1
 Still the base on land; under water the feed rides in the data cable's jacket, on two conductors or
 one with the sea return, because **there the laying is the cost**.
 
-## `TPS62821` as the H7A3 boards' second stage, `LMR43610MB3RPER` and `TPS629203` — superseded
+## `TPS62821` as the second stage to 1.8 V, `LMR43610MB3RPER` and `TPS629203` — superseded
 
-12 → 1.8 V in one step was taken to be at the edge of an on-time, so the H7A3 boards cascaded an
-`LMR43610MB3RPER` and a `TPS62821`, the small rails a `TPS629203`. The `TPS629206`'s 40 ns minimum
-against 150 ns at 1 MHz, and a cascade gaining ~1 point, made the station's bucks three parts.
+12 → 1.8 V in one step was taken to be at the edge of an on-time, so a board with a 1.8 V processor
+cascaded an `LMR43610MB3RPER` and a `TPS62821`, its small rails a `TPS629203`. The `TPS629206`'s 40
+ns minimum against 150 ns at 1 MHz, and a cascade gaining ~1 point, made it one part for them all.
 
 ## Six diode codes — four
 

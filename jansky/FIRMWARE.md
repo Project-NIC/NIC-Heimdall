@@ -18,46 +18,35 @@ wins. Loads of the processor are estimates and are marked so.
 
 ## 1. Two programs
 
-| | on the STM32H523 | on the AM6252, under Linux |
+| | on the STM32H523 | on the AM6254, under Linux |
 |---|---|---|
-| **does** | the network's time, the converter's clock, the time marks, the frames on the bus, the second to Kronos, the module's supply | everything that needs the samples: the impulses, the carriers, the search, the codes, the texts |
+| **does** | the network's time, the converter and its clock, the time marks, the frames on the bus, the second to Kronos, the module's supply | everything that needs the samples: the impulses, the carriers, the search, the codes, the texts |
 | **must never** | touch a sample | time anything by its own clock |
 | **if it stops** | the unit is silent on the bus and its watchdog starts it again | the bus goes on with empty frames, and the H523 starts the module again |
 
-**The rule between them:** the module says *what* and *at which sample*; the H523 says *when that
-sample was*. A late Linux costs nothing while its memory lasts, because the time lies in the
-samples.
+**The rule between them:** the module says *what* and *at which bit-clock*; the H523 says *when that
+was*. A late Linux costs nothing while its memory lasts, because the time lies in the samples.
+
+**The H523's program is the light board's**, one for Tesla, Pip, Steinmetz and Jansky, and by its
+TYPE it knows which of them the board is ([§1 there](../tesla/FIRMWARE.md#1-two-programs)). This
+page has of it only what is Jansky's own; the module's program is here whole.
 
 ## 2. Starting
 
-### The H523
-
-| # | step | what happens | if it fails |
-|---|---|---|---|
-| 1 | reset | every line to the module and to the converter low, `M_EN` and `IOV_EN` low, `DE` and `DE_T` low; the watchdog at 1 s | — |
-| 2 | the stored values | on the internal oscillator; the cells read (§11), the tag computed: CRC-16-CCITT over the 96-bit UID | a bad set is no set: the node starts as fresh |
-| 3 | the range | the relays driven to the stored `GAIN` by one 20 ms pulse, set or reset, never both | — |
-| 4 | the boards and the supply | `ID_D`, `ID_P` and `ID_T` read against the 1.8 V; the `INA237` at 0x40 set up, `ALERT` high on an alarm | an unknown board or a silent `INA237`: `HEALTH`, `FAULT` up; the node runs |
-| 5 | the thermometers | the four read once | that rod's correction keeps its last value |
-| 6 | the module | `M_EN` high, `M_PG` within 10 ms; `M_UP` within 1 s; Linux's first block on the SPI within 60 s | §10 |
-| 7 | the bus | the node answers `DISCOVER` and is enrolled (§4). It does not wait for step 6 | — |
-| 8 | the converter | **only when the bus clock runs and the module is up**: `IOV_EN`, 1 ms, `CLKIN`, `RESET` let go, 104 clocks; `DEV_ID` read, the registers written and read back, as on the light board ([§2 there](../tesla/FIRMWARE.md#2-boot), steps 4 and 5); `START` on a round's edge | the sequence once more, then `HEALTH` |
-| 9 | the marks | `TIM1` starts on the same edge, so that every mark stands at a known sample | — |
+**The H523 starts as on the light board**, step by step ([§2 there](../tesla/FIRMWARE.md#2-boot)):
+the stored values, the range, the boards and the supply, the thermometers, the module, the clock,
+the enrolment, the converter with its registers, the marks. The boot log is there too.
 
 ### The module
 
 | # | step | what happens |
 |---|---|---|
 | 1 | the boot loader and Linux | from the eMMC; the graphics and what is not used stay off; the system is one file, kept twice, the older one taken when the newer fails three starts (*The module's system*, below) |
-| 2 | the settings | the table (§8), the stations' table and the learned values read from the eMMC |
-| 3 | the port | `McASP1` with its DMA set up and waiting for the converter's clock |
-| 4 | the first block to the H523 | *I am up*, with the program's version; the H523 answers with the time and the settings |
-| 5 | the samples | a header that does not belong to its line, or a mark off its place, starts the port again |
-| 6 | running | impulses after 30 s, once the background is known; carriers after the first whole second; the search from its beginning |
-
-**The boot log.** The H523 keeps NIC-SDK's boot log (`BOOTLOG.md` there), 64 B a start, the last 64
-starts. The module's own steps go into it over the SPI as one step with its result. **Open, as for
-every unit of the station:** where it lies in the flash and how it is read out.
+| 2 | the tables | the stations and the learned values read from the eMMC |
+| 3 | the first block to the H523 | *I am up*, the TYPE and the program's version; the H523 answers with the time, the settings (§8), the temperatures and which converter it is |
+| 4 | the port | `MCASP0` with its DMA, started once the H523 says that the converter runs: the port's control register takes a value only while the bit clock comes (SPRUIV7D, §12.1.1.5.1.2.2) |
+| 5 | the samples | the first round mark found; from there on every mark is where it is reckoned to be |
+| 6 | running | impulses after the first second, which gives the noise; carriers after the first whole second of the network's time; the search from its beginning |
 
 ### The module's system
 
@@ -73,59 +62,53 @@ supply does not harm it. It is built by [Buildroot](https://buildroot.org).
 | the data | what §11 lists |
 
 - **The kernel is the mainline one,** the long-term 6.18, with the drivers the board needs built in
-  and loadable modules switched off (`CONFIG_MODULES=n`). It knows the AM62x and its `McASP1`
-  (`k3-am62-main.dtsi`).
-- **Ours to add:** the board's device tree and the port's rate (§6). The module's own part of the
-  tree comes from MYIR's kernel, a 6.1.
+  and loadable modules switched off (`CONFIG_MODULES=n`). It knows the AM62x with its `MCASP0`
+  (`k3-am62-main.dtsi`) and the PocketBeagle 2 of 512 MB, the one without the eMMC
+  (`k3-am62-pocketbeagle2.dts`).
+- **Ours to add:** the Industrial's 1 GB and its eMMC in the board's device tree, the console on
+  `UART0` in the place of the maker's `UART6`, and the port (§6).
 - **The size,** an estimate: 10–15 MB.
+- **It gets into the eMMC first from a card** (`HARDWARE.md` §4).
 
 ## 3. The states
 
-```
-   RESET ─▶ RC (38 400, silent) ─▶ ENROLLED ─▶ LOCKED (on the bus clock) ─▶ RUNNING
-              ▲                                       │                        │
-              │◀── the clock lost, the watchdog ──────┴────────────────────────┤
-              └── ENDED (the buffer sent, the module shut down, its 5 V off) ◀─┘
-```
+**They are the light board's** ([§3 there](../tesla/FIRMWARE.md#3-the-states)): `RC`, `ENROLLED`,
+`LOCKED`, `RUNNING`, `ENDED`. A unit whose module is down is on the bus, answers, and sends empty
+frames with `status` 2.
 
-`RUNNING` begins with `SYNC`. It does not wait for the module: a unit whose module is down is on the
-bus, answers, and sends empty frames with `status` 2.
-
-**When the clock is lost** the H523 falls to its own oscillator, mutes the bus and stops `CLKIN`;
-the module sees the samples end, closes what it has and waits. It is not restarted for that.
+**When the clock is lost** the converter stops, the module sees the samples end, closes what it has
+and stops the port. It is not restarted for that; the port starts again with the converter.
 
 ## 4. The bus
 
-**Enrolment, `BUSCFG`, `SYNC`, `END`, the ranging and the return after a reset are the node's
-contract** (`../core/PROTOCOL.md` §7), as on every unit. What is Jansky's own:
+**The unit's side is the light board's** ([§4
+there](../tesla/FIRMWARE.md#4-the-bus--the-units-side)): the enrolment, `BUSCFG`, `SYNC`, the start
+of the marks and of the converter, the ranging, the return after a reset, `END`. What is Jansky's
+own:
 
 | | |
 |---|---|
 | type, slots | 14; **`GET slots` answers 5**, and the card gives four more NUMBERs and slots to the same tag |
-| the timebase | `TIM2` at 2²⁷, never reset; `CH2` captures the start edge on `RXD`; a round is 2²⁰ ticks |
-| sending | one compare a slot starts the DMA of `USART1`; `DE` up for the frame; the echo on `USART3` checked |
 | the buffer | 192 rounds of five frames, 38.4 kB, sent `DELAY` rounds after they are made; `RESEND` is answered from it in the second frame-time of the asked slot's block, behind the data |
-| the ranging | PB6 and PB7 go over to `TIM4`: the edge back after 256 ticks of 2²⁷, 1.91 µs |
-| Kronos's ranging | the same on PC6 and PC7 with `TIM3` |
+| Kronos's ranging | as on the bus, on PC6 and PC7 with `TIM3` |
 
 ## 5. Time
 
-**A sample's time is its number.** The converter's clock comes from the same PLL as the timebase, so
-a round has exactly 8192 samples and a second 2²⁰.
+**A sample's time is counted from the marks**, in bit-clocks of 2⁻²⁵ s, as on the light board ([§5
+there](../tesla/FIRMWARE.md#5-time-on-the-node)). A sample takes 24 of them, a round has 262 144, a
+second 1 398 101⅓ samples; so it is the marks that stand on the grid, and not the samples.
 
-- **The H523 starts the converter on a round's edge** and captures `FSYNC` on `TIM2`, so it knows on
-  which tick sample 0 of the second fell.
-- **The module counts from the marks** (`HARDWARE.md` §4): the second mark is sample 0 of a second,
-  a round mark sample 0 of a round. Which second it was comes over the SPI, half a second ahead.
-- **Every mark is checked.** Between two of them lie 1024 samples; if there are fewer or more,
-  samples were lost: what crosses the hole is thrown away, `status` 2 goes up, and counting starts
-  again from the next round mark.
+- **Where a mark stands, the port says to a bit:** the word beside the three lanes in which its edge
+  lies, and the place in that word (`HARDWARE.md` §3). The longest mark begins a second, the middle
+  one a round. Which second it was comes over the SPI, half a second ahead.
+- **Every mark is checked.** Two of them stand 32 768 bit-clocks apart, 1365 samples and 8 bits. If
+  it is anything else, samples were lost: what crosses the hole is thrown away, `status` 2 goes up,
+  and the counting starts again from the next round mark.
 
-**An event's time** is the light board's arithmetic ([§5
-there](../tesla/FIRMWARE.md#5-time-on-the-node)): the position in quarters of a sample, less
-**`LAT`**, the delay of the converter and the front end, 15 quarter-ticks from the datasheet and
-the calculation, rounded once at the end. The converter and the front end are the same, so the
-number is the same. The record gives the time backward from the start of its frame, up to 16 s.
+**An event's time** is the light board's arithmetic: in bit-clocks, less **`LAT`**, the delay of the
+converter and the front end, 108 by default, rounded to a tick once at the end. The board is the
+same, so the number is the same. The record gives the time backward from the start of its frame, up
+to 16 s.
 
 **Which frame.** The module packs the payload of round *r* when the last sample of round *r* − 1 has
 come and been worked through. The H523 sends it `DELAY` rounds later, so the module has some 200 ms
@@ -134,47 +117,67 @@ to spare.
 ## 6. The samples and what is made of them
 
 ```
- McASP1, 4 words a sample ─▶ DMA ring, 131 072 B a round, 64 rounds = 0.5 s
+ MCASP0, 4 words a sample ─▶ DMA ring, 256 periods of 64 KB = 0.75 s
         │
-        ▼  each round, 1/128 s:  the header checked, the marks checked, the three rods taken out,
+        ▼  each period, 2.9 ms:  the marks checked, each lane given to its rod,
         │                        the crosstalk matrix, the thermometers' correction
-        ├──▶ A. the impulses: ladder ─▶ detector ─▶ edge ─▶ class ─▶ source table
+        ├──▶ A. the impulses: ladder ─▶ the noise evened ─▶ detector ─▶ edge ─▶ class ─▶ source table
+        │
+        ▼  THE WHOLE BAND, four samples to three: 2²⁰ a second, to 512 kHz
         ├──▶ B. the carriers: one second of each rod ─▶ transform ─▶ up to 1024 levels and phases
         ├──▶ C. the search: the same transforms, averaged ─▶ stations in, stations out
         └──▶ D. the narrow places: a carrier with its sidebands, on its own ─▶ time codes · texts
 ```
 
-**The port and Linux.** 16.8 MB and 256 interrupts a second. TI's driver for the port is written for
-sound: it declares 8 to 192 kHz (`davinci-mcasp.c`) and has to be extended to 2²⁰, with the clock
-and the frame taken from outside. That is the one change in the kernel's drivers. One period of its
-DMA is 64 KB at the most (`udma-pcm.c`), so a round is two periods.
+**The port and Linux.** 22.4 MB and 341 interrupts a second. TI's driver for the port is written for
+sound: it declares 8 to 192 kHz and takes two slots a frame at the least (`davinci-mcasp.c`). It has
+to be extended to the converter's rate and to one slot, with the clock and the frame taken from
+outside. That is the one change in the kernel's drivers. One period of its DMA is 64 KB at the most
+(`udma-pcm.c`), 4096 samples.
 
 **The samples are never copied.** The DMA writes them into the ring by itself, and our program reads
-the same memory, mapped to it (`mmap`, which TI's driver offers). The kernel only says that a round
-is full. The program's thread that takes the rounds goes before everything else on the module. It
-may come late by almost the whole ring, 0.5 s, so the kernel needs no real-time patch. All the
-computing is in the program, none of it in the kernel ([`WHY.md`](WHY.md#the-modules-system)).
+the same memory, mapped to it (`mmap`, which TI's driver offers). The kernel only says that a period
+is full. The program's thread that takes them goes before everything else on the module. It may come
+late by almost the whole ring, so the kernel needs no real-time patch. All the computing is in the
+program, none of it in the kernel ([`WHY.md`](WHY.md#the-modules-system)).
+
+**The whole band is brought to 2²⁰ samples a second**, so that a second holds a whole number of
+them, which the transforms of B need. The filter is the light board's of 180 taps: flat to 512 kHz
+within 0.04 dB with the converter's droop lifted, 78 dB down from 536.6 kHz
+(`../tesla/design/filters.py`). There it runs only round an event, here all the time, and the edges
+of A are timed in it too.
 
 ### A. The impulses
 
 The path is the light board's ([§6
-there](../tesla/FIRMWARE.md#6-the-always-on-path--from-the-sai-to-the-event),
-[`DETECTION.md`](../tesla/DETECTION.md)), in floating point: the ladder of halving filters, the
-envelope of 5–50 kHz against a rolling background, the edge at half of the peak in three strips,
-the amplitude and the azimuth from the three rods. **What is different: one impulse is found once
-and gets one class.** Tesla's and Steinmetz's classes come out of one decision:
+there](../tesla/FIRMWARE.md#6-the-always-on-path--from-the-lanes-to-the-event),
+[`DETECTION.md`](../tesla/DETECTION.md)), in floating point: the ladder of halving filters; the
+noise evened all the time by a filter made anew every second from the site's own spectrum; an
+impulse where the envelope of an evened rod stands 4 times over its background; its direction out of
+the evened rods; its time at half of its first high peak, on the whole band where the middle or the
+high strip has an edge and on 5–50 kHz where neither has; its amplitude along that direction. **What
+is different: one impulse is found once and gets one class.** Tesla's and Steinmetz's classes come
+out of one decision:
 
 | question, in this order | if yes |
 |---|---|
-| is it locked to a source in the table? | the source's class: **arc 25, corona 26, partial discharge 27**, or **interference 65** |
-| do its strips part as after a long way, its rise and its decay fit a stroke? | **stroke, 1** |
-| is it regular, its strips together, with no lock to the mains? | **interference, 65** |
+| does it come from the direction of a source in the table, in its part of the mains cycle or at its turn in the row — and not as a far stroke does, in the low strip alone where the source is heard higher up too? | the source's class: **arc 25, corona 26, partial discharge 27**, or **interference 65** |
+| has it the rise and the decay of a stroke, in the low strip alone, as after a long way, or in all three? | **stroke, 1** |
+| is it the eighth of a row at even intervals, its strips together, and the interval no part of the grid's cycle? | **interference, 65** |
 | none of these | **unknown, 255** |
 
-- **The source table has eight places** and the light board's rules: 0.3 s of intervals, an
-  envelope of at least 33 Hz, 4 times over the background. The arc, the corona and the discharge
-  are told apart by their phase in the mains cycle and their height, from Steinmetz's histogram of
-  36 bins ([*The classes*](../tesla/steinmetz/FIRMWARE.md#the-classes)).
+- **The source table has eight places** and the light board's rules ([§7
+  there](../tesla/FIRMWARE.md#7-emission--what-goes-on-the-wire-and-in-which-slot)): once a second
+  the impulses of the last ten are counted over the cycles of 50, 60, 25 and 16.7 Hz, and a train
+  that stands 4 times over the background gets a place. The arc, the corona and the discharge are
+  told apart by how their groups lie in the cycle and which way each points ([*The
+  classes*](../tesla/steinmetz/FIRMWARE.md#the-classes)); a train that fits none of the three is 255
+  until it does.
+- **A source off the mains** — an ignition, a machine — gets one with its eighth impulse in a row:
+  of one direction to 15°, one height to 3 dB, at intervals even to a tenth. Laid over recorded
+  nights, rows of 14 to 100 a second were found every time, of 6 eight times of ten, of 3 three
+  times; by itself the lightning made none (`../tesla/design/noise.py`). A row at a part of the
+  grid's cycle is left to the count, so an arc is not taken for a machine.
 - **An impulse belonging to a source is not sent by itself.** The source is, four times a second, as
   one real pulse of it.
 - **1024 impulses a second are the ceiling.** Above it the strokes go first, then arcs, discharges,
@@ -183,16 +186,22 @@ and gets one class.** Tesla's and Steinmetz's classes come out of one decision:
 ### B. The carriers
 
 - **One transform a second, 2²⁰ points, for each rod,** over exactly one second of the network's
-  time, so a step is 1 Hz. The impulses are cut out of the samples before it, by the detector of A;
-  a second with more than 1 % cut out sends `status` 7.
+  time, so a step is 1 Hz. The strokes are cut out of the samples before it by Pip's gate ([§6
+  there](../tesla/pip/FIRMWARE.md#6-the-carriers--the-sid-channel)): what stands 6 times over the
+  background of the plain 5–50 kHz, and not of A's evened ones. Every mean is taken over what was
+  let through; a second with more than a tenth cut out sends `status` 7.
 - **For each station of the table:** the power around its peak, the three rods put together into the
   field's strength, the range and the thermometer in it; the phase at the start of the second; the
   frequency from the phase of two seconds, to 2⁻⁵ Hz.
-- **A keyed carrier:** where the keying is known, the phase is taken after it is removed — `WWVB`
-  turns by 180° with its bits, so its phase is taken doubled, to half a turn, and its level is the
-  mean of the second; otherwise
-  the phase is −32768 and the level is the mean of the second.
-- **The noise floor** is the detector's background, once a second.
+- **A time station's level** hops with its own code, so it is taken over the part of the second the
+  code leaves at full power, out of D ([Pip's
+  table](../tesla/pip/FIRMWARE.md#6-the-carriers--the-sid-channel)). `WWVB` turns by 180° with its
+  bits, so its phase is taken doubled, to half a turn.
+- **A naval transmitter** (MSK of 200 Bd) has no line at its own frequency. Its level is the power
+  over the ±130 Hz it fills, and its phase, to a quarter of a turn, comes from the two lines of its
+  squared signal: both are sums over the bins of the same transform.
+- **Any other keyed carrier** has the mean of the second for its level and −32768 for its phase.
+- **The noise floor** is the light board's, the noise between 5 and 50 kHz, once a second.
 
 An estimate: the three transforms are 0.3 thousand million operations a second, about a fifth of one
 core. The work does not grow with the number of stations.
@@ -214,17 +223,18 @@ The table is written to the eMMC once an hour and at `END`.
 
 ### D. The narrow places
 
-Up to 16 carriers are followed on their own, each a strip of 100 to 4000 Hz taken from the ladder.
+Up to 16 carriers are followed on their own, each a strip of 100 to 4000 Hz, taken from the ladder
+up to 110 kHz and from the whole band above it.
 
 **The time codes** — `DCF77`, `MSF`, `WWVB`, `RBU`, `RTZ`, `ALS162` and others the search
 recognises: the envelope at 10 ms, or the phase where the code is in it. A minute is taken only when
 two running minutes agree. It goes out as text, 145.
 
 **The time for Kronos** is Pip's method ([§7
-there](../tesla/pip/FIRMWARE.md#7-the-time--decoding-the-path-the-second)): the path of each
-carrier is learned while the station's clock is good, hour by hour of the day, and steers the
-second when it is not. The usable carriers vote and one that parts from the rest is left out. The
-stations are chosen from those that are heard.
+there](../tesla/pip/FIRMWARE.md#7-the-time--decoding-the-path-the-second)): the path of each carrier
+is learned while the station stands on GNSS, hour by hour of the day, and the second is placed by it
+all the time. The usable carriers vote and one that parts from the rest is left out. The stations
+are chosen from those that are heard.
 
 **The texts** — `NAVTEX` on 490 kHz, the sea weather of `DDH47` on 147.3 kHz, `SAQ` on 17.2 kHz.
 Marks other than ASCII are written in Latin letters by their pronunciation. **Only what the search
@@ -235,18 +245,10 @@ nothing more; no conversation is read and no speech is written down.
 
 ### One exchange a round
 
-**192 B both ways on the SPI, 128 times a second**, 123 µs each at 12.5 MHz. The module begins one
-when `M_RDY` is high.
-
-| bytes | to the H523 | to the module |
-|---|---|---|
-| 0–7 | the kind, the round it is for, how many payloads, the module's state | the kind, the round now, the unit's state |
-| 8–167 | **five payloads of 32 B** | the second now and at the next mark, `ROUTE`, the range, the four temperatures, what Kronos says of its quality; a part of the settings when one has changed |
-| 168–187 | the second for `TIME OUT`: its offset, its spread, valid or not; the sentence in parts | zeros |
-| 188–191 | CRC-32 | CRC-32 |
-
-A block with a bad check is asked for again in the next exchange. One that comes after its round has
-gone is thrown away and counted.
+**It is the light board's** ([its form there](../tesla/FIRMWARE.md#one-exchange-a-round)): 192 B
+both ways on the SPI, 128 times a second. Here all five payloads are filled, and so is the second
+for `TIME OUT` with its sentence; what a `GET` has asked of the module takes the fifth one's place
+for a round.
 
 ### The queue
 
@@ -260,8 +262,8 @@ The records go into one queue and from it into the next free place of the round'
 counted.** An empty place is zeros.
 
 **`status` of a frame:** 1 after a return to the bus · 2 no samples or no module · 5 the settings
-changed · 6 a rod clipped · 7 more than 1 % of the second cut out. **The report frame** goes once a
-minute in the first NUMBER's block (`../core/PROTOCOL.md` §5).
+changed · 6 a rod clipped · 7 more than a tenth of the second cut out. **The report frame** goes
+once a minute in the first NUMBER's block (`../core/PROTOCOL.md` §5).
 
 ### `TIME OUT`
 
@@ -277,8 +279,8 @@ it. **With the module down the edge stops at once.** A second that nobody watche
 **The unit is delivered with everything on, and it works as it comes.** On the site one value is
 set, the range. Everything else is there for whoever wants to change it.
 
-**One table of 256 values, one byte each.** A number that Marconi has too means the same there. The
-module works by the table, the H523 keeps it. **What is off is not computed.**
+**One table of 256 values, one byte each.** A number that Marconi has too means the same there, but
+for 67 and 99. The module works by the table, the H523 keeps it. **What is off is not computed.**
 
 **The site**
 
@@ -296,7 +298,7 @@ module works by the table, the H523 keeps it. **What is off is not computed.**
 | 19 | impulses that are none of these | 0–1 | 1 |
 | 20 | how many times over the background an impulse stands; more means fewer and surer ones | 2–20 | 4 |
 | 21 | the same for a source that goes on | 2–20 | 4 |
-| 22 | the lowest rate of a source, Hz: 33 finds one pulse in three half-waves of the mains, 100 every half-wave only | 20–250 | 33 |
+| 22 | the lowest rate of a source on the mains or a railway, Hz: 33 counts over the railways' 16.7 and 25 Hz too, 100 over 50 and 60 Hz only | 20–250 | 33 |
 | 23 | a source is sent so many times a second | 1–4 | 4 |
 | 24 | the middle of the low strip, 4 kHz a step | 4–126 | 4 |
 | 25 | the middle of the middle strip | 4–126 | 64 |
@@ -330,8 +332,8 @@ module works by the table, the H523 keeps it. **What is off is not computed.**
 
 | nr | value | range | delivered |
 |---|---|---|---|
-| 112 | the cores in use | 1–2 | 2 |
-| 113 | the highest clock, 100 MHz a step; the module takes the nearest step it has | 4–14 | 14 |
+| 112 | the cores in use | 1–4 | 4 |
+| 113 | the highest clock, 100 MHz a step; the module takes the nearest step it has | 4–13 | 13 |
 
 - **The numbers not listed are free and read zero.** Values 1 to 15 belong to the site.
 - **A page of 16 is taken whole or refused whole**, `ERROR` 5: a value out of its range, a free
@@ -340,7 +342,7 @@ module works by the table, the H523 keeps it. **What is off is not computed.**
   writes it into the archive.
 - **To save electricity,** take off what is not wanted, send less often (66), search one hour a day
   (80), and then lower the cores and the clock (112, 113). `HEALTH` says when what is left on does
-  not fit into them. For the hour of the search the module takes both cores and the full clock.
+  not fit into them. For the hour of the search the module takes all its cores and the full clock.
 - **The time stations and the texts are read only where the search has recognised them** or the
   station is named by hand.
 - How much electricity each of them saves is to be measured.
@@ -358,11 +360,11 @@ house map*). Jansky's:
 | `0x0002 STATUS` | r | the state, the clock, the module's state, the last ranging |
 | `0x0010 SETTINGS` | r/w | the table, a page an entry: index 0–15 · 16 values, `kind` 5 |
 | `0x0012 STATIONS` | r/w | the stations named by hand, up to 32: index · frequency · kind · name, `kind` 5. They are never left out, and each has a row of its own in the hourly map (`../core/archive/MLF.md`) |
+| `0x0013 POSITION` · `0x0014 QUALITY` | r/w · w | as on [Pip](../tesla/pip/FIRMWARE.md#9-the-control-plane), written by the head: where the station stands, and whether it stands on GNSS |
 | `0x0015 FOUND` | r | the same for the stations the unit has found, up to 1024 |
-| `0x0017 XTALK` · `0x0019 LAT` | r/w | as on the light board |
+| `0x0017 XTALK` · `0x0019 LAT` · `0x001D MU_T` | r/w | as on the light board |
 | `0x001C GAIN` | r/w | value 1 of the table under its old name |
-| `0x0020 CALIBRATE` · `0x0023 SELFTEST` | w | as on the light board; §9 |
-| `0x0024 MODULE` | r/w | read: its version, its load, its temperature; write 1: restarts it, 2: shuts it down |
+| `0x0020 CALIBRATE` · `0x0023 SELFTEST` · `0x0024 MODULE` | | as on the light board |
 
 **A `GET` of a register with entries names the entry's index** in the bytes of the value.
 `HARD_RESET` puts the table back as delivered but for the site's values, empties the stations'
@@ -371,40 +373,32 @@ whose test holds this page against it.
 
 ## 9. Health
 
+**The converter, the thermometers, the self-test and the watchdogs are the light board's** ([§9
+there](../tesla/FIRMWARE.md#9-health-and-self-test)). What is Jansky's own:
+
 | part | OK means | how it is told |
 |---|---|---|
-| the converter | its registers read back, `ERROR` high, the clock counter in step | `SPI4`, `ERROR` on PE7, as on the light board |
-| the way of the samples | every header on its line, every mark at its place | the module, every round |
-| the rods | the floor within 6 dB of its measured value; none on its stop | the module, every second |
+| the way of the samples | every mark at its place, no error of the port | the module, every period |
+| the rods | none 6 dB under the board's own floor, none more than 6 dB over both the others; none on its stop | the module, every second |
 | the module | a block in every round, a good check, its load under 90 %, its chip under 100 °C | the H523 |
-| the thermometers | inside the scale | the H523, every 10 s |
-
-**The self-test:** the converter's own check of its registers, the lines' headers, the rods' floor
-against the measured value, and an impulse made in the module's memory that has to come out as one
-record at the right time.
-
-**Watchdogs.** The H523 has its own at 1 s. The H523 watches the module by its blocks. In the module
-Linux's own watchdog watches the program.
 
 ## 10. Faults
 
+**What the H523 does is on the light board's page** ([§10 there](../tesla/FIRMWARE.md#10-faults)): a
+module that is silent, its supply gone, a converter that does not answer, the clock lost, `ALERT`.
+What is Jansky's own:
+
 | fault | what happens |
 |---|---|
-| no block from the module for 5 s | the lines low, `IOV_EN` low, 10 ms, `M_EN` low, 1 s, a new start |
-| three such starts within an hour | the next one after an hour; `HEALTH`, `FAULT` up |
-| `M_PG` or `M_UP` falls by itself | the lines to the module go low in the interrupt, then as above |
-| the module over 100 °C | the module lowers its clock, then leaves out the search and the interference; over 105 °C it is shut down |
-| the converter silent or wrong | set up once more, then `HEALTH`; no records, the bus runs |
+| the module over 100 °C | it lowers its clock, then leaves out the search and the interference; over 105 °C it is shut down for ten minutes |
 | samples lost | §5: thrown away to the next round mark, `status` 2, counted |
 | a rod dead | the azimuth is computed from the other two and the frame has `status` 2 |
-| the clock lost | mute, `CLKIN` stopped, the return to the bus |
-| `ALERT` | latched into `HEALTH`, `FAULT` up |
 
 ## 11. What outlives a power-off
 
 | where | what | written |
 |---|---|---|
-| the H523's cells | the five NUMBERs and slots, `BUSCFG`; the settings' table; the crosstalk matrix, `LAT`, the thermometers' curves | at enrolment, on a change |
+| the H523's cells | the TYPE; the five NUMBERs and slots, `BUSCFG`; the settings' table; `POSITION`; the crosstalk matrix, `LAT`, the thermometers' curves | at enrolment, on a change |
 | the H523's flash | the boot log | at every start |
 | the module's eMMC | the stations' table, the paths learned for each hour, two copies of the system's file | hourly and at `END` |
 | nowhere | samples | never |
@@ -412,41 +406,49 @@ Linux's own watchdog watches the program.
 **The eMMC loses nothing by a cut supply:** each file is written anew beside the old one and then
 renamed.
 
-**How a new program gets into the module** over the bus is open. On the bench it goes in over the
-service header (`HARDWARE.md` §5).
+**How a new program gets into the module** over the bus is open. On the bench it goes in from a
+card, as at the first time (`HARDWARE.md` §4).
 
 ## 12. The budget
 
-| on the H523 | used | of |
-|---|---|---|
-| processor, an estimate | under 5 %: five frames and one exchange a round | 2²⁷ |
-| memory | the buffer 38.4 kB, the exchange's two blocks, the settings, the state: under 55 kB | 272 kB |
-| serial ports | `USART1` the bus · `USART3` the echo · `USART6` Kronos · `USART2` the module's console | |
-| interrupts, the first the highest | the slots · the module's supply · the SPI · the rest. No capture and no edge waits for one | |
+The H523's is the light board's ([§12
+there](../tesla/FIRMWARE.md#12-the-two-processors-budget)), its buffer of 38.4 kB counted in.
 
-| on the AM6252, two cores at 1.4 GHz, estimates | of one core |
+| on the AM6254, four cores at 1.25 GHz | of one core |
 |---|--:|
-| the ladder, the strips and the detector for three rods | 15–25 % |
-| the edge and the class at 1024 impulses a second | 5 % |
-| the carriers' transforms | 20 % |
+| the samples taken in, the crosstalk matrix | 0–1 % |
+| the ladder with its step of four to three | 4–13 % |
+| the strips, where they are by default · anywhere in the band | 5–21 % · 7–30 % |
+| eight notches a rod | 8–24 % |
+| the whole band brought to 2²⁰ | 19–81 % |
+| the noise evened, the envelopes | 1–3 % |
+| the count over the grid's cycle and the railway's | 2–8 % |
+| the carriers' transforms | 22 % |
+| the edges and the classes at 1024 impulses a second | 6 % |
 | the search | 3 % |
-| sixteen narrow places, the codes and the texts | 5 % |
-| Linux and the port | 10 % |
-| **together, of the two cores' 200 %** | **~70 %** |
+| sixteen narrow places, the codes and the texts | 6 % |
+| Linux and the port | 11 % |
+| **together, of the four cores' 400 %** | **80–208 %** |
 
-The memory: the ring 8.4 MB, one second of three rods in floating point 12.6 MB, the tables and the
+**These loads are reckoned and not measured.** The filters are compiled and counted on a model of
+the core: the first figure is the least its units allow, the second what the compiled code takes,
+both with the memory never late. The rows with one figure are estimates. The first sum is the
+defaults with no notch, the second everything at once.
+
+The memory: the ring 16.8 MB, one second of three rods in floating point 12.6 MB, the tables and the
 averages under 100 MB, of 1 GB.
 
 ## 13. What is tested
 
-**On a computer, from files:** the light board's tests of the detector, the edge and the times; one
-impulse gives exactly one record; a stroke, an arc, corona and a discharge laid over each other
-come out each with its own class; 1024 carriers at once, level within 0.1 dB and phase within 1°; a
-second with 1 % cut out; a lost sample found and its place told; the search on a day of made-up
-band, in and out of the table; the time codes at the edge of being heard; the packing of a full
-second into 640 frames; each function off by itself.
+**On a computer, from files:** the light board's tests of the detector, the edge and the times, the
+recorded lightning among them; one impulse gives exactly one record; a stroke, an arc, corona and a
+discharge laid over each other come out each with its own class; 1024 carriers at once, level within
+0.1 dB and phase within 1°, time stations and naval transmitters keyed as they are; a second with a
+tenth cut out; a lost sample found and its place told; the search on a day of made-up band, in and
+out of the table; the time codes at the edge of being heard; the packing of a full second into 640
+frames; each function off by itself.
 
-**On the finished board:** the port at 2²⁰ for 24 hours with every mark at its place; the time of
-an impulse from a generator against the station's second; the floor with the module off, idle and
-loaded; the module's supply cut at a random moment a hundred times; a frozen Linux; the bus for 24
-hours with no frame lost.
+**On the finished board:** the port at its full rate for 24 hours with every mark at its place; the
+time of an impulse from a generator against the station's second; the floor with the module off,
+idle and loaded; the module's supply cut at a random moment a hundred times; a frozen Linux; the bus
+for 24 hours with no frame lost.

@@ -38,8 +38,8 @@ static const nic_setting JANSKY[] = {
     {97, 0, 1, 1},          /* the second on TIME OUT */
     {98, 0, 1, 1},          /* weather and warnings */
     {99, 0, 1, 1},          /* SAQ */
-    {112, 1, 2, 2},         /* cores */
-    {113, 4, 14, 14},       /* the highest clock, 100 MHz */
+    {112, 1, 4, 4},         /* cores */
+    {113, 4, 13, 13},       /* the highest clock, 100 MHz */
 };
 static const uint8_t JANSKY_ORDER[][2] = {{24, 25}, {25, 26}, {83, 84}};
 

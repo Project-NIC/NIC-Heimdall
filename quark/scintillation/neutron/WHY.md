@@ -58,10 +58,10 @@ without bench data that does not exist**. A is complete, costed and buildable, a
 the same for A, B and C, so A closed none of them; only D, until the board is redrawn for a third
 channel.
 
-**Unexplored**: an avalanche photodiode for the gamma head's PIN. Gain near 100 would drop that
-channel's ~360 keV threshold, set by the PIN's ~1 550 e⁻ of noise (`../photon/SCINTILLATION.md`),
-to single keV, with continuous gain and no cell exhaustion. Its gain moves ~3 % per °C and wants
-the stabilised bias the station already gives its SiPMs. A stone left unturned, not a proposal.
+**Unexplored**: an avalanche photodiode for the gamma head's PIN. Gain near 100 would bring that
+channel's noise from ~170 keV in an energy (`../photon/SCINTILLATION.md`) to a few, with continuous
+gain and no cell exhaustion. Its gain moves ~3 % per °C and wants the stabilised bias the station
+already gives its SiPMs. A stone left unturned, not a proposal.
 
 ## The acrylic body between the screen and a SiPM — withdrawn with the SiPM
 

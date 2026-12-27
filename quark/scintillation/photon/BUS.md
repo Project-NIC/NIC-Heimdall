@@ -38,16 +38,28 @@ decided:
   mean cannot be re-averaged over 128 frames and a median cannot be combined at all, so neither is
   sent. **Σ(bands) must equal the count** — the bands span the whole range, under- and over-range
   included, so that identity is an integrity check that costs nothing.
+- **A `uint16` that passes 65 535 goes on from zero**, so the difference of two frames, taken modulo
+  2¹⁶, stays right in a burst too.
 - **No flags in the payload.** The frame header already carries a `status` byte, one code at the
   instant of the frame, and `6 CLIPPED` is exactly *a value hit its range* — which is what pile-up
   makes of a count. The codes are `../../../core/PROTOCOL.md` §1's.
-- **On Photon the two channels are ONE measurement, switched per event by its energy** — the
-  SiPM's below 500 keV, the PIN's above 700 keV, a linear blend between (`FIRMWARE.md`, *The
-  handover*). Two instruments with overlapping windows give one reading, not two series: below its
-  ceiling the SiPM is the better instrument and above it distorts, and the PIN is the reverse. The
-  ratio of the two areas is measured on every event that crosses both thresholds and watched
-  against the persisted constant; a departure over 10 % is `HEALTH` DEGRADED, which is how a
-  saturating channel reports itself without a second address.
+- **The bands' upper edges, in keV**, are the same in every unit, constants of the image:
+
+  | | |
+  |---|---|
+  | Photon, 12 | 45 · 70 · 105 · 160 · 265 · 420 · 550 · 850 · 1 250 · 2 000 · 3 000 · all above |
+  | Positron, 10 | 65 · 110 · 185 · 310 · 520 · 860 · 1 450 · 2 400 · 4 000 · all above |
+
+  The steps are even on a logarithmic scale, and Photon's edges are moved to lie between the lines
+  of `SCINTILLATION.md`, so that no line is cut in two. Over 3 MeV there is no natural line, and
+  over 4 MeV no beta: the top band is the muons', the captures' and a TGF's.
+- **On Photon the two channels are ONE measurement, switched per event by its energy** — the SiPM's
+  up to 2 700 keV, the PIN's from 2 900, a linear blend between (`FIRMWARE.md`, *The handover*). Two
+  instruments with overlapping windows give one reading, not two series: the SiPM is the finer one
+  to the end of its range, and the PIN, coarse under it, goes on where the SiPM has no more. The
+  ratio of the two areas is measured on the events between 1 000 and 2 700 keV and watched against
+  the persisted constant; a departure over 10 % is `HEALTH` DEGRADED, which is how a saturating
+  channel reports itself without a second address.
 - **On `Quark-Neutron/Positron` there is nothing to switch and no handover**: the board carries two
   charge-stage channels — the block's SiPM and the photomultiplier's anode — and no PIN at all. Its
   **25 mm plastic block** contains every beta in the band — Y-90's 2.28 MeV ranges 10.7 mm — and a

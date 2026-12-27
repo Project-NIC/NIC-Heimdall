@@ -156,6 +156,12 @@ each), both written by `tools/gen_storm.py`; the run takes about a minute.
 | **Pip, Jansky** | the D-region along the whole path, in the Earth–ionosphere waveguide | per basin, four paths in each orientation through it |
 | **Tesla** | a stroke, located by its arrival at stations round it | one station on each of a basin's eight sides within 5 000 km |
 
+**Tesla's 5 000 km is a site where nothing but the sky is heard** (`../tesla/HARDWARE.md` §0.4.2).
+Where a site detects at 1 nT, four stations hear a strong stroke, 100 kA, over 22–85 % of a basin
+and its margin by day and 63–99 % by night, and an ordinary one, 30 kA, over next to nothing. So
+over the open sea Tesla gives the strong strokes only; the storms themselves are in WWLLN already
+(`WHY.md`).
+
 **The transmitters** are the four HF time stations (WWV, WWVH, RWM, BPM), thirteen HF broadcast
 sites, all of them on the air in the EiBi schedule for the winter of 2026/27 (`B26`), fourteen VLF
 transmitters and the longwave layer's own. The broadcasters' curtain antennas are aimed, and their

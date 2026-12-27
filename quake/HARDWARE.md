@@ -68,7 +68,7 @@ calibration needs one that is never upright (`FIRMWARE.md` §7).
 | 10, 11 | `VREGA2`, `VREGA` | joined, 10 µF X7R to ground, nothing else |
 | 14, 15 | `VREGD2`, `VREGD` | joined, 1 µF X7R to ground, nothing else |
 | 18 | `VDDIO` | `L_IO` — 100 nF |
-| 19 · 21 · 23 | `MISO` · `SCK` · `MOSI` | PB14 · PB13 · PB15 |
+| 19 · 21 · 23 | `MISO` · `SCK` · `MOSI` | PB14 · PA9 · PB15 |
 | 20 | `DRY_SYNC` | PE5, the sync pulse |
 | 22 | `CS` | PB12 |
 
@@ -512,7 +512,7 @@ assigned or listed free — nothing is left to guess.*
 | echo receiver | **USART3**, RX only | PD9 `RXD_ECHO` | hears the board's own frames | |
 | ADXL355 | **SPI1** + `CS` PA4 | PA5 · PA6 · PA7 | the precision accelerometer | mode 0, ≤ 10 MHz; `INT1` on PB0 |
 | ADXL355 clocking | **TIM1** CH1 · **TIM3** CH4 | PE9 `EXT_CLK` · PB1 `SYNC` | full external-clock mode (`EXT_SYNC` 01, `EXT_CLK` 1): 2²⁰ into `INT2`, a 128 Hz pulse into `DRDY` | PWM out |
-| SCH16T-K01 | **SPI2** + `CS` PB12 | PB13 · PB14 · PB15 | the second accelerometer and the gyroscope | mode 0, 2²³ = 8.39 MHz; `EXTRESN` on PB2 |
+| SCH16T-K01 | **SPI2** + `CS` PB12 | PA9 · PB14 · PB15 | the second accelerometer and the gyroscope | mode 0, 2²³ = 8.39 MHz; `EXTRESN` on PB2 |
 | SCH16T clocking | **TIM15** CH1 | PE5 `SYNC_SCH` | 1024 Hz into `DRY_SYNC` | PWM out, one pulse a sample |
 | RM3100 — strip | **SPI3** + `CS` PD1 | PC10 · PC11 · PC12 | the magnetometer | mode 0; `DRDY` on PD10 |
 | ADS127L14 — plate | **SPI3** + `CS` PD0 | PC10 · PC11 · PC12 | the converter's registers | mode 1; `START` PE7, `RESET` PE8, `ERROR` PE13 |
@@ -585,7 +585,7 @@ sensor clock.
 | 49 | VSS | | | | |
 | 50 | VDD | 3.3 V | | | |
 | 51 | PB12 | `CS_SCH` | GPIO | out | SCH16T pin 22 `CS` |
-| 52 | PB13 | `SCK2` | `SPI2_SCK` | out | SCH16T pin 21 |
+| 52 | PB13 | — | | | free — as an SPI's clock it goes to 3 MHz (DS14540 Rev 3, Table 109) |
 | 53 | PB14 | `MISO2` | `SPI2_MISO` | in | SCH16T pin 19 |
 | 54 | PB15 | `MOSI2` | `SPI2_MOSI` | out | SCH16T pin 23 |
 | 55 | PD8 | — | | | free |
@@ -601,7 +601,7 @@ sensor clock.
 | 65 | PC8 | `ALERT` | GPIO, EXTI8 | in | plate: the power body's `INA237` — 100 kΩ to ground, high = alarm |
 | 66 | PC9 | — | | | free |
 | 67 | PA8 | — | | | free |
-| 68 | PA9 | — | | | free |
+| 68 | PA9 | `SCK2` | `SPI2_SCK` | out | SCH16T pin 21 |
 | 69 | PA10 | — | | | free |
 | 70 | PA11 | — | | | free (USB, unused) |
 | 71 | PA12 | — | | | free (USB, unused) |
@@ -635,8 +635,8 @@ sensor clock.
 | 99 | VSS | | | | |
 | 100 | VDD | 3.3 V | | | |
 
-**49 GPIO used, 30 free, `PH1` unconnected** (PA0–PA3 · PA8–PA12 · PA15 · PB4 · PB5 · PC4–PC7 · PC9
-· PC13–PC15 · PD2 · PD3 · PD5–PD8 · PD11 · PE0 · PE6 · PE15).
+**49 GPIO used, 30 free, `PH1` unconnected** (PA0–PA3 · PA8 · PA10–PA12 · PA15 · PB4 · PB5 · PB13 ·
+PC4–PC7 · PC9 · PC13–PC15 · PD2 · PD3 · PD5–PD8 · PD11 · PE0 · PE6 · PE15).
 
 ### Timers
 

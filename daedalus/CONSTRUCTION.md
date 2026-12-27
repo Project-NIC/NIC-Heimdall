@@ -132,7 +132,8 @@ above ground — **a height, not a structure** — and the mast is the strike te
 pipe sits at ~200 kV during the stroke, and against ~500 kV/m of impulse air strength a head bolted
 to it is inside side-flash range (~0.4 m). Instead: a **~1 m non-conductive post** (GRP tube — the
 same material as the hail shell — or any plastic/wood stake) for the GM head, which weighs little; a
-neutron assembly of kilograms of polyethylene and graphite takes a stand to match, **1–2 m clear of
+neutron assembly of kilograms of polyethylene and graphite takes a stand to match, and the
+photomultiplier's head in its 110 kg of lead a frame on the ground — all of them **1–2 m clear of
 the mast**, with **the counting board on the post beside its tubes** (`../quark/tubes/HEADS.md`):
 the pulse leads stay inside the assembly, and what runs **buried** to the enclosure is the unit's
 bus and feed, an ordinary run behind ordinary Galvani boards. The norm gets its metre and one metre

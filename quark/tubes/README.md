@@ -81,7 +81,7 @@ ns-class, fixed, ranged out at the card (`../../core/blocks/nodbus.md`).
     software interrupts because it has to compare arrival times; everything else takes a timer
     input and is counted without the core noticing.
 - **MCU:** the **H523** at 2²⁷ like every H523 in the station. The lightning front is Tesla's own
-  H7A3 board ([`../../tesla/README.md`](../../tesla/README.md)), not here.
+  board ([`../../tesla/README.md`](../../tesla/README.md)), not here.
 - **Transceiver:** on the communication board like every node; a CRC drops a frame a transient
   hit, and the next frame's accumulators carry its counts.
 - **HV:** the one potted ~400 V module on the board, every GM tube on its bus

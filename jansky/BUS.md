@@ -54,7 +54,7 @@ reader that does not know a code skips it by its length and reads on.
 | 1–3 | time | uint24, ticks of 2⁻²⁰ s backward from the frame's start; 16 s of reach |
 | 4–5 | amplitude | bit 15 the sign, bit 14 zero, bits 13–0 the level on the station's scale: 2⁻⁶ dB a step, the top 10 µT (`../core/PROTOCOL.md` §5) |
 | 6 | azimuth | uint8, 0–255 over 180°, in the frustum's own frame; the sign gives the half circle |
-| 7 | delay | int8, the high strip's edge minus the low strip's, in ticks; ±121 µs |
+| 7 | delay | int8, the high strip's edge minus the low strip's, in ticks; ±121 µs; −128 where one of them has no edge |
 
 - The time of the impulse is the frame's start minus the time field, to ±0.48 µs.
 - Independent impulses are sent one by one. A persistent source is sent as one impulse four times a
@@ -74,7 +74,7 @@ reader that does not know a code skips it by its length and reads on.
 - **The record belongs to the last whole second that ended before its frame's start.** It is sent
   within the second that follows; one that is late is dropped.
 - The noise floor is sent once a second under its own code, frequency 0 and phase −32768; its level
-  is the detector's envelope, a peak.
+  is the noise between 5 and 50 kHz.
 
 ## The text — 32 B
 

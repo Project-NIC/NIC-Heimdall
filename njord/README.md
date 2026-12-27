@@ -36,7 +36,7 @@ on average, where a seismometer needs kilobits.
 the field**, Ratatoskr the small one and Arke the large one, each a board of its own, and send over
 LoRa. **One receiver takes them in**, always fitted whole: in a sealed box it is Iris, in a plain
 one Huginn. It hands the data on over 485, Ethernet, Wi-Fi or USB, and finds out by itself which is
-joined. It follows the principle of NIC-Tiros's ground receiver.
+joined.
 
 **One link for all four** ([`LINK.md`](LINK.md)): a packet every ten minutes, acknowledged; the
 values as the house map's registers, big-endian, so the receiver hands on the bytes that flew; an

@@ -20,9 +20,9 @@ in another country may not get it.
 **The rule: a finished unit costs a few dollars more than the bare sensor inside it, and the sensing
 element is the same part at every price — so nothing that can be bought is built.** The station's
 own boards are the ones the market does not sell in a form that lasts: the head, the clock, the
-card, the Galvani family, the units above. Everything else is a purchase, and it is specified by
-what it must meet; where a document names a type, it is a recommendation a builder can start from,
-never a requirement.
+card, the Galvani family, the units. Everything else is a purchase, and it is specified by what it
+must meet; where a document names a type, it is a recommendation a builder can start from, never a
+requirement.
 
 ## What is bought
 
@@ -48,9 +48,9 @@ in one housing with a cable:
 |---|---|---|
 | GNSS receiver, time-only | Polaris, on Kronos's socket | a bought u-blox NEO-M8N, the one typed kind, with an active antenna on the mast; typed, never detected, and configured by Kronos at every boot |
 | GNSS receiver, TEC + time | Sputnik | `UM980`, multi-band |
-| battery | the enclosure | LiFePO4, 2P4S of 314 Ah, 8.0 kWh — the ceiling; charged between 20 and 80 %, ~5 days of the full load — the station does not save power |
+| battery | the enclosure | LiFePO4, 2P4S of 314 Ah, 8.0 kWh — the ceiling; charged between 20 and 80 %, ~4 days of the full load — the station does not save power |
 | BMS and MPPT | behind Hermes | any pair that speaks 485 Modbus RTU, TTL, I²C or CAN; the BMS must switch itself back on when the pack recharges |
-| solar panel | its own low frame, ≥ 10 m from the shield | sized by the site (`gaia/`) |
+| solar panel | its own low frame, ≥ 10 m from the shield | ~690 W, sized by the site's worst season ([`core/POWER.md`](core/POWER.md)) |
 | data cable | every fed run | outdoor UTP Cat 6, all four pairs: data TX · clock · ground · data RX — full duplex |
 | power cable | every fed run | 2-core, 2× 1.5 or 2.5 mm², 300/500 V class, on its own on land — a hybrid cable the option, the data cable's own jacket under water |
 | optical modules | `G-O-10-10` · `G-O-2-100` | the 10 Mb/s DC-coupled class to 10 km; `OPT2-55A03STR` (1550 nm, 1 m to 100 km) on the 2 Mb/s board |
@@ -61,45 +61,44 @@ in one housing with a cable:
 
 ## The processors
 
-**MCUs, and there are three in Midgard**; Njord's units carry the one more, Nordic's `nRF54LM20A`
-(below). `ESP32-S31` at the head · `STM32H523` (LQFP100, the one footprint in Midgard)
-on nodes, Kronos, the card and every slave module · `STM32H7A3IIT6` (LQFP176) on the DSP
-tier — Tesla/Pip and the two scintillation boards. **The three H7A3 boards share one digital
-half**: the same LQFP176, the `APS25608N-OBR-BD` position on OCTOSPI1 port 2 on the same eleven pins
-(fitted where the image wants it — Tesla for the classifier, Photon for the burst
-records, Positron open), the same Galvani output. What differs is the analogue front and the
-converter's data path — the `ADS127L14`'s frame-sync port on SAI on Tesla/Pip, a parallel port on
-PSSI on the other two.
+**MCUs, and there are two in Midgard**; Njord's units carry the one more, Nordic's `nRF54LM20A`
+(below). `ESP32-S31` at the head · `STM32H523` (LQFP100, the one footprint in Midgard) everywhere
+else: the nodes, Kronos, the card and every slave module.
 
-**Two bought modules under Linux compute beside an H523** where a whole band is taken at once:
-MYIR's `MYC-YM6252` with TI's `AM6252` on Jansky, `MYC-LR3576J` with Rockchip's `RK3576J` on
-Marconi (`jansky/HARDWARE.md`, `marconi/HARDWARE.md`).
+**Three bought modules under Linux compute beside an H523** where a whole band or every pulse is
+taken at once:
+
+| module | its processor | on | what asks for it |
+|---|---|---|---|
+| **ArmSoM `CM1`** | Rockchip's `RK3506J`, three Cortex-A7 | **the light board** — Tesla, Pip and Steinmetz — and **the two scintillation boards**, Photon and Positron | the smallest that takes the samples and computes the unit: 16 lines at up to 100 MHz (`tesla/HARDWARE.md`, `quark/scintillation/photon/HARDWARE.md`) |
+| **BeagleBoard `PocketBeagle 2 Industrial`** | TI's `AM6254`, four Cortex-A53 | **Jansky**, on the same light board | the whole longwave band and everything in it at once (`jansky/HARDWARE.md`) |
+| **MYIR `MYC-LR3576J`** | Rockchip's `RK3576J`, eight cores | **Marconi** | words at 134 MHz, past the `CM1`'s port, and the shortwave band whole (`marconi/HARDWARE.md`) |
+
+**One rule on all of them:** what has to happen at an instant is the H523's, what needs the samples
+is the module's (`tesla/HARDWARE.md`, *Why an H523 and a module*).
 
 ### MCU assignment — right-sized
 
-**Two MCU tiers below the head** (the head itself is the ESP32-S31): the **H523** — every node,
-card and slave module — and the **H7A3** DSP tier — Tesla and the two
-scintillation boards (Photon and Positron). **The H523 is the slave tier too**: the
-capacitive sensors read on a synchronous-detector front that wants a timer at 2²⁷ Hz and two
-differential ADCs (`ceres/HARDWARE.md`), the ranging return wants a fast timer on every unit
-(`bifrost/HARDWARE.md`, *Ranging*), and one part number across the station is one firmware base
-and one set of tooling (`core/WHY.md`, *A slave-class MCU*).
+**One MCU below the head** (the head itself is the ESP32-S31): the **H523**, on every node, card and
+slave module. **It is the slave tier too**: the capacitive sensors read on a synchronous-detector
+front that wants a timer at 2²⁷ Hz and two differential ADCs (`ceres/HARDWARE.md`), the ranging
+return wants a fast timer on every unit (`bifrost/HARDWARE.md`, *Ranging*), and one part number
+across the station is one firmware base and one set of tooling (`core/WHY.md`, *A slave-class MCU*).
 
 - **STM32H523 — the station nodes** (need RAM, buffers and compute):
   - **Palatine** — buffer memory for the meteo node and the ModBus master for the bought sensors.
     Radiation is not its job — **Quark-Tubes** counts the detector heads (its own row below).
   - **Quake** — the filters down to 128 a second, the levelling, STA/LTA, the still zero.
   - **Sputnik** — memory to buffer the GNSS epoch across frames.
-  - **Jansky and Marconi** — the network's time, the converter's clock, the bus; the module
-    computes.
+  - **Tesla, Pip, Steinmetz, Jansky, Marconi, Photon and Positron** — the network's time, the
+    converter's clock, the time marks, the bus; the module computes.
   - **Argus** — six serial ports in the job, which forces the bigger body whichever part is
     chosen; the H523 is that body and is the MCU every other node already runs (its row below).
 - **STM32H523 — the sensor modules too, in LQFP100, the house footprint on every H523 in Midgard
-  (`core/HARDWARE.md`); LQFP100 for the H523 and LQFP176 for the H7A3.** **Njord is the exception,
-  and the one:** all its units carry Nordic's **`nRF54LM20A`** in Fanstel's modules — `WM02C20C`
-  with Wi-Fi on Iris and Huginn, `BM20C` on Arke and Ratatoskr — because a unit on one cell sleeps
-  with its RAM at 4.3 µA where the H523's Stop draws 150–270 µA (`njord/iris/WHY.md`). One part
-  covers the whole slave job, and the same one covers the nodes:
+  (`core/HARDWARE.md`).** **Njord is the exception, and the one:** all its units carry Nordic's
+  **`nRF54LM20A`** in Fanstel's modules — `WM02C20C` with Wi-Fi on Iris and Huginn, `BM20C` on Arke
+  and Ratatoskr — because a unit on one cell sleeps with its RAM at 4.3 µA where the H523's Stop
+  draws 150–270 µA (`njord/iris/WHY.md`). The H523 covers the slaves:
   - **Pluvius** — ADS1235 over **SPI** + Modbus over **UART** + drain logic.
   - **Sakura** — leaf wetness: the synchronous-detector capacitive front on the timer, the FDA and
     the two ADCs (`ceres/HARDWARE.md`, the same electronics) + Modbus.
@@ -107,9 +106,7 @@ and one set of tooling (`core/WHY.md`, *A slave-class MCU*).
   - **Pascal** — the `Bar30XT` pressure gauge + a thermometer and nothing else.
   - **Hermes** — two faces: I²C slave to the Mayak, Modbus master to the BMS and the MPPT.
   - **Babel** — the protocol converter, one slave per fitted position.
-  - **Argus** — six serial ports in the job forced the bigger body before the tier merged; now it is
-    simply the house part. Argus's work is unchanged: it relays its sondes' frames, 8 B each at the
-    rate of the clock.
+  - **Argus** — it relays its sondes' frames, 8 B each at the rate of the clock.
   - **Gauss** — RM3100 over **SPI**, the thermometers on I²C and the ADC, and one serial port, the
     mini link behind an Argus. The pod does no analysis — a temperature correction and a baseline
     subtraction — and the one non-trivial thing on it, the grid interpolation, costs ~1 % of the
@@ -125,21 +122,21 @@ and one set of tooling (`core/WHY.md`, *A slave-class MCU*).
   else takes a timer input**. **A slave-class part would be too slow** for the burst counting. The
   tubes ride Quark-Tubes' four published channels — **beta · soft γ · hard γ · neutron**
   (`quark/tubes/BUS.md` owns the layout).
-- **Own H7A3 — TWO scintillation boards**, and the `AD9251-80` on the PSSI is what asks for the part
-  on both: **`Quark-Photon`** (SiPM + PIN, sampled simultaneously, guard ring populated) and
-  **`Quark-Neutron/Positron`** (one SiPM channel and the photomultiplier's, one front end copied,
-  **no `LTC6268` and no guard ring**). `quark/scintillation/photon/HARDWARE.md` owns the board
-  layer. **`Quark` alone is the radiation part and its folder — never a unit and never a board**:
-  the tube counter is `Quark-Tubes`, NodBus mini type 2, and the scintillation side is
+- **An H523 and a `CM1` — TWO scintillation boards**, the `AD9251-80`'s words going straight into
+  the module at 88 MHz on both: **`Quark-Photon`** (SiPM + PIN, sampled simultaneously, guard ring
+  populated) and **`Quark-Neutron/Positron`** (one SiPM channel and the photomultiplier's, one front
+  end copied, **no `LTC6268` and no guard ring**). `quark/scintillation/photon/HARDWARE.md` owns the
+  board layer. **`Quark` alone is the radiation part and its folder — never a unit and never a
+  board**: the tube counter is `Quark-Tubes`, NodBus mini type 2, and the scintillation side is
   `Quark-Scintillation`.
-- **Tesla — one board, and its MCU is the STM32H7A3IIT6** (the DSP tier — Tesla and the two
-  scintillation boards): the sferic receiver (3 ferrite rods + THS4551 + **ADS127L14**) and the
-  **H7A3** that runs its DSP are a **single PCB** in one box on the antenna frame. There is no
-  inter-board link and no connector but the Galvani socket, so the fastest signals in the unit stay
-  on inner layers instead of crossing a cable under the antenna. The NodBus (RS-485 + clock) runs up
-  to the enclosure → the node is **bus-powered and network-synced like any other**, no separate bus
-  or sync glue. (Separation is by layout — the digital corner behind a ground moat, the Galvani
-  socket at the opposite edge from the front-ends.)
+- **Tesla — one board**: the sferic receiver (3 ferrite rods + THS4551 + **ADS127L18**, two
+  channels to a rod), the H523 and the `CM1` that runs its DSP are a **single PCB** in one box on
+  the antenna frame. There is no inter-board cable and no connector but the Galvani sockets and the
+  module's own, so the fastest signals in the unit stay on the board instead of crossing a cable
+  under the antenna. The NodBus (RS-485 + clock) runs up to the enclosure → the node is
+  **bus-powered and network-synced like any other**, no separate bus or sync glue. (Separation is by
+  layout — the digital corner behind a ground moat, the Galvani socket at the opposite edge from the
+  front-ends.)
 
 **The H523 covers the slave tier as it covers the nodes** — one part, one firmware base; a slave
 uses a corner of it.
@@ -165,14 +162,15 @@ the temperature comes from a sensor the station already has.**
   against the ADC's own reference so the reference cancels, the divider switched from a GPIO for the
   conversion only: Tesla's rods, between Gauss's and Quake's coils, in Pluvius's vessel, **on
   `Quark-Tubes` and its four heads, five of one kind** — a board that spends its pins on inputs and
-  whose temperature only corrects (`quark/tubes/HARDWARE.md`) — **and on every H7A3 measuring board:
-  Photon's crystal, SiPM and PIN, Positron's block and photomultiplier base, Tesla's rods**, where
-  nothing asks for a digital part's 0.1 °C and a resistor puts no bus edge beside a front end
-  (`quark/WHY.md`). Two order codes: `NCP18XH103F03RB` on a board, `NXFT15XH103FA2B` at the end of a
-  lead; 3 kΩ + 100 nF at the ADC pin. It is 0.3–0.5 °C absolute uncalibrated and 0.1 °C after one
-  point, which every correction in the station is content with, and it puts no current pulse and no
-  bus edge where a sensor would hear it — a 1-Wire part's 1.5 mA conversion is tens of nT between a
-  magnetometer's coils. **No `DS18B20` anywhere** (`core/WHY.md`). Neither is a bought unit's job.
+  whose temperature only corrects (`quark/tubes/HARDWARE.md`) — **and on the light board and the
+  scintillation boards: Photon's crystal, SiPM and PIN, Positron's SiPM and photomultiplier base,
+  the rods**, where nothing asks for a digital part's 0.1 °C and a resistor puts no bus edge beside
+  a front end (`quark/WHY.md`). Two order codes: `NCP18XH103F03RB` on a board, `NXFT15XH103FA2B` at
+  the end of a lead; 3 kΩ + 100 nF at the ADC pin. It is 0.3–0.5 °C absolute uncalibrated and 0.1 °C
+  after one point, which every correction in the station is content with, and it puts no current
+  pulse and no bus edge where a sensor would hear it — a 1-Wire part's 1.5 mA conversion is tens of
+  nT between a magnetometer's coils. **No `DS18B20` anywhere** (`core/WHY.md`). Neither is a bought
+  unit's job.
 - **Sakura** (leaf wetness) — **a `TMP117`/`STS35` beside the plate**: the compensation and the
   input calibration of the wetness read, and the temperature at the plate reported beside it on
   `0x0001` — one unit, two values.

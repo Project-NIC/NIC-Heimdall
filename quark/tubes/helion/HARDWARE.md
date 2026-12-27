@@ -185,10 +185,10 @@ gain is ∝ e^V and does not tolerate the sag a primary-side-sensed supply leave
   quiescent current on a supply that runs all day, and the sheet's low-ripple light-load mode. The
   photomultiplier's divider draws 102 µA, 0.12 W, where burst's envelope sits in the kHz: that build
   takes **an external clock on `SYNC`, 2¹⁷ Hz (131.072 kHz)**, 3.3 V at half duty from `HV CLK` on
-  `Quark-Neutron/Positron` (`../../scintillation/positron/HARDWARE.md`, *The sockets*); the part
-  wants under 0.6 V and above 2.4 V, 6 V at most. **`SYNC` has 100 kΩ to ground on both builds**: it
-  is the tube's `GND`, and a clock that is missing leaves the photomultiplier's source in Burst
-  Mode, running. Pulse-skipping (`INTVCC`) is not used.
+  `Quark-Neutron/Positron` (`../../scintillation/positron/HARDWARE.md`, *The processor, the module
+  and the sockets*); the part wants under 0.6 V and above 2.4 V, 6 V at most. **`SYNC` has 100 kΩ to
+  ground on both builds**: it is the tube's `GND`, and a clock that is missing leaves the
+  photomultiplier's source in Burst Mode, running. Pulse-skipping (`INTVCC`) is not used.
 - **`EN/UVLO` goes to the 12 V input**: the source runs while the unit has its 12 V, and no pin of a
   processor switches it.
 - **`RT` is 255 kΩ 1 % 0603, to ground, on both builds** — ~120 kHz of the part's own. The clock has

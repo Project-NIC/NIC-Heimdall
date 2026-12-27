@@ -28,15 +28,15 @@ document differs, this section wins.**
   `DS91C176` driver per pair on Kronos, a `THVD1450` receiver on every tap, one ribbon along the
   card row. The Mayak takes both pairs; its firmware uses PPS-K and the I²C label and leaves the
   clock alone. **The clock enters every node on the HSE bypass input**: on a unit the data body's
-  `CLK` is wired straight to `OSC_IN`, and the switch from the RC boot onto the wire is software in
-  the clock tree — no gate, no pin remap. **A card is the one exception**: its two sources, the
-  time bus and the up port, each pass one 3-state buffer into `OSC_IN` — a `74AUP1G126` and a
-  `74AUP1G125`, both enabled from `ATTN` with opposite polarity, so exactly one drives and the
+  `CLK` goes to `OSC_IN` — straight, through the translator on a board whose processor runs at
+  1.8 V, or out of the receiver on Quake's strip — and the switch from the RC boot onto the wire is
+  software in the clock tree, no gate, no pin remap. **A card is the one exception**: its two
+  sources, the time bus and the up port, each pass one 3-state buffer into `OSC_IN` — a `74AUP1G126`
+  and a `74AUP1G125`, both enabled from `ATTN` with opposite polarity, so exactly one drives and the
   other source is not looked at.
 - **On every wire: 2²² = 4 194 304 Hz. 2²³ exists only on a board.** Kronos's time bus and every
-  spur, inside the box or out of it, carry 2²², and no wire carries more. The number is the floor
-  of the processors' own HSE — the 4 MHz class on both the H523 and the H7A3 — and two media put
-  the clock there:
+  spur, inside the box or out of it, carry 2²², and no wire carries more. The number is the floor of
+  the H523's own HSE — the 4 MHz class — and two media put the clock there:
   - **Copper**: halved emissions and halved sensitivity to cable capacitance. The isolated
     transceiver does not bind (the `ISO145x` runs to 50 Mb/s); 500 m of cable behind it does.
   - **Glass**, the harder wall: the optical family is **DC-coupled with idle mapped to
@@ -44,11 +44,11 @@ document differs, this section wins.**
     **10 Mb/s** module. A 2²² square wave is 8.39 M transitions a second and fits it; 2²³ would
     want ~16.8 Mb/s, where no DC-coupled part exists. **That module is on the station for the
     clock channel and no other.**
-- **Reception on a node:** 2²² on HSE **straight into the PLL, `M` 1** → VCO 2²⁸ → SYSCLK 2²⁷ on an
-  H523 (VCO 2²⁹ on Jansky and Marconi), VCO 2²⁹ → 2²⁸ on an H7A3 (`clocks.md`). An integer PLL's
-  loop filter smooths the cable's edge jitter; a fractional PLL is out — it adds spurs of its own.
-  **What is decided is the wire frequency.** **The PLL input window is 2–16 MHz on both parts**
-  (H523 DS14540 Rev 3 Table 46, H7A3 DS13195 Table 55), and 2²² sits in it as it stands.
+- **Reception on a node:** 2²² on HSE **straight into the PLL, `M` 1** → VCO 2²⁸ → SYSCLK 2²⁷, off
+  VCO 2²⁹ on a board with a Linux module (`clocks.md`). An integer PLL's loop filter smooths the
+  cable's edge jitter; a fractional PLL is out — it adds spurs of its own. **What is decided is the
+  wire frequency.** **The PLL input window is 2–16 MHz** (DS14540 Rev 3, Table 46), and 2²² sits in
+  it as it stands.
 - **Kronos hands the cards 2²²** — its PLL's Q output, 2²⁸ ÷ 64. **A Bifrost passes it to its
   ports undivided**: the clock that arrives on the ribbon leaves on the card's `MCO1` at prescaler
   1, through the port buffer, so every spur carries Kronos's own edge. An Argus takes 2²² off its
@@ -108,7 +108,7 @@ THE CLOCK, END TO END — 2²³ is what is COUNTED, 2²² is what is TRANSMITTED
   ON A NODE
   ──────────────────────────────────────────────────────────────────────────
 
-     CLK ──▶ OSC_IN ──▶ PLL, M 1 ──▶ VCO 2²⁸ ──▶ SYSCLK 2²⁷ — an H7A3: VCO 2²⁹, 2²⁸
+     CLK ──▶ OSC_IN ──▶ PLL, M 1 ──▶ VCO 2²⁸ ──▶ SYSCLK 2²⁷ — beside a Linux module: VCO 2²⁹
                          │
                          └ 2²² inside the 2–16 MHz input window; an integer
                            PLL's loop filter polishes the cable's edge jitter
@@ -120,11 +120,12 @@ The link is the common Galvani base — channel A the data, channel B the clock,
 barrier, the ladder (`../../galvani/README.md`). NodBus adds channel B populated with the wire
 clock, TDMA fired off it, the ranging pulse, and the 40 B / 16 B frame pair. ModBus rides the same
 base with channel B unpopulated; a Galvani board never knows which protocol is speaking. **All of
-the 485 is on the Galvani board**: no node, card or clock board carries a 485 link, and inside the
-enclosure there is none — UART and I²C as wires, the clock to a unit as a wire behind a buffer, the
-PPS through 33 Ω, and Kronos's time bus received on `THVD1450`s used only as receivers of a pair
-that never leaves the box. The cable is outdoor UTP Cat 6, glanded into the enclosure onto a
-board-mounted socket, never an inline connector outside.
+the 485 is on the Galvani board**, but for Quake's strip, which carries its end of the run itself,
+and the MODs, which carry their own front on the arm. Between the boards inside the enclosure there
+is none — UART and I²C as wires, the clock to a unit as a wire behind a buffer, the PPS through 33
+Ω, and Kronos's time bus received on `THVD1450`s used only as receivers of a pair that never leaves
+the box. The cable is outdoor UTP Cat 6, glanded into the enclosure onto a board-mounted socket,
+never an inline connector outside.
 
 - **Every NodBus run is full duplex.** The feed travels in a 2-core cable of its own (2× 1.5 mm²
   or 2.5 mm², 300/500 V class), so the four pairs of every copper run are **data TX · clock ·
@@ -144,7 +145,7 @@ board-mounted socket, never an inline connector outside.
   The `ISO145x` runs at a fixed baud up to 50 Mb/s with no rate-select pin and regenerates edges,
   so the 2²² clock passes the whole run. The plugged board says its medium on its `ID` resistor,
   and the firmware never guesses.
-- **`DE` is populated everywhere, and it is the driver's power gate.** An enabled 485 driver burns
+- **`DE` is wired everywhere, because a driver left on costs power.** An enabled 485 driver burns
   ~48 mA into its termination whether it says anything or not; gated to the slot, the line side
   drops by the idle fraction — four fifths of it at a full segment's ~20 % occupancy, nearly all of
   it on a one-unit spur. Across sixteen spurs that is the difference between ~0.77 A of line-side
@@ -385,8 +386,8 @@ costs — two bytes over 8 × 7.8125 ms is 2⁻²⁰ a step. They are alignment,
 The two layers are 7 bits and 16, so a two-byte field carries one of them, never both.
 
 **The delivered step is the project tick, 2⁻²⁰ s ≈ 0.954 µs, and sub-second time is binary
-station-wide.** A frame is 2¹³ = 8 192 project ticks; an event time is the frame index shifted (×
-8192) less a backward offset in the same ticks, with a borrow into the second — shifts and one
+station-wide.** A frame is 2¹³ = 8 192 project ticks; an event time is the frame index shifted
+(× 8192) less a backward offset in the same ticks, with a borrow into the second — shifts and one
 subtraction, exact on the binary clock, no conversion constant anywhere on the station. **Decimal
 microseconds exist only at the exporters**: an MLF record carries the second and the frame index
 natively, and every exporter multiplies by the one constant 10⁶/2²⁰. **The record's own
@@ -394,7 +395,7 @@ quantisation, ±0.48 µs, is the largest single term of the budget** (`gps-pps.m
 contract*), and it is accepted: a return stroke's channel is kilometres long, and its onset reaches
 two stations smeared by about a microsecond whatever the record does. **A correction computed finer
 than a tick is kept finer and rounded once, at the end** — Tesla's `LAT` and the CFD's sub-sample
-fraction are in quarter-ticks (2⁻²² s) and only the field is whole ticks.
+fraction are in the converter's bit-clocks (2⁻²⁵ s) and only the field is whole ticks.
 
 ## The one second
 

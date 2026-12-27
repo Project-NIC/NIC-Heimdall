@@ -81,7 +81,7 @@ taken: the range would end at 4.7 MeV and the muon would clip.
 
 ## Pulse-shape discrimination on the beta channel — not read
 
-Shaping and PSD were once one decision: PSD wants an amplifier tail shorter than the
-scintillator's slow component (100–300 ns in an `EJ-276` class plastic). It went with the material:
-**`EJ-240` is not a PSD plastic** and the fast-neutron term is accounted for by rate (*Fast neutrons
-in the beta channel*, above), so the tail is set for the ballistic deficit alone.
+Shaping and PSD were once one decision: PSD wants an amplifier tail shorter than the scintillator's
+slow component (100–300 ns in an `EJ-276` class plastic). It went with the material: **`EJ-240` is
+not a PSD plastic** and the fast-neutron term is accounted for by rate (*Fast neutrons in the beta
+channel*, above), so nothing asks for a tail shorter than the light.

@@ -67,21 +67,21 @@ space and are indexed below with the rest; a number is never issued twice.
 | D38 | Universal per-NODE_TYPE wire schema | `PROTOCOL.md` §5 |
 | D39 | Master-side storage: a recording rule per unit selects by bytes; a send rule per unit and link | `archive/MLF.md` · `PROTOCOL.md` §5 |
 | D40 | Master split: ESP32 data head + a separate STM32 clock board | `../kronos/README.md` · `../mayak/README.md` |
-| D41 | The house MCU: STM32H523 on the nodes, the cards and the MODs; STM32H7A3 on the DSP boards; ESP32-S31 in the head | `../PARTS.md` |
+| D41 | The house MCU: STM32H523 on the nodes, the cards and the MODs, a module under Linux beside it where a whole band or every pulse is computed; ESP32-S31 in the head | `../PARTS.md` |
 | D42 | A station is a modular master + node-subset bus; freed slots are open extension points | `PROTOCOL.md` §8 |
 | D43 | One bus; the sample rate follows the fastest node present | `PROTOCOL.md` §3 |
-| D44 | Naming: "Quake" is the seismograph node; the product is the Station | `../NAMES.md` |
-| D45 | The master is the universal Station head-end; top-level `mayak/`, not under `quake/` | `../NAMES.md` |
+| D44 | Naming: "Quake" is the seismograph node, Heimdall the station | `../NAMES.md` |
+| D45 | The master is the universal Station head-end; top-level `mayak/`, not under `quake/` | `../mayak/README.md` |
 | D46 | Master Modbus cadence on free-running HW timers, never PPS | `PROTOCOL.md` §3 |
 | D47 | Leap seconds: acquire on a continuous scale, derive UTC only at the edge | `PROTOCOL.md` §4 |
 | D48 | microSD power-loss integrity: FAT kept, self-healing archive, flush on brownout | `PROTOCOL.md` §6 |
 | D49 | Clock state-of-health: a low-rate channel, not a bit in every record | `PROTOCOL.md` §4 |
-| D50 | Instrument-response gain is a USER setting (mantissa × 10^exp10) | `PROTOCOL.md` §5 |
+| D50 | Instrument-response gain is a USER setting (mantissa × 10^exp10) | `archive/MLF.md` · `INTEROP.md` |
 | D51 | Settling after a cold start: the data are kept, the archive's reader counts the time | `PROTOCOL.md` §4 |
 | D52 | Sensor self-test: the node checks its own sensors in quiet periods | `PROTOCOL.md` §7 |
 | D53 | Universal per-sensor diagnostics → master: report WHICH sensor is failing | `PROTOCOL.md` §7 |
 | D54 | withdrawn as an option too: no front has a mux; seismo runs FULL-RATE | `WHY.md`, *Subcommutation — cancelled* |
-| D55 | Value-plausibility QC + a per-frame errorflag byte | `PROTOCOL.md` §7 |
+| D55 | Value-plausibility QC + a per-frame `status` byte | `PROTOCOL.md` §7 |
 | D56 | Link-aware uplink: markers always, full windows on demand | `PROTOCOL.md` §6 |
 | D57 | The format is the contract, not the component | `PROTOCOL.md` §6 |
 | D58 | The remote architecture: the head detaches, Bifrosts everywhere, per-spur point-to-point NodBuses | `../bifrost/README.md` |
@@ -89,8 +89,8 @@ space and are indexed below with the rest; a number is never issued twice.
 | D60 | The roster lives on the master, keyed by (bus, TYPE, NUMBER); **the three buses keep separate type spaces**, and the type is the board's name | `PROTOCOL.md` §2 — *Three buses, three type spaces* |
 | D61 | the identity is the address and means the same thing always — **`TYPE«4 \| NUMBER` on NodBus and mini, `TYPE«2 \| NUMBER` on ModBus**, which buys types with the two bits it does not need for instances — a type is a quantity at a position; a NUMBER is unique across the station, never per ModBus arm; **the path is not in the frame** — port 2 is Bifrost 2, a slot is a time, the wiring lives in swept tables | `PROTOCOL.md` §2 |
 | D62 | Air quality is portable, and has no board of its own | `../palatine/chinook/README.md` |
-| D63 | NIC-Pip — NodBus type 12 on Tesla's board under its own image, the SID channel and a longwave time source on Kronos's second socket; the Bifrost formats rather than relays | `../tesla/pip/README.md` · `../bifrost/README.md` |
+| D63 | NIC-Pip — NodBus type 12 on Tesla's board with its own program, the SID channel and a longwave time source on Kronos's second socket; the Bifrost formats rather than relays | `../tesla/pip/README.md` · `../bifrost/README.md` |
 | D65 | Configuration lives in the MCU's own flash, in fixed cells | `PROTOCOL.md` §7 |
-| D66 | One status LED a board, fitted, blinking — never a standing light; start-up time is not a budget | `HARDWARE.md` |
+| D66 | One status LED a board, fitted, blinking — never a standing light; start-up time is not a budget | `HARDWARE.md` · `blocks/nodbus.md` |
 | D68 | Every ModBus address is one we put there; **ours are computed, bought ones are written**. **Babel has no type**: it answers as one slave per fitted sensor position, each on the type of its quantity, and `TAG` says they are one board — our own units never multiplex several sensors into one block | `PROTOCOL.md` §2 · `../babel/MODBUS.md` |
 | D69 | The feed — 48 V, or 300 V — goes in a cable of its own, so every NodBus class runs full duplex; the one-cable half-duplex build is deleted (`../galvani/WHY.md`) | `../galvani/README.md` — *The doctrine* |

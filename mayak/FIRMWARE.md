@@ -165,9 +165,10 @@ never a record of its own (`../core/PROTOCOL.md` §4).
 the best second it has, in this order: NTP over Wi-Fi or an LTE-M modem's session if one is up, or
 the network time an LTE-M modem reports; the archive's last timestamp plus one — a floor, never a
 guess from a counter. It writes `POSITION` from its configuration where the station has no receiver.
-A later `LOCKED` from Kronos is a step: the cards start their ports again on the new second
-(`../bifrost/FIRMWARE.md` §5), the units are silent for a few seconds, and the head marks the
-boundary in the archive's event log.
+**To a Pip and a Jansky it writes `POSITION` and `QUALITY`**, both bytes of Kronos's `0x04`, when
+they enrol or rejoin, and `QUALITY` again on every change. A later `LOCKED` from Kronos is a step:
+the cards start their ports again on the new second (`../bifrost/FIRMWARE.md` §5), the units are
+silent for a few seconds, and the head marks the boundary in the archive's event log.
 
 **The leap offset rides into the archive.** With the label once a minute the head reads Kronos's
 `0x65 LEAP` — the GPS − UTC offset, a pending leap and its boundary (`../kronos/FIRMWARE.md`) —

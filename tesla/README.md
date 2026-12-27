@@ -13,18 +13,19 @@
 ---
 
 **Tesla is the station's lightning receiver: NodBus type 7, a NOD.** Three ferrite rods, a
-differential front end, a four-channel ΔΣ converter at 2²⁰ SPS and the STM32H7A3 that runs the
-detection share one board in one sealed plastic box, the rods inside it.
+differential front end, a ΔΣ converter at 1.4 MSPS a rod, an STM32H523 that keeps the time and the
+bus, and a small Linux module that runs the detection, share one board in one sealed plastic box,
+the rods inside it.
 
 **What it measures** — every impulse in 5 kHz – 512 kHz, and for each one:
 
-- **the time**, by constant-fraction discrimination on the rising edge, to ±0.48 µs on the
-  network's clock — what lets the network locate a stroke by time of arrival;
+- **the time**, by constant-fraction discrimination on the rising edge, written in steps of 0.95 µs
+  on the network's clock — what lets the network locate a stroke by time of arrival;
 - **the signed amplitude**, logarithmic, in a field of 128 dB at 0.016 dB a step — room for the
   receiver's 107 dB, from a ~3 pT floor to a ~690 nT clip, or with the range relay closed 116 dB,
   ~11 pT to ~7 µT;
 - **the class** — lightning, power-line arcing, or unknown — decided on the node, because only the
-  node has the raw stream and the mains phase under it;
+  node has the raw stream and the mains cycle under it;
 - where the supplement NOD is armed, **four more bytes**: a raw azimuth, the rise time and two
   between-band delays that range the source.
 
@@ -34,8 +35,10 @@ stays dumb where the network is better: polarity, stroke grouping and position a
 
 **What one node sees.** It detects; it does not locate — position is TOA across stations. A stroke
 inside ~3–4 km clips the rods: that blind circle is given away by design, because the network sees
-what the nearest station cannot. An arc has no blind circle at any distance a station may stand,
-and its reach is set by the site's QRN.
+what the nearest station cannot. A quiet site hears a stroke of 30 kA to some 1 200 km by day and
+one of 100 kA to 2 500; where only the sky is heard it is two to three times as far (`HARDWARE.md`
+§0.4.2). An arc has no blind circle at any distance a station may stand, and its reach is set by the
+site's QRN.
 
 ## How it hangs on the station
 
@@ -46,27 +49,32 @@ The clock is Kronos's, on the spur's clock pair; the board locks its core, the c
 and every sample to it. It takes **one NOD, two or three** — events, source states, supplement —
 on the same spur.
 
-**The board carries a second unit.** Flashed with its other image it is **Pip**, NodBus type 12 —
-the longwave carriers and the station's longwave time, served on the board's second data body,
-`TIME OUT`, which Tesla's image leaves idle (`pip/`). **And a third**: under its line-fault image
-it is **Steinmetz**, NodBus type 13 — the mains-locked sources of a power line, from a vehicle or
-a site (`steinmetz/`). **The board is one and the same for all three.** A relay at the first
-amplifier takes the front 20 dB down where a line, a vehicle or a transmitter asks for it, set once
-for the site by command, under any of the images.
+**The board carries a second unit.** With its other program in the module it is **Pip**, NodBus type
+12 — the longwave carriers and the station's longwave time, served on the board's second data body,
+`TIME OUT`, which Tesla leaves idle (`pip/`). **And a third**: with its line-fault program it is
+**Steinmetz**, NodBus type 13 — the mains-locked sources of a power line, from a vehicle or a site
+(`steinmetz/`). **The board is one and the same for all three.** A relay at the first amplifier
+takes the front 20 dB down where a line, a vehicle or a transmitter asks for it, set once for the
+site by command, under any of the programs. The converter is an `ADS127L18`, two of its channels to
+each rod: the best noise for the money, and an `ADS127L14` fits its place.
 
 ```
-   3 ferrite rods ──▶ 3× S1/S2 THS4551 ──▶ ADS127L14, 2²⁰ SPS ──SAI──▶ ┌─────────────────────────┐ ── NodBus spur, type 7 ──▶ BIFROST
-   REF6041 4.096 V ────────────────────────▶ REFP                      │ TESLA — STM32H7A3       │    (Pip's image: type 12,
-   4 NTCs on the H7A3's ADC                                            │ filterbank · detector · │     and TIME OUT to Kronos)
-   one IP68 plastic box; the Galvani sockets and the 12 V at its edge  │ CFD · classifier        │
-                                                                       └─────────────────────────┘
+   3 ferrite rods ──▶ 3× S1/S2 THS4551 ──▶ ADS127L18 or L14 ─── 3 lanes ──▶ ┌──────────────────────────┐
+                                           1.4 MSPS a rod                   │ CM1 — RK3506J, Linux     │
+   REF6041 4.096 V ──────────────────────▶ REFP   ▲ the clock   the marks ─▶│ filterbank · detector ·  │
+                                                  │                 │       │ CFD · classifier         │
+                                           ┌──────┴─────────────────┴─┐     └────────────┬─────────────┘
+   4 NTCs ────────────────────────────────▶│ STM32H523                │◀──── records ────┘
+                                           │ time · bus · supply      │──▶ NodBus spur, type 7 ──▶ BIFROST
+                                           └──────────────────────────┘    (Pip: type 12, and TIME OUT to Kronos)
+   one IP68 plastic box; the Galvani sockets and the 12 V at its edge
 ```
 
 ## The tree
 
 ```
-tesla/          Tesla — lightning and sferics; one board, three images            NodBus 7
-├── design/     the rod worksheet, rod_calc.py; rod_field.py, its solve; chain.py, the clip and the floor
+tesla/          Tesla — lightning and sferics; one board, three units             NodBus 7
+├── design/     the calculations: the rod, the chain, the reach, the filters, the rails, the detector
 ├── pip/        Pip — the longwave carriers: the SID channel, and time            NodBus 12
 └── steinmetz/  Steinmetz — line faults on power lines, from a vehicle or a site  NodBus 13
 ```
@@ -75,15 +83,15 @@ tesla/          Tesla — lightning and sferics; one board, three images        
 
 | file | contents |
 |---|---|
-| [`HARDWARE.md`](HARDWARE.md) | the board — the chain with its values, the converter, the clock, the rails, the thermometers, the processor's pins, the sockets, the parts |
-| [`DETECTION.md`](DETECTION.md) | timing by CFD, the filterbank, the strips, the three classes and the mains lock, a grid-only build, the TGF correlation |
+| [`HARDWARE.md`](HARDWARE.md) | the board — the chain with its values, the converter, the clock, the rails, the thermometers, the samples' way into the module, the processor's pins, the sockets, the parts |
+| [`DETECTION.md`](DETECTION.md) | timing by CFD, the filterbank, the evened noise, the strips, the three classes and the count over the mains cycle, a grid-only build, the TGF correlation |
 | [`BUS.md`](BUS.md) | the backward offset, the 4 B event record, the supplement NOD, the rule for what goes on the wire, one to three NODs |
-| [`FIRMWARE.md`](FIRMWARE.md) | the firmware, described — boot, states, the bus, time, the always-on path, emission, registers, faults |
+| [`FIRMWARE.md`](FIRMWARE.md) | the two programs, described — boot, states, the bus, time, the always-on path, emission, registers, faults |
 | [`CONSTRUCTION.md`](CONSTRUCTION.md) | the frustum and the one plastic box, the rods and how to choose them, the winding, the rod thermometers |
 | [`WHY.md`](WHY.md) | the graveyard — rejected alternatives and superseded states |
-| [`pip/`](pip/) | Pip — the same board under its other image |
-| [`steinmetz/`](steinmetz/) | Steinmetz — the same board under its line-fault image |
-| [`design/`](design/) | the rod worksheet — a calculator for a rod you can buy: permeability, inductance, sensitivity and noise floor |
+| [`pip/`](pip/) | Pip — the same board under its other program |
+| [`steinmetz/`](steinmetz/) | Steinmetz — the same board under its line-fault program |
+| [`design/`](design/) | `rod_calc.py`, a calculator for a rod you can buy: permeability, inductance, sensitivity and noise floor; `rod_field.py`, the field's solution behind it; `chain.py`, the clip and the floor from the parts; `reach.py`, how far a stroke is heard; `filters.py`, the filters of the module's program; `noise.py`, the detector and Pip's carriers tried on recorded lightning; `rails.py`, what the board draws rail by rail |
 
 ## Licence
 

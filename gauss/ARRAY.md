@@ -94,11 +94,11 @@ the local run-up at a sharp break.
 
 **The common-mode rejection needs all sondes together, so the fusion runs at the cluster gateway,
 not in the pods**, and only the reduced product goes up — a detection with bearing, speed and
-amplitude, trivial for the uplink (`../core/UPLINK_TRANSPORT.md`). **The gateway is Tesla's H7A3
-board**: offshore there is no lightning to watch, and a ring's twelve slow magnetometer streams at
-most are a fraction of the sferic DSP the same part already carries. **A co-located Quake** gives
-the P-wave minutes ahead of the magnetic signal: the seismograph warns, the magnetometers confirm
-and bear the wave.
+amplitude, trivial for the uplink (`../core/UPLINK_TRANSPORT.md`). **The gateway is Tesla's board**:
+offshore there is no lightning to watch, and a ring's twelve slow magnetometer streams at most are a
+fraction of the sferic DSP its module already carries. **A co-located Quake** gives the P-wave
+minutes ahead of the magnetic signal: the seismograph warns, the magnetometers confirm and bear the
+wave.
 
 **Transport per site**: the module that suits each run (`../galvani/README.md`). The cable length
 and the sonde's depth site by site are `../gaia/bathy-per-site.csv`; their summary is

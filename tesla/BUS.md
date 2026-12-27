@@ -43,10 +43,10 @@ crosses one or more 7.8125 ms frames — so the record carries how long ago, not
   underflows borrows from the second. Every node shares the one master clock, so the offset is
   network time with no per-node drift and no absolute counter to ship.
 
-**A tick is one sample** — the chain runs at 2²⁰ SPS — and the record's rounding, ±0.48 µs, is the
-largest single term in the station's time budget, accepted as such: a stroke's onset reaches two
-stations smeared by about a microsecond whatever the field does (`../core/blocks/gps-pps.md`,
-*The budget*). The node computes in quarter-ticks and rounds once (`FIRMWARE.md` §5).
+**The node computes in the converter's bit-clocks, 2⁻²⁵ s, 32 to a tick, and rounds once**
+(`FIRMWARE.md` §5). The record's rounding, ±0.48 µs, is the largest single term in the station's
+time budget, accepted as such: a stroke's onset reaches two stations smeared by about a microsecond
+whatever the field does (`../core/blocks/gps-pps.md`, *The budget*).
 
 ## The event record — 4 B, eight to a payload
 
@@ -88,8 +88,8 @@ Word A = bytes 0-1, ONE WHOLE 16-BIT FIELD; word B = bytes 2-3
  An empty slot reads zero: the log scale reserves code 0 below its floor, and
  an impulsive record with zero magnitude is no event.
 
- FREQUENCY 0 IN A CARRIER RECORD IS THE FLOOR: the station's running wideband
- noise floor — the detector's rolling self-calibrated baseline, once a second.
+ FREQUENCY 0 IN A CARRIER RECORD IS THE FLOOR: the station's own noise between
+ 5 and 50 kHz, effective, before it is evened (`FIRMWARE.md` §7), once a second.
  It is the reference every amplitude is judged against: the server computes
  true SNR, normalises detection efficiency across stations when it fuses them,
  and has the site's QRN climate in one number.
@@ -99,11 +99,13 @@ Word A = bytes 0-1, ONE WHOLE 16-BIT FIELD; word B = bytes 2-3
 3.1 pT floor — the bottom 29 dB of the receiver would quantise to zero. In dB the whole range rides
 at constant relative precision.
 
-**The amplitude is signed and polarity is the server's.** A loop's sign is entangled with bearing
-— a +CG to the north and a −CG to the south read alike — so the node ships the raw signed value
-and the server resolves polarity from the TOA-derived azimuth; cross-station consistency, one
-strike one polarity everywhere, confirms it and calibrates each station's wiring sign. Strip the
-sign at the node and polarity is gone for good.
+**The amplitude is signed and polarity is the server's.** A loop's sign is entangled with bearing —
+a +CG to the north and a −CG to the south read alike — so the node ships the raw signed value and
+the server resolves polarity from the TOA-derived azimuth. Strip the sign at the node and polarity
+is gone for good. **One strike has one polarity at the stations near it**, and there the comparison
+confirms it and calibrates each station's wiring sign. A far station's sign says nothing: on the way
+the wave turns under its envelope, at 10 kHz by a quarter of a turn in some 180 km by day and 250 by
+night (`design/reach.py`).
 
 **One amplitude on the wire, three on the node.** The converter samples the three rods
 simultaneously and the 3×3 crosstalk matrix is inverted across them; the record carries **the
@@ -138,10 +140,10 @@ four whole bytes, **in a NOD of its own, bound to the event by position**.
 subtraction, no table. The supplement has its own NUMBER, so it takes its own slot and never
 competes with the source states for a payload.
 
-**The binding is position.** Slot `i` of Tesla 8's payload supplements slot `i` of Tesla 1's
-payload **of the same frame** — the two frames carry the same `unix.0 · frame`, so they pair by
-construction; no sequence number, no back-reference. It is the key the Argus tiles its mini
-payloads by (`../core/blocks/nodbus.md`).
+**The binding is position.** Slot `i` of Tesla 8's payload supplements slot `i` of Tesla 1's payload
+**of the same frame** — the two frames carry the same `unix.0 · frame`, so they pair by
+construction; no sequence number, no back-reference. It is the key the Argus tiles its mini payloads
+by (`../core/PROTOCOL.md`, *Argus tiles, it does not tag*).
 
 ```
 Supplement row (4 B) — four independent whole bytes, nothing packed, no type tag
@@ -154,34 +156,37 @@ Supplement row (4 B) — four independent whole bytes, nothing packed, no type t
  byte 1   RISE TIME        uint8   logarithmic, ~0.5 µs to ~500 µs — a sferic's edge
                                    is under a microsecond, a tracking insulator's
                                    tens
- byte 2   Δt mid − lo      int8    whole ticks, ±121 µs, signed
- byte 3   Δt hi  − lo      int8    whole ticks, ±121 µs, signed
+ byte 2   Δt mid − lo      int8    whole ticks, ±121 µs, signed; −128 = one of
+                                   the two strips has no edge
+ byte 3   Δt hi  − lo      int8    the same
 ```
 
 A server reads a row as `>BBbb`.
 
 - **Two deltas, not three edge times**: three times are described by two differences, and the
   absolute time is Tesla 1's offset.
-- **What the deltas measure.** The Earth–ionosphere waveguide is dispersive near cutoff, so a
-  distant sferic arrives with its bands **tens of µs apart** — the low strip last, both deltas
-  negative — and a local source with none. On a power line the same two bytes read the **modal
-  split**: the aerial mode runs at 0.98 c and the ground mode at 0.8 c, so the separation grows
-  **0.52 to 1.04 µs a kilometre** by the line's height. One tick is about a kilometre and the
-  field reaches past a hundred.
-- **They range, they do not classify.** A sferic at 1000 km and an arc at 20 km both give tens of
-  µs with the same sign; the mains lock says which it is (`DETECTION.md`), the deltas say how far.
+- **What the deltas say.** The way takes the upper bands, so a far stroke has an edge in the low
+  strip alone and both read −128. One near enough to be heard higher up too arrives with its bands
+  apart by the way's dispersion, the low strip last and the deltas negative; a source close by has
+  none. On a power line the same two bytes read the **modal split**: the aerial mode runs at 0.98 c
+  and the ground mode at 0.8 c, so the separation grows **0.52 to 1.04 µs a kilometre** by the
+  line's height. One tick is about a kilometre and the field reaches past a hundred.
+- **Their size ranges, it does not classify.** A stroke and an arc can give the same microseconds
+  with the same sign; the mains lock says which it is (`DETECTION.md`), the deltas say how far.
 - **The strips' frequencies are not in the record.** As a feature the delay is monotonic in
   distance whatever the strips are; as a number the conversion wants the frequencies, and
   the unit's configuration in the archive carries them — a changed placement writes a new one
   (`status` 5 CHANGED, `../core/PROTOCOL.md` §5). The inversion is the server's, because it needs
   the waveguide's cutoff and only the server has the ionosphere (Marconi's sounders, Pip's SID).
-- **The azimuth is the one new computation** — a Clarke transform and one `atan2` from the three
-  rods' µ(T)-corrected peaks, ~55 cycles an event, 0.02 % of the core at 1024 events/s. The rise
-  time and the three strip edges are already computed for the classifier.
+- **The azimuth is the axis of the most energy**, not one instant: the three rods' squares and
+  products over 0.25 ms of the evened signal, a Clarke transform and one `atan2` — some 300 cycles
+  an event, 0.03 % of a core at 1024 events/s. The rise time and the strips' edges are already
+  computed for the classifier.
 - **The azimuth is qualified.** It is raw and uncalibrated in the frustum's frame, and the server
-  owns the per-station table and the 180°. It holds for a local groundwave source, which has no
-  polarisation or ionospheric path error; for a sferic 500 km away it does not, and position there
-  is TOA across stations.
+  owns the per-station table and the 180°. It holds best for a local groundwave source, which has no
+  polarisation or ionospheric path error. A far sferic's bends by degrees — two strokes 2 000 km
+  away came from 1.3° and 1.9° beside the truth (`DETECTION.md`) — and position there is TOA across
+  stations.
 - **Losing one of the two frames is harmless.** The event stands alone without its supplement; an
   orphaned supplement is dropped; the event never travels in the supplement NOD.
 - **The price is slots**: the three-NOD build takes three of the card's sixteen slots.
@@ -206,20 +211,20 @@ a mains cycle, 100 a second, 300 when all three phase pairs go, until somebody r
   whether the fault moves.
 - **The state record carries a real pulse time** — the offset + amplitude layout — so the server
   collects µs correlation points at 4 Hz for as long as the arc lasts. **A short arc**, a snapped
-  conductor burning out inside a second, never reaches the collapse: the lock test needs ~0.3 s of
-  intervals, so its pulses ship raw. Along a known line route the location is one-dimensional, and
-  kilometre-class at ±1 µs. The types are advisory — the server may reclassify; the timestamps are
-  the data.
+  conductor burning out inside a second, never reaches the collapse: the count over the mains cycle
+  needs most of a second to be sure even of a strong one, so its pulses ship raw. Along a known line
+  route the location is one-dimensional, and kilometre-class at ±1 µs. The types are advisory — the
+  server may reclassify; the timestamps are the data.
 - **This is not stroke grouping.** Return strokes are separate discharges the server needs one by
   one; an arc is one emitter standing still, and its repetition carries nothing. The test is
   whether the events are independent.
-- **Per source, not per condition.** More than one line can fault at once. Phase within the mains
-  cycle separates lines on different phases by 120°, and amplitude is in the record; sources too
-  alike to separate merge. **Eight tracked sources at most** — 32 records a second, 3 % of the
-  frame; a source past the cap is counted and not slotted.
-- **UFO takes the same treatment for the repeating kind only.** A drone gets four records a second
-  like any persistent source; a one-off unknown impulse keeps its own record — that lone oddity is
-  why the class exists.
+- **Per source, not per condition.** More than one line can fault at once. The part of the mains
+  cycle separates lines on different phases by 120°, the direction those on different sides, and
+  amplitude is in the record; sources too alike to separate merge. **Eight tracked sources at most**
+  — 32 records a second, 3 % of the frame; a source past the cap is counted and not slotted.
+- **A UFO is never collapsed.** A one-off keeps its own record, and that lone oddity is why the
+  class exists; a train that keeps step with nothing is not tracked here, and its pulses ship one by
+  one behind the strokes and the arcs.
 - **Priority when the slots run short: lightning · arcing · UFO.** With the collapsing it should
   never bind; it makes the arithmetic safe, and a rule replaces a per-site setting.
 
@@ -228,13 +233,13 @@ a mains cycle, 100 a second, 300 when all three phase pairs go, until somebody r
 | NODs | NUMBERs | NOD 1 | NOD 2 | NOD 8 |
 |---|---|---|---|---|
 | one | one, from the card | everything, under the priority; the floor behind it | — | — |
-| two | two, from the card | lightning records only | the source states and the floor record | — |
-| three | the two, and NOD 1's + 7 | lightning records only | the source states and the floor record | the supplement, slot for slot with NOD 1 |
+| two | two, from the card | the single events | the source states and the floor record | — |
+| three | the two, and NOD 1's + 7 | the single events | the source states and the floor record | the supplement, slot for slot with NOD 1 |
 
 With two NODs the board is a multi-slot unit like Sputnik (`../core/PROTOCOL.md` §2): the
-quarter-second states and the strokes stop competing for one payload and the priority has nothing to
-resolve. **The head writes what the recording rule selects**, by default a frame that is not zero
-and one at least every minute (`../mayak/FIRMWARE.md` §6); it averages nothing.
+quarter-second states and the single events stop competing for one payload. **The head writes what
+the recording rule selects**, by default a frame that is not zero and one at least every minute
+(`../mayak/FIRMWARE.md` §6); it averages nothing.
 
 ## Sizes
 

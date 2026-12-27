@@ -34,6 +34,7 @@ OUT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 R = 6371.0
 MARGIN_KM, GNSS_NEAR_KM, GNSS_FAR_KM, PRESS_KM = 500, 500, 1200, 300
 HOP_KM, PATH_NEED, TESLA_REACH_KM = 3500, 4, 5000
+STROKE_KM = 1200, 1400, 2500, 3200      # 30 and 100 kA, day and night, a site at 1 nT: tesla/HARDWARE.md §0.4.2
 MIN_SPACING_KM, MIN_GAIN, MAX_STATIONS = 500, 1.0, 80
 W_GNSS = 0.06          # weight of one sample point of a basin's area (a 2.5° grid)
 
@@ -429,6 +430,10 @@ def main():
     print(f"{'basin':42} GNSS≤500 GNSS≤1200 paths tesla press")
     for r in rows:
         print(f"{r[0]:42} {r[1]:6}% {r[2]:7}% {r[3]:4}/4 {r[4]:4}/8 {r[5]:4}/8")
+    print(f"{'a stroke heard by four stations within':42}" + "".join(f"{d:6} km" for d in STROKE_KM))
+    for k in sorted(zones):
+        fourth = [sorted(dist(c[1:3], p) for c in chosen)[3] for p in zones[k]]
+        print(f"{k:42}" + "".join(f"{100 * sum(x <= d for x in fourth) / len(fourth):8.0f}%" for d in STROKE_KM))
 
 if __name__ == "__main__":
     main()

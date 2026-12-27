@@ -13,42 +13,41 @@
 ## The antenna — three untuned ferrite rods at 120°, on a triangular frustum
 
 **A ferrite rod's pattern is a figure-8** (∝ cos θ, a deep null perpendicular to its axis), so one
-rod is blind in a whole plane, and the station detects **per rod**, because the CFD needs one clean
-edge and combining channels destroys the timing.
+rod is blind in a whole plane. The detector listens to each of the three; for the time and the
+height they are then laid into the event's own direction (`DETECTION.md`).
 
-**Three rods at 120° in azimuth, tilted at the same slant θ.** A rod cannot tell α from α + 180°,
-so what counts is distinct axes modulo 180°: three rods at 120° give three axes 60° apart, and
-under per-rod detection the worst direction for a horizontally arriving wave dips **−1.25 dB**
+**Three rods at 120° in azimuth, tilted at the same slant θ.** A rod cannot tell α from α + 180°, so
+what counts is distinct axes modulo 180°: three rods at 120° give three axes 60° apart, and under
+per-rod detection the worst direction for a horizontally arriving wave dips **−1.25 dB**
 (`HARDWARE.md` §3). **θ is not critical** — it is picked for horizon coverage and buildability. The
-amplitudes are not used for direction on the node beyond the supplement's raw azimuth; bearing is
-the server's product. The converter has four channels and the fourth is spare.
+node uses the direction for its own work and sends it raw; the bearing is the server's product.
 
-**The frustum**: three rods on the three sloped sides, **the coils at the outer ends**, far apart
-for low mutual coupling; the flat top is the platform for the board, and the pitched shape sheds
-rain. Two things make the geometry forgiving:
+**The frustum**: three rods on the three sloped sides, far apart for low mutual coupling, the board
+under them. Two things make the geometry forgiving:
 
 - **VLF is point-like** — λ is 0.6–60 km in band, so rods a few cm apart are electrically one point,
   with no phase or timing difference from the geometry. Offset them for mechanical convenience.
 - **Crosstalk calibrates out** — a fixed geometry makes any coupling a constant linear mixing,
-  measured once at commissioning and inverted on the node. The rods need to be stable and known,
-  not decoupled.
+  measured once at commissioning (`FIRMWARE.md` §8, `CALIBRATE`) and inverted on the node. The rods
+  need to be stable and known, not decoupled.
 
 ## The enclosure — one plastic box, rods included
 
 **The whole unit lives in one sealed IP68 enclosure**: the rods, the board and the Galvani boards
-behind its sockets. **Its only penetrations are the spur's cables** (*The cable*, below); no sensor
-lead leaves the box, so no entry protection is owed on any.
+behind its sockets. **Its only penetrations are its cables** (*The cable*, below); no sensor lead
+leaves the box, so no entry protection is owed on any.
 
 - **Plastic, mandatorily.** Metal would shield and eddy-damp the band the unit receives — the rule
   that bans a metal box near Gauss (`../daedalus/CONSTRUCTION.md`); plastic is transparent at VLF.
 - **At ground level, away from the mast.** Height buys sferics nothing, and distance takes the rods
   out of the strike terminal's near field.
 - **The board sits under the antenna with its digital corner and its Galvani sockets at the edge
-  furthest from the rods** (`HARDWARE.md` §8, *Placement*). Rod-to-board coupling inside one volume
-  is the bench's 65 mV criterion at the chain input (`HARDWARE.md` §6).
-- **No shield is required.** Layout makes LF coupling negligible, the front-end band-pass takes the
-  HF, and the ferrite core itself turns lossy at HF, so HF noise does not enter through the
-  antenna. A grounded pour over the digital corner is an option, not a requirement.
+  furthest from the rods** (`HARDWARE.md` §8, *Placement*). What the board puts into the rods inside
+  one volume, the bench finds (`HARDWARE.md` §6, the bench criterion).
+- **The front ends need no shield**; the one on the board is the soldered box over the module and
+  its supply (`HARDWARE.md` §8). Layout makes LF coupling negligible, the front-end band-pass takes
+  the HF, and the ferrite core itself turns lossy at HF, so HF noise does not enter through the
+  antenna.
 
 ## The rod — untuned, specified, and length before everything
 
@@ -70,7 +69,7 @@ turns up to the stop rule. **Material is not a noise lever**: µ_rod is demagnet
 
 **The stop rule**: once the electronics sit under atmospheric QRN, further sensitivity buys nothing,
 and more turns only double every in-band carrier at S1. Where the reach is, at 8–24 kHz, the chain's
-3.1 pT stands against a sky of 0.6–20 pT (`HARDWARE.md` §2, *Sensitivity is bounded on purpose*).
+3.1 pT stands against a sky of 0.6–24 pT (`HARDWARE.md` §2, *Sensitivity is bounded on purpose*).
 **The winding is 150 turns** (`HARDWARE.md` §0.1).
 
 **Ferrite grade — specified, not junk.** A **known Mn-Zn grade** with a datasheet μᵢ, tempco and
@@ -127,12 +126,13 @@ the axis, out at the end.
 
 ## The cable
 
-**One cable in**: the spur's data cable and the feed's two-core cable, each on its own gland, or
-the hybrid of both in one jacket; both land on the Galvani boards inside the box, and the board
-sees logic only. There is no inline connector outside the enclosure.
+**One cable in**: the spur's data cable and the feed's two-core cable, each on its own gland, or the
+hybrid of both in one jacket; both land on the Galvani boards inside the box, and the board sees
+logic only. Under Pip's program and on Jansky `TIME OUT`'s cable to Kronos is a second data cable,
+on a gland of its own. There is no inline connector outside the enclosure.
 
 ## Sourcing
 
-The board is **JLCPCB-assembled** — the analogue ICs as LCSC Extended, stocked, genuine parts, the
-passives Basic. **The rods and the hand-wound shielded windings are not**: the rods are bought
-(EU, Amidon, Stormwise or the TESLA stock) and wound by hand.
+The board is **JLCPCB-assembled**; its parts and their classes are in `HARDWARE.md` §9. **The rods
+and the hand-wound shielded windings are not**: the rods are bought (EU, Amidon, Stormwise or the
+TESLA stock) and wound by hand.

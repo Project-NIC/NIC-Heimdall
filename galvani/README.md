@@ -483,10 +483,10 @@ risen one. **So: wire the run, establish what is on the far end, then enable the
 a port is either running with its full load or dark with its converter stopped; the empty enabled
 port is the one state where the operator, and not the design, keeps the rail at its rating.
 
-**No board switches its own processor's rail and no rail on any board has its `EN` on a pin**;
-what a board switches off, it switches at its parts. **Nothing switches an optical module**: a
-killed run takes the far end's module with it, and at the near end a laser that stays lit costs
-less than the part that would switch it.
+**No board switches its own processor's rail.** A rail with its `EN` on a pin feeds one part beside
+it, a module under Linux or a detector's bias; what else a board switches off, it switches at its
+parts. **Nothing switches an optical module**: a killed run takes the far end's module with it, and
+at the near end a laser that stays lit costs less than the part that would switch it.
 
 ### The reversed channel — a property of the socket
 
@@ -671,7 +671,7 @@ chained segment runs its data at 2²¹, ~1.05 MHz, and these figures do not cove
 arm is 50 m**, capped by its 12 V and not by the 485. **On glass the recommended distance is half
 the computed one**, and a mixed run is capped by its shortest branch.
 
-**The far end is one load, and the builder adds it up**: a measuring unit is 2 to 3 W by what is
+**The far end is one load, and the builder adds it up**: a measuring unit is 2 to 4 W by what is
 fitted, an optical communication board about 0.5 W, an arm's `G-12-S` on the 12 V tap up to 0.5 A, a
 host with four ModBus arms ~7 W with an ordinary set of sensors and up to ~24 W with the arms on
 their limit. **The tables say what the unit board delivers at 12 V**, with the source cell's
@@ -1069,15 +1069,16 @@ ceiling with no fibre in front of it, so on a short run a fixed optical attenuat
 ## Converters and measuring boards — distance, not frequency
 
 **No switching frequency this family can buy is outside every measuring band**, and the island
-flybacks run in boundary mode, so their frequency moves with the load and cannot be parked. The
-rule is mechanical: the converter as far from the front end as the enclosure allows — the near
-field falls with the cube of the distance, doubling it is −18 dB; shielded inductors, a solid
-ground plane, a small hot loop; `MODE` per board, forced PWM where a band listens and auto where
-nothing does; and what leaves a board on a cable is filtered — on a source board the bulk and the
-series chokes stand between the converter and the terminal, so the converter's own spectrum is
-not a criterion. One converter per board where a band is measured: two free-running boundary
-converters make a difference frequency that sweeps the band all day. The criterion is the
-measuring board's own bench figure, and the `INA237` threshold guards the number afterwards.
+flybacks run in boundary mode, so their frequency moves with the load and cannot be parked. The rule
+is mechanical: the converter as far from the front end as the enclosure allows — the near field
+falls with the cube of the distance, doubling it is −18 dB; shielded inductors, a solid ground
+plane, a small hot loop; `MODE` per board, forced PWM where a band listens and auto where nothing
+does; and what leaves a board on a cable is filtered — on a source board the bulk and the series
+chokes stand between the converter and the terminal, so the converter's own spectrum is not a
+criterion. One flyback beside a board where a band is measured: two free-running boundary converters
+make a difference frequency that sweeps the band all day. Such a board's own bucks keep one
+frequency above the band. The criterion is the measuring board's own bench figure, and the `INA237`
+threshold guards the number afterwards.
 
 ## Files
 

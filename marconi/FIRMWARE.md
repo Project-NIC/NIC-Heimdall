@@ -25,8 +25,9 @@ of those differ, that one wins. Loads of the processor are estimates and are mar
 | **if it stops** | the unit is silent on the bus and its watchdog starts it again | the bus goes on with empty frames, and the H523 starts the module again |
 
 **The rule between them:** the module says *what* and *at which sample*; the H523 says *when that
-sample was*. The H523's program is Jansky's ([`../jansky/FIRMWARE.md`](../jansky/FIRMWARE.md)) but
-for the converter, the relays and `TIME OUT`, which is not here.
+sample was*. The H523's program is the light board's
+([`../tesla/FIRMWARE.md`](../tesla/FIRMWARE.md)) but for the converter, the marks, the relays and
+`TIME OUT`, which is not here.
 
 ## 2. Starting
 
@@ -78,10 +79,10 @@ glibc, is not there. What is Marconi's own:
 
 ## 3. The states
 
-They are Jansky's ([§3 there](../jansky/FIRMWARE.md#3-the-states)): `RC`, `ENROLLED`, `LOCKED`,
-`RUNNING`, `ENDED`. A unit whose module is down is on the bus, answers, and sends empty frames with
-`status` 2. When the clock is lost, the H523 mutes the bus and stops MCO1, with it the converter
-and the input; the module closes what it has and waits.
+They are the light board's ([§3 there](../tesla/FIRMWARE.md#3-the-states)): `RC`, `ENROLLED`,
+`LOCKED`, `RUNNING`, `ENDED`. A unit whose module is down is on the bus, answers, and sends empty
+frames with `status` 2. When the clock is lost, the H523 mutes the bus and stops MCO1, with it the
+converter and the input; the module closes what it has and waits.
 
 ## 4. The bus
 
@@ -229,9 +230,9 @@ chip's accelerator is off, and nothing on the board depends on it.
 
 ## 7. From the module to the bus
 
-**One exchange a round**, 160 B both ways on the SPI, 128 times a second, in the form of Jansky's
-([§7 there](../jansky/FIRMWARE.md#7-from-the-module-to-the-bus)): 8 B of head, four payloads of 32
-B, 20 B spare, a CRC-32.
+**One exchange a round**, 160 B both ways on the SPI, 128 times a second, in the form of the light
+board's ([§7 there](../tesla/FIRMWARE.md#one-exchange-a-round)): 8 B of head, four payloads of 32 B,
+20 B spare, a CRC-32.
 
 The records go into one queue and from it into the round's 16 places:
 

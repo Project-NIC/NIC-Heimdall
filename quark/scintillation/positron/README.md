@@ -55,9 +55,9 @@ it is present — and `Kr-85` is the same case in a noble gas. Thirty-year half-
 analogue that goes to bone. No other channel in the station can see this class of event.
 
 The head looks down at the **1 m × 1 m plastic deposition plate**, window down, 0.5–1 m above it —
-the plate is in every build, tube or scintillation — and the deployment section of
-[`../photon/SCINTILLATION.md`](../photon/SCINTILLATION.md) owns the geometry, the window budget
-(≤ 30 mg/cm²) and the isotope reach tables.
+the plate is in every build, tube or scintillation. The geometry is in
+[`../photon/SCINTILLATION.md`](../photon/SCINTILLATION.md), *Deployment*, and what the window passes
+in its *Reference*; the window itself, ≤ 30 mg/cm², is in [`HARDWARE.md`](HARDWARE.md).
 
 ## Files
 

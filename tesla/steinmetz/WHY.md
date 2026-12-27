@@ -29,6 +29,13 @@ margin, but S1 then clips only 6 % above the converter, and two more values chan
 floor, and a second assembly of one board. The relay's reasons are the board's (`../WHY.md`, *Gain
 and trim*).
 
+## The class from the phase of the mains voltage — superseded
+
+Corona at 270°, partial discharge at 0–90° and 180–270°, an arc at the peaks. The rods hear the
+pulses and not the voltage, so every such place is known only up to a turn of the whole cycle. How
+the groups lie to one another and which way they point is known without it (`FIRMWARE.md`, *The
+classes*).
+
 ## Glass to the roof — rejected
 
 A fibre buys isolation and immunity the copper board already has (`G-I-N-025`, isolated through
@@ -59,7 +66,7 @@ record. The event keeps Tesla's two bits and layout, so one decoder reads both.
 
 ## Lightning as a class of the record — dropped
 
-The image is a line monitor: a stroke the rods still see is impulsive, not mains-locked, and
+The program is a line monitor: a stroke the rods still see is impulsive, not mains-locked, and
 **falls to UFO** like anything else that is not a line.
 
 ## The short waves, 0.5–16 MHz, on a second board — rejected
@@ -71,8 +78,9 @@ arc stands some 30–40 dB above it (Pakala and Chartier, *IEEE Trans.* PAS-90, 
 transformers they lose 30 dB/km and more (Olsen, PSERC, 2005, for 2–30 MHz), so a source is gone
 within a kilometre, and the place by times of arrival wants two units that hear the same one.
 Only a clean high-voltage line carries them for kilometres, at 1–2 dB/km (Pakala and Chartier,
-Fig. 5). Arc and corona are told apart already by their place in the mains cycle, and below 70 kV
-the lines gave gaps alone. It would cost a second board, and a loop of one metre on a car's roof.
+Fig. 5). Arc and corona are told apart already by how their pulses lie in the mains cycle, and below
+70 kV the lines gave gaps alone. It would cost a second board, and a loop of one metre on a car's
+roof.
 
 ## A base board of its own under this name — superseded by Proteus
 

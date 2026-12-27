@@ -180,10 +180,10 @@ word B costs a 32-bit load and three shifts. The exporters' constant is 10⁶/2�
 
 ## Underclocking a node to save power — dropped
 
-Dynamic power scales with frequency, static draw and analogue fronts do not, so the saving is
-small; and **the time arithmetic is binary from the timebase up** — a non-binary rate leaves a
-remainder in every divider and moves the ranging tick off 7.45 ns. H523s run at 2²⁷, H7A3s at 2²⁸;
-power is saved at the parts (`POWER.md` §1).
+Dynamic power scales with frequency, static draw and analogue fronts do not, so the saving is small;
+and **the time arithmetic is binary from the timebase up** — a non-binary rate leaves a remainder in
+every divider and moves the ranging tick off 7.45 ns. The H523s run at 2²⁷; power is saved at the
+parts (`POWER.md` §1).
 
 ## A third `RUNG` value for the link with no clock wire — dropped
 
@@ -299,7 +299,8 @@ SENSOR, a code cannot.
 
 The head sent its 16 B values frame every 15 minutes, and the minute SOH was called a "stream" while
 §5 said there was none. **Four OKs an hour bought nothing a server could act on**; an hourly frame
-tells alive from dead. The SOH is a RAM state. 16 B stayed — one LoRa packet under its preamble.
+tells alive from dead. The SOH is a RAM state. 16 B stayed then — one LoRa packet under its
+preamble; it is 32 B now (*The values frame at 16 B*).
 
 ## The DS18B20 — withdrawn; an NTC on the ADC takes every lead and every coil
 
@@ -375,7 +376,7 @@ driver enable, 80.6 Ω on a jumper, the ladder by the cable's end (`../galvani/W
 
 Sized for ≥ 14 days of full load: 14 kWh usable at 70 % DoD, 4S5P of Winston's 300 Ah LiFeYPO₄,
 **~194 kg — a vehicle battery by weight and price**; earlier, "a ~6000 CZK solar and battery for
-weeks". Now 2P4S of 314 Ah LiFePO₄, 8.0 kWh used 20–80 %, about five days, the lockdown carrying
+weeks". Now 2P4S of 314 Ah LiFePO₄, 8.0 kWh used 20–80 %, four to five days, the lockdown carrying
 the rest; LiFeYPO₄ stays for a vault that may see frost (`POWER.md` §3).
 
 ## The assembly ring and the reassembly horizon — superseded
@@ -635,9 +636,10 @@ ground part: LoRa at 868 MHz for slow units alone; nothing that wants the timeba
 
 ## The modem out-only — not Njord's acknowledgement
 
-The head's modem stays out-only (*The modem out-only on every module*, above). Njord's
-acknowledgement may carry a value or two from the head, signed with the unit's key, a link value on
-trial — never the register set, never the firmware over a public band (`../njord/LINK.md` §6).
+On the head LoRa and a satellite module stay out-only (*The modem out-only on every module*, above).
+Njord's acknowledgement may carry a value or two from the head, signed with the unit's key, a link
+value on trial — never the register set, never the firmware over a public band (`../njord/LINK.md`
+§6).
 
 ## The atmospheric field mill — shelved
 

@@ -21,19 +21,18 @@ Helion, the He³ / BF₃ tube on `Quark-Tubes` (`../../tubes/helion/`).
 `750311681`, both secondaries in series, into a half-wave Cockcroft-Walton ladder of 400 V stages,
 `FBX`-regulated across the real output (`../../tubes/helion/HARDWARE.md` §2, which owns it whole).
 **This head's build of it**: **negative** — the ladder's diodes turned round — populated to **three
-stages**, the `FBX` divider with the negative build's bottom leg for **~−1200 V**;
-**an external clock on `SYNC`, 2¹⁷ Hz**, from one of the board's timers through a translator to 3.3
-V, because the divider's 102 µA sits where Burst Mode's envelope would be in the kHz; the 1.8 kΩ /
-100 pF damper across the primary. The source's board stands on the enclosure wall, cabled to the
-base, which carries the HV alone.
+stages**, the `FBX` divider with the negative build's bottom leg for **~−1200 V**; **an external
+clock on `SYNC`, 2¹⁷ Hz**, from one of the board's timers, because the divider's 102 µA sits where
+Burst Mode's envelope would be in the kHz; the 1.8 kΩ / 100 pF damper across the primary. The
+source's board stands on the enclosure wall, cabled to the base, which carries the HV alone.
 
 ## The photomultiplier head — a screen read by a tube
 
-**This is the `Neutron` channel**: the neutron-sensitive part is **a stack of two thin
-screens with a moderator between them** — the `⁶LiF/ZnS(Ag)` screen for the thermal neutrons, a
-sheet of PMMA that slows the epithermal ones, and a second, transparent screen that catches what
-the PMMA slowed (*The stack*, below) — and the reader is a photomultiplier on the kV source (above).
-Two screens, two counts: the thermal and the epithermal, told apart by the height of the pulse.
+**This is the `Neutron` channel**: the neutron-sensitive part is **a stack of two thin screens with
+a moderator between them** — the `⁶LiF/ZnS(Ag)` screen for the thermal neutrons, a sheet of PMMA
+that slows the epithermal ones, and a second, thin screen that catches what the PMMA slowed (*The
+stack*, below) — and the reader is a photomultiplier on the kV source (above). Two screens, two
+counts: the thermal and the epithermal, told apart by the height of the pulse.
 
 **Why a tube and not a SiPM.** A 6 × 6 mm die must see a screen of tens of cm², which forces an
 acrylic body between them and makes the screen's own self-absorption the number the whole light
@@ -61,7 +60,10 @@ built for.
 **Why two.** One screen on a 1/v cross-section captures the thermal population and nothing above it;
 the second, behind the moderator, adds the epithermal decade and lifts the head's capture of the
 thermal flux from 36 % to ~46 %. The two are read as two counts — the thermal and the epithermal —
-so the head says not only *a neutron* but which population it came from.
+so the head says not only *a neutron* but which population it came from. **The inner screen also
+catches thermal neutrons that crossed the outer one**: in a purely thermal field it counts ~0.29 of
+what the outer does, 16 % of the 64 % left against 36. That share is measured on the finished head
+and taken off downstream.
 
 **A third layer is open to a build**: thin screen · PMMA · thin screen · PMMA · thin screen against
 the window, every screen a thin one so each passes the light of those outside it. Each layer adds
@@ -196,9 +198,9 @@ the current is the designer's trade between stiffness and the power the HV suppl
 pC in the brighter screen at the trimmed gain (*The divider is soft*, below), less in the other, and
 `ZnS(Ag)`'s light spread of two to three about both. A stroke at 1 km is 2 600/s on the 38.5 cm²
 cathode, **73 nA** of anode current — **0.073 % of a 100 µA divider**, over ten times inside the 1 %
-rule that sets linearity. A near strike's 100 kcps is 2.8 µA and sags the gain ~3 %, and the height
-windows, being ladder ratios, move with it (`../photon/FIRMWARE.md` B6). A 194 µA divider costs 232
-mW against 122 mW and buys headroom against nothing.
+rule that sets linearity. A near strike's 100 kcps is 2.8 µA and sags the gain ~3 %, far under the
+height windows' width (`../photon/FIRMWARE.md` B6). A 194 µA divider costs 232 mW against 122 mW and
+buys headroom against nothing.
 
 **`XP3462`, divider A, at 1200 V** — eleven gaps, ratio `0.12 · 0.7 · 2.3 · 1.5 · 1×7`, and note the
 **two** focusing electrodes:
@@ -209,9 +211,11 @@ mW against 122 mW and buys headroom against nothing.
 | `G1–G2` | 0.7 | **750 k** | 76 V | — |
 | `G2–D1` | 2.3 | **2M4** | 245 V | `K–D1` = 333 V, limit 250–700 V |
 | `D1–D2` | 1.5 | **1M5** | 153 V | max 400 V between dynodes |
-| `D2–D3` … `D8–A` | 1.0 × 7 | **7× 1M0** | 102 V | `A–D8` limit 80–600 V |
+| `D2–D3` … `D7–D8`, and `D8` to ground | 1.0 × 7 | **7× 1M0** | 102 V | `A–D8` limit 80–600 V |
 
-**11.77 MΩ → 102 µA, 122 mW**, every gap inside its limit, every value E24.
+**11.77 MΩ → 102 µA, 122 mW**, every gap inside its limit, every value E24. **The last resistor ends
+at ground and never at the anode**: the anode goes to the amplifier alone, and the divider's current
+through that amplifier's 4.99 kΩ would be 0.5 V, a quarter of the converter's range.
 
 *(`R1307-01` is simpler — its datasheet specifies **ten equal gaps**, `K·G·Dy1…Dy8·A` at ratio 1
 each, so 10 × 1M2 at 1200 V gives 120 V a stage and the same ~100 µA.)*
@@ -244,10 +248,10 @@ the BOM states the value *at that bias*, not the marked one, and the last dynode
                     [ 10 n ]                                           envelope with it)
                      3 kV
                        │
-                      GND
-                                         the divider, above
-                                              │
-        anode at 0.9 V ──[ 1 k ]──┬───────────┴──────────▶  THS4551 charge stage, Cf ‖ Rf, τ 100 ns
+                      GND          the divider, above: K … Dy8, its last resistor to GND
+
+
+        anode at 0.9 V ──[ 1 k ]──┬──────────────────────▶  THS4551 charge stage, Cf ‖ Rf, τ 100 ns
                                   │                         then the AD9251
                            clamp diodes
                           to the rails, and
@@ -263,9 +267,9 @@ charge stage's held input (`../photon/HARDWARE.md`, *The charge stage*); it deli
 constant smooths the anode's **train of single-photoelectron spikes** into an envelope the converter
 can digitise, and stays short enough that each capture's ~200 ns prompt is a rise of its own on the
 output (`../photon/SCINTILLATION.md`, *The chain into the converter*). The series resistor is
-**kilohms and not megohms** — a megohm against a few pF would smear the microsecond structure the
-discrimination stands on, which is the opposite of the He³ front end's problem, where the signal is
-slow and the input is femtoamps.
+**kilohms and not megohms** — a megohm against a few pF would smear the ~200 ns the peak is read
+from, which is the opposite of the He³ front end's problem, where the signal is slow and the input
+is femtoamps.
 
 ### The gain slope is a tube property and it sets how hard the tube self-limits
 
@@ -302,7 +306,7 @@ the neutrons being measured.
 
 ### The lead shield — 3 cm, all round
 
-**The head stands in 3 cm of lead, every side and the screen's face included, with 1 mm of copper
+**The tube stands in 3 cm of lead, every side and the screen's face included, with 1 mm of copper
 inside it.** What it is for is the TGF: the flash's photons at the ground are mostly hundreds of keV
 with a tail to tens of MeV, and the tube takes them as a flood it can only ride in gain collapse. 3
 cm of lead takes 300 keV down by ~10⁶, 662 keV by ~40, 1 MeV by ~11 and 5 MeV by ~4 — the bulk of
@@ -319,9 +323,15 @@ background gamma needs no shield: it is under the threshold already.
   orders above it.
 - **Order, from the tube out**: the air gap, the mu-metal, the steel, the copper, the lead. The
   lead's conductivity adds to the steel's against the stroke's transient.
-- **The mass is ~110 kg** for a shell ⌀260 × 360 mm over the steel, and the enclosure is built
-  around it: the shell stands on the enclosure's floor bracket, and the board and the tube hang
-  inside it as before.
+- **It is in two pieces, because the board passes through it**: a pot round the tube, closed under
+  the screens, its rim just under the board, and over the board a lid as wide as the pot. A flash
+  comes from above, so the lid is not the piece to leave out.
+- **The beta block hangs outside it** and looks past it at the plate. The pot reaches ~30 cm lower
+  than the block's window and hides the plate behind it: a third of what the block sees when they
+  stand side by side, a sixth at 20 cm between their axes, nothing at 30.
+- **The mass is ~110 kg** for a shell ⌀260 × 360 mm over the steel. It stands on a frame of its own
+  on the ground, which carries the enclosure too, and not on the heads' post
+  (`../../../daedalus/CONSTRUCTION.md`); the board and the tube bear none of it.
 
 ### The divider is soft, and the decoupling stops at nanofarads
 
@@ -392,7 +402,7 @@ the brightest scintillators there is and is specifically efficient for heavy cha
 |---|---|---|
 | gamma blindness | moderate — the false-capture risk | **good** |
 | lithium needed | bulk enriched Li-6 | **a `⁶LiF` screen holds a fraction of it** — the boron version none |
-| pulse-shape discrimination | weak | **the long `ZnS` tail separates by shape** |
+| a capture told from a gamma | by the peak, and a small pulse is either | **by the peak alone**, hundreds of photoelectrons against a few |
 | electronics | a photomultiplier on Helion's kV | **the same** |
 
 **Order of enquiry: `⁶LiF/ZnS(Ag)` (`EJ-426` class) → `¹⁰B/ZnS(Ag)` → a boron-lined tube.** The
@@ -406,9 +416,9 @@ does per area, and costs €5 400 a piece; weighed and not taken (`WHY.md`).
 
 **Its cost:** `ZnS(Ag)` is opaque to its own light — a powder in a binder — so the screen must stay
 thin, which caps efficiency per layer. Answer it with **area, not thickness**, the same rule as the
-beta block. A **moderator is still required** on every route: `⁶Li`, `¹⁰B` and He³ all capture
-thermal neutrons, and there are eight orders of magnitude between a fission neutron and a thermal
-one.
+beta block. **Fast neutrons want a moderator** on every route: `⁶Li`, `¹⁰B` and He³ all capture
+thermal ones, and there are eight orders of magnitude between a fission neutron and a thermal one.
+Lightning's arrive slowed already (below).
 
 #### The capture has no energy window — it is 1/v
 
@@ -482,12 +492,12 @@ the record rather than one spike, and its shape is measurable.
 
 **The counter does not stall on a near stroke.** ~10 000 counts in 100 ms is **100 kcps**, a capture
 every ~10 µs on average. Every capture opens with its ~200 ns prompt flash, and at τ ≈ 100 ns each
-prompt is its own rise on the stage's output, standing on the tail of the capture before it, so
-**a pile-up is read as its rises** — every rise is an event, its peak measured from where the
-previous tail stands at that instant. Two captures closer than ~300 ns merge into one rise, ~3 % of
-events at 100 kcps, and are told by a peak about twice a single capture's
-(`../photon/FIRMWARE.md` B6). The overflow flag stays for the rate no reading can resolve, so a
-close stroke reads as *beyond range* and never as silence.
+prompt is its own rise on the stage's output, standing on the tail of the capture before it, so **a
+pile-up is read as its rises** — every rise is an event, its peak measured from where the previous
+tail stands at that instant. Two captures closer than ~300 ns merge into one rise, ~3 % of events at
+100 kcps, and count as one; downstream puts the loss back from the rate (`../photon/FIRMWARE.md`
+B6). The overflow flag stays for the rate no reading can resolve, so a close stroke reads as *beyond
+range* and never as silence.
 
 #### The epithermal screen, and what it is not
 
@@ -510,12 +520,12 @@ hundred of them, dense through the ~200 ns prompt and sparse down the `ZnS` tail
 at 80 µs. **The channel follows its envelope**: a `THS4551` charge stage, the anode on its summing
 node, **`Rf` 4.99 kΩ ∥ `Cf` 20 pF, τ 100 ns**, so a capture's prompt is a rise of its own and the
 tail decays behind it. **One `Cf` on every head; the tube's gain is set by its high voltage**, the
-`FBX` tap trimmed so a capture in the brighter screen peaks at ~70 % of the `AD9251`'s range. **The
-tubes' own spread, 1048–1451 V for one gain, is the build's to take and not the trimmer's**: the
-fixed part of the tap's bottom leg is chosen to the tube, 0.80 V over the output's share of the
-625 MΩ — 477 kΩ at mid-travel for −1048 V, 345 kΩ for −1451 V, where the ladder has its fourth stage
-— and the trimmer's ±6 % moves the gain by 1.5 either way (`../../tubes/helion/HARDWARE.md`,
-*Regulation*).
+`FBX` tap trimmed so a capture in the brighter screen, the inner one, peaks at ~70 % of the
+`AD9251`'s range. **The tubes' own spread, 1048–1451 V for one gain, is the build's to take and not
+the trimmer's**: the fixed part of the tap's bottom leg is chosen to the tube, 0.80 V over the
+output's share of the 625 MΩ — 477 kΩ at mid-travel for −1048 V, 345 kΩ for −1451 V, where the
+ladder has its fourth stage — and the trimmer's ±6 % moves the gain by 1.5 either way
+(`../../tubes/helion/HARDWARE.md`, *Regulation*).
 
 **Every rise is an event, and its peak is the measure.** The firmware takes the prompt's peak above
 the level the stage stood at just before the rise — on a quiet baseline that is the baseline, on a
@@ -529,9 +539,10 @@ the PMMA it is a Cherenkov flash of nanoseconds, one or two photoelectrons, whic
 into a hump of its own width and one photoelectron's height. **One threshold in photoelectrons takes
 the gamma out** — every gamma, wherever it struck — and above it the two screens land at different
 heights, set by the inner screen's transmission of the outer screen's light and by each screen's own
-yield. **Two height windows sort them, thermal and epithermal**; the windows' edges are in ladder
-units, the peak against the tube's single-photoelectron peak, never in volts. `ZnS(Ag)` gives a
-capture's light with a spread of two to three, so the two populations overlap at their edges: the
+yield. **Two height windows sort them**: the lower is the outer screen's, the thermal, whose light
+has the inner one to pass; the upper is the inner one's, the epithermal. The windows' edges are in
+ladder units, the peak against the tube's single-photoelectron peak, never in volts. `ZnS(Ag)` gives
+a capture's light with a spread of two to three, so the two populations overlap at their edges: the
 neutron against gamma is clean, and the screen a capture came from is a statistical sort.
 
 **The rejection is a measured property of the screen, not a hope.** Scintacor quotes an intrinsic

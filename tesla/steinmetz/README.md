@@ -12,26 +12,27 @@
 
 ---
 
-**Steinmetz is Tesla's board under its own image: NodBus type 13, a NOD.** The image does one
-thing: it finds and classifies the mains-locked impulsive sources of a power line — arcing,
-corona, partial discharge — with the whole H7A3 given to that task and nothing else. The unit is
-the same on a vehicle roof at 80–100 km/h and on a mast at a static site; nothing is fitted or
-removed between the two.
+**Steinmetz is Tesla's board with its own program in the module: NodBus type 13, a NOD.** The
+program does one thing: it finds and classifies the mains-locked impulsive sources of a power line —
+arcing, corona, partial discharge — and nothing else runs beside it. The unit is the same on a
+vehicle roof at 80–100 km/h and on a mast at a static site; nothing is fitted or removed between the
+two.
 
-- **The board is Tesla's to the last part**, and so are the three bands. The image starts with the
-  range relay closed, **the front 20 dB down**, so the line overhead sits inside the range and the
-  lightning horizon moves in about three and a half times (`../HARDWARE.md` §2); the image is sized
-  for the line, not for the storm beyond the horizon (`FIRMWARE.md`).
+- **The board is Tesla's to the last part.** The program starts with the range relay closed, **the
+  front 20 dB down**, so the line overhead sits inside the range and the floor stands about three
+  and a half times higher (`../HARDWARE.md` §2), and with its strips set to the line's own carriers
+  and the traps that end them; it is sized for the line, not for the storm beyond the horizon
+  (`FIRMWARE.md`).
 - **It hangs on a station like any unit**, the unit end of a run: a communication board for its
   medium and the 12 V on its terminals. In a vehicle the station is a Proteus in the cabin
   (`../../proteus/`), the run **one hybrid cable to the roof** through one gland; the GNSS antenna
   sits on the windscreen, the receiver on Kronos as in every station.
-- **The record is Tesla's 4 B event**, offset and amplitude unchanged, the two type bits reading
-  **0 arc · 1 corona · 2 partial discharge · 3 UFO**; the floor and the source states ride in the
-  second NOD as on Tesla. **What the server makes of it**: TOA across units along a line whose
-  position is known is one unknown coordinate; the leading edge timed, ~1 000 firings an episode
-  give 30–35 dB, and a pair of units straddling the fault resolves ~150 m — a short list of
-  towers, and the alarm a source changing class from UFO to arc over days.
+- **The record is Tesla's 4 B event**, offset and amplitude unchanged, the two type bits reading **0
+  arc · 1 corona · 2 partial discharge · 3 UFO**; the floor and the source states ride in the second
+  NOD as on Tesla. **What the server makes of it**: TOA across units along a line whose position is
+  known is one unknown coordinate; with the leading edge timed and the scatter of ~1 000 firings an
+  episode averaged down some thirty times, a pair of units straddling the fault resolves ~150 m — a
+  short list of towers, and the alarm a source changing class from UFO to arc over days.
 
 ## How it hangs on the station
 
@@ -39,7 +40,7 @@ removed between the two.
   roof / mast                                       cabin / enclosure
   ┌─────────────────────────────┐   hybrid cable    ┌──────────────────────────────────────────────────────┐
   │ Tesla's board, Steinmetz's  │ 4 pairs + 2 cores │ PROTEUS — Mayak · Kronos · Bifrost                   │
-  │ image, type 13              │◀═════════════════▶│ port 1 — the 485 island, 4 pairs on terminals        │
+  │ program, type 13            │◀═════════════════▶│ port 1 — the 485 island, 4 pairs on terminals        │
   │   NB IN  ◀─ communication   │  one gland each   │ PWR OUT 1 — the 12 V across a barrier                │
   │           board             │                   │ Polaris on Kronos — coax — antenna on the windscreen │
   │   12V    ◀─ terminals       │                   │ Wi-Fi · modem · Ethernet · USB                       │
@@ -53,7 +54,7 @@ removed between the two.
 |---|---|
 | [`HARDWARE.md`](HARDWARE.md) | what stands around Tesla's board: the range it is set to, the link to the roof, the feed, the vehicle supply, the antenna, the enclosure. The board is `../HARDWARE.md` |
 | [`CONSTRUCTION.md`](CONSTRUCTION.md) | the vehicle mount — the box on the roof bars, the roof under the rods, the cable, the vehicle's own noise; a static site builds as Tesla |
-| [`FIRMWARE.md`](FIRMWARE.md) | the image — the record's four classes, the registers it fixes, what the head does for a moving unit, what the image leaves idle |
+| [`FIRMWARE.md`](FIRMWARE.md) | the program — the record's four classes, the registers it fixes, what the head does for a moving unit, what it leaves out |
 | [`WHY.md`](WHY.md) | Steinmetz's own graveyard; the board's is `../WHY.md` |
 
 ## Licence

@@ -23,7 +23,8 @@ wins on any conflict. A number here is read from a datasheet or computed.
 | **the 48 V onto the cable** | **LT3748 + the `ISC165N15NM6` + 750310988** (1:4.42, 14 µH) | the battery-side feed cell — worksheet below; **`G-48-S` carries it** |
 | **the 300 V onto the cable** | **LT3748 + the `ISC165N15NM6` + 750310349** (1:10, 5 µH) | **`G-300-S` carries it — ~47 W, one number.** Its input is 12 V at a station and 12 V at a remote Argus, so nothing about the board changes between them; what a port hands out is a programmed `INA237` threshold |
 | **the card's four down ports' 3.3 V** — 12 V → 3.3 V for the boards on the four down ports, its `EN` on no pin; the processor and the up port take a `TPS629206` each. **The down branch carries ~485 mA with four optical ends, ~765 mA at their ceiling, ~375 mA with four copper, the four power boards' ammeters in it** (*The fibre front*; *What a communication board costs the host's 3.3 V*) | **`LMR43620`, 2 A — the same cell one size up** | the same inductor value as the 1 A design (3.3–4.7 µH) with `I_SAT` ≥ 4 A, over the part's highest current limit, so light-load behaviour is the 1 A part's and the reserve is real (*The buck cell*) |
-| **a rail up to 600 mA on a 12 V that stays under 17 V** — the card's processor and up port; a unit whose whole board fits it (Quake); **both rails of every H7A3 board**, the processor's 1.8 V and the analogue feed — never on a MOD, whose 12 V sits behind transils clamping at ~29 V | **`TPS629206`, 600 mA** | 3–17 V in, `V_OUT` 0.6–5.5 V by divider against 0.6 V, 2.5 or 1 MHz and forced PWM or auto by one resistor on `MODE/S-CONF`, 40 ns minimum on-time, 1.1–1.7 A high-side limit, `PG`, SOT-5X3 — pin-to-pin the `TPS629203` and `TPS629210` (*The buck cell*) |
+| **a rail up to 600 mA on a 12 V that stays under 17 V** — the card's processor and up port; a unit whose whole board fits it (Quake); **the small rails of every board with a module under Linux**, the processor's and the analogue feed — never on a MOD, whose 12 V sits behind transils clamping at ~29 V | **`TPS629206`, 600 mA** | 3–17 V in, `V_OUT` 0.6–5.5 V by divider against 0.6 V, 2.5 or 1 MHz and forced PWM or auto by one resistor on `MODE/S-CONF`, 40 ns minimum on-time, 1.1–1.7 A high-side limit, `PG`, SOT-5X3 — pin-to-pin the `TPS629203` and `TPS629210` (*The buck cell*) |
+| **the 5 V of a module under Linux** — Tesla, Pip and Steinmetz, Jansky, Marconi, Photon, Positron | **`TPS62903`, 3 A** | forced PWM at 2.5 MHz behind a filter of its own, switched by the unit's processor. The cell and its parts are the light board's (`../tesla/HARDWARE.md`, *The module's 5 V*) |
 | **the lasers** (`G-O-10-10` · `G-O-2-100`) | **the host's 3.3 V through the module's own π filter — no buck, no LDO** | the TX half is digitally keyed, so ripple does not reach anything that cares and an LDO there would only burn watts; the RX half is the one that has to *hear*, so it takes its 3.3 V through the module's own π filter on the host's rail. The seat carries local bulk. **The draw is ~105 mA at a sending end and ~55 mA at a receiving end on average, 175 and 125 mA at most** — every module this project fits reads `I_TX + I_RX` = 100 mA on its own sheet, the receiver ~25 mA and the laser ~75 of it, and the data laser is dark between slots (*The fibre front*) |
 | **the 300 V off the cable** | **`LT8316` + `FCD260N65S3`** + `11328-T078` (8:1:1, 670 µH) or `11338-T195` (14:1:1.7, 1000 µH) → 12 V | **the `G-300-U` pair carries it — 40 W on `G-300-U-40`, 6 W on `G-300-U-6`.** `G-300-U` without a suffix means both: what the two boards do not share is the winding with its shunt and resistors, the bank, the output's capacitors and the `ID` |
 | **the 48 V off the cable on Quake's strip**, the one unit that carries its end of the run itself | **`LM5017`**, an isolated buck → 10 V | the circuit and its values are the strip's own (`../quake/HARDWARE.md`, *The feed*) |
@@ -54,9 +55,9 @@ the two must not be confused when a figure is read:
 
 **Three things follow from stating it.**
 
-- **`G-48-S` delivers ~25 W at the real low corner**, and ~24 W at the 11 V reserve floor —
-  `I_pk` 10.0 A at `R_SENSE` 9 mΩ, 28.7 W in, 4 W of loss (*Where the loss actually goes*). **A 3 W
-  measuring unit therefore sits eight times under the cell**, and a far end at ~20 W just inside it.
+- **`G-48-S` delivers ~25 W at the real low corner**, and ~24 W at the 11 V reserve floor — `I_pk`
+  10.0 A at `R_SENSE` 9 mΩ, 28.7 W in, 4 W of loss (*Where the loss actually goes*). **A 4 W
+  measuring unit therefore sits six times under the cell**, and a far end at ~20 W just inside it.
 - **`G-300-S`'s input window is the family's own**, 12–13.5 V with the same reserve.
 - **A reserve corner is still a rating corner.** Nothing is re-specified to 12 V: the switches,
   the clamps and the windings still have to survive 11 V and 15 V. What changes is which number a
@@ -71,7 +72,7 @@ different converter.**
 
 | board | the cell | **what it delivers** | **what stops it** |
 |---|---|---|---|
-| **every buck** | `LMR43610` (1 A) · `LMR43620` (2 A, the card's port rail) · `TPS629206` (600 mA, the small rail and the H7A3 boards) | the part's rating, `V_OUT ≤ 0.95·V_IN` | **the part's own current.** One buck per rail; **40–50 % of the rating on average, 70 % at the ceiling** (*The low rails*) |
+| **every buck** | `LMR43610` (1 A) · `LMR43620` (2 A, the card's port rail) · `TPS629206` (600 mA, the small rail and the boards with a module) · `TPS62903` (3 A, the module's 5 V) | the part's rating, `V_OUT ≤ 0.95·V_IN` | **the part's own current.** One buck per rail; **40–50 % of the rating on average, 70 % at the ceiling** (*The low rails*) |
 | **`G-48-S`** | **`LT3748` + the `ISC165N15NM6`** + **750310988**, 1:4.42, 14 µH, `R_SENSE` **9 mΩ** | **~25 W delivered** — `I_pk` **10.0 A** at the guaranteed 90 mV threshold, 41 kHz at full load, ~250 kHz at the most, on a 5 W load | **the winding.** `I_SAT` **15 A min**: the 110 mV threshold corner lands at 12.2 A, **81 % of saturation**, and that is what fixes the shunt |
 | **`G-48-U`** | **`LT3748` + the `ISC165N15NM6`** + **750311607**, 2.5:1, 14 µH, `R_SENSE` **15 mΩ** | **24 W at 12 V out**, ~21 W behind `G-48-S` — `I_pk` **3.0 A**, 447 kHz at the rated point; the shunt allows 6.0 A at 90 mV, ~49 W | **the source cell, not this board.** The shunt is fixed by the winding rule (*The one rule that screens a transformer*); its 110 mV corner is 7.33 A, **77 %** of the 9.5 A saturation. `V_IN(MAX)` is **50 V**, not 75 — the feed is a regulated 48 V. The winding does not set the output voltage, `R_FB`/`R_REF` do |
 | **`G-300-S`** | **`LT3748` + the `ISC165N15NM6`** + **750310349**, 1:10, 5 µH, `R_SENSE` **5.5 mΩ** | 300 V out, **~47 W declared** — `I_pk` **12.1 A**, 141 kHz, 52 W in and 5 W of loss, held there by the `INA237` threshold; the shunt allows 16.4 A at the guaranteed 90 mV, ~63 W. **One number at both ends**: the input is 12 V at a station and 12 V at a remote Argus | **the winding rule** (*The one rule that screens a transformer*): 4.41 µH needed at 5.5 mΩ against 4.5 µH at the winding's low corner. The 110 mV corner is 20.0 A, **80 % of the 25 A typical saturation** |
@@ -1047,22 +1048,25 @@ on a few slow lines and not on a whole board. Everything at 1.8 V is not on: the
 lasers and the Galvani body are held by 3.3 V parts for availability and support, so converting
 the station would mean translators everywhere instead of on the boards with the lower rail.
 
-**The H7A3 boards take two `TPS629206` straight off the 12 V, no cascade.** One makes the
-processor's **1.8 V at 1 MHz in forced PWM** — 12 → 1.8 V is a 15 % duty, 150 ns of on-time, 122 ns
-at the 14.7 V the unit board's transil lets through, against the part's 40 ns minimum; at 2.5 MHz
-it would be 49 ns, which is why this rail runs at 1 MHz. The other makes the **analogue feed at 2.5
-MHz in forced PWM**: **5.4 V** on Tesla (its 5 V analogue LDOs, 0.4 V over their output) and **4.0
-V** on `Quark-Photon` and `Quark-Neutron/Positron` (their clean 3.3 V LDOs); Tesla's 3.3 V
-interface rail is a third. **The digital supplies of the converters — `IOVDD`, `DRVDD`, `DVDD` —
-take the processor's rail through the shielded 2.2 µH into 10 µF + 100 nF, then the bead
-`GZ2012D601TF` into 100 nF at the pin, not a regulator of their own**, and the MCU's `VDDA`/`VREF+`
-take it through the shielded 2.2 µH into 10 µF + 100 nF, the buck-noise inductor
-(`../core/POWER.md`, *The filter parts*); the analogue supplies keep their LDOs, and a converter's
-quiet analogue 1.8 V takes a **`TPS7A2018`** of its own where it is the converter's analogue core
-(the `AD9251`'s `AVDD` on the scintillation boards); Tesla's `ADS127L14` takes its `AVDD2` off the
-processor's 1.8 V through the inductor and the bead, its sheet allowing 1.74–5.5 V. The board
-documents carry the trees (`../tesla/HARDWARE.md` §6, `../jansky/HARDWARE.md`,
-`../marconi/HARDWARE.md`, `../quark/tubes/HARDWARE.md`, `../pluvius/HARDWARE.md`).
+**The boards with a module under Linux take `TPS629206`s straight off the 12 V, no cascade.** On the
+light board — Tesla's, which is Pip's, Steinmetz's and Jansky's too — and on Marconi one makes the
+processor's **1.8 V at 1 MHz in forced PWM**: 12 → 1.8 V is a 15 % duty, 150 ns of on-time, 122 ns
+at the 14.7 V the unit board's transil lets through, against the part's 40 ns minimum; at 2.5 MHz it
+would be 49 ns, which is why this rail runs at 1 MHz. `Quark-Photon` and `Quark-Neutron/Positron`
+run their processor at 3.3 V, the level of the module's port. Another makes the **analogue feed at
+2.5 MHz in forced PWM**: **5.4 V** on the light board (its 5 V analogue LDOs, 0.4 V over their
+output) and **4.0 V** on Marconi and the two scintillation boards (their clean 3.3 V LDOs); the
+light board's 3.3 V interface rail is a third. The module's 5 V is the `TPS62903`'s alone. **The
+digital supplies of the converters — `IOVDD`, `DRVDD`, `DVDD` — take the processor's rail through
+the shielded 2.2 µH into 10 µF + 100 nF, then the bead `GZ2012D601TF` into 100 nF at the pin, not a
+regulator of their own**, and the MCU's `VDDA`/`VREF+` take it through the shielded 2.2 µH into 10
+µF + 100 nF, the buck-noise inductor (`../core/POWER.md`, *The filter parts*); the analogue supplies
+keep their LDOs, and a converter's quiet analogue 1.8 V takes a **`TPS7A2018`** of its own where it
+is the converter's analogue core (the `AD9251`'s `AVDD` on Marconi and the scintillation boards);
+the light board's converter takes its `AVDD2` off the 3.3 V interface rail through the inductor and
+the bead, its sheet allowing 1.74–5.5 V. The board documents carry the trees (`../tesla/HARDWARE.md`
+§6, `../marconi/HARDWARE.md`, `../quark/scintillation/photon/HARDWARE.md`,
+`../quark/tubes/HARDWARE.md`, `../pluvius/HARDWARE.md`).
 
 **Placed, not parked.** No switching frequency this family can buy is outside every measuring band,
 and the island flyback sweeps with its load anyway, so the rule for a converter that shares a box
@@ -1072,9 +1076,8 @@ filtered**, so the converter's frequency stays on its board (`README.md`, *Conve
 boards*). The converter's own spectrum — fixed, swept by its load or spread by the part — is then
 not a criterion. Where a board parks its own buck on its own sampling grid, that is the board's
 business (`../tesla/HARDWARE.md`). **The criterion is a bench measurement rather than arithmetic:**
-the spur coupled into the receiver's chain input must stay under **65 mV** for the folded product to
-sit under the noise floor of a 16 kHz analysis strip (`../tesla/HARDWARE.md` §2, §5); a sane layout
-clears that by two to three orders.
+no line of a converter may stand more than 3 dB out of the receiver's own floor
+(`../tesla/HARDWARE.md` §6).
 
 ## Feed telemetry — INA237, at both ends of a run that leaves the ground
 
@@ -1168,12 +1171,12 @@ The rest of the front:
   why it is this member of the family and not `ISO1640`/`1641`**: channel A carries `A_SEL` down to
   the `INA237`'s `A0` (`INA` pin 4 on the host side → `OUTA` pin 13 on the measuring side), channel
   B carries `ALERT` up (`INB` pin 12 → `OUTB` pin 5). Side 1 is 3.0–5.5 V, side 2 2.25–5.5 — **it
-  does not take 1.8 V**, so on an H7A3 board the I²C crosses a level shifter on the unit board,
-  never here. Its host side runs on the host's 3.3 V — the card's over the port connector on a
-  source board, the unit's rail on a unit board. **The channel defaults fall the right way**: an
-  output goes low when its input is open or its input side is unpowered, so an unwired `A_SEL` lands
-  the board on the base address by itself, and a dark board reads *no alarm* with `APOL` = 1 at the
-  `INA237`. **`DW-16`, and it is the only package this member has** — reinforced: **5000
+  does not take 1.8 V**, so where a unit's processor runs at 1.8 V the I²C crosses a buffer on its
+  own board, never here. Its host side runs on the host's 3.3 V — the card's over the port connector
+  on a source board, the unit's rail on a unit board. **The channel defaults fall the right way**:
+  an output goes low when its input is open or its input side is unpowered, so an unwired `A_SEL`
+  lands the board on the base address by itself, and a dark board reads *no alarm* with `APOL` = 1
+  at the `INA237`. **`DW-16`, and it is the only package this member has** — reinforced: **5000
   V<sub>RMS</sub> isolation, 1500 V<sub>RMS</sub> working, 10 kV surge**, which is what the 300 V
   boards want anyway. **One part carries the whole front's crossing**: the I²C, the address down and
   the alarm up, so no photorelay is fitted on a power board at all (`WHY.md`). **`ENABLE` drives the
@@ -1327,13 +1330,13 @@ below it saturates before the limit acts. At the base draw the 2 A part costs 2�
 efficiency (~20 mW) for its bigger gates; at 1 A it is the better part.
 
 **The small cell — `TPS629206`, 600 mA — is the card's processor rail and its up-port rail, a unit
-whose whole board fits it — Quake — and both rails of every H7A3 board**: on the 12 V wire's 11–15
-V, inside the part's 17 V recommended input, and behind the input's `5.0SMDJ14A`, which breaks down
-at 15.6–17.2 V at 10 mA, under the part's 18 V absolute maximum, and clamps at 23.2 V at its full
-216 A (Littelfuse 5.0SMDJ, revised 08/26/20). **It reaches the 18 V only at ~29 A** — an estimate, a
-straight line between those two points, ~28 mΩ, as the sheet gives no curve — and nothing on the
-card's 12 V drives that current above 15.6 V: the pack holds the node at 14.4 V at most, the MPPT
-charges the pack ahead of the BMS and never reaches the fuse field without it
+whose whole board fits it — Quake — and the small rails of every board with a module**: on the 12 V
+wire's 11–15 V, inside the part's 17 V recommended input, and behind the input's `5.0SMDJ14A`, which
+breaks down at 15.6–17.2 V at 10 mA, under the part's 18 V absolute maximum, and clamps at 23.2 V at
+its full 216 A (Littelfuse 5.0SMDJ, revised 08/26/20). **It reaches the 18 V only at ~29 A** — an
+estimate, a straight line between those two points, ~28 mΩ, as the sheet gives no curve — and
+nothing on the card's 12 V drives that current above 15.6 V: the pack holds the node at 14.4 V at
+most, the MPPT charges the pack ahead of the BMS and never reaches the fuse field without it
 (`../daedalus/CONSTRUCTION.md`), and a remote Argus's 12 V is a unit power board's, limited to 3.33
 A. **Only a pack of the wrong voltage is left**: a 24 V one holds the node near 23 V until the fast
 fuse clears, and the `TPS629206` may not survive it; at a unit, on the unit power board's regulated
@@ -1991,12 +1994,12 @@ communication board carries a buck or a terminal**: it takes 3.3 V from the host
 ### The `ID` resistors — every value on both scales
 
 **One resistor per body, to ground, read by the host against its own 10 kΩ (1 %) to 3.3 V** — or to
-1.8 V on an H7A3 host; the reading is a ratio and does not care. **ONE scale serves both bodies**:
-the two sockets are two ADC pins and could not confuse a host, but a number that means two things
-confuses a person, so no value is ever issued twice. **The windows are ±0.025 of full scale.**
-JLCPCB's Basic and Preferred values land every ratio within 0.009 of its nominal and 1 % parts on
-both sides move it by at most ±0.005, so the worst is 0.014 inside the 0.025; a 12-bit ADC resolves
-0.00024 and is not in the argument.
+1.8 V on a host that runs at 1.8 V; the reading is a ratio and does not care. **ONE scale serves
+both bodies**: the two sockets are two ADC pins and could not confuse a host, but a number that
+means two things confuses a person, so no value is ever issued twice. **The windows are ±0.025 of
+full scale.** JLCPCB's Basic and Preferred values land every ratio within 0.009 of its nominal and 1
+% parts on both sides move it by at most ±0.005, so the worst is 0.014 inside the 0.025; a 12-bit
+ADC resolves 0.00024 and is not in the argument.
 
 | body | board or host | resistor, JLCPCB Basic or Preferred | reads |
 |---|---|---|---|
@@ -2004,7 +2007,7 @@ both sides move it by at most ±0.005, so the worst is 0.014 inside the 0.025; a
 | data, on `ID_RET` | **a card** — Bifrost or Argus, one code for both | **1.8 kΩ** | 0.15 |
 | data, on `ID_RET` | **Palatine** | **2.4 kΩ** | 0.20 |
 | data, on `ID_RET` | **Sputnik** | **3.3 kΩ** | 0.25 |
-| data, **on `ID` AND on `ID_RET`** | **`GNSS`** — every port carrying the NMEA time stream, at both ends: Kronos's two RX/TX + PPS sockets, and Polaris, a Sputnik's clock run or a Pip's or a Jansky's `TIME OUT` facing them | **5.6 kΩ** | 0.35 |
+| data, **on `ID` AND on `ID_RET`** | **`GNSS`** — every port carrying the NMEA time stream, at both ends: Kronos's two RX/TX + PPS sockets, and Polaris or a Sputnik's clock run facing them by an in-box cable. A Pip's or a Jansky's run ends on a communication board at both ends, and its own code is what is read | **5.6 kΩ** | 0.35 |
 | data | `G-I-N-025`, two pairs | **6.8 kΩ** | 0.40 |
 | data | **`G-I-M-005`** | **8.2 kΩ** | 0.45 |
 | data | `G-O-10-10` | **10.0 kΩ** | 0.50 |
@@ -2521,7 +2524,7 @@ that needs them; a board's own drawing then carries only what is its own:
 
 | cell | who instantiates it |
 |---|---|
-| **the buck cell** — `LMR43610`, the worksheet above; `LMR43620` the same cell one size up; `TPS629206` the small one | every host, on its own board: a unit's buck · the card (`LMR43620` and two `TPS629206`) · Quake (the strip one `TPS629206`, the plate two) · the MODs (`LMR43610` — the basic set; Pluvius twice, its 5.67 V branch too) · the H7A3 boards (two `TPS629206`, Tesla three) · Mayak, Kronos. **No Galvani sheet instantiates it** |
+| **the buck cell** — `LMR43610`, the worksheet above; `LMR43620` the same cell one size up; `TPS629206` the small one | every host, on its own board: a unit's buck · the card (`LMR43620` and two `TPS629206`) · Quake (the strip one `TPS629206`, the plate two) · the MODs (`LMR43610` — the basic set; Pluvius twice, its 5.67 V branch too) · the boards with a module (two `TPS629206`, the light board three, and the module's `TPS62903`) · Mayak, Kronos. **No Galvani sheet instantiates it** |
 | **the feed cell** — `LT3748` + the `ISC165N15NM6` + `R_SENSE` + its catalogue winding, off the 12 V tapped on the board's terminals | `G-48-S` · `G-300-S` · `G-24-S`, where `ENABLE` is the switch and the cell stands off between runs |
 | **the cable-side island cell** — `R_SNS` + the feedback divider and `R_TC` + the leakage clamp + the compensation, on the `LT8316` the DCM network too, **the controller follows the input voltage**: `LT3748` + the `ISC165N15NM6` on **`G-48-U`** off 48 V; `LT8316` + `FCD260N65S3` on **`G-300-U`** off 300 V (*Choosing the FET*) | `G-48-U` · `G-300-U-6` · `G-300-U-40` |
 | **the 12 V output** — the island's output onto the two-pole terminal, the only place 12 V leaves the board; no buck, nothing to switch | `G-48-U` · `G-300-U-6` · `G-300-U-40` |

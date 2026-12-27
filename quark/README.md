@@ -19,8 +19,9 @@
 >   one H523 board, **the unit `Quark-Tubes`, NodBus mini type 2**, counts only. The tube heads —
 >   Photon's GM tubes, Helion, Gadolin/Rhodion — carry no MCU.
 > - **[Quark-Scintillation](scintillation/)** — **low voltage.** Scintillators read by electronics
->   on two H7A3 boards, `Quark-Photon` and `Quark-Neutron/Positron`: **the NODs Photon (type 9) and
->   Positron (type 11)**, with `Neutron` a channel of the second, counts and energy.
+>   on two boards with a module under Linux, `Quark-Photon` and `Quark-Neutron/Positron`: **the
+>   NODs Photon (type 9) and Positron (type 11)**, with `Neutron` a channel of the second, counts
+>   and energy.
 >
 > **`Quark` alone is this folder and the part as a whole — never a unit and never a board.** Every
 > board carries the family's prefix, so its build is read off its name. Photon stands in both
@@ -53,8 +54,8 @@ reserved for `Neutron`** — standing on **two** boards whose physics and front 
 | detects by | gas ionisation, counted as pulses | scintillation light, digitised as a waveform |
 | heads | GM behind graded Pb (Photon's tube build) · He³ / BF₃ (Helion) · Gadolin/Rhodion | CsI(Tl)+SiPM+PIN (γ) · 25 mm plastic block+SiPM (β) · two-screen stack + photomultiplier (n, `Neutron`, `scintillation/neutron/HARDWARE.md`) |
 | high voltage | **yes** — ~400 V for GM, 1300–1600 V for the He³ tube on a 1300–2000 V source | **nothing above ~36 V on the SiPMs and the PIN**; `Neutron`'s photomultiplier on the kV source, ~1.2 kV (`tubes/helion/HARDWARE.md`) |
-| MCU | **STM32H523** | **STM32H7A3IIT6**, the ordinary **−40…+85 °C** grade — and it is the **converter**, not the compute or the memory, that asks for it |
-| converter | none — pulses land on timer inputs and EXTI | **`AD9251-80`** — dual 14-bit, 80 Msps, interleaved on the PSSI: **88.080384 MHz on the pins, 21 × 2²¹ = 44.040192 MSPS a channel** |
+| processors | **STM32H523** | **STM32H523** for the time, the bias and the bus · **ArmSoM `CM1`**, an RK3506J with 512 MB, −40…+85 °C, for the samples |
+| converter | none — pulses land on timer inputs and EXTI | **`AD9251BCPZ-80`** — dual 14-bit, 80 Msps, both channels in turn straight into the module: **88.080384 million words a second, 21 × 2²¹ = 44.040192 MSPS a channel** |
 | yields | **counts** — four derived channels: beta · soft γ · hard γ · neutron | **counts and energy** — the pulse area is the deposited energy, so a real dose follows |
 | payload | the 8 B mini payload: four 16-bit fields, the counts `uint16`, `beta` and `soft γ` `int16`, **accumulators reset on the second boundary** ([`tubes/BUS.md`](tubes/BUS.md)) | the one 32 B scintillation record every frame — count · energy sum · largest event · 12 energy bands on Photon, 10 and the two neutron counts on Positron, no flags — every field an accumulator reset on the second ([`scintillation/photon/BUS.md`](scintillation/photon/BUS.md)) |
 | cost | low | high; the crystal assembly is ~60 % of a head's BOM |
@@ -62,8 +63,8 @@ reserved for `Neutron`** — standing on **two** boards whose physics and front 
 **The spectrum stays local either way** — the scintillation units compute their histograms on the
 board and ship the record (count · energy sum · largest event · the bands, every frame — the mean,
 the median and the dose follow from the sum downstream), or, switched by a register, the list of
-particle energies for calibration and research; the histogram leaves rarely or on request
-(`scintillation/photon/BUS.md`).
+particle energies for calibration and research; the histogram leaves on request alone, register
+`0x001B` (`scintillation/photon/FIRMWARE.md` B8).
 
 **The clock arrives with the bus either way.** Quark-Tubes, a mini-NOD, captures its segment's rung
 on a **timer, not on HSE** (`../core/blocks/nodbus.md`). The scintillation NODs stand behind a
@@ -87,9 +88,10 @@ network pins *which* one. Full mechanics in
 emit. Calibration against Am-Be or Cf-252 is optional and is an institution's, never a workshop's.
 
 - **High voltage** — ~400 V on the GM tubes, 1300–1600 V on the He³ tube from a source tapped to
-  2000 V, up to 3000 V corona: lethal in every case. Insulation, a discharge path (the capacitors
-  hold their charge after power-off), a closed enclosure, no exposed terminal; above ~2 kV creepage
-  and potted joints.
+  2000 V, up to 3000 V corona, −1200 V on the base of `Neutron`'s photomultiplier, whose glass may
+  stand at it too: lethal in every case. Insulation, a discharge path (the capacitors hold their
+  charge after power-off), a closed enclosure, no exposed terminal; above ~2 kV creepage and potted
+  joints.
 - **Beryllium is never machined** — its dust causes berylliosis, sensitisation years later, at
   µg/m³. Graphite is the reflector; beryllium only as a sealed finished part, if ever.
 - **Lead** — wound from foil, never melted indoors; hands washed, kept from food.
@@ -109,7 +111,7 @@ emit. Calibration against Am-Be or Cf-252 is optional and is an institution's, n
    one 400 V module for every GM tube; the kV source for the tube
 
    QUARK-SCINTILLATION — LOW VOLTAGE
-   CsI(Tl) + SiPM + PIN ─────────────────────────▶ QUARK-PHOTON (H7A3 · AD9251) ──▶ Photon, type 9
+   CsI(Tl) + SiPM + PIN ─────────────────────────▶ QUARK-PHOTON (AD9251 · CM1) ───▶ Photon, type 9
    the plastic block + SiPM ─────────────────────┐
    the two-screen stack + the photomultiplier ───┴──▶ QUARK-NEUTRON/POSITRON ──▶ Positron, type 11
 ```
@@ -135,7 +137,7 @@ quark/                Quark — the radiation part
 |---|---|
 | [`tubes/`](tubes/) | **Quark-Tubes, high voltage** — the unit and its one board (mini type 2), the GM head, the He³ head, the Gadolin/Rhodion ring |
 | [`scintillation/`](scintillation/) | **Quark-Scintillation, low voltage** — the group: Photon, Positron, Neutron |
-| [`scintillation/photon/`](scintillation/photon/) | Quark-Scintillation — the gamma unit, `Quark-Photon`; also the H7A3 layer both LV boards share, the scintillation physics, the record contract and the one firmware image |
+| [`scintillation/photon/`](scintillation/photon/) | Quark-Scintillation — the gamma unit, `Quark-Photon`; also what both LV boards share, the scintillation physics, the record contract and the two programs |
 | [`scintillation/positron/`](scintillation/positron/) | Quark-Scintillation — the beta unit on `Quark-Neutron/Positron` |
 | [`scintillation/neutron/`](scintillation/neutron/) | Quark-Scintillation — `Neutron`, the photomultiplier channel on the Positron board, type 10 reserved |
 | [`tubes/helion/`](tubes/helion/) | Quark-Tubes — Helion, the He³ / BF₃ tube, and the kV source |

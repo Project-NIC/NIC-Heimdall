@@ -13,11 +13,11 @@ němu jen ty měřicí moduly, které místo potřebuje.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-red.svg)](https://opensource.org/licenses/MIT)
 [![License: CERN-OHL-P v2](https://img.shields.io/badge/License-CERN--OHL--P%20v2-red.svg)](https://ohwr.org/cern_ohl_p_v2.txt)
-![Version: 0.6 — concept](https://img.shields.io/badge/version-0.6%20concept-blue.svg)
+![Version: 0.6.1 — concept](https://img.shields.io/badge/version-0.6.1%20concept-blue.svg)
 
 </div>
 
-> ⚠️ **Koncept 0.6:** architektura, přenosový protokol a archiv jsou propracované do hloubky,
+> ⚠️ **Koncept 0.6.1:** architektura, přenosový protokol a archiv jsou propracované do hloubky,
 > archiv a přenositelné knihovny firmwaru jsou napsané a otestované na počítači; nic nebylo
 > postaveno ani spuštěno na hardwaru: žádná deska nebyla vyrobena, žádný senzor kalibrován, vrstva
 > firmwaru u desek není napsaná.
@@ -58,7 +58,7 @@ je vlastností nasazení, ne stanice: data se předávají sítím, které už e
                                                   card pressed on Kronos's time bus ribbon is a Bifrost
 
    Every cable that leaves the enclosure crosses a GALVANI board — isolation, protection and
-   the spur's feed. Inside the enclosure there is no 485 at all and a unit's link is a CABLE; Kronos's time
+   the spur's feed. Inside the enclosure a unit's link is a plain CABLE and no 485; Kronos's time
    bus to the cards is M-LVDS (kronos/HARDWARE.md).
 ```
 
@@ -90,15 +90,15 @@ Stránky jsou psané pro zkušené stavitele: dávají topologii a zdůvodnění
 | | měří | senzorová část | MCU |
 |---|---|---|---|
 | **[Quake](quake/)** | pohyb půdy a lokální události, plus náklon; jedno ze dvou provedení pomalé magnetické pole, druhé i nejslabší místní otřesy | v obou dva MEMS: tichý `ADXL355` a `SCH16T-K01` s rozsahem ±8 g a gyroskopem. **Proužek** — úzká deska v trubce ve vyvrtané díře, za ní volitelně `RM3100` na vlastní destičce. **Deska** — tři geofony a převodník `ADS127L14`, na klidné místo | STM32H523 |
-| **[Tesla](tesla/)** | VLF sferiky — blesky, rychlé pole B, časování TGF; tatáž deska je Pip a Steinmetz s vlastním obrazem firmwaru | **tři feritové tyče** po 120° na komolém kuželu, diferenciální transimpedanční vstup, čtyřkanálový 24bitový převodník ΔΣ (`ADS127L14`) na 2²⁰ SPS, vlastní DSP | STM32H7A3 |
-| **[Pip](tesla/pip/)** | oblast D — úrovně nosných VLF/LF (SID) a dlouhovlnný čas pro stanici bez GNSS | **deska Tesly s vlastním obrazem firmwaru**; typ NodBus 12. Pozdržen kvůli pokrytí vysílači, dokončen jako popis | STM32H7A3 |
-| **[Steinmetz](tesla/steinmetz/)** | poruchy na elektrických vedeních — oblouk, koróna, částečné výboje — z vozidla při 80–100 km/h nebo z pevného místa | **deska Tesly s vlastním obrazem firmwaru**; typ NodBus 13. Ve vozidle visí na Proteu v kabině přes jeden hybridní kabel | STM32H7A3 |
-| **[Jansky](jansky/)** | celé dlouhovlnné pásmo 5–512 kHz najednou — blesky, oblouky na elektrických vedeních, až 1024 nosných, časové kódy, veřejné zprávy o počasí a výstrahy | **tři tyče a vstup Tesly**, `ADS127L14` na 2²⁰ SPS a modul s Linuxem, který v jedné jednotce dělá to, co Tesla, Pip a Steinmetz po jednom | STM32H523 + `AM6252` |
+| **[Tesla](tesla/)** | VLF sferiky — blesky, rychlé pole B, časování TGF; tatáž deska je Pip a Steinmetz s vlastním programem | **tři feritové tyče** po 120° na komolém kuželu, diferenciální transimpedanční vstup, 24bitový převodník ΔΣ s 1,4 milionu vzorků za sekundu na tyč (`ADS127L18`, dva kanály na tyč) a modul s Linuxem, který signál zpracuje | STM32H523 + `RK3506J` |
+| **[Pip](tesla/pip/)** | oblast D — úrovně nosných VLF/LF (SID) a dlouhovlnný čas pro stanici bez GNSS | **deska Tesly s vlastním programem**; typ NodBus 12. Pozdržen kvůli pokrytí vysílači, dokončen jako popis | STM32H523 + `RK3506J` |
+| **[Steinmetz](tesla/steinmetz/)** | poruchy na elektrických vedeních — oblouk, koróna, částečné výboje — z vozidla při 80–100 km/h nebo z pevného místa | **deska Tesly s vlastním programem**; typ NodBus 13. Ve vozidle visí na Proteu v kabině přes jeden hybridní kabel | STM32H523 + `RK3506J` |
+| **[Jansky](jansky/)** | celé dlouhovlnné pásmo 5–512 kHz najednou — blesky, oblouky na elektrických vedeních, až 1024 nosných, časové kódy, veřejné zprávy o počasí a výstrahy | **deska Tesly s výkonnějším linuxovým modulem**, který v jedné jednotce dělá to, co Tesla, Pip a Steinmetz po jednom | STM32H523 + `AM6254` |
 | **[Marconi](marconi/)** | oblasti E a F — celé krátkovlnné pásmo 0,5–30 MHz najednou: až 1024 stanic, sondovací vysílače, únik, směr, celé spektrum jednou za sekundu | dvě zkřížené smyčky z měděné trubky do přímého vzorkování, `AD9251` na 2²⁶ pro každou smyčku, a modul s Linuxem | STM32H523 + `RK3576J` |
 | **[Sputnik](sputnik/)** | integrální ionosféra — celkový obsah elektronů (TEC); a čas stanice, je-li osazen | vícepásmový přijímač GNSS `UM980`; pět slotů uzlů na jedné desce | STM32H523 |
 | **[Palatine](palatine/)** | meteorologický základ — teplota/vlhkost vzduchu ve 2 m a 5 cm nad trávou, tlak, vítr, sluneční záření, UV, výška sněhu, srážky, vlhkost a teplota půdy, ovlhčení listů; a **[Chinook](palatine/chinook/)**, z čeho se skládá vzduch — kupované jednotky na týchž větvích | **žádný vlastní senzor** — čtyři izolované větve ModBus, kupované sondy RS-485 specifikované tím, co musí splnit, a vlastní MODy níže | STM32H523 |
-| **[Photon](quark/scintillation/photon/)** | γ / rentgenové záření — počet, součet energií, největší událost, dvanáct energetických pásem, v každém rámci, akumulováno za sekundu | deska `Quark-Photon`: krychle CsI(Tl) + SiPM a PIN dioda jako jedno měření přepínané podle energie | STM32H7A3 |
-| **[Positron](quark/scintillation/positron/)** | beta, obou znamének — a dva neutronové počty z téže krabice | deska `Quark-Neutron/Positron`: blok plastového scintilátoru 25 mm + SiPM; stínítka `⁶LiF/ZnS(Ag)` od [`Neutron`](quark/scintillation/neutron/) čtená fotonásobičem jako jeho první kanál — je pro něj rezervován typ 10 | STM32H7A3 |
+| **[Photon](quark/scintillation/photon/)** | γ / rentgenové záření — počet, součet energií, největší událost, dvanáct energetických pásem, v každém rámci, akumulováno za sekundu | deska `Quark-Photon`: krychle CsI(Tl) + SiPM a PIN dioda jako jedno měření přepínané podle energie, a modul s Linuxem | STM32H523 + `RK3506J` |
+| **[Positron](quark/scintillation/positron/)** | beta, obou znamének — a dva neutronové počty z téže krabice | deska `Quark-Neutron/Positron`: blok plastového scintilátoru 25 mm + SiPM; stínítka `⁶LiF/ZnS(Ag)` od [`Neutron`](quark/scintillation/neutron/) čtená fotonásobičem jako jeho první kanál — je pro něj rezervován typ 10; tentýž modul | STM32H523 + `RK3506J` |
 | **[Argus](bifrost/argus/)** | nic — nese čtyři segmenty mini a skládá jejich záznamy 8 B do svého vlastního | karta (výše) | STM32H523 |
 
 **Jednotky NodBus mini** (rámec 16 B, payload 8 B, za Argusem):
@@ -184,9 +184,10 @@ Sběrnice, adresy a napájení celé: [`PRINCIPLE.md`](PRINCIPLE.md); jádro uzl
 
 Lákavá „jednoduchá“ stanice posílá svůj surový signál ven a přemýšlení nechá na serveru. Je to
 falešná úspora na tom jediném rozpočtu, který svazuje bezobslužný solární uzel: **energii.** DSP na
-okraji stojí pár miliampér na procesoru, který stejně běží; streamování surových dat drží zaměstnané
-**rádio**, a rádio je žrout. **Takže složitý uzel je ten s nízkou spotřebou** — a spotřeba není
-číslo o výdrži baterie, je to cena stanice, protože spotřeba lineárně škáluje solár i úložiště.
+okraji stojí pár miliampér na malém procesoru a watt nebo dva tam, kde se počítá celé pásmo; totéž
+pásmo posílané surově je sto megabitů za sekundu i víc a drží celý den zaměstnané **rádio**, a rádio
+je žrout. **Takže složitý uzel je ten s nízkou spotřebou** — a spotřeba není číslo o výdrži baterie,
+je to cena stanice, protože spotřeba lineárně škáluje solár i úložiště.
 
 Stejná doktrína platí pro data: **ukládej změnu, ne surová data** · **detekce, ne metrologie** —
 vědět, *že* se něco stalo, je jeden práh, absolutní tok je místo, kde se náklady násobí.
@@ -202,10 +203,10 @@ existujícímu agregátoru je na jeho straně triviální vložení, ne nová pi
 
 | co | zhruba |
 |---|---|
-| základ — Mayak, Kronos, karta, Palatine, Hermes; akumulátor 8 kWh a panel 570 W; skříň, šachta, stožár a uzemnění; kupovaná meteorologická sada | **~$3–4 k**, polovina z toho akumulátor, panel a konstrukce |
-| jednotka úrovně DSP — Tesla, Jansky, Marconi, deska Quark-Scintillation — se svým párem Galvani a kabelem | **~$0,5–0,8 k** za kus |
+| základ — Mayak, Kronos, karta, Palatine, Hermes; akumulátor 8 kWh a panel 690 W; skříň, šachta, stožár a uzemnění; kupovaná meteorologická sada | **~$3–4 k**, polovina z toho akumulátor, panel a konstrukce |
+| jednotka s linuxovým modulem — Tesla, Jansky, Marconi, deska Quark-Scintillation — se svým párem Galvani a kabelem | **~$0,5–0,8 k** za kus |
 | jednotka H523 — Quake, Gauss, Pascal, Pluvius — se svým párem Galvani a kabelem | **~$0,2–0,5 k** za kus |
-| **plná stanice**, základ a pět nebo šest jednotek | **~$7–9 k** |
+| **plná stanice**, základ a pět nebo šest jednotek | **~$6–9 k** |
 
 | rozsah | stanic | rozestup | @ ~$4 k (základ) … ~$8 k (plná) | = světových vojenských výdajů |
 |---|---|---|---|---|

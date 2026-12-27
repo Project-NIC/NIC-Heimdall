@@ -12,11 +12,11 @@
 
 ---
 
-**Pip is Tesla's board under its own image: NodBus type 12, a NOD.** It does two things with one
-signal path:
+**Pip is Tesla's board with its own program in the module: NodBus type 12, a NOD.** It does two
+things with one signal path:
 
 - **the SID channel** — it tracks the VLF and LF carriers the site hears, the time-code stations,
-  the navigation transmitters and eLoran, up to eight, and ships each one's level and phase once a
+  the naval transmitters and eLoran, up to eight, and ships each one's level and phase once a
   second: the D-region rung of the station's ionosphere ladder (Marconi carries the
   E and F regions, Sputnik the TEC);
 - **time** — on the same carriers it decodes the date and the second and measures the station's
@@ -29,13 +29,14 @@ A carrier whose level is a science product is the same carrier whose phase is th
 already instrumented; as a time source Pip is useless where no carrier is heard, recovers a rate but
 not a date without a time-code station, and a severe solar event takes GNSS and longwave together.
 As the SID channel it is useful wherever a carrier is heard, which is most land. `FIRMWARE.md` says
-what the image does; the image is written after the board.
+what the program does; it is written after the board.
 
 ## How it hangs on the station
 
 **The board is Tesla's, identical to the last part** — the rods, the chain, the converter, the
-processor, the rails and both data bodies are populated on every board, and what a board is, is the
-image in it. There is no Pip hardware document: `../HARDWARE.md` is the board, `TIME OUT` included.
+processor with its module, the rails and both data bodies are populated on every board, and what a
+board is, is its TYPE and the program in its module. There is no Pip hardware document:
+`../HARDWARE.md` is the board, `TIME OUT` included.
 
 - **Up: `NB IN`, NodBus type 12, one slot** — behind a Bifrost like any unit, the unit end of its
   run, fed through a power board; a measuring unit never stands in the box. Pip #1 is `0xC1`. The
@@ -49,24 +50,24 @@ image in it. There is no Pip hardware document: `../HARDWARE.md` is the board, `
   from the next second; 30 s without one and it is switched off again. Nothing on `TIME OUT` can
   hold the NodBus side up.
 - **What the head does for it:** writes the station's position (`POSITION`) — from GNSS, or typed
-  once; 300 m is 1 µs — and Kronos's quality byte (`QUALITY`), so Pip knows whether the grid it
-  measures against is GNSS-true. It learns the paths while it is, and steers the second when it is
-  not.
+  once; 300 m is 1 µs — and Kronos's quality and source (`QUALITY`), so Pip knows whether the grid
+  it measures against is GNSS-true. It learns the paths only while it is.
 
 ```
-   3 ferrite rods ──▶ [ Tesla's chain ] ──▶ ADS127L14 ──▶ H7A3, Pip's image
-                                                          │
-                                                          ├──▶ NB IN — NodBus, type 12: carrier records to the Bifrost
-                                                          │
-                                                          └──▶ TIME OUT — PPS + NMEA to KRONOS, served while its heartbeat answers
+   3 ferrite rods ──▶ [ Tesla's chain ] ──▶ ADS127L18 or L14 ──▶ CM1, Pip's program
+                                                                 │
+                                                                 ▼
+                                                            STM32H523 ──▶ NB IN — NodBus, type 12: carrier records to the Bifrost
+                                                                 │
+                                                                 └──────▶ TIME OUT — PPS + NMEA to KRONOS, served while its heartbeat answers
 ```
 
 ## Files
 
 | file | contents |
 |---|---|
-| [`CARRIERS.md`](CARRIERS.md) | the two services on a carrier, the path, the transmitters and the band, eLoran, the vote and the learning, the impulsive floor and the gate, the arc's comb |
-| [`FIRMWARE.md`](FIRMWARE.md) | the firmware, described — the carriers, the SID records, the time, `TIME OUT`, what the image leaves idle |
+| [`CARRIERS.md`](CARRIERS.md) | the two services on a carrier, the path, the transmitters and the band, eLoran, the vote and the learning, the impulsive floor and the gate, the arc |
+| [`FIRMWARE.md`](FIRMWARE.md) | the firmware, described — the carriers, the SID records, the time, `TIME OUT`, the two processors' budget |
 | [`WHY.md`](WHY.md) | Pip's own graveyard; the board's is `../WHY.md` |
 
 ## Licence

@@ -13,11 +13,11 @@ and only the measuring modules that the site needs.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-red.svg)](https://opensource.org/licenses/MIT)
 [![License: CERN-OHL-P v2](https://img.shields.io/badge/License-CERN--OHL--P%20v2-red.svg)](https://ohwr.org/cern_ohl_p_v2.txt)
-![Version: 0.6 — concept](https://img.shields.io/badge/version-0.6%20concept-blue.svg)
+![Version: 0.6.1 — concept](https://img.shields.io/badge/version-0.6.1%20concept-blue.svg)
 
 </div>
 
-> ⚠️ **Concept 0.6:** the architecture, the wire protocol and the archive are worked in depth, and
+> ⚠️ **Concept 0.6.1:** the architecture, the wire protocol and the archive are worked in depth, and
 > the archive and the firmware's portable libraries are written and tested on a PC; nothing has been
 > built or run on hardware: no board fabricated, no sensor calibrated, the boards' own firmware
 > layer not written.
@@ -61,7 +61,7 @@ handed to the networks that already exist (`core/INTEROP.md`).
                                                   card pressed on Kronos's time bus ribbon is a Bifrost
 
    Every cable that leaves the enclosure crosses a GALVANI board — isolation, protection and
-   the spur's feed. Inside the enclosure there is no 485 at all and a unit's link is a CABLE; Kronos's time
+   the spur's feed. Inside the enclosure a unit's link is a plain CABLE and no 485; Kronos's time
    bus to the cards is M-LVDS (kronos/HARDWARE.md).
 ```
 
@@ -94,15 +94,15 @@ tutorial.
 | | measures | the sensing part | MCU |
 |---|---|---|---|
 | **[Quake](quake/)** | ground motion and local events, plus tilt; one of its two builds the slow magnetic field, the other the faintest local quakes | two MEMS in both: the quiet `ADXL355`, and `SCH16T-K01` with ±8 g and a gyroscope. **The strip** — a narrow board in a tube in a drilled hole, beyond it an `RM3100` by population, on a small board of its own. **The plate** — three geophones and an `ADS127L14`, for quiet ground | STM32H523 |
-| **[Tesla](tesla/)** | VLF sferics — lightning, the fast B-field, TGF timing; the same board is Pip and Steinmetz under their own images | **three ferrite rods** at 120° on a frustum, a differential transimpedance front end, a quad 24-bit ΔΣ converter (`ADS127L14`) at 2²⁰ SPS, its own DSP | STM32H7A3 |
-| **[Pip](tesla/pip/)** | the D-region — VLF/LF carrier levels (SID), and longwave time for a station without GNSS | **Tesla's board under its own image**; NodBus type 12. Held back by transmitter coverage, finished as a description | STM32H7A3 |
-| **[Steinmetz](tesla/steinmetz/)** | line faults on power lines — arc, corona, partial discharge — from a vehicle at 80–100 km/h or a site | **Tesla's board under its own image**; NodBus type 13. In a vehicle it hangs on a Proteus in the cabin over one hybrid cable | STM32H7A3 |
-| **[Jansky](jansky/)** | the longwave band, 5–512 kHz, all at once — lightning, arcs on power lines, up to 1024 carriers, time codes, open weather and warning texts | **Tesla's three rods and front end**, `ADS127L14` at 2²⁰ SPS, and a Linux module that does in one unit what Tesla, Pip and Steinmetz do one at a time | STM32H523 + `AM6252` |
+| **[Tesla](tesla/)** | VLF sferics — lightning, the fast B-field, TGF timing; the same board is Pip and Steinmetz with their own programs | **three ferrite rods** at 120° on a frustum, a differential transimpedance front end, a 24-bit ΔΣ converter at 1.4 MSPS a rod (`ADS127L18`, two channels to a rod), and a Linux module that does the DSP | STM32H523 + `RK3506J` |
+| **[Pip](tesla/pip/)** | the D-region — VLF/LF carrier levels (SID), and longwave time for a station without GNSS | **Tesla's board with its own program**; NodBus type 12. Held back by transmitter coverage, finished as a description | STM32H523 + `RK3506J` |
+| **[Steinmetz](tesla/steinmetz/)** | line faults on power lines — arc, corona, partial discharge — from a vehicle at 80–100 km/h or a site | **Tesla's board with its own program**; NodBus type 13. In a vehicle it hangs on a Proteus in the cabin over one hybrid cable | STM32H523 + `RK3506J` |
+| **[Jansky](jansky/)** | the longwave band, 5–512 kHz, all at once — lightning, arcs on power lines, up to 1024 carriers, time codes, open weather and warning texts | **Tesla's board with a stronger Linux module**, which does in one unit what Tesla, Pip and Steinmetz do one at a time | STM32H523 + `AM6254` |
 | **[Marconi](marconi/)** | the E and F regions — the shortwave band, 0.5–30 MHz, all at once: up to 1024 stations, sounders, fading, direction, the whole spectrum once a second | two crossed loops of copper tube into direct sampling, `AD9251` at 2²⁶ a loop, and a Linux module | STM32H523 + `RK3576J` |
 | **[Sputnik](sputnik/)** | the integrated ionosphere — Total Electron Content; and the station's time when fitted | `UM980` multi-band GNSS receiver; five node slots on one board | STM32H523 |
 | **[Palatine](palatine/)** | the meteo base — air T/RH at 2 m and 5 cm above the grass, pressure, wind, solar radiation, UV, snow depth, rain, soil moisture and temperature, leaf wetness; and **[Chinook](palatine/chinook/)**, what the air is made of — bought air units on the same arms | **no sensor of its own** — four isolated ModBus arms, bought RS-485 probes specified by what they must meet, and the house MODs below | STM32H523 |
-| **[Photon](quark/scintillation/photon/)** | γ / X-ray — count, energy sum, largest event, twelve energy bands, every frame, accumulated over the second | `Quark-Photon` board: CsI(Tl) cube + SiPM and a PIN diode as one measurement switched by energy | STM32H7A3 |
-| **[Positron](quark/scintillation/positron/)** | beta, both signs — and the two neutron counts of the same box | `Quark-Neutron/Positron` board: a 25 mm plastic scintillator block + SiPM; [`Neutron`](quark/scintillation/neutron/)'s `⁶LiF/ZnS(Ag)` screens read by a photomultiplier as its first channel — type 10 reserved for it | STM32H7A3 |
+| **[Photon](quark/scintillation/photon/)** | γ / X-ray — count, energy sum, largest event, twelve energy bands, every frame, accumulated over the second | `Quark-Photon` board: CsI(Tl) cube + SiPM and a PIN diode as one measurement switched by energy, and a Linux module | STM32H523 + `RK3506J` |
+| **[Positron](quark/scintillation/positron/)** | beta, both signs — and the two neutron counts of the same box | `Quark-Neutron/Positron` board: a 25 mm plastic scintillator block + SiPM; [`Neutron`](quark/scintillation/neutron/)'s `⁶LiF/ZnS(Ag)` screens read by a photomultiplier as its first channel — type 10 reserved for it; the same module | STM32H523 + `RK3506J` |
 | **[Argus](bifrost/argus/)** | nothing — it carries four mini segments and tiles their 8 B records into its own | the card (above) | STM32H523 |
 
 **NodBus mini units** (16 B frame, 8 B payload, behind an Argus):
@@ -187,10 +187,10 @@ The buses, the addresses and the power in full: [`PRINCIPLE.md`](PRINCIPLE.md); 
 
 The tempting "simple" station streams its raw signal out and lets a server think. It is a false
 economy on the one budget that binds an unattended solar node: **power.** DSP at the edge costs a
-few milliamps on a processor that is running anyway; streaming raw keeps the **radio** busy, and the
-radio is the glutton. **So the complex node is the low-power node** — and power is not a
-battery-life number, it is the price of the station, because consumption scales solar and storage
-linearly.
+few milliamps on a small processor, and a watt or two where a whole band is computed; the same band
+sent raw is a hundred megabits a second and more and keeps the **radio** busy all day, and the radio
+is the glutton. **So the complex node is the low-power node** — and power is not a battery-life
+number, it is the price of the station, because consumption scales solar and storage linearly.
 
 The same doctrine on the data: **store the change, not the raw** · **detection, not metrology** —
 knowing *that* something happened is one threshold, absolute flux is where cost multiplies. **The
@@ -206,10 +206,10 @@ joining an existing aggregator is a trivial insertion on their side, not a new p
 
 | what | about |
 |---|---|
-| the base — Mayak, Kronos, a card, Palatine, Hermes; the 8 kWh pack and the 570 W panel; the enclosure, the vault, the mast and the earthing; a bought weather set | **~$3–4 k**, half of it the pack, the panel and the structure |
-| a DSP-tier unit — Tesla, Jansky, Marconi, a Quark-Scintillation board — with its Galvani pair and its cable | **~$0.5–0.8 k** each |
+| the base — Mayak, Kronos, a card, Palatine, Hermes; the 8 kWh pack and the 690 W panel; the enclosure, the vault, the mast and the earthing; a bought weather set | **~$3–4 k**, half of it the pack, the panel and the structure |
+| a unit with a Linux module — Tesla, Jansky, Marconi, a Quark-Scintillation board — with its Galvani pair and its cable | **~$0.5–0.8 k** each |
 | an H523 unit — Quake, Gauss, Pascal, Pluvius — with its Galvani pair and its cable | **~$0.2–0.5 k** each |
-| **a full station**, the base and five or six units | **~$7–9 k** |
+| **a full station**, the base and five or six units | **~$6–9 k** |
 
 | scope | stations | spacing | @ ~$4 k (base) … ~$8 k (full) | = of global military spend |
 |---|---|---|---|---|

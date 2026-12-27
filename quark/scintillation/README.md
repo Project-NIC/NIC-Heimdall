@@ -24,11 +24,12 @@ except `Neutron`'s photomultiplier.
 | **[Positron](positron/)** | β, both signs | a 25 mm plastic scintillator block + SiPM | `Quark-Neutron/Positron` | **NOD, NodBus type 11** |
 | **[Neutron](neutron/)** | neutron, thermal and epithermal | two `⁶LiF/ZnS(Ag)` screens with PMMA between, read by a photomultiplier | `Quark-Neutron/Positron`, channel 1 | **a channel of Positron** — its two counts ride Positron's record; type 10 reserved |
 
-**Two boards, one design.** Both are `STM32H7A3IIT6` boards with the `AD9251-80` on the PSSI —
-the same digital half, one firmware image. `Quark-Photon` carries the SiPM and the
-PIN, sampled simultaneously, with the guard ring; `Quark-Neutron/Positron` one SiPM channel and the
-photomultiplier's, no `LTC6268` and no guard ring. **The photomultiplier's ~1.2 kV comes from
-Helion's kV source** (`../tubes/helion/HARDWARE.md`), built for this head.
+**Two boards, one design.** On both the `AD9251BCPZ-80` runs straight into a module under Linux,
+ArmSoM's `CM1`, with an STM32H523 for the time, the bias and the bus — the same digital half, the
+same two programs. `Quark-Photon` carries the SiPM and the PIN, sampled simultaneously, with the
+guard ring; `Quark-Neutron/Positron` one SiPM channel and the photomultiplier's, no `LTC6268` and no
+guard ring. **The photomultiplier's ~1.2 kV comes from Helion's kV source**
+(`../tubes/helion/HARDWARE.md`), built for this head.
 
 **One record for both units**: 32 B every frame, every field an accumulator reset on the second —
 count · energy sum · largest event · 12 energy bands on Photon, 10 and the two neutron counts on
@@ -50,9 +51,9 @@ The group's shared documents live with Photon, the first of the two boards:
 | | |
 |---|---|
 | the scintillation physics and the whole front end | [`photon/SCINTILLATION.md`](photon/SCINTILLATION.md) |
-| the H7A3 layer both boards share, and `Quark-Photon` | [`photon/HARDWARE.md`](photon/HARDWARE.md) |
+| what both boards share, and `Quark-Photon` | [`photon/HARDWARE.md`](photon/HARDWARE.md) |
 | the record contract | [`photon/BUS.md`](photon/BUS.md) |
-| the one firmware image | [`photon/FIRMWARE.md`](photon/FIRMWARE.md) |
+| the two programs, the same on both | [`photon/FIRMWARE.md`](photon/FIRMWARE.md) |
 | `Quark-Neutron/Positron` and the beta unit | [`positron/`](positron/) |
 | the photomultiplier channel | [`neutron/`](neutron/) |
 | the neutron physics both builds share | [`../NEUTRONS.md`](../NEUTRONS.md) |

@@ -215,9 +215,9 @@ cannot be plugged into a clock port and work the wrong way round, and the state 
 drive the channel does not exist.
 
 **Both sockets present `GNSS`, 0.35: 5.6 kΩ from `ID_RET` to ground** — the interface, on both ends
-of the link. Polaris, a Sputnik's clock run and a Pip's or a Jansky's `TIME OUT` put the same code
-on their own `ID`. Which receiver is out there is typed into `0x5C SRC_TYPE` and confirmed by the
-NMEA that arrives.
+of the link. Polaris and a Sputnik's clock run put the same code on their own `ID`; where a Pip or a
+Jansky comes in by its cable, the communication board in the socket answers with its own. Which
+receiver is out there is typed into `0x5C SRC_TYPE` and confirmed by the NMEA that arrives.
 
 **The data body, per socket:**
 

@@ -47,17 +47,32 @@ lower; **the amplitude's floor stays at the sky's own**.
 
 ## Converter and rates
 
-**2²⁰ via OSR 12 at 3 × 2²³ — rejected, then superseded.** 0.8 dB of converter noise and a doubled
-capture buffer, for shape alone, on a misread 32.768 MHz ceiling: **OSR 16 at `f_CLK` = 2²⁵ reaches
-2²⁰ with 101 dB and a 32-bit frame.**
+**2²⁰ SPS from OSR 16, a 32-bit frame — superseded by OSR 12.** A sample was a tick and a status
+byte rode with it. But medium wave folded in from 536.6 kHz, and once the FIR had lifted the droop
+it stood 1.9 dB down at the top of the band and 33 at 320 kHz, against 24 and 51 at OSR 12; the
+whole band's floor was 18.8 pT against 16.9. What spoke for it was a processor that could not have
+taken in more. The code at full scale and the time marks stand in for the status byte.
+
+**2²⁰ SPS from OSR 12, at a clock of 3 × 2²³ — rejected.** A binary rate, with the folds as near as
+at OSR 16, and the PLL's 2²⁹ divides down to no such clock.
 
 **The wideband filter.** Its long symmetric response smears a µs edge and rings before it, and its
 lowest OSR misses the operating rate. The sinc4 is short, linear-phase, its droop a calibration
 constant.
 
-**A faster or better converter.** Timing gains nothing — the band is limited and the CFD
-interpolates; the amplitude product would gain 0.3 dB. The whole band would gain 10 dB, all of it
-above 200 kHz, **where only near and strong pulses are heard**.
+**The high strip at 304–320 kHz by default — not taken.** It would have a fifth of the noise there
+and 28 dB more against the medium waves. But every site moves its strips to where they are clean, by
+one command, and one set of defaults for Tesla, Steinmetz and Jansky is worth more than a better
+starting point for one of them.
+
+**A better converter — not taken, for its price.** Below 50 kHz, where a stroke is found, its
+direction read and its amplitude taken, the noise is the amplifiers' and the sky's: the floor there
+is 4.5 pT with the `ADS127L18`'s pairs, with two 20-bit converters, and with one that had no noise
+at all. Timing gains nothing from a faster one, because the band is limited and the CFD
+interpolates. A quieter one shows only above 200 kHz, **where only near and strong pulses are
+heard**. The pairs take what costs little: 3 dB, for about the price of an `ADS127L14`, some $30 to
+60 a piece. The next step is the two converters below at some $70 each, with a filter for every rod,
+and the unit is dear enough and does enough without it.
 
 **A simultaneous SAR instead of the ΔΣ — dropped.** A 2 MSPS part is a 2²⁰ part without the sinc4
 before the fold. The next rungs:
@@ -68,66 +83,63 @@ before the fold. The next rungs:
 | single 18-bit 5 MSPS | `AD7960`, `LTC2387-18` | ~99 dB, 2²² with margin | **one channel a package**, four on one `CNV`; the `AD7960` is LVDS |
 | 20-bit 40 MSPS | `AD4080` | 20 bits, 2²⁵ | one channel, LVDS, its own price and power class |
 
-Four `LTC2387-18` would bring the whole band's floor to ~6.4 pT from 18.8, all of it at the top, and
+Four `LTC2387-18` would bring the whole band's floor to ~6.4 pT from 12.6, all of it at the top, and
 the amplitude's nowhere. **The decimation decides it:** the sinc4 decimates in hardware; four SARs
-would hand the H7A3 64 MB/s at its serial ports' limit and 16.8 million samples a second to filter —
-~17 cycles a sample. It cannot, and four tens-of-dollars parts replace one.
+would hand on three times the samples, over LVDS, for the program to filter, and four
+tens-of-dollars parts replace one.
 
-**The converter's noise as white — wrong.** 25.1 µV over the sinc4's 240 kHz reads as 51 nV/√Hz, and
-gives 9 pT for the band and 1.7 pT for the high strip. The sheet's table says otherwise: between OSR
-64 and 12 the noise grows twelvefold for five times the bandwidth. It is 22 nV/√Hz and the
-modulator's shaped noise, and the FIR lifts that with the signal: **18.8 and 9.0 pT**
-(`HARDWARE.md` §5).
+**Two `AD4630-20`, dual 20-bit SARs at 2 MSPS — not taken.** They would take the high strip's floor
+from 5.5 pT to 0.9 and the whole band's from 12.6 to 6.2, but a SAR has no filter of its own: medium
+wave would fold in 18 dB down at 320 kHz and 13 at 512, against 51 and 24, and each rod would want a
+sharp filter ahead of it.
+
+**The converter's noise as white — wrong.** Between OSR 64 and 12 the noise grows twelvefold for
+five times the bandwidth: it is 22 nV/√Hz and the modulator's shaped noise, so there is little of it
+where the amplitude is taken and much at the top of the band, and the FIR lifts it there with the
+signal (`HARDWARE.md` §5).
 
 **The converter's "internal 4.096 V reference" — a misreading.** The `ADS127L14`'s `REFP`/`REFN`
 are required inputs (SBASAM0B §7.3.2); the `REF6041` took the position. The same read fixed the
-channels (`AIN0`–`AIN3`, not `AIN1`–`AIN4`), the frame (`[8 b status][24 b data]`) and the mode
-(`MODE` high, SPI). **The pin-strap mode and the `HDR` strap went:** strapping loses `STATUS`,
-`REG_CRC_EN`, `CLK_CNT` and `DEV_ID` with the configuration port; the header is `DP_STAT_EN`, and
-float position plus CRC, 40 bits, overflows a 32 bit-time frame.
+channels (`AIN0`–`AIN3`, not `AIN1`–`AIN4`) and the mode (`MODE` high, SPI). **The pin-strap mode
+went:** strapping loses `STATUS`, `REG_CRC_EN`, `CLK_CNT` and `DEV_ID` with the configuration port.
 
-**`AVDD2` on its own `TPS7A2018` off the 3.3 V interface rail — superseded.** The range was read as
-1.8–5 V; at the sheet's 1.74–5.5 V the processor's 1.8 V through the 2.2 µH, 10 µF and bead arrives
-at **1.750 V at the worst corner**. The LDO is gone.
+**`AVDD2` on its own `TPS7A2018`, then on the processor's 1.8 V — superseded by the 3.3 V behind the
+same filter.** The LDO was for a range read as 1.8–5 V; the sheet's is 1.74–5.5 V. Off the 1.8 V it
+arrived at 1.750 V at the worst corner with the `ADS127L14`'s 15 mA, and the 41 mA an `ADS127L18`
+takes at its start would leave it under the sheet's least.
 
 **`STATUS` polled once a capture block — superseded by the `ERROR` pin.** 200 polls a second burst
 beside a running modulator for an event that almost never comes. `ERROR`, the OR of the seven flags,
-interrupts on PD2; `STATUS` is read on its edge only.
+interrupts on PE7; `STATUS` is read on its edge only.
 
-## MCU (the DSP tier)
+## The processor
 
-**"In a tight SIMD MAC loop the gap narrows to the clock ratio" — wrong twice.** The clocks are 2²⁸
-and 2²⁷, a ratio of two, and the dual-issue M7 out of TCM sustains twice the M33's MACs a cycle:
-**~4× on that loop, 2.9× on Dhrystone** (`HARDWARE.md`, *Why the H7A3*). The memory and the sixth
-SPI remain the reasons.
+**An `STM32H7A3` for everything — superseded by an H523 and a module.** It took the converter into
+its SAI and ran the detection beside the bus. Its load was put at 18.5 % by counting two
+multiplications a cycle, which holds for samples of 16 bits, and these have 24. Counted on a model
+of its core, **the filters alone take 1.6 to 7.9 of it on Tesla**, 1.7 to 7.9 on Steinmetz and 0.8
+to 1.6 on Pip. Its 1.4 MB held 10 ms of samples, and a 32 MB PSRAM beside it the classifier's
+model.
 
-**STM32H725 — rejected; the compute does not decide it.** 1177 DMIPS against 599, but **the clock
-was never the shortage**: everything on is ~18.5 % (`pip` up to 5 %), the classifier 5.1 % at 1024
-events/s, and a streaming ladder leaves the cache nothing to hold. **Its 564 KB against 1.4 MB
-trades away what an upgrade needs** — classifier weights, context, raw-waveform recording — and
-the tier would split. **Upgrade
-trigger:** a classifier that outgrows the H7A3 on real events; `DFSDM`'s nine hardware sinc filters
-are read first.
+**A stronger microcontroller — rejected as a class.** None has several of the H7A3 in it, and none
+the memory:
 
-**GD32H757 — rejected, the recorded backup.** A 600 MHz M7 on paper; in the errata TCM wait states
-above 350 MHz, ITCM ECC alarms at 600 MHz, a broken USART FIFO and OSPI DMA, and D-bus access that
-erodes the clock advantage. **Backup trigger:** H7A3 price or availability failing at the
-assembler.
+| | why not |
+|---|---|
+| `STM32H725` | twice the H7A3's speed, and less than half its memory |
+| `GD32H757` | a 600 MHz M7 on paper; in the errata wait states of its TCM above 350 MHz, ITCM ECC alarms at 600, a broken USART FIFO and OSPI DMA |
+| `STM32H7R`/`S` | 64 kB of flash inside, so its program runs from an outside one: **a continuously clocked wide bus beside the antenna** |
+| `STM32N657` | an M55 with vectors and 4.2 MB, but no flash inside and BGA only, so the same outside bus |
+| `STM32V863` | an M85 at 800 MHz, by ST's presentation, and no datasheet to design from; its 1.5 MB of SRAM hold no more of the samples than the H7A3's |
 
-**STM32H7R/S — rejected.** 64 KB of bootflash forces external XiP flash: **a continuously clocked
-wide bus beside the antenna**, against the EMI doctrine.
+**The module's other candidates.** MYIR's `MYC-YR3506J` carries the same RK3506J, soldered, at two
+to four times the price: the reserve. The `PocketBeagle 2 Industrial` has four stronger cores at
+three times the price, which [Jansky](../jansky/README.md) needs, doing all three jobs at once, and
+Tesla does not. The RK3576J of [Marconi](../marconi/README.md) does many times what is wanted here.
 
-**STM32N657 — deferred, not rejected.** The M55, 4.2 MB of SRAM and an int8 NPU sit behind the
-converter; **what binds the board sits in front of it**: `fHSE_ext` 16–48 MHz against the 2²² wire,
-timers capped at 240 MHz (half the ranging resolution), no internal flash, BGA only. The upgrade
-trigger's classifier would decide it.
-
-**STM32V863, LQFP176 with 2 MB of eNVM — a footnote until its datasheet exists.** The tier's
-package, its own non-volatile memory, `fHSE_ext` 4–50 MHz (the 2²² wire straight onto `OSC_IN`),
-`T_J` 140 °C. ST's presentation of the series names a CORDIC and an FMAC, which the H7A3 has not:
-the strips' mixers would leave the core. **Two unpublished numbers decide it:** the 16-bit parallel
-interface's clock ceiling (it must take 2²⁶) and the timers' against the 2²⁸ kernels; then the order
-code, a GPDMA ring in hardware, the ePCM's 1000-write endurance, and programming after reflow.
+**The bus and the time on the module — not taken.** Linux answers when it gets to it, and a ranging
+edge has to go back within a tick. The H523 beside it does both, and the unit stays on the bus while
+the module starts, hangs or is cold.
 
 ## Filters
 
@@ -138,15 +150,15 @@ deliberately; pole stagger, the FIR and the calibration straighten it.
 **Chebyshev, or any high-Q family.** Skirt bought with Q is paid in group-delay ripple, and Tesla
 times edges: **flat delay outranks stopband**.
 
-**A third analogue pole against the alias fold — 120 pF at the `AIN` pins.** 2.3 dB of stop band for
-2.0 dB at the band edge; the footprint stays, the part does not. The one coherent in-band fold gets
+**A pole at the `AIN` pins against the alias fold.** 1.6 dB at 886 kHz for 0.6 dB at the band edge;
+the footprint stays, the part does not. The one coherent in-band fold gets
 a digital notch. **The datasheet's 2 × 22 Ω + 2.2 nF** answers a kickback the precharge buffers
 already remove; unpopulated.
 
-**Droop at the band top traded for fold rejection — closed.** 6 dB of droop at 512 kHz buys 3.1 dB
-at the first fold for 2.9 dB of high-strip noise, the converter's noise rising with the signal after
-the FIR; 10 dB buys 7.4 for 7.0. **The rise-time strip pays, for MW carriers the notches remove
-anyway.** The chain stays flat (`HARDWARE.md` §2).
+**Droop at the band top traded for fold rejection — closed.** 6 dB of droop at 512 kHz buys 2.9 dB
+at the first fold for 2.3 dB of the whole band's noise, the converter's noise rising with the signal
+after the FIR; 10 dB buys 5.6 for 5.8. **The edge pays, for MW carriers the notches remove anyway.**
+The chain stays flat (`HARDWARE.md` §2).
 
 ## Antenna
 
@@ -195,34 +207,60 @@ nothing straddles a byte, and the rounding is the budget's largest term (`../cor
 107 dB linear needs 18 bits. **The sign bit stays** — the stroke's polarity, which the TOA-derived
 azimuth cannot recover and the ±CG correlation with Quark's TGFs needs.
 
-**`LAT`'s converter term as the datasheet's latency time — superseded.** 4.79 µs (22 ticks with the
-front end) is the whole impulse response, `4 · OSR − 3` modulator cycles, plus a ~39-clock pipeline.
-An edge sees half the response, `2 · OSR − 2` cycles (1.79 µs), plus the pipeline (1.16 µs) and the
-input buffers (0.24 µs): 3.19 µs, 15 ticks. **Every record was 1.7 µs early**, past the ±1 µs
-contract.
+**`LAT`'s converter term as the datasheet's latency time — superseded.** That is the whole impulse
+response, `4 · OSR − 3` modulator cycles, plus a ~39-clock pipeline and the input buffers: 4.1 µs at
+OSR 12. An edge sees half the response, `2 · OSR − 2` cycles, plus the same: 2.7 µs. **Every record
+would be 1.4 µs early**, past the ±1 µs contract.
 
 **Strike-capture timers as a deployment knob — superseded by the stream detector.** A few to eight
 timer capture channels, by network density, for near-simultaneous strikes. An event's time is now a
-sample index (`FIRMWARE.md` §5–6), **bounded by the event queue and the eight slots a frame**, and
-nothing is configured per deployment.
+count of bit-clocks (`FIRMWARE.md` §5–6), **bounded by the event queue and the eight slots a
+frame**, and nothing is configured per deployment.
 
-## The SID channel and the Pip task — moved off Tesla's image
+## The SID channel and the Pip task — moved out of Tesla's program
 
-The SID channel (a 2¹⁷-stage band scan) was a default-off task in Tesla's image; Pip was a second
-task (`TIME OUT` ranged by TIM15), then a unit in `tesla/FIRMWARE.md`. Now Tesla and Pip are one
-board under two images, the SID channel is Pip's (NodBus type 12), and Tesla keeps the floor record
-as `type = 2`. **A carrier tracker and a lightning detector want the core at the same moment, the
-storm, and the tracker lost every time**; a default-off task goes untested; and Pip needs the
-carriers' phase, which the level task never computed. `TASKS` shrank to two bits, `CARRIERS` became
-`NOTCHES`, and USART2, TIM15 and two DMA streams left the budget.
+The SID channel (a 2¹⁷-stage band scan) was a default-off task in Tesla's program; Pip was a second
+task (`TIME OUT` ranged by a timer of its own), then a unit in `tesla/FIRMWARE.md`. Now Tesla and
+Pip are one board under two programs, the SID channel is Pip's (NodBus type 12), and Tesla keeps the
+floor record as `type = 2`. **A carrier tracker and a lightning detector want the core at the same
+moment, the storm, and the tracker lost every time**; a default-off task goes untested; and Pip
+needs the carriers' phase, which the level task never computed. `TASKS` has no bit for it and
+`CARRIERS` became `NOTCHES`.
 
 ## 16.7 Hz and 25 Hz AC traction as tracked sources — dropped
 
 The tracker's envelope floor is 100 Hz; the 33 Hz and 50 Hz envelopes of 16.7 Hz and 25 Hz catenary
-ship as UFO. **A fault there is mechanical and clears in a few cycles** — nothing to trend — and
-0.3 s at 33 Hz is 10 firings, too few for a circular-variance lock. 50/60 Hz catenary and DC
-traction's ripple track like a power line; `SRC_FMIN` at 33 admits the legacy systems
-(`FIRMWARE.md` §8).
+ship as UFO. **A fault there is mechanical and clears in a few cycles**, so there is nothing to
+trend, and every further cycle to search is the count's work once more and one more place for
+chance. 50/60 Hz catenary and DC traction's ripple track like a power line; `SRC_FMIN` at 33 admits
+the legacy systems (`FIRMWARE.md` §8).
+
+## The detector
+
+**A threshold over the plain envelope — superseded by the evened noise.** The envelope of 5–50 kHz
+as it comes is as high as the loudest transmitter or harmonic in it, and every weaker stroke is
+under it. At a noisy site the evened noise hears 49 strokes a second where the plain envelope heard
+28 (`DETECTION.md`, *The evened noise*).
+
+**Shapes of strokes as matched filters — not taken.** Six shapes taught by strong strokes, and the
+energy inside them as the detector. Strokes hidden in a noisy site's record came out at a third of
+the strength the plain envelope needs. Held against a second station the shapes heard fewer strokes
+than the evened noise at the noisy site, 33 a second against 54, and about as many at the quiet one,
+66 against 59, both among forty other events (`design/noise.py`): the strokes that come are not the
+strokes taught. And every station would time by shapes of its own.
+
+**The time by the first peak over the threshold — superseded by the rule of the half.** The louder a
+stroke is heard, the earlier the swing that passes the threshold first. At 40 times the noise nine
+in ten were timed only within 118–196 µs, and with the rule within 1–14 (`design/noise.py`).
+
+**The direction and the amplitude from the three rods at one instant — superseded.** The noise of
+that one instant goes into the direction whole: 13–18° at 5 times the noise, against 3–6° over
+0.25 ms of the evened rods.
+
+**The mains lock on the intervals between events, over 0.3 s — superseded by the count over the
+mains cycle.** A stroke between two pulses breaks an interval, and so does a pulse under the
+threshold, so the train had to be strong and alone. The count asks only that a part of the cycle be
+too full.
 
 ## The station interface as a translator class and an I²C shifter choice — superseded
 
@@ -235,20 +273,19 @@ package and 100 kΩ on every inbound line (`HARDWARE.md` §8).
 
 `TIME OUT` once took a crossed in-box cable, set by the role-strap rule and checked by the strap
 read-back. **A measuring unit is never in the box**, so it always carries a Galvani board; `ID_RET`
-is not connected, and the socket's 10 kΩ sets `B_DIR`. Withdrawn too: a 1.8 V rail beyond the
-port's `ENABLE`, which at the source power board removes the whole feed.
+is not connected, and the socket ties `B_DIR` itself. Withdrawn too: a 1.8 V rail beyond the port's
+`ENABLE`, which at the source power board removes the whole feed.
 
 ## Earlier states of the board
 
-- **The chain's poles at 362–531 kHz** — 24 dB of alias rejection for −14.7 dB at the band top;
-  with the first fold at 536.6 kHz no pole placement filters, so the poles went above the band and
-  the notches carry the folds.
+- **The chain's poles at 362–531 kHz** — 24 dB of alias rejection for −14.7 dB at the band top; no
+  pole placement filters a fold so near, so the poles went above the band, and the converter's
+  sinc4 and the notches carry the folds.
 - **Band tops of 70 kHz (~5 µs rise) and 250 kHz (~1.4 µs)** — superseded by 512 kHz.
-- **The core free at 280 MHz with `CLKIN` from a second PLL** — now tied to 2²⁸: one PLL, less
-  jitter.
+- **The core on a PLL of its own beside `CLKIN`'s** — one PLL makes both, with less jitter.
 - **2²⁴ at OSR 16, 2¹⁹ SPS** — Nyquist below the band top.
-- **Four slaved SPIs for the data port** — eleven pins in the 1.8 V `VDDIO2` domain against a
-  published ten; SAI shares clock and frame sync.
+- **The samples through SPIs or the SAI of a microcontroller** — the module's FlexBUS takes the
+  lanes, the frame and the time marks as one word.
 - **`VDD` 1.8 V with `VDDA` 3.3 V** — sequenced, and pointless once the thermometers went
   ratiometric.
 - **The winding a full-length single layer at 1.33 mm pitch** — it links the average flux, losing
@@ -302,5 +339,5 @@ along the ground is horizontal, so **the upright rod hears next to nothing**, an
 out as exact as from the three legs alone. Three rods decide it by their slant: the error at 20° is
 about three quarters of the error at 45°. A fourth rod and its channel would give the vertical part
 of the field, which three slanted rods give already, and a spare; which of the two opposite
-directions a wave came from it does not tell, the network does. The converter's fourth channel stays
-free.
+directions a wave came from it does not tell, the network does. The converter's last channels stay
+off.

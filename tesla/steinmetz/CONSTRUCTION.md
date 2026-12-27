@@ -42,13 +42,15 @@ is the vehicle.
 - **Vibration.** The rods are clamped and glued as on Tesla and the board sits on its standoffs;
   **the attenuation terminals stay empty**, a pressed resistor does not ride a vehicle. The 20 dB
   are the range relay's (`HARDWARE.md`): it holds its contact to 20 g of vibration and to 50 g
-  for 11 ms (TE's sheet), and the firmware sets it again at every start.
+  for 11 ms (TE's sheet), and the firmware sets it again at every start. **The module is held down
+  on its two sockets by its own cover** (`../HARDWARE.md` §8), a pad of foam under the lid.
 - **The vehicle's own noise.** Alternator ripple, the DC/DC converters, LED drivers and motors are
-  steady or slow and sit in the detector's rolling background; they raise the floor and are
+  steady or slow: the program evens them out of its noise, and what is left raises the floor and is
   reported in it. A petrol engine's ignition is impulsive at a rate the engine sets — 100 Hz at
-  3 000 rpm on four cylinders — and may lock for a moment; what rejects it is geometry, not
-  spectrum: it sits at one azimuth with zero strip deltas however the engine runs, while every
-  source on a line walks past, and the image drops such a slot after 10 s of motion
-  (`FIRMWARE.md`, *The classes*).
-- **Speed.** At 28 m/s a tower passes every ~10 s against the tracker's 0.3 s lock and 2 s drop;
-  the position is the head's, once a second (`FIRMWARE.md`).
+  3 000 rpm on four cylinders — and may keep step with the grid for a moment; what rejects it is
+  geometry, not spectrum: it sits at one azimuth with zero strip deltas however the engine runs,
+  while every source on a line walks past, and by that the server leaves it out (`FIRMWARE.md`, *The
+  classes*).
+- **Speed.** At 28 m/s a tower passes every ~10 s. A strong source is found within a second and
+  dropped two seconds after its last pulse; a weak one takes the count's ten, 280 m of the road. The
+  position is the head's, once a second (`FIRMWARE.md`).

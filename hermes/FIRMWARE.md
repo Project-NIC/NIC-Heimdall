@@ -147,7 +147,7 @@ needs is in the first sixteen; the rest is detail.
 | offset | field | unit |
 |---|---|---|
 | 0x00 | `BAT_V` | mV, uint16 — the BMS's pack voltage |
-| 0x02 | `BAT_I` | 10 mA, int16, positive charging — ±327 A; a 570 W panel charges at ~44 A |
+| 0x02 | `BAT_I` | 10 mA, int16, positive charging — ±327 A; a 690 W panel charges at ~53 A |
 | 0x04 | `BAT_SOC` | 0.1 %, uint16, as the BMS reports it |
 | 0x06 | `BAT_T_MIN` · `BAT_T_MAX` | °C, int8 each |
 | 0x08 | `BMS_FAULT` | uint16 — the vendor's fault bits packed by the map: over-voltage, under-voltage, over-current, over-temperature, under-temperature (the charge cut-off), imbalance, MOS fault |

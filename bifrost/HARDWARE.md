@@ -643,11 +643,11 @@ after `CCR` ticks and drops it at `ARR` — a pulse of programmed delay and prog
 of the unit's grid clock, with no CPU in the path. Before the measuring frame the processor switches
 the two pins' alternate functions from the USART to the timer and raises `DE`; after it, back. The
 constant is an exact number of ticks, known by construction; the jitter is the synchroniser's one
-tick — 7.45 ns on an H523 at 2²⁷, 3.73 ns on an H7A3 at 2²⁸. **The same input channel captures both
-edges of the incoming pulse**, the first starting the counter, so the second reads the width, and
-the unit reports it as a number in its next frame; the card's double capture on the return gives the
-up-path width, and the two together are what a loop would have given summed — separated by direction
-instead. No board carries a loop.
+tick, 7.45 ns at 2²⁷. **The same input channel captures both edges of the incoming pulse**, the
+first starting the counter, so the second reads the width, and the unit reports it as a number in
+its next frame; the card's double capture on the return gives the up-path width, and the two
+together are what a loop would have given summed — separated by direction instead. No board carries
+a loop.
 
 **What that asks of a board's pin-out, and nothing else:** `RXD` and `TXD` on channels of the
 same timer, `RXD` on CH1 or CH2. Every STM32 in the station can do it; it is a line in each

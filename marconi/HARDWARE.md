@@ -372,8 +372,8 @@ the module stands more than 3 dB out of the floor.
 never stands above 2.7 V, which would damage it.
 `VDDA` and `VREF+` are one node behind the shielded 2.2 µH `L1`.
 
-**The module's 5 V** is the cell of Jansky's board, part for part ([*The module's 5
-V*](../jansky/HARDWARE.md#the-modules-5-v)): `MODE/S-CONF` to `VIN`, 220 kΩ / 30 kΩ,
+**The module's 5 V** is the cell of the light board, part for part ([*The module's 5
+V*](../tesla/HARDWARE.md#the-modules-5-v)): `MODE/S-CONF` to `VIN`, 220 kΩ / 30 kΩ,
 `XGL4020-222ME` at `L7` and in the filter at `L8`. Here the module is given as "+5V/3A" by MYIR,
 the whole of what the part gives. A module of the same kind took 5.87 W with everything loaded
 (Forlinx `FET3576-C`), 1.2 A.

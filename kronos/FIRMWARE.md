@@ -195,9 +195,9 @@ the pairing tolerates a late sentence up to the next pulse and no further.
 version, fields past the ones read ignored: `RMC` (time, date, status), `GGA` (fix quality,
 satellite count, latitude, longitude, height) and, where the receiver sends them, `ZDA` (a clean
 time and date, preferred over `RMC`'s when present) and Pip's `$PNIC` sentence, whose fields are
-Pip's (`../tesla/pip/FIRMWARE.md` §8) — the firmware takes from it the carrier count as the
-satellite count and its agreement flag as the fix quality, and stores the rest in `SRC_INFO` (§8)
-unparsed. A checksum failure discards the sentence; three in a row on one socket count in `HEALTH`.
+Pip's (`../tesla/pip/FIRMWARE.md` §8), stored in `SRC_INFO` (§8) unparsed; the carrier count and the
+fix quality are in Pip's `GGA`. A checksum failure discards the sentence; three in a row on one
+socket count in `HEALTH`.
 
 **Pip against GNSS.** Where both are fitted and usable, every second gives one subtraction on
 TIM5: `CH4 − CH3` is Pip's phase against GNSS, in 2²⁷ ticks. It is averaged over 2¹⁰ seconds
@@ -346,27 +346,27 @@ names. The offset is a persisted cell, **18 s** as shipped. **On an `M8N` the fi
 itself**: `UBX-NAV-TIMELS`, polled once a minute, writes `currLs` into the cell where `srcOfCurrLs`
 is not 0 — 0 is the firmware's hard-coded value, which can be out of date — and a `lsChange` of ±1
 with `validTimeToLsEvent` set marks the leap pending, its boundary from `timeToLsEvent`. Elsewhere
-the head's `LEAP` write carries it, from the UM980's own message or Pip's `$PNIC`, or typed by the
-operator; a head write always wins until the receiver next reports a different value. The firmware
-reflects a pending leap in the quality byte's bits [3:2] and, at the announced boundary, keeps the
-label monotonic while the sentence's UTC repeats a second — check 3 of §4 expects the repeat for
-that one second and does not fail on it.
+the head's `LEAP` write carries it, from the UM980's own message or typed by the operator; a head
+write always wins until the receiver next reports a different value. The firmware reflects a pending
+leap in the quality byte's bits [3:2] and, at the announced boundary, keeps the label monotonic
+while the sentence's UTC repeats a second — check 3 of §4 expects the repeat for that one second and
+does not fail on it.
 
 **Ranging the receiver's run.** Where the socket's `ID` names a communication board and the
 head sets `RANGE` (§8), the firmware ranges the run once, the way a card ranges a spur
 (`../bifrost/HARDWARE.md`, *Ranging*):
 
-1. `$PNIC,RANGE*hh` is sent on UART4 — the far end is a processor that owns the run's pins, a
-   Sputnik's or a Jansky's H523 or a Pip's H7A3, and it arms its turnaround timer for **500 ms** on
-   that sentence; after 20 ms UART4 is stopped and PA0 becomes `TIM5_CH1` compare, PA1 `TIM5_CH2`
+1. `$PNIC,RANGE*hh` is sent on UART4 — the far end is a processor that owns the run's pins, the
+   H523 of a Sputnik, a Pip or a Jansky, and it arms its turnaround timer for **500 ms** on that
+   sentence; after 20 ms UART4 is stopped and PA0 becomes `TIM5_CH1` compare, PA1 `TIM5_CH2`
    capture.
 2. CH1 fires one rising edge at a compare value; the far end's one-pulse timer returns it
    after the house constant; CH2 latches the return.
 3. `return − fire − T` is twice the route, in ticks, `T` = the far end's `CCR`, **256 ticks** — the
    house turnaround, 1.91 µs on every board that turns an edge (`../bifrost/HARDWARE.md`, *Ranging*)
    — plus 3 of the far end's timer clocks for its synchroniser and compare, as a card subtracts them
-   (`../bifrost/FIRMWARE.md` §4): **259 ticks** for a Sputnik or a Jansky at 2²⁷, **257.5** for a
-   Pip at 2²⁸ — `SRC_TYPE` says which; **32 launches**, 10 ms apart, the median taken, ±1 tick.
+   (`../bifrost/FIRMWARE.md` §4): **259 ticks**; **32 launches**, 10 ms apart, the median taken, ±1
+   tick.
 4. UART4 is restored; the route is written to `corr` as `route_ticks / 2` and to its cell, and
    reported read-only as the `route` term.
 
@@ -408,7 +408,7 @@ absence is what `UNLABELLED` on the cards means.
 | `0x10 FREQ` | r | the 64 s frequency estimate, int32 in 2⁻¹⁰ ppm; the current `FRACN` code and duty |
 | `0x18 POSITION` | r/w | latitude, longitude in 10⁻⁷ degrees (int32 each), height in cm (int32): what the steering receiver last parsed, or what the head wrote at a site with no receiver. A head write is refused with the receiver's value while a source is usable |
 | `0x24 SRC_INFO` | r | per socket: usable flag, the last fix quality, the satellite/carrier count, the seconds since the last usable second (uint32); Pip's last `$PNIC` unparsed, 32 B |
-| `0x5C SRC_TYPE` | r/w | 1 B per socket: the receiver type, **1 `M8N` · 4 `UM980`** · 5 `PIP` · 7 `JANSKY` · 0 none; 2, 3 and 6 are retired and never reissued. It picks the boot dialogue (§4, `M8N` only), the leap-second message, the ranging's turnaround (§7) and the `INT` default; it is **typed, never detected** (`../core/blocks/gps-pps.md`). A write takes effect at the next boot of that socket |
+| `0x5C SRC_TYPE` | r/w | 1 B per socket: the receiver type, **1 `M8N` · 4 `UM980`** · 5 `PIP` · 7 `JANSKY` · 0 none; 2, 3 and 6 are retired and never reissued. It picks the boot dialogue (§4, `M8N` only), the leap-second message and the `INT` default; it is **typed, never detected** (`../core/blocks/gps-pps.md`). A write takes effect at the next boot of that socket |
 | `0x5E NAV_RATE` | r/w | 1 B: the receiver's navigation rate, **1 or 5 Hz, 1 as written at manufacture**; applied at step 5 of the profile at the next boot. `POSITION` then follows every `GGA`; the pulse, the steering and the checks do not change — only the whole-second sentence is paired with the pulse |
 | `0x60 RANK` | r/w | 1 B: 0 GNSS first · 1 Pip first |
 | `0x61 SEED` | w | 4 B: the coarse Unix second the head believes; taken only in `CLOCKED` or `SEEDED`, refused otherwise |

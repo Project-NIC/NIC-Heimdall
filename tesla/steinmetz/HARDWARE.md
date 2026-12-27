@@ -18,7 +18,7 @@ supply and the antenna.
 
 **Steinmetz stands with the range relay closed, 20 dB down**, on a vehicle and under a line: the
 relay at the first amplifier, its values and its stability are Tesla's (`../HARDWARE.md` §2, *The
-range*), and `GAIN` 1 is what the image starts with. **A static site away from the line may open
+range*), and `GAIN` 1 is what the program starts with. **A static site away from the line may open
 it** and hear with Tesla's floor. What the closed range gives here:
 
 | | open | closed |
@@ -54,10 +54,10 @@ where a vehicle flexes.
 ## The feed to the roof
 
 **The isolated 12 V board in the Proteus's one power socket**: the board's 12 V across a barrier,
-0.4 A, ~5 W, its `INA237` reading the whole run. **The unit takes it on its own `12V`
-terminals** and makes its 5.4 V, 1.8 V and 3.3 V from it as it does behind any feed; no power
-board stands on the roof and no converter switches beside the rods. The load is the measuring
-unit's ~3 W and the communication board's ~0.3 W, against the cell's 5 W.
+0.4 A, ~5 W, its `INA237` reading the whole run. **The unit takes it on its own `12V` terminals**
+and makes its own rails from it as it does behind any feed; no power board stands on the roof. The
+load is 2.9 W at the most, the communication board's in it (`../design/rails.py`), against the
+cell's 5 W.
 
 ## The vehicle supply
 

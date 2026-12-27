@@ -28,29 +28,25 @@ measures it.**
 | **ModBus MODs** — Pluvius, Babel, Sakura, Ceres | **the house crystal**, 2²⁴ `SWXBEABVF0-16.777216` | HSE → PLL, M 2 · N 32; a polled arm carries no clock at all |
 | **Hermes** | **the house crystal**, 2²⁴ | HSE into SYSCLK, no PLL but for the FDCAN's 16.000 MHz |
 | **Njord** — the field units, Arke, Iris, Huginn | **their modules' own crystals**, 32.768 kHz the beat | not on the station's time: the receiver keeps the beat and the arrival is stamped (`../../njord/LINK.md` §5) |
-| the Linux modules on Jansky and Marconi | **the module's own crystal** | they only compute; no time of the station is taken from them |
+| the Linux modules — Tesla's light board, Jansky, Marconi, the two scintillation boards | **the module's own crystal** | they only compute; no time of the station is taken from them |
 | sensor clocks, detector heads, `RM3100` | **none** | derived on `MCO` or a timer; the `RM3100`'s timebase is a resistor |
 
 **Every H523 board in the station but Hermes (2²⁴, straight off its crystal) runs SYSCLK 2²⁷ =
-134.217728 MHz off VCO 2²⁸ — Jansky and Marconi, whose PLL also makes a converter's clock, off
-2²⁹ — and every H7A3 board 2²⁸ off VCO 2²⁹** — what differs is only where the
-PLL's input comes from. **On the mini tier that binary output is made by the loop and not by an
+134.217728 MHz** off VCO 2²⁸, the boards with a Linux module off 2²⁹ — what differs is only where
+the PLL's input comes from. **On the mini tier that binary output is made by the loop and not by an
 oscillator's value**: the source is a 64 MHz RC whose nominal is not binary at all, and `FRACN` is
 what holds the VCO on 2²⁸.
 
-**`f_PLL_IN` is 2…16 MHz on both parts and it is a real ceiling** (H523: DS14540 Rev 3, Tables 46
-and 47 — H7A3: DS13195, Tables 55 and 56; the 1…2 MHz band belongs to the medium VCO range on
-either). **A 2²⁴ source is 16.777216 MHz and is above it**, so `M` is never 1 on a board fed 2²⁴ —
-Kronos and every crystal board divide by 2 first and the PLL sees 2²³. A 2²² source is
-inside the band as it stands, which is what every other board is fed — the cards included.
+**`f_PLL_IN` is 2…16 MHz and it is a real ceiling** (DS14540 Rev 3, Tables 46 and 47; the 1…2 MHz
+band belongs to the medium VCO range). **A 2²⁴ source is 16.777216 MHz and is above it**, so `M` is
+never 1 on a board fed 2²⁴ — Kronos and every crystal board divide by 2 first and the PLL sees 2²³.
+A 2²² source is inside the band as it stands, which is what every other board is fed — the cards
+included.
 
-**Two ceilings above that, and the H7A3 tier sits close to both.** The wide VCO range is
-128…560 MHz on both parts (the same Tables 46 and 55), and **the H7A3 boards' 2²⁹ is 536.870912 MHz
-— 96 % of the top, with 23 MHz of headroom and no room to go higher.** Their `P` output of 2²⁸ =
-268.435456 MHz then needs **VOS0, whose ceiling is 280 MHz**; VOS1 stops at 225 and would not carry
-it, so the scale is a requirement on those three boards and not a setting. **On the H523 tier 2²⁷ =
-134.217728 MHz needs VOS2 or better** — VOS3 stops at 100 MHz — and there is a third of the scale in
-hand.
+**Two ceilings above that.** The wide VCO range is 128…560 MHz (the same Table 46), and **the 2²⁹ of
+the boards with a module is 536.870912 MHz — 96 % of the top, with 23 MHz of headroom and no room to
+go higher.** **2²⁷ = 134.217728 MHz needs VOS2 or better** — VOS3 stops at 100 MHz — and there is a
+third of the scale in hand.
 
 ## The one precise part — Kronos
 
@@ -59,7 +55,7 @@ hand.
 | part | **±1.0 ppm TCXO**, Mercury `MQF574T33-16.777216-1.0/-40+85` — the 2²⁴ part (`../../kronos/HARDWARE.md`) |
 | what it makes | PLL → **8.388608 MHz = 2²³, GPSDO-disciplined** — THE network timebase |
 | class | 1 ppm holdover, about 86 ms a day with no GPS; ~0 ppm long-term |
-| fan-out | the **M-LVDS time bus** — one `DS91C176` driver per pair on Kronos, a `THVD1450` receiver at every tap, the cards and the Mayak (the head receives the clock and its firmware uses `PPS_K` only). A 485 link exists only on a Galvani board — the `THVD1450` here only receives an M-LVDS pair that never leaves the box; in the box the clock is a driven pair on a ribbon |
+| fan-out | the **M-LVDS time bus** — one `DS91C176` driver per pair on Kronos, a `THVD1450` receiver at every tap, the cards and the Mayak (the head receives the clock and its firmware uses `PPS_K` only). The `THVD1450` here is no 485 link: it only receives an M-LVDS pair that never leaves the box; in the box the clock is a driven pair on a ribbon |
 
 **Price is not a question at this position and was never weighed.** There is **one** of these in a
 station and it is the part every other clock in the building is derived from — a worse one is paid
@@ -73,8 +69,8 @@ crystal.**
 |---|---|---|
 | Bifrost / Argus | **none** | Kronos's 2²² on `OSC_IN` off the time bus, or the up port's; the card multiplies it and keeps no oscillator of its own |
 | NodBus units (Quake, Tesla/Pip, Jansky, Marconi, the two scintillation `Quark` boards, Palatine, Sputnik) | **none** | HSE bypass off the data body's `CLK`; the internal RC covers boot and handshake, where the 38k4 base rate tolerates ±1 % with margin |
-| sensor clocks — the ADXL355's `EXT_CLK`, the ADS127L14's `CLKIN`, the converters' `ENC` | derived on `MCO` or a timer | they inherit the wire; no local part anywhere |
-| detector heads (Photon, Helion, Gadolin/Rhodion) | **none — the heads carry no MCU** | they hand `Quark-Tubes` pulses on its EXTI lines and keep no time; the counting and the binning are the board's, on the rung it captures |
+| sensor clocks — the ADXL355's `EXT_CLK`, the ADS127L18's and L14's `CLKIN`, the AD9251's `ENC` | derived on `MCO` or a timer | they inherit the wire; no local part anywhere |
+| detector heads (Photon, Helion, Gadolin/Rhodion) | **none — the heads carry no MCU** | they hand `Quark-Tubes` pulses, on its timers and the thirteen ring tubes on EXTI, and keep no time; the counting and the binning are the board's, on the rung it captures |
 | `RM3100` | **no oscillator — `REXT` is its timebase** | thin-film 0.1 %, 10–25 ppm: the sonde's precision "oscillator" is a resistor |
 
 ## NodBus mini units — no crystal, one clock tree
@@ -138,13 +134,13 @@ both ends together. **On Sakura and Ceres it also sets the excitation**: `TIM1` 
 its rung or its poll over the wire or the glass — a standalone Gauss on its stake and the sea sonde
 included — so **no board in them carries a precision oscillator** (`../../gauss/WHY.md`).
 
-## The house crystal — one part on the four MODs
+## The house crystal — one part on the four MODs and Hermes
 
 **`SWXBEABVF0-16.777216`** (Starwave, XB series) — **2²⁴ = 16.777216 MHz**, 5032 seam-welded
-ceramic, 5.0 × 3.2 mm; ±10 ppm at 25 °C, ±20 ppm over −40…+85 °C, ageing ±3 ppm/year, `C_L`
-10 pF, ESR ≤ 60 Ω, drive 10 µW typical. **The load pair is 12 pF C0G** on each side,
-2·(`C_L` − 4 pF), 4 pF being the pins and the traces. **PLL1 is M 2 · N 32 · P 2** on every board
-that carries it: `f_PLL_IN` tops out at 16 MHz, so the PLL sees 2²³, VCO 2²⁸, SYSCLK 2²⁷.
+ceramic, 5.0 × 3.2 mm; ±10 ppm at 25 °C, ±20 ppm over −40…+85 °C, ageing ±3 ppm/year, `C_L` 10 pF,
+ESR ≤ 60 Ω, drive 10 µW typical. **The load pair is 12 pF C0G** on each side, 2·(`C_L` − 4 pF), 4 pF
+being the pins and the traces. **PLL1 is M 2 · N 32 · P 2** on the MODs: `f_PLL_IN` tops out at
+16 MHz, so the PLL sees 2²³, VCO 2²⁸, SYSCLK 2²⁷. Hermes runs on the crystal undivided.
 
 **One part, not a choice among three.** It is the one binary crystal a distributor actually
 stocks at this frequency. Should it go out of stock, a 2²³ or 2²² binary part is the substitute —

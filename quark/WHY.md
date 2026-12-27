@@ -75,7 +75,7 @@ by ion migration**: under bias the response drifts over hours, beyond the calibr
 Watched, not built on.
 
 **The bought CsI + PIN module** — a survey meter's inside. **Without gain there is no one-cell
-step**, so no calibration chain. A fallback if the two-window assembly cannot be had.
+step**, so no calibration chain. A fallback if the sealed crystal with a bare window cannot be had.
 
 ## Scintillators not taken
 
@@ -138,25 +138,44 @@ the ceiling and the SiPM needs one, the `THS4551`; the extra stage was only unif
 B.
 
 **`Cf` 1 pF, and `Rf` chosen for tail length.** 1 pF is 20–50 % humidity-dependent parasitics; the
-C0G part must dominate. `Rf` is a noise element (`√(4kT/R)`: 1 MΩ ~800 e⁻, 4.7 MΩ ~440), and
+C0G part must dominate. `Rf` is a noise element (`√(4kT/R)`: 1 MΩ ~800 e⁻, 4.7 MΩ ~380), and
 pole-zero removes the tail digitally.
 
 **RF / MMIC gain blocks.** Specified in dB, GHz and dBm into 50 Ω, not in pulse height, and AC
 coupling leaves no baseline.
 
-**A shaping amplifier.** Shaping is arithmetic on the H7A3; an analogue stage undoes the reason for
-that processor.
+**A shaping amplifier.** Shaping is arithmetic on the samples; an analogue stage would throw away
+what they are taken for.
 
-## The FMC — not used
+## The scintillation boards on one microcontroller — superseded by an H523 and a module
 
-It reads in bursts, and a burst boundary costs samples on a converter that does not wait. The port
-is the PSSI.
+An `STM32H7A3` took the converter's words through its PSSI into 1 MB of its own memory, 6 ms of
+them, and ran the network, the bias and the pulses on one core: reckoned, 11 to 37 % of it with the
+samples copied aside first and 29 to 83 % without. It brought 1.8 V to the whole digital side, two
+level translators, a buffer on the I²C, a 32 MB PSRAM for the bursts and an option byte without
+which the converter's clock did not leave the pin. **The module holds half a second of samples and
+256 bursts with nothing beside it**, has cores to spare, and the station's own H523 keeps the time
+as on the other units with a module. Its other candidates and the larger microcontrollers are
+weighed in [`../tesla/WHY.md`](../tesla/WHY.md#the-processor).
+
+**The module's lines through a translator to 1.8 V outputs of the converter.** The converter's sheet
+gives its noise with 1.8 V at its outputs, and 3.3 V may add some. But translators for fifteen lines
+at 88 MHz take nearly half of the setup time the port has (1.8 of 4.0 ns with the light board's
+`TXV0106`), and are three more parts whose outputs turn all at once.
+
+**Jansky's `PocketBeagle 2 Industrial`.** Its fastest parallel input, the PRU's capture, ends at 50
+MHz (SPRSP58D, Table 6-130), so 88 MHz on one set of lines is past it. The two channels side by side
+at 44 MHz each would go in: 30 of the 35 lines its headers have, with a program of our own in both
+PRUs, at three times the price.
+
+**The FMC.** It reads in bursts, and a burst boundary costs samples on a converter that does not
+wait.
 
 ## Converters not taken
 
 **The MCU's own ADC** at 3.6 MSPS: 3.6 samples across a 1 µs CsI pulse, none across a 95 ns
 microcell. Its 16 bits did not matter: **a histogram cares about DNL**, and 14 bits into 1024
-channels average four codes each. Superseded by the `AD9251-80`.
+channels average sixteen codes each. Superseded by the `AD9251-80`.
 
 **`ADS4245`** — 11.5 bits ENOB against the `AD9251-80`'s 74.3 dBFS, and a second part number.
 
@@ -201,7 +220,7 @@ frame still carries the total.
 
 SiPM and PIN as two records, so the archive held their ratio at frame resolution and showed the SiPM
 saturating. **Two instruments with overlapping windows are one measurement**: the handover joins
-them per event (SiPM below 500 keV, PIN above 700, a blend between). The watch survives as a
+them per event (the SiPM to 2 700 keV, the PIN from 2 900, a blend between). The watch survives as a
 verdict: their area ratio against a persisted constant, over 10 % out `HEALTH` DEGRADED. The second
 NUMBER would have bought the evidence at a permanent slot of the sixteen on a card.
 
@@ -239,50 +258,45 @@ at burst rate, so `uint16` is the floor and 24 B holds twelve. The option stands
 
 ## A faster converter, four ways — all dead on one number
 
-Opened by pulse-shape discrimination. The PSSI receives at 100 MHz with `PDCK`/`f_HCLK` ≤ 0.4 (107
-MHz at a 2²⁸ kernel); two interleaved channels share the pins, so the encode stops at 50 MSPS, and
-21 × 2²¹ already runs them at 88.08 MHz, 12 % margin. **A faster converter has nowhere to put the
-samples.**
+Opened by pulse-shape discrimination. The module's port takes sixteen lines at 100 MHz; two channels
+in turn share them, so the encode stops at 50 MSPS, and 21 × 2²¹ already runs them at 88.08 MHz, 12
+% margin. **A faster converter has nowhere to put the samples.**
 
-① Interleaving the `AD9251`'s two channels — impossible: one `CLK` pair and divider per chip;
-`SYNC` only aligns chips. ② Two `AD9251` in antiphase, `CLK+`/`CLK−` crossed — the pins would run
-at 2²⁷. ③ `AD9255`, 125 MSPS on 1.8 V — the same wall (`AD9245`, named earlier, is a 3 V part).
-④ `SD9268-80` (Silanna), 2 × 16 bits at 80 MSPS — the same ceiling, ~1.3 dB from the extra bits,
-355 mW against 146 mW. The `AD9251-80` stays on 1.8 V; 3.3 V would need a second rail scheme for a
-rate the bus caps anyway.
+① Interleaving the `AD9251`'s two channels — impossible: one `CLK` pair and divider per chip; `SYNC`
+only aligns chips. ② Two `AD9251` in antiphase, `CLK+`/`CLK−` crossed — the pins would run at
+176 MHz. ③ `AD9255`, 125 MSPS on 1.8 V — the same wall (`AD9245`, named earlier, is a 3 V part). ④
+`SD9268-80` (Silanna), 2 × 16 bits at 80 MSPS — the same ceiling, ~1.3 dB from the extra bits,
+355 mW against 146 mW.
 
-## MCU
+**The slower grade, `AD9251BCPZ-65`.** It would do at 44 MSPS and costs a few dollars less. Marconi
+runs the same part at 67 and needs the -80, and one code serves the station.
 
-**STM32N657** — Cortex-M55 with the Neural-ART NPU, deferred, not rejected: the 2²² wire needs an
-input multiplier (`fHSE_ext` 16–48 MHz), sampling is no faster (the same PSSI and `PDCK`/`f_HCLK` ≤
-0.4, setup 3.5 ns against 2), BGA only, no internal flash — for a classifier nothing has asked for.
+## Digital thermometers — a `TMP117` on all three boards — superseded by NTCs
 
-**STM32V863** in LQFP176 with 2 MB of eNVM — a candidate, not a decision: this tier's body, its own
-non-volatile memory, `fHSE_ext` 4–50 MHz. **Two unpublished numbers decide it**: the parallel camera
-interface's clock ceiling, which must take the converter's 88.080384 MHz, and the timers', which
-must take 2²⁸ (at 240 MHz the ranging resolution halves). None of it, `fHSE_ext` included, is from a
-datasheet; order code, GPDMA ring, the ePCM's 1000-write endurance and programming after reflow are
-unpublished.
-
-## Digital thermometers — a `TMP117` on `Quark-Tubes` and on the H7A3 boards — superseded by NTCs
-
-`TMP117`s on `I2C2`: on `Quark-Tubes` one for the board and one (or an NTC) per head, briefly twelve
-NTCs; on `Quark-Photon` and `Quark-Neutron/Positron` three (or `STS35`) at 0x48–0x4A on the 1.8 V
-side, read in a blanked window.
+`TMP117`s on an I²C bus of their own: on `Quark-Tubes` one for the board and one (or an NTC) per
+head, briefly twelve NTCs; on `Quark-Photon` and `Quark-Neutron/Positron` three (or `STS35`) at
+0x48–0x4A, read in a blanked window.
 
 **Nothing on any board asks for 0.1 °C.** The tubes' α defaults to 0, and Gadolin/Rhodion's thirteen
-tubes are one counting channel, one temperature. CsI(Tl)'s 0.3 %/°C holds the energy scale to 1 % at
-±3 °C, the SiPM's bias rides the servo on the one-cell step, the photomultiplier's reading is a
-rating check. An NTC on a ratiometric divider puts no clock or edges beside a front end; a `TMP117`
-per head would have put a bus without CRC on the pulse cable, one bad head able to hold it. `I2C2`
-is free on all three boards.
+tubes are one counting channel, one temperature. CsI(Tl)'s light in the area moves by about 1 % a
+degree at the most, in the deep cold, so ±1 °C holds the energy scale to 1 %, the SiPM's bias rides
+the servo on the one-cell step, the photomultiplier's reading is a rating check. An NTC on a
+ratiometric divider puts no clock or edges beside a front end; a `TMP117` per head would have put a
+bus without CRC on the pulse cable, one bad head able to hold it.
 
 ## A second bias converter for the PIN, and the `S3590` as the part
 
-A second `LT3571` at 50–70 V for full depletion buys a 230 keV threshold where the PIN's work starts
-at 500 keV, for a switching converter beside the quietest node. The PIN takes the SiPM's supply
-through an RC, at ~360 keV. The noise figures used the Hamamatsu `S3590`, rated −20 to +60 °C like
-the other 10 × 10 mm PINs: the reference, not the part.
+A second `LT3571` at 50–70 V for full depletion takes the PIN's noise from 173 to 130 keV in an
+energy, which nothing asks for, for a switching converter beside the quietest node. The PIN takes
+the SiPM's supply through an RC. The noise figures used the Hamamatsu `S3590`, rated −20 to +60 °C
+like the other 10 × 10 mm PINs: the reference, not the part.
+
+## The handover at 500 to 700 keV — moved up to 2 700 to 2 900
+
+It took the SiPM for bending near 700 keV and the PIN for good from 500. A 662 keV event fires 5 %
+of the cells and Tl-208's 2 615 keV 20 %, over ten of their recoveries: the response is 1 % low
+there. The PIN carries 173 keV of noise in every energy, so K-40's line at 1 461 keV would have come
+out 28 % wide where the SiPM gives 5. The PIN starts where the SiPM's range ends.
 
 ## A crystal on `Quark-Tubes` — superseded
 
@@ -291,14 +305,10 @@ clock tree** — the rung disciplining the HSI through `FRACN`, as on Gauss and 
 forbids a crystal; the board gained PH0 and PH1. No holdover table, unlike the sondes: a lost rung
 mutes it anyway.
 
-## The converter's encode from `TIM3_CH2`, and PWM-input on the `FO` timer
+## The converter's clock from a timer
 
-The `AD9251`'s encode, 21 × 2²¹, as `TIM3_CH2` on PA7 off PLL2 (M 1 · N 42 · P 4, VCO 176 MHz), the
-`FO` width in PWM-input mode on CH1. **A timer divides by an integer**, and 2²⁸ / (21 × 2²¹) is
-128/21: the encode leaves on `MCO2` (PC9) from PLL2's `P`, N 84 · P 8 at 352 MHz (a 4.19 MHz input
-drives only the wide VCO, 128–560 MHz on this part). PWM-input puts one input on both capture
-channels, so it shares `TIM3` with no output and serves one tap; the `FO` widths are plain both-edge
-captures.
+**A timer divides by an integer**, and 2²⁷ / (21 × 2²²) is 32/21. The clock leaves on `MCO2` (PC9)
+from PLL2's `P`, N 84 · P 4 at 352 MHz: a 4.19 MHz input drives only the wide VCO, 128–560 MHz.
 
 ## The scintillation Helion — the `⁶LiF/ZnS(Ag)` screen read by a SiPM
 
@@ -313,16 +323,15 @@ Positron's frame. Channel 1 is named `Neutron` since.
 A ruler fallback: `FO` through an `LTC6268` and a time-over-threshold converter (peak-hold,
 constant-current discharge, comparator) into a `TIM3` capture, routed unstuffed. **A timer capture
 wants a settled level**; a peak-hold on nanosecond spikes gives none, and the amplifier and
-discriminator that would were never worth drawing for a fallback. The ruler is the anode stream's;
-PB4, PB5 and `TIM3` are free.
+discriminator that would were never worth drawing for a fallback. The ruler is the anode stream's.
 
-## The PSSI clocked from the converter's `DCOA` — superseded
+## The port clocked by the converter's `DCOA` — superseded
 
-`MCO2` at 44.04 MHz into the `AD9251`'s `CLK`, `PDCK` from `DCOA` as "the word rate, 88.08 MHz". Per
-the datasheet's Figure 3 the interleaved output is double data rate — `DCOA` at the encode rate, one
-channel per level — so **a one-edge PSSI would have read one channel**. Now `MCO2` makes 88.08 MHz
-for `CLK+` and `PDCK` through a `74AUC2G34`, the converter divides by two, a test pattern gives the
-A/B parity; `DCOA` and `DCOB` are unconnected.
+`MCO2` at 44.04 MHz into the `AD9251`'s `CLK` and the port on `DCOA` as "the word rate, 88.08 MHz".
+Per the datasheet's Figure 3 the interleaved output is double data rate — `DCOA` at the encode rate,
+one channel per level — so **a port that reads one edge would have read one channel**. `MCO2` makes
+88.08 MHz for `CLK+` and for the port alike, the converter divides by two, and `DCOA` is one of the
+port's lines: it says which channel the word is from.
 
 ## The clean-singles ladder on the gamma SiPM — superseded by the cumulant ruler and a tenfold step
 
@@ -370,11 +379,10 @@ threshold on `K4`, the LLD on `K4A`, the gamma count the tube's health in a regi
 ## The unit-end sockets before the socket rules — superseded
 
 `Quark-Tubes` drove `LINE_EN` from PE3 "for the bench" and read its rung behind an unnamed "buffer";
-the H7A3 boards had `LINE_EN` "tied on" without a value, a "`TXS0102` or `PCA9306`" shifter, no pin
-table. All three sit at a run's U end, where **nothing on the Galvani boards is switched by a
-processor pin**: `LINE_EN` 10 kΩ to 3.3 V, `ENABLE` and `ID_RET` not connected, `B_DIR` 10 kΩ and
-`A_SEL` to ground. PE3 is free; the rung enters `TIM2_ETR` from the data body's pin 1; the shifter
-is the `TCA9800`, 4.7 kΩ on the 3.3 V side alone.
+the scintillation boards had `LINE_EN` "tied on" without a value and no pin table. All three sit at
+a run's U end, where **nothing on the Galvani boards is switched by a processor pin**: `LINE_EN` 10
+kΩ to 3.3 V, `ENABLE` and `ID_RET` not connected, `B_DIR` 10 kΩ and `A_SEL` to ground. PE3 is free;
+the rung enters `TIM2_ETR` from the data body's pin 1.
 
 ## Helion as the name of both neutron builds — superseded
 

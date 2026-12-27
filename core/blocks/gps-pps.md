@@ -26,11 +26,13 @@ beyond the one the cards already run: **re-ranging, periodic and automatic, ever
 not stack** — short, direct, one capture per hop, worst-case sums under the microsecond at −40 and
 +80 °C.
 
-**In the base station only Tesla consumes it.** Sferic time of arrival is the one measurement whose
-own resolution is µs-class — 1 µs ≈ 300 m of path. Every other channel is **frame-synchronous**: its
-sample instant is the frame index, and where a sensor converts on its own schedule the unit stamps
-that instant and interpolates onto the grid (Gauss: 4 ms of placement error is 7° of phase at 5 Hz,
-0.18° interpolated). No unit but Tesla needs sub-frame engineering, and none is bought for one.
+**In the base station only Tesla consumes it**; Steinmetz and Jansky, where they are fitted, time
+their events on the same board by the same arithmetic. Sferic time of arrival is the one measurement
+whose own resolution is µs-class — 1 µs ≈ 300 m of path. Every other channel is
+**frame-synchronous**: its sample instant is the frame index, and where a sensor converts on its own
+schedule the unit stamps that instant and interpolates onto the grid (Gauss: 4 ms of placement error
+is 7° of phase at 5 Hz, 0.18° interpolated). No other unit needs sub-frame engineering, and none is
+bought for one.
 
 **The budget — every term, worst case, summed**, never root-summed:
 
@@ -53,8 +55,8 @@ that instant and interpolates onto the grid (Gauss: 4 ms of placement error is 7
   the consequence of a two-byte offset field reaching eight frames (`nodbus.md`, *Time in the
   frame*), and it is accepted: root-summed the same rows give 0.63 µs, and a return stroke's onset
   reaches two stations smeared by about a microsecond whatever the field does, so the last two rows
-  and the record are not the independent terms this convention treats them as. **Every unit but
-  Tesla stays inside the contract.**
+  and the record are not the independent terms this convention treats them as. **Every unit but the
+  three stays inside the contract.**
 - **Two rows are estimates** — Kronos's residual and the optical modules' spread; periodic
   re-ranging is what keeps the second one a constant over temperature. Every other constant is a
   datasheet's or a worksheet's.

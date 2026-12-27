@@ -68,7 +68,7 @@ clock pair, 500 m on ~100 Ω UTP Cat 6, 3–5 m of hybrid in a vehicle.
     reaches the brick as ~29 V, where without them it would be ~41. A vehicle with no clamp on its
     alternator costs the transil and the fuse.
   - **10 W is the board's load with room**: the sections and the modem ~3 W running, ~7 W at their
-    coincident peaks; the run's feed — Steinmetz's ~3.3 W through the 12 V cell — ~4 W. **~7 W
+    coincident peaks; the run's feed — Steinmetz's ~3 W through the 12 V cell — ~4 W. **~7 W
     running, ~11 W at the worst instant**, which the brick's current limit, 150 % of its rating in
     hiccup, passes. A run heavier than the cell's declared 5 W takes the 20 W
     `TEN 20-2412WIR` (Traco, EN 50155) on its own footprint.

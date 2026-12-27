@@ -544,9 +544,9 @@ What belongs to the protocol layer:
 
 **One bus, two widths — and two rules cover every front: big and slow spreads across frames; small
 and fast ships now.** Sputnik spreads its epoch over its five slots' frames; Palatine, Jansky and
-Marconi spread collected values as records; Quake and Tesla ship their own samples at full rate on
-fixed offsets; a mini-NOD ships its 8 B in its slot. A new front classifies itself by those two
-rules and nothing else is invented.
+Marconi spread collected values as records; Quake ships its own samples at full rate on fixed
+offsets, Tesla its events as they come; a mini-NOD ships its 8 B in its slot. A new front classifies
+itself by those two rules and nothing else is invented.
 
 - **Three priority tiers.** **A — streamed every frame, the DATA frame:** the primary
   measurement and nothing else — no alarm byte, no supply byte, no temperature; the trigger and
@@ -605,12 +605,12 @@ rules and nothing else is invented.
   | **impulse** — sign + 13 bits, `M` = 1…8191 | the same with `N` = `M` + 2¹³ | 4.0 pT to 10 µT, 128 dB |
 
   So one reader serves both: it adds 2¹³ to an impulse's magnitude and reads on. Code 0 is an empty
-  slot; a field under the range reads 1, a field over it the highest code. **An impulse is a peak,
-  a carrier the RMS of its sine.** **Jansky and Marconi have 16 bits for a level**, so an impulse
+  slot; a field under the range reads 1, a field over it the highest code. **An impulse is a peak, a
+  carrier the RMS of its sine.** **Jansky and Marconi have 16 bits for a level**, so an impulse
   there is on the carrier's scale, its sign in the highest bit, and nothing is added. The floor of
-  Tesla, Pip, Steinmetz and Jansky is the detector's envelope, a peak as their impulses are;
-  Marconi's noise is an RMS turned to a width of 1 Hz, and its level is of both loops together. A
-  field strength in V/m is `B` times the speed of light: 1 µV/m is 3.34 fT.
+  Tesla, Pip, Steinmetz and Jansky is the RMS of the noise between 5 and 50 kHz; Marconi's noise is
+  an RMS turned to a width of 1 Hz, and its level is of both loops together. A field strength in V/m
+  is `B` times the speed of light: 1 µV/m is 3.34 fT.
 
 ### Argus tiles, it does not tag — four payloads to a payload
 
@@ -725,8 +725,9 @@ way across its payload.**
 
 | front | fixed offsets | records |
 |---|---|---|
-| **Quake · Tesla** | its own fast sensors | Tesla's floor record rides the rest |
-| **Pip** | none | the SID carriers — up to 8 carrier records a second, Tesla's `type = 2` shape, 8 Hz steps |
+| **Quake** | its own fast sensors | none |
+| **Tesla · Steinmetz** | none | **eight of 4 B** — an event's offset, signed height and type; once a second the floor (`../tesla/BUS.md`) |
+| **Pip** | none | the SID carriers — once a second a level and a phase of each of up to 8, in Tesla's 4 B, a frequency in steps of 8 Hz, and the floor |
 | **Jansky** | none | **four of 8 B or one of 32 B**, the first byte a code that gives the length and the layout — impulses, carriers, texts — one queue over its five slots, a frequency in steps of 2⁻⁵ Hz (`../jansky/BUS.md`) |
 | **Marconi** | none | **the same form and the same table of codes**, over four slots, a frequency in steps of 2 Hz — stations, sounders, the noise, the lines of the spectrum, texts (`../marconi/BUS.md`) |
 | **Palatine** | **none** | **blocks** — one per ModBus transaction, packed until the payload is full |
@@ -1107,17 +1108,15 @@ by the unit's next acknowledgement.
   cell — id `0xFFFD`, the copy's count — is written last and puts it in use. The old sector is
   erased only when its turn comes again, so power lost at any point loses nothing — a potted sonde's
   calibration cannot be made again on the site. **A torn cell may not even read:** two wrong bits
-  raise an NMI on the H5 (`ECCD`; RM0481 Rev 6, §7.9.10) and a bus error on the H7A3 (`DBECCERR`;
-  RM0455 Rev 13, §4.7.6). Either is a cell that fails its check and comes back as zeros: on the H5
-  the handler clears the flag and the instruction cache, on the H7A3 the cells are read under
-  `FAULTMASK` with `BFHFNMIGN` set (PM0253 Rev 6, §4.3.7). A crash there would return at every boot.
-  The head holds the authority over what it sets and re-seeds that at boot: the flash copy makes a
-  boot silent, not possible. **The persisted set —
-  number, slot, BUSCFG — carries one check over the whole set, and a set that fails it is no set**:
-  the unit boots as fresh (§3). The check is a cell of its own, id `0xFFFE`: the set's count, then a
-  CRC-32 over each member's id and value in order, written after the members. **The live set is
-  rewritten once a year on its own**, copied to the other sector, to refresh the charge in the
-  cells. A unit that loses its set twice has a failing flash and is replaced, not debugged.
+  raise an NMI (`ECCD`; RM0481 Rev 6, §7.9.10). That is a cell that fails its check and comes back
+  as zeros: the handler clears the flag and the instruction cache. A crash there would return at
+  every boot. The head holds the authority over what it sets and re-seeds that at boot: the flash
+  copy makes a boot silent, not possible. **The persisted set — number, slot, BUSCFG — carries one
+  check over the whole set, and a set that fails it is no set**: the unit boots as fresh (§3). The
+  check is a cell of its own, id `0xFFFE`: the set's count, then a CRC-32 over each member's id and
+  value in order, written after the members. **The live set is rewritten once a year on its own**,
+  copied to the other sector, to refresh the charge in the cells. A unit that loses its set twice
+  has a failing flash and is replaced, not debugged.
 - **Indicator LEDs:** the station-wide rule is `core/HARDWARE.md`'s (none standing anywhere;
   the head's one service LED lives only in the button-gated window).
 - **Station position is acquired, never typed**: Kronos's `POSITION` register carries what the

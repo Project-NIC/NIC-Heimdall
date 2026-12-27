@@ -19,37 +19,36 @@ resistor values, the filter parts — close the document.
 ## 1. The load
 
 **The draw is the station's population, summed from the boards' own figures.** A full station — the
-head, Kronos, four cards, Palatine with its arms, Tesla, Jansky, Marconi, Quake, the radiation units
-and two remote Arguses on 300 V — draws **~33 W average**, and since the station does not save power
-in normal running, the average is the steady state. **Count 40 W, 1 kWh a day**: the converters'
-no-load draw, which the sum leans on hardest, is estimated — every power board's ammeter takes ~53
-mW of the host's 3.3 V all day, its port on or off (`../galvani/HARDWARE.md`, *The measuring-side
-island*) — and so is the draw of the two Linux modules — Jansky ~2.5 W and Marconi ~4 W, some 8 W
-from the battery through their feeds. A bare station — the head, Kronos, one card, Palatine — is
-**~13 W**. **Peak, everything at once, ~60 W** — the pump, a Wi-Fi dump, a heater: 5 A off 12 V,
-which is what the BMS's current rating and the fuses see. **The sum of the boards' ratings is ~340
-W** and never happens: it is what the `INA237` thresholds and the fuses stand if every port carried
-a far end at its cell's ceiling. Each build sums its own population.
+head, Kronos, four cards, Palatine with its arms, Tesla, Jansky, Marconi, Quake and the radiation
+units — draws **~40 W average**, and since the station does not save power in normal running, the
+average is the steady state. **Count 50 W, 1.2 kWh a day**: the converters' no-load draw, which the
+sum leans on hardest, is estimated — every power board's ammeter takes ~53 mW of the host's 3.3 V
+all day, its port on or off (`../galvani/HARDWARE.md`, *The measuring-side island*) — and so is the
+draw of the Linux modules. **The five units that carry one take half of the sum**: Jansky ~3 W and
+Marconi ~4 W at work, Tesla 2.9 W, Photon 3.6 and Positron 3.1 at the most, some 20 W from the
+battery through their feeds. A bare station — the head, Kronos, one card, Palatine — is **~13 W**.
+**A remote Argus on 300 V comes on top**, 3 to 7 W by its ports (`../galvani/README.md`, *A remote
+Argus*). **Peak, everything at once, ~70 W** — the pump, a Wi-Fi dump, a heater: 6 A off 12 V, which
+is what the BMS's current rating and the fuses see. **The sum of the boards' ratings is ~340 W** and
+never happens: it is what the `INA237` thresholds and the fuses stand if every port carried a far
+end at its cell's ceiling. Each build sums its own population.
 
 **Nothing is underclocked to save power, and no build is advised to.** The processor rate is one
-number per tier: every H523 but Hermes (2²⁴, 16.8 MHz) at **2²⁷ = 134 217 728 Hz**, every H7A3 —
-Tesla, Pip and the two `Quark` scintillation boards — at **2²⁸ = 268 435 456 Hz**, the compute that
-tier was bought for. A CMOS core scales its dynamic power with frequency, but its static draw and
-every analogue front do not move, and a non-binary core rate puts a remainder into every divider a
-card and a unit own and takes the ranging tick off 7.45 ns. **What is saved is saved at the parts**:
-peripherals left unclocked, converters in their own standby. **A board is not parked**: one with
-nothing to do is ended and switched off, and what "off" means depends on whether it has a feed above
-it (`PROTOCOL.md` §7).
+number: every H523 but Hermes (2²⁴, 16.8 MHz) at **2²⁷ = 134 217 728 Hz**. A CMOS core scales its
+dynamic power with frequency, but its static draw and every analogue front do not move, and a
+non-binary core rate puts a remainder into every divider a card and a unit own and takes the ranging
+tick off 7.45 ns. **What is saved is saved at the parts**: peripherals left unclocked, converters in
+their own standby. **A board is not parked**: one with nothing to do is ended and switched off, and
+what "off" means depends on whether it has a feed above it (`PROTOCOL.md` §7).
 
-**The source follows the load.** Solar is sized by the worst season: a mid-latitude winter of
-~2.5 peak-sun-hours a day needs **~570 W** of panel for 1 kWh a day (1 000 Wh ÷ 2.5 h ÷ ~0.7
-system efficiency) before oversizing — every watt of load is ~14 W of panel. The lockdown does not
-shrink this: the source is sized against the full load, and the lockdown is survival, not a budget
-line.
+**The source follows the load.** Solar is sized by the worst season: a mid-latitude winter of ~2.5
+peak-sun-hours a day needs **~690 W** of panel for 1.2 kWh a day (1 200 Wh ÷ 2.5 h ÷ ~0.7 system
+efficiency) before oversizing — every watt of load is ~14 W of panel. The lockdown does not shrink
+this: the source is sized against the full load, and the lockdown is survival, not a budget line.
 
 **Njord's units are their own** (`../njord/`): Iris takes its Palatine arm's 12 V like any MOD; Arke
 carries its own 12 V pack — sodium-ion 4S charged as LiFePO4 — and Ratatoskr one sodium-ion cell;
-none of them draws on the station's pack.
+neither of the two draws on the station's pack.
 
 ## 2. The source — solar or grid, by site
 
@@ -90,7 +89,7 @@ energy:**
 
 | | average draw | Wh/day | autonomy on 4.8 kWh |
 |---|---|---|---|
-| full station | ~33 W summed — **count 40 W** | 1 000 | **~4.8 days** at 40 W, ~6.1 at 33 |
+| full station | ~40 W summed — **count 50 W** | 1 200 | **~4 days** at 50 W, ~5 at 40 |
 | bare station (head · Kronos · one card · Palatine) | ~13 W summed | 310 | **~15 days** |
 
 **The pack and panel are the last things chosen, and against a measurement.** The sum starts the
@@ -133,9 +132,10 @@ flatter, ~3.0–3.2 V a cell, near 11 V on 4S under load in the cold; the cell's
 against charge is what the BMS is set by.
 
 **4S and no other count.** A fifth cell to 3.8 V is 19 V, over the `TPS629206`'s 18 V absolute
-maximum on every board; held to 3.4 V a cell (17 V) it stays under, but a transil standing off 17 V
-clamps above 18 V, so a fifth cell would take a different buck and a different transil on every
-board — and it buys ~65 % of the cell from its bottom against 4S's ~72 % at 11.0–14.4 V.
+maximum on every board that carries one, the cards first; held to 3.4 V a cell (17 V) it stays
+under, but a transil standing off 17 V clamps above 18 V, so a fifth cell would take a different
+buck and a different transil on every board — and it buys ~65 % of the cell from its bottom against
+4S's ~72 % at 11.0–14.4 V.
 
 **The BMS derates rather than refuses.** Lithium plating is a rate effect: a cell charged at
 ≤ 0.1 C tolerates a few degrees of frost that 0.5 C would plate. The BMS **limits charge current to
@@ -223,8 +223,8 @@ can be written from. Any supply or load output a unit puts on its connector is l
 
 **What a substitute is checked against, two things:** **it switches itself back on at its own
 recharge threshold**, with no command and no processor alive — on most smart BMS a protection
-parameter of the variant ordered — and its current rating stands over the station's ~5 A peak at 12
-V; 50 A is the common stock part, and the smallest variant serves. **The self-recovery is a
+parameter of the variant ordered — and its current rating stands over the station's ~6 A peak at
+12 V; 50 A is the common stock part, and the smallest variant serves. **The self-recovery is a
 selection criterion, not a nicety**: the BMS drop is the station's last recovery — a hard reset of
 every board at once, after which everything comes up from the beginning (`BRINGUP.md`) — and a BMS
 that latches off until somebody presses a button turns a cloudy fortnight into a site visit.
@@ -348,16 +348,16 @@ they read true ambient in the ventilated shield.
 | part | where | target |
 |---|---|---|
 | sensors and heads — weather, radiation, antennas | exposed | **−40 to +60 °C** operating — the widest-range part sets it |
-| units that carry a processor outside — Tesla's H7A3 at the antenna, `Quark-Tubes`'s H523 on the tubes, the scintillation boards' H7A3 in its −40 to +85 °C grade | exposed | **−40 to +60 °C** |
+| units that carry a processor outside — Tesla, Jansky and Marconi at their antennas, the scintillation boards, `Quark-Tubes` on its tubes; each H523 and each module a −40 to +85 °C part | exposed | **−40 to +60 °C** |
 | the head, Kronos, the cards and the pack | the vault, or above ground where the site allows | a mild, stable band near the ground's annual mean, lifted by self-heat |
 
-**The exposed processors are fine**, for three reasons: the H523 and the H7A3 grade used are
-−40 to +85 °C parts; these units are fed over their run with no pack of their own, so the
-charge-below-0 °C question does not exist there; and what actually protects them is **the
-enclosure** — IP68 with condensation managed, under the reflective finish — since the outdoor killer
-is thermal-cycling condensation, not the temperature. **The passives are derated for the range**:
-X7R or X8R ceramics, 105 °C bulk. The −40/+60 figure is a *sensor* specification; burial keeps the
-electronics and the storage out of it.
+**The exposed processors are fine**, for three reasons: the H523 and the modules used are −40 to +85
+°C parts; these units are fed over their run with no pack of their own, so the charge-below-0 °C
+question does not exist there; and what actually protects them is **the enclosure** — IP68 with
+condensation managed, under the reflective finish — since the outdoor killer is thermal-cycling
+condensation, not the temperature. **The passives are derated for the range**: X7R or X8R ceramics,
+105 °C bulk. The −40/+60 figure is a *sensor* specification; burial keeps the electronics and the
+storage out of it.
 
 ## 7. From the pack to the boards — no station bus voltage
 
@@ -411,13 +411,14 @@ itself, so its protection is dimensioned for 48 V and nothing else. **300 V is t
 one nominal, picked by watts × distance. Which carries how far on which cross-section is
 `../galvani/README.md`'s; so is every board.
 
-**12 V reaches a board only as a unit power board's regulated island output or as `G-12-S`'s
-isolated output**, and it is what a bought Modbus sensor runs on: many will not run below 9 V and
-waste power at 15. `G-12-S` is unregulated, the battery through its `SN6507`, so its port swings
-~11.5–16.2 V (`../galvani/HARDWARE.md`): **a part on it runs from 11.5 V.** A 10–30 V or 5–24 V
-window holds that, a 12–24 V window does not, and a part that cannot run there is not the part. **No
-other voltage is handed to a board**: Pluvius's head takes 24 V from `G-24-S`, a source power board
-on Palatine's `PWR EXT`, switched by `ENABLE` and standing off between runs — a load, not a rail.
+**At the far end of a run 12 V reaches a board only as a unit power board's regulated island output
+or as `G-12-S`'s isolated output**, and it is what a bought Modbus sensor runs on: many will not run
+below 9 V and waste power at 15. `G-12-S` is unregulated, the battery through its `SN6507`, so its
+port swings ~11.5–16.2 V (`../galvani/HARDWARE.md`): **a part on it runs from 11.5 V.** A 10–30 V or
+5–24 V window holds that, a 12–24 V window does not, and a part that cannot run there is not the
+part. **No other voltage is handed to a board**: Pluvius's head takes 24 V from `G-24-S`, a source
+power board on Palatine's `PWR EXT`, switched by `ENABLE` and standing off between runs — a load,
+not a rail.
 
 ## 8. Grounding and lightning — everything that leaves the box is isolated
 
@@ -462,7 +463,7 @@ generous**, and a part is chosen on its bias curve rather than its printed value
 | value | where | why this value |
 |---|---|---|
 | **4.7 kΩ** | every I²C pull-up, one pair per bus at its controller and one pair on each side of an isolator; a 1-Wire pull-up | the largest standard value that meets the rise time at the station's rates: 100 kHz on a 30–40 cm ribbon with its taps (~150 pF, 0.6 µs of the 1 µs allowed) and 400 kHz on a board (~50 pF, 0.2 µs of 0.3 µs) |
-| **10 kΩ** | the `ID` reference on every Galvani socket; `BOOT0` to ground on every STM32 | the `ID` reference is not a pull: it is the scale the whole `ID` table was computed against (`../galvani/README.md`), and changing it reissues every code. `BOOT0` is sampled at reset beside a switching node, and a false bootloader entry is a board that does not start |
+| **10 kΩ** | the `ID` reference on every Galvani socket; `BOOT0` to ground on every STM32; `LINE_EN` to 3.3 V on a unit, where no pin drives it; a UART's idle on a pin of 1.8 V | the `ID` reference is not a pull: it is the scale the whole `ID` table was computed against (`../galvani/README.md`), and changing it reissues every code. `BOOT0` is sampled at reset beside a switching node, and a false bootloader entry is a board that does not start |
 | **100 kΩ** | every pin held in a state while the processor is in reset — an `EN`, an `OE`, an `ENABLE` | a hold, not a drive: the GPIO overrides it, and a driven-high pin burns 33 µA against it instead of 330 |
 
 The one exception is functional, not a pull: the 330 Ω pads on the Mayak's trunk `RXD` lines, the
@@ -472,8 +473,8 @@ multipoint build's wired-OR, unfitted on every board (`../mayak/HARDWARE.md`).
 
 | part | where | why |
 |---|---|---|
-| **inductor `WPN252012H2R2MT`** — Sunlord, 2.2 µH ±20 %, shielded, metal-alloy core, 2.5 × 2.0 × 1.2 mm, `DCR` 0.100 typ / 0.120 max Ω, `SRF` 32 MHz min, `I_SAT` 2.6 A, `I_RMS` 1.9 A (Sunlord's WPN series sheet); JLCPCB `C98350` — **the station's one 2.2 µH: the same part is the `TPS629206`'s inductor** (`../galvani/HARDWARE.md`, *The buck cell*) | **every filtered supply position in the station**: a measuring board's per-consumer branch, the MCU's `VDDA`/`VREF+`, a converter's digital supply, a TCXO, a channel split behind an LDO, an optical module's `VccT` and `VccR`, the RM3100's `AVDD` and `DVDD` — **always a π filter: 10 µF 50 V X7R 1206 + 100 nF 50 V X7R 0603 on BOTH sides of the inductor — before it on the rail and behind it at the pins — on every position, nothing smaller and no position without**; its `DCR` damps the pair to a Q of ~4–5 — a peak of ~+13 dB at the corner, where nothing in the station switches — and is the whole DC drop, 0.12 Ω at most | the noise on every rail in the station is a buck's own 1–2.7 MHz first, and there a ferrite bead is a few ohms and filters nothing; 2.2 µH into 10 µF is a ~34 kHz corner and ~70 dB at 2.1 MHz |
-| **ferrite bead `GZ2012D601TF`** — Sunlord, 0805, 600 Ω ±25 % at 100 MHz, `DCR` 0.30 Ω max, 500 mA (Sunlord's GZ series sheet); JLCPCB Basic `C1017` | **behind an LDO on a fast front's analogue supply — the `AD9251`'s `AVDD`, the `THS4551`, `THS4541`, `THS4520` and `LTC6268` supply pins on the scintillation boards and Marconi — LDO → its output capacitor + 100 nF → bead → 100 nF at the pin**, where the LDO rejects 45 dB at 1 MHz and less above; and **behind the inductor, never in its place, where a converter's interface runs at tens of MHz**: the `AD9251`'s `DRVDD` on `Quark-Photon` and `Quark-Neutron/Positron` (words at 88 MHz, so a data line's fundamental is at most 44 MHz; ≤ 11 mA), and on Marconi (134 MHz words, ≤ 67 MHz a line; ≤ 27 mA), the `ADS127L14`'s `IOVDD` and `AVDD2` on Tesla and Jansky (33 MHz clock; ≤ 5 mA and ≤ 21 mA) — **2.2 µH → 10 µF + 100 nF → bead → 100 nF at the pin** | the inductor's self-resonance is 32 MHz at the least, so a fundamental of 33–67 MHz sits about it or above it and the edges' harmonics — the third of 44 MHz is 132 — far above it, where the inductor is a capacitor; the bead is a resistor there and burns them, and its flux stays inside its ferrite. **A bead has 100 nF on both sides**: what it turns back needs a low node on its near side, and at 100 MHz a 10 µF is its own ESL and the inductor past its self-resonance a capacitor that hands the harmonics on up the rail. On these it carries ≤ 27 mA of its 500 mA, drops ≤ 8.1 mV and keeps its impedance; 600 Ω is enough against 100 nF, which is ~0.016 Ω at 100 MHz |
+| **inductor `WPN252012H2R2MT`** — Sunlord, 2.2 µH ±20 %, shielded, metal-alloy core, 2.5 × 2.0 × 1.2 mm, `DCR` 0.100 typ / 0.120 max Ω, `SRF` 32 MHz min, `I_SAT` 2.6 A, `I_RMS` 1.9 A (Sunlord's WPN series sheet); JLCPCB `C98350` — **the station's 2.2 µH, the `TPS629206`'s inductor too**; only the 5 V of a Linux module, at 3 A, takes a bigger one (`../tesla/HARDWARE.md`, *The module's 5 V*) (`../galvani/HARDWARE.md`, *The buck cell*) | **every filtered supply position in the station**: a measuring board's per-consumer branch, the MCU's `VDDA`/`VREF+`, a converter's digital supply, a TCXO, a channel split behind an LDO, an optical module's `VccT` and `VccR`, the RM3100's `AVDD` and `DVDD` — **always a π filter: 10 µF 50 V X7R 1206 + 100 nF 50 V X7R 0603 on BOTH sides of the inductor — before it on the rail and behind it at the pins — on every position, nothing smaller and no position without**; its `DCR` damps the pair to a Q of ~4–5 — a peak of ~+13 dB at the corner, where nothing in the station switches — and is the whole DC drop, 0.12 Ω at most | the noise on every rail in the station is a buck's own 1–2.7 MHz first, and there a ferrite bead is a few ohms and filters nothing; 2.2 µH into 10 µF is a ~34 kHz corner and ~70 dB at 2.1 MHz |
+| **ferrite bead `GZ2012D601TF`** — Sunlord, 0805, 600 Ω ±25 % at 100 MHz, `DCR` 0.30 Ω max, 500 mA (Sunlord's GZ series sheet); JLCPCB Basic `C1017` | **behind an LDO on a fast front's analogue supply — the `AD9251`'s `AVDD`, the `THS4551`, `THS4541`, `THS4520` and `LTC6268` supply pins on the scintillation boards and Marconi, the `ADS127L14`'s 1.8 V on Quake's plate — LDO → its output capacitor + 100 nF → bead → 100 nF at the pin**, where the LDO rejects 45 dB at 1 MHz and less above; and **behind the inductor, never in its place, where a converter's interface runs at tens of MHz**: the `AD9251`'s `DRVDD` on `Quark-Photon` and `Quark-Neutron/Positron` (words at 88 MHz, so a data line's fundamental is at most 44 MHz; ≤ 65 mA), and on Marconi (134 MHz words, ≤ 67 MHz a line; ≤ 27 mA), the converter's `IOVDD` and `AVDD2` on Tesla's light board (33 MHz clock; ≤ 6 mA and ≤ 31 mA) — **2.2 µH → 10 µF + 100 nF → bead → 100 nF at the pin** | the inductor's self-resonance is 32 MHz at the least, so a fundamental of 33–67 MHz sits about it or above it and the edges' harmonics — the third of 44 MHz is 132 — far above it, where the inductor is a capacitor; the bead is a resistor there and burns them, and its flux stays inside its ferrite. **A bead has 100 nF on both sides**: what it turns back needs a low node on its near side, and at 100 MHz a 10 µF is its own ESL and the inductor past its self-resonance a capacitor that hands the harmonics on up the rail. On these it carries ≤ 65 mA of its 500 mA and drops ≤ 20 mV; 600 Ω, and half of it too, is enough against 100 nF, which is ~0.016 Ω at 100 MHz |
 
 **No RC anywhere.** A magnetometer takes no magnetic part beside its coils, so its inductors stand
 at the buck, a board's or a tube's length away, and only ceramic capacitors sit beside the sensor. A
