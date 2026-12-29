@@ -632,7 +632,7 @@ materials `../../tubes/gadolin/CONSTRUCTION.md` §8.
 | photosensor | `MICROFC-60035-SMT`, two — the crystal's and the block's | — |
 | bias | `LT3571` class — boost with an integrated current monitor | — |
 | bias decoupling | **4.7 µF ∥ 100 nF at the chip** + 2× 49R9 filter | pennies, not optional |
-| PIN charge amplifiers | `LTC6268` / dual `LTC6269`, one section a segment, 1–4 by population | ~$4 a segment |
+| PIN charge amplifiers | `LTC6268` / dual `LTC6269`, one section a segment, 1–4 by population | ~$20 the single, ~$19 the dual (JLCPCB, `C580981` and `C580985`) |
 | segmented PIN | the quadrant (4 segments, 10 × 10 mm), bare, rated −40 °C | — |
 | converter drivers | `THS4551`, its feedback pair and the parts on its node, 24.9 Ω ×2 / 150 pF at the pins | ~$2.30 each |
 | converter | **`AD9251BCPZ-80`** at 21 × 2²¹ a channel | ~$31 |
